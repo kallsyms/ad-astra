@@ -1,0 +1,24 @@
+package bap
+
+import (
+ "encoding/json"
+ "testing"
+ "testing/synctest"
+)
+
+// Report-only baseline producer driver. It uses the same declared private
+// cutoff and native quota schema as the candidate, without expected additions.
+func TestLastArrayAVPriorProducerRuntime(t *testing.T){
+ synctest.Test(t,func(t *testing.T){
+  trial,source:=lastArrayAVPrivate(t)
+  for _,name:=range []string{"sq_fallen_controlentrance01","sq_fallen_controlentrance_guards"}{lastArrayAVClear(t,trial,name)}
+  deploy:=laterEarthMoonRetailInput(t,source,"s0:c6:f18648:i1979:o292370")
+  trial.Observe(t,1,lastArrayAVPlayerBefore(t,source,deploy.FrameOrder))
+  trial.Input(t,1,deploy)
+  for _,names:=range [][]string{{"sq_hive_assault_thrall_first1","sq_hive_assault_heavy01a"},{"sq_hive_assault_trooper02a","sq_hive_assault_heavy02a"},{"sq_hive_assault_trooper03a","sq_hive_assault_heavy03a"}}{for _,name:=range names{lastArrayAVClear(t,trial,name)}}
+  if trial.activity.game.Snapshot().State["phase"]!="finish"{t.Fatal("baseline failed before comparison endpoint")}
+  body,err:=json.Marshal(map[string]any{"runtime_kind":"intake_registered_private_actual_writers","observations":trial.Observations(),"population_observations":trial.PopulationObservations(),"positive_demands":lastArrayAVPositiveDemands(t,trial),"final_state":trial.activity.game.Snapshot().State})
+  if err!=nil{t.Fatal(err)}
+  t.Logf("LAST_ARRAY_AV_PRIOR_FLOW %s",body)
+ })
+}

@@ -1,6 +1,9 @@
 package bap
 
-import "fmt"
+import (
+	"fmt"
+	"strings"
+)
 
 // Counts and selected AI policies are finite reconstruction. Every member,
 // selector and attachment is checked against the installed scene resources.
@@ -9,16 +12,15 @@ var enemyOfMyEnemyEncounters = map[string]missionEncounter{
 		{"sq_cabal_initial_center", 2, 1, []int16{1, 1}},
 		{"sq_cabal_initial_left", 3, 2, []int16{1, 1}},
 		{"sq_cabal_initial_right", 4, 3, []int16{1, 1}},
-		{"sq_cabal_miniboss", 1, 0, []int16{1}},
 	}},
 	"hold": {12, enemyOfMyEnemyHold, "_obj_cabal", []missionEncounterGroup{
 		{"_sq_front_room_floor_fodder", 1, 0, []int16{1}},
 		{"_sq_final_room_terminal_core", 7, 6, []int16{1, 1}},
 	}},
 	"contain": {19, enemyOfMyEnemyWall, "_obj_portal_thrall", []missionEncounterGroup{
-		{"_sq_hive_portal_thrall_bot", 1, 0, []int16{1}},
-		{"_sq_hive_portal_thrall_mid", 2, 1, []int16{1}},
-		{"_sq_hive_portal_thrall_top", 3, 2, []int16{1}},
+		{"_sq_hive_portal_thrall_bot", 1, 0, []int16{4}},
+		{"_sq_hive_portal_thrall_mid", 2, 1, []int16{4}},
+		{"_sq_hive_portal_thrall_top", 3, 2, []int16{4}},
 	}},
 }
 
@@ -53,6 +55,37 @@ func enemyOfMyEnemyEchoSupport(state map[string]any, finished bool) ([]storySens
 }
 
 func enemyOfMyEnemyPopulation(id string, state map[string]any) ([]storySensorCommand, error) {
+	if strings.HasSuffix(id, "-restore") && id != "population-restore" {
+		commands, err := enemyOfMyEnemyPopulation(strings.TrimSuffix(id, "-restore"), state)
+		return enemyOfMyEnemyRetainPopulation(commands), err
+	}
+	if strings.HasPrefix(id, "wave/") {
+		return enemyOfMyEnemyWave(strings.TrimPrefix(id, "wave/"), state, false)
+	}
+	switch id {
+	case "rupture-entry-arm":
+		if state["scene"] != "mausoleum" || state["phase"] != "enter-rupture" || state["containmentCleared"] != true {
+			return nil, fmt.Errorf("unearned Enemy rupture entry arm")
+		}
+		// A new activation permits a fresh native report while already inside
+		// the authored volume. It is not a physical-crossing requirement.
+		return []storySensorCommand{primarySensorCommand(enemyOfMyEnemyMission, "contain_rupture_phase.pt_enter_gate", 29, TriggerInitialState{Enabled: true})}, nil
+	case "population-restore", "population-retry":
+		return enemyOfMyEnemyRestoreWaves(state, id == "population-retry")
+	case "echo-arrival-reset":
+		if state["scene"] != "mausoleum" || state["phase"] != "echo" || state["containmentCleared"] != true || state["echoArrivalPending"] != true {
+			return nil, fmt.Errorf("unearned Enemy Echo arrival reset")
+		}
+		return []storySensorCommand{stopSequenceCommand(enemyOfMyEnemyNarrative, "_seq_taken_boss_spawns")}, nil
+	case "terminal-core":
+		if state["scene"] != "hold" || state["phase"] != "hold" || state["hullCleared"] != true || state["terminalFightStarted"] == false {
+			return nil, fmt.Errorf("unearned Enemy terminal fight")
+		}
+		encounter := enemyOfMyEnemyEncounters["hold"]
+		encounter.Groups = encounter.Groups[1:]
+		cleared, _ := state["cleared"].(map[string]any)
+		return missionEncounterCommands("enemy-of-my-enemy", encounter, cleared["hold:_sq_final_room_terminal_core"] == true)
+	}
 	if encounter, found := enemyOfMyEnemyEncounters[id]; found {
 		wantScene, wantPhase := id, id
 		if id == "hull" {
@@ -67,6 +100,9 @@ func enemyOfMyEnemyPopulation(id string, state map[string]any) ([]storySensorCom
 		var commands []storySensorCommand
 		cleared, _ := state["cleared"].(map[string]any)
 		for _, group := range encounter.Groups {
+			if id == "hold" && group.Name == "_sq_final_room_terminal_core" {
+				continue
+			}
 			one := encounter
 			one.Groups = []missionEncounterGroup{group}
 			batch, err := missionEncounterCommands("enemy-of-my-enemy", one, cleared[id+":"+group.Name] == true)

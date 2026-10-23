@@ -1,0 +1,85 @@
+{
+  "format_version": 1,
+  "status": "offline focused pass; coordinator review pending",
+  "host": "a3950x",
+  "source": "/tmp/d1-strike-second-pass-20261022/shield-brothers/source",
+  "environment": {
+    "GOMAXPROCS": "2",
+    "GOTMPDIR": "/tmp/d1-strike-second-pass-20261022/shield-brothers/go-tmp",
+    "GOCACHE": "/home/nickgregory/.cache/go-build"
+  },
+  "checks": [
+    {
+      "name": "frozen intake controls",
+      "command": "go test ./v2/internal/game ./v2/internal/bap -run ^TestShieldBrothersSecondPass -count=1 -v",
+      "result": "expected failure: early ordinary tank objective; support generation/seed recreated on ordinary return",
+      "logs": [
+        "intake-focused.log.gz",
+        "intake-corrected-fixture.log.gz"
+      ],
+      "fixture_correction": "First new objective test had wrong lifetime key; corrected to package-resolved lifetime before accepted intake run. Native partial quota admission independently checked."
+    },
+    {
+      "name": "candidate focused",
+      "command": "go test ./v2/internal/game ./v2/internal/bap -run ^Test(ShieldBrothers|DreadnaughtStrike|MusicAuthority|StoryResumeAllocation|AuthoredStrikePrimaryTrigger|OrdinaryStrikePresentationSourceAndColdRegistration|AuthoredStrikeVehicleDestruction) -count=1 -v",
+      "result": "pass",
+      "top_level_passes": 35,
+      "passes_including_subtests": 132,
+      "log": "candidate-focused-1.log.gz"
+    },
+    {
+      "name": "semantic controls",
+      "result": "all three expected invariant failures; exact source restored after each",
+      "details": "controls.json"
+    },
+    {
+      "name": "plain production build",
+      "command": "go build -o /mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/shield-brothers/d1-v2-server ./v2/cmd/d1-v2-server",
+      "result": "pass",
+      "log": "production-build.log.gz",
+      "binary_sha256": "5757beab7c6468e43eb4949cc5e5ae0c02b00886f8321cce1137195282a9bed1"
+    },
+    {
+      "name": "restored final focused",
+      "command": "go test ./v2/internal/game ./v2/internal/bap -run ^Test(ShieldBrothers|DreadnaughtFixedTerminalIdentityMatchesNativeInitializers) -count=1 -v",
+      "result": "pass",
+      "top_level_passes": 24,
+      "passes_including_subtests": 36,
+      "log": "restored-focused.log.gz"
+    },
+    {
+      "name": "format/diff",
+      "command": "gofmt on edited Go; git diff --check -- owned tracked paths",
+      "result": "pass"
+    },
+    {
+      "name": "snapshot verification",
+      "result": "all3797 archived files checked against tested manifest; seven local changed/new files match remote; zero removed files",
+      "receipt": "final-source-receipt.json",
+      "local": "final-local-hash-verification.json"
+    }
+  ],
+  "runtime": {
+    "vo_steps": 27,
+    "voice_emissions": 9,
+    "f11_records": 36,
+    "f11_refresh_records": 24,
+    "final_phase": "postgame",
+    "voice_feedback": {
+      "compatible": 16,
+      "unknown_coverage": 1,
+      "unscored": 484
+    },
+    "f11_feedback": {
+      "unknown_runtime_controller_semantics": 19,
+      "unscored": 482
+    },
+    "feedback_oracles": "unchanged prior ledgers and trusted coverage; hashes in evidence-input-hashes.json"
+  },
+  "limits": [
+    "Native-shaped Started/reveal/quota ingress with admitted reconstructed combat/scan events elsewhere",
+    "Selected writer/serializer and retained authority checks are offline, not audible/native physical acceptance",
+    "Full integration checks remain coordinator-owned",
+    "No RPCS3, Ghidra, commit, push or gameplay memory operations"
+  ]
+}

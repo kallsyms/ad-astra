@@ -1,6 +1,7 @@
 package bap
 
 import (
+	"encoding/binary"
 	"reflect"
 	"testing"
 
@@ -47,6 +48,7 @@ func gardensSpireEarnPrimus(t *testing.T, policy *earnedCheckpointTrial) {
 	policy.send("strike.interaction", map[string]any{"name": "gate"})
 	policy.send("strike.scene.ready", map[string]any{"id": "warbase"})
 	policy.send("strike.trigger", map[string]any{"name": "warbase"})
+	policy.send("strike.trigger", map[string]any{"name": "preboss"})
 	clear("preboss")
 	policy.send("strike.trigger", map[string]any{"name": "ascend"})
 	policy.send("strike.interaction", map[string]any{"name": "wake"})
@@ -91,6 +93,13 @@ func gardensSpirePrimusInputTrial(t *testing.T) (*actorCohortTrial, actorLifecyc
 	if err != nil {
 		t.Fatal(err)
 	}
+	layout, err := destinationAdmissionLayout(scene)
+	if err != nil {
+		t.Fatal(err)
+	}
+	core.Admission = &layout
+	core.Join.ServiceToken = 197001
+	binary.BigEndian.PutUint64(old.session.serviceToken[:], core.Join.ServiceToken)
 	core.MissionAuthority = nil
 	if err := definition.Mission.InitializeScene(core, scene); err != nil {
 		t.Fatal(err)
@@ -107,6 +116,10 @@ func gardensSpirePrimusInputTrial(t *testing.T) (*actorCohortTrial, actorLifecyc
 	old.session.outbound = make(chan outboundBatch, 8)
 	startTriggerAdmissionWriter(t, old.session)
 	old.session.restorationWire().current = &bubbleReference{Index: 224, Ordinal: 28}
+	// This test begins inside admitted combat. The newly reconstructed roar
+	// now projects through the normal finite-presentation guard as well, so
+	// supply its omitted current player/gameplay-clock boundary explicitly.
+	admitStrikePresentationSceneForTest(t, old.session)
 	trial := &actorCohortTrial{activity: old.activity, primary: old.session, scene: policy.scenes[224],
 		scenes: policy.scenes, keys: []StorySensorKey{key}}
 	return trial, captured, old.key

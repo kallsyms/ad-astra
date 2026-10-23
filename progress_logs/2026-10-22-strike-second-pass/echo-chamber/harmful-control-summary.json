@@ -1,0 +1,148 @@
+{
+  "controls": [
+    {
+      "control": "original-policy",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "TestEchoSecondPassCancellable|TestEchoSecondPassNative|TestEchoSecondPassTravelNarrationUses|TestEchoSecondPassExport",
+        "-count=1",
+        "-timeout=60s",
+        "-json"
+      ],
+      "exit_code": 1,
+      "failed": [
+        "TestEchoSecondPassCancellableCheckpointRetainsMusicAndIntroHistory/intro",
+        "TestEchoSecondPassCancellableCheckpointRetainsMusicAndIntroHistory/north",
+        "TestEchoSecondPassCancellableCheckpointRetainsMusicAndIntroHistory/boss",
+        "TestEchoSecondPassCancellableCheckpointRetainsMusicAndIntroHistory",
+        "TestEchoSecondPassNativeDeathProducesCancellableMusicTarget",
+        "TestEchoSecondPassTravelNarrationUsesEarnedEventsAndRetainsOccurrence"
+      ],
+      "log": "control-original-policy.jsonl",
+      "sha256": "b0c350003d78505484d2113177e6346ff17ef5fbf31db53987a223059a8666dd",
+      "mutated_sha256": {
+        "v2/internal/game/scripts/echo_chamber.js": "d9214923c632acab245d69cb4ed5b7d193bd6edb2ad56f5c09f61cf34d5f2f28",
+        "v2/internal/bap/echo_chamber.go": "c2ef45338633f9b7a5df1f4a0b5f1cc5764fd358e11d7c4ac96da6a54a600fed"
+      }
+    },
+    {
+      "control": "drop-pending-classifier",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "TestEchoSecondPassCancellable",
+        "-count=1",
+        "-timeout=60s",
+        "-json"
+      ],
+      "exit_code": 1,
+      "failed": [],
+      "log": "control-drop-pending-classifier.jsonl",
+      "sha256": "60724595ed89c514aded60105b92e7f59303dd42b0b95e0324e93d2420d0eb2c",
+      "mutated_sha256": {
+        "v2/internal/game/scripts/echo_chamber.js": "df865ac00feeb3872f08d14fd7237d429c69c02c853845f70b4a79f48d94b964",
+        "v2/internal/bap/echo_chamber.go": "ce9371364deac30585d4e5f118766bb3065b9539bf625307b061fdc93ee6ae00"
+      }
+    },
+    {
+      "control": "retire-intro-on-proposal",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "TestEchoSecondPassCancellable",
+        "-count=1",
+        "-timeout=60s",
+        "-json"
+      ],
+      "exit_code": 1,
+      "failed": [
+        "TestEchoSecondPassCancellableCheckpointRetainsMusicAndIntroHistory/intro",
+        "TestEchoSecondPassCancellableCheckpointRetainsMusicAndIntroHistory/north",
+        "TestEchoSecondPassCancellableCheckpointRetainsMusicAndIntroHistory"
+      ],
+      "log": "control-retire-intro-on-proposal.jsonl",
+      "sha256": "d36b4f5f4186dc2d37c2821b1a266f90a7f43c2d18719ee3191382906271d1bd",
+      "mutated_sha256": {
+        "v2/internal/game/scripts/echo_chamber.js": "a416a1c7ef85b81ae57639535c0d00ed3dccece1e355b1349d6e4aa1b7ba6868",
+        "v2/internal/bap/echo_chamber.go": "92eca0e9c723095b4169cd5067cc0dfb969099ab72d863ccfe0d0120f9b83939"
+      }
+    },
+    {
+      "control": "organic-too-early",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "TestEchoSecondPassTravelNarrationUses",
+        "-count=1",
+        "-timeout=60s",
+        "-json"
+      ],
+      "exit_code": 1,
+      "failed": [
+        "TestEchoSecondPassTravelNarrationUsesEarnedEventsAndRetainsOccurrence"
+      ],
+      "log": "control-organic-too-early.jsonl",
+      "sha256": "9eabd54d3590cc0303eecba2089945bdd9655059f8054647b9c8ec873bdc1130",
+      "mutated_sha256": {
+        "v2/internal/game/scripts/echo_chamber.js": "f13bb18f62d668a70c924d27e586db4ddd5a2795d3950a6c421a532890213d2b",
+        "v2/internal/bap/echo_chamber.go": "92eca0e9c723095b4169cd5067cc0dfb969099ab72d863ccfe0d0120f9b83939"
+      }
+    },
+    {
+      "control": "omit-bridge",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "TestEchoSecondPassTravelNarrationUses",
+        "-count=1",
+        "-timeout=60s",
+        "-json"
+      ],
+      "exit_code": 1,
+      "failed": [
+        "TestEchoSecondPassTravelNarrationUsesEarnedEventsAndRetainsOccurrence"
+      ],
+      "log": "control-omit-bridge.jsonl",
+      "sha256": "258eb63296dbf43ed5d8852d407dba2d4d910722cf53303bc90e6e6f6381d932",
+      "mutated_sha256": {
+        "v2/internal/game/scripts/echo_chamber.js": "7d30cf2ab3767c65fa43c3a0874eb1b50ab5c0b9a359ff6a6a45a652bf1cc6e7",
+        "v2/internal/bap/echo_chamber.go": "92eca0e9c723095b4169cd5067cc0dfb969099ab72d863ccfe0d0120f9b83939"
+      }
+    },
+    {
+      "control": "swap-travel-cues",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "TestEchoSecondPassTravelNarrationUses|TestEchoSecondPassExport",
+        "-count=1",
+        "-timeout=60s",
+        "-json"
+      ],
+      "exit_code": 1,
+      "failed": [
+        "TestEchoSecondPassTravelNarrationUsesEarnedEventsAndRetainsOccurrence"
+      ],
+      "log": "control-swap-travel-cues.jsonl",
+      "sha256": "d2a3cd8c2c6cf82dfc1c0c4e421f7a9d9db8b57f438d70546e54ab64880bbd95",
+      "mutated_sha256": {
+        "v2/internal/game/scripts/echo_chamber.js": "369595e6d9a87614a85e837572437c1d371b73e08ed8883cd8acf5c6d9bb64d4",
+        "v2/internal/bap/echo_chamber.go": "92eca0e9c723095b4169cd5067cc0dfb969099ab72d863ccfe0d0120f9b83939"
+      }
+    }
+  ],
+  "production_restored": true
+}

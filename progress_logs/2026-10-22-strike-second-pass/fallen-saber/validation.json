@@ -1,0 +1,159 @@
+{
+  "cohorts": {
+    "intake": {
+      "log": "intake-tests.jsonl",
+      "pass": 145,
+      "failed": [],
+      "log_sha256": "21aeafd70108174c5fa0dbcc4d17639c52b7f208197bb963e8b800876a120d29",
+      "runtime_emissions": 33,
+      "vo_controller_output_counts": {
+        "possible_binding_emitted_unresolved_action_role": 5,
+        "not_scored_identity_unresolved": 706
+      },
+      "f11_controller_output_counts": {
+        "not_scored_identity_unresolved": 195,
+        "unknown_runtime_controller_semantics": 6
+      }
+    },
+    "candidate": {
+      "log": "final-tests.jsonl",
+      "pass": 194,
+      "failed": [],
+      "log_sha256": "e182b528e2764030ac759605832e8b29348c2805b78cdcedf6d7d49b8134b7f1",
+      "runtime_emissions": 33,
+      "vo_controller_output_counts": {
+        "possible_binding_emitted_unresolved_action_role": 5,
+        "not_scored_identity_unresolved": 706
+      },
+      "f11_controller_output_counts": {
+        "not_scored_identity_unresolved": 195,
+        "unknown_runtime_controller_semantics": 6
+      }
+    },
+    "f11-omission": {
+      "log": "f11-omission-control.jsonl",
+      "pass": 1,
+      "failed": [
+        "TestFallenSaberMusicEarnedWarsatCarryBossAndCleanup",
+        "TestFallenSaberMusicFreshIntroRetiresOnDepartureCombatAndWipe",
+        "TestFallenSaberMusicRetainsArgumentsAcrossActualReplacementAndResume"
+      ],
+      "log_sha256": "ccf1a82d8784ba59a859b48cf1f7e77d6f098f90d64cda49c5fc33da76a2761f",
+      "runtime_emissions": 33,
+      "vo_controller_output_counts": {
+        "possible_binding_emitted_unresolved_action_role": 5,
+        "not_scored_identity_unresolved": 706
+      },
+      "f11_controller_output_counts": {
+        "not_scored_identity_unresolved": 195,
+        "unknown_runtime_controller_semantics": 6
+      }
+    },
+    "old-policy": {
+      "log": "old-policy-final-tests.jsonl",
+      "pass": 1,
+      "failed": [
+        "TestFallenSaberSecondPassArcHallReentryPreservesLivingGeneration"
+      ],
+      "log_sha256": "018e728f9cb84b5b9e2aa84544f843c2be4779347333acdefc1ae0ccd68d11b4"
+    }
+  },
+  "audio_evaluator_runs": [
+    {
+      "command": [
+        "python3",
+        "tools/encounter_audio_evidence.py",
+        "evaluate",
+        "--ledger",
+        "/mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/fallen-saber/frozen-vo-ledger.json.gz",
+        "--candidate",
+        "/mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/fallen-saber/intake-runtime.json",
+        "--coverage",
+        "/mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/fallen-saber/frozen-vo-coverage.json",
+        "--out",
+        "/mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/fallen-saber/intake-vo-feedback.json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "python3",
+        "tools/encounter_audio_evidence.py",
+        "evaluate",
+        "--ledger",
+        "/mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/fallen-saber/frozen-f11-ledger.json.gz",
+        "--candidate",
+        "/mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/fallen-saber/intake-runtime.json",
+        "--coverage",
+        "/mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/fallen-saber/frozen-f11-coverage.json",
+        "--out",
+        "/mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/fallen-saber/intake-f11-feedback.json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "python3",
+        "tools/encounter_audio_evidence.py",
+        "evaluate",
+        "--ledger",
+        "/mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/fallen-saber/frozen-vo-ledger.json.gz",
+        "--candidate",
+        "/mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/fallen-saber/candidate-runtime.json",
+        "--coverage",
+        "/mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/fallen-saber/frozen-vo-coverage.json",
+        "--out",
+        "/mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/fallen-saber/candidate-vo-feedback.json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "python3",
+        "tools/encounter_audio_evidence.py",
+        "evaluate",
+        "--ledger",
+        "/mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/fallen-saber/frozen-f11-ledger.json.gz",
+        "--candidate",
+        "/mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/fallen-saber/candidate-runtime.json",
+        "--coverage",
+        "/mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/fallen-saber/frozen-f11-coverage.json",
+        "--out",
+        "/mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/fallen-saber/candidate-f11-feedback.json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "python3",
+        "tools/encounter_audio_evidence.py",
+        "evaluate",
+        "--ledger",
+        "/mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/fallen-saber/frozen-vo-ledger.json.gz",
+        "--candidate",
+        "/mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/fallen-saber/f11-omission-runtime.json",
+        "--coverage",
+        "/mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/fallen-saber/frozen-vo-coverage.json",
+        "--out",
+        "/mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/fallen-saber/f11-omission-vo-feedback.json"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "python3",
+        "tools/encounter_audio_evidence.py",
+        "evaluate",
+        "--ledger",
+        "/mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/fallen-saber/frozen-f11-ledger.json.gz",
+        "--candidate",
+        "/mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/fallen-saber/f11-omission-runtime.json",
+        "--coverage",
+        "/mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/fallen-saber/frozen-f11-coverage.json",
+        "--out",
+        "/mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/fallen-saber/f11-omission-f11-feedback.json"
+      ],
+      "exit_code": 0
+    }
+  ]
+}

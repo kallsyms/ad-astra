@@ -1,0 +1,369 @@
+{
+  "immutable_bundle": "progress_logs/2026-10-22-audio-rollout/assets/strikes/will-of-crota/catalog-bundle.json.gz",
+  "immutable_bundle_sha256": "40dfb27eda03ec639f7638360336aca38de6afc7cf5ebf2b37cf4e87d3266903",
+  "controllers": [
+    {
+      "key": "7edbc161:5:25",
+      "name": "phase04.pf_md_020_30._dialog_sequence",
+      "catalog": "will-of-crota",
+      "scenario": "80cb8120",
+      "sequence_resource": "80cc086a",
+      "components": [
+        {
+          "index": 0,
+          "resource": "80aad783",
+          "layout": {
+            "initial_state": {
+              "offset": 60,
+              "schema": "8080080f"
+            },
+            "runtime": {
+              "offset": 80,
+              "schema": "80800660"
+            },
+            "definition": {
+              "offset": 148,
+              "schema": "80800617"
+            },
+            "interfaces": [
+              {
+                "offset": 80,
+                "schema": "80800660",
+                "unknown_08": 1
+              }
+            ]
+          },
+          "payload_unresolved": true
+        },
+        {
+          "index": 1,
+          "resource": "80cc0876",
+          "layout": {
+            "initial_state": {
+              "offset": 60,
+              "schema": "8080043f"
+            },
+            "runtime": {
+              "offset": 80,
+              "schema": "8080079a"
+            },
+            "definition": {
+              "offset": 632,
+              "schema": "80800610"
+            },
+            "interfaces": [
+              {
+                "offset": 80,
+                "schema": "8080079a",
+                "unknown_08": 65539
+              }
+            ]
+          },
+          "events": {
+            "triggers": [
+              {
+                "index": 0,
+                "offset": 1032,
+                "schema": "808007b0",
+                "name_hash": "811c9dc5",
+                "dispatch_kind": 0,
+                "delay_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "duration_seconds": [
+                  4.034999847412109,
+                  4.034999847412109
+                ],
+                "unknown_04": "ff00ffff",
+                "flags_08": "00000000",
+                "unknown_1d": "000000",
+                "children": [
+                  {
+                    "group": "one_shots",
+                    "index": 0,
+                    "unknown_01": 0
+                  }
+                ]
+              }
+            ],
+            "sustained": [],
+            "one_shots": [
+              {
+                "index": 0,
+                "offset": 1144,
+                "schema": "808007aa",
+                "name_hash": "6d754dfe",
+                "dispatch_kind": 5,
+                "delay_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "duration_seconds": [
+                  4.034999847412109,
+                  4.034999847412109
+                ],
+                "unknown_04": "00000000",
+                "flags_08": "00000000",
+                "unknown_1d": "000000",
+                "unknown_20": "efcd14be",
+                "audio_subtitle_fields": [
+                  {
+                    "role": "primary",
+                    "offset": 1180,
+                    "audio_resource": "ffffffff",
+                    "string_bank": "80cc088d",
+                    "string_hash": "6d754dfe",
+                    "audio_descriptor": null,
+                    "subtitle": {
+                      "bank": "80cc088d",
+                      "language": "english",
+                      "language_resource": "80cc0af2",
+                      "hash": "6d754dfe",
+                      "resolved": true,
+                      "text_sha256": "da51f658b35c9e274e0386c0d739f5eebbe895b701154b3a5af87e7528536651",
+                      "character_count": 68
+                    }
+                  },
+                  {
+                    "role": "alternate",
+                    "offset": 1192,
+                    "audio_resource": "ffffffff",
+                    "string_bank": "ffffffff",
+                    "string_hash": "811c9dc5",
+                    "audio_descriptor": null,
+                    "subtitle": null
+                  }
+                ],
+                "selection_policy_unresolved": true
+              }
+            ],
+            "inputs": []
+          }
+        }
+      ],
+      "source_definitions": [
+        {
+          "object_tag": "80cc080e",
+          "object_sha256": "50c7b5a6f49ba02a84eeaf2709617116b03030326c2fd6d19dbc24c1d1070ef4",
+          "config_tag": "80cc3d2d",
+          "config_sha256": "2f76b6720b604adb88ac995f792b46bb9c9d18f0067eb9045a7b02c570aa85d0",
+          "descriptor_offset": 404,
+          "component_class": "808026b9",
+          "placed_tag": "80cc3cf3",
+          "placement_map": -1,
+          "placement_phase_hash": "45bc13aa",
+          "placement_phase_names": [
+            "phase04"
+          ],
+          "sequence_definition": {
+            "component_base": 404,
+            "resource_field_offset": 68,
+            "resource_tag": "80cc086a",
+            "duration_field_offset": 72,
+            "duration": 4.034999847412109,
+            "mode_field_offset": 84,
+            "mode": 0,
+            "semantics_evidence": "progress_logs/2026-09-17-sequence-clock-consumer.md",
+            "target_in_verified_cohort": false,
+            "target_class": null,
+            "target_sha256": null,
+            "resource_word": "80cc086a",
+            "reference_state": "tag_reference_outside_verified_cohort"
+          }
+        }
+      ]
+    },
+    {
+      "key": "63a7c9c8:5:9",
+      "name": "md_010_60",
+      "catalog": "will-of-crota",
+      "scenario": "80cb8120",
+      "sequence_resource": "80cc3d54",
+      "components": [
+        {
+          "index": 0,
+          "resource": "80aad783",
+          "layout": {
+            "initial_state": {
+              "offset": 60,
+              "schema": "8080080f"
+            },
+            "runtime": {
+              "offset": 80,
+              "schema": "80800660"
+            },
+            "definition": {
+              "offset": 148,
+              "schema": "80800617"
+            },
+            "interfaces": [
+              {
+                "offset": 80,
+                "schema": "80800660",
+                "unknown_08": 1
+              }
+            ]
+          },
+          "payload_unresolved": true
+        },
+        {
+          "index": 1,
+          "resource": "80cc3d68",
+          "layout": {
+            "initial_state": {
+              "offset": 60,
+              "schema": "8080043f"
+            },
+            "runtime": {
+              "offset": 80,
+              "schema": "8080079a"
+            },
+            "definition": {
+              "offset": 632,
+              "schema": "80800610"
+            },
+            "interfaces": [
+              {
+                "offset": 80,
+                "schema": "8080079a",
+                "unknown_08": 65539
+              }
+            ]
+          },
+          "events": {
+            "triggers": [
+              {
+                "index": 0,
+                "offset": 1032,
+                "schema": "808007b0",
+                "name_hash": "811c9dc5",
+                "dispatch_kind": 0,
+                "delay_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "duration_seconds": [
+                  7.25600004196167,
+                  7.25600004196167
+                ],
+                "unknown_04": "ff00ffff",
+                "flags_08": "00000000",
+                "unknown_1d": "000000",
+                "children": [
+                  {
+                    "group": "one_shots",
+                    "index": 0,
+                    "unknown_01": 0
+                  }
+                ]
+              }
+            ],
+            "sustained": [],
+            "one_shots": [
+              {
+                "index": 0,
+                "offset": 1144,
+                "schema": "808007aa",
+                "name_hash": "30f28b47",
+                "dispatch_kind": 5,
+                "delay_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "duration_seconds": [
+                  7.25600004196167,
+                  7.25600004196167
+                ],
+                "unknown_04": "00000000",
+                "flags_08": "00000000",
+                "unknown_1d": "000000",
+                "unknown_20": "25a88a14",
+                "audio_subtitle_fields": [
+                  {
+                    "role": "primary",
+                    "offset": 1180,
+                    "audio_resource": "80cc3d7a",
+                    "string_bank": "80cc088d",
+                    "string_hash": "30f28b47",
+                    "audio_descriptor": {
+                      "resource": "80cc3d7a",
+                      "identifier": "30f28b47",
+                      "unknown_08": "811c9dc5",
+                      "payload_reference_words_unresolved": [
+                        {
+                          "offset": 28,
+                          "word": "80cbe53f"
+                        },
+                        {
+                          "offset": 32,
+                          "word": "80cbe540"
+                        }
+                      ],
+                      "payload_array_words_unresolved": [
+                        "80cbe541"
+                      ]
+                    },
+                    "subtitle": {
+                      "bank": "80cc088d",
+                      "language": "english",
+                      "language_resource": "80cc0af2",
+                      "hash": "30f28b47",
+                      "resolved": true,
+                      "text_sha256": "aab57c9d078c8522c6094fee3deea7751e585cf65a66c6788d2e0d3a1c03c031",
+                      "character_count": 85
+                    }
+                  },
+                  {
+                    "role": "alternate",
+                    "offset": 1192,
+                    "audio_resource": "ffffffff",
+                    "string_bank": "ffffffff",
+                    "string_hash": "811c9dc5",
+                    "audio_descriptor": null,
+                    "subtitle": null
+                  }
+                ],
+                "selection_policy_unresolved": true
+              }
+            ],
+            "inputs": []
+          }
+        }
+      ],
+      "source_definitions": [
+        {
+          "object_tag": "80cb9d79",
+          "object_sha256": "e497bdf9fbd92151e4b8b4c9aca03591da9b49c82b2247aad6dad738edc5e2a4",
+          "config_tag": "80cc3d3c",
+          "config_sha256": "b1f699a24e06795e71242a9c29f7485175dbbbc71c323b25cfd904f2bbfff266",
+          "descriptor_offset": 404,
+          "component_class": "808026b9",
+          "placed_tag": "80cc3d02",
+          "placement_map": -1,
+          "placement_phase_hash": "811c9dc5",
+          "placement_phase_names": [],
+          "sequence_definition": {
+            "component_base": 404,
+            "resource_field_offset": 68,
+            "resource_tag": "80cc3d54",
+            "duration_field_offset": 72,
+            "duration": 7.25600004196167,
+            "mode_field_offset": 84,
+            "mode": 1,
+            "semantics_evidence": "progress_logs/2026-09-17-sequence-clock-consumer.md",
+            "target_in_verified_cohort": false,
+            "target_class": null,
+            "target_sha256": null,
+            "resource_word": "80cc3d54",
+            "reference_state": "tag_reference_outside_verified_cohort"
+          }
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "Existing independent bundle reused unchanged; no waveform scan or original audio oracle reclassification.",
+    "The local phase04 action has primary audio_resource ffffffff and resolved subtitle only."
+  ]
+}

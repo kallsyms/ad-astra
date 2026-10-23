@@ -1,0 +1,78 @@
+import collections
+import gzip
+import hashlib
+import json
+import pathlib
+
+ROOT = pathlib.Path('/tmp/d1-mission-second-pass-20261023/wolves-gambit')
+ASSETS = pathlib.Path('/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/assets/wolves-gambit')
+BASELINE = pathlib.Path('/tmp/d1-strike-second-pass-20261022/integration-final/source')
+
+
+def read(path):
+    return json.load(gzip.open(path) if str(path).endswith('.gz') else open(path))
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def pins(root):
+    return {str(f.relative_to(root)): sha(f.read_bytes()) for f in sorted(root.rglob('*')) if f.is_file() and '__pycache__' not in f.parts}
+
+
+baseline = pins(BASELINE)
+tested = pins(ROOT / 'source')
+assert baseline == tested and len(baseline) == 3626
+manifest = sha(json.dumps(baseline, sort_keys=True, separators=(',', ':')).encode())
+assert manifest == '6abbd7ef571514abc8a899336fc1ba896c012ef9fe3e2dfea879d4e8e01794eb'
+receipt = {'baseline': str(BASELINE), 'tested_source': str(ROOT / 'source'), 'baseline_files': len(baseline), 'tested_files': len(tested), 'differences': [], 'files': baseline, 'excluded': ['generated __pycache__'], 'baseline_manifest_sha256': manifest, 'intake_receipt': 'intake-receipt.json', 'no_source_overlay': True}
+(ROOT / 'source-receipt.json').write_text(json.dumps(receipt, indent=2) + '\n')
+
+current = read(ROOT / 'export-current/runtime.json')
+frozen = read(ASSETS / 'after-final-runtime.json.gz')
+assert current == frozen
+commands = read(ROOT / 'export-current/commands.json')
+assert commands == read(ASSETS / 'after-final-commands.json.gz')
+assert (ROOT / 'export-current/runtime.json').read_bytes() == gzip.decompress((ASSETS / 'after-final-runtime.json.gz').read_bytes())
+assert (ROOT / 'export-current/commands.json').read_bytes() == gzip.decompress((ASSETS / 'after-final-commands.json.gz').read_bytes())
+
+feedback = read(ROOT / 'audio-feedback.json')
+old_feedback = read(ASSETS / 'after-final-audio-feedback.json.gz')
+assert {k: v for k, v in feedback.items() if k != 'provenance'} == {k: v for k, v in old_feedback.items() if k != 'provenance'}
+new_pins = {row['kind']: row for row in feedback['provenance']}
+old_pins = {row['kind']: row for row in old_feedback['provenance']}
+assert new_pins.keys() == old_pins.keys()
+verified_payloads = []
+for kind, row in new_pins.items():
+    path = pathlib.Path(row['path'])
+    data = path.read_bytes()
+    assert sha(data) == row['sha256']
+    payload = gzip.decompress(data) if path.suffix == '.gz' else data
+    old_path = pathlib.Path(old_pins[kind]['path'])
+    old_data = old_path.read_bytes()
+    assert sha(old_data) == old_pins[kind]['sha256']
+    old_payload = gzip.decompress(old_data) if old_path.suffix == '.gz' else old_data
+    assert payload == old_payload
+    verified_payloads.append({'kind': kind, 'payload_sha256': sha(payload), 'current_container_sha256': row['sha256'], 'frozen_container_sha256': old_pins[kind]['sha256']})
+
+rows = [json.loads(line) for line in open(ROOT / 'focused-tests.jsonl')]
+passed = [r for r in rows if r.get('Action') == 'pass' and 'Test' in r]
+assert len(current['gameplay_checks']) == 7 and all(current['gameplay_checks'].values())
+comparison = {
+    'production_changes': [], 'test_source_changes': [],
+    'runtime_complete_json_equal': True, 'runtime_and_command_export_bytes_equal': True,
+    'presentation_nonrefresh_records_equal': len(current['presentation_emissions']),
+    'presentation_record_markers': dict(collections.Counter(str(r['marker']) for r in current['presentation_emissions'])),
+    'all_seven_declared_gameplay_checks_equal_and_true': True,
+    'commands_logged_at_direct_dispatch_drains_equal': len(commands),
+    'command_log_limit': 'Existing exporter logs direct semantic-dispatch drains; native-input drains are reflected in actual F5 writer output/gameplay checks, not appended to this13-command list. No complete VM-command-trace claim.',
+    'complete_substantive_audio_feedback_equal': True,
+    'audio_counts': feedback['controller_output_counts'],
+    'audio_provenance_payload_pins_verified': verified_payloads,
+    'focused_cases_and_subcases': len(passed),
+    'focused_top_level': sum('/' not in r['Test'] for r in passed),
+    'native_acceptance': 'No new physical or audible acceptance; retained custom-server trials are not retail Oracle cadence or quota oracles.',
+}
+(ROOT / 'comparison.json').write_text(json.dumps(comparison, indent=2) + '\n')
+print(json.dumps(comparison, indent=2))

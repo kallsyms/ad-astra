@@ -1,0 +1,104 @@
+{
+  "format_version": 1,
+  "status": "ready_for_parent_review",
+  "activity": "blighted-chalice",
+  "ordinary_node": 335,
+  "scope": "music_only",
+  "remote": "/tmp/d1-music-trigger-20261022-blighted-chalice/source",
+  "seed": "/tmp/d1-strike-audio-integration-20261022",
+  "source_copy": "rsync -a --delete internal v2 testdata go.mod go.sum to unique owned source; archived report driver copied separately",
+  "tests": {
+    "command": "go test ./v2/internal/bap ./v2/internal/game -run \"TestBlightedChalice|TestMusic|TestStoppedMusic\" -count=1 -v",
+    "exit_code": 0,
+    "top_level_passes": 35,
+    "all_cases_passed": 92,
+    "main_selected_writer_f11_records": 60,
+    "actual_primary_replacement": true,
+    "full_runtime_checks_before": 12,
+    "full_runtime_checks_after": 14,
+    "full_runtime_effects_before": 5,
+    "full_runtime_effects_after": 17,
+    "unchanged_f5_speech_effects": 5
+  },
+  "control": {
+    "command": "go test ./v2/internal/bap ./v2/internal/game -run \"TestBlightedChaliceMusicEarnedProgressAndLifecycleThroughSelectedWriter|TestBlightedChaliceRequiresEarnedDepositsAndBoundBossDeath\" -count=1 -v",
+    "scope": "Only prior script replaces current script in owned scratch; current code restored before final passing run",
+    "music_test_expected_failure": "Published [0] instead of earned [2]",
+    "existing_gameplay_test": "PASS"
+  },
+  "feedback": {
+    "observations": 280,
+    "reviewed_positives": 16,
+    "old_vo_observations_preserved": 190,
+    "old_vo_observations_equal": true,
+    "identical_trusted_coverage": true,
+    "before": {
+      "not_scored_identity_unresolved": 264,
+      "compatible_controller_emitted": 12,
+      "unknown_runtime_controller_semantics": 4
+    },
+    "after": {
+      "not_scored_identity_unresolved": 264,
+      "compatible_controller_emitted": 12,
+      "unknown_runtime_controller_semantics": 4
+    },
+    "f11": "Ungraded separately; complete potential emissions retained without marker or StartTick",
+    "source_clock": "Original full media offset0/rate1; synthetic driver steps never mapped to video seconds"
+  },
+  "additional_tracked_fixtures_outside_minimal_go_tree": [],
+  "owned_production_and_tests": [
+    "v2/internal/game/scripts/blighted_chalice.js",
+    "v2/internal/game/blighted_chalice_definition.go",
+    "v2/internal/bap/blighted_chalice.go",
+    "v2/internal/bap/blighted_chalice_effects.go",
+    "v2/internal/bap/blighted_chalice_music_test.go"
+  ],
+  "source_hashes": {
+    "v2/internal/game/scripts/blighted_chalice.js": "ca96f4e6000e603a7a3496496764a3b1fba094c856a5459702316a7ddad9d63d",
+    "v2/internal/game/blighted_chalice_definition.go": "240877e4a9a6ab7fff97a5cec6060bbeea6dbb5c5f7c5edf2178daef3feadb96",
+    "v2/internal/bap/blighted_chalice.go": "654fc0d90a0c2b27075d1e13aa5ec9c38496bcc04c01cb338bae29af8d69c172",
+    "v2/internal/bap/blighted_chalice_effects.go": "ae53b14b55ad1eb277421dad18efe0e7bb93296070b810f60a7a05f4ea7e7b94",
+    "v2/internal/bap/blighted_chalice_music_test.go": "a87980bf6b21354583f6e32bb4006df265735c6ef8e0ae8564a93cceca711c02",
+    "v2/internal/bap/mission_music_commands.go": "8fd4a20f094fd4262f9faa0c5bd0c1db1e14c9b0e3ee6f2c0b090bf2dbdf4e61",
+    "v2/internal/bap/music_sensor_state.go": "fd68daf46854f9025e984bf60b8963d1ff0625f450106a7f7170fad351b6f40b",
+    "v2/internal/bap/music_sensor_state_test.go": "11f745c3ed773e04fd7136ad2bfee0c8ed2d971288177eda2805946934ed53bd",
+    "v2/internal/bap/mission_music_publication_test.go": "eeb15f9ee6fcc81badab69c1c6ce9b3c4447cc84dab31ee841039fb4d391204c",
+    "v2/internal/bap/retail_presentation_harness_test.go": "9c623ec0a4e099768e448e84e219e2e4ccf4288819d7618b5e2a01838b755206",
+    "v2/internal/bap/guardian_command_state.go": "7fcadb1eb97b6a61251dd45c7c05da4cd6c540486afdc5d58c62aa8512709fd6",
+    "v2/internal/bap/content/music_controllers.json": "d368b2c0b31099a2ff7396e9274be5fa0cb720bd16d6e99aae215137a99aade8",
+    "tools/encounter_audio_evidence.py": "08059bd16ffd0fb4088621eb87868d5ab5564bf18a3b22687e0ed5c5a2d19cdb",
+    "v2/internal/bap/testdata/music-family11-schema.json": "edba083daa505cd337641cd59a9164dde0e18247cbcea7e425766f90ef14acab"
+  },
+  "local_remote_hashes_verified": 12,
+  "artifacts": {
+    "checks.log.gz": "879edf61b5e338b965f6f3fa39f2071d5b133b0dea961347d236273c6d73b811",
+    "audio-ledger.json.gz": "9c56933da0fbdfa725a67ee415c39036f0e2c883c22531d371137d2b37a7b769",
+    "feedback-after.json.gz": "40d799eb6892fb3c1acc3dfa55458f269154e75c24acaf6439d7646e0d236e93",
+    "source-branch-summary.json": "976aa5ec07a73554ee58cabc9a50660472bba35e70d2a750def41cb602646db9",
+    "feedback-before.json.gz": "ba85c19d18d0245a10dc2a227942b60e8fe3be9f6cf30ae00a5aa7d184245495",
+    "reviews.json": "d6e002e110dfcba3b3c8b1e6058406bff4234a8f41a7eb9a6fcc11bf2b93009a",
+    "wxIokoKtOTI-f11-matches.json.gz": "73a84c82c7e8e19c802410f25b8ae1794a77da6e92774ac48f57e9ff6235bf06",
+    "full-mission-runtime_test.go.txt": "2eb102b1903396ce77e800de78c3558a18059323180f859f3d24b175297f1e0d",
+    "runtime-before.json.gz": "30dbe2eff637b57c3ce1255d27a92256baf5559a63d45c3f0f618eda2026f1cb",
+    "frame-manifest.json": "f771c5be63582d1b418458c02c51418af79e24004addef019366b745f6b13f4a",
+    "trusted-controller-coverage.json": "45803cb9f4ad38ae2f7c8fe0a82517818a5f660b50bade356ce7d7589121a6fb",
+    "runtime-after.json.gz": "7a2c60c4a2fff7e92d5b7bbe2b3e95d4aa852ea540c7396d9830d094841909a7",
+    "f11-bundle.json.gz": "22e23545c4d755018096747d24cbb945280b85bb0013b65b86744a69d5df3f7a",
+    "README.md": "c5a41d505d956adca85472b9c895d0da3332ce1ff34a88e344dcc83bde7c7dd3",
+    "old-script-control.log.gz": "18bfa620c7a423a839282d3a3f25df8980d5c7f4d09d26a711c7c37b83e84f5f",
+    "gRMuv8Ikcfw-f11-matches.json.gz": "58aa8044a55284c4ce4fb0617cd18b4e501e111db9e8721a9b31043e2042bcfc"
+  },
+  "checks": {
+    "gofmt_owned_go": "PASS",
+    "git_diff_check_owned": "PASS",
+    "json_parse_all_report_files": "PASS"
+  },
+  "limits": [
+    "No RPCS3/native audio execution/acoustic acceptance",
+    "Ordinary primary selection/build not filmed; secondary explicitly quest, audio/route only",
+    "Original mission producer unrecovered; event anchors are bounded reconstruction",
+    "Final-quarter and terminal row triggers lower-confidence; alternatives retained",
+    "Rows1 and4 unused; global bank State556e3739 condition not forced",
+    "Complete configured [0] close is distinct from authored ending32 and F5 secondary-event fades"
+  ]
+}

@@ -21,7 +21,7 @@ func TestStrikeRestrictedTravelRecovery(t *testing.T) {
 			case "launch-tubes":
 				trial = newEarnedCheckpointTrial(t, shadowThiefDefinition(), shadowThiefSpec())
 				current = 24
-				expected = []string{"encounter.activate/launch-tubes", "objective.activate/approach"}
+				expected = []string{"encounter.activate/music/intro-stop", "encounter.activate/launch-tubes", "objective.activate/approach"}
 			case "engineering", "dig_site":
 				trial = newEarnedCheckpointTrial(t, nexusDefinition(), nexusSpec())
 				trial.send("strike.scene.ready", map[string]any{"id": "engineering"})
@@ -78,7 +78,7 @@ func TestStrikeRestrictedTravelRecovery(t *testing.T) {
 				trial.send("strike.scene.ready", map[string]any{"id": "hold"})
 				trial.killFixed(96, "tank")
 				current, earnedField = 88, "tankComplete"
-				expected = []string{"objective.activate/arena", "encounter.activate/deck"}
+				expected = []string{"encounter.activate/music/silent", "objective.activate/arena", "encounter.activate/deck"}
 			}
 			trial.send("strike.scene.ready", map[string]any{"id": target})
 			before := trial.runtime.Snapshot().State
@@ -206,6 +206,9 @@ func TestWintersRunApproachAndEarnedAshRecovery(t *testing.T) {
 				expected := []string{"objective.activate/approach", "encounter.activate/winters_lair"}
 				if ash {
 					expected = []string{"objective.activate/travel", "encounter.activate/ash_coves"}
+				}
+				if !taken {
+					expected = []string{"encounter.activate/music_stop", expected[0], "encounter.activate/music", expected[1]}
 				}
 				if !reflect.DeepEqual(earnedCheckpointObjectives(commands), expected) {
 					t.Fatal("travel retry admitted an earlier wave", earnedCheckpointObjectives(commands))

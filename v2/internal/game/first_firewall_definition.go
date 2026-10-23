@@ -91,7 +91,7 @@ func FirstFirewallDefinition() Definition {
 		Activity: "first-firewall", Source: AuthoredStrikeScript("var FirstFirewallWaves = " + string(waves) + ";\nvar FirstFirewallCohorts = " + string(cohorts) + ";\n" + firstFirewallSource),
 		Commands: []CommandCapability{
 			{Type: "objective.activate", Names: []string{"approach", "console", "defend"}},
-			{Type: "encounter.activate", Names: []string{"current", "finished"}},
+			{Type: "encounter.activate", Names: []string{"current", "finished", "music/rasputin", "music/stop", "presentation/lights-restored", "presentation/outro"}},
 			{Type: "activity.stats", Names: []string{"current"}},
 			{Type: "activity.complete", Names: []string{"first-firewall"}},
 			{Type: "activity.results", Names: []string{"first-firewall"}},

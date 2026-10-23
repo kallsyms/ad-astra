@@ -1,0 +1,24 @@
+{
+  "format_version": 1,
+  "status": "pass",
+  "scope": "Ordinary291-only Shield Family11 source-backed music reconstruction; no native/RPCS3 playback claim",
+  "command": "go test ./v2/internal/game ./v2/internal/bap -run \"^Test(ShieldBrothers|DreadnaughtStrike|MusicAuthority)\" -count=1 -v",
+  "top_level_passes": 20,
+  "passes_including_subtests": 28,
+  "focused_log": "f11-focused-final.log",
+  "removal_control": "f11-removal-control.json",
+  "restored_writer_log": "f11-restored.log",
+  "formatting": "gofmt clean",
+  "diff_check": "owned tracked-file diff clean",
+  "tested_sources": "f11-tested-source-hashes.json",
+  "full_gameplay_steps": 27,
+  "preserved_voice_emissions": 9,
+  "writer_records": 36,
+  "writer_refresh_records": 24,
+  "limits": [
+    "Synthetic admitted combat/interaction inputs; native-shaped Started scene admission through actual adapter",
+    "Actual selected writer and serialized Family11 authority; native handle/audio continuity grounded in separately archived native source",
+    "Known nonfatal generic test-fixture transport-sequence persistence warnings; real completion/rewards/results still succeed",
+    "Generic F11 audio grading remains explicitly unknown; no recording clock assigned"
+  ]
+}

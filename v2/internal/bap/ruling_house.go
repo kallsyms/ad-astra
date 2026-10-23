@@ -37,6 +37,7 @@ func rulingHouseLifetime(phase int32) ActivityLifetimeState {
 func rulingHouseDefinition() activityDefinition {
 	spec := rulingHouseSpec()
 	adapter := spec.adapter()
+	adapter.Input = rulingHouseMonitorInput(adapter.Input)
 	adapter.Startup = &destinationStartupDefinition{
 		ObjectiveRegistry: rulingHouseMission,
 		ObjectiveName:     "phase_hive_shore.obj_m7_o1a._player_objective",
@@ -103,6 +104,11 @@ func rulingHouseSpec() authoredStrikeSpec {
 					Name: group.Name, Family: 1})
 			}
 		}
+		for _, trigger := range rulingHouseAVTriggers {
+			if trigger.Map == m {
+				scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: trigger.ID, Registry: trigger.Registry, Name: trigger.Name, Family: 29})
+			}
+		}
 		spec.Scenes = append(spec.Scenes, scene)
 	}
 	return spec
@@ -111,26 +117,32 @@ func rulingHouseSpec() authoredStrikeSpec {
 func rulingHouseInitial(scene packageSceneDefinition) ([]namedSensorInitialState, []storySensorCommand, error) {
 	life := rulingHouseLifetime(0)
 	life.MapBubble = scene.MapBubble
-	return authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
+	states, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
 		Registries: []uint32{storyCommonRegistry, rulingHouseMission, rulingHouseGrottos, rulingHouseRefinery, rulingHouseCommand},
 		Lifetime:   life, EnableTriggers: false,
 	})
+	if err != nil {
+		return nil, nil, err
+	}
+	stopped, err := stoppedSequenceInitialCommands(scene, rulingHouseMission, "seq_m_cue1", "seq_m_cue2", "seq_m_cue3")
+	return states, append(commands, stopped...), err
 }
 
 func rulingHouseTriggers(snapshot map[string]any, grottos, barons bool) []storySensorCommand {
 	// These are local placements, unlike the global objective controllers.
 	// Never publish a trigger that the admitted scene does not contain.
+	commands := rulingHouseAVTriggerCommands(snapshot)
 	switch rulingHouseSceneMap(snapshot) {
 	case 15:
-		return []storySensorCommand{{Role: 1, Registry: rulingHouseMission,
+		return append(commands, storySensorCommand{Role: 1, Registry: rulingHouseMission,
 			Name: "phase_hive_shore.obj_m7_o1a._player_trigger", Family: 29,
-			State: TriggerInitialState{Enabled: grottos}}}
+			State: TriggerInitialState{Enabled: grottos}})
 	case 4:
-		return []storySensorCommand{{Role: 1, Registry: rulingHouseMission,
+		return append(commands, storySensorCommand{Role: 1, Registry: rulingHouseMission,
 			Name: "phase_command.obj_m7_o3b._player_trigger", Family: 29,
-			State: TriggerInitialState{Enabled: barons}}}
+			State: TriggerInitialState{Enabled: barons}})
 	default:
-		return nil
+		return commands
 	}
 }
 
@@ -206,6 +218,9 @@ func rulingHouseObjectiveCommands(id string, snapshot map[string]any) ([]storySe
 }
 
 func rulingHouseEffects(command game.Command, snapshot map[string]any) ([]storySensorCommand, error) {
+	if commands, handled := rulingHousePresentationCommands(command, snapshot); handled {
+		return commands, nil
+	}
 	if commands, handled, err := venusMarsPresentationCommands(0x0f0a7e94, command); handled {
 		return commands, err
 	}
@@ -215,17 +230,24 @@ func rulingHouseEffects(command game.Command, snapshot map[string]any) ([]storyS
 	if command.Type != "encounter.activate" {
 		return nil, nil
 	}
+	if command.Objective == "monitors" {
+		return rulingHouseMonitorCommands(snapshot), nil
+	}
+	if command.Objective == "population" || command.Objective == "retry-population" {
+		commands, err := rulingHouseCurrentPopulation(snapshot, command.Objective == "retry-population")
+		return append(commands, rulingHouseAVTriggerCommands(snapshot)...), err
+	}
 	switch command.Objective {
 	case "travel", "finished", "refinery":
 		return rulingHouseTriggers(snapshot, false, false), nil
 	case "grottos":
-		commands, err := rulingHousePopulation("grottos", snapshot)
+		commands, err := rulingHouseCurrentPopulation(snapshot, false)
 		return append(commands, rulingHouseTriggers(snapshot, true, false)...), err
 	case "kings-watch":
-		commands, err := rulingHousePopulation("kings-watch", snapshot)
+		commands, err := rulingHouseCurrentPopulation(snapshot, false)
 		return append(commands, rulingHouseTriggers(snapshot, false, true)...), err
 	case "servitor-a", "servitor-b", "barons":
-		commands, err := rulingHousePopulation(command.Objective, snapshot)
+		commands, err := rulingHouseCurrentPopulation(snapshot, false)
 		return append(commands, rulingHouseTriggers(snapshot, false, false)...), err
 	default:
 		return nil, fmt.Errorf("unknown ruling house effect %q", command.Objective)

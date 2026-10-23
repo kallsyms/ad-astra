@@ -1,0 +1,75 @@
+{
+  "runs": [
+    {
+      "variant": "consume-unready",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestAuthoredCohortCheckpointCancellationWaitsForCurrentReadyOrUnrelatedWrite/current-not-started$",
+        "-count=1",
+        "-timeout",
+        "120s",
+        "-json"
+      ],
+      "returncode": 1,
+      "mutated_file": "v2/internal/bap/authored_strike_cohort_recovery.go",
+      "mutated_sha256": "c5b42d0e548331575a3428a663d511f8094221b6cbeb56a34d7a8935e9f88ade",
+      "log": "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/the-wakening/shared-controls/consume-unready.jsonl",
+      "log_sha256": "49f39f84ae84d3bcc99a0678580151d013a8c0d29c3ef37818e044ba2277433e",
+      "assertion_output": [
+        "    authored_strike_cohort_checkpoint_test.go:285: valid transiently unready recovery was consumed current-not-started <nil> []"
+      ]
+    },
+    {
+      "variant": "no-opt-in",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestWakeningAVNativeCancelledWipePartialProof$",
+        "-count=1",
+        "-timeout",
+        "120s",
+        "-json"
+      ],
+      "returncode": 1,
+      "mutated_file": "v2/internal/bap/the_wakening.go",
+      "mutated_sha256": "17ba292a3d954a4db80344ab336e7e4cdde4d47ee5092f923a8268089caab867",
+      "log": "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/the-wakening/shared-controls/no-opt-in.jsonl",
+      "log_sha256": "64eb60c10a853ebdd2495625188bc8630bafa1944383168deb8a08965bb3c4c9",
+      "assertion_output": [
+        "    the_wakening_av_native_test.go:326: cancelled wipe lost partial native cohort proof"
+      ]
+    },
+    {
+      "variant": "repeat-retired-refight",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestAuthoredCohortCheckpointPausePreservesProvenPartialGroup/known-retired$",
+        "-count=1",
+        "-timeout",
+        "120s",
+        "-json"
+      ],
+      "returncode": 1,
+      "mutated_file": "v2/internal/bap/authored_strike_actor_cohort.go",
+      "mutated_sha256": "eae57827aab9a1a87680fac9ede9a033b74f8ac7b5066fe3ae39d31d3950c50f",
+      "log": "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/the-wakening/shared-controls/repeat-retired-refight.jsonl",
+      "log_sha256": "0ab9d905b9eb6c257fe47b8ad999abeeccc32393fc0c2982f6bbee283d6e5b35",
+      "assertion_output": [
+        "    authored_strike_cohort_checkpoint_test.go:43: healthy pause invented recovery receipt known-retired"
+      ]
+    }
+  ],
+  "restored": {
+    "v2/internal/bap/authored_strike_cohort_recovery.go": "2b6247b39b2201a96c61d4c5d289f4a5f7834f74ced7eb2ea7268a1e8bb8152d",
+    "v2/internal/bap/the_wakening.go": "cc35b3b63763695a7d285cce3b4195218c7c0116ce94b72a6a7f91f005438bde",
+    "v2/internal/bap/authored_strike_actor_cohort.go": "253a39a3050cbc221342d65c726bed6db1e0f1e365109e1a9ab498e339f21989"
+  }
+}

@@ -8,6 +8,8 @@ func storyEffectCommands(effect string) ([]storySensorCommand, error) {
 	switch effect {
 	case "encounter.activate/presentation/wizard-warning":
 		return []storySensorCommand{primarySequenceCommand(0x8bd80dbe, "seq_d_o3_s016", 0)}, nil
+	case "encounter.activate/restoration_network_target_acknowledged":
+		return restorationNetworkAcknowledgedCommands(), nil
 	case "encounter.activate/restoration_checkpoint_entry":
 		return legacyEarthCheckpointEntryCommands("restoration")
 	case "encounter.activate/dark_checkpoint_entry":
@@ -516,27 +518,6 @@ func storyEffectCommands(effect string) ([]storySensorCommand, error) {
 				Family:   32,
 				State:    PlayerObjectiveState{Phase: 2}},
 			{Role: 1,
-				Registry: 0x0de80b0d,
-				Name:     "seq_d_o4_s01",
-				Family:   5,
-				State: SequenceSensorState{Marker: 0,
-					Arguments: []uint32{},
-					Source:    nullSensorReference()}},
-			{Role: 1,
-				Registry: 0x0de80b0d,
-				Name:     "seq_d_o4_s02",
-				Family:   5,
-				State: SequenceSensorState{Marker: 0,
-					Arguments: []uint32{},
-					Source:    nullSensorReference()}},
-			{Role: 1,
-				Registry: 0x0de80b0d,
-				Name:     "seq_m_cue1",
-				Family:   5,
-				State: SequenceSensorState{Marker: 0,
-					Arguments: []uint32{0x00000003},
-					Source:    nullSensorReference()}},
-			{Role: 1,
 				Registry: storyCommonRegistry,
 				Name:     "hard_wipe_globals",
 				Family:   34,
@@ -602,27 +583,6 @@ func storyEffectCommands(effect string) ([]storySensorCommand, error) {
 						Target: SensorReference{Registry: 0x1200a031,
 							Family: 44,
 							Index:  47}})}},
-			{Role: 2,
-				Registry: 0xd7f68da0,
-				Name:     "obj_placement_m0_5_o2._object",
-				Family:   4,
-				State: ObjectInitialState{Enabled: true,
-					Source: nil,
-					Arguments: []ObjectInitialArgument{{Filter: &ObjectFilterArgument{Field0: 1,
-						Reference: resourcePointer(StorySensorKey{Key: 0xd7f68da0,
-							Variant: 33,
-							Index:   72}),
-						Field2: 0,
-						Field3: false}},
-						{Fields: &ObjectArgumentFields{Channel0Revision: 0,
-							Channel0ImmediateRevision: 0,
-							Channel0Target:            1.0,
-							Channel1Revision:          0,
-							Channel1ImmediateRevision: 0,
-							Channel1Target:            0.0,
-							Channel2Revision:          3,
-							Channel2ImmediateRevision: 0,
-							Channel2Target:            0.0}}}}},
 			{Role: 2,
 				Registry: 0xd7f68da0,
 				Name:     "o_m0_5_map_marker",
@@ -764,6 +724,8 @@ func storyEffectCommands(effect string) ([]storySensorCommand, error) {
 		return restorationArchonRetireSupport("archon_6"), nil
 	case "encounter.activate/restoration_archon_support_retire_8":
 		return restorationArchonRetireSupport("archon_8"), nil
+	case "encounter.activate/restoration_archon_music_stop":
+		return restorationArchonMusicStopCommands(), nil
 	case "encounter.activate/restoration_archon_wave":
 		return []storySensorCommand{
 			{Role: 1,
@@ -858,13 +820,6 @@ func storyEffectCommands(effect string) ([]storySensorCommand, error) {
 				Name:     "cosmo_m0_5_phase02_hangar.obj_m0_5_generic._player_objective",
 				Family:   32,
 				State:    PlayerObjectiveState{Phase: 2}},
-			{Role: 1,
-				Registry: 0x0de80b0d,
-				Name:     "seq_m_cue1",
-				Family:   5,
-				State: SequenceSensorState{Marker: 255,
-					Arguments: []uint32{0x0000000f},
-					Source:    nullSensorReference()}},
 			{Role: 1,
 				Registry: storyCommonRegistry,
 				Name:     "hard_wipe_globals",
@@ -2731,6 +2686,10 @@ func storyEffectCommands(effect string) ([]storySensorCommand, error) {
 		}, nil
 	case "encounter.activate/warmind_guards_room":
 		return []storySensorCommand{
+			// Retail59104 arms the empty native choice before terminal59162.
+			// This earned upper-room entry is a source-volume-backed earlier
+			// reconstruction; terminal mask3 retains this activation age.
+			primarySequenceCommand(0x82945a01, "seq_m_cue2", 0, 1),
 			{Role: 1,
 				Registry: 0x85639451,
 				Name:     "sq_fallen_guards02a",

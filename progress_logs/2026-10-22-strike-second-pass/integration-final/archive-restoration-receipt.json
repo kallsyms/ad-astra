@@ -1,0 +1,21 @@
+{
+  "source": "/tmp/d1-strike-second-pass-20261022/integration-final/source",
+  "source_files": 3820,
+  "archive": "/mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/integration-final/final-tested-source.tar.gz",
+  "archive_sha256": "ff4b810f8d9978183fce6617582687a38e31adc1bd4c468824f666f2621a27f6",
+  "archive_bytes": 28695631,
+  "archive_content_verification": "Every archived regular file read and hashed against exact final manifest",
+  "actual_restore": "/tmp/d1-strike-second-pass-20261022/integration-final/go-tmp/archive-restoration",
+  "restored_files_verified": 3820,
+  "source_before_after_identical": true,
+  "final_manifest": "/mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/integration-final/source-manifest-after.json.gz",
+  "final_manifest_sha256": "979f2759afb135dbbf17fad4b09ab890c6a978f0b10d4c5768f11d4161e94e9e",
+  "binary": "/mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/integration-final/d1-v2-server",
+  "binary_sha256": "a6eb6d894e958bf89fbdf578235cc5d91ed1ce4fabf49b89b752880d3693c104",
+  "validation_boundary": "Full Go/build passed on immediate predecessor; only equivalent Echo failure-message formatting differs. Final focused Echo and full pinned staticcheck passed; every production byte unchanged.",
+  "focused_counts": {
+    "test_pass": 13,
+    "top_level_pass": 7,
+    "package_pass": 1
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "format_version": 1,
+  "recordings": [
+    {
+      "id": "33TU-Fjgnsc",
+      "platform": "PS4 explicitly in creator metadata",
+      "game_version": "TTK level36, installed PS3 patch not proved",
+      "reviewed_new_samples": "490\u2013570 every5s, 640\u2013850 every10s"
+    },
+    {
+      "id": "SdL_wsWfPik",
+      "platform": "Xbox One explicitly in creator metadata",
+      "game_version": "TTK level36, installed PS3 patch not proved",
+      "reviewed_new_samples": "480\u2013542 every2s, 610\u2013790 every5s, 514\u2013517.75 every0.25s"
+    }
+  ],
+  "reused_context": {
+    "path": "../../2026-10-22-music-trigger-pass/shield-brothers/FINAL.md",
+    "coverage": "Prior full recordings and118 context+41 dense+26 F11 samples; this pass re-viewed two dense contact sheets for Hold/scan, without claiming new full continuous viewing"
+  },
+  "findings": [
+    {
+      "id": "hold-objective-sequence",
+      "new_discriminator": "Both existing recordings show distinct Find Siege Team/initial room combat before Destroy Tank at reveal. Current runtime publishes tank objective on broad Hold admission.",
+      "primary_interval": [
+        200,
+        280
+      ],
+      "secondary_interval": [
+        135,
+        205
+      ],
+      "policy": "Use authored phase1 hold-door objective/nav-point60 until qualified pt_tank, then phase2 tank objective/nav-point39. Preserve hidden actor allocation.",
+      "confidence": "high objective ordering, moderate event callback"
+    },
+    {
+      "id": "bridge-clear-boundary",
+      "new_discriminator": "Secondary first visible Cayde subtitle515.00 with Centurion-shaped body in death/standing animation; primary alternate subtitle545\u2013550 after Deck combat.",
+      "primary_interval": [
+        535,
+        555
+      ],
+      "secondary_interval": [
+        514,
+        517.75
+      ],
+      "audio_identity": "38817070 strong secondary support515.390\u2013526.629; primary uses a visibly different alternative",
+      "rejected_inference": "A standing body does not prove a living actor. Initial two-second sampling suggested all-clear contradiction; quarter-second review does not establish it.",
+      "policy": "No new cue. Named Baracus terminal, whole combat clear, and room movement remain competing causes. Missing sq_named_centurion is not silently made mandatory.",
+      "confidence": "high media/context, low causal producer"
+    },
+    {
+      "id": "reinforcements",
+      "new_discriminator": "Secondary shows Mauual-flees+Reinforcements655, continued Mauual combat665, Tluurn-arrives705, reinforcement notice730 while Tluurn visible735, Tluurn-flees785, reinforcement790. Primary reinforcement notice640 with Mauual visible660; later notice810 and both brothers visible830.",
+      "policy": "Retreat announcement/first reinforcement visibility/actor lifetime retirement are distinct. Retain current native lives and source-supported phase selections; exact recurring joint quotas, all-clear versus delayed admission and unused source squads remain unresolved. No new mandatory waves/counts."
+    },
+    {
+      "id": "f11-events",
+      "new_discriminator": "New frames tighten solo/retreat intervals but shared soundtrack tails/playlist transition and native eligibility still compete with gameplay callback.",
+      "policy": "Retain all prior F11 choices1/4/16/32/256/128/512/2048/4096/0; verify event-specific misorder control; do not fit a delay or promote unused2/8/64/1024."
+    }
+  ],
+  "guides_rechecked": [
+    {
+      "url": "https://primagames.com/news/destiny-taken-king-shield-brothers-strike-destroy-goliath-kill-bond-brothers",
+      "date": "2015-09-18",
+      "supports": "objective progression, separate-to-joint brother rounds; no precise wave quota/timer"
+    },
+    {
+      "url": "https://commons.ishtar-collective.net/t/shield-brothers/396",
+      "recorded": "2017-05-08",
+      "supports": "bridge-clear dialogue after named Baracus per transcript; later recording cannot prove installed PS3 callback"
+    }
+  ],
+  "limits": [
+    "Samples are recording-clock observations, not server timestamps",
+    "No new audio fingerprint sweep; frozen verified assets/matches reused",
+    "Camera and teammate kill gaps prevent exact enemy population counts",
+    "No RPCS3 or audible playback validation"
+  ]
+}

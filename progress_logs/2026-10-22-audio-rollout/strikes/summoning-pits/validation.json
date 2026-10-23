@@ -1,0 +1,87 @@
+{
+  "source_revision": "d93b5ec744ffb6f552d15bb2ca24fda57c712979",
+  "scope": "Exclusive Summoning Pits changes plus listed shared presentation cohort; not whole dirty-tree CI",
+  "host": "a3950x",
+  "remote_scratch": "/tmp/d1-strike-audio-repair-20261022-summoning-pits",
+  "test_command": [
+    "go",
+    "test",
+    "-json",
+    "./v2/internal/game",
+    "./v2/internal/bap",
+    "-run",
+    "TestSummoningPits|TestOrdinaryStrikeArrival|TestOrdinaryStrikePresentation",
+    "-count=1",
+    "-v"
+  ],
+  "focused_tests": {
+    "passed": 50,
+    "failed": 0
+  },
+  "expected_intake_control": {
+    "before_exit_code": 1,
+    "before_failure_expected": true,
+    "after_exit_code": 0,
+    "final_script_sha256": "25e4b5b55a8c3a18efa9599f4a2c52886af131b78a0b6bf537b937ca9b1b84f9",
+    "artifact_method": "Prefixed t.Log JSON reconstructed across go test -json output chunks; no test env flags"
+  },
+  "source_matches": {
+    "v2/internal/game/scripts/summoning_pits.js": true,
+    "v2/internal/game/summoning_pits_definition.go": true,
+    "v2/internal/game/summoning_pits_audio_presentation_test.go": true,
+    "v2/internal/bap/summoning_pits.go": true,
+    "v2/internal/bap/summoning_pits_audio_presentation_test.go": true,
+    "v2/internal/bap/testdata/strike-audio/summoning-pits.json": true,
+    "v2/internal/bap/strike_presentation.go": true,
+    "v2/internal/bap/testdata/strike-presentation-source.json": true,
+    "v2/internal/game/strike_presentation_test.go": true
+  },
+  "owned_files": [
+    "v2/internal/game/scripts/summoning_pits.js",
+    "v2/internal/game/summoning_pits_definition.go",
+    "v2/internal/game/summoning_pits_audio_presentation_test.go",
+    "v2/internal/bap/summoning_pits.go",
+    "v2/internal/bap/summoning_pits_audio_presentation_test.go",
+    "v2/internal/bap/testdata/strike-audio/summoning-pits.json"
+  ],
+  "diff_check": {
+    "exit_code": 0,
+    "output": ""
+  },
+  "gofmt": {
+    "exit_code": 0,
+    "unformatted": []
+  },
+  "ledger_input_hashes": [
+    {
+      "path": "progress_logs/2026-10-22-audio-rollout/assets/strikes/summoning-pits/mission-bundle.json.gz",
+      "matches": true
+    },
+    {
+      "path": "progress_logs/2026-10-22-audio-rollout/assets/strikes/summoning-pits/mission-matches.json.gz",
+      "matches": true
+    },
+    {
+      "path": "progress_logs/2026-10-22-audio-rollout/strikes/summoning-pits/reviews.json",
+      "matches": true
+    }
+  ],
+  "asset_sha256": {
+    "progress_logs/2026-10-22-audio-rollout/assets/strikes/summoning-pits/mission-bundle.json.gz": "3980f59f756d6bd9a857c4a7139120773e4878d039f9f4760b65361637b4eb06",
+    "progress_logs/2026-10-22-audio-rollout/assets/strikes/summoning-pits/catalog-bundle.json.gz": "1970dda08abdb6c5b78e806d4c7c825931cf016cb184f05176d3379e91f31acb",
+    "progress_logs/2026-10-22-audio-rollout/assets/strikes/summoning-pits/mission-matches.json.gz": "47a21f3b98916034f83c50f19fb25b28de4833f54d6179034aaa8ccd9f5b67f8"
+  },
+  "artifacts": {
+    "runtime-final.json": "e47f34ad138b7b0bff263520cef74c84f6e3ceeb07e37b09ace1b48a64dc8e7a",
+    "before-final-events.jsonl.gz": "ac7b3016796bc556458d0cd425dbeadaf3073fda1bc70e47bf0bd5e77e321a48",
+    "final-execution.json": "9e65c6f448792cb77a48b5d8ddd609bbea24021dccb8c9c3395b71bed0bdae3d",
+    "runtime-before-final.json": "a2aeaf509cf877c524c39ae20aa286cc200fa38dd3c5fe4806e0ff3a53734623",
+    "feedback-final.json.gz": "145a1fbc72e11706fd13b9672667bb70769347ba9e5a10af5960d5a1df334b78",
+    "after-final-events.jsonl.gz": "6e046e65d4a69d764458da175ae7801500cadff1824a23d3acc5faf1f023bc6e"
+  },
+  "limits": [
+    "No RPCS3, new native audio/gameplay or whole-mission retail capture replay.",
+    "Full-path driver is synthetic admitted input to real runtime/effects; actual selected writer is separately exercised for the landing producer.",
+    "No commit or push; coordinator owns complete-tree validation."
+  ]
+}

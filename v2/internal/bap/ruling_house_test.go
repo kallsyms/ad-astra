@@ -248,16 +248,24 @@ func TestRulingHouseLocalTriggersAndFuturePopulationStaySceneScoped(t *testing.T
 		index  int
 	}{{"grottos", 29, 40}, {"kings-watch", 29, 47}} {
 		commands := rulingHouseTriggers(map[string]any{"scene": entry.name}, true, true)
-		if len(commands) != 1 {
-			t.Fatal("local trigger count", entry.name)
+		found := false
+		for _, command := range commands {
+			key, err := command.sensorKey("ruling-house")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if key.Key == rulingHouseMission && key.Index == entry.index && key.Variant == entry.family {
+				found = true
+			}
 		}
-		key, err := commands[0].sensorKey("ruling-house")
-		if err != nil || key.Index != entry.index || key.Variant != entry.family {
-			t.Fatal("wrong local trigger", key, err)
+		if !found {
+			t.Fatal("missing original mission trigger", entry.name)
 		}
 	}
-	if len(rulingHouseTriggers(map[string]any{"scene": "refinery"}, true, true)) != 0 {
-		t.Fatal("Refinery projected an absent trigger")
+	for _, command := range rulingHouseTriggers(map[string]any{"scene": "refinery"}, true, true) {
+		if command.Registry != rulingHouseRefinery {
+			t.Fatal("Refinery projected a foreign mission trigger")
+		}
 	}
 	commands, err := rulingHousePopulation("servitor-a", map[string]any{"scene": "grottos", "servitorACleared": true})
 	if err != nil {

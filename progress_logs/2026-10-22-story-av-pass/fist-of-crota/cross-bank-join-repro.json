@@ -1,0 +1,42 @@
+{
+  "format_version": 1,
+  "status": "shared-tool-review-request",
+  "tool": "tools/wwise_music_semantics.py",
+  "input_bundle": "a3950x:/mnt/nas/srv/tmp/d1-story-av-20261022/assets/fist-of-crota/mission-bundle-full-text.json",
+  "bundle_sha256": "d8b098e37ccbf63935b70fa765afa8fcd63c08e4c3d18dabaa3640b68f1d0eec",
+  "bank": {
+    "tag": "80cc0604",
+    "sha256": "fb6f08b4d463a36a7b8c8101ff60dfa24007ddff4b11a8ec905e799340bb82ac",
+    "owner_descriptor": "80cc0602",
+    "owner_controller": "da7309d3:5:5"
+  },
+  "command": [
+    "python3",
+    "wwise_music_semantics.py",
+    "--bank",
+    "mission-audio/banks/80cc0604.bnk",
+    "--xml",
+    "mission-audio/banks/banks-be-fixed.xml",
+    "--controller-bundle",
+    "mission-bundle-full-text.json",
+    "--output",
+    "bonzo-music-semantics-fixed.json"
+  ],
+  "actual_join": {
+    "controller": "da7309d3:5:4",
+    "name": "seq_music_intro",
+    "allowed_mask_bit": 1,
+    "game_sync": "a26a34dd",
+    "value_hash": "4c66e1f7",
+    "tree_object_id": "1e3dadee",
+    "audio_node_id": "206a0d6d"
+  },
+  "independent_intro_scope": {
+    "descriptor": "81656e0f",
+    "bank_tag": "81656e11",
+    "primary_event": "bac20a5e",
+    "bank_sha256": "2c0764a849f3c453313e5077603cfeb393af0b109d79b79e88563e8baaa68356"
+  },
+  "expected_limit": "The same Switch/value exists in both configurations. That alone cannot make the intro controller a source-qualified producer of Bonzo bank media. Restrict source-binding conclusions to descriptor/bank/event reachability; a possible cross-controller/global parameter relationship needs separate evidence.",
+  "disposition": "Root coordinates shared tool review. Fist policy excludes this cross-bank join and preserves all raw output."
+}

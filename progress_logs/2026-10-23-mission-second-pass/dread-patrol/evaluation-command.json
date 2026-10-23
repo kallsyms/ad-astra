@@ -1,0 +1,18 @@
+{
+  "command": [
+    "python3",
+    "/tmp/d1-mission-second-pass-20261023/dread-patrol/source/tools/encounter_audio_evidence.py",
+    "evaluate",
+    "--ledger",
+    "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/dread-patrol/audio-ledger.json",
+    "--candidate",
+    "/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/assets/dread-patrol/final-runtime/runtime.json",
+    "--coverage",
+    "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/dread-patrol/trusted-coverage-list.json",
+    "--out",
+    "/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/assets/dread-patrol/final-evaluation.json"
+  ],
+  "exit_code": 0,
+  "stdout": "{\"out\": \"/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/assets/dread-patrol/final-evaluation.json\", \"observations\": 0, \"controller_output_counts\": {\"not_scored_identity_unresolved\": 368, \"compatible_controller_emitted\": 14, \"unknown_runtime_controller_semantics\": 3}}\n",
+  "stderr": ""
+}

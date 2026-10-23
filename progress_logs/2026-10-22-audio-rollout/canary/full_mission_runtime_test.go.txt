@@ -1,0 +1,192 @@
+package bap
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"strings"
+	"testing"
+
+	"github.com/kallsyms/ad-astra/v2/internal/game"
+)
+
+// This driver exercises the real registered JavaScript and effect projection.
+// Its admitted events are explicit synthetic contract inputs, not client packets,
+// physics, a selected-account writer, or an audible-playback simulation.
+func TestAudioCanaryFullMissionRuntime(t *testing.T) {
+	runtime, err := game.OpenDefinition(t.Context(), "audio-canary", "guardian", game.GardensSpireDefinition(), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var emissions []map[string]any
+	var steps []map[string]any
+	var commands []map[string]any
+	serial := 0
+	send := func(label, kind string, data map[string]any) {
+		t.Helper()
+		serial++
+		if data == nil {
+			data = map[string]any{}
+		}
+		before := runtime.Snapshot()
+		for _, key := range []string{"scene", "epoch", "observationEpoch"} {
+			if _, ok := data[key]; !ok {
+				stateKey := key
+				if key == "epoch" {
+					stateKey = "sceneEpoch"
+				}
+				data[key] = before.State[stateKey]
+			}
+		}
+		if err := runtime.Dispatch(t.Context(), game.Event{ID: fmt.Sprint(serial), Type: kind, Data: data}); err != nil {
+			t.Fatal(label, err)
+		}
+		after := runtime.Snapshot()
+		steps = append(steps, map[string]any{"id": label, "event": kind, "phase": after.State["phase"], "scene": after.State["scene"], "completed": after.State["completed"]})
+		for _, command := range after.Pending[len(before.Pending):] {
+			commands = append(commands, map[string]any{"step": label, "type": command.Type, "objective": command.Objective})
+			// The outer authoredStrike adapter handles these common cleanup/carry
+			// commands before Effects. They have no F5 presentation projection.
+			if command.Type == "encounter.activate" && strings.HasPrefix(command.Objective, "strike.") {
+				continue
+			}
+			projected, err := gardensSpireEffects(command, after.State)
+			if err != nil {
+				t.Fatal(label, command, err)
+			}
+			for _, cue := range projected {
+				if cue.Family != 5 {
+					continue
+				}
+				state, ok := cue.State.(SequenceSensorState)
+				if !ok {
+					t.Fatalf("%s: F5 output has %T", label, cue.State)
+				}
+				key, err := cue.sensorKey("gardens-spire")
+				if err != nil {
+					t.Fatal(err)
+				}
+				emissions = append(emissions, map[string]any{
+					"controller_name": cue.Name, "controller_key": fmt.Sprintf("%08x:5:%d", key.Key, key.Index),
+					"scene": after.State["scene"], "marker": state.Marker, "arguments": state.Arguments,
+					"source": label, "step_index": serial, "time_us": serial * 1_000_000,
+					"clock_kind": "synthetic_contract_step_not_retail_time", "context_source": state.Source,
+				})
+			}
+		}
+	}
+	interaction := func(label, name string) { send(label, "strike.interaction", map[string]any{"name": name}) }
+	trigger := func(label, name string) { send(label, "strike.trigger", map[string]any{"name": name}) }
+	scene := func(name string) { send("enter-"+name, "strike.scene.ready", map[string]any{"id": name}) }
+	squad := func(label, name string, quota []int) {
+		send(label, "strike.squad", map[string]any{"name": name, "sequence": 1, "generation": 1, "authorityGeneration": 1, "quota": quota, "consumedByTemplate": quota})
+	}
+	actor := func(label, name string, sequence, vitality int, retired bool) {
+		send(label, "strike.actor", map[string]any{"name": name, "sequence": sequence, "generation": 1, "authorityGeneration": 1, "bodyVitality": vitality, "retired": retired})
+	}
+	kill := func(label, name string, id int) {
+		actor(label+"-alive", name, 10, 15, false)
+		send(label+"-terminal", "strike.actor.killed", map[string]any{"name": name, "authorityGeneration": 1, "killed": true, "requiresDeathWitness": true, "allowsRetiredDeathWitness": true, "terminalSerial": id, "currentLifetimeSequence": 10})
+		actor(label, name, 11, 0, true)
+	}
+	send("created", "activity.created", nil)
+	send("ready", "activity.ready", nil)
+	scene("barrens")
+	scene("rubicon")
+	trigger("rubicon-passage", "rubicon")
+	scene("mesa")
+	interaction("tower-premature", "tower")
+	trigger("mesa-passage", "mesa")
+	interaction("tower-owned", "tower")
+	interaction("tower-duplicate", "tower")
+	scene("gatehouse")
+	trigger("gatehouse-passage", "gatehouse")
+	trigger("wall-passage", "wall")
+	interaction("gate-premature", "gate")
+	for index, name := range []string{"wave1-psion1", "wave1-psion2", "wave1-leg1", "wave1-leg2"} {
+		kill("kill-"+name, name, index+101)
+	}
+	squad("wave1-quota", "sq_wave_1_b", []int{1, 1, 1, 1})
+	squad("wave2-a-quota", "sq_wave_2_a", []int{2, 2})
+	squad("wave2-b-quota", "sq_wave_2_b", []int{1, 2})
+	squad("wave3-a-quota", "sq_wave_3_a", []int{2, 2})
+	squad("wave3-b-quota", "sq_wave_3_b", []int{1, 2, 2})
+	interaction("gate-owned", "gate")
+	interaction("gate-duplicate", "gate")
+	scene("warbase")
+	trigger("warbase-passage", "warbase")
+	interaction("wake-before-combat", "wake")
+	for index, q := range [][]int{{1}, {1, 1, 2}, {2, 1}, {2, 1}, {2, 1}, {2, 1}} {
+		squad(fmt.Sprintf("preboss-%d-quota", index+1), fmt.Sprintf("sq_preboss%d", index+1), q)
+	}
+	interaction("wake-before-ascent", "wake")
+	trigger("ascent-owned", "ascend")
+	// Refresh at earned ascent exposes an incorrect music prerequisite.
+	send("prewake-observation-restart", "strike.observation.restarted", nil)
+	scene("warbase")
+	interaction("wake-owned", "wake")
+	interaction("wake-duplicate", "wake")
+	actor("primus-alive", "primus", 10, 15, false)
+	actor("primus-wave-a", "primus", 11, 11, false)
+	actor("primus-wave-b", "primus", 12, 6, false)
+	send("primus-terminal", "strike.actor.killed", map[string]any{"name": "primus", "authorityGeneration": 1, "killed": true, "requiresDeathWitness": true, "allowsRetiredDeathWitness": true, "terminalSerial": 501, "currentLifetimeSequence": 12})
+	interaction("claim-before-retirement", "claim")
+	actor("primus-retired", "primus", 13, 0, true)
+	interaction("claim-owned", "claim")
+	interaction("claim-duplicate", "claim")
+	send("results-deadline", "mission.countdown.elapsed", nil)
+	var checks []map[string]any
+	check := func(id string, passed bool, basis string) {
+		checks = append(checks, map[string]any{"id": id, "passed": passed, "basis": basis})
+	}
+	has := func(name, step string, arg int) bool {
+		for _, e := range emissions {
+			if e["controller_name"] != name || e["source"] != step || e["marker"] != uint8(0) {
+				continue
+			}
+			if arg < 0 {
+				return true
+			}
+			args, _ := e["arguments"].([]uint32)
+			if len(args) == 1 && args[0] == uint32(arg) {
+				return true
+			}
+		}
+		return false
+	}
+	check("tower-content-at-owned-input", has("seq_d_o1_s08", "tower-owned", -1), "Installed exact content join and qualified tower interaction producer; video supports console context, not exact onset")
+	check("wave2-controller-release", has("seq_wave_announce2", "wave1-quota", -1), "Original captured F5 and squad release co-publication; all three announcements share random audio")
+	check("wave3-controller-release", has("seq_wave_announce3", "wave2-b-quota", -1), "Original captured F5 and squad release co-publication; no fitted timer")
+	check("wake-content-at-owned-input", has("seq_d_o3_s08", "wake-owned", -1), "Installed exact content join and qualified owned wake producer; full-video console observation")
+	check("wake-music-allowed-mask3", has("seq_music_warbase", "wake-owned", 3), "Independent original retail presentation regression; mask3 allows bits1+2, not numeric Wwise state3")
+	check("no-wake-content-at-tower", !has("seq_d_o3_s08", "tower-owned", -1), "Tower and wake have distinct installed lines and observed mission contexts")
+	check("no-wake-music-at-prewake-restore", !has("seq_music_warbase", "enter-warbase", 1), "Independent wake producer contract; authored media offsets cannot replace owned event")
+	for _, row := range []struct{ step, phase string }{{"tower-owned", "reach-gatehouse"}, {"wave1-quota", "ambush-2"}, {"wave2-b-quota", "ambush-3"}, {"wave3-b-quota", "gate"}, {"gate-owned", "reach-warbase"}, {"wake-before-combat", "preboss"}, {"wake-before-ascent", "ascend"}, {"ascent-owned", "wake"}, {"wake-owned", "primus"}, {"claim-before-retirement", "primus"}, {"primus-retired", "claim"}, {"claim-owned", "mission_complete"}, {"results-deadline", "postgame"}} {
+		passed := false
+		for _, s := range steps {
+			if s["id"] == row.step && s["phase"] == row.phase {
+				passed = true
+			}
+		}
+		check("gameplay/"+row.step, passed, "Synthetic admitted event exercises real mission runtime; not native gameplay parity")
+	}
+	completed := 0
+	for _, c := range commands {
+		if c["type"] == "activity.complete" {
+			completed++
+		}
+	}
+	check("gameplay/once-only-completion", completed == 1, "Real durable command capability and duplicate interaction path")
+	result := map[string]any{"schema_version": 1, "runtime_kind": "offline_contract_driver", "presentation_emissions": emissions, "steps": steps, "commands": commands, "checks": checks,
+		"limits": []string{"Synthetic admitted events, not packet replay outside Iron Line", "No client physics, scene admission, serving writer, waveform synthesis, or audible playback", "Full main script path, not every branch/reentry/checkpoint or quest inventory acceptance", "Driver time is step order, not retail/video time"}}
+	data, err := json.MarshalIndent(result, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if path := os.Getenv("D1_AUDIO_CANARY_OUT"); path != "" {
+		if err := os.WriteFile(path, append(data, '\n'), 0644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	t.Logf("%d real-runtime sequence emissions, %d declared checks", len(emissions), len(checks))
+}

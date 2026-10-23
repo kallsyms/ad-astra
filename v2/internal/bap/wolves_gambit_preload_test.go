@@ -165,7 +165,17 @@ func startWolvesPreloadWriter(t *testing.T, session *Session, control *wolvesPre
 			case <-ctx.Done():
 				return
 			case batch := <-session.outbound:
-				guarded := len(batch.messages) != 0 && batch.messages[0].missionPublication != nil && len(batch.messages[0].missionPublication.guards) != 0
+				guarded := false
+				if len(batch.messages) != 0 && batch.messages[0].missionPublication != nil {
+					for _, guard := range batch.messages[0].missionPublication.guards {
+						// Other legitimate scene/presentation publications can
+						// now carry their own guards. Fault and observe only
+						// this test's exact speculative-door producer scope.
+						if _, preload := guard.(wolvesGambitDoorPreloadScope); preload {
+							guarded = true
+						}
+					}
+				}
 				control.mu.Lock()
 				control.guarded, control.current = guarded, session
 				hook := control.before

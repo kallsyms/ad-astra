@@ -1,0 +1,45 @@
+{
+  "runs": [
+    {
+      "command": [
+        "go",
+        "build",
+        "-o",
+        "/mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/fallen-saber/d1-v2-server",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "log": "production-build.log",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "./v2/internal/bap",
+        "-run",
+        "TestCheckpointNativeSparseInitialStateDeliveryRetry|TestCheckpointSparseInitialStateBoundaries|TestCheckpointTargetColdAdapterResume",
+        "-count=1"
+      ],
+      "log": "checkpoint-tests.jsonl",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "./v2/internal/bap",
+        "-run",
+        "TestFallenSaberMusicFullRuntimeEvidence|TestFallenSaberMusicEarnedWarsatCarryBossAndCleanup|TestFallenSaberMusicFreshIntroRetiresOnDepartureCombatAndWipe|TestFallenSaberMusicRetainsArgumentsAcrossActualReplacementAndResume",
+        "-count=1"
+      ],
+      "log": "f11-omission-control.jsonl",
+      "exit_code": 1
+    }
+  ],
+  "control": "Only F11 resolved mask forced to0; registered script/gameplay/VO unchanged.",
+  "control_source_sha256": "78a6c9d020853b1231117bd5d0e07ac1b433272c62a06595a8e8ff25fb1f107f",
+  "restored_candidate_sha256": "12e36d422d43dda88e7f568d8ea514315b7bc81e94df40f5e9150d7f36f4247c",
+  "binary_sha256": "cba44b8299a2ac4e47d85e148ef63e46a81b2dae69e99f9d81175545c0c626fd"
+}

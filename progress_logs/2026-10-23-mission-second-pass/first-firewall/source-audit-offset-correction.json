@@ -1,0 +1,36 @@
+{
+  "date": "2026-10-23",
+  "corrects": "source-audit.json configs prerequisite field labeling",
+  "explanation": "Original receipt mislabeled initializer+80/+84 as prerequisite count/pointer. Correct recovered native fields are count+76,pointer+80,modebyte+84. Fresh reads show both configs have count0,pointer0,mode0 at the correct offsets. Neither announcement/music prerequisite conclusion changes; accepted original artifact/handoff pins remain preserved.",
+  "native_contract": "progress_logs/2026-10-22-story-av-pass/eye-of-a-gate-lord/native-f5/contract.json",
+  "corrected_rows": [
+    {
+      "tag": "80cc1914",
+      "path": "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/first-firewall/controller-source-tags/80cc1914_ref-80800861_type-10_subtype-00.bin",
+      "sha256": "82ae02a49460abba6df65c0817e38957927620faf098259711e5388020d41f56",
+      "initializer_offset": 404,
+      "prerequisite_count_offset": 76,
+      "prerequisite_count": 0,
+      "relative_pointer_offset": 80,
+      "relative_pointer": 0,
+      "mode_byte_offset": 84,
+      "mode": 0,
+      "span_offset": 468,
+      "span_hex": "0000008c80cc07af000000000000000000000000000000000000000000000000"
+    },
+    {
+      "tag": "80cc1a4a",
+      "path": "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/first-firewall/controller-source-tags/80cc1a4a_ref-80800861_type-10_subtype-00.bin",
+      "sha256": "f21fc9abacfb8436dad5313b433cdf315b6fc7dfce62d1782a5b4db852d78522",
+      "initializer_offset": 404,
+      "prerequisite_count_offset": 76,
+      "prerequisite_count": 0,
+      "relative_pointer_offset": 80,
+      "relative_pointer": 0,
+      "mode_byte_offset": 84,
+      "mode": 0,
+      "span_offset": 468,
+      "span_hex": "000000fc80cc3c92000000000000000000000000000000000000000100000010"
+    }
+  ]
+}

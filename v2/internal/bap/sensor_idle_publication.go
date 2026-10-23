@@ -31,8 +31,10 @@ type sensorIdlePublication struct {
 }
 
 type sensorWriteReceipt struct {
-	owner    *sensorIdlePublication
-	sequence uint32
+	owner      *sensorIdlePublication
+	sequence   uint32
+	ambushes   *publicMonitorAmbushWrite
+	passengers *passengerSquadWrite
 }
 
 func (s *Session) ownsSensorIdle(p *sensorIdlePublication) bool {
@@ -90,6 +92,8 @@ func (s *Session) captureSensorWrite(messages []outboundMessage) *sensorWriteRec
 	}
 	p.queued++
 	receipt := &sensorWriteReceipt{owner: p, sequence: sequence}
+	receipt.ambushes = s.capturePublicMonitorAmbushWrite(messages)
+	receipt.passengers = s.capturePassengerSquadWrite(messages)
 	messages[index].sensorWrite = receipt
 	return receipt
 }
@@ -115,6 +119,8 @@ func (s *Session) finishSensorWrite(receipt *sensorWriteReceipt, success bool) {
 		return
 	}
 	p.last, p.sequence = time.Now(), max(p.sequence, receipt.sequence)
+	s.commitPublicMonitorAmbushWrite(p.core, receipt.ambushes)
+	s.commitPassengerSquadWrite(p.core, receipt.passengers)
 	s.scheduleSensorIdle(p)
 }
 

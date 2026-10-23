@@ -1,5 +1,46 @@
 # The Black Garden — ordinary201
 
+The [October22 offline AV pass](../progress_logs/2026-10-22-story-av-pass/black-garden/README.md)
+extends ordinary201 with nine source-qualified dialogue controllers and three
+music controllers. The portal line now belongs before Mars transfer; the
+Garden-wander sequence belongs to actual Garden arrival. Fresh landing/Valley,
+Lower arena, spire, heart threshold and earned boss events supply distinct
+producers. Upper ledge/barrier lines use nearby earned triggers as reconstruction;
+their source volume bounds differ, and native elapsed seeking can still prevent
+full speech. Historical progress and observer refresh do not replay finite VO.
+The immutable audio comparison improves compatible voice output from 2 to 9 of 12
+reviewed identities; this is emitted compatibility, not native audible timing.
+
+Garden music retains the authored allowed set15 and its individual spatial
+predicates through lower travel. The earned heart-movie request releases it;
+actual movie retirement starts Lower music. Its choices1/2/4/8 follow
+worshippers/three Progeny, retaining one sequence age. Source clip trims distinguish
+the first two playlists despite shared WAV identity; later boss media also match
+independently. Current victory selects the finite authored16 branch as a
+lower-confidence inferred trigger. Native secondary tails remain client-owned;
+no fitted playback timer, health switch or independent speech queue was added.
+Unresolved shared State, state-only ownership, scan reactions, statue speech and
+same-map post-heart return remain explicit in the report.
+
+Ordinary population counts and the native portal/movie/quest/reward boundaries
+below remain intact. Resume projection preserves earned live cohorts and durable
+clears, including optional groups omitted by the old replacement path. Prior
+cluster demand retires at the heart boundary, and each Progeny's support demand
+retires at that boss's death; these zero-demand updates do not fabricate kills.
+Modern cancellable wipes retain music age; committed retries start a fresh
+attempt. This pass ran registered-runtime, selected-writer, native-input and
+mutation regressions offline, without a new gameplay validation. The native
+acceptance history below predates these presentation/recovery changes.
+
+If a required unique actor supplies current-generation retired-zero without its
+independent terminal, a later proof-invalidating observer/scene reset renews only
+that unearned F2 lifetime. Its zero-demand parent, live supports and earned prior
+deaths remain intact; pending cancellation and ordinary live survivors do not
+restart. Actual C03 Ready-only cannot start that refight; Started admission can.
+This explicit refight tradeoff avoids retaining an unavailable actor without
+inventing the missing death or replaying finite speech.
+
+
 Normal source, build and assisted native end-to-end validation are
 [independently accepted](../captures/ps3/analysis/20261014-black-garden-native-completion/independent-final-review.json).
 Native201 has earned all six Valley guard

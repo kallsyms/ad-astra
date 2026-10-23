@@ -1,0 +1,73 @@
+{
+  "format_version": 1,
+  "source_root": "a3950x:/tmp/d1-story-av-20261022/shadow-call/source",
+  "immutable_seed": "a3950x:/tmp/d1-story-av-seed-20261022",
+  "local_tested_variances": [
+    {
+      "path": "v2/internal/bap/content/music_controllers.json",
+      "local": "4ebc5ae1866351b84c8adf076a24938e94168d4da1b49c4a433f913b7cdfe591",
+      "tested": "23dc6eae2abf32a2a66454725f9f4b5ff67241113862bef276cadab8010dec2f",
+      "basis": "Root-authorized additive unrelated The Dreadnaught ninth row; all eight tested parsed rows identical, including Shadow.",
+      "shadow_parsed_row_sha256": "80bbb2587e35d36d6fbc98b314191d9cefba4d40bddd9cf292b268dacd2e73bd",
+      "shared_integration": "Root owns exact current nine-row validation."
+    }
+  ],
+  "owned": {
+    "v2/internal/game/scripts/shadow_call.js": "4278bc446de5e688cef77637b74891a50a87f115c1043959af73839ef2b21568",
+    "v2/internal/game/shadow_call_definition.go": "c7174f210e48f8c483597ed026f72c5a29c6fa9442cb55fb057bb3e8e2eff379",
+    "v2/internal/bap/shadow_call.go": "79b8e65ea74bb81f8c4e71c108ea408cae037c4d5a0cf3e9339d28d48a6c182e",
+    "v2/internal/bap/shadow_call_av_test.go": "fef0c3326674a1cae372192fa0ededbcecbc2ca2243362469c0814567f7afa95",
+    "v2/internal/bap/shadow_call_av_native_test.go": "3c2838b0865c0562d89997846f98ca2dd8becde4479d1eb7130aa5c9ea445c59",
+    "v2/internal/bap/testdata/shadow-call-av-source.json": "054385209e06da5fe660686ce2ed4e5d037557023d79ff5e6b574d8f2ab7e780"
+  },
+  "leased_shared": {
+    "v2/internal/bap/content/music_controllers.json": "23dc6eae2abf32a2a66454725f9f4b5ff67241113862bef276cadab8010dec2f"
+  },
+  "shared_dependencies": {
+    "v2/internal/bap/story_command_state.go": "b61bc0b32d71a7c63fdae503ce903215969e6b90acaf9f664f37bfc06cd33dd1",
+    "v2/internal/bap/story_projection.go": "c5cdb633d842c610dbc6a2a16b05598c1399f6f7a2ecbb7c4dfb94ca001e1e56",
+    "v2/internal/bap/story_resume_allocation_test.go": "313b95ba278e332fd7d302169d3458510e6cd5b9759adbbba3416ca369a0beda",
+    "v2/internal/bap/authored_strike_capture.go": "79edfcf3ab24d6bd356af775e6515e9461e716e6aa5e0a305aa99beb1f5bbca2",
+    "v2/internal/bap/checkpoint_object_lifetime.go": "68804f56c82f4042ad85b52e8fdcc2f534f0c8c499395705e8a0d626cf6c5eaa",
+    "v2/internal/bap/story_published_authority_test.go": "21ddb6257ff4041cbb8d62349ca0a5a37c3754c883c4149602fdfa0b865a7d00",
+    "v2/internal/bap/authored_strike_input.go": "a797416049e48b2a82c81adf9d1549c3c51eb6bf31f866180fef3821f8329cf2",
+    "v2/internal/bap/authored_strike_actor_cohort.go": "1b01b8bcc22b69a1f5cb4d04727588dc25352375104ed0ea5ccc5e533c9536b0",
+    "v2/internal/bap/mission_presentation.go": "358af68f88b15223a107b0c2c4191823e6dc2dabeb6a08f49fe8626a20912870",
+    "v2/internal/bap/mission_presentation_commands.go": "cb51189de7b17e8b97575fb2fbce516fc437d7e12ba57f4b3b50731de0afc687",
+    "v2/internal/bap/mission_population.go": "7bb77401fbfc7f87d5ac6c39ede16d32a13681dbcda143baade334de5629b83f",
+    "v2/internal/bap/retail_presentation_harness_test.go": "f19f703e7e826a15b55e22eab9b92a99fdf2c2463100b40cd6de9d5c5e999af3",
+    "v2/internal/game/scripts/authored_strike.js": "8bd842530dfbecae82439f16f460c9f805f7b8eae14f3a7d671d359a8c92210e",
+    "v2/internal/game/scripts/mission_common.js": "c7673b325c2a608a5f1e8c60aff9d7cd2a955fdab96453c38267f62c2212840d",
+    "v2/internal/bap/a_kell_rising_actor_input_test.go": "2d95ac3bf87c226ea8bd9c87843f2792dfebc16cc3dc294dda2f463be5de4bf4",
+    "v2/internal/bap/rising_tide_actor_input_test.go": "91c45d5b70f6ff34d77a3d2b3f6fb648758ce30c43ca556931a25a17151f4a1e",
+    "v2/internal/bap/authored_strike_darkblade_terminal_test.go": "684e3270bccdb3532b80384e104f10e095584770904616d47314dc5f94149627",
+    "testdata/research/ps3/analysis/20261009-dreadnaught-trials/sunless-darkblade-terminal-getters.json": "3dd98586d15232ddedee4ad9f8ab8397bbe183f53028fb3565734987ae53a8cf",
+    "v2/internal/bap/music_sensor_state.go": "fd68daf46854f9025e984bf60b8963d1ff0625f450106a7f7170fad351b6f40b",
+    "v2/internal/bap/mission_music_commands.go": "8fd4a20f094fd4262f9faa0c5bd0c1db1e14c9b0e3ee6f2c0b090bf2dbdf4e61",
+    "v2/internal/bap/music_sensor_state_test.go": "11f745c3ed773e04fd7136ad2bfee0c8ed2d971288177eda2805946934ed53bd",
+    "v2/internal/bap/mission_interaction_participant.go": "c4e2195a8c60c385289c5e7408d1aa9f68ee191383004f7ef0895730bc0cfa48",
+    "v2/internal/bap/eye_gate_lord_optional_population_test.go": "0462f05d4fa57f15bd9b5f4aae79dcfc6c7398507a862ba2f0e0535dc1e97ef9",
+    "v2/internal/bap/authored_strike_trigger_report_test.go": "8df18be5cf26b72bb7f30fa5d7cc228b0cc5da9fe63d53ba1c0c68303b896d41"
+  },
+  "unchanged_regressions_and_catalogues": {
+    "v2/internal/bap/shadow_call_population.go": "9bcc114d7ed2fde2bbd4f738c588aa76258688dc7c538b7cf03e201d1b6a548a",
+    "v2/internal/bap/shadow_call_test.go": "869373ab2120f32072f70002a36d25b4ae92098fad8b6e2e56df6a046213e1cc",
+    "v2/internal/bap/shadow_call_checkpoint_native_test.go": "9830b4bbbcb7359090b3e43c8e13572fed9a387918a03dd682474df2ab2e8954",
+    "v2/internal/game/shadow_call_test.go": "76aca412b2ae57e29dc33359afd1be93864ccb5606194b81f50e70a292f772a9",
+    "v2/internal/bap/ttk_special_respawn_test.go": "fd81180192a37a94d5f608a783bb2c37cfd212df080b72170a1f3503d187794c",
+    "v2/internal/db/relic_activity_rewards_test.go": "83933cb2e37533652977dd33d9aaa459b98b8e51a520c66c2a462171af0c36d8",
+    "v2/internal/db/relic_talents_test.go": "3d9f6747da139d7e5e41b85d4881fc102b1354070458f086765f8430c413d661",
+    "v2/internal/bap/content/shadow-call_sensor_catalog.json": "b5dba272c6590f7cd6e1862585c5cea6092360a7471c56787d013382e21674bb",
+    "v2/internal/bap/content/shadow-call_mission_candidates.json": "d69a4b6bb14c8aab2f56ad2637e099f9e67ea9e9d181591a756028b11d52526f",
+    "v2/testdata/research/rpcs3/analysis/20261015-sleeper-shadow-checkpoint/native-first-reload.json": "91a95602ad9820b6dbce0ffaadad7f0039ac199d16360e1a58fe046b921e87b2"
+  },
+  "tools": {
+    "tools/package_sequence_graph.py": "74431f8f75647d4752bf3c4cf7f59a74e03330409589bdf41f49b54312eb4c8c",
+    "tools/package_audio_bundle.py": "cd8f325ba2510dc9b5b9131741c97e041e8e5a52e65ee42f531355f318e02621",
+    "tools/package_audio_prepare.py": "5a57b318b492a24ccb012dff172ca4ebc7cfdb3259a75aa2e6dc727949aef658",
+    "tools/verify_package_tag_blocks.py": "f9ca6572646e9238450b426cd80ee83bf633604cfe5368cf94cd4030b9aef29d",
+    "tools/wwise_music_semantics.py": "d4d8413374069fcac2c5db8908c953d63c9f66d35d781e952dd90d9fc959724d",
+    "tools/audio_landmark_match.py": "74964af2e5af847696cb8d61df9d7772aaf64ad4b5a52f67360a9b62da92f752",
+    "tools/encounter_audio_evidence.py": "cc2e126026e467c734e9ad88a1173d8c3fa167d27af9647626f8e1bba9e7c323"
+  }
+}

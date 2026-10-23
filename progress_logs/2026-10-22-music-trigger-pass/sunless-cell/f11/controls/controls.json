@@ -1,0 +1,48 @@
+{
+  "format_version": 1,
+  "records": [
+    {
+      "id": "old-script-full-flow",
+      "returncode": 0,
+      "expected_exit": 0,
+      "source_js_sha256": "81e8342e3ab65e9b0bf0ac0d2f383e1455fcfe68efb6e9e693d0f972b61bb698",
+      "log": "old-script-full-flow.log.gz"
+    },
+    {
+      "id": "old-script-detected",
+      "returncode": 1,
+      "expected_exit": 1,
+      "source_js_sha256": "81e8342e3ab65e9b0bf0ac0d2f383e1455fcfe68efb6e9e693d0f972b61bb698",
+      "log": "old-script-detected.log.gz"
+    },
+    {
+      "id": "music-removal-full-flow",
+      "returncode": 0,
+      "expected_exit": 0,
+      "source_js_sha256": "752cc7b0ca1d2bf67a5b56f65a33d47c47afbc2a5762bf33ca7e943ac8636218",
+      "log": "music-removal-full-flow.log.gz"
+    },
+    {
+      "id": "music-removal-detected",
+      "returncode": 1,
+      "expected_exit": 1,
+      "source_js_sha256": "752cc7b0ca1d2bf67a5b56f65a33d47c47afbc2a5762bf33ca7e943ac8636218",
+      "log": "music-removal-detected.log.gz"
+    },
+    {
+      "id": "final-focused-regression",
+      "returncode": 0,
+      "expected_exit": 0,
+      "source_js_sha256": "0b14f2352cd858e1f52fd452421a69b85b49208cc0ab16fc9775ba9b89baad88",
+      "log": "final-focused-regression.log.gz"
+    }
+  ],
+  "final_source_restored": true,
+  "final_js_sha256": "0b14f2352cd858e1f52fd452421a69b85b49208cc0ab16fc9775ba9b89baad88",
+  "limits": [
+    "Controls executed only in exclusive remote scratch.",
+    "Baseline is the VO-completed ordinary script immediately before the original F5 music candidate.",
+    "Registered gameplay reaches Results without music requests; actual selected-writer F11 assertion detects missing complete vector.",
+    "No mutant source copied back to shared workspace."
+  ]
+}

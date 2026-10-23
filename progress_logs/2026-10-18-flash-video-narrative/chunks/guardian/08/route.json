@@ -1,0 +1,285 @@
+{
+  "mission": "guardian",
+  "chunk": 8,
+  "media_read": {
+    "video": true,
+    "audio": false
+  },
+  "atlas_files_read": [
+    "atlas/index.json",
+    "atlas/map-13.json",
+    "atlas/map-13.png",
+    "atlas/map--1.json"
+  ],
+  "segments": [
+    {
+      "start_seconds": 790,
+      "end_seconds": 804,
+      "observation_event_ids": [
+        "guardian-08-e01",
+        "guardian-08-e02",
+        "guardian-08-e03"
+      ],
+      "movement": "In-engine cinematic cutscene (spans leading context overlap 790-800s and enters core interval at 800s): Armored Guardian walks screen-forward out of the shadows and debris of the Dock 13 hangar toward the grounded Arcadia-class jumpship resting on maintenance scaffolding, coming to a halt facing the ship as Ghost hovers alongside.",
+      "visible_landmarks": [
+        "Arcadia-class jumpship on maintenance scaffolding",
+        "Hangar deck with scattered rubble",
+        "Ceiling structural gantry and suspension cables",
+        "Spherical industrial container/fuel pod"
+      ],
+      "region_hypothesis": "Dock 13 jumpship hangar bay, Old Russia, Earth",
+      "map_bubble": 13,
+      "feature_candidates": [
+        {
+          "id": "G137",
+          "relationship": "approach",
+          "reason": "Visual match to the Arcadia-class jumpship resting on scaffolding at authored object origin o_ship [74.55, -573.63, 9.87]",
+          "confidence": "high",
+          "alternatives": [
+            "G138",
+            "G139"
+          ]
+        },
+        {
+          "id": "G138",
+          "relationship": "near",
+          "reason": "Authored object origin o_ship_wires [71.79, -573.73, 9.14] representing scaffolding and cable structures supporting the vessel",
+          "confidence": "medium",
+          "alternatives": []
+        },
+        {
+          "id": "G062",
+          "relationship": "same_region",
+          "reason": "Major authored trigger volume cosmo_m0_phase03_hangar.tv_obj_m0_m04b enclosing the hangar interior where the jumpship rests",
+          "confidence": "high",
+          "alternatives": [
+            "G045",
+            "G100"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        74.5465,
+        -573.6269,
+        9.8692
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "No player-controlled first-person navigation occurs; movement is an in-engine cinematic sequence with scripted camera staging.",
+        "Exact player foot coordinates on the hangar floor are unmeasured."
+      ]
+    },
+    {
+      "start_seconds": 804,
+      "end_seconds": 850,
+      "observation_event_ids": [
+        "guardian-08-e01",
+        "guardian-08-e04",
+        "guardian-08-e05",
+        "guardian-08-e06",
+        "guardian-08-e07",
+        "guardian-08-e08",
+        "guardian-08-e09",
+        "guardian-08-e10",
+        "guardian-08-e11",
+        "guardian-08-e12",
+        "guardian-08-e13"
+      ],
+      "movement": "In-engine cinematic cutscene (core interval): Guardian stands stationary on the hangar floor facing the jumpship while Ghost scans the hull and dematerializes inside (807-810s). The ship activates, ignites thrusters with heavy exhaust roar, and lifts off its support scaffolding into a steady low hover (824-834s). Fallen reinforcements breach through an elevated opening in the hangar wall (843-848s), and the Guardian pivots on the spot toward the breach without translating across the deck.",
+      "visible_landmarks": [
+        "Arcadia-class jumpship hovering with active thrusters",
+        "Hangar deck and maintenance scaffold structure",
+        "Elevated wall breach aperture",
+        "Fallen Captain and Dreg reinforcements"
+      ],
+      "region_hypothesis": "Dock 13 jumpship hangar bay, Old Russia, Earth",
+      "map_bubble": 13,
+      "feature_candidates": [
+        {
+          "id": "G137",
+          "relationship": "near",
+          "reason": "The jumpship activates and hovers directly above its placement origin o_ship [74.55, -573.63, 9.87]",
+          "confidence": "high",
+          "alternatives": [
+            "G139"
+          ]
+        },
+        {
+          "id": "G047",
+          "relationship": "near",
+          "reason": "Authored volume tv_fallen_backup situated near the hangar perimeter [54.57, -604.87, 4.61] to [118.59, -555.97, 12.61], spatially corresponding to the wall aperture where Fallen emerge",
+          "confidence": "medium",
+          "alternatives": [
+            "G046"
+          ]
+        },
+        {
+          "id": "G062",
+          "relationship": "same_region",
+          "reason": "Authored volume enclosing the hangar encounter space in bubble 13",
+          "confidence": "high",
+          "alternatives": []
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        74.5465,
+        -573.6269,
+        9.8692
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Scripted cinematic camera cuts and character dialogue; Guardian remains stationary on the floor while ship hovers and enemies spawn.",
+        "Exact player coordinates on the hangar floor remain unmeasured."
+      ]
+    },
+    {
+      "start_seconds": 850,
+      "end_seconds": 858,
+      "observation_event_ids": [
+        "guardian-08-e12",
+        "guardian-08-e13",
+        "guardian-08-e14",
+        "guardian-08-e15"
+      ],
+      "movement": "In-engine cinematic cutscene (core interval): Guardian is transmatted from the hangar floor into the hovering jumpship via a blue digital energy beam (850-851s). The jumpship immediately accelerates vertically screen-upward through a ruptured shaft in the hangar ceiling into open daylight, leaving Fallen on the floor below.",
+      "visible_landmarks": [
+        "Blue transmat beam energy",
+        "Arcadia-class jumpship during vertical ascent",
+        "Ruptured hangar ceiling opening and structural girders",
+        "Hangar deck receding below with Fallen looking upward"
+      ],
+      "region_hypothesis": "Dock 13 jumpship hangar bay vertical shaft / ceiling exit, Old Russia, Earth",
+      "map_bubble": 13,
+      "feature_candidates": [
+        {
+          "id": "G137",
+          "relationship": "interact",
+          "reason": "Guardian boards the Arcadia-class jumpship via transmat as it climbs vertically",
+          "confidence": "high",
+          "alternatives": []
+        },
+        {
+          "id": "G062",
+          "relationship": "cross",
+          "reason": "Vertical ascent trajectory crosses through and exits the upper vertical bound (Z max ~20.19m) of the authored hangar volume",
+          "confidence": "medium",
+          "alternatives": [
+            "G100"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        74.5465,
+        -573.6269,
+        9.8692
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Vertical escape trajectory transitions Guardian from hangar floor into vessel and exits map bubble 13 envelope.",
+        "Precise 3D trajectory through the roof opening is unmapped in the atlas."
+      ]
+    },
+    {
+      "start_seconds": 858,
+      "end_seconds": 871,
+      "observation_event_ids": [
+        "guardian-08-e16",
+        "guardian-08-e17",
+        "guardian-08-e18"
+      ],
+      "movement": "In-engine cinematic cutscene (core interval): The jumpship flies horizontally screen-away over snow-covered Cosmodrome facility rooftops and the outer perimeter wall toward distant cloudscapes, viewed from behind a hooded figure (the Exo Stranger) observing from an elevated rooftop ledge; cinematic fades to black at 871s.",
+      "visible_landmarks": [
+        "Snow-covered Cosmodrome facility rooftops",
+        "Cosmodrome outer perimeter wall",
+        "Distant colony ships / launch gantries",
+        "Hooded cloaked figure (Exo Stranger) with rifle on rooftop ledge",
+        "Departing jumpship thruster glow"
+      ],
+      "region_hypothesis": "Cosmodrome exterior airspace / perimeter wall rooftop, Old Russia, Earth",
+      "map_bubble": null,
+      "feature_candidates": [],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": null,
+      "confidence": "low",
+      "uncertainty": [
+        "Cinematic flyaway occurs in exterior airspace outside the authored playable bubbles of the mission map atlas.",
+        "Exo Stranger rooftop vantage point has no associated package features in the atlas."
+      ]
+    },
+    {
+      "start_seconds": 871,
+      "end_seconds": 892,
+      "observation_event_ids": [
+        "guardian-08-e19",
+        "guardian-08-e20",
+        "guardian-08-e21",
+        "guardian-08-e22"
+      ],
+      "movement": "Non-spatial mission completion and UI progression (core interval): Fade-to-black loading transition with animated wireframe spinner (871-877s); Level 2 Titan Advancement screen showing unlocked abilities Flashbang Grenade and Lift (877-881s); Activity Rewards screen detailing mission combat statistics and revealing the Arcadia Class Jumpship card (882-886s); player navigates menu cursor over the jumpship card tooltip and activates the Continue button (887-892s).",
+      "visible_landmarks": [
+        "Animated geometric wireframe loading icon",
+        "Level 2 Titan Advancement screen with upgrade cards",
+        "Activity Rewards screen with mission kill statistics (53 kills, 10 precision kills, 0 deaths)",
+        "Arcadia Class Jumpship reward card and item tooltip",
+        "Continue button prompt"
+      ],
+      "region_hypothesis": "Post-mission summary menus (Advancement and Activity Rewards UI)",
+      "map_bubble": null,
+      "feature_candidates": [],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": null,
+      "confidence": "high",
+      "uncertainty": [
+        "Non-spatial menu state outside world geometry.",
+        "No game world coordinates, bubbles, or package features exist for UI screens."
+      ]
+    },
+    {
+      "start_seconds": 893,
+      "end_seconds": 910,
+      "observation_event_ids": [
+        "guardian-08-e23",
+        "guardian-08-e24"
+      ],
+      "movement": "Non-spatial loading state (spans core interval 893-900s through trailing context overlap 900-910s): Black destination loading screen with animated geometric loading icon in the lower-right corner loading the next destination (Tower / Orbit); an item reward banner pops up at 898-904s confirming acquisition of the Arcadia Class Jumpship; loading screen persists through the end of the clip at 910s.",
+      "visible_landmarks": [
+        "Black loading screen",
+        "Animated geometric wireframe loading icon in lower-right corner",
+        "Arcadia Class Jumpship item acquisition notification banner"
+      ],
+      "region_hypothesis": "Post-mission loading screen (destination transition to Tower / Orbit)",
+      "map_bubble": null,
+      "feature_candidates": [],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": null,
+      "confidence": "high",
+      "uncertainty": [
+        "Loading screen transition between mission completion and destination space; player is outside mission world geometry.",
+        "Map coverage is unavailable for post-mission destination loading."
+      ]
+    }
+  ],
+  "last_location": {
+    "at_seconds": 910,
+    "region": "Unavailable coverage (post-mission loading screen en route to Tower / Orbit)",
+    "map_bubble": null,
+    "feature_ids": [],
+    "player_xyz_estimate": null,
+    "visible_landmarks": [
+      "Black loading screen",
+      "Animated geometric wireframe loading icon in lower-right corner",
+      "Arcadia Class Jumpship item acquisition notification banner"
+    ],
+    "confidence": "unknown",
+    "basis": "Mission 'A Guardian Rises' concludes after the Dock 13 hangar cinematic escape; final footage from 871s to 910s consists of mission complete loading and post-mission summary menus (Advancement, Activity Rewards, and destination loading into Tower / Orbit). Footing and spatial coordinates are outside the supplied mission atlas map coverage, so region and bubble coverage are reported as unavailable."
+  },
+  "continuity_corrections": [],
+  "unresolved": [
+    "Cinematic cutscene character coordinates: The player does not have first-person gameplay control at any point during chunk 8. Character translation and positioning inside the Dock 13 hangar (790-850s) are scripted in-engine animations; exact player feet coordinates are unmeasured and left null.",
+    "Exterior flyaway trajectory and vantage coordinates: At 858-871s, the jumpship departs the hangar through the ceiling breach and traverses open Cosmodrome airspace over snowy rooftops, observed by the Exo Stranger. This exterior area is beyond the authored package trigger volumes in map bubble 13 and lacks world mesh coordinates in the atlas.",
+    "Post-mission destination loading and UI coverage: From 871s to 910s, footage transitions through black loading screens and 2D post-mission menus (Advancement, Activity Rewards, and destination loading en route to Tower / Orbit). This non-spatial progression is entirely outside the mission map atlas coverage."
+  ]
+}

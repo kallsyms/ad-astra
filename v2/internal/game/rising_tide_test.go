@@ -43,6 +43,9 @@ func tideNorth(t *testing.T) (*game.Instance, func(string, map[string]any)) {
 	send("strike.scene.ready", map[string]any{"id": "lobby"})
 	send("strike.trigger", map[string]any{"name": "lobby"})
 	send("strike.trigger", map[string]any{"name": "south"})
+	for _, stage := range []string{"north-platform", "north-entered", "north-pit", "north-mid"} {
+		send("strike.trigger", map[string]any{"name": stage})
+	}
 	send("strike.trigger", map[string]any{"name": "north"})
 	return run, send
 }
@@ -61,6 +64,9 @@ func tideSubway(t *testing.T) (*game.Instance, func(string, map[string]any)) {
 	tideKillCyclops(send)
 	send("strike.scene.ready", map[string]any{"id": "subway"})
 	send("strike.trigger", map[string]any{"name": "subway"})
+	for _, stage := range []string{"platform", "tracks", "gate-two", "gate-resident", "gate-final"} {
+		send("strike.trigger", map[string]any{"name": stage})
+	}
 	return run, send
 }
 
@@ -102,6 +108,9 @@ func TestRisingTideDarkNavigationAndCyclopsRemainSeparate(t *testing.T) {
 	}
 	send("strike.trigger", map[string]any{"name": "lobby"})
 	send("strike.trigger", map[string]any{"name": "south"})
+	for _, stage := range []string{"north-platform", "north-entered", "north-pit", "north-mid"} {
+		send("strike.trigger", map[string]any{"name": stage})
+	}
 	send("strike.trigger", map[string]any{"name": "north"})
 	if run.Snapshot().State["phase"] != "north" {
 		t.Fatal("ordinary navigation required invented south combat quota")

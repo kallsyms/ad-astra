@@ -1,0 +1,234 @@
+{
+  "evidence_status": "Previous chunk model output, not independently verified ground truth. Re-evaluate inferred map IDs and causal explanations against current imagery.",
+  "last_location": {
+    "time_seconds": 409,
+    "region": "Rubicon Wastes",
+    "map_bubble": 14,
+    "visible_landmarks": [
+      "Layered cliff beside the observation tower approach",
+      "Pale dead tree at the right edge",
+      "Sandy recess beside the cable-following route",
+      "Two shield-bearing enemies, with the nearer Phalanx under rifle fire"
+    ],
+    "player_xyz": null,
+    "uncertainty": [
+      "Map 14 follows the visible Rubicon Wastes banner and supplied region alias; the exact location within that map is unregistered.",
+      "The particular enemies cannot be assigned conclusively to tower1, tower2, carrot, or another squad.",
+      "The nearer target remains unresolved at 409, and no frame 410 is supplied."
+    ]
+  },
+  "recent_events": [
+    {
+      "id": "e29",
+      "start_seconds": 392,
+      "end_seconds": 397,
+      "kind": "environment",
+      "description": "Nearby-player notices appear in the lower-left HUD during the tower approach, with a second notice visible by 396.",
+      "evidence_frames": [
+        392,
+        395,
+        396,
+        397
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "These notices do not identify the controller, ownership, or faction of every actor in view, and do not prove a mission encounter activation."
+      ]
+    },
+    {
+      "id": "e30",
+      "start_seconds": 393,
+      "end_seconds": 395,
+      "kind": "combat",
+      "description": "The player aims at an enemy beside the tower's black base and fires a burst. Electrical effects appear around the target before the player lowers the sights and advances.",
+      "evidence_frames": [
+        393,
+        394,
+        395
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The enemy was already visible when aimed at; its spawn time and final state are unresolved."
+      ]
+    },
+    {
+      "id": "e31",
+      "start_seconds": 398,
+      "end_seconds": 401,
+      "kind": "combat",
+      "description": "Farther along the cable, the player fires at enemies between the tower base and a circular-housing equipment block. Damage numbers appear in successive engagements, and fallen bodies are visible on the sandy path by 401.",
+      "evidence_frames": [
+        398,
+        399,
+        400,
+        401
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The sequence supports individual defeats but does not establish an exact kill count or complete clearance of the tower approach."
+      ]
+    },
+    {
+      "id": "e32",
+      "start_seconds": 402,
+      "end_seconds": 403,
+      "kind": "environment",
+      "description": "A Revive marker appears off to the left while the player reloads and moves toward the equipment block.",
+      "evidence_frames": [
+        402,
+        403
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "No revive interaction is performed; the marked player's identity and death time are not established by this marker alone."
+      ]
+    },
+    {
+      "id": "e33",
+      "start_seconds": 404,
+      "end_seconds": 405,
+      "kind": "movement",
+      "description": "The player turns left to inspect the tower's tall black base and sloped side, with the Revive marker still off to the left, then begins turning back toward the outer path.",
+      "evidence_frames": [
+        404,
+        405
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "No entrance interaction or tower ascent is shown."
+      ]
+    },
+    {
+      "id": "e34",
+      "start_seconds": 406,
+      "end_seconds": 407,
+      "kind": "movement",
+      "description": "The player follows the cable around the tower base toward the cliff and pale dead tree. A player-death notice is visible in the lower-left feed while the Revive marker remains elsewhere.",
+      "evidence_frames": [
+        406,
+        407
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The feed notice does not depict the local player's death or establish that it refers to the earlier Revive marker."
+      ]
+    },
+    {
+      "id": "e35",
+      "start_seconds": 408,
+      "end_seconds": 408,
+      "kind": "enemy_appearance",
+      "description": "Two shield-bearing enemies come into view beside the cliff and pale tree; the nearer enemy is labeled Phalanx. The player raises the sights toward it.",
+      "evidence_frames": [
+        408
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The camera turn reveals these enemies; neither a spawn effect nor their creation time is shown."
+      ]
+    },
+    {
+      "id": "e36",
+      "start_seconds": 409,
+      "end_seconds": 409,
+      "kind": "combat",
+      "description": "The player fires at the nearer Phalanx, producing a bright impact effect and reducing its displayed health. The second shield-bearing enemy remains visible to its right.",
+      "evidence_frames": [
+        409
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Combat is unresolved at the last supplied frame; frame 410 is absent."
+      ]
+    }
+  ],
+  "recent_movement": [
+    {
+      "start_seconds": 391,
+      "end_seconds": 401,
+      "description": "Follows the thick cable uphill toward the tower, then advances along its black base while engaging enemies near equipment. This is compatible with the broad authored tower1 and carrot approach areas; it does not establish entry into the small elevated tower2 volume.",
+      "region": "Rubicon Wastes",
+      "map_bubble": 14,
+      "feature_ids": [
+        "S176",
+        "S179"
+      ],
+      "controller_ids": [
+        "77e0c26a:28:64",
+        "77e0c26a:28:66"
+      ],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        391,
+        392,
+        393,
+        395,
+        396,
+        397,
+        398,
+        399,
+        400,
+        401
+      ],
+      "uncertainty": [
+        "These are candidate encounter-area associations, not registered player occupancy.",
+        "S176 and S179 are map-14 resources 77e0c26a:58:120 and 77e0c26a:58:136 from source 80d12ced; monitors use scope fada0975/map 14/index 0 and phase 811c9dc5.",
+        "The atlas supplies volumes and origins, not tower walls, floors, or a camera pose."
+      ]
+    },
+    {
+      "start_seconds": 402,
+      "end_seconds": 407,
+      "description": "Reloads near the circular-housing block, looks left along the tower base, then follows the cable around the outer side toward the cliff and pale dead tree. The Revive marker stays off the traveled line.",
+      "region": "Rubicon Wastes",
+      "map_bubble": 14,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        402,
+        403,
+        404,
+        405,
+        406,
+        407
+      ],
+      "uncertainty": [
+        "The particular side of the tower is described relative to the camera and landmarks, not a measured compass direction.",
+        "No approach to or use of the Revive marker is established."
+      ]
+    },
+    {
+      "start_seconds": 408,
+      "end_seconds": 409,
+      "description": "Turns toward the cliff-side recess beside the pale tree and aims at two shield-bearing enemies, firing at the nearer one.",
+      "region": "Rubicon Wastes",
+      "map_bubble": 14,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        408,
+        409
+      ],
+      "uncertainty": [
+        "The specific recess and enemy positions are not registered to authored coordinates or squad membership."
+      ]
+    }
+  ],
+  "unresolved": [
+    "Firebase squad activation times, membership, survivors, and any relationship between combat clearance and passage availability remain unknown.",
+    "The visible Colossus defeat does not establish a complete firebase clear or a mission-phase completion.",
+    "S302/tv_countdown remains a static candidate only: map 20, resource 21709520:58:56, source 80d1a7e6, player-trigger family 29/key 21709520/index 46, config 80d1a7eb, phase 811c9dc5, scope 06c81f49/map 20/index 0. No countdown display or registered crossing is observed.",
+    "The earlier S041/sequence association remains unproven. S041 is map-20 resource 3d68033c:58:44, source 80d0bbad; sequence candidate 3d68033c:5:7 retains unresolved placement map -1. No subtitle in the firebase combat establishes that sequence's playback.",
+    "No evidence fixes the map-20 to map-14 native boundary inside the tunnel. Region-banner timing may differ from both geometry crossing and native scope activation.",
+    "The Assault the Tower objective, Rubicon Wastes banner, and subtitle appear close together but may have independent causes and presentation delays.",
+    "S178/tower2 is a small elevated map-14 volume, resource 77e0c26a:58:130, source 80d12ced, linked to occupancy-monitor family 28/index 65. No tower ascent or registered entry into that volume is shown.",
+    "Shared XYZ and overlapping approach volumes cannot select an active phase or encounter population without runtime evidence.",
+    "The nearby-player notices and remote Revive/death indicators do not determine the ownership or encounter classification of all visible enemies.",
+    "No tower interaction, revive action, mission completion, or resolution of the final Phalanx engagement is visible."
+  ]
+}

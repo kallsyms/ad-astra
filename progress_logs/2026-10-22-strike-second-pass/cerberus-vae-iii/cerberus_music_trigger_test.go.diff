@@ -1,0 +1,57 @@
+--- intake/v2/internal/bap/cerberus_music_trigger_test.go
++++ final/v2/internal/bap/cerberus_music_trigger_test.go
+@@ -1,6 +1,7 @@
+ package bap
+ 
+ import (
++	"bytes"
+ 	"fmt"
+ 	"reflect"
+ 	"testing"
+@@ -208,6 +209,21 @@
+ 		dispatch("strike.squad", map[string]any{"name": "sq_repair_resident_anchor1", "generation": 4, "authorityGeneration": 4, "quota": []int{2}, "consumedByTemplate": []int{2}})
+ 		before := assertCerberusMusicSnapshot(t, trial, 0, nil)
+ 		old := trial.sessions[1]
++		population := map[StorySensorKey]initialSensorRecord{}
++		for key, state := range old.selectedCore.MissionAuthority {
++			if key.Variant != 1 && key.Variant != 2 {
++				continue
++			}
++			record, err := state.record(false)
++			if err != nil {
++				t.Fatal(err)
++			}
++			population[key] = record
++		}
++		if len(population) == 0 {
++			t.Fatal("replacement fixture did not publish population authority")
++		}
++		earned := trial.activity.game.Snapshot().State
+ 		old.closed.Store(true)
+ 		replacement, _ := admitGeneratedMissionForTest(t, trial.main, t.Name()+"/replacement", installedStrikeActivities[302].Selection, 5678)
+ 		core := replacement.selectedCore
+@@ -231,5 +247,22 @@
+ 		if err != nil || !equalRetailPresentationState(after, before, true) {
+ 			t.Fatal("primary replacement reset earned music selection or age", before, after, err)
+ 		}
+-	})
+-}
++		for key, expected := range population {
++			actual, found := records[key]
++			want, got := bytes.Clone(expected.Data), bytes.Clone(actual.Data)
++			if len(want) > 0 {
++				want[0] &^= 0x80 // Constructor Reset is independent of allocation.
++			}
++			if len(got) > 0 {
++				got[0] &^= 0x80
++			}
++			if !found || actual.Bits != expected.Bits || !bytes.Equal(got, want) {
++				t.Fatal("replacement constructor changed living or retired population authority", key)
++			}
++		}
++		state := trial.activity.game.Snapshot().State
++		if state["goliathDead"] != true || !reflect.DeepEqual(state["guardsDead"], earned["guardsDead"]) {
++			t.Fatal("replacement lost independently earned outdoor progress")
++		}
++	})
++}

@@ -1,0 +1,45 @@
+[
+  {
+    "command": "cp -a /tmp/d1-strike-second-pass-20261022/integration-final/source /tmp/d1-mission-second-pass-20261023/gardens-spire/source",
+    "host": "a3950x",
+    "result": "success; source-receipt compares all3626 baseline regular non-pycache files"
+  },
+  {
+    "command": "GOMAXPROCS=2 GOCACHE=/home/nickgregory/.cache/go-build GOTMPDIR=/tmp/d1-mission-second-pass-20261023/gardens-spire/go-tmp go test ./v2/internal/bap ./v2/internal/game -run \"Test(GardensSpire|ExportSpireFullRoute)\" -count=1 -json",
+    "host": "a3950x",
+    "cwd": "/tmp/d1-mission-second-pass-20261023/gardens-spire/source",
+    "result": "both packages pass;62 passing named cases/subcases;25 top-level tests including archive exporter;0 fail",
+    "output": "focused-tests.jsonl.gz"
+  },
+  {
+    "command": "GOMAXPROCS=2 GOCACHE=/home/nickgregory/.cache/go-build GOTMPDIR=/tmp/d1-mission-second-pass-20261023/gardens-spire/go-tmp go build -o /tmp/d1-mission-second-pass-20261023/gardens-spire/d1-v2-server ./v2/cmd/d1-v2-server",
+    "host": "a3950x",
+    "exit_code": 0,
+    "output": "no stdout/stderr"
+  },
+  {
+    "command": "GOMAXPROCS=2 GOCACHE=/home/nickgregory/.cache/go-build GOTMPDIR=/tmp/d1-mission-second-pass-20261023/gardens-spire/go-tmp go build -o /tmp/d1-mission-second-pass-20261023/gardens-spire/encounter-replay ./v2/cmd/encounter-replay",
+    "host": "a3950x",
+    "exit_code": 0,
+    "output": "no stdout/stderr"
+  },
+  {
+    "command": "python3 tools/package_sensor_catalog.py --tags /home/nickgregory/d1-population-rollout-shared-20261017/verified-source --scenario 80d00058 --output /mnt/nas/srv/tmp/d1-mission-second-pass-20261023/assets/gardens-spire/complete-sensor-catalog.json",
+    "host": "a3950x",
+    "exit_code": 0,
+    "result": "68objects,4634declaredslots,2179descriptors;0missingtags; unique-key census recorded source-review.json.gz"
+  },
+  {
+    "command": "python3 tools/encounter_trial_suite.py --binary /tmp/d1-mission-second-pass-20261023/gardens-spire/encounter-replay --input progress_logs/2026-10-21-encounter-hillclimb-v2/replay.json --reference progress_logs/2026-10-21-encounter-workbench/retail.json --catalog v2/internal/bap/content/gardens-spire_sensor_catalog.json --out /tmp/d1-mission-second-pass-20261023/gardens-spire/replay-with-audio --dependent sq_miniboss --dependent sq_miniboss_backup --require-quota sq_wave_2_a --require-quota sq_wave_2_b --require-quota sq_wave_3_a --require-quota sq_wave_3_b --audio-ledger /mnt/nas/srv/tmp/d1-mission-second-pass-20261023/assets/gardens-spire/frozen-audio-ledger.json.gz --audio-coverage /mnt/nas/srv/tmp/d1-mission-second-pass-20261023/assets/gardens-spire/trusted-controller-coverage.json",
+    "host": "a3950x",
+    "exit_code": 0,
+    "result": "11/11controls; feedbackexactlyequalsprior accepted feedback including audio",
+    "output": "replay-feedback-with-audio.json.gz"
+  },
+  {
+    "command": "python3 /mnt/nas/srv/tmp/d1-mission-second-pass-20261023/assets/gardens-spire/reproduce-source-audit.py --catalog /mnt/nas/srv/tmp/d1-mission-second-pass-20261023/assets/gardens-spire/complete-sensor-catalog.json --tags /home/nickgregory/d1-population-rollout-shared-20261017/verified-source --actors /mnt/nas/srv/tmp/d1-mission-second-pass-20261023/assets/gardens-spire/warbase-actor-reference.json.gz --out /mnt/nas/srv/tmp/d1-mission-second-pass-20261023/assets/gardens-spire/reproduced-audit.json",
+    "host": "a3950x",
+    "exit_code": 0,
+    "result": "Source model equals source-review.json.gz after ordering the six task-resource rows by index."
+  }
+]

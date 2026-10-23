@@ -1,0 +1,277 @@
+{
+  "format_version": 1,
+  "command": [
+    "go",
+    "test",
+    "./v2/internal/game",
+    "./v2/internal/bap",
+    "-run",
+    "TestShadowThief|TestOrdinaryStrike",
+    "-count=1",
+    "-json"
+  ],
+  "remote": "a3950x:/tmp/d1-strike-audio-repair-20261022-shadow-thief/source",
+  "passed_tests": [
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "test": "TestShadowThiefAudioOwnedVolumesAndEarnedBoarding"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "test": "TestShadowThiefRequiresEveryIncarnationAndWalker"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "test": "TestShadowThiefSceneUnloadInvalidatesRetreatWitnesses"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "test": "TestOrdinaryStrikeArrivalWaitsForSceneAndPersistsOnce/cerberus-vae-iii"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "test": "TestOrdinaryStrikeArrivalWaitsForSceneAndPersistsOnce/dust-palace"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "test": "TestOrdinaryStrikeArrivalWaitsForSceneAndPersistsOnce/echo-chamber"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "test": "TestOrdinaryStrikeArrivalWaitsForSceneAndPersistsOnce/fallen-saber"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "test": "TestOrdinaryStrikeArrivalWaitsForSceneAndPersistsOnce/nexus"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "test": "TestOrdinaryStrikeArrivalWaitsForSceneAndPersistsOnce/shadow-thief"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "test": "TestOrdinaryStrikeArrivalWaitsForSceneAndPersistsOnce/shield-brothers"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "test": "TestOrdinaryStrikeArrivalWaitsForSceneAndPersistsOnce/sunless-cell"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "test": "TestOrdinaryStrikeArrivalWaitsForSceneAndPersistsOnce/undying-mind"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "test": "TestOrdinaryStrikeArrivalWaitsForSceneAndPersistsOnce/will-of-crota"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "test": "TestOrdinaryStrikeArrivalWaitsForSceneAndPersistsOnce/winters-run"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "test": "TestOrdinaryStrikeArrivalWaitsForSceneAndPersistsOnce"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "test": "TestOrdinaryStrikeArrivalsDoNotLeakIntoTakenOrQuestPolicies/dust-palace-taken"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "test": "TestOrdinaryStrikeArrivalsDoNotLeakIntoTakenOrQuestPolicies/cerberus-vae-iii-taken"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "test": "TestOrdinaryStrikeArrivalsDoNotLeakIntoTakenOrQuestPolicies/undying-mind-taken"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "test": "TestOrdinaryStrikeArrivalsDoNotLeakIntoTakenOrQuestPolicies/winters-run-taken"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "test": "TestOrdinaryStrikeArrivalsDoNotLeakIntoTakenOrQuestPolicies/fallen-saber"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "test": "TestOrdinaryStrikeArrivalsDoNotLeakIntoTakenOrQuestPolicies/sunless-cell"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "test": "TestOrdinaryStrikeArrivalsDoNotLeakIntoTakenOrQuestPolicies/shield-brothers"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "test": "TestOrdinaryStrikeArrivalsDoNotLeakIntoTakenOrQuestPolicies"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "test": "TestOrdinaryStrikeLegacyEarnedSnapshotDoesNotInventArrival"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "test": "TestOrdinaryStrikeEarnedRestorationDoesNotReplayHistoricalAnnouncements/nexus"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "test": "TestOrdinaryStrikeEarnedRestorationDoesNotReplayHistoricalAnnouncements/winters-run"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "test": "TestOrdinaryStrikeEarnedRestorationDoesNotReplayHistoricalAnnouncements/shield-brothers"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "test": "TestOrdinaryStrikeEarnedRestorationDoesNotReplayHistoricalAnnouncements"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "test": "TestShadowThiefEarnedBoardingTargetHasRecovery"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "test": "TestShadowThiefAudioSourceAndColdTriggers"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "test": "TestShadowThiefAudioActualProjectorNeedsOwnedVolumeAndRetainsAge/lift-field"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "test": "TestShadowThiefAudioActualProjectorNeedsOwnedVolumeAndRetainsAge/challenge"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "test": "TestShadowThiefAudioActualProjectorNeedsOwnedVolumeAndRetainsAge"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "test": "TestShadowThiefAudioFullRuntimeFeedback"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "test": "TestShadowThiefAuthoredProjectionAndCheckpoints"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "test": "TestShadowThiefContinuityUsesOnlyItsActiveIncarnation"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "test": "TestOrdinaryStrikePresentationSourceAndColdRegistration/devils-lair"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "test": "TestOrdinaryStrikePresentationSourceAndColdRegistration/fallen-saber"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "test": "TestOrdinaryStrikePresentationSourceAndColdRegistration/summoning-pits"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "test": "TestOrdinaryStrikePresentationSourceAndColdRegistration/sunless-cell"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "test": "TestOrdinaryStrikePresentationSourceAndColdRegistration/winters-run"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "test": "TestOrdinaryStrikePresentationSourceAndColdRegistration/blighted-chalice"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "test": "TestOrdinaryStrikePresentationSourceAndColdRegistration/dust-palace"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "test": "TestOrdinaryStrikePresentationSourceAndColdRegistration/echo-chamber"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "test": "TestOrdinaryStrikePresentationSourceAndColdRegistration/nexus"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "test": "TestOrdinaryStrikePresentationSourceAndColdRegistration/shadow-thief"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "test": "TestOrdinaryStrikePresentationSourceAndColdRegistration/shield-brothers"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "test": "TestOrdinaryStrikePresentationSourceAndColdRegistration/undying-mind"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "test": "TestOrdinaryStrikePresentationSourceAndColdRegistration/will-of-crota"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "test": "TestOrdinaryStrikePresentationSourceAndColdRegistration/cerberus-vae-iii"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "test": "TestOrdinaryStrikePresentationSourceAndColdRegistration"
+    }
+  ],
+  "passed_test_count": 51,
+  "failures": [],
+  "package_results": [
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "action": "pass"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "action": "pass"
+    }
+  ],
+  "runtime_checks": [
+    {
+      "id": "registered-ordinary-completion",
+      "passed": true
+    },
+    {
+      "basis": "Installed controller on the declared traversal, not an audible playback assertion.",
+      "id": "declared-cue/4",
+      "passed": true
+    },
+    {
+      "basis": "Installed controller on the declared traversal, not an audible playback assertion.",
+      "id": "declared-cue/7",
+      "passed": true
+    },
+    {
+      "basis": "Installed controller on the declared traversal, not an audible playback assertion.",
+      "id": "declared-cue/8",
+      "passed": true
+    },
+    {
+      "basis": "Installed controller on the declared traversal, not an audible playback assertion.",
+      "id": "declared-cue/9",
+      "passed": true
+    },
+    {
+      "basis": "Installed controller on the declared traversal, not an audible playback assertion.",
+      "id": "declared-cue/14",
+      "passed": true
+    }
+  ],
+  "intake_script_sha256": "fc1002112839a26fdb479388af4fc76d13f9c6ad4bb2e688f127d3e773ce9e43",
+  "before_control": {
+    "exit_code": 1,
+    "checks_passed": 4,
+    "checks_total": 6,
+    "missing_controllers": [
+      "c33d6bb8:5:7",
+      "c33d6bb8:5:8"
+    ],
+    "limit": "Only original intake JS substituted in isolated remote checkout; gameplay still completed. Final source restored in finally block."
+  },
+  "limits": [
+    "Offline only; no retail capture replay, client playback or native timing validation."
+  ]
+}

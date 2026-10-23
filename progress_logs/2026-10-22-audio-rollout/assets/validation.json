@@ -1,0 +1,32 @@
+{
+  "format_version": 1,
+  "validated_utc": "2026-10-22T06:31:44.391368+00:00",
+  "commands": [
+    {
+      "command": "python3 -m unittest tools.tests.test_package_audio_bundle tools.tests.test_encounter_audio_evidence tools.tests.test_wwise_music_semantics",
+      "exit_code": 0,
+      "tests": 28
+    },
+    {
+      "command": "python3 -m py_compile tools/package_audio_bundle.py tools/package_audio_prepare.py tools/audio_landmark_match.py tools/audio_reference_fingerprints.py",
+      "exit_code": 0
+    },
+    {
+      "command": "git diff --check",
+      "exit_code": 0
+    }
+  ],
+  "tool_sources": {
+    "tools/package_audio_bundle.py": "cd8f325ba2510dc9b5b9131741c97e041e8e5a52e65ee42f531355f318e02621",
+    "tools/package_audio_prepare.py": "5a57b318b492a24ccb012dff172ca4ebc7cfdb3259a75aa2e6dc727949aef658",
+    "tools/audio_landmark_match.py": "74964af2e5af847696cb8d61df9d7772aaf64ad4b5a52f67360a9b62da92f752",
+    "tools/audio_reference_fingerprints.py": "5c4be826e53f01ce2164675e066071705f200fd39de9f292d777d75d60877ca3",
+    "tools/tests/test_package_audio_bundle.py": "e8c0b6c08430f771f045f9a096693620b5d95d12a3854cc5e5ec5428a85176f3"
+  },
+  "independent_review": "progress_logs/2026-10-22-audio-rollout/review/corpus-join-smoke.json",
+  "cache_controls": "progress_logs/2026-10-22-audio-rollout/assets/cache-controls.json",
+  "primary_scans": 14,
+  "secondary_scans": 15,
+  "secondary_strike_kinds": 13,
+  "bulk_policy": "Raw packages, full text, banks, WEM, WAV, XML and fingerprint arrays remain remote ignored research state."
+}

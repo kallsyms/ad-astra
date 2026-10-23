@@ -1,5 +1,46 @@
 # Scourge of Winter
 
+The October 23 recording recheck corrects the earlier qualification of video
+`zuq3oQ0om5Q`: its Director hover initially shows Normal level 12, but the player
+selects **Hard level 20** at 24–28 seconds, confirms that tooltip at 29/31, and
+launches at 34. Level 20 Kell's Guards are visible inside the ship. Use it for
+qualified route/VO comparison, not an independent ordinary-normal population
+census or gate proof. The level 12 recording `15jBJSpDDE4`, installed source and
+historical native inputs independently support the retained changes; the
+[second-pass review](../progress_logs/2026-10-23-mission-second-pass/scourge-of-winter/README.md)
+separates those claims and remaining population uncertainty. The prior report is
+preserved as history.
+
+The three fixed Guards and Draksis recover only when a current matching-generation retired-zero getter lacks its independent terminal before proof reset. Observation, departure and legacy-respawn restoration schedule one source-owned F2 refight; live actors, earned deaths, their independent F1 parents and support survivors retain authority. Pending wipe cancellation retains the attempt, while committed retry keeps the existing fresh-cohort policy. [Offline native-input/writer controls](../progress_logs/2026-10-22-story-av-pass/archive-scourge-rising-recovery/README.md) include actual C03 Ready/Playing admission and frozen failed writes; they are not a new native gameplay pass.
+
+The October 22 ordinary node 188 review adds source-owned approach, tunnel and Guard
+warning reports, fresh landing speech, the three fixed Guards' clearance line,
+earned throne admission and qualified Draksis-death speech. The existing dock
+and boarding lines remain. Two complete recording timelines place **STORM THE
+KETCH** at the dock overlook while enemies remain alive; that objective now
+changes on the earned dock report, while the separate dock/boarding quota and
+door gates remain. Supporting quantities and tier/route assignments remain
+finite reconstruction, not a measured retail census. Observation restoration
+preserves the surviving cohort's generation and seed; an accepted checkpoint
+retry starts a fresh attempt. Historical terminal flags do not invent new
+speech on restore.
+
+The installed narrative has 17 Family 5 controllers and no Family 11 producer.
+Nine source-owned spatial reports now select the approach speech and dock/Ketch
+music. Music retains its sequence age across argument changes and observation
+refresh, releases on committed departure/completion, and separates a cancelled
+wipe from accepted retry. Accepted encounter retry retires the finite arrival
+intro instead of replaying it. The banks own their native delays and ending actions;
+unrecovered shared State eligibility and weak music fingerprints leave actual
+audible branch/timing acceptance unresolved. The unchanged audio comparison
+improves from 2/5 to 5/5 compatible supported voice outputs, with 524 other
+observations unscored. These are offline publication/identity checks, not a new
+native gameplay or audible-parity pass. The
+[combined review](../progress_logs/2026-10-22-story-av-pass/scourge-of-winter/README.md)
+retains recording qualifications, exact source joins, controls and remaining
+gaps; all earlier native evidence below remains historical evidence of its
+recorded implementation.
+
 The October 17 population review adds two finite optional lair support squads,
 `sq_den_ledge01` and `sq_ledge_sniper01`, only after the current lower-room
 `993ee7f8:29:22` (`pt_bottom`) report during the Kell's Guard stage. Its source

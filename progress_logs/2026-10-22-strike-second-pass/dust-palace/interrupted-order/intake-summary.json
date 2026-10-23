@@ -1,0 +1,61 @@
+{
+  "results": [
+    {
+      "Action": "pass",
+      "Test": "TestDustPalacePendingCheckpointThenNativeFlayerRetirement/retired-false",
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap"
+    },
+    {
+      "Action": "fail",
+      "Test": "TestDustPalacePendingCheckpointThenNativeFlayerRetirement/retired-true",
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap"
+    },
+    {
+      "Action": "fail",
+      "Test": "TestDustPalacePendingCheckpointThenNativeFlayerRetirement",
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap"
+    },
+    {
+      "Action": "fail",
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap"
+    }
+  ],
+  "twins": [
+    {
+      "retired": false,
+      "before_generation": 1,
+      "accepted_core_sequence": 30046,
+      "interrupted_js_actor": {
+        "authorityGeneration": 1,
+        "bodyVitality": 13,
+        "boundWitness": true,
+        "generation": 1,
+        "retired": false,
+        "sequence": 30043,
+        "shieldVitality": 15
+      },
+      "first_resume_generation": 1,
+      "fresh_getter_generation": 1,
+      "fresh_getter_then_resume_generation": 1
+    },
+    {
+      "retired": true,
+      "before_generation": 1,
+      "accepted_core_sequence": 30046,
+      "interrupted_js_actor": {
+        "authorityGeneration": 1,
+        "bodyVitality": 13,
+        "boundWitness": true,
+        "generation": 1,
+        "retired": false,
+        "sequence": 30043,
+        "shieldVitality": 15
+      },
+      "first_resume_generation": 1,
+      "fresh_getter_generation": 1,
+      "fresh_getter_then_resume_generation": 2
+    }
+  ],
+  "no_production_patch": true,
+  "limit": "Fresh later retirement getter is a generated intervention, not a proven retransmission guarantee."
+}

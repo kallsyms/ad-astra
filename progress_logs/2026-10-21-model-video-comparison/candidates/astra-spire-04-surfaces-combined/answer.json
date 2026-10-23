@@ -1,0 +1,1433 @@
+{
+  "events": [
+    {
+      "id": "e01",
+      "start_seconds": 390,
+      "end_seconds": 393,
+      "kind": "objective",
+      "description": "The HUD already displays 'ASSAULT THE TOWER' as the player approaches a tall structure above a dark, ramped base.",
+      "evidence_frames": [
+        390,
+        391,
+        392,
+        393
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The objective's activation occurred before, or between samples preceding, this interval."
+      ]
+    },
+    {
+      "id": "e02",
+      "start_seconds": 390,
+      "end_seconds": 390,
+      "kind": "dialogue_subtitle",
+      "description": "A displayed Ghost subtitle suggests using the observation tower to locate the Spire.",
+      "evidence_frames": [
+        390
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The subtitle is already underway at the first supplied frame; its onset is unseen."
+      ]
+    },
+    {
+      "id": "e03",
+      "start_seconds": 390,
+      "end_seconds": 398,
+      "kind": "movement",
+      "description": "The player follows a thick ground cable up the sandy approach, keeping the tower base ahead and then slightly left, with layered rock close on the right.",
+      "evidence_frames": [
+        390,
+        392,
+        395,
+        397,
+        398
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e04",
+      "start_seconds": 393,
+      "end_seconds": 401,
+      "kind": "combat",
+      "description": "The player aims at enemies beside the tower's lower barricades, fires a short burst, advances, and fires again near the cable bend and a block with circular fittings. Damage numbers appear, ammunition drops from 24 to 15, and fallen bodies are visible afterward.",
+      "evidence_frames": [
+        393,
+        394,
+        398,
+        399,
+        400,
+        401,
+        402
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Enemies entering view are not demonstrated spawns.",
+        "The frames do not establish the total enemy count or complete elimination."
+      ]
+    },
+    {
+      "id": "e05",
+      "start_seconds": 402,
+      "end_seconds": 407,
+      "kind": "death",
+      "description": "An off-center 'Revive!' marker appears, and a later HUD feed reports another player's death. The recording player continues moving and does not visibly perform a revive.",
+      "evidence_frames": [
+        402,
+        403,
+        406,
+        407
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The death itself is offscreen.",
+        "The marker and later feed cannot confidently be assigned to the same death event."
+      ]
+    },
+    {
+      "id": "e06",
+      "start_seconds": 402,
+      "end_seconds": 407,
+      "kind": "movement",
+      "description": "While reloading to 24 rounds, the player reaches the tower base, briefly looks left at the dark wall, then turns right toward the adjacent rock recess and cable.",
+      "evidence_frames": [
+        402,
+        403,
+        404,
+        405,
+        406,
+        407
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e07",
+      "start_seconds": 408,
+      "end_seconds": 414,
+      "kind": "combat",
+      "description": "Two shield-bearing enemies become clearly visible against the layered rock; a Phalanx label is readable. The player sustains fire at exposed portions around their shields until the magazine is empty. Hit numbers and electrical effects appear.",
+      "evidence_frames": [
+        408,
+        409,
+        410,
+        411,
+        412,
+        413,
+        414
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Their creation or arrival before entering view is not shown.",
+        "The last visible hits do not prove both enemies died."
+      ]
+    },
+    {
+      "id": "e08",
+      "start_seconds": 414,
+      "end_seconds": 416,
+      "kind": "movement",
+      "description": "The player reloads, turns toward the tower, and starts ascending its broad metal ramp. An armored figure is airborne to the right of the upper platform.",
+      "evidence_frames": [
+        414,
+        415,
+        416
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The airborne figure's preceding movement and exact identity are not established."
+      ]
+    },
+    {
+      "id": "e09",
+      "start_seconds": 417,
+      "end_seconds": 425,
+      "kind": "combat",
+      "description": "From the ramp, the player engages enemies beneath the tower's yellow-lit panels, including a labeled Colossus. Incoming damage produces a red screen tint. The player fires, reloads behind the ramp edge, and resumes firing. HUD messages report another player's generation of Orbs of Light.",
+      "evidence_frames": [
+        417,
+        418,
+        419,
+        420,
+        421,
+        422,
+        423,
+        424,
+        425
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Orb-generation notices do not identify which visible enemies were affected.",
+        "Enemy-controller membership is unknown."
+      ]
+    },
+    {
+      "id": "e10",
+      "start_seconds": 426,
+      "end_seconds": 434,
+      "kind": "combat",
+      "description": "After another reload, the player switches to a handgun and fires uphill at the Colossus and another armored enemy near the platform crest. Reward increments appear; the player then reloads the handgun while moving upward.",
+      "evidence_frames": [
+        426,
+        427,
+        428,
+        429,
+        430,
+        431,
+        432,
+        433,
+        434
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Individual defeat attribution is partly obscured by weapon effects and camera movement.",
+        "No complete squad-clear state is visible."
+      ]
+    },
+    {
+      "id": "e11",
+      "start_seconds": 435,
+      "end_seconds": 439,
+      "kind": "combat",
+      "description": "At the upper platform, the player turns toward an enemy beside an opening overlooking the dunes, switches back to the rifle, and fires until the target is no longer standing in the same visible position. Damage numbers and a reward increment accompany the exchange.",
+      "evidence_frames": [
+        435,
+        436,
+        437,
+        438,
+        439
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The target appears defeated, but its final state is partly obscured.",
+        "This does not establish that every tower defender has died."
+      ]
+    },
+    {
+      "id": "e12",
+      "start_seconds": 440,
+      "end_seconds": 443,
+      "kind": "movement",
+      "description": "The player reloads and rounds the tower structure into a sheltered platform recess containing a large cream-colored console, upright panels, a barrel, and floor cables. An objective diamond points into the console area.",
+      "evidence_frames": [
+        440,
+        441,
+        442,
+        443
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e13",
+      "start_seconds": 443,
+      "end_seconds": 444,
+      "kind": "dialogue_subtitle",
+      "description": "A displayed Ghost subtitle proposes trying the terminal.",
+      "evidence_frames": [
+        443,
+        444
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e14",
+      "start_seconds": 443,
+      "end_seconds": 446,
+      "kind": "interaction",
+      "description": "A 'Deploy Ghost' prompt appears at the console. By 446, its circular indicator is prominently visible while the player remains facing the controls.",
+      "evidence_frames": [
+        443,
+        444,
+        445,
+        446
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Prompt visibility alone does not prove that interaction has been accepted.",
+        "The exact input and hold-start time are not available."
+      ]
+    },
+    {
+      "id": "e15",
+      "start_seconds": 447,
+      "end_seconds": 449,
+      "kind": "interaction",
+      "description": "The weapon lowers, the player's hand extends, and Ghost appears above it before moving to hover beside the console. The rifle returns to view. This visibly establishes a deployment action beyond the earlier prompt.",
+      "evidence_frames": [
+        447,
+        448,
+        449
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The native interaction-acceptance instant lies between sampled states."
+      ]
+    },
+    {
+      "id": "e16",
+      "start_seconds": 450,
+      "end_seconds": 455,
+      "kind": "waiting",
+      "description": "The player remains facing the console while Ghost hovers and projects thin light effects toward it. Ghost moves across the upper console area and is no longer distinctly visible by 455, when a bright residual streak remains.",
+      "evidence_frames": [
+        450,
+        451,
+        452,
+        453,
+        454,
+        455
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "A native completion flag is not visible.",
+        "Ghost's disappearance could occur between samples."
+      ]
+    },
+    {
+      "id": "e17",
+      "start_seconds": 453,
+      "end_seconds": 457,
+      "kind": "dialogue_subtitle",
+      "description": "Displayed Ghost dialogue indicates that the sought location has been found beyond another defensive line.",
+      "evidence_frames": [
+        453,
+        454,
+        455,
+        456,
+        457
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The subtitle establishes displayed dialogue, not the exact time the underlying search completed."
+      ]
+    },
+    {
+      "id": "e18",
+      "start_seconds": 456,
+      "end_seconds": 462,
+      "kind": "movement",
+      "description": "The player turns away from the console, looks through an opening toward the dunes, briefly looks back along the tower's wall and orange conduit, then moves onto the exterior metal platform.",
+      "evidence_frames": [
+        456,
+        457,
+        458,
+        459,
+        460,
+        461,
+        462
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e19",
+      "start_seconds": 460,
+      "end_seconds": 464,
+      "kind": "dialogue_subtitle",
+      "description": "A displayed Ghost subtitle says the opposition now knows the player is coming.",
+      "evidence_frames": [
+        460,
+        461,
+        462,
+        463,
+        464
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "No audible alarm can be established because no audio was supplied.",
+        "The line alone does not prove an alarm controller activated."
+      ]
+    },
+    {
+      "id": "e20",
+      "start_seconds": 463,
+      "end_seconds": 468,
+      "kind": "objective",
+      "description": "The HUD changes to 'CROSS THE FIELD'. Expanded objective text directs travel through the defended Rubicon Wastes and deeper into the Warbase.",
+      "evidence_frames": [
+        463,
+        464,
+        465,
+        466,
+        467,
+        468
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The objective becomes visible at 463; the underlying phase change may precede the HUD presentation."
+      ]
+    },
+    {
+      "id": "e21",
+      "start_seconds": 464,
+      "end_seconds": 468,
+      "kind": "movement",
+      "description": "The player turns toward the platform edge, looks down over the sand and layered canyon rocks, then descends to the sandy ground below.",
+      "evidence_frames": [
+        464,
+        465,
+        466,
+        467,
+        468
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The exact takeoff, drop, and landing instants fall between one-second samples."
+      ]
+    },
+    {
+      "id": "e22",
+      "start_seconds": 469,
+      "end_seconds": 469,
+      "kind": "menu",
+      "description": "Ghost navigation mode opens. The overlay names 'RUBICON WASTES' and presents the vehicle-summon option alongside the active crossing objective.",
+      "evidence_frames": [
+        469
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Opening navigation mode is not itself proof of vehicle summoning."
+      ]
+    },
+    {
+      "id": "e23",
+      "start_seconds": 470,
+      "end_seconds": 471,
+      "kind": "interaction",
+      "description": "The camera switches to third person as the player mounts a Sparrow; the next frame shows the vehicle moving with a bright rear exhaust.",
+      "evidence_frames": [
+        470,
+        471
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e24",
+      "start_seconds": 471,
+      "end_seconds": 476,
+      "kind": "movement",
+      "description": "The Sparrow accelerates down the canyon route into an open installation area, passing rocks and low obstacles with a long dark building and yellow-lit panels on the right. Damage-direction indicators appear during the ride.",
+      "evidence_frames": [
+        471,
+        472,
+        473,
+        474,
+        475,
+        476
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The sources of incoming damage are not consistently visible."
+      ]
+    },
+    {
+      "id": "e25",
+      "start_seconds": 477,
+      "end_seconds": 484,
+      "kind": "movement",
+      "description": "The player steers around rock outcrops, passes armored figures and containers without stopping, then aims toward a metal-framed entrance built into the rocks. By 484 the Sparrow is entering the darker passage.",
+      "evidence_frames": [
+        477,
+        478,
+        479,
+        480,
+        481,
+        482,
+        483,
+        484
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Passing actors cannot be assigned to a particular spawn group.",
+        "No elimination requirement is demonstrated for this traversal."
+      ]
+    },
+    {
+      "id": "e26",
+      "start_seconds": 485,
+      "end_seconds": 492,
+      "kind": "movement",
+      "description": "The Sparrow travels through a dim passage combining rock walls and curved metal ribs, passes another named player, and climbs successive metal ramps between floor-edge lights and equipment crates.",
+      "evidence_frames": [
+        485,
+        486,
+        487,
+        488,
+        489,
+        490,
+        491,
+        492
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The precise native bubble transition is not visible."
+      ]
+    },
+    {
+      "id": "e27",
+      "start_seconds": 492,
+      "end_seconds": 493,
+      "kind": "interaction",
+      "description": "The player dismounts near the crates and ramp. First-person weapon view returns, and a nearby 'Ride Sparrow' prompt is visible.",
+      "evidence_frames": [
+        492,
+        493
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e28",
+      "start_seconds": 493,
+      "end_seconds": 496,
+      "kind": "environment",
+      "description": "A 'SUPER CHARGED' notification appears while the player begins moving uphill on foot.",
+      "evidence_frames": [
+        493,
+        494,
+        495,
+        496
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Its appearance near dismounting does not establish dismounting as its cause."
+      ]
+    },
+    {
+      "id": "e29",
+      "start_seconds": 494,
+      "end_seconds": 501,
+      "kind": "movement",
+      "description": "The player runs up the lit metal ramps through circular structural ribs, passing loose floor cables and approaching crates and machinery at the far end.",
+      "evidence_frames": [
+        494,
+        495,
+        496,
+        497,
+        498,
+        499,
+        500,
+        501
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e30",
+      "start_seconds": 499,
+      "end_seconds": 499,
+      "kind": "environment",
+      "description": "A HUD notice reports that Taken forces are corrupting the area.",
+      "evidence_frames": [
+        499
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The notice does not locate the activity, identify its controller, or classify earlier actors as Taken."
+      ]
+    },
+    {
+      "id": "e31",
+      "start_seconds": 501,
+      "end_seconds": 505,
+      "kind": "environment",
+      "description": "The 'IRON LINE' region banner begins appearing near the corridor end, with 'MERIDIAN BAY, MARS' underneath. A 'Respawning Restricted' notification is visible from 502.",
+      "evidence_frames": [
+        501,
+        502,
+        503,
+        504,
+        505
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "HUD presentation timing need not equal the physical or native map boundary crossing.",
+        "The restriction's producer is not identified."
+      ]
+    },
+    {
+      "id": "e32",
+      "start_seconds": 502,
+      "end_seconds": 505,
+      "kind": "movement",
+      "description": "After passing the crates, the player turns toward and approaches a circular opening or door assembly marked by blue lights.",
+      "evidence_frames": [
+        502,
+        503,
+        504,
+        505
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The dark center's exact closed or open state is difficult to resolve in these frames."
+      ]
+    },
+    {
+      "id": "e33",
+      "start_seconds": 504,
+      "end_seconds": 508,
+      "kind": "dialogue_subtitle",
+      "description": "Displayed Ghost dialogue interprets the apparent access ahead as an invitation to enter.",
+      "evidence_frames": [
+        504,
+        505,
+        506,
+        507,
+        508
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The subtitle does not prove which door or access controller changed state."
+      ]
+    },
+    {
+      "id": "e34",
+      "start_seconds": 505,
+      "end_seconds": 509,
+      "kind": "objective",
+      "description": "The HUD displays 'OPEN THE GATE', replacing the crossing objective.",
+      "evidence_frames": [
+        505,
+        506,
+        507,
+        508,
+        509
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The objective's target may lie beyond the circular entrance currently being traversed."
+      ]
+    },
+    {
+      "id": "e35",
+      "start_seconds": 505,
+      "end_seconds": 506,
+      "kind": "environment",
+      "description": "The view changes from the close blue-lit circular assembly to an unobstructed view into a larger rocky interior. The player can proceed through the entrance.",
+      "evidence_frames": [
+        505,
+        506
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The samples do not cleanly separate moving door leaves from camera passage through an already opening aperture.",
+        "No manual interaction with this entrance is visible."
+      ]
+    },
+    {
+      "id": "e36",
+      "start_seconds": 506,
+      "end_seconds": 509,
+      "kind": "movement",
+      "description": "The player enters the rocky chamber beneath large dark curved structural panels, moving along sandy ground toward an objective diamond ahead-right. Small lamps illuminate the rock faces; no new combat or terminal interaction is shown before the last frame.",
+      "evidence_frames": [
+        506,
+        507,
+        508,
+        509
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The next action and frame 510 are not supplied."
+      ]
+    }
+  ],
+  "movement": [
+    {
+      "start_seconds": 390,
+      "end_seconds": 407,
+      "description": "Sandy cable-following approach to the tower's dark lower base, followed by a turn into the rock-side recess. The tower, adjacent rocks, and raised structure broadly agree with the map-14 surface crop. S043 is a candidate approach-dialogue volume, not a measured crossing. It is map 14, key 3d68033c:58:46, source 80d0bbad. S176 is the larger tower1 encounter volume, map 14, key 77e0c26a:58:120, source 80d12ced.",
+      "region": "Rubicon Wastes",
+      "map_bubble": 14,
+      "feature_ids": [
+        "S043",
+        "S176"
+      ],
+      "controller_ids": [
+        "3d68033c:5:9",
+        "77e0c26a:28:64"
+      ],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        390,
+        392,
+        398,
+        403,
+        406,
+        407
+      ],
+      "uncertainty": [
+        "Region assignment uses the continuous route, later region display, and supplied alias.",
+        "No camera registration establishes entry into either volume.",
+        "The initial dialogue may have been triggered before 390."
+      ]
+    },
+    {
+      "start_seconds": 408,
+      "end_seconds": 416,
+      "description": "The player fights in the rock recess beside the base, then turns onto the metal ramp and ascends. This is a relative landmark route; the surface detail views support a raised built structure among rock masses but do not identify the exact traversed ramp polygons.",
+      "region": "Rubicon Wastes",
+      "map_bubble": 14,
+      "feature_ids": [
+        "S176"
+      ],
+      "controller_ids": [
+        "77e0c26a:28:64"
+      ],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        408,
+        412,
+        414,
+        415,
+        416
+      ],
+      "uncertainty": [
+        "Association with tower1 is provisional.",
+        "No physical acceptance or occupancy report is supplied."
+      ]
+    },
+    {
+      "start_seconds": 417,
+      "end_seconds": 439,
+      "description": "The player advances up the sloped metal approach, uses its edge while reloading, reaches the upper platform, and turns toward the dune-facing side opening. S178 is a nearby authored tower2 monitor volume, key 77e0c26a:58:130, source 80d12ced, but it is a small elevated volume with Z bounds approximately 71.12\u201373.12; the visible ascent does not establish that the player entered it.",
+      "region": "Rubicon Wastes",
+      "map_bubble": 14,
+      "feature_ids": [
+        "S176",
+        "S178"
+      ],
+      "controller_ids": [
+        "77e0c26a:28:64",
+        "77e0c26a:28:65",
+        "77e0c26a:1:45",
+        "77e0c26a:1:46",
+        "77e0c26a:1:48",
+        "77e0c26a:1:49"
+      ],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        417,
+        422,
+        425,
+        428,
+        434,
+        435,
+        439
+      ],
+      "uncertainty": [
+        "Controller IDs identify candidate authored encounter families, not confirmed memberships of visible actors.",
+        "The tiny tower2 sensor must not be treated as a general upper-platform floor volume."
+      ]
+    },
+    {
+      "start_seconds": 440,
+      "end_seconds": 446,
+      "description": "The route rounds the tower wall into the console recess. The strongest spatial association is the cluster of S017, the phase_4 button nav point; S025, the phase_3 goto nav point; and S474, the mesa Ghost device placement. S017 and S025 come from 80d0bb84 with keys 33ccb0f0:44:61 and 33ccb0f0:44:88. S474 is map 14, key 77e0c26a:4:54, source 80d12d6b. Nearby S473 is a distinct chapter-3 button placement, key 77e0c26a:4:53, source 80d12d6a, and must not be merged with S474. S044, key 3d68033c:58:47 from 80d0bbad, is the narrow terminal-dialogue volume around this cluster.",
+      "region": "Rubicon Wastes",
+      "map_bubble": 14,
+      "feature_ids": [
+        "S017",
+        "S025",
+        "S044",
+        "S473",
+        "S474"
+      ],
+      "controller_ids": [
+        "33ccb0f0:32:6",
+        "33ccb0f0:61:91",
+        "77e0c26a:4:54",
+        "3d68033c:5:10"
+      ],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        440,
+        441,
+        442,
+        443,
+        444,
+        446
+      ],
+      "uncertainty": [
+        "The console behavior and cluster support identification, but no registered pose proves occupancy of S044.",
+        "Shared proximity does not make S473 and S474 the same phase object."
+      ]
+    },
+    {
+      "start_seconds": 447,
+      "end_seconds": 455,
+      "description": "The player remains close to the console during Ghost deployment and hovering. S474's supplied object definition explicitly binds device group dg_m05_mesa_ghost, making it the strongest candidate for the visible interaction. Its authored origin is an object origin, not player coordinates. The north/east surface details place this cluster against the built structure but omit dynamic interaction objects and activation state.",
+      "region": "Rubicon Wastes",
+      "map_bubble": 14,
+      "feature_ids": [
+        "S017",
+        "S474"
+      ],
+      "controller_ids": [
+        "77e0c26a:4:54",
+        "33ccb0f0:32:6",
+        "33ccb0f0:61:91"
+      ],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        447,
+        448,
+        449,
+        451,
+        453,
+        455
+      ],
+      "uncertainty": [
+        "The runtime binding from the phase_4 slot reference to this particular placement is not directly demonstrated."
+      ]
+    },
+    {
+      "start_seconds": 456,
+      "end_seconds": 468,
+      "description": "The player leaves the console recess through the exterior opening, traverses the metal platform around the tower, looks over the canyon, and drops to the sand. This remains within the broader tower setting. The departure dialogue references the mesa bubble through 3d68033c:55:52, whose map is 14; it does not supply a local exit plane.",
+      "region": "Rubicon Wastes",
+      "map_bubble": 14,
+      "feature_ids": [
+        "S474"
+      ],
+      "controller_ids": [
+        "3d68033c:55:52",
+        "3d68033c:5:12"
+      ],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        456,
+        459,
+        462,
+        464,
+        465,
+        467,
+        468
+      ],
+      "uncertainty": [
+        "Leaving the visible recess cannot be equated with leaving an authored volume.",
+        "The tower surface crop is not a complete terrain or walkability model."
+      ]
+    },
+    {
+      "start_seconds": 469,
+      "end_seconds": 476,
+      "description": "Navigation mode confirms Rubicon Wastes; the player mounts the Sparrow and rides downhill through the canyon into the installation area, passing the illuminated building on the right. The current travel goal is plausibly the phase_5 gatehouse goto objective. Its destination S026 is on map 9, not the current player location.",
+      "region": "Rubicon Wastes",
+      "map_bubble": 14,
+      "feature_ids": [
+        "S026"
+      ],
+      "controller_ids": [
+        "33ccb0f0:32:9"
+      ],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        469,
+        470,
+        471,
+        473,
+        474,
+        476
+      ],
+      "uncertainty": [
+        "S026 is a candidate destination association only; its source 80d0bb84 and key 33ccb0f0:44:95 do not locate the player."
+      ]
+    },
+    {
+      "start_seconds": 477,
+      "end_seconds": 484,
+      "description": "The Sparrow follows a winding sandy route around rock formations and containers, then enters a metal-framed passage in the rocks. The supplied surface crop does not provide enough registered detail to assign each turn to a particular authored tunnel or garage monitor.",
+      "region": "Rubicon Wastes approach to Iron Line",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        477,
+        479,
+        480,
+        482,
+        483,
+        484
+      ],
+      "uncertainty": [
+        "The physical entrance and the native bubble boundary may differ.",
+        "No exact transition second is established."
+      ]
+    },
+    {
+      "start_seconds": 485,
+      "end_seconds": 493,
+      "description": "The route continues through a rock-and-metal tunnel and up ramps bounded by circular ribs and strip lights. The player passes another rider, approaches crates, and dismounts. No local feature is confidently registered to this corridor.",
+      "region": "Passage toward Iron Line",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        485,
+        487,
+        488,
+        490,
+        491,
+        492,
+        493
+      ],
+      "uncertainty": [
+        "The corridor may straddle native map scopes.",
+        "Dismount position is not measured."
+      ]
+    },
+    {
+      "start_seconds": 494,
+      "end_seconds": 502,
+      "description": "On foot, the player ascends further metal ramps and passes the final equipment cluster. The Iron Line banner appears at the end of this stretch. The supplied map-9 top and oblique views show authored volumes and a clustered gatehouse destination, but contain no environment mesh sufficient to register these ramps.",
+      "region": "Iron Line approach; Iron Line banner visible by 501\u2013502",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        494,
+        496,
+        498,
+        500,
+        501,
+        502
+      ],
+      "uncertainty": [
+        "Map 9 is supported by the banner and supplied alias at the endpoint, but the start of this segment cannot be assigned precisely."
+      ]
+    },
+    {
+      "start_seconds": 503,
+      "end_seconds": 509,
+      "description": "The player approaches the blue-lit circular entrance and proceeds into the rocky chamber toward the objective marker. The Iron Line banner supports map 9. Candidate phase_5 completion uses the map-9 gatehouse bubble reference 33ccb0f0:55:92 and player trigger 33ccb0f0:29:46. The objective cluster S026/S020 represents successive goto and gate-wall goals, both from 80d0bb84, keys 33ccb0f0:44:95 and 33ccb0f0:44:69. Their proximity in the atlas does not show that the player has reached those points.",
+      "region": "Iron Line",
+      "map_bubble": 9,
+      "feature_ids": [
+        "S026",
+        "S020"
+      ],
+      "controller_ids": [
+        "33ccb0f0:29:46",
+        "33ccb0f0:55:92",
+        "33ccb0f0:32:13"
+      ],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        503,
+        504,
+        505,
+        506,
+        507,
+        509
+      ],
+      "uncertainty": [
+        "The circular entrance is not conclusively identified as the gate named by the objective.",
+        "No measured crossing of the larger phase_6 trigger volume is established."
+      ]
+    }
+  ],
+  "causal_hypotheses": [
+    {
+      "effect_event_ids": [
+        "e02"
+      ],
+      "candidate_cause": "An earlier eligible report from S043, tv_seq_d_o1_s06, may have started or released the tower-location subtitle. The supplied graph links sequence 3d68033c:5:9 to volume 3d68033c:58:46. Config 80d0bb8f binds resource 80d00a6c, whose subtitle matches the displayed line and whose authored duration is approximately 3.995 seconds. The sequence's placement map is -1, while its map-14 scope is object 80d00693, state fada0975, phase 811c9dc5.",
+      "cause_event_ids": [],
+      "evidence_frames": [
+        390
+      ],
+      "feature_ids": [
+        "S043"
+      ],
+      "controller_ids": [
+        "3d68033c:5:9",
+        "3d68033c:58:46"
+      ],
+      "support": "static_supported",
+      "confidence": "medium",
+      "alternatives": [
+        "The sequence was armed earlier and delayed until another condition allowed playback.",
+        "A party member or prior occupancy report satisfied the spatial prerequisite.",
+        "The relevant report occurred before the supplied interval."
+      ],
+      "needed_to_discriminate": "Frames preceding 390 plus a registered player/party trajectory and native sequence-input and sensor-report timestamps."
+    },
+    {
+      "effect_event_ids": [
+        "e04",
+        "e07",
+        "e09",
+        "e10",
+        "e11"
+      ],
+      "candidate_cause": "The tower fights may involve the authored tower1/tower2 encounter families. In map-14 scope fada0975, object 80d0bd36, phase 811c9dc5, occupancy monitor 77e0c26a:28:64 references S176 through 77e0c26a:58:120, and monitor 77e0c26a:28:65 references S178 through 77e0c26a:58:130. Candidate squad controllers are family 1 indexes 45/46 and 48/49, with config sources 80d0bd94, 80d12d66, 80d12d67, and 80d12d68. These static relationships support encounter candidates but not a demonstrated arrival-to-spawn edge.",
+      "cause_event_ids": [
+        "e03",
+        "e06",
+        "e08"
+      ],
+      "evidence_frames": [
+        393,
+        398,
+        408,
+        416,
+        417,
+        429,
+        435
+      ],
+      "feature_ids": [
+        "S176",
+        "S178"
+      ],
+      "controller_ids": [
+        "77e0c26a:28:64",
+        "77e0c26a:28:65",
+        "77e0c26a:1:45",
+        "77e0c26a:1:46",
+        "77e0c26a:1:48",
+        "77e0c26a:1:49"
+      ],
+      "support": "unresolved",
+      "confidence": "low",
+      "alternatives": [
+        "Actors were already active before first entering view.",
+        "Earlier player or party occupancy activated them.",
+        "Some actors belong to another overlapping activity or persistent population.",
+        "The elevated tower2 monitor is not traversed by the visible route."
+      ],
+      "needed_to_discriminate": "Actor instance-to-squad identities, activation traces, and registered occupancy against the exact volume vertices and Z bounds."
+    },
+    {
+      "effect_event_ids": [
+        "e13"
+      ],
+      "candidate_cause": "Approaching the terminal plausibly satisfies the spatial prerequisite for sequence 3d68033c:5:10. Its sensor reference is S044, 3d68033c:58:47, map 14, source 80d0bbad. Config 80d0bb90 binds resource 80d00a6d with a roughly 0.951-second duration and the matching terminal suggestion. The sequence itself retains placement map -1 and a map-14 scope on object 80d00693.",
+      "cause_event_ids": [
+        "e12"
+      ],
+      "evidence_frames": [
+        441,
+        442,
+        443,
+        444
+      ],
+      "feature_ids": [
+        "S044",
+        "S017",
+        "S474"
+      ],
+      "controller_ids": [
+        "3d68033c:5:10",
+        "3d68033c:58:47"
+      ],
+      "support": "static_supported",
+      "confidence": "medium",
+      "alternatives": [
+        "The sensor had reported earlier and the line waited for mission eligibility or another sequence.",
+        "A party member supplied occupancy.",
+        "An interaction-range condition coincided with the volume report."
+      ],
+      "needed_to_discriminate": "Camera/player registration near the terminal and native report, arm, and playback timestamps; the visible subtitle onset alone cannot timestamp volume entry."
+    },
+    {
+      "effect_event_ids": [
+        "e14",
+        "e15",
+        "e16"
+      ],
+      "candidate_cause": "Entering usable range of the mesa Ghost device and then providing an interaction input plausibly causes deployment. S474 is object controller 77e0c26a:4:54, map 14, object 80d0bd36, scope fada0975, phase 811c9dc5, placed tag 80d12c67, config/source 80d12d6b, template 80d13844. Its placement argument explicitly binds dg_m05_mesa_ghost. The phase_4 objective 33ccb0f0:32:6 and slot reference 33ccb0f0:61:91 are candidates for mission ownership; they retain map -1, phase a3ff7388, and map-14 scope on object 80d00692, with configs 80d0bb7a and 80d0bb7d.",
+      "cause_event_ids": [
+        "e12",
+        "e14"
+      ],
+      "evidence_frames": [
+        443,
+        445,
+        446,
+        447,
+        448,
+        449
+      ],
+      "feature_ids": [
+        "S017",
+        "S474"
+      ],
+      "controller_ids": [
+        "77e0c26a:4:54",
+        "33ccb0f0:32:6",
+        "33ccb0f0:61:91"
+      ],
+      "support": "static_supported",
+      "confidence": "medium",
+      "alternatives": [
+        "The device was enabled before the approach and only its proximity prompt became visible.",
+        "Combat completion or a prior unseen phase prerequisite enabled it.",
+        "A nearby overlapping placement such as S473 could share visible geometry, although S474's device-group binding better matches the Ghost behavior."
+      ],
+      "needed_to_discriminate": "The runtime slot-to-object binding, device enable/accept reports, and input timing. To establish a kill gate, enemy completion state must be correlated with device availability."
+    },
+    {
+      "effect_event_ids": [
+        "e17",
+        "e19",
+        "e20"
+      ],
+      "candidate_cause": "Accepted Ghost deployment and a subsequent mission-state transition plausibly lead to the result subtitle, warning subtitle, and crossing objective. Resource 80d00a6e, bound by 3d68033c:5:11/config 80d0bb91, matches the result subtitle; resource 80d00a6f, bound by 3d68033c:5:12/config 80d0bb92, matches the warning. Both reference bubble controller 3d68033c:55:52, map 14, config 80d00699, rather than a supplied local exit volume. Their sequence placement maps remain -1, with map-14 scope on object 80d00693. Candidate next objective 33ccb0f0:32:9 is phase_5_gatehouse_goto, phase d44b7882, config 80d0bb66, placement map -1, including map-14 scope on object 80d00692.",
+      "cause_event_ids": [
+        "e15",
+        "e16"
+      ],
+      "evidence_frames": [
+        447,
+        449,
+        453,
+        455,
+        457,
+        460,
+        463
+      ],
+      "feature_ids": [
+        "S474",
+        "S026"
+      ],
+      "controller_ids": [
+        "3d68033c:5:11",
+        "3d68033c:5:12",
+        "3d68033c:55:52",
+        "33ccb0f0:32:6",
+        "33ccb0f0:32:9"
+      ],
+      "support": "static_supported",
+      "confidence": "medium",
+      "alternatives": [
+        "A device-completion report, rather than deployment itself, advances the phase.",
+        "A timer, dialogue queue, or another unseen prerequisite controls the delay.",
+        "The objective HUD update is delayed relative to native state advancement.",
+        "Leaving the console is incidental rather than causal."
+      ],
+      "needed_to_discriminate": "Device completion, objective-state, sequence-arm, and playback logs. The roughly six seconds from first visible deployment to first result subtitle must not be treated as a decoded timer. The phase_4 incoming/completion bindings 33ccb0f0:5:7 and :5:8 contain null resource sentinels, so their names alone do not establish these dialogue links."
+    },
+    {
+      "effect_event_ids": [
+        "e19"
+      ],
+      "candidate_cause": "The warning may accompany a terminal-related alert state, but the evidence establishes only displayed dialogue. S035, ap_alarm_mesa, key 3d68033c:44:41, source 80d0bbac, has coordinates near the console cluster, yet its map remains -1 and it is an activity point, not evidence of an audible or active alarm.",
+      "cause_event_ids": [
+        "e15",
+        "e16"
+      ],
+      "evidence_frames": [
+        455,
+        460,
+        461,
+        462,
+        463,
+        464
+      ],
+      "feature_ids": [
+        "S035"
+      ],
+      "controller_ids": [
+        "3d68033c:5:12"
+      ],
+      "support": "unresolved",
+      "confidence": "low",
+      "alternatives": [
+        "The line is narrative commentary without a separate alarm-state change.",
+        "An alert was activated earlier.",
+        "The activity point belongs to an unresolved scope or unused phase."
+      ],
+      "needed_to_discriminate": "A supplied alert-state or effect activation trace and scope resolution for S035; audio would be required for an audible-alarm claim."
+    },
+    {
+      "effect_event_ids": [
+        "e31",
+        "e34"
+      ],
+      "candidate_cause": "Reaching the Iron Line/gatehouse bubble plausibly completes phase_5 travel and makes the gate objective eligible. Player trigger 33ccb0f0:29:46 explicitly references gatehouse bubble 33ccb0f0:55:92; both are map 9, scope 3a1e396e, phase d44b7882, with configs 80d00641 and 80d00643 and placed tags 80d005f6 and 80d005f7. Candidate phase_6 wall objective is family 32 index 13, key 33ccb0f0, config 80d0bb6f, phase 59f177c7, placement map -1. The restriction notice's causal link to these controllers is not supplied.",
+      "cause_event_ids": [
+        "e26",
+        "e29",
+        "e32"
+      ],
+      "evidence_frames": [
+        499,
+        501,
+        502,
+        503,
+        505
+      ],
+      "feature_ids": [
+        "S026",
+        "S020"
+      ],
+      "controller_ids": [
+        "33ccb0f0:29:46",
+        "33ccb0f0:55:92",
+        "33ccb0f0:32:9",
+        "33ccb0f0:32:13"
+      ],
+      "support": "static_supported",
+      "confidence": "medium",
+      "alternatives": [
+        "The bubble report occurred earlier in the tunnel and presentation was delayed.",
+        "Another party member reached the destination first.",
+        "Respawn restriction uses a separate encounter or checkpoint boundary.",
+        "The next objective was armed before the player saw the entrance."
+      ],
+      "needed_to_discriminate": "Bubble-entry reports, objective transition timestamps, party positions, and the restriction/checkpoint producer. HUD banner timing alone cannot define the boundary."
+    },
+    {
+      "effect_event_ids": [
+        "e33",
+        "e35"
+      ],
+      "candidate_cause": "An eligible entrance-area report may cause or accompany the invitation subtitle and access through the circular entrance. Sequence 3d68033c:5:13/config 80d0bb93 binds resource 80d00a70, matching the displayed subtitle, and references S045 through 3d68033c:58:48. S045 comes from 80d0bbad but has map -1; it cannot be assigned to this doorway solely from its name or coordinates. The sequence has a documented map-9 scope on object 80d00690 while retaining placement map -1.",
+      "cause_event_ids": [
+        "e32"
+      ],
+      "evidence_frames": [
+        503,
+        504,
+        505,
+        506,
+        508
+      ],
+      "feature_ids": [
+        "S045"
+      ],
+      "controller_ids": [
+        "3d68033c:5:13",
+        "3d68033c:58:48"
+      ],
+      "support": "static_supported",
+      "confidence": "low",
+      "alternatives": [
+        "The entrance was already opening, and the subtitle followed a prior sensor report.",
+        "A separate door controller responds to proximity while dialogue responds to mission state.",
+        "A party member or prior phase change opened access.",
+        "Camera movement reveals an already-open aperture."
+      ],
+      "needed_to_discriminate": "Resolve S045's map scope, register the doorway geometry, and obtain door-state and sequence-input timing. No direct sequence-to-door activation edge is established."
+    },
+    {
+      "effect_event_ids": [
+        "e30"
+      ],
+      "candidate_cause": "An ambient or shared activity may have posted the Taken corruption notice independently of the mission traversal. The map-14 atlas contains separate taken_invasion and mini_taken_invasion placements, but that does not identify the producer of this notice in the corridor.",
+      "cause_event_ids": [],
+      "evidence_frames": [
+        499
+      ],
+      "feature_ids": [],
+      "controller_ids": [],
+      "support": "unresolved",
+      "confidence": "low",
+      "alternatives": [
+        "The notice concerns activity elsewhere in a shared region.",
+        "It is tied to an overlapping activity already active before this interval.",
+        "It coincides with traversal without being caused by it."
+      ],
+      "needed_to_discriminate": "The HUD notice's emitting activity/controller and its spatial scope; visible actor identities are separately required."
+    }
+  ],
+  "coverage": {
+    "frames_inspected": [
+      390,
+      391,
+      392,
+      393,
+      394,
+      395,
+      396,
+      397,
+      398,
+      399,
+      400,
+      401,
+      402,
+      403,
+      404,
+      405,
+      406,
+      407,
+      408,
+      409,
+      410,
+      411,
+      412,
+      413,
+      414,
+      415,
+      416,
+      417,
+      418,
+      419,
+      420,
+      421,
+      422,
+      423,
+      424,
+      425,
+      426,
+      427,
+      428,
+      429,
+      430,
+      431,
+      432,
+      433,
+      434,
+      435,
+      436,
+      437,
+      438,
+      439,
+      440,
+      441,
+      442,
+      443,
+      444,
+      445,
+      446,
+      447,
+      448,
+      449,
+      450,
+      451,
+      452,
+      453,
+      454,
+      455,
+      456,
+      457,
+      458,
+      459,
+      460,
+      461,
+      462,
+      463,
+      464,
+      465,
+      466,
+      467,
+      468,
+      469,
+      470,
+      471,
+      472,
+      473,
+      474,
+      475,
+      476,
+      477,
+      478,
+      479,
+      480,
+      481,
+      482,
+      483,
+      484,
+      485,
+      486,
+      487,
+      488,
+      489,
+      490,
+      491,
+      492,
+      493,
+      494,
+      495,
+      496,
+      497,
+      498,
+      499,
+      500,
+      501,
+      502,
+      503,
+      504,
+      505,
+      506,
+      507,
+      508,
+      509
+    ],
+    "unseen_intervals": [
+      {
+        "start_seconds": 509,
+        "end_seconds": 510,
+        "description": "The last supplied sample is 509; frame 510 is absent. Continuation after the last sample is unobserved."
+      }
+    ],
+    "audio_available": false,
+    "limitations": [
+      "All 120 supplied one-second samples were inspected on the contact sheets; selected individual frames were opened to clarify subtitles, prompts, death indicators, and the final entrance transition.",
+      "Between-sample actions, precise input times, sensor reports, and native state changes remain unobserved. The timestamp labels are external source-video annotations.",
+      "Only provided local trial inputs were used. No gameplay testing, web access, repository code, prior answers, or external paths were used; inputs were not modified.",
+      "Geometry/index.json, relevant map-14/map-9/map--1 records, controller definitions, sequence bindings, matching subtitle metadata, and supplied region aliases were consulted.",
+      "Rendered geometry views inspected: geometry/map-14.png, geometry/map-14-iso.png, geometry/map-9.png, and geometry/map-9-iso.png.",
+      "Supplemental surface evidence inspected: surfaces/index.json, surfaces/detail-north.png, surfaces/detail-east.png, and surfaces/map-14-surfaces-top.png. These derive from map-14 static compound 80d2a272; the broad crop is centered on S044 and the detail crop on S474.",
+      "Surface reconstruction omits terrain wrappers, missing or unsupported assets, dynamic doors and actors, and activation filters. Convex-hull visualization faces are not necessarily original render triangles; collision margins, traversability, and camera registration are unqualified.",
+      "The surface views support broad structural context, not a unique route, actual floor contact, exact player coordinates, or a measured volume crossing.",
+      "Authored map -1 remains unresolved even when a controller has a separately recorded map scope. Overlapping phase objects and similarly located origins were kept distinct.",
+      "A subtitle resource match supports sequence identification only where corresponding text is visibly displayed. No playback is claimed for catalog-only lines.",
+      "No exact player XYZ was independently registered; all player_xyz values remain null."
+    ]
+  },
+  "last_location": {
+    "time_seconds": 509,
+    "region": "Iron Line",
+    "map_bubble": 9,
+    "visible_landmarks": [
+      "Rocky chamber beyond the blue-lit circular entrance",
+      "Large dark curved metal structural panels overhead and to the sides",
+      "Sandy ground with scattered debris",
+      "Small upright lamps along the rock walls",
+      "Objective diamond ahead-right"
+    ],
+    "player_xyz": null,
+    "uncertainty": [
+      "Map identification uses the recent Iron Line HUD banner and the supplied region alias, not a registered pose.",
+      "The player has not visibly reached or interacted with the gate-objective destination.",
+      "The exact relationship to S031, the phase_6 wall-trigger volume, is unmeasured.",
+      "No frame at 510 is supplied."
+    ]
+  },
+  "unresolved": [
+    "Whether any tower enemy deaths are mandatory prerequisites for terminal use; combat ends before the interaction, but no kill-gate report or complete squad census is visible.",
+    "Which visible enemies belong to tower1, tower2, another persistent population, or an overlapping activity.",
+    "Whether the small elevated S178 monitor is traversed at all, and whether its reports concern the recording player or another party member.",
+    "The exact runtime binding between phase_4 slot reference 33ccb0f0:61:91 and S474, despite the strong mesa Ghost device-group match.",
+    "The time of native sequence arming relative to subtitle presentation and sensor reports.",
+    "Whether deployment, device completion, a timer, or another prerequisite advances the mission to the crossing objective.",
+    "Whether the warning subtitle corresponds to any separate alarm state; S035 remains map -1 and no audio is available.",
+    "The precise Rubicon Wastes-to-Iron Line native bubble boundary within the tunnel traversal.",
+    "The producer and scope of the Taken corruption notice at 499.",
+    "Whether the circular entrance visibly opens during 505\u2013506 or is already opening/open as the camera passes through.",
+    "The relationship between that entrance and the later gate named by the objective; identical or nearby authored coordinates across phases cannot resolve it.",
+    "S045's unresolved map scope prevents treating it as a measured doorway trigger. S046, map 9, key 3d68033c:58:49, source 80d0bbad, and its associated sequence 3d68033c:5:14 exist in the supplied data, but their cataloged dialogue is not visibly established before the last frame.",
+    "The final second through 510 and all subsequent gate behavior are unobserved."
+  ]
+}

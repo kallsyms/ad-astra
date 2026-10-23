@@ -1,0 +1,125 @@
+{
+  "format_version": 1,
+  "hypotheses": [
+    {
+      "id": "will-first-appearance-boss-instruction",
+      "claim": "Existing boss instruction belongs to first pursuit appearance, not the later final arena. Move producer to concrete first-appearance volume after earned Ghost door; exact callback remains reconstructed.",
+      "status": "supported",
+      "evidence_ids": [
+        "video:A:first-omnigul",
+        "video:B:first-omnigul",
+        "audio:B:558413737.wav:0",
+        "source:63a7c9c8:5:15",
+        "source:74d68dd5:29:136",
+        "source:74d68dd5:58:210",
+        "trigger-configs.json",
+        "runtime-before.json",
+        "runtime-after.json"
+      ],
+      "controller_candidates": [
+        "63a7c9c8:5:15"
+      ],
+      "alternatives": [
+        "Exact retail callback may include a condition besides the source first-appearance player volume.",
+        "Actor visibility or an attack-stage volume could be the precise callback; current evidence brackets first appearance but does not register native clocks."
+      ],
+      "discriminator": "Obtain qualified original F5 activations plus exact first-appearance trigger/actor inputs, or decode the authored native activation callback.",
+      "candidate_change": "Bind pt_spawn_boss_init as omnigul_reveal only in Jovian; emit existing boss cue in pursuit after Ghost door and remove late final-chamber producer.",
+      "timing": {
+        "recording_id": "B",
+        "endpoint_event_ids": [
+          "video:B:first-omnigul"
+        ],
+        "interval_seconds": [
+          587.209433106576,
+          588.579410430839
+        ],
+        "meaning": "landmark_support"
+      }
+    },
+    {
+      "id": "will-native-music-selection",
+      "claim": "Authored music parameter tables and weak fingerprint candidates do not select a mission activation or mask.",
+      "status": "unresolved",
+      "evidence_ids": [
+        "controller-review.json",
+        "../../assets/strikes/will-of-crota/mission-matches.json.gz"
+      ],
+      "controller_candidates": [
+        "63a7c9c8:5:0",
+        "63a7c9c8:5:1",
+        "63a7c9c8:5:2",
+        "63a7c9c8:5:3",
+        "63a7c9c8:5:19"
+      ],
+      "alternatives": [
+        "Client-local retained state or playlist transitions",
+        "Shared public-world music",
+        "Different native predicate/argument selection"
+      ],
+      "discriminator": "Register a native occurrence/state/eligibility anchor and qualify event/media reachability before selecting any bit or trigger."
+    },
+    {
+      "id": "will-secondary-version-and-ending",
+      "claim": "Pre-TTK secondary corroborates independently joined Eris waveform and first-appearance route invariant, but does not authorize transfer of Ghost/wave/alternate choreography or simultaneous new ending cues.",
+      "status": "unresolved",
+      "evidence_ids": [
+        "../../assets/strikes/will-of-crota/recordings/MteuwLxAqLI/scan-receipt.json",
+        "controller-review.json",
+        "../cerberus-vae-iii/native-queue-findings.json"
+      ],
+      "controller_candidates": [
+        "63a7c9c8:5:17",
+        "63a7c9c8:5:18"
+      ],
+      "alternatives": [
+        "Native branch selection",
+        "Speech priority deferral or drop",
+        "Older performance and pre-TTK gameplay differences"
+      ],
+      "discriminator": "Qualify installed-version callback/branch and global native speech defaults before adding another producer."
+    }
+  ],
+  "runs": [
+    {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "./v2/internal/game",
+        "./v2/internal/bap",
+        "-run",
+        "TestWillAudio",
+        "-count=1",
+        "-v"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "audio-feedback-v2-before.json.gz",
+      "result": "Unchanged source:1pass2expectedfails. Actual full-route emits3controllers; stage checks1/3."
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "./v2/internal/game",
+        "./v2/internal/bap",
+        "-run",
+        "TestWill|TestOrdinaryStrikeArrivals|TestAuthoredStrike.*Trigger",
+        "-count=1",
+        "-v"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "audio-feedback-v2-after.json.gz",
+      "result": "70tests/subcases pass. Same3controllers,stage checks3/3. Sound presence counts unchanged, native audible/timing compatibility unknown."
+    }
+  ],
+  "remaining_gaps": [
+    "No qualified retail F5 boundary or original full-mission native input replay.",
+    "Exact native first-appearance cue callback unrecovered; source-volume repair explicitly reconstructed.",
+    "All primary/secondary native event-to-media reachability unresolved; possible binding only.",
+    "Music state/eligibility/activation masks and native queue priority defaults unjoined.",
+    "Exact primary patch/console and secondary pre-TTK differences remain qualified.",
+    "Coarse whole-video samples do not establish every event between frames."
+  ]
+}

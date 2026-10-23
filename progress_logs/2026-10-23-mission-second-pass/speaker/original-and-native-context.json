@@ -1,0 +1,85 @@
+{
+  "original_hardware": {
+    "receipt": "progress_logs/2026-10-22-story-av-pass/speaker/original-hardware-context.json",
+    "receipt_sha256": "bf3824594eb46811c0f1c1490afa94b689e310bb8a59e0fc6172e2cffd6d3853",
+    "underlying_source": "captures/ps3/analysis/20261014-story-quest-progression-base-dark-howl/mandatory-hook-hardware-receipts.json",
+    "underlying_sha256": "005e70e67a34074a1ea056eb63ae7211dbca16ee588b6a487eb44cdd5733ee72",
+    "events": [
+      {
+        "frame": 61516,
+        "time": 1781654902.174926,
+        "direction": "server_to_client",
+        "events": [
+          2426
+        ],
+        "registry": null,
+        "family": null,
+        "index": null,
+        "subject_key": "0000f1346a355ba8"
+      },
+      {
+        "frame": 61603,
+        "time": 1781654915.186105,
+        "direction": "server_to_client",
+        "events": [
+          789,
+          2305,
+          1620,
+          509
+        ],
+        "registry": null,
+        "family": null,
+        "index": null,
+        "subject_key": "0000f1346a355ba8"
+      },
+      {
+        "frame": 61607,
+        "time": 1781654915.543343,
+        "direction": "client_to_server",
+        "events": [
+          2120
+        ],
+        "registry": "796b3b8c",
+        "family": 6,
+        "index": 0,
+        "subject_key": "200000000ef35ec8"
+      },
+      {
+        "frame": 61638,
+        "time": 1781654926.987373,
+        "direction": "client_to_server",
+        "events": [
+          1393
+        ],
+        "registry": "796b3b8c",
+        "family": 6,
+        "index": 0,
+        "subject_key": "200000000ef35ec8"
+      },
+      {
+        "frame": 61643,
+        "time": 1781654927.954791,
+        "direction": "client_to_server",
+        "events": [
+          734
+        ],
+        "registry": "796b3b8c",
+        "family": 6,
+        "index": 0,
+        "subject_key": "200000000ef35ec8"
+      }
+    ],
+    "result_to_started_seconds": 0.3572380542755127,
+    "started_to_ended_seconds": 11.444030046463013,
+    "started_to_retired_seconds": 12.411448001861572
+  },
+  "prior_server_native": {
+    "path": "captures/rpcs3/analysis/20261014-quest-speaker-native-review/independent-speaker-acceptance-review.json",
+    "sha256": "3d377b86ec31a2a7b6d03f42509816d9b185c9017a927afc735ab1177ee4f916"
+  },
+  "limits": [
+    "Original hardware early/short ending is not natural full-film duration and does not demonstrate which skip/input caused it.",
+    "S12 activity result is server-originated before Started; retirement is not its producer.",
+    "Prior custom-server native acceptance and its coherent quest fixture are separate evidence, not new gameplay."
+  ]
+}

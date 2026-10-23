@@ -1,0 +1,189 @@
+{
+  "format_version": 1,
+  "activity": "summoning-pits",
+  "ordinary_director_node": 304,
+  "date_utc": "2026-10-22T16:03:36.036257+00:00",
+  "status": "Two inferred music producers implemented, focused offline checks pass; waveform timing remains weak/unresolved.",
+  "confidence": "Lower-confidence best-effort event policy grounded in exact authored spatial eligibility and observed earned encounter progression.",
+  "changed_files": {
+    "v2/internal/game/scripts/summoning_pits.js": {
+      "bytes": 17108,
+      "sha256": "0a09212938cfd15cec7f384dd4d68686ea9de59e62cfad2257b6c66a2092a6a9"
+    },
+    "v2/internal/game/summoning_pits_definition.go": {
+      "bytes": 1397,
+      "sha256": "20159896df44fd8f5db364301ea43d55dcd8b24425cff26846882ca0370a07b2"
+    },
+    "v2/internal/bap/summoning_pits.go": {
+      "bytes": 17877,
+      "sha256": "5fd95c66969f3c650f642747e50355a2bc0f1d066fb1bd97bcef097daebd0414"
+    },
+    "v2/internal/bap/summoning_pits_audio_presentation_test.go": {
+      "bytes": 12206,
+      "sha256": "59c77875ae40abff77d62863e7b3a1632a60159282dc2db4669036466ba07a25"
+    },
+    "v2/internal/bap/summoning_pits_music_test.go": {
+      "bytes": 9856,
+      "sha256": "54dbc1e6d9fd0ae45134ded45dac58491ae2d16b06da50f3678079130996e748"
+    }
+  },
+  "tested_tree": {
+    "v2/internal/game/scripts/summoning_pits.js": {
+      "bytes": 17108,
+      "sha256": "0a09212938cfd15cec7f384dd4d68686ea9de59e62cfad2257b6c66a2092a6a9"
+    },
+    "v2/internal/game/summoning_pits_definition.go": {
+      "bytes": 1397,
+      "sha256": "20159896df44fd8f5db364301ea43d55dcd8b24425cff26846882ca0370a07b2"
+    },
+    "v2/internal/bap/summoning_pits.go": {
+      "bytes": 17877,
+      "sha256": "5fd95c66969f3c650f642747e50355a2bc0f1d066fb1bd97bcef097daebd0414"
+    },
+    "v2/internal/bap/summoning_pits_audio_presentation_test.go": {
+      "bytes": 12206,
+      "sha256": "59c77875ae40abff77d62863e7b3a1632a60159282dc2db4669036466ba07a25"
+    },
+    "v2/internal/bap/summoning_pits_music_test.go": {
+      "bytes": 9856,
+      "sha256": "54dbc1e6d9fd0ae45134ded45dac58491ae2d16b06da50f3678079130996e748"
+    },
+    "v2/internal/bap/strike_presentation.go": {
+      "bytes": 6375,
+      "sha256": "1f6ad24967e1d9d210c8ba2f28901f38c7f1a924ae790faff5628ba78ac5478c"
+    },
+    "v2/internal/bap/strike_presentation_test.go": {
+      "bytes": 7197,
+      "sha256": "cea242b4bac512629ad0ca99bdea43b5e5e0ea20a2b658d364f8892188851bb0"
+    },
+    "v2/internal/game/strike_presentation_test.go": {
+      "bytes": 10268,
+      "sha256": "8a2e88500d3a55a19e0b101df8887343bd80edab30ee0887763f8b1a4068d804"
+    },
+    "v2/internal/bap/testdata/strike-presentation-source.json": {
+      "bytes": 155079,
+      "sha256": "9eb4923bee70bc9dcaa3acdeecc6b1f769cb55e37c899316c506e46aa68419fe"
+    },
+    "v2/internal/bap/testdata/strike-audio/summoning-pits.json": {
+      "bytes": 5069,
+      "sha256": "b442f944a88b7b554f0ef03cb91443f0ef11d7d4d92ebeec3ea596506b83c6b4"
+    },
+    "v2/internal/game/testdata/summoning-pits-earned-arena-20261009.json": {
+      "bytes": 1496,
+      "sha256": "88e6afdeb4d7934cb82d7525b20caf6d5651fc14aadaf918b3ffa733216f4955"
+    }
+  },
+  "checks": {
+    "host": "a3950x",
+    "source_root": "/tmp/d1-music-trigger-20261022-summoning-pits",
+    "seed": "Immutable /tmp/d1-strike-audio-integration-20261022 plus exact local Go source overlay at intake; no seed mutation.",
+    "command": [
+      "go",
+      "test",
+      "./v2/internal/bap",
+      "./v2/internal/game",
+      "-run",
+      "SummoningPits|OrdinaryStrikeArrival|OrdinaryStrikePresentation",
+      "-count=1",
+      "-v"
+    ],
+    "exit_code": 0,
+    "top_level_passes": 19,
+    "all_passes_including_subtests": 51,
+    "actual_selected_writer": "summoning_pits_music_test.go:253: Pits selected writer: 1182 decoded publications; gate/boss prerequisites, retained restoration, stop/resume and retry verified",
+    "old_script_control": {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "./v2/internal/game",
+        "-run",
+        "TestSummoningPitsMusicEarnedEncountersAndLifecycleThroughSelectedWriter|TestSummoningPitsGateBossAndResults",
+        "-count=1",
+        "-v"
+      ],
+      "expected_exit_code": 1,
+      "new_music_test": "FAIL: earned Ghost interaction leaves native controller stopped",
+      "unchanged_gameplay_test": "PASS: TestSummoningPitsGateBossAndResults",
+      "candidate_restored_sha256": "0a09212938cfd15cec7f384dd4d68686ea9de59e62cfad2257b6c66a2092a6a9",
+      "control_script_sha256": "6b01f27ab889b2a31224ce79ddae6f3b696c881d3bdb1e23385c92a7dcae7235",
+      "log": "old-script-control.log.gz"
+    },
+    "lifecycle_covered": [
+      "Cold admission and stale interaction leave both controllers stopped",
+      "Earned Ghost deployment starts cue1, duplicate deployment retains age",
+      "Observer reset and persisted VM reopen retain gate and boss ages",
+      "Accepted wipe stops; stale cancellation remains stopped; matching cancellation resumes defense",
+      "Checkpoint retry waits for Ghost redeployment and new boss release",
+      "Wave progression retains cue1 branch2/age; withheld/stale final quota cannot stop early",
+      "Gate clear and lower travel leave both stopped",
+      "Chained boss/full-health and stale damage cannot start cue2",
+      "First qualified damage starts cue2",
+      "Accepted wipe and stale/matching/duplicate ordinary respawns preserve the earned mask with appropriate fresh/retained age",
+      "Committed departure stops boss music",
+      "Full runtime checks boss terminal stop and Results"
+    ],
+    "extra_tracked_fixtures_beyond_minimal_go_tree": [],
+    "small_in_tree_fixtures": [
+      "v2/internal/bap/testdata/strike-audio/summoning-pits.json",
+      "v2/internal/game/testdata/summoning-pits-earned-arena-20261009.json"
+    ],
+    "diff_check": "passed on exclusive files and report",
+    "permanent_test_exports": "Compact prefixed t.Log JSON and readable summary; no env flags or side-effect report files"
+  },
+  "feedback": {
+    "scope": "Exactly same primary160 source observations, five supported positives, two unresolved reviews and trusted implemented narration coverage. Secondary raw music candidates are context-only and are not inserted into scoring.",
+    "controller_output_counts": {
+      "before": {
+        "not_scored_identity_unresolved": 155,
+        "possible_binding_emitted_unresolved_action_role": 4,
+        "unknown_runtime_coverage": 1
+      },
+      "after": {
+        "not_scored_identity_unresolved": 155,
+        "possible_binding_emitted_unresolved_action_role": 4,
+        "unknown_runtime_coverage": 1
+      }
+    },
+    "before_emissions": 10,
+    "after_emissions": 14,
+    "narration_exactly_unchanged": true,
+    "meaning": "Four possible narration bindings still lack action-role verification; missing ending Ghost remains outside declared scope. Music has no promoted supported identity, so coverage is not claimed improved.",
+    "selection": "Both real-runtime starts emit authored allowed2. Source rules preserve shared branch2/4 media and unresolved native eligibility/State; no source selection occurrence is independently anchored.",
+    "timing": "No source/runtime clock registration or timing score.",
+    "reviews_path": "progress_logs/2026-10-22-audio-rollout/strikes/summoning-pits/reviews.json",
+    "reviews_sha256": "b4973a78460f0e0dc998e045c438c027f35d65db8c1b11b858a3d59eaec3b0a9",
+    "coverage_path": "progress_logs/2026-10-22-audio-rollout/strikes/summoning-pits/trusted-controller-coverage.json",
+    "coverage_sha256": "8ca16dd59b752ffea9ee89eee4128a43050378297aaa21680d202285442cee7c"
+  },
+  "remaining_limits": [
+    "No trusted cue1/cue2 gate/boss fingerprint identities; absence of a strong match is not evidence of silence.",
+    "Installed location eligibility identifies Upper Citadel gate map12 and wormway boss map14; event timing is inferred.",
+    "Required Wwise State and native callback remain unresolved.",
+    "Branch4/8 schedules and cue_intro/ascent/loading ownership remain explicit gaps.",
+    "Primary exact patch unverified; secondary pre-TTK voice/choreography and creator intro/orbit/loading source clock qualified."
+  ],
+  "native_validation": false,
+  "commit_push": false,
+  "evidence_hashes": {
+    "816572e7-verified.json.gz": "d81b8910109c74fde675d04d0e406fdf685448d69b254b26a3838e5724162cc2",
+    "816572e8-verified.json.gz": "83751dfc865c34cd56e358b13fc2d7c5abf409d11d13577deaaf323cbcd4b049",
+    "README.md": "9a4309f88858c3d732aac27180bc83a0faa7808fd1f27da5fef9f2343cc27c9c",
+    "a-window.json": "10203892cc2344059419326dbf5c9150a2f272cc65d8d4fa434345df585d0e61",
+    "audio-ledger.json.gz": "7dac64dd49006137a22ebc421727bc091c1cf36bf6aabe5dce1e20847d091010",
+    "b-detail-window.json": "a504fd344348bc41b07be2ad189dd56c2d193573da5bbdc060e01e3f3161ffd1",
+    "b-window.json": "cd0fc4062b5efa37aefd92751fe03bee08f07c87f8a1703654081d1cfed334a6",
+    "baseline.log.gz": "ac9cf402516ff1a4515ac3c7ff4c909e37901bf50ae3d7fad7a39f56fc704d3d",
+    "feedback-after.json.gz": "78cc9a6e772ef42de52200c728046055ed16fa6e209132fa056f7d4a0a955c27",
+    "feedback-before.json.gz": "8042bdc47176f69200b8f466289d1f477d7528fd29479e5bf8d29832db231915",
+    "final-checks.log.gz": "405a7f8c1307317b94f273ab8e2d6a0fd532b76fdaebad097bb3d7a81a4097bb",
+    "music-candidates.json.gz": "628b84e319e1f0e2c1f51ad9118a09075d3a6927490443dc1ff34660a9cb86b4",
+    "music-checks.log.gz": "62ec0d5e19ffa9c642c13e776b403a4b2a75085e4956245b75953859e633db91",
+    "music-locations.json": "12cd5f08e17c630604f035c58ef4d8b4f4253e1bdc82b138e05232dc3de02c98",
+    "native-argument-semantics.json": "fc7cf7a18e6e7684828cf027bd6981acbec02bc49e1e459ddb111a056d954635",
+    "old-script-control.log.gz": "8546be95d46eb505b4292a6c63c6a596536be947a3fc019321f28a55ed7de7bb",
+    "runtime-after.json": "e5bac73e6d3787ab9fbffcdca691954076d335c21d3319aa1fa61cab3c7dacf0",
+    "runtime-before.json": "e47f34ad138b7b0bff263520cef74c84f6e3ceeb07e37b09ace1b48a64dc8e7a",
+    "timeline-and-policy.json": "909fbed52f536a21ef176220c67c297888e56652794ea4037859c0bf63c7d2a1"
+  }
+}

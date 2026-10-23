@@ -145,6 +145,7 @@ func TestStartupPresentationReopenKeepsDeadlineAndMissingCurrentPending(t *testi
 		trial.AssertNone(t, mark, landing.Resource.key(t))
 		definition, _ := trial.activity.activityDefinition()
 		script, _ := definition.gameDefinition()
+		script.ActivityHash = trial.activity.selection.ActivityHash
 		reopened, err := game.OpenDefinition(t.Context(), trial.activity.id, trial.activity.owner, script, trial.main.server.Store)
 		if err != nil {
 			t.Fatal(err)
@@ -207,6 +208,7 @@ func TestStartupPresentationDispatchFailureUsesBoundedRetry(t *testing.T) {
 		store.fail.Store(true)
 		definition, _ := trial.activity.activityDefinition()
 		script, _ := definition.gameDefinition()
+		script.ActivityHash = trial.activity.selection.ActivityHash
 		reopened, err := game.OpenDefinition(t.Context(), trial.activity.id, trial.activity.owner, script, store)
 		if err != nil {
 			t.Fatal(err)

@@ -1,0 +1,233 @@
+{
+  "format_version": 1,
+  "limits": [
+    "Declared synthetic admitted events and effect projection; no retail timing or client physics.",
+    "Selected writer is separately tested for the changed landing producer.",
+    "No complete audible acceptance or original retail capture replay."
+  ],
+  "presentation_emissions": [
+    {
+      "arguments": null,
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "controller_key": "62b032e4:5:4",
+      "controller_name": "mns01_010_020_trigger._dialog_sequence",
+      "marker": 0,
+      "scene": "route-2",
+      "source": "landing-volume",
+      "time_us": 4000000
+    },
+    {
+      "arguments": null,
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "controller_key": "62b032e4:5:5",
+      "controller_name": "mns01_010_030_trigger._dialog_sequence",
+      "marker": 0,
+      "scene": "route-2",
+      "source": "descent-volume",
+      "time_us": 5000000
+    },
+    {
+      "arguments": null,
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "controller_key": "62b032e4:5:6",
+      "controller_name": "mns01_020_010_trigger._dialog_sequence",
+      "marker": 0,
+      "scene": "gatehouse",
+      "source": "gate-volume",
+      "time_us": 8000000
+    },
+    {
+      "arguments": null,
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "controller_key": "62b032e4:5:7",
+      "controller_name": "mns01_020_020_trigger._dialog_sequence",
+      "marker": 0,
+      "scene": "gatehouse",
+      "source": "ghost-owned",
+      "time_us": 9000000
+    },
+    {
+      "arguments": null,
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "controller_key": "62b032e4:5:9",
+      "controller_name": "mns01_020_040_trigger._dialog_sequence",
+      "marker": 0,
+      "scene": "gatehouse",
+      "source": "quota/sq_wave_left_sustain01",
+      "time_us": 11000000
+    },
+    {
+      "arguments": null,
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "controller_key": "62b032e4:5:10",
+      "controller_name": "mns01_020_050_trigger._dialog_sequence",
+      "marker": 0,
+      "scene": "gatehouse",
+      "source": "quota/sq_wave_right_sustain01",
+      "time_us": 13000000
+    },
+    {
+      "arguments": null,
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "controller_key": "62b032e4:5:11",
+      "controller_name": "mns01_020_060_trigger._dialog_sequence",
+      "marker": 0,
+      "scene": "gatehouse",
+      "source": "quota/sq_wave_boss",
+      "time_us": 17000000
+    },
+    {
+      "arguments": null,
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "controller_key": "62b032e4:5:12",
+      "controller_name": "mns01_030_010_trigger._dialog_sequence",
+      "marker": 0,
+      "scene": "gatehouse",
+      "source": "lower-hall-volume",
+      "time_us": 18000000
+    },
+    {
+      "arguments": null,
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "controller_key": "62b032e4:5:13",
+      "controller_name": "mns01_040_010_trigger._dialog_sequence",
+      "marker": 0,
+      "scene": "pits",
+      "source": "enter-pits",
+      "time_us": 21000000
+    },
+    {
+      "arguments": null,
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "controller_key": "62b032e4:5:15",
+      "controller_name": "mns01_040_030_trigger._dialog_sequence",
+      "marker": 0,
+      "scene": "pits",
+      "source": "phogoth-owned-terminal",
+      "time_us": 23000000
+    }
+  ],
+  "runtime_kind": "offline_contract_driver",
+  "steps": [
+    {
+      "id": "created",
+      "phase": "loading",
+      "scene": ""
+    },
+    {
+      "id": "ready",
+      "phase": "reach-gate",
+      "scene": ""
+    },
+    {
+      "id": "enter-hellmouth",
+      "phase": "reach-gate",
+      "scene": "route-2"
+    },
+    {
+      "id": "landing-volume",
+      "phase": "reach-gate",
+      "scene": "route-2"
+    },
+    {
+      "id": "descent-volume",
+      "phase": "reach-gate",
+      "scene": "route-2"
+    },
+    {
+      "id": "closer-before-gate",
+      "phase": "reach-gate",
+      "scene": "route-2"
+    },
+    {
+      "id": "enter-gatehouse",
+      "phase": "deploy-ghost",
+      "scene": "gatehouse"
+    },
+    {
+      "id": "gate-volume",
+      "phase": "deploy-ghost",
+      "scene": "gatehouse"
+    },
+    {
+      "id": "ghost-owned",
+      "phase": "gate-defense",
+      "scene": "gatehouse"
+    },
+    {
+      "id": "quota/sq_wave_left01",
+      "phase": "gate-defense",
+      "scene": "gatehouse"
+    },
+    {
+      "id": "quota/sq_wave_left_sustain01",
+      "phase": "gate-defense",
+      "scene": "gatehouse"
+    },
+    {
+      "id": "quota/sq_wave_right01",
+      "phase": "gate-defense",
+      "scene": "gatehouse"
+    },
+    {
+      "id": "quota/sq_wave_right_sustain01",
+      "phase": "gate-defense",
+      "scene": "gatehouse"
+    },
+    {
+      "id": "quota/sq_wave_left03",
+      "phase": "gate-defense",
+      "scene": "gatehouse"
+    },
+    {
+      "id": "quota/sq_wave_right03",
+      "phase": "gate-defense",
+      "scene": "gatehouse"
+    },
+    {
+      "id": "quota/sq_wave_rear03",
+      "phase": "gate-defense",
+      "scene": "gatehouse"
+    },
+    {
+      "id": "quota/sq_wave_boss",
+      "phase": "reach-phogoth",
+      "scene": "gatehouse"
+    },
+    {
+      "id": "lower-hall-volume",
+      "phase": "reach-phogoth",
+      "scene": "gatehouse"
+    },
+    {
+      "id": "lower-hall-duplicate",
+      "phase": "reach-phogoth",
+      "scene": "gatehouse"
+    },
+    {
+      "id": "enter-wormway",
+      "phase": "reach-phogoth",
+      "scene": "route-5"
+    },
+    {
+      "id": "enter-pits",
+      "phase": "phogoth-chained",
+      "scene": "pits"
+    },
+    {
+      "id": "phogoth-first-damage",
+      "phase": "phogoth",
+      "scene": "pits"
+    },
+    {
+      "id": "phogoth-owned-terminal",
+      "phase": "mission_complete",
+      "scene": "pits"
+    },
+    {
+      "id": "results-deadline",
+      "phase": "postgame",
+      "scene": "pits"
+    }
+  ]
+}

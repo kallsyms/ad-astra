@@ -1,0 +1,231 @@
+{
+  "evidence_status": "Previous chunk model output, not independently verified ground truth. Re-evaluate inferred map IDs and causal explanations against current imagery.",
+  "last_location": {
+    "time_seconds": 1009,
+    "region": null,
+    "map_bubble": null,
+    "visible_landmarks": [
+      "Black loading screen with a hexagonal glyph at lower right",
+      "Last in-world (cinematic) shot at 996\u2013997: the Tower plaza stairs below a white spired structure, with red banners"
+    ],
+    "player_xyz": null,
+    "uncertainty": [
+      "The player is between the arrival cinematic and the next playable space. The destination is not yet visible.",
+      "The Tower plaza is cinematic framing and is not registered to any supplied map."
+    ]
+  },
+  "recent_events": [
+    {
+      "id": "e18",
+      "start_seconds": 967,
+      "end_seconds": 969,
+      "kind": "cinematic",
+      "description": "The jumpship sweeps in over a railed overlook plaza with potted palms and hovers above it. At 969 a bright transmat-style glow appears beneath the ship as a figure materializes.",
+      "evidence_frames": [
+        967,
+        968,
+        969
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "'Transmat' is inferred from a bright column and a figure appearing under the ship."
+      ]
+    },
+    {
+      "id": "e19",
+      "start_seconds": 970,
+      "end_seconds": 975,
+      "kind": "cinematic",
+      "description": "The ship pulls up and out of frame (970). The Guardian lands or stands on the plaza and walks toward the railing overlooking the city and the sphere (970\u2013975). A crashed or parked craft is visible at the right edge.",
+      "evidence_frames": [
+        970,
+        971,
+        972,
+        973,
+        974,
+        975
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "This is a scripted cinematic pose, not a player-controlled movement."
+      ]
+    },
+    {
+      "id": "e20",
+      "start_seconds": 976,
+      "end_seconds": 981,
+      "kind": "dialogue_subtitle",
+      "description": "Subtitle paraphrase: a welcome to the last safe City on Earth, the only place the Traveler can still protect. The camera slowly orbits behind the Guardian at the railing, and a small flying craft drifts across the view.",
+      "evidence_frames": [
+        976,
+        977,
+        978,
+        979,
+        980,
+        981
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The speaker is not shown on screen.",
+        "Without audio, it is unknown whether the line was voiced."
+      ]
+    },
+    {
+      "id": "e21",
+      "start_seconds": 982,
+      "end_seconds": 987,
+      "kind": "dialogue_subtitle",
+      "description": "Subtitle paraphrase: the City took centuries to build and every day it survives now counts. The camera circles the Guardian toward the right, which brings a large building with stairs and a lit doorway into view (986\u2013987). A small craft keeps flying past.",
+      "evidence_frames": [
+        982,
+        983,
+        984,
+        985,
+        986,
+        987
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e22",
+      "start_seconds": 988,
+      "end_seconds": 990,
+      "kind": "cinematic",
+      "description": "No subtitle. The Guardian (tan suit with red sash, helmet with a purple visor) turns toward the plaza. A small black-and-white diamond-shaped object floats near their shoulder at 988. In the background are red banners, planters and wide stairs.",
+      "evidence_frames": [
+        988,
+        989,
+        990
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The diamond object looks like a Ghost-type companion, but nothing on screen labels it."
+      ]
+    },
+    {
+      "id": "e23",
+      "start_seconds": 991,
+      "end_seconds": 996,
+      "kind": "dialogue_subtitle",
+      "description": "Subtitle paraphrase: this Tower is where the Guardians live. The Guardian, seen from behind, faces wide stairs that lead to a tall white spired structure. Several armed figures stand at the top, and a red-and-grey humanoid robot stands at right.",
+      "evidence_frames": [
+        991,
+        992,
+        993,
+        994,
+        995,
+        996
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The other figures are cinematic actors. Their presence says nothing about live players or NPC state."
+      ]
+    },
+    {
+      "id": "e24",
+      "start_seconds": 997,
+      "end_seconds": 998,
+      "kind": "cinematic",
+      "description": "The shot fades out (997) to full black (998).",
+      "evidence_frames": [
+        997,
+        998
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e25",
+      "start_seconds": 999,
+      "end_seconds": 1009,
+      "kind": "loading",
+      "description": "Black loading screen with the animated hexagonal glyph at lower right through the end of the assigned interval. No gameplay HUD appears.",
+      "evidence_frames": [
+        999,
+        1000,
+        1001,
+        1002,
+        1003,
+        1004,
+        1005,
+        1006,
+        1007,
+        1008,
+        1009
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The destination after this load (most likely the playable Tower) is not shown in this interval."
+      ]
+    }
+  ],
+  "recent_movement": [
+    {
+      "start_seconds": 948,
+      "end_seconds": 954,
+      "description": "Loading or transition screen in the middle of the cinematic.",
+      "region": null,
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        948,
+        951,
+        954
+      ],
+      "uncertainty": []
+    },
+    {
+      "start_seconds": 955,
+      "end_seconds": 997,
+      "description": "Cinematic arrival: the ship flies to a tall tower block, and the Guardian is set down by transmat on a railed overlook plaza. Scripted shots show them walking to the railing, then turning toward wide stairs and a white spired structure. All positions are camera-authored and none are player-controlled.",
+      "region": "Tower arrival plaza (cinematic; not a mission map)",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        958,
+        964,
+        969,
+        972,
+        980,
+        987,
+        992,
+        996
+      ],
+      "uncertainty": [
+        "The region name comes from the on-screen subtitle 'this Tower'. The atlas covers only the guardian mission, so no bubble applies."
+      ]
+    },
+    {
+      "start_seconds": 998,
+      "end_seconds": 1009,
+      "description": "Black loading screen. No position.",
+      "region": null,
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        998,
+        1003,
+        1009
+      ],
+      "uncertainty": []
+    }
+  ],
+  "unresolved": [
+    "What triggers the Tower arrival cinematic (destination load, first-visit flag, or the mission outro chain). No supporting data is in the supplied package.",
+    "Whether the 948\u2013954 black or glyph gap is a real load or a transition between cinematic segments.",
+    "Exact timing of the jumpship reward grant compared with its notification at 898.",
+    "Identity of the second reward icon on the Activity Rewards screen.",
+    "Whether the diamond-shaped object near the Guardian at 988 is the Ghost companion (no on-screen label).",
+    "Items carried forward from the previous context, still unresolved: the trigger for cosmo_m0_phase04_outro.pf_105_cto._cinematic (992bb471:6:29), and whether activity completion is flagged at the start or end of the outro."
+  ]
+}

@@ -1,0 +1,16 @@
+package bap
+import("encoding/json";"os";"regexp";"testing";"fmt")
+// Definition inventory only; runtime acceptance is independently tested.
+func TestGuardianAVCommandInventory(t *testing.T) {
+ data,err:=os.ReadFile("guardian_effect_commands.go");if err!=nil{t.Fatal(err)}
+ var rows []map[string]any
+ add:=func(site string,commands []storySensorCommand){for _,command:=range commands{
+  key,err:=command.sensorKey("guardian");if err!=nil{t.Fatal(err)}
+  rows=append(rows,map[string]any{"site":site,"key":fmt.Sprintf("%08x:%d:%d",key.Key,key.Variant,key.Index),"name":command.Name,"family":command.Family,"state":command.State,"restart":command.Restart})
+ }}
+ for _,match:=range regexp.MustCompile(`case "([^"]+)":`).FindAllSubmatch(data,-1){
+  name:=string(match[1]);commands,err:=guardianEffectCommands(name);if err!=nil{t.Fatal(err)};add("effect:"+name,commands)
+ }
+ for _,index:=range []int32{24,96,104,112,113}{add(fmt.Sprintf("scene:%d",index),guardianSceneEntryCommands(index))}
+ out,err:=json.Marshal(rows);if err!=nil{t.Fatal(err)};t.Logf("GUARDIAN_COMMAND_INVENTORY %s",out)
+}

@@ -1,0 +1,8 @@
+import pathlib,importlib.util,json,subprocess
+r=pathlib.Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/wolves-gambit');media=r.parents[1]/'media'/'wolves-gambit'
+spec=importlib.util.spec_from_file_location('context','/tmp/d1-strike-audio-sources-20261022/source_context.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);m.ROOT=media
+for name,vid,times in [('primary-start','y0PZ7gi8dp0',list(range(0,326,25))),('primary-end','y0PZ7gi8dp0',list(range(325,651,25))),('secondary','q6H5VrIdbUs',list(range(0,481,20))),('secondary-menu','q6H5VrIdbUs',list(range(0,61,3)))]:
+ d=m.sample(vid,times);(r/(name+'-review.json')).write_text(json.dumps(d,indent=2)+'\n');print(name,d['contact_sheet'],flush=True)
+for vid in ['q6H5VrIdbUs','y0PZ7gi8dp0']:
+ subprocess.run([m.FFMPEG,'-hide_banner','-loglevel','error','-i',str(media/(vid+'.final.mp4')),'-vn','-ac','1','-ar','11025','-c:a','pcm_s16le','-y',str(media/(vid+'.query.wav'))],check=True)
+print('PCM complete',flush=True)

@@ -1,0 +1,110 @@
+{
+  "recordings": [
+    {
+      "id": "video-a",
+      "video_id": "ZPjk3nulFu8",
+      "review_scope_seconds": [
+        0,
+        1414
+      ],
+      "activity_scope_seconds": [
+        291,
+        892
+      ],
+      "scope_limit": "Full source reviewed; Tower after916 is separate activity; playable Guardian route inspected densely."
+    },
+    {
+      "id": "video-b",
+      "video_id": "08xSOH_tZX4",
+      "review_scope_seconds": [
+        0,
+        689
+      ],
+      "scope_limit": "Edited transcript film; corroborates dialogue identity/order/context, not continuous enemy cadence."
+    }
+  ],
+  "decisions": [
+    {
+      "recording_id": "video-a",
+      "reference": "47675548.wav",
+      "peak_index": 0,
+      "status": "supported",
+      "reason": "Source-qualified extracted speech matches reviewed dialogue/subtitle context and dispersed coherent fingerprint support; top15/9 landmarks A and9/9 B exceed shuffled null2/2 and1/2. Identity only; no server onset/retail predicate from offset."
+    },
+    {
+      "recording_id": "video-a",
+      "reference": "561311110.wav",
+      "peak_index": 0,
+      "status": "supported",
+      "reason": "Source-qualified extracted speech matches reviewed dialogue/subtitle context and dispersed coherent fingerprint support; top15/9 landmarks A and9/9 B exceed shuffled null2/2 and1/2. Identity only; no server onset/retail predicate from offset."
+    },
+    {
+      "recording_id": "video-b",
+      "reference": "47675548.wav",
+      "peak_index": 0,
+      "status": "supported",
+      "reason": "Source-qualified extracted speech matches reviewed dialogue/subtitle context and dispersed coherent fingerprint support; top15/9 landmarks A and9/9 B exceed shuffled null2/2 and1/2. Identity only; no server onset/retail predicate from offset."
+    },
+    {
+      "recording_id": "video-b",
+      "reference": "561311110.wav",
+      "peak_index": 0,
+      "status": "supported",
+      "reason": "Source-qualified extracted speech matches reviewed dialogue/subtitle context and dispersed coherent fingerprint support; top15/9 landmarks A and9/9 B exceed shuffled null2/2 and1/2. Identity only; no server onset/retail predicate from offset."
+    }
+  ],
+  "events": [
+    {
+      "id": "a:inside-wall",
+      "recording_id": "video-a",
+      "interval_seconds": [
+        395,
+        414
+      ],
+      "kind": "visible_route",
+      "description": "Breach entry then overhead Fallen warning; full context contact/source frames."
+    },
+    {
+      "id": "a:tripmine",
+      "recording_id": "video-a",
+      "interval_seconds": [
+        505,
+        520
+      ],
+      "kind": "visible_route",
+      "description": "Breach tripmine corridor and matching warning, with ordinary traversal/combat."
+    },
+    {
+      "id": "b:inside-wall",
+      "recording_id": "video-b",
+      "interval_seconds": [
+        366,
+        386
+      ],
+      "kind": "visible_route",
+      "description": "Same overhead warning in edited transcript source; context independently reviewed."
+    },
+    {
+      "id": "b:tripmine",
+      "recording_id": "video-b",
+      "interval_seconds": [
+        440,
+        460
+      ],
+      "kind": "visible_route",
+      "description": "Edited Breach corridor contains same tripmine warning."
+    }
+  ],
+  "causal_hypotheses": [
+    {
+      "id": "wall47",
+      "status": "capture_bracket_supported_reconstruction",
+      "hypothesis": "Owned Breach pt_fallen_above47 produces overhead VO10; original C12:987 precedes S05:992."
+    },
+    {
+      "id": "mine49",
+      "status": "qualified_reconstruction",
+      "hypothesis": "Owned Breach pt_mine49 produces tripmine VO24; original mine49 at1720 and mine_nux57 at1722 both precede S05:1725. Prefer world-mine49, retain57 as competing retail producer."
+    }
+  ]
+}

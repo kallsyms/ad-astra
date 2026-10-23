@@ -1,0 +1,334 @@
+{
+  "mission": "guardian",
+  "chunk": 3,
+  "media_read": {
+    "video": true,
+    "audio": false
+  },
+  "atlas_files_read": [
+    "atlas/index.json",
+    "atlas/map--1.json",
+    "atlas/map--1.png",
+    "atlas/map-3.json",
+    "atlas/map-3.png",
+    "atlas/map-14.json",
+    "atlas/map-14.png"
+  ],
+  "segments": [
+    {
+      "start_seconds": 374,
+      "end_seconds": 385,
+      "observation_event_ids": [
+        "guardian-03-e17",
+        "guardian-03-e18",
+        "guardian-03-e19"
+      ],
+      "movement": "Player sprints forward along a snow-dusted dirt path weaving between rusted automobile wreckage across an open highway graveyard toward the base of the massive concrete wall.",
+      "visible_landmarks": [
+        "snow-covered dirt path and clearing",
+        "rows of rusted automobile chassis and vehicle wreckage",
+        "utility street light pole on left",
+        "massive weathered concrete wall with upper panelling",
+        "illuminated entrance portal at base of the wall"
+      ],
+      "region_hypothesis": "Cosmodrome highway car graveyard outside the Wall (Phase 00 Highway)",
+      "map_bubble": 14,
+      "feature_candidates": [
+        {
+          "id": "G087",
+          "relationship": "cross",
+          "reason": "tv_toward_wall volume located directly along the forward approach path toward the wall base (X: 322.8-356.4, Y: -835.3 to -809.7, Z: 0.87-21.87)",
+          "confidence": "high",
+          "alternatives": [
+            "G071",
+            "G057",
+            "G086"
+          ]
+        },
+        {
+          "id": "G071",
+          "relationship": "cross",
+          "reason": "cosmo_m0_phase00_highway.obj_m0_phase00_m1._trigger_volume governing the 'ENTER THE WALL' objective progression (X: 315.3-375.8, Y: -821.7 to -789.5, Z: 4.78-18.78)",
+          "confidence": "high",
+          "alternatives": [
+            "G087",
+            "G057"
+          ]
+        },
+        {
+          "id": "G057",
+          "relationship": "approach",
+          "reason": "cosmo_m0_phase00_highway.obj_m0_phase00_m1._nav_point waypoint placed at the wall entrance approach [375.725, -796.574, 13.351]",
+          "confidence": "medium",
+          "alternatives": [
+            "G071",
+            "G087"
+          ]
+        },
+        {
+          "id": "G086",
+          "relationship": "near",
+          "reason": "tv_player_rez volume situated near the revival clearing where the player initiates movement (X: 370.8-388.6, Y: -982.4 to -937.1, Z: 6.65-24.51)",
+          "confidence": "medium",
+          "alternatives": [
+            "G168",
+            "G106"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        375.7250061035156,
+        -796.5736694335938,
+        13.351158142089844
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Authored volumes provide regional bounds rather than walkable foot surfaces; player XYZ is left unresolved to preserve tracking uncertainty."
+      ]
+    },
+    {
+      "start_seconds": 385,
+      "end_seconds": 391,
+      "observation_event_ids": [
+        "guardian-03-e20"
+      ],
+      "movement": "Player transitions from snowy dirt ground onto an elevated concrete platform beside rusted bus shelters, turns left toward an illuminated entryway marked with a blue and white arrow sign, and ascends short metal steps over a detached green door into the wall doorway threshold.",
+      "visible_landmarks": [
+        "concrete entrance platform",
+        "rusted metal bus stop shelters on left",
+        "wall base concrete support columns",
+        "illuminated entryway alcove with blue/white right-pointing directional arrow sign",
+        "short metal steps with a detached green door panel lying across the threshold",
+        "entry doorway portal"
+      ],
+      "region_hypothesis": "Wall entrance platform and doorway threshold (transition from Phase 00 Highway to Phase 01 Breach)",
+      "map_bubble": 14,
+      "feature_candidates": [
+        {
+          "id": "G069",
+          "relationship": "cross",
+          "reason": "cosmo_m0_phase00_highway.tv_in_wall volume defining the doorway entrance threshold into the wall (X: 315.8-330.1, Y: -823.2 to -794.3, Z: 2.78-23.78)",
+          "confidence": "high",
+          "alternatives": [
+            "G104",
+            "G107",
+            "G023"
+          ]
+        },
+        {
+          "id": "G104",
+          "relationship": "cross",
+          "reason": "tv_in_wall_2 volume in map -1 directly matching the doorway entrance portal (X: 323.5-330.1, Y: -802.6 to -794.3, Z: 2.78-23.78)",
+          "confidence": "high",
+          "alternatives": [
+            "G069",
+            "G107"
+          ]
+        },
+        {
+          "id": "G107",
+          "relationship": "cross",
+          "reason": "tv_music_in_wall volume covering the approach threshold entering the wall structure (X: 303.3-325.6, Y: -825.9 to -802.3, Z: 3.71-14.71)",
+          "confidence": "medium",
+          "alternatives": [
+            "G069",
+            "G104"
+          ]
+        },
+        {
+          "id": "G023",
+          "relationship": "cross",
+          "reason": "sov_breach volume defining the spatial boundary entering the Breach interior (X: 310.1-430.9, Y: -803.2 to -740.6, Z: -55.68 to 24.32)",
+          "confidence": "medium",
+          "alternatives": [
+            "G069",
+            "G104"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        323.49420166015625,
+        -802.624755859375,
+        2.7833333015441895
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Threshold represents boundary between exterior bubble 14 and interior bubble 3."
+      ]
+    },
+    {
+      "start_seconds": 391,
+      "end_seconds": 399,
+      "observation_event_ids": [
+        "guardian-03-e21",
+        "guardian-03-e22"
+      ],
+      "movement": "Player enters the wall interior, runs through a narrow dimly lit service corridor, ascends a first flight of concrete stairs, turns left on an intermediate landing, and ascends a second flight of concrete stairs lined with conduits and utility boxes toward the upper catwalk exit.",
+      "visible_landmarks": [
+        "two flights of concrete stairs with intermediate landing",
+        "dimly lit utility corridor walls lined with conduits and junction boxes",
+        "overhead pipes and cable trays",
+        "warm volumetric illumination from upper stairwell doorway"
+      ],
+      "region_hypothesis": "The Breach entrance utility stairwell (Phase 01 Breach)",
+      "map_bubble": 3,
+      "feature_candidates": [
+        {
+          "id": "G089",
+          "relationship": "cross",
+          "reason": "tv_fallen_above volume covering the vertical stairwell corridor ascending inside the wall (X: 327.2-342.1, Y: -805.2 to -792.5, Z: 10.05-18.05)",
+          "confidence": "high",
+          "alternatives": [
+            "G076",
+            "G023",
+            "G019"
+          ]
+        },
+        {
+          "id": "G076",
+          "relationship": "near",
+          "reason": "ap_fallen_above activity point located directly above the stairwell vertical ascent [339.011, -796.685, 18.874]",
+          "confidence": "medium",
+          "alternatives": [
+            "G089",
+            "G019"
+          ]
+        },
+        {
+          "id": "G023",
+          "relationship": "same_region",
+          "reason": "sov_breach volume encompassing the interior breach entry corridor and stairwell structure",
+          "confidence": "medium",
+          "alternatives": [
+            "G089",
+            "G064"
+          ]
+        },
+        {
+          "id": "G019",
+          "relationship": "approach",
+          "reason": "tv_nux_first_fallen_wall_climb volume near the top of the wall entry structure (X: 371.7-390.4, Y: -803.1 to -791.8, Z: 13.04-19.22)",
+          "confidence": "low",
+          "alternatives": [
+            "G064",
+            "G089"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        339.0107421875,
+        -796.6846923828125,
+        18.874393463134766
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Vertical travel ascends from ~3m at ground level to ~18m at the upper catwalk exit."
+      ]
+    },
+    {
+      "start_seconds": 400,
+      "end_seconds": 409,
+      "observation_event_ids": [
+        "guardian-03-e22",
+        "guardian-03-e23",
+        "guardian-03-e24",
+        "guardian-03-e25",
+        "guardian-03-e26",
+        "guardian-03-e27"
+      ],
+      "movement": "Player emerges from the stairwell onto an elevated metal catwalk with pipe railings in a vast dark industrial hangar. As the flashlight beam activates, the player walks forward along the catwalk, ascends short steps onto a raised catwalk landing, and looks upward toward an overhead opening with structural X-bracing and pipes.",
+      "visible_landmarks": [
+        "elevated industrial metal catwalk with pipe railings",
+        "flashlight beam illumination cone",
+        "vast pitch-black hangar / breach interior",
+        "overhead ducting, piping, and cross-braced ceiling opening",
+        "catwalk steps leading to raised platform",
+        "HUD banner: THE BREACH / OLD RUSSIA, EARTH",
+        "HUD objective marker: FIND A WEAPON"
+      ],
+      "region_hypothesis": "The Breach, upper catwalk / entrance hangar, Old Russia, Earth (Phase 01 Breach)",
+      "map_bubble": 3,
+      "feature_candidates": [
+        {
+          "id": "G090",
+          "relationship": "cross",
+          "reason": "tv_flashlight volume covering the unlit elevated catwalk where the player flashlight beam turns on (X: 346.4-384.1, Y: -808.7 to -788.4, Z: 12.03-23.03)",
+          "confidence": "high",
+          "alternatives": [
+            "G016",
+            "G017",
+            "G055"
+          ]
+        },
+        {
+          "id": "G016",
+          "relationship": "approach",
+          "reason": "tv_nux_ghost_light_up_start volume positioned along the forward catwalk progression (X: 387.9-393.1, Y: -791.7 to -787.4, Z: 11.88-25.00)",
+          "confidence": "medium",
+          "alternatives": [
+            "G017",
+            "G090",
+            "G055"
+          ]
+        },
+        {
+          "id": "G055",
+          "relationship": "approach",
+          "reason": "cosmo_m0_phase01_breach.obj_investigate_wall._nav_point located along the catwalk path [392.126, -773.447, 17.345]",
+          "confidence": "medium",
+          "alternatives": [
+            "G056",
+            "G064"
+          ]
+        },
+        {
+          "id": "G056",
+          "relationship": "approach",
+          "reason": "cosmo_m0_phase01_breach.obj_get_weapon._nav_point waypoint for the 'FIND A WEAPON' objective displayed on HUD at 400s [410.782, -794.414, 18.516]",
+          "confidence": "medium",
+          "alternatives": [
+            "G070",
+            "G020"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        392.1263427734375,
+        -773.4468383789062,
+        17.344602584838867
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Player stops at 409s beneath the overhead opening; clip ends at 410s while player is looking up at structural rafters."
+      ]
+    }
+  ],
+  "last_location": {
+    "at_seconds": 409,
+    "region": "The Breach, elevated catwalk inside wall facility, Old Russia, Earth",
+    "map_bubble": 3,
+    "feature_ids": [
+      "G090",
+      "G016",
+      "G023",
+      "G055"
+    ],
+    "player_xyz_estimate": null,
+    "visible_landmarks": [
+      "elevated metal catwalk with pipe railings",
+      "catwalk steps and raised landing",
+      "flashlight cone illuminating catwalk deck",
+      "overhead cross-braced opening with ventilation ducts and piping"
+    ],
+    "confidence": "high",
+    "basis": "HUD location banner confirmed 'THE BREACH / OLD RUSSIA, EARTH', waypoint indicates 'FIND A WEAPON', active flashlight beam matches tv_flashlight volume G090, and player stands on catwalk structure in map bubble 3."
+  },
+  "continuity_corrections": [],
+  "unresolved": [
+    "Exact player foot coordinates throughout the route remain unresolved due to lack of a walkable floor mesh in the atlas; authored data consists of package trigger volumes, activity points, and object origins."
+  ]
+}

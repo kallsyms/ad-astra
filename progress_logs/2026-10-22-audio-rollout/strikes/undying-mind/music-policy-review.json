@@ -1,0 +1,66 @@
+{
+  "format_version": 1,
+  "controllers": [
+    {
+      "catalog": "undying-mind",
+      "key": "26b38439",
+      "index": 2,
+      "name": "seq_mars_portal3_cue2",
+      "resource": "80d0bfe8",
+      "config_tag": "80d0c054",
+      "config_sha256": "0b6cf23184dae0ea7bc779a9cd097ba4dbd48fb9c154dc0e13ac22e648a706c0",
+      "descriptor_offset": 404,
+      "parameters": [
+        {
+          "index": 0,
+          "offset": 560,
+          "name_hash": "a26a34dd",
+          "choices": [
+            {
+              "index": 0,
+              "mask_bit": 1,
+              "offset": 592,
+              "value_hash": "4c66e1f7",
+              "predicate_reference": {
+                "key": "811c9dc5",
+                "packed": "ff00ffff",
+                "family": 255,
+                "unknown_08": 0,
+                "index": 65535
+              }
+            },
+            {
+              "index": 1,
+              "mask_bit": 2,
+              "offset": 604,
+              "value_hash": "419c2c76",
+              "predicate_reference": {
+                "key": "811c9dc5",
+                "packed": "ff00ffff",
+                "family": 255,
+                "unknown_08": 0,
+                "index": 65535
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "verified_banks": "music-verified.json.gz",
+  "positive_end_media": "361945765.wav",
+  "end_branch": {
+    "wwise_value_hash": "2f056c5d",
+    "audio_node_id": "037ed2f7",
+    "authored_argument_bit": null,
+    "limit": "This positive final media is reachable through a branch absent from the exported F5 argument choices. A native/global or stop-event transition remains unjoined; no extra bit is invented."
+  },
+  "playing_branch": {
+    "wwise_value_hash": "419c2c76",
+    "audio_node_id": "1b8f1c50",
+    "allowed_bit": 2,
+    "null_predicate_reference": "811c9dc5:ff00ffff",
+    "limit": "This is an authored allowed branch, not proof of the activation/retirement event or required native State."
+  },
+  "decision": "Keep music scheduling as an explicit missing compatible-output gap; retain any previously earned authority on refresh. Do not start, stop, clear or invent masks based only on recorded media."
+}

@@ -1,0 +1,53 @@
+package bap
+
+// Archive-only writer receipt for the existing earned worshipper-to-Results
+// cohort. Inputs are semantic terminal premises, not original retail packets.
+import (
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"testing"
+	"testing/synctest"
+)
+
+func TestBlackGardenSecondPassWriterExport(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		trial := newBlackGardenAVTrial(t, blackGardenAVCutoff(t, "worshippers"), 104)
+		trial.send(t, "strike.scene.ready", map[string]any{"id": "lower"})
+		trial.clear(t, "worshippers")
+		trial.send(t, "strike.trigger", map[string]any{"name": "boss"})
+		for _, id := range []string{"progeny-a", "progeny-b", "progeny-c"} {
+			trial.kill(t, id)
+		}
+		trial.send(t, "mission.countdown.elapsed", nil)
+		if trial.activity.game.Snapshot().State["phase"] != "postgame" {
+			t.Fatal("existing writer cohort did not reach postgame")
+		}
+		var presentation, population []map[string]any
+		for _, row := range trial.Observations() {
+			presentation = append(presentation, map[string]any{
+				"controller_key": fmt.Sprintf("%08x:%d:%d", row.Key.Key, row.Key.Variant, row.Key.Index),
+				"marker":         row.State.Marker, "arguments": row.State.Arguments, "start_tick": row.State.StartTick,
+				"driver_seconds": row.At.Seconds(), "refresh": row.Refresh, "runtime_role": row.Role,
+			})
+		}
+		for _, row := range trial.PopulationObservations() {
+			population = append(population, map[string]any{
+				"controller_key": fmt.Sprintf("%08x:%d:%d", row.Key.Key, row.Key.Variant, row.Key.Index),
+				"header":         row.Header, "bits": row.Record.Bits, "hex": hex.EncodeToString(row.Record.Data),
+				"driver_seconds": row.At.Seconds(), "refresh": row.Refresh,
+			})
+		}
+		data, err := json.Marshal(map[string]any{
+			"runtime_kind":           "registered_vm_projector_successful_selected_writer",
+			"scope":                  "existing earned worshippers through three Progeny and script postgame",
+			"presentation_emissions": presentation, "population_emissions": population,
+			"snapshot": trial.activity.game.Snapshot().State,
+			"limits":   []string{"Constructed semantic terminal inputs; not original retail201 packets or gameplay", "Cutoff is an earned-state fixture, not a fresh full mission", "Writer output does not establish native animation or audible acceptance"},
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Log("BLACK_GARDEN_SECOND_PASS_WRITER " + string(data))
+	})
+}

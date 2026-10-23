@@ -1,0 +1,38 @@
+{
+  "format_version": 1,
+  "status": "pass",
+  "changed_file": "v2/internal/game/venus_mars_presentation_test.go",
+  "before_sha256": "bf8a5ce34f60bd0b7bbba1e101f40a8b5546974eaa757743bffdd80b0d482273",
+  "tested_after_sha256": "252c81a506a466cefdeadc64752b48506064e9297c97bf5776dd0e2943fa4fbf",
+  "production_edits": [],
+  "ownership": "Two Wolves table entries only; parent-approved shared fixture lease",
+  "all_other_bytes_unchanged": true,
+  "unchanged_queen_function_sha256": "f12eb1f6120fad06a68e4d0f3d5894c47fbbe9eedeaf21ebdb6484dce99c7c0e",
+  "test_summary": {
+    "path": "progress_logs/2026-10-22-story-av-pass/wolves-gambit/integration-presentation-fix/test-summary.json",
+    "bytes": 8004,
+    "sha256": "11ff615565ef11ea5d9fb08466ee629af321ae9bdbb125cbdf7e82d5b8a380d5"
+  },
+  "baseline_expected_leaf_failures": 3,
+  "after_passing_top_level": 5,
+  "after_passing_cases": 35,
+  "assertion_policy": "Exact one accepted cue after observer restore and zero landing in reopened legacy state retained; no prefix filters or unconditional emission",
+  "accepted_manifests_preserved": [
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/wolves-gambit/final-artifact-manifest.json",
+      "bytes": 20534,
+      "sha256": "bbf64a00c6c37b08b728e79ff7345b3b6aa9f61f5a76538e1f68892fdbbc8bff",
+      "artifacts_still_exact": 137
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/wolves-gambit/spear-supplement/artifact-manifest.json",
+      "bytes": 2026,
+      "sha256": "6a495a93bd33a812f34b2381424b463e984d134c98074c607cfd1e1dbf9fa10b",
+      "artifacts_still_exact": 13
+    }
+  ],
+  "source_root": "a3950x:/tmp/d1-story-av-20261022/integration-wolves-fix/source",
+  "formatting": "gofmt run; scoped git diff --check passed",
+  "native_gameplay": "No new native test or RPCS3 action; this correction is game-script fixture input coverage",
+  "full_integration": "Root owns final full coherent retry"
+}

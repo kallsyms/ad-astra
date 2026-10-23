@@ -14,6 +14,11 @@ import (
 // readiness and the following complete native Input requests use production
 // handlers; none of this is claimed as historical199 native gameplay.
 func risingTideNativeInputTrial(t *testing.T, subway bool) (*gateObjectTrial, *actorCohortTrial) {
+	outer, direct, _ := risingTideNativeInputSetup(t, subway, true)
+	return outer, direct
+}
+
+func risingTideNativeInputSetup(t *testing.T, subway, laterStages bool) (*gateObjectTrial, *actorCohortTrial, *Session) {
 	t.Helper()
 	previous, existed := activityDefinitions[marsRisingTideActivity]
 	activityDefinitions[marsRisingTideActivity] = risingTideDefinition()
@@ -76,7 +81,7 @@ func risingTideNativeInputTrial(t *testing.T, subway bool) (*gateObjectTrial, *a
 	send("strike.squad", map[string]any{"name": "cloud_d_dropship_encounter._squad[0]", "sequence": 1, "generation": 1, "authorityGeneration": 1, "quota": []int{3, 1}, "consumedByTemplate": []int{3, 1}})
 	send("strike.interaction", map[string]any{"name": "scan"})
 	current(96, 3)
-	for _, name := range []string{"lobby", "south", "north"} {
+	for _, name := range []string{"lobby", "south", "north-platform", "north-entered", "north-pit", "north-mid", "north"} {
 		send("strike.trigger", map[string]any{"name": name})
 	}
 	for _, group := range risingTideCohorts["north"].Groups {
@@ -88,6 +93,12 @@ func risingTideNativeInputTrial(t *testing.T, subway bool) (*gateObjectTrial, *a
 		send("strike.actor", map[string]any{"name": "cyclops", "sequence": 11, "generation": 1, "authorityGeneration": 1, "bodyVitality": 0, "retired": true})
 		current(176, 4)
 		send("strike.trigger", map[string]any{"name": "subway"})
+		for _, stage := range []string{"platform", "tracks", "gate-two", "gate-resident", "gate-final"} {
+			if !laterStages {
+				continue
+			}
+			send("strike.trigger", map[string]any{"name": stage})
+		}
 	}
 	scenes, err := risingTideSpec().resolve()
 	if err != nil {
@@ -114,7 +125,7 @@ func risingTideNativeInputTrial(t *testing.T, subway bool) (*gateObjectTrial, *a
 			t.Fatal("offline prerequisites invented Cyclops terminal")
 		}
 	}
-	return outer, direct
+	return outer, direct, main
 }
 
 // Explicitly encode only the current199 map and test serial. Complete

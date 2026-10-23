@@ -1,0 +1,36 @@
+{
+  "environment": {
+    "GOMAXPROCS": "2",
+    "GOTMPDIR": "/tmp/d1-mission-second-pass-20261023/queens-ransom/go-tmp",
+    "GOCACHE": "/home/nickgregory/.cache/go-build"
+  },
+  "runs": [
+    {
+      "name": "focused",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/game",
+        "./v2/internal/bap",
+        "-run",
+        "QueensRansom|Queens.*Ransom",
+        "-count=1",
+        "-v"
+      ],
+      "exit_code": 0,
+      "seconds": 43.07227158546448
+    },
+    {
+      "name": "build",
+      "command": [
+        "go",
+        "build",
+        "-o",
+        "/tmp/d1-mission-second-pass-20261023/queens-ransom/d1-v2-server",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "exit_code": 0,
+      "seconds": 13.471547603607178
+    }
+  ]
+}

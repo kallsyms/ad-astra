@@ -1,0 +1,274 @@
+{
+  "evidence_status": "Previous chunk model output, not independently verified ground truth. Re-evaluate inferred map IDs and causal explanations against current imagery.",
+  "last_location": {
+    "time_seconds": 709,
+    "region": "Interior passage beyond the Divide entrance, on the route indicated by Find the Ship",
+    "map_bubble": null,
+    "visible_landmarks": [
+      "Yellow lower wall panels with pale upper walls",
+      "Portable multi-lamp floodlight at the right",
+      "Rubble and loose panels on the floor",
+      "Rectangular doorway into a darker room with warm light beyond",
+      "Navigation diamond toward the left side of the route"
+    ],
+    "player_xyz": null,
+    "uncertainty": [
+      "The interior is continuously reached from the Divide yard, but the exact native map-12-to-map-13 transition is not established.",
+      "No ship or uniquely identifiable main-hangar landmark is visible.",
+      "G100 is a contextual approach candidate with unresolved map -1, not a measured final location."
+    ]
+  },
+  "recent_events": [
+    {
+      "id": "e25",
+      "start_seconds": 688,
+      "end_seconds": 690,
+      "kind": "combat",
+      "description": "The player fires toward a Shank and nearby ground enemy at the entrance. At 690 a close enemy is visibly thrown backward while the player's extended arm occupies the foreground, consistent with a melee strike.",
+      "evidence_frames": [
+        688,
+        689,
+        690
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The precise strike instant lies between samples; the arm pose and enemy motion support the melee interpretation."
+      ]
+    },
+    {
+      "id": "e26",
+      "start_seconds": 691,
+      "end_seconds": 695,
+      "kind": "combat",
+      "description": "The player advances toward the open garage-like entrance and fires at enemies beside a yellow industrial vehicle and inside the doorway. A Dreg remains labeled deeper inside. The magazine runs empty and a reload animation starts at 695.",
+      "evidence_frames": [
+        691,
+        692,
+        693,
+        694,
+        695
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The doorway is already open in earlier views; these kills are not evidence of a door-unlocking event."
+      ]
+    },
+    {
+      "id": "e27",
+      "start_seconds": 696,
+      "end_seconds": 699,
+      "kind": "combat",
+      "description": "The player enters the dim interior with the rifle still showing zero loaded rounds, turns past crates and shelving, and confronts a Dreg at close range. At 699 the Dreg is no longer standing in front of the player and a 107 damage number and experience feedback are visible.",
+      "evidence_frames": [
+        696,
+        697,
+        698,
+        699
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The unchanged empty magazine and close-range sequence support a melee finish, but the impact animation is not fully sampled.",
+        "This is the last visible enemy engagement in the interval, not proof that every encounter member has died."
+      ]
+    },
+    {
+      "id": "e28",
+      "start_seconds": 700,
+      "end_seconds": 701,
+      "kind": "objective",
+      "description": "A Level Up notice explicitly displays Level 2, accompanied by a bright effect around the view. The player turns toward metal stairs and the rifle reaches 25 loaded rounds by 701.",
+      "evidence_frames": [
+        700,
+        701
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The notice follows combat feedback but does not itself establish encounter completion or a mission gate opening."
+      ]
+    },
+    {
+      "id": "e29",
+      "start_seconds": 701,
+      "end_seconds": 707,
+      "kind": "movement",
+      "description": "The player climbs metal steps and proceeds along an industrial passage beside pale-orange wall panels and shelving. The player switches to the empty shotgun and reloads it shell by shell while moving, reaching five loaded rounds.",
+      "evidence_frames": [
+        701,
+        702,
+        703,
+        704,
+        705,
+        706,
+        707
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The level-up banner persists through much of this movement; persistence is not a new level-up at each frame."
+      ]
+    },
+    {
+      "id": "e30",
+      "start_seconds": 702,
+      "end_seconds": 707,
+      "kind": "dialogue_subtitle",
+      "description": "Ghost displays a message about detecting signs of an old jumpship that could provide an escape.",
+      "evidence_frames": [
+        702,
+        703,
+        704,
+        705,
+        706,
+        707
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "No player-initiated scan or interaction is visible.",
+        "Detection dialogue does not prove that the player has entered the ship's room."
+      ]
+    },
+    {
+      "id": "e31",
+      "start_seconds": 707,
+      "end_seconds": 709,
+      "kind": "objective",
+      "description": "Find the Ship appears as the new objective, with a navigation diamond directing the player onward through the interior.",
+      "evidence_frames": [
+        707,
+        708,
+        709
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The objective's internal activation may precede its visible presentation."
+      ]
+    },
+    {
+      "id": "e32",
+      "start_seconds": 708,
+      "end_seconds": 709,
+      "kind": "objective",
+      "description": "An Upgrade Unlocked banner and ability icon replace the level-up notice while the player rounds a corner into a yellow-and-white room with rubble, portable floodlights, and another doorway.",
+      "evidence_frames": [
+        708,
+        709
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "No upgrade menu is opened and no ability purchase or activation is shown."
+      ]
+    }
+  ],
+  "recent_movement": [
+    {
+      "start_seconds": 666,
+      "end_seconds": 690,
+      "description": "Advance toward the lit entrance under the large pipes, weave around a long container and upright equipment enclosures, and repeatedly face the entrance-side enemies. The map-12 exit-Shank volume is a candidate for this late yard encounter because of route progression and visible Shanks.",
+      "region": "The Divide, pipe-side entrance forecourt",
+      "map_bubble": 12,
+      "feature_ids": [
+        "G036"
+      ],
+      "controller_ids": [
+        "9243dffb:29:31"
+      ],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        666,
+        668,
+        670,
+        673,
+        676,
+        678,
+        680,
+        683,
+        686,
+        688,
+        690
+      ],
+      "uncertainty": [
+        "The association to G036 is weaker than the visual landmark continuity.",
+        "Enemy type and a matching controller name do not identify the active squad or prove a volume entry."
+      ]
+    },
+    {
+      "start_seconds": 691,
+      "end_seconds": 699,
+      "description": "Move directly toward the yellow industrial vehicle, pass through the already-open garage entrance, and turn among crates, shelving, and a red covered object to engage enemies inside. The authored exit/objective cluster is a contextual candidate for the transition.",
+      "region": "The Divide, garage entrance and first interior room",
+      "map_bubble": null,
+      "feature_ids": [
+        "G051",
+        "G059",
+        "G100",
+        "G133"
+      ],
+      "controller_ids": [
+        "992bb471:29:39",
+        "3c2f5ed5:29:53",
+        "9243dffb:4:1"
+      ],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        691,
+        694,
+        695,
+        696,
+        697,
+        698,
+        699
+      ],
+      "uncertainty": [
+        "G051, G059, and G133 are map-12 records; G100 has unresolved map -1.",
+        "The visible entrance is not uniquely matched to G133, and no gating-object animation is shown.",
+        "The native transition into map 13 cannot be placed."
+      ]
+    },
+    {
+      "start_seconds": 700,
+      "end_seconds": 709,
+      "description": "Turn from the interior combat corner toward metal stairs, climb onto a grated walkway, pass shelving and orange wall panels, then turn right into a brighter yellow-and-white room facing another doorway. The broad hangar-approach volume is a possible contextual association; the main hangar or ship is not yet visibly established.",
+      "region": "Interior passage beyond the Divide entrance, approaching the ship objective",
+      "map_bubble": null,
+      "feature_ids": [
+        "G100"
+      ],
+      "controller_ids": [
+        "3c2f5ed5:29:53"
+      ],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        700,
+        701,
+        702,
+        704,
+        706,
+        707,
+        708,
+        709
+      ],
+      "uncertainty": [
+        "G100 remains map -1 despite having controller instances in several map scopes.",
+        "Map-13 top-down and oblique views were inspected, but no landmark registers this passage to G101, G135, or the ship cluster.",
+        "The distant authored G053 navigation point is not evidence of player position."
+      ]
+    }
+  ],
+  "unresolved": [
+    "Identifier convention: controller_ids use key:family-number:index. Relevant families are squad/1, object/4, sequence/5, cinematic/6, player_trigger/29, and command_path/56. Geometry resource keys use volume/58 and activity_point/44. Candidate associations do not assert runtime activation.",
+    "Breach provenance: G015 is fc0e45a3:58:172, source 80cb8215, map 3, linked to player_trigger fc0e45a3:29:119, phase 811c9dc5, scope a38f9d03/3/0. G095 is 3c2f5ed5:58:81, source 80cb915b, map 3, linked to 3c2f5ed5:29:50 in the same phase and map scope.",
+    "Arrival provenance: G058 is activity_point 992bb471:44:88, source 80cb9124, map 12. G072 is volume 992bb471:58:84, source 80cb9125, map 12, linked to 992bb471:29:38, placed 80cb83e0/config 80cb8412, object 80cb83dd, phase 4d2fe635, scope 1eee6a63/12/0. G103 is volume 3c2f5ed5:58:89, source 80cb915b, map 12, linked to 3c2f5ed5:29:51, placed 80cb83e4/config 80cb8416, object 80cb83de, phase 811c9dc5, scope 1eee6a63/12/0.",
+    "Arrival-effect provenance: G029/G030 are 9243dffb:58:61/:58:62, source 80cb8423, map 12. Their player triggers are 9243dffb:29:23/:29:24, placed 80cb8407/80cb8408, configs 80cb842b/80cb842c. Both use object 80cb83df, phase 811c9dc5, scope 1eee6a63/12/0. Cinematic 9243dffb:6:22 uses placed 80cb83e5/config 80cb8418 in that scope but has placement map -1. Its definition does not provide a verified playback link.",
+    "Dropship-stage provenance: G031/G032/G038 are volumes 9243dffb:58:63/:58:64/:58:70, source 80cb8423, map 12. Their player triggers are respectively 9243dffb:29:29/:29:25/:29:30, placed 80cb840d/80cb8409/80cb840e, configs 80cb8431/80cb842d/80cb8432. All use object 80cb83df, phase 811c9dc5, scope 1eee6a63/12/0. Their substantial overlap prevents a unique trigger assignment without registration.",
+    "Squad candidates remain distinct: 9243dffb:1:4, sq_fallen_dropship_1, placed 80cb83f5/config 80cb8454/squad definition 80cc3626; 9243dffb:1:14, sq_fallen_m0_drop_1, placed 80cb83ff/config 80cb8459/definition 80cc362b; 9243dffb:1:18, sq_fallen_m0_exit_shanks, placed 80cb8403/config 80cb845d/definition 80cc362f. These are map-12 records under object 80cb83df, phase 811c9dc5, scope 1eee6a63/12/0. Visible actors are not uniquely assigned to them.",
+    "Exit-Shank provenance: G036 is 9243dffb:58:68, source 80cb8423, map 12, linked to player_trigger 9243dffb:29:31, placed 80cb840f/config 80cb8433, object 80cb83df, phase 811c9dc5, scope 1eee6a63/12/0. Its definition has no verified activation edge to the similarly named squad.",
+    "Late objective cluster: G051 is activity_point 992bb471:44:46, source 80cb9124, map 12. G059 is volume 992bb471:58:44, source 80cb9125, map 12, linked to 992bb471:29:39, placed 80cb83e2/config 80cb8414, object 80cb83dd, phase 14173cc6, scope 1eee6a63/12/0. G133 is object origin 9243dffb:4:1, source/config 80cb8450, placed 80cb83f2, template 80cb8451, map 12, object 80cb83df, phase 811c9dc5, same map scope. Nearness of these authored records does not prove a kill-gated entrance or locate the visible doorway.",
+    "Interior approach provenance: G100 is volume 3c2f5ed5:58:86, source 80cb915b, map -1. Its player_trigger 3c2f5ed5:29:53 is placed 80cb9104/config 80cb9158, phase 811c9dc5, with instances including object 80cb83de/scope 1eee6a63/12/0 and object 80cb8684/scope 194d9275/13/0, as well as other scopes. Map -1 remains unresolved and is not a room designation.",
+    "Map-13 records were considered but not assigned to visible crossings: G101 is 3c2f5ed5:58:87, source 80cb915b, linked to 3c2f5ed5:29:54, placed 80cb8689/config 80cb86a2, object 80cb8684, phase 811c9dc5, scope 194d9275/13/0. G135 is object origin 062dd95d:4:0, source 80cb86b5. G053 is activity_point 992bb471:44:57, source 80cb9124, with an authored position far from the other rendered map-13 features; it is not adopted as a player or route anchor.",
+    "Displayed subtitle matches are sequence family 5 under key 3c2f5ed5: index 22 config 80cb913c/resource 80cb9175 matches the continuing exit remarks; index 27 config 80cb9141/resource 80cb917a matches the Cosmodrome remarks; index 29 config 80cb9143/resource 80cb917c matches the low-flying-ship remarks; index 30 config 80cb9144/resource 80cb917d matches the jumpship detection remarks. Placement maps are -1 and phase is 811c9dc5. Repeated instances include object 80cb83de/scope 1eee6a63/12/0 and object 80cb8684/scope 194d9275/13/0. Text agreement supports asset association, not a unique active instance or trigger.",
+    "The complete encounter membership, number of required kills, relationship between ground groups and craft passengers, and any unseen prerequisites remain unresolved. The final visible defeat, level-up, dialogue, and new objective are temporally ordered but do not prove a single causal chain.",
+    "No door opening is observed at the late entrance, no interaction prompt is acted on, and no upgrade selection is shown. The visible Find the Ship and Upgrade Unlocked notices should not be converted into invented player interactions."
+  ]
+}

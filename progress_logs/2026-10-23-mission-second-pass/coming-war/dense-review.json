@@ -1,0 +1,111 @@
+{
+  "evidence_id": "CW2-DENSE-REVIEW",
+  "reviewed_frame_files": 187,
+  "unique_recording_second_pairs": 180,
+  "coverage_kind": "All187 newly generated sampled frames visually reviewed in six contact sheets; no continuous playback claim",
+  "recordings": [
+    {
+      "id": "tonza33IBEU",
+      "sha256": "4eda4f5523e1acaec7d9fa3584a1b8c21861c2743dd0851baa418a6e8bb46d58"
+    },
+    {
+      "id": "v4HAQII9hbk",
+      "sha256": "f9697851f927ff4ebda7912a1c57557b1e9aa4db7904a0ed3cf66b77a0a43e28"
+    }
+  ],
+  "observations": [
+    {
+      "id": "CW2-REVEAL-B",
+      "recording_id": "v4HAQII9hbk",
+      "window_seconds": [
+        155,
+        185
+      ],
+      "sample_step_seconds": 1,
+      "observed": "Whispers subtitle present157\u2013161; name subtitle163\u2013167; Eris reveal subtitle171\u2013173; Oryx subtitle174\u2013181; arena objective and enemies183\u2013185. Oryx reveal imagery begins172. Independent controller ownership is unobserved.",
+      "discriminator": "Eris6 and Oryx7 are separate zero-delay assets. Neither the shots nor source prerequisite lists supply a safe shared trigger that serializes both."
+    },
+    {
+      "id": "CW2-REVEAL-A",
+      "recording_id": "tonza33IBEU",
+      "window_seconds": [
+        235,
+        267
+      ],
+      "sample_step_seconds": 1,
+      "observed": "Upper corridor/performance effects precede the arena; Oryx form becomes visible263\u2013267. Speaker icons distinguish Eris beforehand from Oryx later, while subtitles are absent in this recording.",
+      "limits": "Last Oryx speech is beyond267; retained earlier complete overview/matches supplies later context. No new qualification of weak primary waveform peaks."
+    },
+    {
+      "id": "CW2-RETREAT-A",
+      "recording_id": "tonza33IBEU",
+      "window_seconds": [
+        370,
+        446
+      ],
+      "sample_step_seconds": 2,
+      "observed": "Escape objective by376; labelled Phalanx388, further Phalanx at398 and406\u2013408, a labelled Taken Knight at402, and Psions later414\u2013426. Camera movement and firing prevent unique source group or living-count inference from every frame.",
+      "candidate_source_groups": [
+        "hall_phalanx_squad01",
+        "hall_phalanx_squad02",
+        "hall_phalanx_squad03",
+        "door_phalanx_squad",
+        "hall_anchor_squad01",
+        "hall_anchor_squad02",
+        "hall_anchor_phalanx_squad01",
+        "hall_anchor_phalanx_squad02"
+      ],
+      "decision": "The Knight is positively visible beyond the current two-Phalanx/three-Psion reconstruction; its exact one-of-two anchor placement and quota remain unresolved. Do not enable both candidate groups to cover one sighting."
+    },
+    {
+      "id": "CW2-RETREAT-B",
+      "recording_id": "v4HAQII9hbk",
+      "window_seconds": [
+        193,
+        219
+      ],
+      "sample_step_seconds": 1,
+      "observed": "Arena aftermath193\u2013205, visible edit/black206, later outgoing hallway207\u2013215, exterior216 onward.",
+      "limits": "This recording does not corroborate the omitted interior Knight/Phalanx identity because the edit removes the combat segment."
+    },
+    {
+      "id": "CW2-APPROACH-A",
+      "recording_id": "tonza33IBEU",
+      "window_seconds": [
+        175,
+        235
+      ],
+      "sample_step_seconds": 2,
+      "observed": "Lower blight and reaction around191\u2013203, elevator ascent/upper travel211\u2013229, upper room arrival233\u2013235.",
+      "decision": "Ordering agrees with lower F58:19, upper F58:21 and later F58:22 source predicates; it does not recover callback clocks."
+    },
+    {
+      "id": "CW2-APPROACH-B",
+      "recording_id": "v4HAQII9hbk",
+      "window_seconds": [
+        115,
+        165
+      ],
+      "sample_step_seconds": 2,
+      "observed": "Lower reaction129\u2013139, ascent145\u2013153, upper whispers157\u2013161, name163\u2013165.",
+      "decision": "No positive contradiction to current best-effort lower\u2192ceiling\u2192investigate anchors; discarded premature ceiling input remains the appropriate negative."
+    }
+  ],
+  "prior_evidence_reused": {
+    "reviewed-audio-ledger.json.gz": "409d8a4e4cd877a909d76d8e3e7537d24cbd084af03d367c14e8e8241759af4f",
+    "coverage.json": "076e3d5910d0ec5facb50668668f89751ed425f723e7849b7c271ffe24cd6981",
+    "group-inventory-v2.json.gz": "722ae31b980dc479a25c766d0f82ce525d4e306eaef9a2f9f2cc3e3503f943dc",
+    "presentation-family-inventory-v2.json.gz": "3df33a84bd621fd561943e167ee70bec9bb1a1370a2443d7d69cebaf05d05073",
+    "branch-media-map.json.gz": "751345bfeb6d03bfe4f42666f8389eb3d286b22635caf2a43cb10f66707eea62",
+    "after-runtime-v5.json": "4a5fb8638a399545a08a147f3976f35e2e066edc5010c8077c725dbd266e8366"
+  },
+  "whole_mission_acquisition": "Original full video/audio/matches reused in place. No whole-mission download, extraction or fingerprint rerun.",
+  "platform_difficulty_limits": "Primary normal level25 card,2015-09-15, platform unknown; secondary identifies PS4/SHAREfactory and has edits. Installed source PS3 1.24. Neither is a PS3 callback oracle.",
+  "frame_export_command": [
+    "ssh",
+    "a3950x",
+    "python3",
+    "/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/media/coming-war/review.py"
+  ],
+  "frame_export_script_sha256": "8d8f00c477d6c813a8f52398275013fbfd298f0ae9deaafb0ccafdc579e04184"
+}

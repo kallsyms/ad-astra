@@ -25,6 +25,15 @@ class PackageBlockIntegrityTests(unittest.TestCase):
             source = root / 'ps3_sample_0001_2.pkg'
             source.write_bytes(payload)
             self.assertEqual(verify(root, ['80802000'])['issues'], [])
+            # Localized VO packages retain a language suffix before the patch.
+            # Their block references must select the same localized patch chain.
+            (root / 'ps3_sample_0001_en_5.pkg').write_bytes(latest)
+            localized_source = root / 'ps3_sample_0001_en_2.pkg'
+            localized_source.write_bytes(payload)
+            (root / 'ps3_sample_0001_5.pkg').unlink()
+            source.unlink()
+            source = localized_source
+            self.assertEqual(verify(root, ['80802000'])['issues'], [])
             source.write_bytes(b'x' * len(payload))
             report = verify(root, ['80802000'])
             self.assertEqual(len(report['issues']), 1)

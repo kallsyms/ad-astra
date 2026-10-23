@@ -1,0 +1,147 @@
+{
+  "format_version": 1,
+  "kind": "devils-lair",
+  "scope": "Music-only additions on ordinary299 Devil's Lair; prior capture-backed Refinery repair preserved.",
+  "validated_utc": "2026-10-22T15:50:34.030199+00:00",
+  "host": "a3950x",
+  "scratch": "/tmp/d1-music-trigger-20261022-devils-lair",
+  "command": [
+    "go",
+    "test",
+    "./v2/internal/bap",
+    "./v2/internal/game",
+    "-run",
+    "DevilsLair",
+    "-count=1",
+    "-timeout",
+    "60s",
+    "-json"
+  ],
+  "packages": [
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "result": "pass",
+      "elapsed_seconds": 2.658
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "result": "pass",
+      "elapsed_seconds": 3.031
+    }
+  ],
+  "tests_including_report_driver": 69,
+  "production_top_level_tests": 68,
+  "tests_and_subtests_including_report_driver": 182,
+  "failures": 0,
+  "new_production_tests": [
+    "TestDevilsLairMusicWalkerRequiresLiveEncounterAndRetiresOnClear",
+    "TestDevilsLairMusicSepiksWaitsForDefendersAndFreshFightWitness",
+    "TestDevilsLairMusicStateHandoffStopsOldControllerFirst",
+    "TestDevilsLairMusicBossTerminalStopsWithoutChangingCompletion"
+  ],
+  "tested_production_sha256": {
+    "v2/internal/bap/devils_lair_music_presentation_test.go": "8acf435c5d9e58085552002fb360230de3b677878e83c787d01f4e87f8bd77ef",
+    "v2/internal/bap/devils_lair_effect_commands.go": "ab92d377a420e2d1e438c2fa6d70117d12a831a3e57acaed9889110c87c33132",
+    "v2/internal/game/devils_lair_definition.go": "293b91ed222c2bca3fba3e3c1d45ada27aa7f348cbc6bce4016885f624cb450f",
+    "v2/internal/game/scripts/devils_lair.js": "abc9c1a5a14ab02d6a015ba506b82971f38261cdd7b70693deb9719a0fad4250"
+  },
+  "old_script_control": {
+    "path": "old-script-control.log",
+    "script_sha256": "e50c8318c1932dcd8ce619546387c00f136530b224e5651bd19e5e5a9c3639f9",
+    "expected_missing_outputs": [
+      "c65adeef:5:1 marker0 bit1",
+      "c65adeef:5:2 marker0 bit1"
+    ],
+    "result": "Both initial positive tests fail specifically for absent output against preceding accepted script; later lifecycle tests added after this frozen control."
+  },
+  "runtime": {
+    "before_steps": 94,
+    "after_steps": 94,
+    "before_f5": 13,
+    "after_f5": 17,
+    "added": "cue2 start/stop and cue3 start/stop; synthetic step clocks remain unregistered"
+  },
+  "feedback": {
+    "before": {
+      "possible_binding_emitted_unresolved_action_role": 5,
+      "not_scored_identity_unresolved": 231,
+      "unknown_audio_action_role": 3
+    },
+    "after": {
+      "possible_binding_emitted_unresolved_action_role": 8,
+      "not_scored_identity_unresolved": 231
+    }
+  },
+  "feedback_provenance_verified": true,
+  "checks": {
+    "gofmt": "pass",
+    "git_diff_check_owned": "pass",
+    "selected_writer_state_handoff": "old stop header strictly earlier than new start header",
+    "same_activity_replacement": "actual distinct primary core constructor retains earned cue3 state and activation age",
+    "terminal_completion": "actual source-schema boss terminal stops cue3 then ordinary completion/reward projection completes; duplicate silent"
+  },
+  "test_fixture_warnings": {
+    "count": 25,
+    "meaning": "25 resource/app-sequence persistence warnings:20from existing completion/retry fixtures and5from the new terminal fixture. These synthetic main Sessions omit persisted login-session rows; normal mission completion/reward projection passes. Warnings are preserved, not suppressed.",
+    "messages": [
+      "2026/10/22 15:48:44 WARN v2 bap typed resource sequence persistence failed session_id=main parent_type=4 parent_key=0x4000000007bad13f err=\"constraint failed: FOREIGN KEY constraint failed (787)\"",
+      "2026/10/22 15:48:44 WARN v2 bap typed resource sequence persistence failed session_id=main parent_type=0 parent_key=0x4000000007bad13f err=\"constraint failed: FOREIGN KEY constraint failed (787)\"",
+      "2026/10/22 15:48:44 WARN v2 bap typed resource sequence persistence failed session_id=main parent_type=4 parent_key=0x4000000007bad13f err=\"constraint failed: FOREIGN KEY constraint failed (787)\"",
+      "2026/10/22 15:48:44 WARN v2 bap app sequence persistence failed session_id=main err=\"sql: no rows in result set\"",
+      "2026/10/22 15:48:44 WARN v2 bap app sequence persistence failed session_id=main err=\"sql: no rows in result set\"",
+      "2026/10/22 15:48:44 WARN v2 bap typed resource sequence persistence failed session_id=main parent_type=4 parent_key=0x4000000007bad13f err=\"constraint failed: FOREIGN KEY constraint failed (787)\"",
+      "2026/10/22 15:48:44 WARN v2 bap typed resource sequence persistence failed session_id=main parent_type=0 parent_key=0x4000000007bad13f err=\"constraint failed: FOREIGN KEY constraint failed (787)\"",
+      "2026/10/22 15:48:44 WARN v2 bap typed resource sequence persistence failed session_id=main parent_type=4 parent_key=0x4000000007bad13f err=\"constraint failed: FOREIGN KEY constraint failed (787)\"",
+      "2026/10/22 15:48:44 WARN v2 bap app sequence persistence failed session_id=main err=\"sql: no rows in result set\"",
+      "2026/10/22 15:48:44 WARN v2 bap app sequence persistence failed session_id=main err=\"sql: no rows in result set\"",
+      "2026/10/22 15:48:44 WARN v2 bap typed resource sequence persistence failed session_id=main parent_type=4 parent_key=0x4000000007bad13f err=\"constraint failed: FOREIGN KEY constraint failed (787)\"",
+      "2026/10/22 15:48:44 WARN v2 bap typed resource sequence persistence failed session_id=main parent_type=0 parent_key=0x4000000007bad13f err=\"constraint failed: FOREIGN KEY constraint failed (787)\"",
+      "2026/10/22 15:48:44 WARN v2 bap typed resource sequence persistence failed session_id=main parent_type=4 parent_key=0x4000000007bad13f err=\"constraint failed: FOREIGN KEY constraint failed (787)\"",
+      "2026/10/22 15:48:44 WARN v2 bap app sequence persistence failed session_id=main err=\"sql: no rows in result set\"",
+      "2026/10/22 15:48:44 WARN v2 bap app sequence persistence failed session_id=main err=\"sql: no rows in result set\"",
+      "2026/10/22 15:48:44 WARN v2 bap typed resource sequence persistence failed session_id=main parent_type=4 parent_key=0x4000000007bad13f err=\"constraint failed: FOREIGN KEY constraint failed (787)\"",
+      "2026/10/22 15:48:44 WARN v2 bap typed resource sequence persistence failed session_id=main parent_type=0 parent_key=0x4000000007bad13f err=\"constraint failed: FOREIGN KEY constraint failed (787)\"",
+      "2026/10/22 15:48:44 WARN v2 bap typed resource sequence persistence failed session_id=main parent_type=4 parent_key=0x4000000007bad13f err=\"constraint failed: FOREIGN KEY constraint failed (787)\"",
+      "2026/10/22 15:48:44 WARN v2 bap app sequence persistence failed session_id=main err=\"sql: no rows in result set\"",
+      "2026/10/22 15:48:44 WARN v2 bap app sequence persistence failed session_id=main err=\"sql: no rows in result set\"",
+      "2000/01/01 00:00:00 WARN v2 bap typed resource sequence persistence failed session_id=TestDevilsLairMusicBossTerminalStopsWithoutChangingCompletion parent_type=4 parent_key=0x4a3e9558e994356a err=\"constraint failed: FOREIGN KEY constraint failed (787)\"",
+      "2000/01/01 00:00:00 WARN v2 bap typed resource sequence persistence failed session_id=TestDevilsLairMusicBossTerminalStopsWithoutChangingCompletion parent_type=0 parent_key=0x4a3e9558e994356a err=\"constraint failed: FOREIGN KEY constraint failed (787)\"",
+      "2000/01/01 00:00:00 WARN v2 bap typed resource sequence persistence failed session_id=TestDevilsLairMusicBossTerminalStopsWithoutChangingCompletion parent_type=4 parent_key=0x4a3e9558e994356a err=\"constraint failed: FOREIGN KEY constraint failed (787)\"",
+      "2000/01/01 00:00:00 WARN v2 bap app sequence persistence failed session_id=TestDevilsLairMusicBossTerminalStopsWithoutChangingCompletion err=\"sql: no rows in result set\"",
+      "2000/01/01 00:00:00 WARN v2 bap app sequence persistence failed session_id=TestDevilsLairMusicBossTerminalStopsWithoutChangingCompletion err=\"sql: no rows in result set\""
+    ],
+    "by_test": {
+      "TestDevilsLairLegacyXPOnlyRetryPreservesMembership": 15,
+      "TestDevilsLairDrainCompletionAndResults/completion": 5,
+      "TestDevilsLairMusicBossTerminalStopsWithoutChangingCompletion": 5
+    }
+  },
+  "limits": [
+    "Music-specific producer anchors are reconstructed from phase/wave/interaction evidence, not recovered retail callbacks.",
+    "Native delays, fades and68s/152s playlist progression remain client-owned.",
+    "State-only cue2 has no expected distinct waveform and global mix/bus consumer remains external.",
+    "One old-version independent source contains menu gap at its inferred boss transition; positive waveforms and playlist continuity qualify its use.",
+    "Audio action-role feedback remains possible-only; no audible playback or timing score claim.",
+    "Supported replacement transfers existing in-memory typed authority. VM reopen alone does not reconstruct cold-server or fresh-manager authority."
+  ],
+  "artifacts_sha256": {
+    "README.md": "473d6dc43c744f6faca06f0eff649c46b04b9dfcdd6763a43c65229539d21d81",
+    "audio-ledger.json.gz": "70865b93b4e5634262f3bb45ab90e5ffee39b9f5d51cef22ffc3729fa278caf9",
+    "bank-event-paths.json": "52d30ee4f7d2d049052af9d048d0caa0128465a08fe4bc29ddc2d6773e33a835",
+    "bank-fields.xml.gz": "de03c1cf5b35763f8234b435bfa30b370afebb49f13dd670b8d0e3269c76264f",
+    "feedback-after.json.gz": "36fd2399c2247cab719d14f64dcc8befe320016566618f70c5834dadcf3ca24c",
+    "feedback-before.json.gz": "fbda5be97038c297e352b947d3f1e2b24363337ec44443389a670def4981bc38",
+    "focused-checks.jsonl.gz": "587cc2247bbcc27074675752a7704e4606eeecccb4cd1ff68a2a929cac323af9",
+    "hypotheses.json": "7cdeb9daf7835fe91504d2bf2bc61644b13cee01a4e7855b28ba9251f31db09e",
+    "music-context-primary.json": "d9cbd451fdfa76a2f857724147048d1198058e1107deac5ebe0175e666b96fef",
+    "music-context-secondary.json": "9a87a492b8d16fc0eacd112b476391c9f851a826dbcb2e32bc04b73eadc80f99",
+    "music-primary-boss-boundaries.json": "ae6806cd21fe73810d052ee3d2d3b0e277b7991863d1997a216afd0ce26673d6",
+    "music-secondary-boss-boundaries.json": "b4b16a60b75065015ba11e6c601e4341069cfad0aff4d3e5b3042dab7c9c8ad0",
+    "old-script-control.log": "9ebb2fc4ef8e36176213869a3fe3947a0fdfa329b8d540b4b08b4c54ce875a30",
+    "reviews.json": "770458411e825ad1ec8b494eec8706b174ad1dca6e286385c2603cc71544e816",
+    "runtime-after.json": "27cfe8e234022c30497652ed986fce9482f9877ab4b0c25883bba147173e07f6",
+    "runtime-before.json": "066acc0f11fb30256a083bf312f2563d21dfd01c50905a5d31c1941fc7aec840",
+    "runtime_driver.go.txt": "d2c93c5f89ef1348b24a8eaabdb7838ef8aff2df9d257cbad5ec2416cffd0eeb",
+    "secondary-music-matches.json": "637f645ca981c7e57cbf492cd1f517bfe166e337b54606cb9be4ea497f270db0"
+  }
+}

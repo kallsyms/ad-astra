@@ -1,0 +1,129 @@
+{
+  "format_version": 1,
+  "activity": {
+    "ordinary_node": 294,
+    "catalog": "echo-chamber",
+    "scenario": "80fe014b",
+    "activity_hash": "4328fcca"
+  },
+  "production_changes": [
+    "v2/internal/game/scripts/echo_chamber.js: add existing capacitor producer after earned initial_charge demand"
+  ],
+  "test_file": "v2/internal/bap/echo_chamber_audio_presentation_test.go",
+  "remote_workspace": "a3950x:/tmp/d1-strike-audio-repair-20261022-echo-chamber",
+  "commands": {
+    "before": [
+      "go",
+      "test",
+      "-json",
+      "./v2/internal/game",
+      "./v2/internal/bap",
+      "-run",
+      "TestEchoAudio",
+      "-count=1",
+      "-v"
+    ],
+    "after": [
+      "go",
+      "test",
+      "-json",
+      "./v2/internal/game",
+      "./v2/internal/bap",
+      "-run",
+      "TestEcho|TestOrdinaryStrikeArrivals",
+      "-count=1",
+      "-v"
+    ],
+    "alias": [
+      "go",
+      "test",
+      "-json",
+      "./v2/internal/bap",
+      "-run",
+      "TestVenusAliasesRetainLaunchCompletionAndRetryIdentity",
+      "-count=1",
+      "-v"
+    ],
+    "evaluate": [
+      "python3",
+      "tools/encounter_audio_evidence.py",
+      "evaluate",
+      "--ledger",
+      "audio-ledger.json.gz",
+      "--candidate",
+      "runtime-{before,after}.json",
+      "--coverage",
+      "trusted-controller-coverage.json",
+      "--out",
+      "audio-feedback-{before,after}.json.gz"
+    ]
+  },
+  "test_results": {
+    "before": {
+      "tests_and_subcases": {
+        "fail": 1,
+        "pass": 2
+      },
+      "packages": [
+        {
+          "package": "github.com/kallsyms/ad-astra/v2/internal/game",
+          "action": "pass"
+        },
+        {
+          "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+          "action": "fail"
+        }
+      ]
+    },
+    "after": {
+      "tests_and_subcases": {
+        "pass": 106
+      },
+      "packages": [
+        {
+          "package": "github.com/kallsyms/ad-astra/v2/internal/game",
+          "action": "pass"
+        },
+        {
+          "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+          "action": "pass"
+        }
+      ]
+    },
+    "alias": {
+      "tests_and_subcases": {
+        "pass": 11
+      },
+      "packages": [
+        {
+          "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+          "action": "pass"
+        }
+      ]
+    }
+  },
+  "runtime_kind": "offline_contract_driver",
+  "actual_controller_emission_counts": {
+    "before": 4,
+    "after": 5
+  },
+  "feedback_counts": {
+    "observations": 226,
+    "reviewed_identity_supported": 2,
+    "before": {
+      "unknown_audio_action_role": 2,
+      "not_scored_identity_unresolved": 224
+    },
+    "after": {
+      "possible_binding_emitted_unresolved_action_role": 2,
+      "not_scored_identity_unresolved": 224
+    }
+  },
+  "limits": [
+    "Synthetic admitted observations through actual registered script and effect projection; no original retail F5 or native audio playback.",
+    "Coverage fixed externally for five existing producers; withheld six mission controllers are outside coverage.",
+    "Exact native event volume/trigger predicate and primary/secondary media event reachability unresolved.",
+    "Shared Echo definition is also used by alias nodes89/283/322; no variant/reward/launch policy changed. Existing alias identity tests pass.",
+    "No clock alignment or guessed music arguments/timers."
+  ]
+}

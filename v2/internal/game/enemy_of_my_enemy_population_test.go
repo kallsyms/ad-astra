@@ -12,6 +12,8 @@ func (trial *enemyOfMyEnemyTrial) enterEcho() {
 	for _, name := range []string{"_sq_hive_portal_thrall_bot", "_sq_hive_portal_thrall_mid", "_sq_hive_portal_thrall_top"} {
 		trial.quota(name, []int{1}, nil)
 	}
+	trial.phase("enter-rupture")
+	trial.send("strike.trigger", map[string]any{"name": "contain-enter-gate"})
 	trial.phase("echo")
 }
 

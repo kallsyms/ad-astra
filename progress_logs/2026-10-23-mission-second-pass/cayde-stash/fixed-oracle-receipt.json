@@ -1,0 +1,73 @@
+{
+  "evidence_id": "CS2-FIXED-ORACLE",
+  "actor_input_twins": [
+    {
+      "cancel": false,
+      "retired": false,
+      "native_body_sha256": "c769e636c8cf7a088ea5b86be9409ad931a85769b0f57b3fac1dd7a7e3cbe453",
+      "native_body_identical": true,
+      "intake_after_generation": 1,
+      "candidate_after_generation": 1
+    },
+    {
+      "cancel": false,
+      "retired": true,
+      "native_body_sha256": "8e43441a59f9340ed0bfef989e2c002caceb06edd73fe7f6cf397a1f66656e42",
+      "native_body_identical": true,
+      "intake_after_generation": 1,
+      "candidate_after_generation": 2
+    },
+    {
+      "cancel": true,
+      "retired": false,
+      "native_body_sha256": "c769e636c8cf7a088ea5b86be9409ad931a85769b0f57b3fac1dd7a7e3cbe453",
+      "native_body_identical": true,
+      "intake_after_generation": 1,
+      "candidate_after_generation": 1
+    },
+    {
+      "cancel": true,
+      "retired": true,
+      "native_body_sha256": "8e43441a59f9340ed0bfef989e2c002caceb06edd73fe7f6cf397a1f66656e42",
+      "native_body_identical": true,
+      "intake_after_generation": 1,
+      "candidate_after_generation": 2
+    }
+  ],
+  "new_published_life_generations": [
+    1,
+    2,
+    3
+  ],
+  "runtime_equality": {
+    "intake_equals_final": true,
+    "intake_equals_frozen_prior": true
+  },
+  "emission_counts": {
+    "presentation": 21,
+    "population": 29
+  },
+  "audio_counts": {
+    "compatible_controller_emitted": 28,
+    "missing_compatible_controller_output": 19,
+    "not_scored_identity_unresolved": 483
+  },
+  "pins": {
+    "progress_logs/2026-10-22-story-av-pass/cayde-stash/after-runtime-final.json": "529e2bee397cceceeeeee588542e717b3d4837a499b6d792055483bd18997ade",
+    "progress_logs/2026-10-22-story-av-pass/cayde-stash/reviewed-audio-ledger.json.gz": "bb3da1db3428b11b45d16055a12bbecbb0548ac59051b4c4e816c87ff63a49ba",
+    "progress_logs/2026-10-22-story-av-pass/cayde-stash/coverage.json": "ad01e61ff1c3cf859601749bf7ff03446638e36980f1d027fe577ce87b05e2c0",
+    "tools/encounter_audio_evidence.py": "cc2e126026e467c734e9ad88a1173d8c3fa167d27af9647626f8e1bba9e7c323",
+    "progress_logs/2026-10-23-mission-second-pass/cayde-stash/intake-runtime.json": "529e2bee397cceceeeeee588542e717b3d4837a499b6d792055483bd18997ade",
+    "progress_logs/2026-10-23-mission-second-pass/cayde-stash/focused-final-runtime.json": "529e2bee397cceceeeeee588542e717b3d4837a499b6d792055483bd18997ade",
+    "progress_logs/2026-10-23-mission-second-pass/cayde-stash/intake-writer.json.gz": "6825c8a382f6cf2161542bd9faa2c7eedd6ac1410eae3acfa664b0ee69d1e49d",
+    "progress_logs/2026-10-23-mission-second-pass/cayde-stash/final-writer.json.gz": "3955cfafbfbeead13ba7b71ae5e51e917776db1c6833331513e873785a2bfcf9",
+    "progress_logs/2026-10-23-mission-second-pass/cayde-stash/new-life-writer.json.gz": "1949ab23564dd0d03f13e1aeb1c8dbfe19f7b362d9629617cb78c4c5b4bea6a0"
+  },
+  "control": "Withholding only Echo TrackActorAvailability reproduces the unavailable-life failure; living controls pass. Original intake preserves the older active-getter selector and fails the same held-retirement twins.",
+  "limits": [
+    "Generated F2 schema inputs and earned route/checkpoint scaffolding are not an original Cayde gameplay replay.",
+    "F11 remains outside the F5 audio evaluator grading contract.",
+    "Unchanged controller-output scores do not establish audible timing or native playback.",
+    "Scene admission/recovery uses the existing accepted serving harness; no new RPCS3 or twice-C03 native acceptance is claimed."
+  ]
+}

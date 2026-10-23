@@ -13,8 +13,8 @@ func SiegeOfTheWarmindDefinition() Definition {
 		Activity: "siege-warmind", Source: AuthoredStrikeScript(siegeOfTheWarmindSource),
 		Commands: []CommandCapability{
 			{Type: "objective.activate", Names: []string{"bunker", "vault", "console", "defend", "might"}},
-			{Type: "encounter.activate", Names: []string{"bunker", "bunker-open", "hall", "control", "console", "intro", "retreat", "wave-1", "wave-2", "wave-3", "boss", "finished"}},
-			{Type: "encounter.activate", Names: []string{"presentation/bunker-open", "presentation/controls", "presentation/activate", "presentation/omnigul", "presentation/finished"}},
+			{Type: "encounter.activate", Names: []string{"bunker", "bunker-open", "hall", "control", "console", "intro", "retreat", "wave-1", "wave-2", "wave-3", "boss", "finished", "music-state", "music-stop", "recover-omnigul", "recover-might"}},
+			{Type: "encounter.activate", Names: []string{"presentation/landing", "presentation/bunker-music", "presentation/hive-entry", "presentation/bunker-open", "presentation/controls", "presentation/activate", "presentation/omnigul", "presentation/finished"}},
 			{Type: "activity.stats", Names: []string{"current"}},
 			{Type: "activity.complete", Names: []string{"siege-warmind"}},
 			{Type: "activity.results", Names: []string{"siege-warmind"}},

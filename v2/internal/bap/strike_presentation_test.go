@@ -142,7 +142,7 @@ func TestOrdinaryStrikePresentationSourceAndColdRegistration(t *testing.T) {
 			}
 		})
 	}
-	if len(seen) != 14 || len(source.Bindings) != 53 {
+	if len(seen) != 14 || len(source.Bindings) != 75 {
 		t.Fatal("ordinary strike source cohort changed", len(seen), len(source.Bindings))
 	}
 	for _, variant := range []string{"dust-palace-taken", "cerberus-vae-iii-taken", "undying-mind-taken", "winters-run-taken"} {

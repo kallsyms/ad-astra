@@ -1,0 +1,1415 @@
+{
+  "events": [
+    {
+      "id": "e01",
+      "start_seconds": 490,
+      "end_seconds": 491,
+      "kind": "combat",
+      "description": "The rifle reload finishes while a blue projectile crosses the room. The HUD shows 25 loaded rounds and +35 feedback.",
+      "evidence_frames": [
+        490,
+        491
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The preceding attack is outside this interval. The feedback does not establish that the room is cleared."
+      ]
+    },
+    {
+      "id": "e02",
+      "start_seconds": 492,
+      "end_seconds": 501,
+      "kind": "movement",
+      "description": "The player passes a fallen figure and box-like machinery, then runs along a railed grated bridge beneath large pipes and torn red fabric toward a lit platform.",
+      "evidence_frames": [
+        492,
+        493,
+        494,
+        495,
+        496,
+        497,
+        498,
+        499,
+        500,
+        501
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "No visible barrier change establishes that the preceding combat unlocked this route."
+      ]
+    },
+    {
+      "id": "e03",
+      "start_seconds": 493,
+      "end_seconds": 496,
+      "kind": "dialogue_subtitle",
+      "description": "A Ghost subtitle encourages continued progress and says more enemies are ahead.",
+      "evidence_frames": [
+        493,
+        494,
+        495,
+        496
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The subtitle does not establish activation of the next encounter."
+      ]
+    },
+    {
+      "id": "e04",
+      "start_seconds": 502,
+      "end_seconds": 503,
+      "kind": "movement",
+      "description": "The player stops in front of a closed, green-lit chest. Skull-topped poles stand beside the right railing, and a grated descent continues beyond the platform.",
+      "evidence_frames": [
+        502,
+        503
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e05",
+      "start_seconds": 502,
+      "end_seconds": 504,
+      "kind": "dialogue_subtitle",
+      "description": "Ghost identifies the loot cache and suggests examining its contents.",
+      "evidence_frames": [
+        502,
+        503,
+        504
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e06",
+      "start_seconds": 503,
+      "end_seconds": 506,
+      "kind": "interaction",
+      "description": "A Collect Loot prompt appears at 503, followed by a circular progress indicator at 504. At 505 the chest opens with a blue-white glow and +53 feedback. A Preacher Mk. 20 acquisition notice appears at 506.",
+      "evidence_frames": [
+        503,
+        504,
+        505,
+        506
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The opening and reward establish a completed interaction; the exact input and acceptance time fall between samples."
+      ]
+    },
+    {
+      "id": "e07",
+      "start_seconds": 507,
+      "end_seconds": 513,
+      "kind": "interaction",
+      "description": "The player switches to a shotgun and loads shells while descending from the cache platform. The loaded count rises from zero to five by 513.",
+      "evidence_frames": [
+        507,
+        508,
+        509,
+        510,
+        511,
+        512,
+        513
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The frames do not distinguish a manual weapon switch from an automatic equip after acquisition."
+      ]
+    },
+    {
+      "id": "e08",
+      "start_seconds": 512,
+      "end_seconds": 519,
+      "kind": "environment",
+      "description": "Red beams cross the lower industrial corridor at different angles. The player looks along the beam-lined route, briefly turns toward the pipes and rounded machine on the left, then advances between large tanks and supports.",
+      "evidence_frames": [
+        512,
+        513,
+        514,
+        515,
+        516,
+        517,
+        518,
+        519
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The beams are already visible when the corridor enters view; their creation or activation is not shown."
+      ]
+    },
+    {
+      "id": "e09",
+      "start_seconds": 514,
+      "end_seconds": 516,
+      "kind": "dialogue_subtitle",
+      "description": "Ghost's displayed warning identifies tripmines and cautions against touching them.",
+      "evidence_frames": [
+        514,
+        515,
+        516
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The samples do not establish the precise warning onset or the sensor report that requested it."
+      ]
+    },
+    {
+      "id": "e10",
+      "start_seconds": 520,
+      "end_seconds": 521,
+      "kind": "combat",
+      "description": "A labeled Dreg is visible low beside an opening in the grated floor directly ahead. The player fires the shotgun; the loaded count falls from five to four, damage numbers appear, and +20 feedback follows.",
+      "evidence_frames": [
+        520,
+        521
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The Dreg's position suggests a floor-level ambush, but the frames do not show its complete emergence or spawn."
+      ]
+    },
+    {
+      "id": "e11",
+      "start_seconds": 522,
+      "end_seconds": 527,
+      "kind": "combat",
+      "description": "The player turns around a support into an adjoining corridor and engages multiple Dregs near a yellow wall with white markings. Successive shotgun attacks, falling figures, and reward feedback are visible; one shell remains by the end.",
+      "evidence_frames": [
+        522,
+        523,
+        524,
+        525,
+        526,
+        527
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Individual enemies cannot be assigned to authored squads or trigger volumes from their labels."
+      ]
+    },
+    {
+      "id": "e12",
+      "start_seconds": 528,
+      "end_seconds": 532,
+      "kind": "combat",
+      "description": "The player turns back toward the beam-lined corridor, fires the last shotgun shell at a Dreg, and withdraws behind a wall edge. The player then switches to the rifle and fires down the corridor as an orange-white blast and sparks fill the target area.",
+      "evidence_frames": [
+        528,
+        529,
+        530,
+        531,
+        532
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The blast could involve a mine, another explosive, or combat effects. The samples do not identify its initiating object."
+      ]
+    },
+    {
+      "id": "e13",
+      "start_seconds": 533,
+      "end_seconds": 538,
+      "kind": "combat",
+      "description": "The player returns toward the marked yellow wall, switches back to the empty shotgun, and loads three shells beside a doorway while blue projectiles pass. A hostile is close in front as the player moves through the opening.",
+      "evidence_frames": [
+        533,
+        534,
+        535,
+        536,
+        537,
+        538
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The approaching enemy may have moved from the corridor or already occupied the adjoining area."
+      ]
+    },
+    {
+      "id": "e14",
+      "start_seconds": 538,
+      "end_seconds": 542,
+      "kind": "combat",
+      "description": "Close-range fighting continues around the doorway and square support. Reward feedback appears without a visible shotgun ammunition decrease. An arm thrust and intense white flash are followed by another reward increment; a red blast illuminates the right-hand opening while another hostile remains visible to the left.",
+      "evidence_frames": [
+        538,
+        539,
+        540,
+        541,
+        542
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "A melee attack is strongly suggested by the arm motion and unchanged ammunition. The red blast's cause and exact casualty count are unresolved."
+      ]
+    },
+    {
+      "id": "e15",
+      "start_seconds": 543,
+      "end_seconds": 547,
+      "kind": "combat",
+      "description": "The player circles the square structure into a brighter alcove with a white cylindrical column and orange-and-white tanks. A Dreg approaches, receives shotgun fire, and reward feedback appears as the player turns away.",
+      "evidence_frames": [
+        543,
+        544,
+        545,
+        546,
+        547
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The visible target's defeat does not establish that the adjoining corridors are empty."
+      ]
+    },
+    {
+      "id": "e16",
+      "start_seconds": 548,
+      "end_seconds": 551,
+      "kind": "combat",
+      "description": "A red damage vignette appears. The player turns toward a Dreg near the tanks; the enemy fires blue energy as the player closes distance. A close arm movement and +20 feedback follow, with one shotgun shell still loaded.",
+      "evidence_frames": [
+        548,
+        549,
+        550,
+        551
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The sequence is consistent with a melee defeat, but the impact is not fully resolved at one frame per second. The initial damage source is not visible."
+      ]
+    },
+    {
+      "id": "e17",
+      "start_seconds": 552,
+      "end_seconds": 558,
+      "kind": "movement",
+      "description": "The player leaves the alcove, follows the grated route into a taller chamber with slanted teal supports and red structural panels, and reloads the shotgun to five shells near yellow stacked equipment.",
+      "evidence_frames": [
+        552,
+        553,
+        554,
+        555,
+        556,
+        557,
+        558
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "No opening animation or other visible evidence establishes a newly unlocked passage."
+      ]
+    },
+    {
+      "id": "e18",
+      "start_seconds": 558,
+      "end_seconds": 561,
+      "kind": "enemy_appearance",
+      "description": "An enemy is visible elevated against a slanted support at 558. A Vandal is subsequently visible on the lower route ahead, firing blue energy. The player briefly reloads the rifle, then returns to the shotgun and advances.",
+      "evidence_frames": [
+        558,
+        559,
+        560,
+        561
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The elevated figure and lower Vandal may be the same actor, but continuity is insufficient to establish this. First visibility is not proof of a spawn."
+      ]
+    },
+    {
+      "id": "e19",
+      "start_seconds": 562,
+      "end_seconds": 565,
+      "kind": "combat",
+      "description": "The player shoots the nearby Vandal. An intense white flash follows during the close engagement, then +35 feedback appears. The player advances toward another blue-lit hostile near the steps and fires again.",
+      "evidence_frames": [
+        562,
+        563,
+        564,
+        565
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The flash obscures the intervening attack. Reward feedback supports a defeat but does not reveal the full actor sequence."
+      ]
+    },
+    {
+      "id": "e20",
+      "start_seconds": 566,
+      "end_seconds": 571,
+      "kind": "combat",
+      "description": "The player pivots around the slanted support and encounters two close Dregs on the grated platform. Shotgun engagements continue around the support and adjacent ledge. Successive reward increments appear, and the shotgun reaches zero loaded shells.",
+      "evidence_frames": [
+        566,
+        567,
+        568,
+        569,
+        570,
+        571
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Rapid turns obscure some impacts and actor movements; the reward total is not treated as an encounter census."
+      ]
+    },
+    {
+      "id": "e21",
+      "start_seconds": 572,
+      "end_seconds": 574,
+      "kind": "interaction",
+      "description": "While circling the chamber, the player loads the remaining three reserve shotgun shells, leaving three loaded and zero reserve, then runs toward an oval doorway in the orange-striped wall.",
+      "evidence_frames": [
+        572,
+        573,
+        574
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e22",
+      "start_seconds": 575,
+      "end_seconds": 580,
+      "kind": "combat",
+      "description": "A Dreg is visible at the oval doorway, with a Vandal visible behind it during the attack. The player fires into the doorway, turns down toward the adjacent stairs to engage another close Dreg, and exhausts the shotgun. A fist animation follows as the weapon selection changes to the rifle.",
+      "evidence_frames": [
+        575,
+        576,
+        577,
+        578,
+        579,
+        580
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Enemy presence at the doorway does not establish doorway spawning. The last melee target and impact are partly outside the sampled view."
+      ]
+    },
+    {
+      "id": "e23",
+      "start_seconds": 581,
+      "end_seconds": 586,
+      "kind": "combat",
+      "description": "The player looks back across the chamber, fires a short rifle burst toward a hostile near the tanks and slanted support, and receives +20 feedback. The player then reloads while moving beside the stair rail toward the oval doorway.",
+      "evidence_frames": [
+        581,
+        582,
+        583,
+        584,
+        585,
+        586
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "This is the last visible chamber engagement, not proof that every encounter member has died."
+      ]
+    },
+    {
+      "id": "e24",
+      "start_seconds": 587,
+      "end_seconds": 594,
+      "kind": "movement",
+      "description": "The player passes through the doorway into a rounded duct with shallow reflective water and warm standing lights. The route approaches a large backlit fan, then turns right into a smaller side passage before the fan.",
+      "evidence_frames": [
+        587,
+        588,
+        589,
+        590,
+        591,
+        592,
+        593,
+        594
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The player does not visibly pass through the fan. No exit-door opening is shown."
+      ]
+    },
+    {
+      "id": "e25",
+      "start_seconds": 587,
+      "end_seconds": 594,
+      "kind": "dialogue_subtitle",
+      "description": "Ghost remarks on the strength of the Fallen presence and urges the player a little farther, hoping something remains outside.",
+      "evidence_frames": [
+        587,
+        588,
+        589,
+        590,
+        591,
+        592,
+        593,
+        594
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The line begins near the chamber exit, but proximity alone does not identify its trigger."
+      ]
+    },
+    {
+      "id": "e26",
+      "start_seconds": 595,
+      "end_seconds": 596,
+      "kind": "environment",
+      "description": "The side passage leads past rubble, vegetation, and barrels toward daylight. The location title The Divide appears while the player is still near the passage mouth.",
+      "evidence_frames": [
+        595,
+        596
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "HUD title timing does not establish the exact native map-bubble transition."
+      ]
+    },
+    {
+      "id": "e27",
+      "start_seconds": 597,
+      "end_seconds": 600,
+      "kind": "movement",
+      "description": "The player emerges into a snow-covered industrial yard and advances from the entrance apron. The view sweeps between a rounded building on the right, low barriers, ruined structures, and a tall skeletal tower. The location title includes Old Russia, Earth.",
+      "evidence_frames": [
+        597,
+        598,
+        599,
+        600
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The exterior is visible continuously; no loading screen or camera cut is shown."
+      ]
+    },
+    {
+      "id": "e28",
+      "start_seconds": 597,
+      "end_seconds": 604,
+      "kind": "dialogue_subtitle",
+      "description": "Ghost identifies the old Cosmodrome and suggests that a flyable vehicle may remain there.",
+      "evidence_frames": [
+        597,
+        598,
+        599,
+        600,
+        601,
+        602,
+        603,
+        604
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "This establishes displayed dialogue, not a visible vehicle objective update or a completed scan."
+      ]
+    },
+    {
+      "id": "e29",
+      "start_seconds": 601,
+      "end_seconds": 603,
+      "kind": "environment",
+      "description": "The viewpoint tilts upward along the tall skeletal tower, revealing three rounded structures stacked at its top and an orange light with a horizontal red flare.",
+      "evidence_frames": [
+        601,
+        602,
+        603
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The frames do not establish whether the camera motion is entirely player-controlled."
+      ]
+    },
+    {
+      "id": "e30",
+      "start_seconds": 604,
+      "end_seconds": 609,
+      "kind": "environment",
+      "description": "A brilliant white-blue disturbance develops to the left of the tower while broad red light washes over the view. It expands into a circular, swirling effect with a dark shape amid it, then fades into pale streaks over the distant structures. The rifle and gameplay HUD remain visible throughout.",
+      "evidence_frames": [
+        604,
+        605,
+        606,
+        607,
+        608,
+        609
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The dark shape is insufficiently resolved to identify a craft or actor confidently. The effect's continuation after 609 is not supplied. A static cinematic controller name does not prove a cinematic mode change here."
+      ]
+    },
+    {
+      "id": "e31",
+      "start_seconds": 605,
+      "end_seconds": 607,
+      "kind": "dialogue_subtitle",
+      "description": "Ghost displays a brief warning that something is incoming during the sky disturbance.",
+      "evidence_frames": [
+        605,
+        606,
+        607
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The warning does not independently identify the approaching object or establish that the visible effect caused the dialogue."
+      ]
+    }
+  ],
+  "movement": [
+    {
+      "start_seconds": 490,
+      "end_seconds": 492,
+      "description": "Finish reloading in the cargo-like room and move past a fallen figure toward the far opening.",
+      "region": "The Breach, room preceding the long bridge",
+      "map_bubble": 3,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        490,
+        491,
+        492
+      ],
+      "uncertainty": [
+        "Map attribution follows visible continuity with the supplied previous context; no registered camera pose is available."
+      ]
+    },
+    {
+      "start_seconds": 492,
+      "end_seconds": 502,
+      "description": "Pass box-like machinery, enter the long railed bridge under torn red fabric, and run to the chest platform. In the authored map, G092 and G006 form an approach toward the G093/G119 cache cluster.",
+      "region": "The Breach, bridge approach to cache",
+      "map_bubble": 3,
+      "feature_ids": [
+        "G092",
+        "G006",
+        "G093",
+        "G119"
+      ],
+      "controller_ids": [
+        "fc0e45a3:29:113"
+      ],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        492,
+        494,
+        495,
+        498,
+        500,
+        501,
+        502
+      ],
+      "uncertainty": [
+        "The rendered map supports relative feature ordering, not a walkable route or measured volume crossing. G092 and G093 have no listed controllers."
+      ]
+    },
+    {
+      "start_seconds": 502,
+      "end_seconds": 509,
+      "description": "Stand directly before the chest beside the skull poles, complete the loot interaction, then begin moving toward the descending grating beyond it. G119's object origin lies within the authored G093 cache volume.",
+      "region": "The Breach, loot-cache platform",
+      "map_bubble": 3,
+      "feature_ids": [
+        "G093",
+        "G119"
+      ],
+      "controller_ids": [
+        "fc0e45a3:4:7"
+      ],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        502,
+        503,
+        504,
+        505,
+        506,
+        507,
+        509
+      ],
+      "uncertainty": [
+        "The chest association is strong contextually, but the object is not independently registered to the image. Its native primary-weapon name does not determine the observed reward category."
+      ]
+    },
+    {
+      "start_seconds": 509,
+      "end_seconds": 520,
+      "description": "Descend beside the cache, turn left into the low pipe-lined corridor, briefly inspect the left wall machinery, and advance toward a broken floor-grating opening. The map places overlapping mine volumes beyond the cache, followed by corridor volumes and the paired G123/G124 grate origins.",
+      "region": "The Breach, tripwire corridor entrance",
+      "map_bubble": 3,
+      "feature_ids": [
+        "G018",
+        "G084",
+        "G094",
+        "G007",
+        "G008",
+        "G123",
+        "G124",
+        "G130",
+        "G131"
+      ],
+      "controller_ids": [
+        "fc0e45a3:29:104",
+        "3c2f5ed5:29:57",
+        "3c2f5ed5:29:49",
+        "fc0e45a3:29:114",
+        "fc0e45a3:29:115"
+      ],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        509,
+        510,
+        511,
+        512,
+        514,
+        516,
+        518,
+        520
+      ],
+      "uncertainty": [
+        "The visible floor opening is a candidate match to G123/G124, not proof of their animation or collision state. Individual red beams cannot be assigned to G130 or G131."
+      ]
+    },
+    {
+      "start_seconds": 520,
+      "end_seconds": 533,
+      "description": "Fight at the floor opening, turn around a support into the adjoining corridor, advance toward the marked yellow wall, then reverse toward the beam-lined route and use a wall edge as cover. G007/G008/G009 are plausible corridor-encounter regions in the same authored strip.",
+      "region": "The Breach, connected tripwire corridors",
+      "map_bubble": 3,
+      "feature_ids": [
+        "G007",
+        "G008",
+        "G009"
+      ],
+      "controller_ids": [
+        "fc0e45a3:29:114",
+        "fc0e45a3:29:115",
+        "fc0e45a3:29:116"
+      ],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        520,
+        522,
+        523,
+        525,
+        528,
+        529,
+        531,
+        532,
+        533
+      ],
+      "uncertainty": [
+        "Camera reversals do not prove a second trigger entry. No enemy-to-controller membership is supplied."
+      ]
+    },
+    {
+      "start_seconds": 533,
+      "end_seconds": 553,
+      "description": "Return to the yellow wall with white markings, pass through its adjacent opening, circle the square structure, and fight through an alcove containing a white column and orange-and-white tanks. Leave the alcove along the grating.",
+      "region": "The Breach, corridor side rooms and tank alcove",
+      "map_bubble": 3,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        533,
+        535,
+        538,
+        540,
+        542,
+        544,
+        545,
+        548,
+        550,
+        552,
+        553
+      ],
+      "uncertainty": [
+        "The visible local loop is clear, but the atlas lacks environment surfaces needed to assign each turn to a particular volume."
+      ]
+    },
+    {
+      "start_seconds": 553,
+      "end_seconds": 574,
+      "description": "Enter the taller chamber beside yellow equipment and slanted teal supports. Move onto the lower central route, fight around the support bases and tanks, and circle toward the orange-striped wall. G001 and G010 occupy overlapping authored bands in the chamber-side cluster beyond the corridor features.",
+      "region": "The Breach, large slanted-support chamber",
+      "map_bubble": 3,
+      "feature_ids": [
+        "G001",
+        "G010"
+      ],
+      "controller_ids": [
+        "fc0e45a3:29:107",
+        "fc0e45a3:29:106"
+      ],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        553,
+        554,
+        558,
+        560,
+        561,
+        564,
+        566,
+        567,
+        569,
+        572,
+        574
+      ],
+      "uncertainty": [
+        "These are encounter-area candidates based on route order and geometry clustering. Neither named spawn volume is established as the cause of the enemies first seen here."
+      ]
+    },
+    {
+      "start_seconds": 574,
+      "end_seconds": 587,
+      "description": "Approach the oval doorway in the striped wall, fight on its threshold and adjacent stairs, turn back across the chamber for another rifle engagement, then return beside the rail and enter the doorway. G015 is the authored exit-volume candidate.",
+      "region": "The Breach, chamber exit and adjacent stairs",
+      "map_bubble": 3,
+      "feature_ids": [
+        "G015"
+      ],
+      "controller_ids": [
+        "fc0e45a3:29:119"
+      ],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        574,
+        575,
+        576,
+        578,
+        581,
+        583,
+        585,
+        586,
+        587
+      ],
+      "uncertainty": [
+        "The doorway is already open when first approached. Its passage cannot be attributed to the final visible kill, and the exact exit-volume crossing is unmeasured."
+      ]
+    },
+    {
+      "start_seconds": 587,
+      "end_seconds": 595,
+      "description": "Follow the rounded wet duct toward the illuminated fan, turn into the right-side passage, and continue past rubble toward the brighter exit. The static ordering of G015 and G095 supports an exit-to-transition route.",
+      "region": "The Breach, fan duct and exterior transition passage",
+      "map_bubble": 3,
+      "feature_ids": [
+        "G015",
+        "G095"
+      ],
+      "controller_ids": [
+        "fc0e45a3:29:119",
+        "3c2f5ed5:29:50"
+      ],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        587,
+        588,
+        590,
+        592,
+        593,
+        594,
+        595
+      ],
+      "uncertainty": [
+        "G095 is a transition candidate, not a measured location of the HUD title or native map switch."
+      ]
+    },
+    {
+      "start_seconds": 595,
+      "end_seconds": 597,
+      "description": "Move from the rubble-lined passage past barrels onto the snowy exterior apron. The Divide title begins before the full yard view. Map-3 transition feature G095 and map-12 arrival features G072/G103 are candidates on opposite sides of this progression.",
+      "region": "Transition from the Breach to The Divide",
+      "map_bubble": null,
+      "feature_ids": [
+        "G095",
+        "G072",
+        "G103"
+      ],
+      "controller_ids": [
+        "3c2f5ed5:29:50",
+        "992bb471:29:38",
+        "3c2f5ed5:29:51"
+      ],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        595,
+        596,
+        597
+      ],
+      "uncertainty": [
+        "No single frame establishes the native map boundary. G072 and G103 substantially overlap but belong to different controller keys and phases."
+      ]
+    },
+    {
+      "start_seconds": 597,
+      "end_seconds": 609,
+      "description": "Advance a short distance into the snowy yard, survey the rounded building and skeletal tower, then look upward and left toward the sky disturbance. G058/G072/G103 provide an authored exterior-arrival cluster; the larger G029/G030 footprints are candidates for arrival-effect activation.",
+      "region": "The Divide, exterior entrance overlook",
+      "map_bubble": 12,
+      "feature_ids": [
+        "G058",
+        "G072",
+        "G103",
+        "G029",
+        "G030"
+      ],
+      "controller_ids": [
+        "992bb471:29:38",
+        "3c2f5ed5:29:51",
+        "9243dffb:29:23",
+        "9243dffb:29:24"
+      ],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        597,
+        598,
+        599,
+        600,
+        601,
+        603,
+        604,
+        606,
+        607,
+        609
+      ],
+      "uncertainty": [
+        "Map association is contextual. Aiming toward the tower does not register the camera to an authored point. The effects develop after translation appears to slow, allowing an earlier trigger with delayed playback."
+      ]
+    }
+  ],
+  "causal_hypotheses": [
+    {
+      "effect_event_ids": [
+        "e03"
+      ],
+      "candidate_cause": "Progress from the preceding combat room into the bridge approach requests the encouragement sequence, possibly through G006 or earlier route progress near G092.",
+      "cause_event_ids": [
+        "e01",
+        "e02"
+      ],
+      "evidence_frames": [
+        491,
+        492,
+        493,
+        495,
+        496
+      ],
+      "feature_ids": [
+        "G092",
+        "G006"
+      ],
+      "controller_ids": [
+        "fc0e45a3:29:113",
+        "3c2f5ed5:5:21"
+      ],
+      "support": "static_supported",
+      "confidence": "low",
+      "alternatives": [
+        "A preceding combat-completion condition requests the line.",
+        "A previously armed sequence plays as the player leaves the room."
+      ],
+      "needed_to_discriminate": "A recorded request time and producer for sequence 3c2f5ed5:5:21, plus registered player motion relative to G006. G092 has no listed controller."
+    },
+    {
+      "effect_event_ids": [
+        "e05"
+      ],
+      "candidate_cause": "Approaching the chest enters the cache region G093 and requests the matching cache subtitle sequence.",
+      "cause_event_ids": [
+        "e02",
+        "e04"
+      ],
+      "evidence_frames": [
+        501,
+        502,
+        503,
+        504
+      ],
+      "feature_ids": [
+        "G093",
+        "G119"
+      ],
+      "controller_ids": [
+        "fc0e45a3:4:7",
+        "3c2f5ed5:5:23"
+      ],
+      "support": "static_supported",
+      "confidence": "medium",
+      "alternatives": [
+        "An object-proximity condition requests the line independently of G093.",
+        "A prior route event arms playback before the chest is reached."
+      ],
+      "needed_to_discriminate": "The missing runtime linkage from cache volume or chest proximity to the sequence request. G093 itself has no listed controller."
+    },
+    {
+      "effect_event_ids": [
+        "e06",
+        "e07"
+      ],
+      "candidate_cause": "The completed loot hold opens the chest and grants the displayed reward; the subsequent weapon change makes the acquired shotgun available for use.",
+      "cause_event_ids": [
+        "e04"
+      ],
+      "evidence_frames": [
+        503,
+        504,
+        505,
+        506,
+        507,
+        508
+      ],
+      "feature_ids": [
+        "G119"
+      ],
+      "controller_ids": [
+        "fc0e45a3:4:7"
+      ],
+      "support": "static_supported",
+      "confidence": "high",
+      "alternatives": [
+        "The reward is directly tied to the chest, while equipping is a separate player action.",
+        "The mission automatically equips the weapon after acquisition."
+      ],
+      "needed_to_discriminate": "Input or inventory-transition evidence would separate manual from automatic equip. The unresolved chest template 80cb82a8 prevents reconstructing exact interaction acceptance and reward logic."
+    },
+    {
+      "effect_event_ids": [
+        "e09"
+      ],
+      "candidate_cause": "Entering the overlapping mine-region candidates G018, G084, or G094 requests the tripmine warning as the red beams become visible.",
+      "cause_event_ids": [
+        "e07",
+        "e08"
+      ],
+      "evidence_frames": [
+        511,
+        512,
+        513,
+        514,
+        515,
+        516
+      ],
+      "feature_ids": [
+        "G018",
+        "G084",
+        "G094"
+      ],
+      "controller_ids": [
+        "fc0e45a3:29:104",
+        "3c2f5ed5:29:57",
+        "3c2f5ed5:29:49",
+        "3c2f5ed5:5:24"
+      ],
+      "support": "static_supported",
+      "confidence": "medium",
+      "alternatives": [
+        "Only one of the ordinary and nux controllers is active.",
+        "A larger proximity region requests the line before the narrower tripmine volume is entered.",
+        "The warning is delayed from an earlier armed request."
+      ],
+      "needed_to_discriminate": "Active phase/controller state and sequence-request provenance, with a registered trajectory. The sampled delay between beam visibility and subtitle display cannot identify the producer."
+    },
+    {
+      "effect_event_ids": [
+        "e10",
+        "e11",
+        "e12"
+      ],
+      "candidate_cause": "Progress through corridor volumes G007/G008/G009 activates or releases nearby enemies, including a possible floor-grate ambush near G123/G124.",
+      "cause_event_ids": [
+        "e08"
+      ],
+      "evidence_frames": [
+        518,
+        519,
+        520,
+        521,
+        523,
+        529
+      ],
+      "feature_ids": [
+        "G007",
+        "G008",
+        "G009",
+        "G123",
+        "G124"
+      ],
+      "controller_ids": [
+        "fc0e45a3:29:114",
+        "fc0e45a3:29:115",
+        "fc0e45a3:29:116",
+        "fc0e45a3:4:11",
+        "fc0e45a3:4:12"
+      ],
+      "support": "static_supported",
+      "confidence": "low",
+      "alternatives": [
+        "Enemies were already present behind occlusion and merely enter view.",
+        "Earlier progression activated the actors, which then approach through the corridors.",
+        "The low Dreg is moving across an existing opening rather than emerging through an animated grate."
+      ],
+      "needed_to_discriminate": "Actor lifecycle and squad membership records, trigger reports, and continuous footage of the floor opening before 520. The grate template 80cb82ab is unresolved."
+    },
+    {
+      "effect_event_ids": [
+        "e12"
+      ],
+      "candidate_cause": "Rifle fire or nearby combat detonates a corridor tripmine, producing the blast visible at 532.",
+      "cause_event_ids": [],
+      "evidence_frames": [
+        529,
+        530,
+        531,
+        532
+      ],
+      "feature_ids": [
+        "G130",
+        "G131"
+      ],
+      "controller_ids": [
+        "fc0e45a3:4:18",
+        "fc0e45a3:4:19"
+      ],
+      "support": "unresolved",
+      "confidence": "low",
+      "alternatives": [
+        "The blast comes from a different explosive or enemy attack.",
+        "A mine is triggered by movement rather than a bullet.",
+        "Several overlapping effects obscure the source."
+      ],
+      "needed_to_discriminate": "Higher-rate footage showing the initiating impact or contact, an identified mine object, and its destruction state. The shared tripwire template 80cb826c is absent from the explicit definitions."
+    },
+    {
+      "effect_event_ids": [
+        "e18",
+        "e19",
+        "e20",
+        "e22"
+      ],
+      "candidate_cause": "Entry into the larger chamber reaches the G001/G010 encounter region, enabling the Dreg and Vandal engagements that follow.",
+      "cause_event_ids": [
+        "e17"
+      ],
+      "evidence_frames": [
+        553,
+        554,
+        558,
+        560,
+        561,
+        567,
+        575,
+        576
+      ],
+      "feature_ids": [
+        "G001",
+        "G010"
+      ],
+      "controller_ids": [
+        "fc0e45a3:29:107",
+        "fc0e45a3:29:106"
+      ],
+      "support": "static_supported",
+      "confidence": "low",
+      "alternatives": [
+        "The actors were preplaced or activated before entry.",
+        "The elevated actor descends into view after an earlier trigger.",
+        "Doorway enemies are survivors or mobile reinforcements rather than a newly spawned group."
+      ],
+      "needed_to_discriminate": "Registered volume entry times, active encounter state, and actor creation/activation histories. Names and first visibility alone cannot determine spawning."
+    },
+    {
+      "effect_event_ids": [
+        "e24",
+        "e25"
+      ],
+      "candidate_cause": "Approaching or crossing the chamber exit candidate G015 requests the onward-progress subtitle and permits continued traversal toward the transition passage.",
+      "cause_event_ids": [
+        "e23"
+      ],
+      "evidence_frames": [
+        575,
+        584,
+        585,
+        586,
+        587,
+        588
+      ],
+      "feature_ids": [
+        "G015"
+      ],
+      "controller_ids": [
+        "fc0e45a3:29:119",
+        "3c2f5ed5:5:22"
+      ],
+      "support": "static_supported",
+      "confidence": "medium",
+      "alternatives": [
+        "The last visible defeat satisfies a combat prerequisite before the exit condition can report.",
+        "The route is continuously traversable, and only the dialogue is progression-triggered.",
+        "The subtitle was scheduled earlier and plays during departure."
+      ],
+      "needed_to_discriminate": "Exit-controller state and dialogue-request provenance, plus any door/collision state history. The open doorway at 575 and the lack of a visible opening event do not support asserting a final-kill door unlock."
+    },
+    {
+      "effect_event_ids": [
+        "e26",
+        "e27",
+        "e28"
+      ],
+      "candidate_cause": "Movement through the Breach transition region G095 and into the map-12 arrival/reveal cluster G072/G103 advances exterior presentation and requests the Cosmodrome subtitle.",
+      "cause_event_ids": [
+        "e24"
+      ],
+      "evidence_frames": [
+        593,
+        594,
+        595,
+        596,
+        597,
+        598
+      ],
+      "feature_ids": [
+        "G095",
+        "G058",
+        "G072",
+        "G103"
+      ],
+      "controller_ids": [
+        "3c2f5ed5:29:50",
+        "992bb471:29:38",
+        "3c2f5ed5:29:51",
+        "3c2f5ed5:5:27"
+      ],
+      "support": "static_supported",
+      "confidence": "medium",
+      "alternatives": [
+        "The region title uses a separate location system.",
+        "The reveal subtitle and objective trigger are independent despite overlapping footprints.",
+        "A native transition arms the subtitle before the exterior becomes visible."
+      ],
+      "needed_to_discriminate": "Native map-state transition timing, registered passage trajectory, and distinct request records for the HUD title, objective trigger, and subtitle sequence."
+    },
+    {
+      "effect_event_ids": [
+        "e30",
+        "e31"
+      ],
+      "candidate_cause": "Exterior progress reaches G029 or G030, arming an arrival presentation that becomes visible several seconds later; the matching warning sequence plays during that presentation.",
+      "cause_event_ids": [
+        "e27"
+      ],
+      "evidence_frames": [
+        597,
+        599,
+        600,
+        603,
+        604,
+        605,
+        607,
+        609
+      ],
+      "feature_ids": [
+        "G029",
+        "G030"
+      ],
+      "controller_ids": [
+        "9243dffb:29:23",
+        "9243dffb:29:24",
+        "9243dffb:6:22",
+        "3c2f5ed5:5:28"
+      ],
+      "support": "static_supported",
+      "confidence": "low",
+      "alternatives": [
+        "The reveal condition G103 schedules both the warning and effect.",
+        "A prior map transition or objective completion arms delayed playback.",
+        "The cinematic-named controller is not the producer of this first-person effect."
+      ],
+      "needed_to_discriminate": "An execution chain connecting the exterior trigger to presentation and subtitle controllers, including arm/start times and active instance scope. The supplied cinematic definition does not expose that chain or prove input takeover."
+    }
+  ],
+  "coverage": {
+    "frames_inspected": [
+      490,
+      491,
+      492,
+      493,
+      494,
+      495,
+      496,
+      497,
+      498,
+      499,
+      500,
+      501,
+      502,
+      503,
+      504,
+      505,
+      506,
+      507,
+      508,
+      509,
+      510,
+      511,
+      512,
+      513,
+      514,
+      515,
+      516,
+      517,
+      518,
+      519,
+      520,
+      521,
+      522,
+      523,
+      524,
+      525,
+      526,
+      527,
+      528,
+      529,
+      530,
+      531,
+      532,
+      533,
+      534,
+      535,
+      536,
+      537,
+      538,
+      539,
+      540,
+      541,
+      542,
+      543,
+      544,
+      545,
+      546,
+      547,
+      548,
+      549,
+      550,
+      551,
+      552,
+      553,
+      554,
+      555,
+      556,
+      557,
+      558,
+      559,
+      560,
+      561,
+      562,
+      563,
+      564,
+      565,
+      566,
+      567,
+      568,
+      569,
+      570,
+      571,
+      572,
+      573,
+      574,
+      575,
+      576,
+      577,
+      578,
+      579,
+      580,
+      581,
+      582,
+      583,
+      584,
+      585,
+      586,
+      587,
+      588,
+      589,
+      590,
+      591,
+      592,
+      593,
+      594,
+      595,
+      596,
+      597,
+      598,
+      599,
+      600,
+      601,
+      602,
+      603,
+      604,
+      605,
+      606,
+      607,
+      608,
+      609
+    ],
+    "unseen_intervals": [
+      {
+        "start_seconds": 609,
+        "end_seconds": 610,
+        "description": "The frame at 609 is supplied; subsequent motion and a frame at 610 are not supplied."
+      }
+    ],
+    "audio_available": false,
+    "limitations": [
+      "All supplied one-second samples were inspected, including the overlap before the core interval and the exterior effect after it. Motion between samples remains unseen.",
+      "The supplied previous-context.json was treated as a continuity hypothesis. Its event IDs are not used as current cause/effect references.",
+      "Supplemental image inspection covered map-3.png, map-3-iso.png, map-12.png, map-12-iso.png, frame 520, and frame 607.",
+      "Geometry contains authored volumes, origins, and points rather than environment surfaces, active collision, or a registered camera trajectory. Every player_xyz remains null.",
+      "No web, external paths, agents, gameplay testing, or input modifications were used.",
+      "No menu, loading screen, death, mission-completion notice, or demonstrated camera cut occurs in the supplied interval.",
+      "Subtitle observations establish displayed text only. Static sequence text and duration do not establish audible playback, request time, active scope, or trigger causality.",
+      "Fast turns, muzzle flashes, bright impacts, and occlusion prevent a reliable enemy census or exact attribution of several explosions and melee impacts."
+    ]
+  },
+  "last_location": {
+    "time_seconds": 609,
+    "region": "The Divide, snowy exterior entrance overlook",
+    "map_bubble": 12,
+    "visible_landmarks": [
+      "Tall skeletal tower with stacked rounded structures",
+      "Orange light and horizontal red flare near the tower",
+      "Low industrial roofs and distant towers",
+      "Pale residual sky disturbance left of the tall tower",
+      "Snow-covered industrial yard below the elevated view"
+    ],
+    "player_xyz": null,
+    "uncertainty": [
+      "Map 12 is a contextual association from the exterior arrival cluster and continuous route, not a registered player position.",
+      "The precise point reached in the yard is unknown.",
+      "The effect after 609 and any subsequent arrival or encounter are outside the supplied frames."
+    ]
+  },
+  "unresolved": [
+    "Identifier convention: controller IDs are key:family-number:index. Cited families are object/4, sequence/5, cinematic/6, and player_trigger/29; geometry resource keys also use volume/58 and activity_point/44. Candidate association never asserts runtime activation.",
+    "Breach scope for cited fc0e45a3 controllers: object 80cb8167, phase 811c9dc5, state_hash a38f9d03, map_bubble 3, state_index 0. Cited Breach 3c2f5ed5 trigger instances use object 80cb8166 with the same phase and scope.",
+    "Bridge/cache provenance: G006 is fc0e45a3:58:163, source 80cb8215, map 3, linked to player_trigger fc0e45a3:29:113, placed 80cb81e7/config 80cb8250. G092 and G093 are 3c2f5ed5:58:78 and :58:79, source 80cb915b, map 3, with no listed controllers. G119 is fc0e45a3:4:7, source/config 80cb82a7, placed 80cb8182, template 80cb82a8, map 3. Its authored origin is not player XYZ.",
+    "Mine provenance: G018 is fc0e45a3:58:175/source 80cb8215, linked to fc0e45a3:29:104, placed 80cb81de/config 80cb8247. G084 is 3c2f5ed5:58:60/source 80cb915b, linked to 3c2f5ed5:29:57, placed 80cb8170/config 80cb820a. G094 is 3c2f5ed5:58:80/source 80cb915b, linked to 3c2f5ed5:29:49, placed 80cb816d/config 80cb8207. All three feature maps are 3; overlapping footprints do not identify which controller is active.",
+    "Corridor provenance: G007/G008/G009 are respectively fc0e45a3:58:164/:58:165/:58:166, source 80cb8215, map 3. Their player triggers are fc0e45a3:29:114/:29:115/:29:116, placed 80cb81e8/80cb81e9/80cb81ea, configs 80cb8251/80cb8252/80cb8253. G123/G124 are object origins fc0e45a3:4:11/:4:12, sources 80cb82ad/80cb82ae, template 80cb82ab, map 3. Their paired authored positions support a grate-area candidate but not a proven visible floor animation.",
+    "Tripwire provenance used here: G130/G131 are fc0e45a3:4:18/:4:19, sources 80cb82b4/80cb82b5, template 80cb826c, map 3, phase 811c9dc5, scope a38f9d03/3/0. Neither object is uniquely matched to a visible beam. The explicit template definition is missing.",
+    "Larger-chamber provenance: G001 is fc0e45a3:58:158/source 80cb8215/map 3, linked to fc0e45a3:29:107, placed 80cb81e1/config 80cb824a. G010 is fc0e45a3:58:167/source 80cb8215/map 3, linked to fc0e45a3:29:106, placed 80cb81e0/config 80cb8249. Their names suggest encounter roles but do not establish actor creation times.",
+    "Exit provenance: G015 is fc0e45a3:58:172/source 80cb8215/map 3, linked to fc0e45a3:29:119, placed 80cb81ed/config 80cb8256. G095 is 3c2f5ed5:58:81/source 80cb915b/map 3, linked to 3c2f5ed5:29:50, placed 80cb816e/config 80cb8208. Neither proves a kill-gated exit or exact native map-switch time.",
+    "Exterior arrival provenance: G058 is 992bb471:44:88/source 80cb9124/map 12. G072 is 992bb471:58:84/source 80cb9125/map 12, linked to 992bb471:29:38, placed 80cb83e0/config 80cb8412, object 80cb83dd, phase 4d2fe635, scope 1eee6a63/12/0. G103 is 3c2f5ed5:58:89/source 80cb915b/map 12, linked to 3c2f5ed5:29:51, placed 80cb83e4/config 80cb8416, object 80cb83de, phase 811c9dc5, scope 1eee6a63/12/0. Their substantially overlapping geometry does not merge their phases or semantics.",
+    "Arrival-effect provenance: G029/G030 are 9243dffb:58:61/:58:62, source 80cb8423, map 12, linked to 9243dffb:29:23/:29:24, placed 80cb8407/80cb8408, configs 80cb842b/80cb842c. These instances use object 80cb83df, phase 811c9dc5, scope 1eee6a63/12/0. The candidate cinematic controller 9243dffb:6:22 is placed 80cb83e5/config 80cb8418 in that scope but has placement map -1, which remains unresolved. Its name ci_ketch_arrival_cinematic does not identify the dark shape or prove camera/input takeover.",
+    "Displayed-subtitle static matches under key 3c2f5ed5, sequence family 5, phase 811c9dc5: index 21 config 80cb913b/resource 80cb9174/component 80cb91a1; index 22 config 80cb913c/resource 80cb9175/component 80cb91a2; index 23 config 80cb913d/resource 80cb9176/component 80cb91a3; index 24 config 80cb913e/resource 80cb9177/component 80cb91a4; index 27 config 80cb9141/resource 80cb917a/component 80cb91a7; index 28 config 80cb9142/resource 80cb917b/component 80cb91a8. Their placement maps are -1. Instances occur under Breach object 80cb8166/scope a38f9d03/3/0 and exterior object 80cb83de/scope 1eee6a63/12/0, as well as other scopes. Displayed text alone cannot identify the active instance.",
+    "The supplied controller definitions establish resource bindings and component identities but do not provide verified trigger-to-spawn, trigger-to-dialogue, or trigger-to-arrival execution chains. Native execution may be armed before visible playback; sensor reporting need not coincide with first visual entry.",
+    "No supplied evidence distinguishes a necessary chest pickup prerequisite from an optional pickup on this route, proves complete encounter kill counts, or shows that the final chamber kill unlocks the exit."
+  ]
+}

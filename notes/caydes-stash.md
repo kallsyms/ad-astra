@@ -190,3 +190,61 @@ separate Hangar instance is retired/postgame with no completion or award.
 After the accepted first car-b ride and ordinary gantry exit, the instance retained scan at revision 151 with seven kills/five deaths and no power-scan or reward credit. An in-world idle-duration renewal restored 900000ms; the replacement helper then refused before its write when clock_ready changed. The client explicitly returned inactive Orbit 29.584s later. Digital, analog and combined values had advanced, but the probe reported fallback_thread_local_unobserved and no current ages. Those comparisons did not establish that contracting the threshold was safe. Preserve the original failed install and expiry in `captures/ps3/analysis/20261011-cayde-stash-first-lift/native-boarding-and-ride/idle-renewal-expiry/`; this is operational expiry, not a lift-policy finding.
 
 Apply and independently read back a bounded protection lifetime covering the remaining session before research. Restore the shorter threshold after gameplay ends; do not perform an in-world contraction while current clock ages are unavailable. The exact earned scan continuation retains the physical ride and objective while a fresh admission invalidates monitors and requires a new real Ghost scan.
+
+### Installed music and offline AV reconstruction
+
+The installed music owner is1142d37d:11:31, config80cc1290, with one complete
+argument word and nine declared choices (mask511). All choices share descriptor
+80cc12e0/bank80cc12e6. The first predicate is null; the remaining choices retain
+authored F58 predicates. Same-descriptor updates preserve the native handle;
+F11 has no sequence clock. Its secondary event includes a native45s Stop, so
+explicit[0] is a release request rather than a promise of immediate silence.
+
+The [combined offline pass](../progress_logs/2026-10-22-story-av-pass/cayde-stash/README.md)
+adds source-volume ground populations, nine earned narrative controllers and
+best-effort music stages while preserving the accepted lift, scan, Echo and
+cache gates. Earned active F1/F2 restoration uses ResumeAllocation; it retains
+published generations and first-allocates missing cold authority. The report
+separates reconstructed finite counts, valid client-owned music predicates,
+remaining transport/blight/performance branches and eight supported VO gaps.
+Its registered-runtime/projector/writer checks are offline evidence, not new
+retail or RPCS3 playback acceptance.
+
+
+## Unpaired required-actor recovery (October22 offline supplement)
+
+The [Cayde/Dread recovery supplement](../progress_logs/2026-10-22-story-av-pass/unique-actor-recovery/cayde-dreadnaught/README.md)
+reproduces a current live→retired-zero F2 observation without its independent
+C12 terminal, followed by observer proof loss retaining the unavailable life.
+Before observation/scene invalidation, the mission now remembers only that
+matching current unavailable generation. A distinct durable recovery command
+restarts only the unearned required Echo F2; its zero-demand parent,
+live actors, earned death and cancelled checkpoint proposals remain intact.
+Repeated resets without a new getter do not renew it again. Actual collector/
+writer controls cover fresh terminal completion, stale reports, failed delivery
+and exact frozen retry. This is offline recoverability, not a new native trial
+or a change to death eligibility, AV or progression acceptance above.
+
+### Held Echo availability (October 23 offline supplement)
+
+A retirement first received during a pending checkpoint can commit in the core
+while active actor bookkeeping is held. The older recovery selector then lost
+that unavailable life on observer reset. The
+[second offline pass](../progress_logs/2026-10-23-mission-second-pass/cayde-stash/README.md)
+reproduces both cancellation-then-Resume and direct Resume before cancellation,
+with living controls retaining their allocations.
+
+Only the source Echo F2 binding now opts into the shared passive published-actor
+collector. The mission selects its qualified unavailable proof before scene,
+observer or accepted legacy-respawn observation invalidation, replacing the old
+active-getter producer. Its issued receipt uses the proof's generation/epoch;
+an independently published newer life can qualify before its first active
+getter. Modern cancellation retains the current proof; committed retry retains
+the existing fresh-attempt reset. The existing durable target-only refight
+command, death/cache requirements, F1 parent, music and rewards remain intact.
+
+Actual C06/selected-writer controls show generations 1→2→3 across two separately
+qualified unavailable lives, no repeated renewal after proof-cleared resets,
+and no earned Echo death. Withholding the passive opt-in reproduces the failure.
+Focused tests and the plain server build pass. AV output is unchanged; no new
+native gameplay or audible parity is established.

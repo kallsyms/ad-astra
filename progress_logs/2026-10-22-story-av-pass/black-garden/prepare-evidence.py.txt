@@ -1,0 +1,65 @@
+from pathlib import Path
+import gzip,hashlib,json,os,subprocess,sys
+BASE=Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/black-garden')
+sys.path.insert(0,str(BASE/'tools'))
+from verify_package_tag_blocks import verify
+bundle=json.loads((BASE/'audio-bundle-full-text-qualified.json').read_text())
+old=Path('/home/nickgregory/d1-black-garden201-static-20261013-mars/source-evidence/tags-private-extractor')
+trigger_rows=json.loads((BASE/'source-f29-volume-joins.json').read_text())
+tags={c['config_tag'] for c in json.loads((BASE/'f5-config-prerequisites.json').read_text())['controllers']}
+tags.update(r['config_tag'] for r in trigger_rows)
+for c in bundle['controllers']:
+ for d in c['source_definitions']:tags.update([d['config_tag'],d['object_tag']])
+keys={r['source_volume_reference']['key'] for r in trigger_rows}
+for src in json.loads((BASE/'volumes-all.json').read_text())['sources']:
+ if any(v['key'] in keys or v['key'].startswith('e44359c7:') for v in src['volumes']):tags.add(src['filename'][:8])
+tags.add('80d000a4')
+out=BASE/'source-evidence';out.mkdir(exist_ok=False);target=out/'tags';target.mkdir()
+report=verify(Path('/home/nickgregory/d1-nexus-population-20261016/packages'),sorted(tags))
+(out/'integrity.json').write_text(json.dumps(report,indent=2)+'\n')
+assert not report['issues']
+env=dict(os.environ,LD_LIBRARY_PATH=str(BASE/'extractor'))
+with (out/'extract.log').open('w') as log:
+ subprocess.run([str(BASE/'extractor/tag_meta'),'/home/nickgregory/d1-nexus-population-20261016/packages','-v','d1_ttk','-p','ps3','--extract-dir',str(target),*['0x'+t for t in sorted(tags)]],cwd=BASE/'extractor',env=env,stdout=log,stderr=log,check=True)
+source=[]
+for tag in sorted(tags):
+ f=next(target.glob(tag+'_*.bin'));oldf=next(old.glob(tag+'_*.bin'));sha=hashlib.sha256(f.read_bytes()).hexdigest()
+ assert sha==hashlib.sha256(oldf.read_bytes()).hexdigest(),tag
+ source.append(dict(tag=tag,path=str(f),bytes=f.stat().st_size,sha256=sha,older_verified_path=str(oldf),older_hash_equal=True))
+(out/'source-hashes.json').write_text(json.dumps(source,indent=2)+'\n')
+# Shared fixture rows are derived from source bindings, independently of production names.
+rows=[]
+for c in bundle['controllers']:
+ if c['registry']!='e44359c7' or c['index'] not in [7,8,13,14,16,19,23,24,25]:continue
+ defs=[]
+ for s in c['source_definitions']:
+  d=dict(config_tag=s['config_tag'],config_sha256=s['config_sha256'],sequence=s['sequence_definition'])
+  if d not in defs:defs.append(d)
+ rows.append(dict(catalog='black-garden',registry='e44359c7',family=5,index=c['index'],name=c['name'],auth_schema='808029a1',scene_indices=sorted({s['map_bubble']*8+s['state_index'] for s in c['scopes']}),global_placement=True,definitions=defs))
+(BASE/'shared-fixture-additions.json').write_text(json.dumps(sorted(rows,key=lambda r:r['index']),indent=2)+'\n')
+for r in trigger_rows:
+ raw=next(target.glob(r['config_tag']+'_*.bin')).read_bytes()
+ r.update(sha256=hashlib.sha256(raw).hexdigest(),self_reference_offset=376,self_reference_hex=raw[376:384].hex(),volume_reference_offset=448,volume_reference_hex=raw[448:456].hex())
+ assert raw[448:456].hex()==r['source_volume_reference']['raw_hex']
+fixture=dict(format_version=1,activity='black-garden',ordinary_node=201,heroic_node=202,scenario='80d000a4',
+ controllers=[{k:c[k] for k in ['key','name','catalog','sequence_resource','scopes','source_definitions','parameter_tables']} for c in bundle['controllers']],
+ source_triggers=trigger_rows,volumes=json.loads((BASE/'narrative-volumes.json').read_text()),f5_prerequisites=json.loads((BASE/'f5-config-prerequisites.json').read_text()),
+ source_hashes=source,music_banks={t:dict(bank_sha256=(d:=json.loads((BASE/(t+'-verified.json')).read_text()))['bank_sha256'],controller_choice_joins=d['controller_choice_joins']) for t in ['80d019b4','80d019b6','80d019db','80d019df']},
+ music_branch_media=json.loads((BASE/'music-branch-media.json').read_text()),limits=['Direct descriptor/bank/source identities do not prove native audible acceptance.','F5 prerequisites retain original elapsed age; no generic speech FIFO.','Source finite allocation counts remain reconstruction; Heroic202 and ending203 are separate.'])
+# Strip full subtitle text, leaving digests and dependencies.
+def strip(x):
+ if isinstance(x,dict):return {k:strip(v)for k,v in x.items()if k not in ['text','full_text','subtitle_text']}
+ if isinstance(x,list):return [strip(v)for v in x]
+ return x
+(BASE/'black-garden-av-source.json').write_text(json.dumps(strip(fixture),indent=2)+'\n')
+positive={'B0yx2-zq4qQ':['98910056.wav','32257437.wav','323337167.wav','2758654.wav','1008855827.wav','815365454.wav','881494555.wav','299542695.wav','293698541.wav'], '_aJQ8uTCbjc':['69548217.wav','582399543.wav','552458671.wav','969937516.wav','482920640.wav','467026875.wav','936499530.wav','504179386.wav','841895814.wav','785549677.wav','51120156.wav','375495652.wav','803722266.wav']}
+reviews=[dict(recording_id=sid,reference=name,peak_index=0,status='supported',reason='Explicit analyst review of distributed landmarks, shuffled-time null, direct source identities and reviewed video context. Identity only; no activation-time claim.')for sid,names in positive.items()for name in names]
+(BASE/'reviews.json').write_text(json.dumps(dict(decisions=reviews),indent=2)+'\n')
+(BASE/'coverage.json').write_text(json.dumps([c['key']for c in bundle['controllers']],indent=2)+'\n')
+for sid in positive:
+ f=BASE/(sid+'.matches.json');(BASE/(sid+'.matches.json.gz')).write_bytes(gzip.compress(f.read_bytes(),mtime=0))
+for name in ['source-context-receipt.json','dense-context-receipt.json']:
+ d=json.loads((BASE/name).read_text());d['review_status']='All generated sheets inspected by assigned worker; sparse sampling does not exclude events between frames.'
+ (BASE/(name.removesuffix('.json')+'-reviewed.json')).write_text(json.dumps(d,indent=2)+'\n')
+summary=json.loads((BASE/'prepared/bank-summary.json').read_text())
+print(json.dumps(dict(verified_source_tags=len(source),shared_rows=len(rows),reviews=len(reviews),banks=len(summary),parser_anomalies=sum(len(r['parser_anomalies'])for r in summary))))

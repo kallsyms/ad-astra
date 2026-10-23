@@ -9,10 +9,12 @@ Stranger outro, Results and Orbit. The final run retained 27 actual kills, five
 precision kills and one death. The [independent final review](../captures/rpcs3/analysis/20261011-a-strangers-call-completion-native/independent-review.json)
 joins the immutable completed backup to the once-only rewards and native exit.
 
-The intended sequence is two prompted coast terminals, the Academy's initial
-Vex clear, a conflux scan, three escalating defenses and the Stranger outro.
-These steps agree with the [mission guide](https://www.gamerguides.com/destiny/guide/walkthrough/venus/a-strangers-call)
-and [dialogue transcript](https://www.ishtar-collective.net/transcripts/a-strangers-call).
+The current sequence is two prompted coast terminals, a conflux scan in an
+initially empty Academy, three escalating defenses and the Stranger outro.
+The [October 22 offline review](../progress_logs/2026-10-22-story-av-pass/a-strangers-call/README.md)
+compares two complete retail recordings and removes the earlier reconstructed
+requirement to clear six Vex before the scan. The guide and prior successful
+custom-server run did not establish that prerequisite as retail behavior.
 Actual interactions, current native quotas and cinematic retirement gate the
 implementation. Optional Fallen combat does not substitute for terminal input.
 
@@ -57,10 +59,13 @@ The lower building entrance and internal stairs reached its visible Deploy
 Ghost prompt. Both accepted terminals survive the Academy transition; neither
 optional Fallen kills nor a driver's arrival claim substituted for interaction.
 
-Finite demand reconstructs the guide's progression: six initial Goblins;
-four Goblins in defense1; three Goblins and two Hobgoblins in defense2; two
+Finite demand retains four Goblins in defense1; three Goblins and two Hobgoblins in defense2; two
 Minotaurs and two Goblins in defense3. Counts and grouping are policy, not a
-recovered retail quota curve. The initial optional outpost uses two Dregs and
+recovered retail quota curve. Source groups `sq_center01` and `sq_mid_goblins`
+remain inventoried with unresolved ordinary activation; they are not moved into
+a later wave to preserve the old total. Historical `entry_clear` snapshots resume
+at the scan, retiring only those obsolete demands and preserving earned defense
+progress. The initial optional outpost uses two Dregs and
 two Vandals. Academy selector/attachment pairs are explicit; a selector slot
 must not be treated as its attachment row. Normal reconstruction admits a fresh
 positive squad generation only when its active encounter starts. Recovery keeps
@@ -80,8 +85,9 @@ showed 27/5/1; a real four-second Triangle Continue returned to visible Orbit
 40/300. The native departure reported Current−1; the leave packet is not proof
 of another world insertion.
 
-The [Academy entry review](../captures/rpcs3/analysis/20261011-a-strangers-call-academy-entry-native/independent-review.json)
-corroborates six real kills with both current squad quotas. The [conflux review](../captures/rpcs3/analysis/20261011-a-strangers-call-conflux-native/independent-review.json)
+The historical custom-server [Academy entry review](../captures/rpcs3/analysis/20261011-a-strangers-call-academy-entry-native/independent-review.json)
+corroborates six real kills with the then-current squad quotas; it does not prove
+their retail placement before the scan. The [conflux review](../captures/rpcs3/analysis/20261011-a-strangers-call-conflux-native/independent-review.json)
 joins actual Square input to the owned interaction and first defense. The
 [defense/outro review](../captures/rpcs3/analysis/20261011-a-strangers-call-defenses-native/independent-review.json)
 corroborates 13 further kills, all required quotas and actual Current65 with

@@ -1,0 +1,238 @@
+{
+  "format_version": 1,
+  "hypotheses": [
+    {
+      "id": "cerberus-music-earned-valus",
+      "claim": "Earned Valus admission is a defensible best-effort music trigger for the observed boss material.",
+      "status": "supported",
+      "evidence_ids": [
+        "visual:DsjkZGQxn0g:1100",
+        "visual:DsjkZGQxn0g:1320",
+        "visual:JqSMhtyrIws:360",
+        "visual:ZU4oSGR6hBE:2250",
+        "audio:JqSMhtyrIws:41492222.wav:0",
+        "audio:ZU4oSGR6hBE:41492222.wav:0",
+        "audio:ZU4oSGR6hBE:506704005.wav:0"
+      ],
+      "controller_candidates": [
+        "83f52850:5:1"
+      ],
+      "alternatives": [
+        "Nearby boss-room entry or first live Valus observation could be the original producer."
+      ],
+      "discriminator": "Original F5/scene/phase observations would discriminate the exact callback. The chosen existing event is earned, stable and explains different mission clocks.",
+      "candidate_change": "Start cue1 with allowed mask12 after the existing arena prerequisite admits Valus.",
+      "timing": {
+        "recording_id": null,
+        "endpoint_event_ids": [],
+        "interval_seconds": null,
+        "meaning": "unknown"
+      }
+    },
+    {
+      "id": "cerberus-music-boss-set",
+      "claim": "Allowed set4|8 covers the two evidenced boss playlist families without inventing a health escalation.",
+      "status": "supported",
+      "evidence_ids": [
+        "native-argument-semantics.json",
+        "reviews.json"
+      ],
+      "controller_candidates": [
+        "83f52850:5:1"
+      ],
+      "alternatives": [
+        "Only bit8 throughout boss",
+        "Only bit4 throughout boss"
+      ],
+      "discriminator": "Both choices have the same authored predicate and required State; original argument updates and native eligibility would distinguish the exact original mask.",
+      "candidate_change": "Use only authored allowed bits4 and8, preserving native priority.",
+      "timing": {
+        "recording_id": null,
+        "endpoint_event_ids": [],
+        "interval_seconds": null,
+        "meaning": "unknown"
+      }
+    },
+    {
+      "id": "cerberus-music-health-escalation",
+      "claim": "The overlapping waveforms recover a4to8 health or reinforcement transition.",
+      "status": "unresolved",
+      "evidence_ids": [
+        "audio:DsjkZGQxn0g:361694218.wav:0",
+        "audio:DsjkZGQxn0g:365426874.wav:0",
+        "audio:DsjkZGQxn0g:41492222.wav:0",
+        "audio:DsjkZGQxn0g:506704005.wav:0",
+        "frames/primary-boss.json",
+        "frames/secondary-boss.json"
+      ],
+      "controller_candidates": [
+        "83f52850:5:1"
+      ],
+      "alternatives": [
+        "A stable allowed set with native selection",
+        "Repeated/shared musical sections in separate cuts"
+      ],
+      "discriminator": "Independent selection requests plus continuous health/event observations are required; overlapping motif timestamps alone cannot define escalation.",
+      "candidate_change": null,
+      "timing": {
+        "recording_id": null,
+        "endpoint_event_ids": [],
+        "interval_seconds": null,
+        "meaning": "unknown"
+      }
+    },
+    {
+      "id": "cerberus-music-native-release",
+      "claim": "The secondary event supplies the release path used by terminal/departure/wipe stops.",
+      "status": "supported",
+      "evidence_ids": [
+        "native-argument-semantics.json#/events/1",
+        "controls/final-focused-regression.log.gz"
+      ],
+      "controller_candidates": [
+        "83f52850:5:1"
+      ],
+      "alternatives": [
+        "Native playback tails can outlast marker255 publication."
+      ],
+      "discriminator": "Audible client observation would establish the release tail; the verified bank already establishes switch, delayed Stop and State reset.",
+      "candidate_change": "Request marker255; preserve native timing and omit a server fade timer.",
+      "timing": {
+        "recording_id": null,
+        "endpoint_event_ids": [],
+        "interval_seconds": null,
+        "meaning": "unknown"
+      }
+    },
+    {
+      "id": "cerberus-earlier-music",
+      "claim": "Earlier infiltration, lieutenant or Goliath music has a recovered new command policy.",
+      "status": "unresolved",
+      "evidence_ids": [
+        "frames/primary-outdoors.json",
+        "frames/secondary-tank.json",
+        "DsjkZGQxn0g-music-matches.json.gz",
+        "JqSMhtyrIws-music-matches.json.gz"
+      ],
+      "controller_candidates": [
+        "83f52850:5:0",
+        "83f52850:5:1",
+        "83f52850:5:2"
+      ],
+      "alternatives": [
+        "Bit2 from owned garage interaction",
+        "Bit2 from lieutenant or Goliath admission",
+        "Shared ambient-state policy"
+      ],
+      "discriminator": "More coherent earlier passage identity or original command observations would distinguish the candidate anchors. Source-linked paths were inspected; no absence claim is made.",
+      "candidate_change": null,
+      "timing": {
+        "recording_id": null,
+        "endpoint_event_ids": [],
+        "interval_seconds": null,
+        "meaning": "unknown"
+      }
+    },
+    {
+      "id": "cerberus-shared-ambient",
+      "claim": "Shared seq_ambient_music is irrelevant because it has no media.",
+      "status": "contradicted",
+      "evidence_ids": [
+        "catalogue-state-review.json"
+      ],
+      "controller_candidates": [
+        "61f2c2cd:5:15",
+        "77e0c26a:5:16"
+      ],
+      "alternatives": [
+        "State-only global ambient suppression/restoration across map aliases"
+      ],
+      "discriminator": "Its primary/secondary SetState actions are explicit. Exact strike/world alias ownership needs shared policy review, rather than discarding it for absent streams.",
+      "candidate_change": null,
+      "timing": {
+        "recording_id": null,
+        "endpoint_event_ids": [],
+        "interval_seconds": null,
+        "meaning": "unknown"
+      }
+    }
+  ],
+  "runs": [
+    {
+      "command": [
+        "python3",
+        "tools/encounter_audio_evidence.py",
+        "evaluate",
+        "--ledger",
+        "progress_logs/2026-10-22-music-trigger-pass/cerberus-vae-iii/audio-ledger-music-only.json.gz",
+        "--candidate",
+        "progress_logs/2026-10-22-music-trigger-pass/cerberus-vae-iii/runtime-before.json.gz",
+        "--coverage",
+        "progress_logs/2026-10-22-music-trigger-pass/cerberus-vae-iii/trusted-controller-coverage.json",
+        "--out",
+        "progress_logs/2026-10-22-music-trigger-pass/cerberus-vae-iii/feedback-before-music-only.json.gz"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "progress_logs/2026-10-22-music-trigger-pass/cerberus-vae-iii/feedback-before-music-only.json.gz",
+      "result": "0 compatible, 3 missing; 162 unscored."
+    },
+    {
+      "command": [
+        "python3",
+        "tools/encounter_audio_evidence.py",
+        "evaluate",
+        "--ledger",
+        "progress_logs/2026-10-22-music-trigger-pass/cerberus-vae-iii/audio-ledger-music-only.json.gz",
+        "--candidate",
+        "progress_logs/2026-10-22-music-trigger-pass/cerberus-vae-iii/runtime-final.json.gz",
+        "--coverage",
+        "progress_logs/2026-10-22-music-trigger-pass/cerberus-vae-iii/trusted-controller-coverage.json",
+        "--out",
+        "progress_logs/2026-10-22-music-trigger-pass/cerberus-vae-iii/feedback-final-music-only.json.gz"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "progress_logs/2026-10-22-music-trigger-pass/cerberus-vae-iii/feedback-final-music-only.json.gz",
+      "result": "3 compatible, 0 missing; 162 unscored. All native media-choice results remain unknown."
+    },
+    {
+      "command": [
+        "python3",
+        "tools/encounter_audio_evidence.py",
+        "evaluate",
+        "--ledger",
+        "progress_logs/2026-10-22-music-trigger-pass/cerberus-vae-iii/audio-ledger-music-only.json.gz",
+        "--candidate",
+        "progress_logs/2026-10-22-music-trigger-pass/cerberus-vae-iii/runtime-removed.json.gz",
+        "--coverage",
+        "progress_logs/2026-10-22-music-trigger-pass/cerberus-vae-iii/trusted-controller-coverage.json",
+        "--out",
+        "progress_logs/2026-10-22-music-trigger-pass/cerberus-vae-iii/feedback-removed-music-only.json.gz"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "progress_logs/2026-10-22-music-trigger-pass/cerberus-vae-iii/feedback-removed-music-only.json.gz",
+      "result": "0 compatible, 3 missing while all declared gameplay checks still pass."
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/game",
+        "./v2/internal/bap",
+        "-run",
+        "Test(Cerberus|OrdinaryStrikePresentationSourceAndColdRegistration)",
+        "-count=1",
+        "-v"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "progress_logs/2026-10-22-music-trigger-pass/cerberus-vae-iii/controls/final-focused-regression.log.gz",
+      "result": "21 top-level checks pass, including 4 new serving-path music tests and 1 archived report driver; final source restored."
+    }
+  ],
+  "remaining_gaps": [
+    "Original retail activation and full allowed mask remain unrecovered; event policy is a stated best-effort reconstruction.",
+    "Native eligibility and required State producer remain unresolved; no independent selection/video clock anchor.",
+    "Earlier music/startup and shared ambient controller alias ownership remain qualified.",
+    "Native release audibility and tails are not validated by offline publication.",
+    "No VO, wave, reward or separate Taken policy change."
+  ]
+}

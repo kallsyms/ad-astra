@@ -1,0 +1,56 @@
+package bap
+
+import (
+	"encoding/json"
+	"os"
+	"testing"
+
+	"github.com/kallsyms/ad-astra/v2/internal/game"
+)
+
+// This explicit effect-projector probe adds coverage absent from the original
+// full traversal: that path did not actually emit refresh before owned wake.
+// These are counterfactual snapshots, not additional original retail inputs.
+func TestAudioCanaryMusicRefreshPrerequisites(t *testing.T) {
+	var results []map[string]any
+	for _, test := range []struct {
+		name           string
+		ascended, wake bool
+		wantMusic      bool
+	}{
+		{"pre-ascent-refresh", false, false, false},
+		{"prewake-refresh", true, false, false},
+		{"earned-wake-refresh", true, true, true},
+	} {
+		snapshot := map[string]any{"scene": "warbase", "gateScanned": true, "warbaseReached": true, "prebossCleared": true, "ascended": test.ascended, "wakeScanned": test.wake}
+		commands, err := gardensSpireEffects(game.Command{Type: "encounter.activate", Objective: "refresh"}, snapshot)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var observed []SequenceSensorState
+		var otherPresentation []string
+		for _, command := range commands {
+			if command.Family == 5 && command.Name == "seq_music_warbase" {
+				observed = append(observed, command.State.(SequenceSensorState))
+			}
+			if command.Family == 5 && command.Name != "seq_music_warbase" {
+				otherPresentation = append(otherPresentation, command.Name)
+			}
+		}
+		passed := len(observed) == 0
+		if test.wantMusic {
+			passed = len(observed) == 1 && observed[0].Marker == 0 && len(observed[0].Arguments) == 1 && observed[0].Arguments[0] == 3
+		}
+		passed = passed && len(otherPresentation) == 0
+		results = append(results, map[string]any{"id": test.name, "passed": passed, "observed_music": observed, "other_presentation": otherPresentation, "expected_music": test.wantMusic, "runtime_kind": "production_effect_projector_counterfactual"})
+	}
+	data, err := json.MarshalIndent(map[string]any{"checks": results, "basis": "Original ordinary197 retained mask1-to3 wake authority; earned restoration must not expose a future input", "limits": []string{"Direct production effect projection; no real native refresh packet or scene admission", "Not an argument-to-audible-segment oracle"}}, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if path := os.Getenv("D1_AUDIO_PREWAKE_OUT"); path != "" {
+		if err := os.WriteFile(path, append(data, '\n'), 0644); err != nil {
+			t.Fatal(err)
+		}
+	}
+}

@@ -1,0 +1,259 @@
+{
+  "evidence_status": "Previous chunk model output, not independently verified ground truth. Re-evaluate inferred map IDs and causal explanations against current imagery.",
+  "last_location": {
+    "time_seconds": 509,
+    "region": "Iron Line",
+    "map_bubble": 9,
+    "visible_landmarks": [
+      "Rocky interior beyond the blue-lit circular passage",
+      "Pale illuminated rock faces on the left",
+      "Dark structural masses ahead",
+      "Small upright work lights",
+      "Objective marker toward the right"
+    ],
+    "player_xyz": null,
+    "uncertainty": [
+      "The region follows the recent readable Iron Line banner and supplied map-9 alias.",
+      "The player is not registered to S020, S031 or another exact feature.",
+      "Open the Gate remains displayed; no gate interaction or completion is demonstrated.",
+      "The final second through 510 is not supplied."
+    ]
+  },
+  "recent_events": [
+    {
+      "id": "e32",
+      "start_seconds": 493,
+      "end_seconds": 496,
+      "kind": "movement",
+      "description": "The view returns to first person beside a Ride Sparrow prompt, establishing dismount. Super Charged appears as the player runs up the metal ramp toward another circular opening.",
+      "evidence_frames": [
+        493,
+        494,
+        495,
+        496
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "No super activation occurs; the recharge threshold's precise cause and time are not shown."
+      ]
+    },
+    {
+      "id": "e33",
+      "start_seconds": 497,
+      "end_seconds": 501,
+      "kind": "movement",
+      "description": "The player turns through the tunnel junction and runs along another upward metal passage with circular ribs, pipes, edge lights and equipment ahead.",
+      "evidence_frames": [
+        497,
+        498,
+        499,
+        500,
+        501
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The region banner begins near the end of this movement; exact bubble acceptance remains unresolved."
+      ]
+    },
+    {
+      "id": "e34",
+      "start_seconds": 499,
+      "end_seconds": 499,
+      "kind": "environment",
+      "description": "A global HUD notice reports Taken forces corrupting the area while the player travels through the tunnel.",
+      "evidence_frames": [
+        499
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The notice does not classify every nearby actor or establish a mission encounter trigger."
+      ]
+    },
+    {
+      "id": "e35",
+      "start_seconds": 502,
+      "end_seconds": 503,
+      "kind": "environment",
+      "description": "The Iron Line, Meridian Bay, Mars region banner is readable. A centered Respawning Restricted notification appears as the player moves between equipment toward a blue-lit circular mechanism.",
+      "evidence_frames": [
+        502,
+        503
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Banner, restriction presentation and native map entry need not occur simultaneously."
+      ]
+    },
+    {
+      "id": "e36",
+      "start_seconds": 503,
+      "end_seconds": 506,
+      "kind": "environment",
+      "description": "The blue-lit circular mechanism fills the view. By 506, a rocky space is visible through the surrounding segmented structure and the player advances through the opening.",
+      "evidence_frames": [
+        503,
+        504,
+        505,
+        506
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The sequence is consistent with a nearby shutter opening, but player motion and partial views prevent measuring its independent motion or exact opening time. No interaction prompt or manual door action is shown."
+      ]
+    },
+    {
+      "id": "e37",
+      "start_seconds": 504,
+      "end_seconds": 508,
+      "kind": "dialogue_subtitle",
+      "description": "A displayed Ghost subtitle interprets the newly available passage as an invitation to enter.",
+      "evidence_frames": [
+        504,
+        505,
+        506,
+        507,
+        508
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The subtitle supports the passage interpretation but does not identify the controlling trigger."
+      ]
+    },
+    {
+      "id": "e38",
+      "start_seconds": 505,
+      "end_seconds": 505,
+      "kind": "objective",
+      "description": "Open the Gate is first sampled as the current objective while the player approaches the blue-lit circular opening.",
+      "evidence_frames": [
+        505
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The objective title does not establish that the nearby circular opening is the gate it refers to."
+      ]
+    },
+    {
+      "id": "e39",
+      "start_seconds": 507,
+      "end_seconds": 509,
+      "kind": "movement",
+      "description": "The player continues into the rocky interior with the rifle ready, looking past pale rock faces, dark structural pieces and small upright lights toward an objective marker on the right.",
+      "evidence_frames": [
+        507,
+        508,
+        509
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "No gate-terminal interaction, subsequent combat or objective completion is shown before coverage ends."
+      ]
+    }
+  ],
+  "recent_movement": [
+    {
+      "start_seconds": 493,
+      "end_seconds": 501,
+      "description": "Dismount beside the tunnel ramp and proceed on foot through connected metal passages, turning through a junction and climbing toward equipment under bright vertical lights. S026 identifies the authored gatehouse travel destination, rather than a point demonstrably reached in these frames.",
+      "region": null,
+      "map_bubble": null,
+      "feature_ids": [
+        "S026"
+      ],
+      "controller_ids": [
+        "33ccb0f0:32:9",
+        "33ccb0f0:29:46",
+        "33ccb0f0:55:92"
+      ],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        493,
+        494,
+        495,
+        496,
+        497,
+        498,
+        499,
+        500,
+        501
+      ],
+      "uncertainty": [
+        "S026 is explicitly on map 9, but its use as a destination does not place the player at its coordinates. Native bubble acceptance may precede the readable banner."
+      ]
+    },
+    {
+      "start_seconds": 502,
+      "end_seconds": 506,
+      "description": "Enter the banner-identified Iron Line area, move between equipment and approach the blue-lit circular passage. Continue through its segmented rim toward rocky interior space. S045 is a candidate dialogue volume for this approach, retaining map -1; S031 is a separate map-9 wall-objective trigger candidate and is not proven crossed here.",
+      "region": "Iron Line",
+      "map_bubble": 9,
+      "feature_ids": [
+        "S045",
+        "S031"
+      ],
+      "controller_ids": [
+        "33ccb0f0:29:46",
+        "33ccb0f0:55:92",
+        "3d68033c:5:13",
+        "33ccb0f0:32:13",
+        "33ccb0f0:29:47"
+      ],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        502,
+        503,
+        504,
+        505,
+        506
+      ],
+      "uncertainty": [
+        "The regional banner supports map 9 through the supplied alias. It does not resolve S045's map or establish S031 sensor acceptance."
+      ]
+    },
+    {
+      "start_seconds": 507,
+      "end_seconds": 509,
+      "description": "Proceed into the rocky Iron Line interior, facing dark structural masses between pale rock faces and small work lights, with the objective marker to the right. S020 and S031 describe the candidate wall-directed objective area ahead, not a measured player location.",
+      "region": "Iron Line",
+      "map_bubble": 9,
+      "feature_ids": [
+        "S020",
+        "S031"
+      ],
+      "controller_ids": [
+        "33ccb0f0:32:13",
+        "33ccb0f0:29:47"
+      ],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        507,
+        508,
+        509
+      ],
+      "uncertainty": [
+        "The marker cannot be registered to S020 from the image alone. No subsequent wall or terminal interaction is visible."
+      ]
+    }
+  ],
+  "unresolved": [
+    "The apparent tower defeats do not establish complete squad clearance, defender provenance or combat gating of terminal use.",
+    "Several defenders first become visible after turns or elevation changes; these observations do not identify spawn times.",
+    "The terminal interaction is visibly completed, but its native acceptance, processing completion and phase transition timestamps remain separate unknowns.",
+    "S473 and S474 are nearby map-14 button origins. S474's dg_m05_mesa_ghost binding supports the terminal association, but the selected runtime object and phase-4 slot binding are not directly proven.",
+    "S035, ap_alarm_mesa, resource 3d68033c:44:41/source_tag 80d0bbac, remains map -1 at authored [406.2898,-144.8927,53.1537]. Its proximity and native name do not establish alarm activation or sound.",
+    "The matching terminal and gatehouse subtitle resources strengthen sequence identification, but do not establish their native producers, arming times or complete causal chains.",
+    "The route's exact transition from map 14 to map 9 is unresolved within the connector. The readable banner cannot substitute for a native bubble-entry timestamp.",
+    "The gatehouse travel trigger 33ccb0f0:29:46 references bubble 33ccb0f0:55:92. It must remain distinct from wall trigger 33ccb0f0:29:47 and volume S031.",
+    "S031 spans authored bounds [-1.8435,-168.2944,49.7104] to [112.6287,-60.9768,101.7104]; these bounds do not prove player entry, floor height or active acceptance.",
+    "S030, phase_6_gatehouse.sv_mars_m5_gatehouse_climax_so, resource 33ccb0f0:58:56/source_tag 80d0bb85/map 9, overlaps the broader gatehouse area. Its geometry alone does not establish the respawn restriction condition or a combat activation.",
+    "S045 and its sequence controller retain map -1. Their names and coordinate proximity cannot resolve that scope.",
+    "The circular opening at 503\u2013506 is not proven to be the gate named by Open the Gate, nor is its opening cause established.",
+    "The Taken corruption notice at 499 is global environmental information; it does not classify all actors encountered during the ride or imply a mission-specific wave.",
+    "Other-player proximity, death, revive and Orb of Light notices do not establish fireteam membership or shared mission progress.",
+    "Earlier continuity uncertainties about prior triggers and encounters remain unresolved where the current interval supplies no new discriminating evidence.",
+    "Native execution can be armed before visible playback; accepted sensor timing, HUD presentation and apparent visual entry may differ."
+  ]
+}

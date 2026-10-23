@@ -1,0 +1,33 @@
+import pathlib,json,gzip,hashlib,collections
+root=pathlib.Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/buried-city');out=root/'durable';out.mkdir(exist_ok=True)
+def write(n,d):
+ b=(json.dumps(d,indent=2)+'\n').encode();(out/n).write_bytes(gzip.compress(b,mtime=0) if n.endswith('.gz') else b)
+def strip(v):
+ if isinstance(v,dict):return {k:strip(x) for k,x in v.items() if k!='text'}
+ if isinstance(v,list):return [strip(x) for x in v]
+ return v
+bundle=json.loads((root/'mission-bundle-full-text.json').read_text());write('mission-audio-bundle.json.gz',strip(bundle))
+for vid in ['1oN5QYmoZLc','VkGgRLo0Czk','ALMtzGcK3Es']:write(vid+'-matches.json.gz',json.loads((root/(vid+'-matches.json')).read_text()))
+for n in ['climax-verified-semantics.json','80d0058f-verified-semantics.json','80ac2625-verified-semantics.json']:write(n+'.gz',json.loads((root/n).read_text()))
+graphpath=pathlib.Path('/home/nickgregory/d1-buried-city195-static-20261012-mars/source-evidence/mission-encounter-graph.json');g=json.loads(graphpath.read_text())
+rows=[]
+for c in g['controllers']:
+ if c['key'] in ['c588d132','d3b45b3e','338ed9cb','c473ae50']:
+  r={k:v for k,v in c.items() if k not in ['scopes','sensor_reference_candidates']};r['source_references']=c.get('sensor_reference_candidates',[]);rows.append(r)
+write('scoped-encounter-controllers.json.gz',dict(source=str(graphpath),sha256=hashlib.sha256(graphpath.read_bytes()).hexdigest(),controllers=rows))
+volumes=[]
+for d in g['definitions'].values():
+ for v in d.get('volumes',[]):
+  volumes.append(dict(resource=d['tag'],resource_sha256=d['sha256'],**v))
+write('source-volumes.json.gz',dict(volumes=volumes,limits=['Source bounds and policy points are not observed player positions or safe floors.']))
+controllers=[]
+inv=json.load(gzip.open('/tmp/d1-story-av-20261022/buried-city/binding-inventory.json.gz','rt'))
+for r in inv:
+ if r['catalog']=='buried-city' and r['family'] in [5,6,11,40]:
+  controllers.append(dict(key=f'{r["key"]}:{r["family"]}:{r["index"]}',name=r['name'],bindings=r['binding_definitions'],scopes=r['scopes']))
+write('presentation-census.json.gz',dict(controllers=controllers,counts=dict(collections.Counter(str(r['key'].split(':')[1]) for r in controllers)),limits=['Includes unrelated public/shared prefabs. Mission causal ownership is separately reviewed.']))
+frames=[]
+media=pathlib.Path('/mnt/nas/srv/tmp/d1-story-av-20261022/media/buried-city')
+for path in [*media.glob('context/*/receipt.json'),*media.glob('dense/*/receipt.json')]:
+ r=json.loads(path.read_text());r['review_status']='all generated contact sheets actually visually inspected';r['receipt_path']=str(path);frames.append(r)
+write('video-frame-review-receipts.json.gz',dict(frame_receipts=frames,limits=['Requested recording frame times; separate from source packet and synthetic runtime clocks.']))

@@ -1,0 +1,209 @@
+{
+  "refined_events": [
+    {
+      "time_bounds": [
+        468,
+        474
+      ],
+      "exact_visible_evidence": "Combat occurs below and beside the broad central ramp. The large rectangular red gate is above the ramp. Living enemies appear near the ramp and adjacent pillars; these views do not establish their entry point."
+    },
+    {
+      "time_bounds": [
+        486,
+        488
+      ],
+      "exact_visible_evidence": "The player advances up the central ramp, aims upward at a Legionary at 487, then faces the upper landing at 488. A bright effect and disappearance from view suggest a kill, but a complete death animation is not resolved."
+    },
+    {
+      "time_bounds": [
+        489,
+        500
+      ],
+      "exact_visible_evidence": "The player approaches the rectangular gate's central circular lock, then turns among white cover, pillars and cylindrical machinery. The distant mechanical face visible at 499 is a separate sightline from the close side-platform face subsequently approached."
+    },
+    {
+      "time_bounds": [
+        501,
+        509
+      ],
+      "exact_visible_evidence": "The player approaches a raised side platform beside large horizontal pipes and rock. A small circular recess/face is ahead at 501\u2013503. Several enemies occupy the platform by 503; combat and blue ability effects obscure the area at 504\u2013506. At 507\u2013509 a large solid-looking circular mechanical face is behind living armored enemies. Their presence before the face is clear; passage through its plane is not securely resolved."
+    },
+    {
+      "time_bounds": [
+        510,
+        516
+      ],
+      "exact_visible_evidence": "The camera turns downward toward a living enemy below the platform, and the player fires at 511. At 513\u2013515 the view returns toward the central ramp and opposite white cover; another target is fired upon. Frame 516 is black, preventing confirmation of that target's fate."
+    },
+    {
+      "time_bounds": [
+        530,
+        550
+      ],
+      "exact_visible_evidence": "After a dark frame at 530, the player advances along the central ramp. An enemy is clearly visible beside the far white cover at 534. Sustained combat follows around that cover, with rock and a tall pillar to the right. At 548\u2013550 the camera turns and acquires another living enemy near a flared pillar and horizontal pipework. These are contacts and reacquisitions, not observed portal entries."
+    },
+    {
+      "time_bounds": [
+        560,
+        568
+      ],
+      "exact_visible_evidence": "At 561 a Legionary approaches near white cover with the rectangular red gate behind it. Close-range shooting and melee follow. The actor falls at 564 and lies on the floor at 565. The player reloads and faces the gate through 568."
+    },
+    {
+      "time_bounds": [
+        569,
+        575
+      ],
+      "exact_visible_evidence": "A character-menu transition appears at 569, with the character/equipment screen visible at 570. Gameplay resumes at 571. 'OPEN THE GATE' appears at 572. Through 575 the player faces the closed rectangular gate and changes weapons. No living enemy or later portal entry is shown."
+    }
+  ],
+  "portal_associations": [
+    {
+      "observation_interval": [
+        499,
+        499
+      ],
+      "association": "unknown",
+      "supporting_landmarks": [
+        "A distant mechanical face lies beyond a bank of circular cylinder ends.",
+        "A tall pillar stands to its right, establishing a cross-arena sightline."
+      ],
+      "contradictions": [
+        "The face is distant and partly obstructed.",
+        "Neither render's complete arrangement of approach, cover and surrounding rock can be established here; assigning Q from circular shape alone would be insufficient."
+      ],
+      "boundary_crossing_observed": false,
+      "camera_registration": false
+    },
+    {
+      "observation_interval": [
+        501,
+        509
+      ],
+      "association": "P",
+      "confidence": "provisional",
+      "supporting_landmarks": [
+        "The fight occupies a raised platform with an exposed edge/drop, consistent with P's elevated approach.",
+        "The approach and cover cluster sit immediately before the circular opening, consistent with P's cramped platform arrangement.",
+        "The nearby rock and platform relationship supports P more than Q's broader floor approach."
+      ],
+      "contradictions": [
+        "The proposed cameras do not reproduce the gameplay views.",
+        "Prominent retail pipework and the exact cover silhouettes are not sufficiently reproduced to establish a registered match.",
+        "Q cannot be eliminated solely from these partial renders."
+      ],
+      "boundary_crossing_observed": false,
+      "boundary_crossing_detail": "Enemies occupy the recess/platform vicinity and subsequently stand farther forward, but the samples do not securely show an identifiable actor departing across an unobstructed opening plane.",
+      "camera_registration": false
+    },
+    {
+      "observation_interval": [
+        534,
+        568
+      ],
+      "association": "unknown",
+      "supporting_landmarks": [
+        "Contacts occur around the central ramp's upper landing and tall white cover.",
+        "A large rock and tall pillar flank the landing.",
+        "The later turned view includes a flared pillar and horizontal pipes."
+      ],
+      "contradictions": [
+        "No portal threshold is visible with an actor crossing it.",
+        "Similar pillars, machinery and cover elsewhere in the arena prevent assigning these actors to P or Q.",
+        "A camera turn does not establish a new arrival."
+      ],
+      "boundary_crossing_observed": false,
+      "camera_registration": false
+    }
+  ],
+  "door_changes": [
+    {
+      "seconds": [
+        501,
+        502,
+        503
+      ],
+      "visible_state": "The side-platform rear feature appears dark/recessed and partly obstructed. A fully exposed solid disk is less evident than at 507.",
+      "nearby_living_actors": "Enemies are visible around the recess and platform by 503.",
+      "ambiguity": "Darkness, actor occlusion and changing perspective prevent treating this as a precisely timed, confirmed open state."
+    },
+    {
+      "seconds": [
+        504,
+        505,
+        506,
+        507,
+        508,
+        509
+      ],
+      "visible_state": "Effects obscure the intervening views; a solid-looking circular mechanical surface is clearly apparent at 507\u2013509.",
+      "nearby_living_actors": "Living enemies remain directly in front of it at 507\u2013509.",
+      "ambiguity": "An apparent change to a solid face is compatible with enemies remaining alive. The exact closing instant and physical collision state are not observable."
+    },
+    {
+      "seconds": [
+        492,
+        493,
+        494,
+        495,
+        568,
+        571,
+        572,
+        573,
+        574,
+        575
+      ],
+      "visible_state": "The large rectangular red gate and its circular lock remain visibly closed.",
+      "nearby_living_actors": "An enemy fights in front of this gate at 561\u2013564; none is visible in the post-menu samples.",
+      "ambiguity": "This gate is distinct from the side-platform circular face. The objective marker does not itself demonstrate opening or an enemy-release condition."
+    }
+  ],
+  "death_and_arrival_intervals": [
+    {
+      "last_observed_death": "487\u2013488: possible kill; target disappears amid a bright effect, without an unequivocal complete death sequence.",
+      "first_contact_or_entry": "Enemies clearly occupy the side platform by 503; possible actor visibility begins earlier in 501\u2013502.",
+      "timing_actually_measurable": false,
+      "reason": "There is no confirmed final death, full clear or observed first threshold crossing, and 475\u2013485 are unsupplied."
+    },
+    {
+      "last_observed_death": "514\u2013515: damage is visible, but death is unconfirmed before the black frame at 516.",
+      "first_contact_or_entry": "A later enemy is clearly visible at 534 near white cover.",
+      "timing_actually_measurable": false,
+      "reason": "517\u2013529 are absent. Neither the prior target's death nor the later actor's entry is shown."
+    },
+    {
+      "last_observed_death": "545\u2013547: the heavily engaged actor visibly slumps/falls beside the white cover.",
+      "first_contact_or_entry": "A living enemy is acquired in the turned view at 550; a close approaching Legionary is visible at 561.",
+      "timing_actually_measurable": false,
+      "reason": "Acquisition does not establish arrival. Other enemies may already be present; 551\u2013559 are absent."
+    },
+    {
+      "last_observed_death": "564\u2013565: the close Legionary falls and is subsequently visible prone on the floor.",
+      "first_contact_or_entry": "None shown afterward through 575.",
+      "timing_actually_measurable": false,
+      "reason": "This is the latest visible death, not proof of a full clear. No later portal entry is seen."
+    }
+  ],
+  "menu_limits": {
+    "visible_menu_interval": [
+      569,
+      570
+    ],
+    "post_menu_interval": [
+      571,
+      575
+    ],
+    "limits": [
+      "The 534\u2013568 contacts precede the explicitly visible menu.",
+      "The blackout at 516 does not establish a menu, death, reset or uninterrupted gameplay.",
+      "The equipment screen cannot reveal enemy movement or door state during its display.",
+      "No post-menu enemy contact or portal crossing is visible in the supplied frames."
+    ]
+  },
+  "hypotheses_remaining": [
+    "The 501\u2013509 side platform is provisionally associated with P; the anonymous, unregistered renders do not establish a unique match.",
+    "Enemies may have emerged from its rear opening, but standing before it and later moving forward do not securely establish a threshold crossing.",
+    "Later contacts could include surviving actors or unobserved arrivals. Their origin and identity continuity remain unresolved.",
+    "A solid-looking door face coexists with living enemies. These images support no full-clear rule, activation rule, causal gate or gameplay timer."
+  ]
+}

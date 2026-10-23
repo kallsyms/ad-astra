@@ -1,0 +1,139 @@
+package bap
+
+import (
+	"bufio"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"io"
+	"os"
+	"testing"
+)
+
+// Export-only decoder of independently recorded hardware input/output. This
+// neither runs nor supplies expected behavior from the candidate mission.
+func TestLastArraySecondPassOriginalCensus(t *testing.T) {
+	path := "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/last-array/capture-source/corrected/decrypted_bap.jsonl"
+	source, err := os.Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer source.Close()
+	digest := sha256.New()
+	scanner := bufio.NewScanner(io.TeeReader(source, digest))
+	scanner.Buffer(make([]byte, 4096), 4<<20)
+	for scanner.Scan() {
+		frame, err := parseFixtureFrame(scanner.Bytes())
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		payloadSHA := sha256.Sum256(frame.Payload)
+		row := map[string]any{"frame": frame.FrameOrder, "context": frame.Context, "payload_sha256": hex.EncodeToString(payloadSHA[:])}
+		if frame.ID == int(MsgSelectedAccountReq) {
+			request, err := ParseSelectedAccountRequest(frame.Payload)
+			if err != nil {
+				continue
+			}
+			row["kind"], row["direction"], row["body_hex"] = request.Kind, "input", hex.EncodeToString(request.Body)
+			switch request.Kind {
+			case SAIncident:
+				incident, err := DecodeStoryIncident(request.Body)
+				if err != nil {
+					t.Fatal(frame.FrameOrder, err)
+				}
+				row["incident"] = incident
+				if owner, key, err := DecodeSensorIncident2665(incident); err == nil {
+					row["trigger"], row["trigger_owner"] = key, owner
+				}
+			case SAKind06:
+				update, err := DecodeStorySense(request.Body)
+				if err != nil {
+					t.Fatal(frame.FrameOrder, err)
+				}
+				var selected []map[string]any
+				for _, record := range update.Records {
+					if record.Sensor.Key != 0x85639457 && record.Sensor.Key != 0xead551eb && record.Sensor.Key != 0xf9e600a7 {
+						continue
+					}
+					decoded := map[string]any{"record": record}
+					if record.Sensor.Variant == 1 {
+						state, valid := record.SquadState()
+						decoded["squad_state"], decoded["typed_valid"] = state, valid
+					}
+					if record.Sensor.Variant == 4 {
+						state, valid := record.ObjectState()
+						decoded["object_state"], decoded["typed_valid"] = state, valid
+					}
+					selected = append(selected, decoded)
+				}
+				if len(selected) == 0 {
+					continue
+				}
+				row["prefix"], row["records"] = update.Prefix, selected
+			default:
+				continue
+			}
+		} else if frame.ID == int(MsgSelectedAccountResp) {
+			response, err := ParseSelectedAccountResponse(frame.Payload)
+			if err != nil || response.RowKind != SASensorAuthUpdate {
+				continue
+			}
+			stream, err := parseSensorInitializationRecords(response.Body)
+			if err != nil {
+				t.Fatal(frame.FrameOrder, err)
+			}
+			var selected []map[string]any
+			for _, record := range stream.Records {
+				if record.Key.Key != 0x85639457 && record.Key.Key != 0xead551eb && record.Key.Key != 0xf9e600a7 && record.Key.Key != 0x41d61611 && record.Key.Key != 0x34e80eed {
+					continue
+				}
+
+				decoded := map[string]any{"sensor": record.Key, "bits": record.Bits, "raw_hex": hex.EncodeToString(record.Data)}
+				if record.Key.Variant == 5 && record.Bits > 2 {
+					if record.Key.Key != 0xf9e600a7 && record.Key.Key != 0x85639457 && record.Key.Key != 0xead551eb {
+						continue
+					}
+					state, err := decodeRetailPresentationSequence(record.initialSensorRecord)
+					if err != nil {
+						t.Fatal(frame.FrameOrder, record.Key, err)
+					}
+					decoded["sequence_state"] = state
+				} else if record.Key.Variant == 2 && record.Bits > 2 {
+					decoded["enabled"] = darkWithinAVActorEnabled(t, record.initialSensorRecord)
+				} else if record.Key.Variant == 1 && record.Bits > 2 {
+					reader := newBubbleReader(record.Data)
+					decoded["reset"], decoded["present"] = reader.bit(), reader.bit()
+					fields, err := scanSelectedSchemaState(reader, 0x8080071e, -1, 0, true)
+					if err != nil {
+						decoded["decode_error"] = err.Error()
+					}
+					decoded["native_fields"] = fields
+					if err == nil {
+						decoded["desired_counts"] = lastArrayAVWrittenCounts(t, record.initialSensorRecord)
+					}
+				}
+				selected = append(selected, decoded)
+			}
+			if len(selected) == 0 {
+				continue
+			}
+			row["direction"], row["header"], row["records"], row["body_hex"] = "output", stream.Header, selected, hex.EncodeToString(response.Body)
+		} else {
+			continue
+		}
+		data, err := json.Marshal(row)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Logf("LAST_ARRAY_SECOND_PASS_ROW %s", data)
+	}
+	if err := scanner.Err(); err != nil {
+		t.Fatal(err)
+	}
+	actual := hex.EncodeToString(digest.Sum(nil))
+	if actual != "b765d8e7d40af5b03039808da617b5117d952712ee64072533152b86b7727b4b" {
+		t.Fatal("corrected full original source changed", actual)
+	}
+	t.Logf("LAST_ARRAY_SECOND_PASS_SOURCE_SHA256 %s", actual)
+}

@@ -1,0 +1,726 @@
+{
+  "banks": [
+    {
+      "controller": "9ed3bc2b:5:0",
+      "bank_tag": "80fe1894",
+      "bank_sha256": "29ecc0e80749ccda10c36acdea8b786d8cab6b6ba89b3a6f08a70e35fe7c203d",
+      "events": [
+        {
+          "descriptor": "80fe1887",
+          "role": "primary",
+          "event": "52ea40a0",
+          "actions": [
+            {
+              "id": "1e40aa9a",
+              "type": "CAkActionPlay",
+              "fields": [
+                {
+                  "offset": "705",
+                  "type": "tid",
+                  "name": "idExt",
+                  "value": "216598846"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "descriptor": "80fe1887",
+          "role": "secondary",
+          "event": "cc3d86cc",
+          "actions": [
+            {
+              "id": "00fe0f10",
+              "type": "CAkActionStop",
+              "fields": [
+                {
+                  "offset": "745",
+                  "type": "tid",
+                  "name": "idExt",
+                  "value": "216598846"
+                },
+                {
+                  "offset": "751",
+                  "type": "u8",
+                  "name": "pID",
+                  "value": "14",
+                  "valuefmt": "0x0E [DelayTime]"
+                },
+                {
+                  "offset": "753",
+                  "type": "uni",
+                  "name": "pValue",
+                  "value": "70000"
+                },
+                {
+                  "offset": "752",
+                  "type": "u8",
+                  "name": "pID",
+                  "value": "15",
+                  "valuefmt": "0x0F [TransitionTime]"
+                },
+                {
+                  "offset": "757",
+                  "type": "uni",
+                  "name": "pValue",
+                  "value": "5000"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "controller_choice_joins": [],
+      "limits": [
+        "Version 89 only; trees must reach their declared depth and own every record.",
+        "XML field naming is inherited from wwiser; raw tree topology is independently checked.",
+        "Tree reachability does not establish server activation, audible playback, or a fixed delay.",
+        "Controller joins require a direct source descriptor referencing this bank's payload hash; event-to-tree reachability remains separate.",
+        "Unscoped same-Switch candidates are retained as possible global relationships, not direct playback ownership or proof of absence."
+      ]
+    },
+    {
+      "controller": "9ed3bc2b:5:1",
+      "bank_tag": "80fe1896",
+      "bank_sha256": "b3311bb21240de97ab2c83fa9bef364361eaaec5b19caff199a70dc2f48e022a",
+      "events": [
+        {
+          "descriptor": "80fe1888",
+          "role": "primary",
+          "event": "606cb48e",
+          "actions": [
+            {
+              "id": "39653a7a",
+              "type": "CAkActionPlay",
+              "fields": [
+                {
+                  "offset": "8750",
+                  "type": "tid",
+                  "name": "idExt",
+                  "value": "825374301"
+                }
+              ]
+            },
+            {
+              "id": "20a74553",
+              "type": "CAkActionSetState",
+              "fields": [
+                {
+                  "offset": "8773",
+                  "type": "tid",
+                  "name": "idExt",
+                  "value": "0"
+                },
+                {
+                  "offset": "8780",
+                  "type": "tid",
+                  "name": "ulStateGroupID",
+                  "value": "3610188607"
+                },
+                {
+                  "offset": "8784",
+                  "type": "tid",
+                  "name": "ulTargetStateID",
+                  "value": "1651971902"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "descriptor": "80fe1888",
+          "role": "secondary",
+          "event": "523c04ee",
+          "actions": [
+            {
+              "id": "354f7cc8",
+              "type": "CAkActionSetSwitch",
+              "fields": [
+                {
+                  "offset": "8645",
+                  "type": "tid",
+                  "name": "idExt",
+                  "value": "0"
+                },
+                {
+                  "offset": "8652",
+                  "type": "tid",
+                  "name": "ulSwitchGroupID",
+                  "value": "2724869341"
+                },
+                {
+                  "offset": "8656",
+                  "type": "tid",
+                  "name": "ulSwitchStateID",
+                  "value": "788884573"
+                }
+              ]
+            },
+            {
+              "id": "3695104b",
+              "type": "CAkActionStop",
+              "fields": [
+                {
+                  "offset": "8671",
+                  "type": "tid",
+                  "name": "idExt",
+                  "value": "825374301"
+                },
+                {
+                  "offset": "8677",
+                  "type": "u8",
+                  "name": "pID",
+                  "value": "14",
+                  "valuefmt": "0x0E [DelayTime]"
+                },
+                {
+                  "offset": "8678",
+                  "type": "uni",
+                  "name": "pValue",
+                  "value": "20000"
+                }
+              ]
+            },
+            {
+              "id": "3edc880c",
+              "type": "CAkActionSetState",
+              "fields": [
+                {
+                  "offset": "8699",
+                  "type": "tid",
+                  "name": "idExt",
+                  "value": "0"
+                },
+                {
+                  "offset": "8706",
+                  "type": "tid",
+                  "name": "ulStateGroupID",
+                  "value": "3610188607"
+                },
+                {
+                  "offset": "8710",
+                  "type": "tid",
+                  "name": "ulTargetStateID",
+                  "value": "930712164"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "controller_choice_joins": [
+        {
+          "controller": "9ed3bc2b:5:1",
+          "name": "venus_m06_music_cue1",
+          "argument_index": 0,
+          "allowed_mask_bit": 1,
+          "game_sync": {
+            "group": "a26a34dd",
+            "type": 0
+          },
+          "value_hash": "4c66e1f7",
+          "predicate_reference": {
+            "key": "9ed3bc2b",
+            "packed": "37000029",
+            "family": 55,
+            "unknown_08": 0,
+            "index": 41
+          },
+          "tree_object_id": "3132365d",
+          "paths": [
+            {
+              "keys": [
+                "4c66e1f7",
+                "2ca33bdb"
+              ],
+              "audio_node_id": "00000000",
+              "leaf_index": 8
+            }
+          ],
+          "source_bank_evidence": {
+            "status": "direct_descriptor_bank",
+            "matching_descriptors": [
+              {
+                "descriptor": "80fe1888",
+                "bank_tag": "80fe1896",
+                "bank_sha256": "b3311bb21240de97ab2c83fa9bef364361eaaec5b19caff199a70dc2f48e022a"
+              }
+            ],
+            "other_direct_banks": [],
+            "unresolved_descriptors": []
+          }
+        },
+        {
+          "controller": "9ed3bc2b:5:1",
+          "name": "venus_m06_music_cue1",
+          "argument_index": 0,
+          "allowed_mask_bit": 2,
+          "game_sync": {
+            "group": "a26a34dd",
+            "type": 0
+          },
+          "value_hash": "419c2c76",
+          "predicate_reference": {
+            "key": "9ed3bc2b",
+            "packed": "37000029",
+            "family": 55,
+            "unknown_08": 0,
+            "index": 41
+          },
+          "tree_object_id": "3132365d",
+          "paths": [
+            {
+              "keys": [
+                "419c2c76",
+                "2ca33bdb"
+              ],
+              "audio_node_id": "22e211a2",
+              "leaf_index": 7
+            }
+          ],
+          "source_bank_evidence": {
+            "status": "direct_descriptor_bank",
+            "matching_descriptors": [
+              {
+                "descriptor": "80fe1888",
+                "bank_tag": "80fe1896",
+                "bank_sha256": "b3311bb21240de97ab2c83fa9bef364361eaaec5b19caff199a70dc2f48e022a"
+              }
+            ],
+            "other_direct_banks": [],
+            "unresolved_descriptors": []
+          }
+        },
+        {
+          "controller": "9ed3bc2b:5:1",
+          "name": "venus_m06_music_cue1",
+          "argument_index": 0,
+          "allowed_mask_bit": 4,
+          "game_sync": {
+            "group": "a26a34dd",
+            "type": 0
+          },
+          "value_hash": "bed9fdf0",
+          "predicate_reference": {
+            "key": "9ed3bc2b",
+            "packed": "37000029",
+            "family": 55,
+            "unknown_08": 0,
+            "index": 41
+          },
+          "tree_object_id": "3132365d",
+          "paths": [
+            {
+              "keys": [
+                "bed9fdf0",
+                "2ca33bdb"
+              ],
+              "audio_node_id": "0744bbf7",
+              "leaf_index": 9
+            }
+          ],
+          "source_bank_evidence": {
+            "status": "direct_descriptor_bank",
+            "matching_descriptors": [
+              {
+                "descriptor": "80fe1888",
+                "bank_tag": "80fe1896",
+                "bank_sha256": "b3311bb21240de97ab2c83fa9bef364361eaaec5b19caff199a70dc2f48e022a"
+              }
+            ],
+            "other_direct_banks": [],
+            "unresolved_descriptors": []
+          }
+        },
+        {
+          "controller": "9ed3bc2b:5:1",
+          "name": "venus_m06_music_cue1",
+          "argument_index": 0,
+          "allowed_mask_bit": 8,
+          "game_sync": {
+            "group": "a26a34dd",
+            "type": 0
+          },
+          "value_hash": "bed9fdf1",
+          "predicate_reference": {
+            "key": "9ed3bc2b",
+            "packed": "37000029",
+            "family": 55,
+            "unknown_08": 0,
+            "index": 41
+          },
+          "tree_object_id": "3132365d",
+          "paths": [
+            {
+              "keys": [
+                "bed9fdf1",
+                "2ca33bdb"
+              ],
+              "audio_node_id": "358b80f2",
+              "leaf_index": 10
+            }
+          ],
+          "source_bank_evidence": {
+            "status": "direct_descriptor_bank",
+            "matching_descriptors": [
+              {
+                "descriptor": "80fe1888",
+                "bank_tag": "80fe1896",
+                "bank_sha256": "b3311bb21240de97ab2c83fa9bef364361eaaec5b19caff199a70dc2f48e022a"
+              }
+            ],
+            "other_direct_banks": [],
+            "unresolved_descriptors": []
+          }
+        },
+        {
+          "controller": "9ed3bc2b:5:1",
+          "name": "venus_m06_music_cue1",
+          "argument_index": 0,
+          "allowed_mask_bit": 16,
+          "game_sync": {
+            "group": "a26a34dd",
+            "type": 0
+          },
+          "value_hash": "2f056c5d",
+          "predicate_reference": {
+            "key": "9ed3bc2b",
+            "packed": "37000029",
+            "family": 55,
+            "unknown_08": 0,
+            "index": 41
+          },
+          "tree_object_id": "3132365d",
+          "paths": [],
+          "source_bank_evidence": {
+            "status": "direct_descriptor_bank",
+            "matching_descriptors": [
+              {
+                "descriptor": "80fe1888",
+                "bank_tag": "80fe1896",
+                "bank_sha256": "b3311bb21240de97ab2c83fa9bef364361eaaec5b19caff199a70dc2f48e022a"
+              }
+            ],
+            "other_direct_banks": [],
+            "unresolved_descriptors": []
+          }
+        }
+      ],
+      "limits": [
+        "Version 89 only; trees must reach their declared depth and own every record.",
+        "XML field naming is inherited from wwiser; raw tree topology is independently checked.",
+        "Tree reachability does not establish server activation, audible playback, or a fixed delay.",
+        "Controller joins require a direct source descriptor referencing this bank's payload hash; event-to-tree reachability remains separate.",
+        "Unscoped same-Switch candidates are retained as possible global relationships, not direct playback ownership or proof of absence."
+      ]
+    },
+    {
+      "controller": "9ed3bc2b:5:2",
+      "bank_tag": "81656ce2",
+      "bank_sha256": "0669f8d09ab69d42cdcdf9734b614b504c73b95cc8d9dae7ab82c75d7bb50383",
+      "events": [
+        {
+          "descriptor": "80fe1889",
+          "role": "primary",
+          "event": "8fb0226d",
+          "actions": [
+            {
+              "id": "343010af",
+              "type": "CAkActionPlay",
+              "fields": [
+                {
+                  "offset": "6088",
+                  "type": "tid",
+                  "name": "idExt",
+                  "value": "739155868"
+                }
+              ]
+            },
+            {
+              "id": "2bb96990",
+              "type": "CAkActionSetState",
+              "fields": [
+                {
+                  "offset": "6111",
+                  "type": "tid",
+                  "name": "idExt",
+                  "value": "0"
+                },
+                {
+                  "offset": "6118",
+                  "type": "tid",
+                  "name": "ulStateGroupID",
+                  "value": "3610188607"
+                },
+                {
+                  "offset": "6122",
+                  "type": "tid",
+                  "name": "ulTargetStateID",
+                  "value": "1651971902"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "descriptor": "80fe1889",
+          "role": "secondary",
+          "event": "b6ef3faf",
+          "actions": [
+            {
+              "id": "0046c2e3",
+              "type": "CAkActionSetSwitch",
+              "fields": [
+                {
+                  "offset": "6158",
+                  "type": "tid",
+                  "name": "idExt",
+                  "value": "0"
+                },
+                {
+                  "offset": "6165",
+                  "type": "tid",
+                  "name": "ulSwitchGroupID",
+                  "value": "2724869341"
+                },
+                {
+                  "offset": "6169",
+                  "type": "tid",
+                  "name": "ulSwitchStateID",
+                  "value": "788884573"
+                }
+              ]
+            },
+            {
+              "id": "33af045f",
+              "type": "CAkActionStop",
+              "fields": [
+                {
+                  "offset": "6184",
+                  "type": "tid",
+                  "name": "idExt",
+                  "value": "739155868"
+                },
+                {
+                  "offset": "6190",
+                  "type": "u8",
+                  "name": "pID",
+                  "value": "14",
+                  "valuefmt": "0x0E [DelayTime]"
+                },
+                {
+                  "offset": "6191",
+                  "type": "uni",
+                  "name": "pValue",
+                  "value": "20000"
+                }
+              ]
+            },
+            {
+              "id": "2508429c",
+              "type": "CAkActionSetState",
+              "fields": [
+                {
+                  "offset": "6212",
+                  "type": "tid",
+                  "name": "idExt",
+                  "value": "0"
+                },
+                {
+                  "offset": "6219",
+                  "type": "tid",
+                  "name": "ulStateGroupID",
+                  "value": "3610188607"
+                },
+                {
+                  "offset": "6223",
+                  "type": "tid",
+                  "name": "ulTargetStateID",
+                  "value": "930712164"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "controller_choice_joins": [
+        {
+          "controller": "9ed3bc2b:5:2",
+          "name": "venus_m06_music_cue2",
+          "argument_index": 0,
+          "allowed_mask_bit": 1,
+          "game_sync": {
+            "group": "a26a34dd",
+            "type": 0
+          },
+          "value_hash": "4c66e1f7",
+          "predicate_reference": {
+            "key": "9ed3bc2b",
+            "packed": "3a00002a",
+            "family": 58,
+            "unknown_08": 0,
+            "index": 42
+          },
+          "tree_object_id": "2c0e9f9c",
+          "paths": [
+            {
+              "keys": [
+                "4c66e1f7",
+                "00000000"
+              ],
+              "audio_node_id": "00000000",
+              "leaf_index": 9
+            }
+          ],
+          "source_bank_evidence": {
+            "status": "direct_descriptor_bank",
+            "matching_descriptors": [
+              {
+                "descriptor": "80fe1889",
+                "bank_tag": "81656ce2",
+                "bank_sha256": "0669f8d09ab69d42cdcdf9734b614b504c73b95cc8d9dae7ab82c75d7bb50383"
+              }
+            ],
+            "other_direct_banks": [],
+            "unresolved_descriptors": []
+          }
+        },
+        {
+          "controller": "9ed3bc2b:5:2",
+          "name": "venus_m06_music_cue2",
+          "argument_index": 0,
+          "allowed_mask_bit": 2,
+          "game_sync": {
+            "group": "a26a34dd",
+            "type": 0
+          },
+          "value_hash": "419c2c76",
+          "predicate_reference": {
+            "key": "9ed3bc2b",
+            "packed": "3a00002b",
+            "family": 58,
+            "unknown_08": 0,
+            "index": 43
+          },
+          "tree_object_id": "2c0e9f9c",
+          "paths": [
+            {
+              "keys": [
+                "419c2c76",
+                "2ca33bdb"
+              ],
+              "audio_node_id": "3cd5a9d7",
+              "leaf_index": 8
+            }
+          ],
+          "source_bank_evidence": {
+            "status": "direct_descriptor_bank",
+            "matching_descriptors": [
+              {
+                "descriptor": "80fe1889",
+                "bank_tag": "81656ce2",
+                "bank_sha256": "0669f8d09ab69d42cdcdf9734b614b504c73b95cc8d9dae7ab82c75d7bb50383"
+              }
+            ],
+            "other_direct_banks": [],
+            "unresolved_descriptors": []
+          }
+        },
+        {
+          "controller": "9ed3bc2b:5:2",
+          "name": "venus_m06_music_cue2",
+          "argument_index": 0,
+          "allowed_mask_bit": 4,
+          "game_sync": {
+            "group": "a26a34dd",
+            "type": 0
+          },
+          "value_hash": "bed9fdf0",
+          "predicate_reference": {
+            "key": "9ed3bc2b",
+            "packed": "3a00002c",
+            "family": 58,
+            "unknown_08": 0,
+            "index": 44
+          },
+          "tree_object_id": "2c0e9f9c",
+          "paths": [
+            {
+              "keys": [
+                "bed9fdf0",
+                "2ca33bdb"
+              ],
+              "audio_node_id": "29a7aab4",
+              "leaf_index": 10
+            }
+          ],
+          "source_bank_evidence": {
+            "status": "direct_descriptor_bank",
+            "matching_descriptors": [
+              {
+                "descriptor": "80fe1889",
+                "bank_tag": "81656ce2",
+                "bank_sha256": "0669f8d09ab69d42cdcdf9734b614b504c73b95cc8d9dae7ab82c75d7bb50383"
+              }
+            ],
+            "other_direct_banks": [],
+            "unresolved_descriptors": []
+          }
+        },
+        {
+          "controller": "9ed3bc2b:5:2",
+          "name": "venus_m06_music_cue2",
+          "argument_index": 0,
+          "allowed_mask_bit": 8,
+          "game_sync": {
+            "group": "a26a34dd",
+            "type": 0
+          },
+          "value_hash": "2f056c5d",
+          "predicate_reference": {
+            "key": "9ed3bc2b",
+            "packed": "37000028",
+            "family": 55,
+            "unknown_08": 0,
+            "index": 40
+          },
+          "tree_object_id": "2c0e9f9c",
+          "paths": [
+            {
+              "keys": [
+                "2f056c5d",
+                "2ca33bdb"
+              ],
+              "audio_node_id": "17697267",
+              "leaf_index": 7
+            }
+          ],
+          "source_bank_evidence": {
+            "status": "direct_descriptor_bank",
+            "matching_descriptors": [
+              {
+                "descriptor": "80fe1889",
+                "bank_tag": "81656ce2",
+                "bank_sha256": "0669f8d09ab69d42cdcdf9734b614b504c73b95cc8d9dae7ab82c75d7bb50383"
+              }
+            ],
+            "other_direct_banks": [],
+            "unresolved_descriptors": []
+          }
+        }
+      ],
+      "limits": [
+        "Version 89 only; trees must reach their declared depth and own every record.",
+        "XML field naming is inherited from wwiser; raw tree topology is independently checked.",
+        "Tree reachability does not establish server activation, audible playback, or a fixed delay.",
+        "Controller joins require a direct source descriptor referencing this bank's payload hash; event-to-tree reachability remains separate.",
+        "Unscoped same-Switch candidates are retained as possible global relationships, not direct playback ownership or proof of absence."
+      ]
+    }
+  ],
+  "limits": [
+    "Direct source descriptor/bank joins only. Necessary game-sync conditions are not proof of the native callback or audible timing.",
+    "Intro secondary has70s native delay and5s transition; dock/Ketch secondary Stop20s. No host timer.",
+    "Cue1 endingSwitch has no explicit bank path, so no new start-mask16 policy. Cue2 ending is owned by secondary event."
+  ]
+}

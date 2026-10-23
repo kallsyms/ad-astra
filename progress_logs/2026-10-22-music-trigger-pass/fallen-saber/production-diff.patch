@@ -1,0 +1,528 @@
+--- a/v2/internal/bap/fallen_saber.go
++++ b/v2/internal/bap/fallen_saber.go
+@@ -33,6 +33,10 @@
+ 	spec := fallenSaberSpec()
+ 	if sleeperQuest {
+ 		spec.Definition = game.FallenSaberSleeperQuestDefinition
++		spec.Effects = fallenSaberGameplayEffects
++		spec.Initialize = func(scene packageSceneDefinition) ([]namedSensorInitialState, []storySensorCommand, error) {
++			return fallenSaberInitialFor(scene, false)
++		}
+ 	}
+ 	return activityDefinition{
+ 		Kind: "fallen-saber", Catalog: "fallen-saber", WorldCatalog: "patrol_world", Destination: "cosmodrome",
+@@ -166,12 +170,23 @@
+ }
+ 
+ func fallenSaberInitial(scene packageSceneDefinition) ([]namedSensorInitialState, []storySensorCommand, error) {
++	return fallenSaberInitialFor(scene, true)
++}
++
++func fallenSaberInitialFor(scene packageSceneDefinition, ordinaryMusic bool) ([]namedSensorInitialState, []storySensorCommand, error) {
+ 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
+ 		Registries: []uint32{strikeCommonRegistry, saberScenario, saberWarsat, saberBunker, saberArena},
+ 		Lifetime:   fallenSaberLifetime(0), EnableTriggers: true,
+ 	})
+ 	if err != nil {
+ 		return nil, nil, err
++	}
++	if ordinaryMusic {
++		music, err := stoppedSequenceInitialCommands(scene, 0x43d0e587, "cue1", "cue2")
++		if err != nil {
++			return nil, nil, err
++		}
++		commands = append(commands, music...)
+ 	}
+ 	commands, err = ordinaryStrikePresentationInitial("fallen-saber", scene, commands)
+ 	if err != nil {
+@@ -258,6 +273,38 @@
+ }
+ 
+ func fallenSaberEffects(command game.Command, state map[string]any) ([]storySensorCommand, error) {
++	commands, err := fallenSaberGameplayEffects(command, state)
++	if err != nil {
++		return nil, err
++	}
++	return append(commands, fallenSaberMusicState(state)...), nil
++}
++
++// These controller choices are lower-confidence reconstructions from sparse
++// waveform candidates and visible combat context. No argument choices are
++// authored. Stops precede the active controller because both native banks
++// share a music-active State; internal release timing belongs to Wwise.
++func fallenSaberMusicState(state map[string]any) []storySensorCommand {
++	scene, observed := state["scene"].(string)
++	if !observed || scene == "" {
++		return nil
++	}
++	combat, boss := false, false
++	if state["completed"] != true && state["interrupted"] != true {
++		combat = scene == "warsat" && state["phase"] == "warsat" ||
++			scene == "bunker" && state["phase"] == "carry" && state["arcHallStarted"] == true && state["musicArcCarried"] == true
++		boss = scene == "arena" && state["phase"] == "boss"
++	}
++	if boss {
++		return []storySensorCommand{stopSequenceCommand(0x43d0e587, "cue2"), primarySequenceCommand(0x43d0e587, "cue1", 0)}
++	}
++	if combat {
++		return []storySensorCommand{stopSequenceCommand(0x43d0e587, "cue1"), primarySequenceCommand(0x43d0e587, "cue2", 0)}
++	}
++	return []storySensorCommand{stopSequenceCommand(0x43d0e587, "cue1"), stopSequenceCommand(0x43d0e587, "cue2")}
++}
++
++func fallenSaberGameplayEffects(command game.Command, state map[string]any) ([]storySensorCommand, error) {
+ 	if commands, handled, err := ordinaryStrikePresentationCommands("fallen-saber", command.Type+"/"+command.Objective); handled {
+ 		return commands, err
+ 	}
+@@ -265,6 +312,9 @@
+ 	case "objective.activate":
+ 		return fallenSaberObjective(command.Objective, state)
+ 	case "encounter.activate":
++		if command.Objective == "music-state" {
++			return nil, nil
++		}
+ 		if command.Objective == "warsat_retry" {
+ 			var commands []storySensorCommand
+ 			for wave := 1; wave <= 3; wave++ {
+--- a/v2/internal/game/fallen_saber_definition.go
++++ b/v2/internal/game/fallen_saber_definition.go
+@@ -30,10 +30,14 @@
+ 		source = "(function(ctx) { (" + source + ")(ctx, {sleeperQuest:true}); })"
+ 	}
+ 	source = fmt.Sprintf("var FallenSaberDownloadDurationMillis = %d;\n", FallenSaberDownloadDurationMillis) + source
++	encounters := []string{"presentation/arrival", "presentation/warsat-access", "presentation/boss-intro", "presentation/complete", "warsat_retry", "warsat_wave_1", "warsat_wave_2", "warsat_wave_3", "bunker_defense", "arc_hall", "arena_guards", "saber", "boss_phase_1", "boss_phase_2"}
++	if !sleeperQuest {
++		encounters = append(encounters, "music-state")
++	}
+ 	definition := Definition{Activity: "fallen-saber", Source: AuthoredStrikeScript(source), Commands: []CommandCapability{
+ 		{Type: "objective.activate", Names: []string{"approach", "warsat_deploy", "warsat", "shore_scan", "reach_bunker", "bunker", "coolant", "carry", "arena", "saber"}},
+ 		{Type: "objective.complete", Names: []string{"warsat", "shore_scan", "bunker", "coolant", "carry", "saber"}},
+-		{Type: "encounter.activate", Names: []string{"presentation/arrival", "presentation/warsat-access", "presentation/boss-intro", "presentation/complete", "warsat_retry", "warsat_wave_1", "warsat_wave_2", "warsat_wave_3", "bunker_defense", "arc_hall", "arena_guards", "saber", "boss_phase_1", "boss_phase_2"}},
++		{Type: "encounter.activate", Names: encounters},
+ 		{Type: "activity.stats", Names: []string{"current"}},
+ 		{Type: "strike.quest.credit", Names: []string{"saber.complete"}},
+ 		{Type: "activity.complete", Names: []string{"fallen-saber"}},
+--- a/v2/internal/game/scripts/fallen_saber.js
++++ b/v2/internal/game/scripts/fallen_saber.js
+@@ -1,5 +1,6 @@
+ (function(ctx, options) {
+     function present(id) { if (!options.sleeperQuest) MissionCommon.presentation(ctx, id); }
++    function refreshMusic() { if (!options.sleeperQuest) ctx.emit("encounter.activate", {id:"music-state"}); }
+     options = options || {};
+     var common = AuthoredStrikeCommon;
+     // Reconstructed occupied maximum budget, independent of native capture.
+@@ -142,6 +143,7 @@
+         ctx.state.bunkerCleared = {};
+         ctx.state.arcHallStarted = false;
+         ctx.state.arcHallCleared = {};
++        ctx.state.musicArcCarried = false;
+         objective("bunker_defense", "bunker");
+         ctx.emit("encounter.activate", {id:"bunker_defense"});
+     }
+@@ -174,6 +176,7 @@
+         ctx.state.shoreScanComplete = false;
+         ctx.state.arcHallStarted = false;
+         ctx.state.arcHallCleared = {};
++        ctx.state.musicArcCarried = false;
+     });
+     ctx.on("activity.ready", function() {
+         if (ctx.state.phase === "loading") {
+@@ -201,6 +204,7 @@
+             if (ctx.state.arcHallStarted) ctx.emit("encounter.activate", {id:"arc_hall"});
+         }
+         else if (event.id === "arena" && ctx.state.phase === "reach_arena") beginArena();
++        refreshMusic();
+         if (ctx.state.presentationArrivalPending) {
+             present("arrival");
+             delete ctx.state.presentationArrivalPending;
+@@ -282,6 +286,14 @@
+     ctx.on("strike.object", function(event) {
+         if (event.name === "seraph_carry") {
+             var carry = common.observeCarry(ctx, event);
++            if (carry && !options.sleeperQuest && ctx.state.phase === "carry") {
++                var held = carry.hasLiveEntity && carry.hasParent && carry.parentPlayerSensor &&
++                    carry.parentCharacterKey !== "0000000000000000";
++                if (ctx.state.musicArcCarried !== !!held) {
++                    ctx.state.musicArcCarried = !!held;
++                    refreshMusic();
++                }
++            }
+             // The original TTK guide places the Exploders after pickup.
+             // A fresh, current bound-parent report must identify an admitted
+             // fireteam player; proximity, a live loose charge and stale parent
+@@ -342,8 +354,10 @@
+         delete ctx.state.shoreScanSequence;
+         if (ctx.state.phase === "warsat") ctx.emit("objective.activate", {id:"warsat"});
+         if (ctx.state.phase === "shore_scan" && !ctx.state.interrupted) prepareShoreScan();
++        refreshMusic();
+     });
+     ctx.on("combat.report", function(event) {
++        var wasInterrupted = ctx.state.interrupted;
+         if (MissionCommon.accountCombat(ctx.state, event, MissionCommon.strikeCombat))
+             MissionCommon.emitCombat(ctx, event, MissionCommon.strikeCombat);
+         if (MissionCommon.isCheckpointWipe(event) && !ctx.state.completed) {
+@@ -354,12 +368,14 @@
+                 if (ctx.state.phase === "warsat") ctx.emit("objective.activate", {id:"warsat"});
+             }
+         }
++        if (!wasInterrupted && ctx.state.interrupted) refreshMusic();
+     });
+     ctx.on("player.respawned", function(event) {
+         if (event.checkpointCancelled === true) {
+             if (event.scene === MissionCommon.checkpointScene(ctx.state) && event.epoch === ctx.state.sceneEpoch) {
+                 MissionCommon.finishCheckpointCancellation(ctx.state, event);
+                 ctx.state.interrupted = false;
++                refreshMusic();
+             }
+             return;
+         }
+@@ -372,6 +388,7 @@
+             delete ctx.state.warsatSequence;
+             delete ctx.state.shoreScanSequence;
+             if (ctx.state.phase === "warsat") ctx.emit("objective.activate", {id:"warsat"});
++            refreshMusic();
+         }
+     });
+     ctx.on("strike.checkpoint.retry", function(event) {
+--- a/v2/internal/bap/fallen_saber_music_test.go
++++ b/v2/internal/bap/fallen_saber_music_test.go
+@@ -0,0 +1,284 @@
++package bap
++
++import (
++	"context"
++	"encoding/json"
++	"fmt"
++	"reflect"
++	"testing"
++	"time"
++
++	"github.com/kallsyms/ad-astra/v2/internal/game"
++)
++
++func saberMusicState(t *testing.T, trial *earnedCheckpointTrial, want string) []storySensorCommand {
++	t.Helper()
++	commands, err := trial.spec.Effects(game.Command{Type: "objective.activate", Objective: "carry"}, trial.runtime.Snapshot().State)
++	if err != nil || len(commands) == 0 {
++		t.Fatal("real carry-objective projection missing", err)
++	}
++	var music []storySensorCommand
++	active := ""
++	for _, command := range commands {
++		if command.Family != 5 || command.Name != "cue1" && command.Name != "cue2" {
++			continue
++		}
++		music = append(music, command)
++		state := command.State.(SequenceSensorState)
++		if len(state.Arguments) != 0 {
++			t.Fatal("source controller has no exported argument choice", command)
++		}
++		if state.Marker == 0 {
++			active += command.Name
++		}
++	}
++	if len(music) != 2 || active != want {
++		t.Fatal("earned music policy mismatch", trial.runtime.Snapshot().State, want, music)
++	}
++	if want != "" && music[0].State.(SequenceSensorState).Marker != SequenceStoppedMarker {
++		t.Fatal("shared-State inactive stop was ordered after active Play")
++	}
++	return music
++}
++
++func saberMusicCarry(trial *earnedCheckpointTrial, generation int, parent bool) {
++	trial.t.Helper()
++	data := map[string]any{"name": "seraph_carry", "generation": generation, "authorityGeneration": 4,
++		"hasLiveEntity": true, "hasParent": parent, "parentIsSelectedCharacter": parent, "parentCharacterKey": "2000000011f35ec8",
++		"parentPlayerSensor": map[string]any{"registry": 0x4786c0e0, "family": 12, "index": 5}}
++	if !parent {
++		data["parentCharacterKey"] = "0000000000000000"
++		delete(data, "parentPlayerSensor")
++	}
++	trial.send("strike.object", data)
++}
++
++func runSaberMusicMission(t *testing.T, verify bool) {
++	t.Helper()
++	trial := newEarnedCheckpointTrial(t, fallenSaberDefinition(), fallenSaberSpec())
++	last := 0
++	var emissions []map[string]any
++	observe := func(label, want string) {
++		t.Helper()
++		if verify {
++			saberMusicState(t, trial, want)
++		}
++		snapshot := trial.runtime.Snapshot()
++		for _, pending := range snapshot.Pending[last:] {
++			if pending.Type != "objective.activate" && pending.Type != "objective.complete" && pending.Type != "encounter.activate" ||
++				len(pending.Objective) >= 7 && pending.Objective[:7] == "strike." {
++				continue
++			}
++			commands, err := trial.spec.Effects(pending, snapshot.State)
++			if err != nil {
++				t.Fatal(err)
++			}
++			for _, command := range commands {
++				if command.Family != 5 {
++					continue
++				}
++				key, err := command.sensorKey("fallen-saber")
++				if err != nil {
++					t.Fatal(err)
++				}
++				state := command.State.(SequenceSensorState)
++				emissions = append(emissions, map[string]any{"controller_key": fmt.Sprintf("%08x:5:%d", key.Key, key.Index),
++					"controller_name": command.Name, "marker": state.Marker, "arguments": state.Arguments,
++					"scene": snapshot.State["scene"], "source": label})
++			}
++		}
++		last = len(snapshot.Pending)
++	}
++	// The evidence export remains diagnostic on the old-source control. The
++	// second test below makes missing production music an executable failure.
++	trial.send("strike.scene.ready", map[string]any{"id": "warsat"})
++	observe("await-ghost", "")
++	trial.send("strike.object", map[string]any{"name": "warsat_ghost", "atUnixMilli": 1000, "generation": 4, "authorityGeneration": 4,
++		"authorityInteractionRevision": 1, "authorityInteractionActive": false, "interactionRevision": 1, "interactionActive": true})
++	trial.send("strike.monitor", map[string]any{"name": "warsat_ring", "count": 1, "atUnixMilli": 1000})
++	observe("earned-warsat-defense", "cue2")
++	earnSaberCheckpointCapture(trial)
++	observe("capture-complete", "")
++	trial.send("strike.ghost-link", map[string]any{"name": "shore_ghost", "restartRevision": 1, "authorityRevision": 1, "scanning": false, "normalizedProgress": 1.05})
++	trial.send("strike.scene.ready", map[string]any{"id": "bunker"})
++	trial.clear("sq_mind_a_fodder", "sq_mind_a_fallen", "sq_mind_a_fallen_1", "sq_mind_a_fallen_anchor")
++	trial.send("strike.object", map[string]any{"name": "coolant", "generation": 4, "authorityGeneration": 4, "hasLiveEntity": false, "boundDead": true})
++	observe("carry-without-parent", "")
++	saberMusicCarry(trial, 3, true)
++	observe("stale-parent", "")
++	saberMusicCarry(trial, 4, true)
++	observe("carried-arc-hall", "cue2")
++	trial.send("strike.observation.restarted", nil)
++	observe("observer-restart-retains-carry-music", "cue2")
++	saberMusicCarry(trial, 4, false)
++	observe("accepted-drop", "")
++	saberMusicCarry(trial, 4, true)
++	observe("accepted-pickup", "cue2")
++	trial.send("strike.object", map[string]any{"name": "deposit", "generation": 4, "authorityGeneration": 4,
++		"authorityInteractionRevision": 2, "authorityInteractionActive": false, "interactionRevision": 2, "interactionActive": true})
++	trial.send("strike.scene.ready", map[string]any{"id": "arena"})
++	observe("arena-guards", "")
++	trial.clear("sq_intro_servitor_1", "sq_intro_servitor_2")
++	observe("earned-boss", "cue1")
++	trial.killFixed(40, "saber")
++	observe("boss-death", "")
++	trial.send("mission.countdown.elapsed", nil)
++	if trial.runtime.Snapshot().State["phase"] != "postgame" {
++		t.Fatal("music diagnostic changed the real mission route", trial.runtime.Snapshot().State)
++	}
++	data, err := json.Marshal(map[string]any{"runtime_kind": "offline_contract_driver", "presentation_emissions": emissions,
++		"limits": []string{"Real registered script and production effects with synthetic earned inputs", "Sparse music matches remain weak; no audio-clock registration or audible acceptance"}})
++	if err != nil {
++		t.Fatal(err)
++	}
++	t.Logf("SABER_MUSIC_RUNTIME %s", data)
++}
++
++func TestFallenSaberMusicFullRuntimeEvidence(t *testing.T) {
++	runSaberMusicMission(t, false)
++}
++
++func TestFallenSaberMusicEarnedWarsatCarryBossAndCleanup(t *testing.T) {
++	runSaberMusicMission(t, true)
++}
++
++func TestFallenSaberMusicRetainsBossAgeAcrossActualReplacementAndRetry(t *testing.T) {
++	trial, store := saberAudioArenaTrial(t, false)
++	saberMusicState(t, trial, "")
++	trial.clear("sq_intro_servitor_1")
++	saberMusicState(t, trial, "")
++	trial.clear("sq_intro_servitor_2")
++	music := saberMusicState(t, trial, "cue1")
++	saved := trial.runtime.Snapshot()
++	reopened, err := game.OpenDefinition(t.Context(), saved.ID, saved.Owner, trial.spec.Definition(), store)
++	if err != nil {
++		t.Fatal(err)
++	}
++	trial.runtime = reopened
++	trial.send("strike.observation.restarted", nil)
++	saberMusicState(t, trial, "cue1")
++	selection := installedStrikeActivities[285].Selection
++	main := newPeerPublicationSession(t, NewRegistry(), nil, t.Name())
++	_, _ = main.resourceActivity.selectActivity(selection)
++	activity := &activityInstance{kind: "fallen-saber", id: t.Name(), game: trial.runtime, policy: &trial.activity}
++	main.activity = activity
++	primary, _ := admitGeneratedMissionForTest(t, main, "saber-music-primary", selection)
++	if err := primary.attachGeneratedMission("fallen-saber"); err != nil {
++		t.Fatal(err)
++	}
++	prepare := func(session *Session) {
++		t.Helper()
++		scene, err := destinationPackageScene("fallen-saber", 40)
++		if err != nil {
++			t.Fatal(err)
++		}
++		if err := fallenSaberDefinition().Mission.InitializeScene(session.selectedCore, scene); err != nil {
++			t.Fatal(err)
++		}
++		session.selectedCore.Published, session.selectedCore.ClientSceneInitialized = true, true
++		session.towerBubble.current = &bubbleReference{Index: 40}
++		admitStrikePresentationSceneForTest(t, session)
++		session.outbound = make(chan outboundBatch, 8)
++		session.conn = &storyPartialWriteConn{}
++		session.cryptoReady, session.crypto = true, newSessionCryptoFromPlaintext(sessionPlaintext())
++	}
++	publication := 0
++	project := func(session *Session, id string, commands []storySensorCommand) {
++		t.Helper()
++		publication++
++		id = fmt.Sprintf("%s-%d", id, publication)
++		_, err := runEchoOptionalPublication(t, session, func(ctx context.Context) error { return activity.projectStoryCommands(ctx, id, commands) })
++		if err != nil {
++			t.Fatal(err)
++		}
++	}
++	prepare(primary)
++	project(primary, "boss-music", music)
++	key := StorySensorKey{0x43d0e587, 5, 0}
++	before := primary.selectedCore.MissionAuthority[key].(SequenceSensorState)
++	primary.closed.Store(true)
++	replacement, _ := admitGeneratedMissionForTest(t, main, "saber-music-replacement", selection)
++	if err := replacement.attachGeneratedMission("fallen-saber"); err != nil {
++		t.Fatal(err)
++	}
++	if replacement.selectedCore == primary.selectedCore || !replacement.selectedCore.ResumedMission {
++		t.Fatal("test did not exercise a replacement core")
++	}
++	prepare(replacement)
++	project(replacement, "restore-boss-music", saberMusicState(t, trial, "cue1"))
++	if after := replacement.selectedCore.MissionAuthority[key].(SequenceSensorState); !reflect.DeepEqual(before, after) || before.StartTick < 0 {
++		t.Fatal("replacement reset active music age", before, after)
++	}
++	// Resume through commands actually emitted by the registered handler. Merely
++	// asking the projector for current state would hide a missing refresh effect.
++	resume := func(label string, data map[string]any) SequenceSensorState {
++		t.Helper()
++		pending := len(trial.runtime.Snapshot().Pending)
++		trial.send("player.respawned", data)
++		snapshot := trial.runtime.Snapshot()
++		var commands []storySensorCommand
++		for _, command := range snapshot.Pending[pending:] {
++			if command.Type != "encounter.activate" || command.Objective != "music-state" {
++				continue
++			}
++			projected, err := trial.spec.Effects(command, snapshot.State)
++			if err != nil {
++				t.Fatal(err)
++			}
++			commands = append(commands, projected...)
++		}
++		if len(commands) == 0 {
++			t.Fatal("accepted resume omitted the music refresh", label)
++		}
++		project(replacement, label, commands)
++		return replacement.selectedCore.MissionAuthority[key].(SequenceSensorState)
++	}
++	trial.death()
++	if got := resume("pending-stop-cancel", map[string]any{"checkpointCancelled": true}); !reflect.DeepEqual(before, got) {
++		t.Fatal("cancellation before stop delivery replaced active age", before, got)
++	}
++	for _, cancelled := range []bool{true, false} {
++		trial.death()
++		project(replacement, "accepted-interruption-stop", saberMusicState(t, trial, ""))
++		if got := replacement.selectedCore.MissionAuthority[key].(SequenceSensorState); got.Marker != SequenceStoppedMarker {
++			t.Fatal("writer did not accept the interruption stop", got)
++		}
++		frame := uint32(before.StartTick + 1000)
++		replacement.restorationWire().restoreSensorClock(sensorClockState{Sequence: frame, Frame: frame, At: time.Now()})
++		trial.send("player.respawned", map[string]any{"checkpointCancelled": cancelled, "epoch": -1})
++		saberMusicState(t, trial, "")
++		trial.send("player.respawned", map[string]any{"checkpointCancelled": cancelled, "scene": "bunker"})
++		saberMusicState(t, trial, "")
++		got := resume(fmt.Sprint("accepted-resume-", cancelled), map[string]any{"checkpointCancelled": cancelled})
++		if got.Marker != 0 || got.StartTick <= before.StartTick {
++			t.Fatal("accepted stop was not followed by a fresh music activation", before, got)
++		}
++		before = got
++		if cancelled {
++			if duplicate := resume("duplicate-cancel", map[string]any{"checkpointCancelled": true}); !reflect.DeepEqual(before, duplicate) {
++				t.Fatal("duplicate cancellation restarted active music", before, duplicate)
++			}
++		}
++	}
++	trial.death()
++	project(replacement, "wipe-stop", saberMusicState(t, trial, ""))
++	trial.resetRetry(40)
++	frame := uint32(before.StartTick + 1000)
++	replacement.restorationWire().restoreSensorClock(sensorClockState{Sequence: frame, Frame: frame, At: time.Now()})
++	saberMusicState(t, trial, "")
++	trial.clear("sq_intro_servitor_1", "sq_intro_servitor_2")
++	project(replacement, "earned-retry-start", saberMusicState(t, trial, "cue1"))
++	if restarted := replacement.selectedCore.MissionAuthority[key].(SequenceSensorState); restarted.StartTick <= before.StartTick {
++		t.Fatal("wipe/retry did not use a new activation after a published stop", before, restarted)
++	}
++	quest := fallenSaberSleeperQuestDefinition()
++	commands, err := quest.Mission.inventorySpec.Effects(game.Command{Type: "objective.activate", Objective: "saber"}, trial.runtime.Snapshot().State)
++	if err != nil || len(commands) == 0 {
++		t.Fatal("Sleeper objective was not projected", err)
++	}
++	for _, command := range commands {
++		if command.Family == 5 && (command.Name == "cue1" || command.Name == "cue2") {
++			t.Fatal("ordinary music leaked to Sleeper286")
++		}
++	}
++}
+--- a/v2/internal/bap/fallen_saber_audio_presentation_test.go
++++ b/v2/internal/bap/fallen_saber_audio_presentation_test.go
+@@ -20,11 +20,11 @@
+ 		t.Fatal(err)
+ 	}
+ 	t.Cleanup(func() { _ = store.Close() })
+-	activity, spec := fallenSaberDefinition(), fallenSaberSpec()
++	activity := fallenSaberDefinition()
+ 	if quest {
+ 		activity = fallenSaberSleeperQuestDefinition()
+-		spec.Definition = game.FallenSaberSleeperQuestDefinition
+ 	}
++	spec := *activity.Mission.inventorySpec
+ 	scenes, err := spec.resolve()
+ 	if err != nil {
+ 		t.Fatal(err)
+@@ -82,7 +82,7 @@
+ 		t.Fatal("guard demand was not actually projected", err)
+ 	}
+ 	for _, command := range guardRefresh {
+-		if command.Family == 5 {
++		if command.Family == 5 && command.State.(SequenceSensorState).Marker != SequenceStoppedMarker {
+ 			t.Fatal("guard projection released a future narrative", command)
+ 		}
+ 	}
+@@ -160,6 +160,9 @@
+ 			t.Fatal(err)
+ 		}
+ 		for _, cue := range commands {
++			if cue.Family == 5 && (cue.Name == "cue1" || cue.Name == "cue2") {
++				continue
++			}
+ 			key, err := cue.sensorKey("fallen-saber")
+ 			if err != nil {
+ 				t.Fatal(err)
+--- a/v2/internal/bap/fallen_saber_shore_scan_native_test.go
++++ b/v2/internal/bap/fallen_saber_shore_scan_native_test.go
+@@ -276,7 +276,16 @@
+ 		return activity.policy.Mission.Input(ctx, activity, session,
+ 			SelectedAccountRequest{Kind: SAKind06, Body: bodies[len(bodies)-1]})
+ 	})
+-	if !errors.Is(err, io.ErrClosedPipe) || len(first) != 3 || first[2].Key != activityScoreboardKey || len(activity.storyPending) != 1 ||
++	// Music cleanup is an additional retained effect. Keep checking the exact
++	// original withdrawal/motion/clock group and the entire frozen retry below.
++	var shore []orderedInitialSensorRecord
++	for _, record := range first {
++		if record.Key == (StorySensorKey{0x43d0e587, 5, 0}) || record.Key == (StorySensorKey{0x43d0e587, 5, 1}) {
++			continue
++		}
++		shore = append(shore, record)
++	}
++	if !errors.Is(err, io.ErrClosedPipe) || len(shore) != 3 || shore[2].Key != activityScoreboardKey || len(activity.storyPending) != 1 ||
+ 		trial.runtime.Snapshot().State["shoreScanComplete"] != true {
+ 		t.Fatal("failed earned-motion publication lost its frozen effect", first, err)
+ 	}

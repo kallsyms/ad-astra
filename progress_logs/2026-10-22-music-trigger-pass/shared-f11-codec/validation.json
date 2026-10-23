@@ -1,0 +1,25 @@
+{
+  "command": "go test -json ./v2/internal/bap -run \"TestMusic|TestStoppedMusic|TestMissionCommand|TestMissionSequence|TestLifetimeCommands|TestStoryObjectiveDelta\" -count=1 -v",
+  "results": {
+    "codec-publication-tests": {
+      "passes": 10,
+      "failed_tests": [],
+      "build_failures": []
+    },
+    "codec-layout-tests": {
+      "passes": 2,
+      "failed_tests": [],
+      "build_failures": []
+    },
+    "codec-recorder-tests": {
+      "passes": 17,
+      "failed_tests": [],
+      "build_failures": []
+    },
+    "codec-final-tests": {
+      "passes": 16,
+      "failed_tests": [],
+      "build_failures": []
+    }
+  }
+}

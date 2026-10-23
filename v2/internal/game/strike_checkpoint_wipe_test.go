@@ -3,15 +3,56 @@ package game_test
 import (
 	"fmt"
 	"reflect"
+	"slices"
 	"testing"
 
 	"github.com/kallsyms/ad-astra/v2/internal/game"
 )
 
+// A retained music refresh is presentation authority, not population admission.
+// Check the entire append so an unexpected gameplay effect cannot hide behind
+// a music prefix or an encounter-only count.
+func assertStrikeCheckpointEffectsAppend(t *testing.T, before, after []game.Command, objectives ...string) {
+	t.Helper()
+	if len(after) < len(before) || !slices.Equal(before, after[:len(before)]) {
+		t.Fatal("checkpoint changed previously pending effects", before, after)
+	}
+	if len(after)-len(before) != len(objectives) {
+		t.Fatal("checkpoint appended effects beyond the exact expected refreshes", after[len(before):], objectives)
+	}
+	for index, objective := range objectives {
+		command := after[len(before)+index]
+		command.ID, command.IssuedAtUnixMilli = "", 0
+		if command != (game.Command{Type: "encounter.activate", Objective: objective}) {
+			t.Fatal("checkpoint emitted an unexpected effect", command, objective)
+		}
+	}
+}
+
 // A truthful solo death is not necessarily a checkpoint wipe. Drive each
 // production strike into a real first combat boundary, then distinguish normal
 // respawn, a surviving party, and the runtime's explicitly qualified team wipe.
 func TestStrikeDeathUsesQualifiedCheckpointWipe(t *testing.T) {
+	type retiredPresentationField struct {
+		name          string
+		before, after any
+	}
+	presentation := map[string]struct {
+		ordinaryRespawn []string
+		cancellation    []string
+		revive          []string
+		retired         []retiredPresentationField
+	}{
+		"will-of-crota":        {ordinaryRespawn: []string{"music-state"}, cancellation: []string{"music-state"}, revive: []string{"music-state"}},
+		"fallen-saber":         {cancellation: []string{"music-state"}, revive: []string{"strike.carry.changed", "music-state"}, retired: []retiredPresentationField{{"musicIntroActive", true, false}}},
+		"fallen-saber-sleeper": {revive: []string{"strike.carry.changed"}},
+		"blighted-chalice":     {revive: []string{"strike.carry.changed"}},
+		"summoning-pits":       {cancellation: []string{"pits_music_gate"}, revive: []string{"pits_music_gate"}},
+		"winters-run":          {cancellation: []string{"music"}, revive: []string{"music"}},
+		"echo-chamber":         {cancellation: []string{"music"}, revive: []string{"strike.carry.changed", "music"}, retired: []retiredPresentationField{{"musicIntroRetired", nil, true}}},
+		"undying":              {ordinaryRespawn: []string{"music-state"}, cancellation: []string{"music-state"}, revive: []string{"music-state"}},
+		"sunless":              {retired: []retiredPresentationField{{"musicMode", "arrival", "stop"}}},
+	}
 	type step struct {
 		kind string
 		data map[string]any
@@ -48,6 +89,7 @@ func TestStrikeDeathUsesQualifiedCheckpointWipe(t *testing.T) {
 		{"shield-chaperone", game.ShieldBrothersShotgunQuestDefinition(), []step{scene("hold")}, "tank"},
 	} {
 		t.Run(trial.name, func(t *testing.T) {
+			music := presentation[trial.name]
 			runtime, err := game.OpenDefinition(t.Context(), t.Name(), "guardian", trial.definition, nil)
 			if err != nil {
 				t.Fatal(err)
@@ -95,8 +137,10 @@ func TestStrikeDeathUsesQualifiedCheckpointWipe(t *testing.T) {
 			assertPhase(false)
 			ordinary := runtime.Snapshot()
 			send("player.respawned", map[string]any{"scene": ordinary.State["scene"], "epoch": ordinary.State["sceneEpoch"]})
-			if after := runtime.Snapshot(); !reflect.DeepEqual(ordinary.State, after.State) || len(after.Pending) != len(ordinary.Pending) {
-				t.Fatal("ordinary respawn changed the surviving encounter", ordinary.State, after.State)
+			afterOrdinaryRespawn := runtime.Snapshot()
+			assertStrikeCheckpointEffectsAppend(t, ordinary.Pending, afterOrdinaryRespawn.Pending, music.ordinaryRespawn...)
+			if !reflect.DeepEqual(ordinary.State, afterOrdinaryRespawn.State) {
+				t.Fatal("ordinary respawn changed the surviving encounter", ordinary.State, afterOrdinaryRespawn.State)
 			}
 			beforeWipe := runtime.Snapshot().State
 			wipe := send("combat.report", map[string]any{"kind": "death", "solo": false, "teamWipe": true, "checkpointWipe": true})
@@ -113,12 +157,27 @@ func TestStrikeDeathUsesQualifiedCheckpointWipe(t *testing.T) {
 			}
 			// A precommit revive cancels only interruption. Native populations,
 			// carry authorization and observation epochs remain the same attempt.
-			markedState := runtime.Snapshot().State
+			// Accepted interruption may retire a finite presentation passage.
+			marked := runtime.Snapshot()
+			markedState := marked.State
+			for _, field := range music.retired {
+				if !reflect.DeepEqual(beforeWipe[field.name], field.before) || !reflect.DeepEqual(markedState[field.name], field.after) {
+					t.Fatal("wipe did not retire exactly the earned presentation passage", field.name, beforeWipe[field.name], markedState[field.name])
+				}
+				beforeWipe[field.name] = field.after
+			}
 			send("player.respawned", map[string]any{"scene": "foreign-scene", "epoch": markedState["sceneEpoch"], "checkpointCancelled": true})
 			assertPhase(true)
+			foreign := runtime.Snapshot()
+			assertStrikeCheckpointEffectsAppend(t, marked.Pending, foreign.Pending)
+			if !reflect.DeepEqual(marked.State, foreign.State) {
+				t.Fatal("foreign cancellation changed interrupted encounter or presentation", marked.State, foreign.State)
+			}
 			send("player.respawned", map[string]any{"scene": markedState["scene"], "epoch": markedState["sceneEpoch"], "checkpointCancelled": true})
 			assertPhase(false)
-			afterCancellation := runtime.Snapshot().State
+			cancelled := runtime.Snapshot()
+			assertStrikeCheckpointEffectsAppend(t, foreign.Pending, cancelled.Pending, music.cancellation...)
+			afterCancellation := cancelled.State
 			beforeWipe["stats"] = afterCancellation["stats"] // The real death still counts.
 			if !reflect.DeepEqual(beforeWipe, afterCancellation) {
 				t.Fatal("precommit cancellation changed live encounter state", beforeWipe, afterCancellation)
@@ -129,21 +188,10 @@ func TestStrikeDeathUsesQualifiedCheckpointWipe(t *testing.T) {
 			assertPhase(true)
 			send("player.respawned", map[string]any{"scene": state["scene"], "epoch": state["sceneEpoch"].(float64) - 1})
 			assertPhase(true)
-			populationCommands := func() int {
-				count := 0
-				for _, command := range runtime.Snapshot().Pending {
-					if command.Type == "encounter.activate" && command.Objective != "strike.carry.changed" {
-						count++
-					}
-				}
-				return count
-			}
-			beforeRevive := populationCommands()
+			beforeRevive := runtime.Snapshot()
 			send("player.respawned", map[string]any{"scene": state["scene"], "epoch": state["sceneEpoch"]})
 			assertPhase(false)
-			if populationCommands() != beforeRevive {
-				t.Fatal("qualified revive restarted a live population")
-			}
+			assertStrikeCheckpointEffectsAppend(t, beforeRevive.Pending, runtime.Snapshot().Pending, music.revive...)
 		})
 	}
 }
@@ -173,7 +221,8 @@ func TestStrikeCancellationPreservesActiveMechanics(t *testing.T) {
 			send("player.respawned", map[string]any{"scene": before["scene"], "epoch": before["sceneEpoch"]})
 			ordinaryRespawn := runtime.Snapshot()
 			before["stats"] = ordinaryRespawn.State["stats"]
-			if !reflect.DeepEqual(before, ordinaryRespawn.State) || len(ordinaryRespawn.Pending) != len(ordinaryDeath.Pending) {
+			assertStrikeCheckpointEffectsAppend(t, ordinaryDeath.Pending, ordinaryRespawn.Pending)
+			if !reflect.DeepEqual(before, ordinaryRespawn.State) {
 				t.Fatal("ordinary teammate respawn changed the surviving attempt", before, ordinaryRespawn.State)
 			}
 			send("combat.report", map[string]any{"kind": "death", "teamWipe": true, "checkpointWipe": true})
@@ -189,7 +238,15 @@ func TestStrikeCancellationPreservesActiveMechanics(t *testing.T) {
 			send("player.respawned", map[string]any{"scene": before["scene"], "epoch": before["sceneEpoch"], "checkpointCancelled": true})
 			after := runtime.Snapshot()
 			before["stats"] = after.State["stats"]
-			if !reflect.DeepEqual(before, after.State) || len(after.Pending) != len(pending.Pending) {
+			var music []string
+			switch name {
+			case "saber-download", "saber-carry":
+				music = []string{"music-state"}
+			case "echo-walls-window":
+				music = []string{"music"}
+			}
+			assertStrikeCheckpointEffectsAppend(t, pending.Pending, after.Pending, music...)
+			if !reflect.DeepEqual(before, after.State) {
 				t.Fatal("cancelled reset changed observations, timers, carries or native outbox", before, after.State)
 			}
 		})

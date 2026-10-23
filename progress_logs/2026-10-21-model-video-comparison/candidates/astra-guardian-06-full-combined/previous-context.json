@@ -1,0 +1,279 @@
+{
+  "evidence_status": "Previous chunk model output, not independently verified ground truth. Re-evaluate inferred map IDs and causal explanations against current imagery.",
+  "last_location": {
+    "time_seconds": 609,
+    "region": "The Divide, snowy exterior entrance overlook",
+    "map_bubble": 12,
+    "visible_landmarks": [
+      "Tall skeletal tower with stacked rounded structures",
+      "Orange light and horizontal red flare near the tower",
+      "Low industrial roofs and distant towers",
+      "Pale residual sky disturbance left of the tall tower",
+      "Snow-covered industrial yard below the elevated view"
+    ],
+    "player_xyz": null,
+    "uncertainty": [
+      "Map 12 is a contextual association from the exterior arrival cluster and continuous route, not a registered player position.",
+      "The precise point reached in the yard is unknown.",
+      "The effect after 609 and any subsequent arrival or encounter are outside the supplied frames."
+    ]
+  },
+  "recent_events": [
+    {
+      "id": "e24",
+      "start_seconds": 587,
+      "end_seconds": 594,
+      "kind": "movement",
+      "description": "The player passes through the doorway into a rounded duct with shallow reflective water and warm standing lights. The route approaches a large backlit fan, then turns right into a smaller side passage before the fan.",
+      "evidence_frames": [
+        587,
+        588,
+        589,
+        590,
+        591,
+        592,
+        593,
+        594
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The player does not visibly pass through the fan. No exit-door opening is shown."
+      ]
+    },
+    {
+      "id": "e25",
+      "start_seconds": 587,
+      "end_seconds": 594,
+      "kind": "dialogue_subtitle",
+      "description": "Ghost remarks on the strength of the Fallen presence and urges the player a little farther, hoping something remains outside.",
+      "evidence_frames": [
+        587,
+        588,
+        589,
+        590,
+        591,
+        592,
+        593,
+        594
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The line begins near the chamber exit, but proximity alone does not identify its trigger."
+      ]
+    },
+    {
+      "id": "e26",
+      "start_seconds": 595,
+      "end_seconds": 596,
+      "kind": "environment",
+      "description": "The side passage leads past rubble, vegetation, and barrels toward daylight. The location title The Divide appears while the player is still near the passage mouth.",
+      "evidence_frames": [
+        595,
+        596
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "HUD title timing does not establish the exact native map-bubble transition."
+      ]
+    },
+    {
+      "id": "e27",
+      "start_seconds": 597,
+      "end_seconds": 600,
+      "kind": "movement",
+      "description": "The player emerges into a snow-covered industrial yard and advances from the entrance apron. The view sweeps between a rounded building on the right, low barriers, ruined structures, and a tall skeletal tower. The location title includes Old Russia, Earth.",
+      "evidence_frames": [
+        597,
+        598,
+        599,
+        600
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The exterior is visible continuously; no loading screen or camera cut is shown."
+      ]
+    },
+    {
+      "id": "e28",
+      "start_seconds": 597,
+      "end_seconds": 604,
+      "kind": "dialogue_subtitle",
+      "description": "Ghost identifies the old Cosmodrome and suggests that a flyable vehicle may remain there.",
+      "evidence_frames": [
+        597,
+        598,
+        599,
+        600,
+        601,
+        602,
+        603,
+        604
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "This establishes displayed dialogue, not a visible vehicle objective update or a completed scan."
+      ]
+    },
+    {
+      "id": "e29",
+      "start_seconds": 601,
+      "end_seconds": 603,
+      "kind": "environment",
+      "description": "The viewpoint tilts upward along the tall skeletal tower, revealing three rounded structures stacked at its top and an orange light with a horizontal red flare.",
+      "evidence_frames": [
+        601,
+        602,
+        603
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The frames do not establish whether the camera motion is entirely player-controlled."
+      ]
+    },
+    {
+      "id": "e30",
+      "start_seconds": 604,
+      "end_seconds": 609,
+      "kind": "environment",
+      "description": "A brilliant white-blue disturbance develops to the left of the tower while broad red light washes over the view. It expands into a circular, swirling effect with a dark shape amid it, then fades into pale streaks over the distant structures. The rifle and gameplay HUD remain visible throughout.",
+      "evidence_frames": [
+        604,
+        605,
+        606,
+        607,
+        608,
+        609
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The dark shape is insufficiently resolved to identify a craft or actor confidently. The effect's continuation after 609 is not supplied. A static cinematic controller name does not prove a cinematic mode change here."
+      ]
+    },
+    {
+      "id": "e31",
+      "start_seconds": 605,
+      "end_seconds": 607,
+      "kind": "dialogue_subtitle",
+      "description": "Ghost displays a brief warning that something is incoming during the sky disturbance.",
+      "evidence_frames": [
+        605,
+        606,
+        607
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The warning does not independently identify the approaching object or establish that the visible effect caused the dialogue."
+      ]
+    }
+  ],
+  "recent_movement": [
+    {
+      "start_seconds": 587,
+      "end_seconds": 595,
+      "description": "Follow the rounded wet duct toward the illuminated fan, turn into the right-side passage, and continue past rubble toward the brighter exit. The static ordering of G015 and G095 supports an exit-to-transition route.",
+      "region": "The Breach, fan duct and exterior transition passage",
+      "map_bubble": 3,
+      "feature_ids": [
+        "G015",
+        "G095"
+      ],
+      "controller_ids": [
+        "fc0e45a3:29:119",
+        "3c2f5ed5:29:50"
+      ],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        587,
+        588,
+        590,
+        592,
+        593,
+        594,
+        595
+      ],
+      "uncertainty": [
+        "G095 is a transition candidate, not a measured location of the HUD title or native map switch."
+      ]
+    },
+    {
+      "start_seconds": 595,
+      "end_seconds": 597,
+      "description": "Move from the rubble-lined passage past barrels onto the snowy exterior apron. The Divide title begins before the full yard view. Map-3 transition feature G095 and map-12 arrival features G072/G103 are candidates on opposite sides of this progression.",
+      "region": "Transition from the Breach to The Divide",
+      "map_bubble": null,
+      "feature_ids": [
+        "G095",
+        "G072",
+        "G103"
+      ],
+      "controller_ids": [
+        "3c2f5ed5:29:50",
+        "992bb471:29:38",
+        "3c2f5ed5:29:51"
+      ],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        595,
+        596,
+        597
+      ],
+      "uncertainty": [
+        "No single frame establishes the native map boundary. G072 and G103 substantially overlap but belong to different controller keys and phases."
+      ]
+    },
+    {
+      "start_seconds": 597,
+      "end_seconds": 609,
+      "description": "Advance a short distance into the snowy yard, survey the rounded building and skeletal tower, then look upward and left toward the sky disturbance. G058/G072/G103 provide an authored exterior-arrival cluster; the larger G029/G030 footprints are candidates for arrival-effect activation.",
+      "region": "The Divide, exterior entrance overlook",
+      "map_bubble": 12,
+      "feature_ids": [
+        "G058",
+        "G072",
+        "G103",
+        "G029",
+        "G030"
+      ],
+      "controller_ids": [
+        "992bb471:29:38",
+        "3c2f5ed5:29:51",
+        "9243dffb:29:23",
+        "9243dffb:29:24"
+      ],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        597,
+        598,
+        599,
+        600,
+        601,
+        603,
+        604,
+        606,
+        607,
+        609
+      ],
+      "uncertainty": [
+        "Map association is contextual. Aiming toward the tower does not register the camera to an authored point. The effects develop after translation appears to slow, allowing an earlier trigger with delayed playback."
+      ]
+    }
+  ],
+  "unresolved": [
+    "Identifier convention: controller IDs are key:family-number:index. Cited families are object/4, sequence/5, cinematic/6, and player_trigger/29; geometry resource keys also use volume/58 and activity_point/44. Candidate association never asserts runtime activation.",
+    "Breach scope for cited fc0e45a3 controllers: object 80cb8167, phase 811c9dc5, state_hash a38f9d03, map_bubble 3, state_index 0. Cited Breach 3c2f5ed5 trigger instances use object 80cb8166 with the same phase and scope.",
+    "Bridge/cache provenance: G006 is fc0e45a3:58:163, source 80cb8215, map 3, linked to player_trigger fc0e45a3:29:113, placed 80cb81e7/config 80cb8250. G092 and G093 are 3c2f5ed5:58:78 and :58:79, source 80cb915b, map 3, with no listed controllers. G119 is fc0e45a3:4:7, source/config 80cb82a7, placed 80cb8182, template 80cb82a8, map 3. Its authored origin is not player XYZ.",
+    "Mine provenance: G018 is fc0e45a3:58:175/source 80cb8215, linked to fc0e45a3:29:104, placed 80cb81de/config 80cb8247. G084 is 3c2f5ed5:58:60/source 80cb915b, linked to 3c2f5ed5:29:57, placed 80cb8170/config 80cb820a. G094 is 3c2f5ed5:58:80/source 80cb915b, linked to 3c2f5ed5:29:49, placed 80cb816d/config 80cb8207. All three feature maps are 3; overlapping footprints do not identify which controller is active.",
+    "Corridor provenance: G007/G008/G009 are respectively fc0e45a3:58:164/:58:165/:58:166, source 80cb8215, map 3. Their player triggers are fc0e45a3:29:114/:29:115/:29:116, placed 80cb81e8/80cb81e9/80cb81ea, configs 80cb8251/80cb8252/80cb8253. G123/G124 are object origins fc0e45a3:4:11/:4:12, sources 80cb82ad/80cb82ae, template 80cb82ab, map 3. Their paired authored positions support a grate-area candidate but not a proven visible floor animation.",
+    "Tripwire provenance used here: G130/G131 are fc0e45a3:4:18/:4:19, sources 80cb82b4/80cb82b5, template 80cb826c, map 3, phase 811c9dc5, scope a38f9d03/3/0. Neither object is uniquely matched to a visible beam. The explicit template definition is missing.",
+    "Larger-chamber provenance: G001 is fc0e45a3:58:158/source 80cb8215/map 3, linked to fc0e45a3:29:107, placed 80cb81e1/config 80cb824a. G010 is fc0e45a3:58:167/source 80cb8215/map 3, linked to fc0e45a3:29:106, placed 80cb81e0/config 80cb8249. Their names suggest encounter roles but do not establish actor creation times.",
+    "Exit provenance: G015 is fc0e45a3:58:172/source 80cb8215/map 3, linked to fc0e45a3:29:119, placed 80cb81ed/config 80cb8256. G095 is 3c2f5ed5:58:81/source 80cb915b/map 3, linked to 3c2f5ed5:29:50, placed 80cb816e/config 80cb8208. Neither proves a kill-gated exit or exact native map-switch time.",
+    "Exterior arrival provenance: G058 is 992bb471:44:88/source 80cb9124/map 12. G072 is 992bb471:58:84/source 80cb9125/map 12, linked to 992bb471:29:38, placed 80cb83e0/config 80cb8412, object 80cb83dd, phase 4d2fe635, scope 1eee6a63/12/0. G103 is 3c2f5ed5:58:89/source 80cb915b/map 12, linked to 3c2f5ed5:29:51, placed 80cb83e4/config 80cb8416, object 80cb83de, phase 811c9dc5, scope 1eee6a63/12/0. Their substantially overlapping geometry does not merge their phases or semantics.",
+    "Arrival-effect provenance: G029/G030 are 9243dffb:58:61/:58:62, source 80cb8423, map 12, linked to 9243dffb:29:23/:29:24, placed 80cb8407/80cb8408, configs 80cb842b/80cb842c. These instances use object 80cb83df, phase 811c9dc5, scope 1eee6a63/12/0. The candidate cinematic controller 9243dffb:6:22 is placed 80cb83e5/config 80cb8418 in that scope but has placement map -1, which remains unresolved. Its name ci_ketch_arrival_cinematic does not identify the dark shape or prove camera/input takeover.",
+    "Displayed-subtitle static matches under key 3c2f5ed5, sequence family 5, phase 811c9dc5: index 21 config 80cb913b/resource 80cb9174/component 80cb91a1; index 22 config 80cb913c/resource 80cb9175/component 80cb91a2; index 23 config 80cb913d/resource 80cb9176/component 80cb91a3; index 24 config 80cb913e/resource 80cb9177/component 80cb91a4; index 27 config 80cb9141/resource 80cb917a/component 80cb91a7; index 28 config 80cb9142/resource 80cb917b/component 80cb91a8. Their placement maps are -1. Instances occur under Breach object 80cb8166/scope a38f9d03/3/0 and exterior object 80cb83de/scope 1eee6a63/12/0, as well as other scopes. Displayed text alone cannot identify the active instance.",
+    "The supplied controller definitions establish resource bindings and component identities but do not provide verified trigger-to-spawn, trigger-to-dialogue, or trigger-to-arrival execution chains. Native execution may be armed before visible playback; sensor reporting need not coincide with first visual entry.",
+    "No supplied evidence distinguishes a necessary chest pickup prerequisite from an optional pickup on this route, proves complete encounter kill counts, or shows that the final chamber kill unlocks the exit."
+  ]
+}

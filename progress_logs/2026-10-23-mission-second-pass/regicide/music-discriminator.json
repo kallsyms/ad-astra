@@ -1,0 +1,188 @@
+{
+  "source_config_sha256": "11b5d6baf803b2ce024a7a2fe92791037bfd2e49860da1f83319fe4fa4d5fcbc",
+  "declared_arity": 1,
+  "choice_count": 19,
+  "active_state_flags": {
+    "offset": 464,
+    "value": 524287
+  },
+  "same_descriptor": "81271d04",
+  "bank_sha256": "bb27c680cc69657717fc0c2efa18fb3dc1621b36a569dfc3900b411a8387c89d",
+  "secondary": [
+    {
+      "id": "0e9f3af9",
+      "type": "CAkActionSetSwitch",
+      "fields": [
+        {
+          "offset": "76872",
+          "type": "u8",
+          "name": "eHircType",
+          "value": "3",
+          "valuefmt": "0x03 [Action]"
+        },
+        {
+          "offset": "76873",
+          "type": "u32",
+          "name": "dwSectionSize",
+          "value": "21",
+          "valuefmt": "0x15"
+        },
+        {
+          "offset": "76877",
+          "type": "sid",
+          "name": "ulID",
+          "value": "245316345"
+        },
+        {
+          "offset": "76881",
+          "type": "u16",
+          "name": "ulActionType",
+          "value": "6401",
+          "valuefmt": "0x1901 [SetSwitch]"
+        },
+        {
+          "offset": "76883",
+          "type": "tid",
+          "name": "idExt",
+          "value": "0"
+        },
+        {
+          "offset": "76887",
+          "type": "u8",
+          "name": "idExt_4",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "type": "bit0",
+          "name": "bIsBus",
+          "value": "0"
+        },
+        {
+          "offset": "76888",
+          "type": "u8",
+          "name": "cProps",
+          "value": "0"
+        },
+        {
+          "offset": "76889",
+          "type": "u8",
+          "name": "cProps",
+          "value": "0"
+        },
+        {
+          "offset": "76890",
+          "type": "tid",
+          "name": "ulSwitchGroupID",
+          "value": "1246133352"
+        },
+        {
+          "offset": "76894",
+          "type": "tid",
+          "name": "ulSwitchStateID",
+          "value": "788884573"
+        }
+      ]
+    },
+    {
+      "id": "3d4267a9",
+      "type": "CAkActionStop",
+      "fields": [
+        {
+          "offset": "76898",
+          "type": "u8",
+          "name": "eHircType",
+          "value": "3",
+          "valuefmt": "0x03 [Action]"
+        },
+        {
+          "offset": "76899",
+          "type": "u32",
+          "name": "dwSectionSize",
+          "value": "23",
+          "valuefmt": "0x17"
+        },
+        {
+          "offset": "76903",
+          "type": "sid",
+          "name": "ulID",
+          "value": "1027762089"
+        },
+        {
+          "offset": "76907",
+          "type": "u16",
+          "name": "ulActionType",
+          "value": "259",
+          "valuefmt": "0x0103 [Stop_E_O]"
+        },
+        {
+          "offset": "76909",
+          "type": "tid",
+          "name": "idExt",
+          "value": "551684961"
+        },
+        {
+          "offset": "76913",
+          "type": "u8",
+          "name": "idExt_4",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "type": "bit0",
+          "name": "bIsBus",
+          "value": "0"
+        },
+        {
+          "offset": "76914",
+          "type": "u8",
+          "name": "cProps",
+          "value": "1"
+        },
+        {
+          "offset": "76915",
+          "type": "u8",
+          "name": "pID",
+          "value": "14",
+          "valuefmt": "0x0E [DelayTime]"
+        },
+        {
+          "offset": "76916",
+          "type": "uni",
+          "name": "pValue",
+          "value": "45000"
+        },
+        {
+          "offset": "76920",
+          "type": "u8",
+          "name": "cProps",
+          "value": "0"
+        },
+        {
+          "offset": "76921",
+          "type": "u8",
+          "name": "byBitVector",
+          "value": "4",
+          "valuefmt": "0x04"
+        },
+        {
+          "type": "bit0",
+          "name": "eFadeCurve",
+          "value": "4",
+          "valuefmt": "4 [Linear]"
+        },
+        {
+          "offset": "76922",
+          "type": "u32",
+          "name": "ulExceptionListSize",
+          "value": "0"
+        }
+      ]
+    }
+  ],
+  "decision": "Retain complete one-word selections and explicit[0] at movie handoff. Native secondary owns45000ms Stop; no added server timer or ending bit.",
+  "limits": [
+    "F11 has no playback clock and remains ungraded by the F5 scorer.",
+    "Recorded death/title/Eris clocks are not mapped onto server delays or State callbacks."
+  ]
+}

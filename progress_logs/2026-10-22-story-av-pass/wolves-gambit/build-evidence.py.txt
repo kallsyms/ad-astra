@@ -1,0 +1,53 @@
+from pathlib import Path
+import json,hashlib,collections
+r=Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/wolves-gambit');media=r.parents[1]/'media'/'wolves-gambit'
+def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+def save(n,x):(r/n).write_text(json.dumps(x,indent=2)+'\n')
+g=json.load(open(r/'encounter-graph-final.json'));seq=json.load(open(r/'sequence-graph-scoped.json'));inv=json.load(open(r/'binding-inventory-scoped.json'));bundle=json.load(open(r/'mission-bundle-qualified.json'))
+objects=collections.defaultdict(list)
+for c in g['controllers']:objects[f"{c['key']}:{c['variant']}:{c['index']}"].append(c)
+families=collections.Counter(int(k.split(':')[1])for k in objects)
+controlled=['sq_intro_cap','sq_intro_cap_a']+[f'enc_intro_wave._squad[{i}]'for i in range(6)]+[f'enc_intro_snipe._squad[{i}]'for i in range(2)]+[f'sq_or_{i}_guard_{s}'for i in range(1,4)for s in 'ab']+['sq_or_4_guard_a']+[f'sq_cap_add_{i}_{s}'for i in range(1,4)for s in 'ab']+[f'sq_cap_add_{i}_rush'for i in range(1,4)]+['sq_cap_left','sq_cap_right','sq_spear_cap']
+pop=[]
+for key,rows in objects.items():
+ f=int(key.split(':')[1])
+ if f not in [1,2]:continue
+ private=key.startswith(('f300fb1f:','df991594:'));name=rows[0]['name']
+ cat='public_or_other_authored_prefab_not_blanket_enabled'
+ if private:
+  if f==2:cat='fixed_final_actor'if name in['sq_cap_left__cell_1','sq_cap_right__cell_1','sq_spear_cap__cell_1']else'intro_fixed_alternative_not_duplicate_dynamic'
+  elif name in controlled:cat='existing_controlled_minimum_one_per_source_category'
+  else:cat='private_alternative_or_unresolved_not_newly_enabled'
+ pop.append(dict(key=key,name=name,category=cat,source_definitions=rows))
+save('complete-family-census.json',dict(unique_controllers=len(objects),definitions=len(g['controllers']),families=dict(families),absent_families=[6,11,40],all_scenarios_slots=27,unresolved_explicit=g['unresolved']))
+save('population-spatial-inventory.json',dict(population_controllers=len(pop),categories=dict(collections.Counter(x['category']for x in pop)),groups=pop,limits=['Source members/candidates are alternatives; finite desired counts and scheduling are reconstruction.','No additional mandatory population or XP/items introduced. Three fixed final captains retain the existing source-qualified pair/unique tuple split. A guide mentions four; extra appearance/count ownership unresolved.','Oracle guards remain optional support; requested F4 bound deaths, not support kills or disappearance, earn Oracle progression.']))
+# Independent raw subset pins source family/indices, spatial placements and native F5 predicates.
+selected={c['config_tag']for c in g['controllers']if c['key']=='38ad3280'and c['variant']==5 and c['index']in[0,1,2,4,5,6,7,8,9,10,11,12,13]}
+selected|={c['config_tag']for c in g['controllers']if c['key']=='f300fb1f'and c['variant']==4 and c['index']in[44,48,52,56,60,64]};selected.add('80fe7bc2')
+sources=[]
+for tag in sorted(selected):
+ p=next((r/'source-tags').glob(tag+'_*.bin'));sources.append(dict(tag=tag,sha256=sha(p),raw_hex=p.read_bytes().hex()))
+oracles=[]
+for i in[48,44,52,56,60,64]:
+ c=next(c for c in g['controllers']if c['key']=='f300fb1f'and c['variant']==4 and c['index']==i);oracles.append(dict(index=i,name=c['name'],config_tag=c['config_tag'],placement=c['placements'][0]))
+vols=g['definitions']['80fe7bc2']['volumes'];wanted={i:next(x for x in vols if x['key']==f'38ad3280:58:{i}')for i in[38,40,41,49,50,51,57]}
+params=next(x for x in seq['bindings']if x['key']=='38ad3280'and x['index']==12)['controller_parameters']
+fixture=dict(format_version=1,sources=sources,oracles=oracles,music_parameters=params,volumes=wanted,source_banks={d['resource']:dict(bank_tag=d['bank_tag'],bank_sha256=d['bank'].get('sha256'),event=d['event_id'],secondary_event=d['secondary_event_id'])for d in bundle['descriptors']if d['resource']in['80fe7bed','816560f5','80ac2a1f']},limits=['Do then Ti is spatial inference from low/front and upper/right sequence; no exact retail camera registration.','20s per appearance is approximate independent guide policy, not an extracted constant. Observed5–7s interappearance pauses remain unsupported.','Raw mode2 finite predicates2/4 are disjoint from current late F29 slabs; remove those contradicted emitters without inventing scene/startup arming.'])
+save('av-source.json',fixture)
+# Preserve all raw/null landmark peaks and use the existing conservative matcher threshold.
+decisions=[]
+for vid in['y0PZ7gi8dp0','q6H5VrIdbUs']:
+ d=json.load(open(r/(vid+'-matches.json')))
+ for row in d['references']:
+  top=row['peaks'][0]if row['peaks']else None;null=max([x['distinct_reference_landmarks']for x in row['shuffled_time_null']]+[0]);good=bool(top and top['distinct_reference_landmarks']>=8 and top['supported_half_second_bins']>=4 and top['distinct_reference_landmarks']>=3*max(1,null))
+  if top:decisions.append(dict(recording_id=vid,reference=row['reference'],peak_index=0,status='supported'if good else'unresolved',reason=f"Distributed landmarks={top['distinct_reference_landmarks']}, bins={top['supported_half_second_bins']}, shuffled-max={null}. Identity only; preserve action/State ambiguity and unknown native activation."))
+recordings=[]
+for vid in['y0PZ7gi8dp0','q6H5VrIdbUs']:
+ m=json.load(open(media/(vid+'.metadata.json')));recordings.append(dict(id=vid,url='https://www.youtube.com/watch?v='+vid,uploader=m['uploader'],upload_date=m['upload_date'],duration_seconds=m['duration'],scope=('Full2016 recording; visibleGuardian27/difficulty card absent.'if vid.startswith('y0')else'Director0s explicitlyLevel22Normal, Guardian22. Uploaded2026; original platform/patch equality to installedPS3 unresolved.'),coverage='Entire video broad20/25s frames, overlapping travel/final combat6–12s frames, Oracle2s and Director3s frames. Full density30 PCM scan. Actual MP4 clocks, no native/runtime registration; sampled review, not continuous playback.'))
+intervals={'q6H5VrIdbUs':[('normal-card',[0,6],'Director Level22 Normal. Landing46–48, Fallen chatter/Variks through~66.'),('approach',[66,112],'Headlands-exit line74.3; WakingRuins HUD86, enter line91.9; publicVault assault and already-open gate. No native scene admission clock.'),('descent',[112,216],'Stealth enemies below gate126, TrialKabr HUD156, TemplarsWell186 with Petra bridge line185.5; combatfloor by216.'),('opening',[216,274],'Dregs/Shanks/Servitor combat; lastServitor destruction266; Oracle warning273.'),('oracles',[274,352],'One-at-a-time first278/dead280–282; second288/dead292–294; third300/dead302–304; fourth308/dead314–316; fifth322/dead328–330; sixth336/dead344–346. No sampled wipe/cut; full round exceeds60s.'),('finale',[352,464],'KillWolfGuards objective, support and ScorchCaptains, cannon acquired~370 and used. Completion464; source3fixedcaptain policy remains finite reconstruction.'),('ending',[464,482],'Petra/Variks ending VO463–~481; countdown still10 at480, recording ends482 beforeResults.')], 'y0PZ7gi8dp0':[('launch',[0,64],'Ships/orbital intro then onfoot40; landing31.6/40.1 sample-zero matches. Earlier Director missing.'),('approach',[64,244],'Optional publicVex combat through112; travel, headlands-exit127.4, enter150.5, Vaultassault168–230. Original startsourceHeadlands remains reconstruction.'),('descent',[244,330],'Cave242, TrialKabrHUD268, TemplarsWell304; bridge cue weak303.3; floor330.'),('opening',[330,382],'Floor combat/Servitor and sniper targets to~380. Warning379.9.'),('oracles',[382,458],'First386/dead390–392, second398/dead404–406, third412/dead414–416, fourth420/dead424–426, fifth434/dead436–438, sixth444/dead448–450. Counter progresses; no sampled reset. Last dead beyond60s from first visible.'),('finale',[458,604],'KillWolfGuards; ScorchCaptain at500/524, cannon prompt600; final enemy dead~602, completion604.'),('ending',[604,652],'Ending605.3/617.4, countdown30s then Results/Advancement636 and end652.') ]}
+events=[dict(id=vid+'/'+name,recording_id=vid,interval_seconds=iv,kind='video_event_review',observation=obs,limits=['Witnessed sampled frames plus matching PCM; not server activation/allocation proof.'])for vid,rows in intervals.items()for name,iv,obs in rows]
+save('reviews.json',dict(format_version=1,recordings=recordings,decisions=decisions,events=events));save('trusted-coverage.json',[f'38ad3280:5:{i}'for i in range(14)]+[f'f300fb1f:5:{i}'for i in[45,49,53,57,61,65]])
+# Independently check every extracted source tag belongs to the verified request union.
+integrity=json.load(open(r/'source-integrity.json'));requested=set(t for round in integrity['rounds']for t in round['requested_tags']);actual={p.name.split('_')[0]for p in(r/'source-tags').glob('*.bin')};assert requested==actual,(len(requested),len(actual),requested^actual)
+save('source-completeness.json',dict(extracted_tags=len(actual),unique_verified_requested_tags=len(requested),exact_set_equal=True,unresolved_explicit=len(g['unresolved']),manifest_sha256=integrity['manifest_sha256'],source_integrity_sha256=sha(r/'source-integrity.json')))
+print('families',dict(families),'population',len(pop),'supported',sum(x['status']=='supported'for x in decisions),'rawRefs',len(decisions),'sources',len(sources))

@@ -1,0 +1,283 @@
+{
+  "evidence_status": "Previous chunk model output, not independently verified ground truth. Re-evaluate inferred map IDs and causal explanations against current imagery.",
+  "last_location": {
+    "time_seconds": 409,
+    "region": "Rubicon Wastes (HUD banner at 383\u2013388)",
+    "map_bubble": 14,
+    "visible_landmarks": [
+      "rock alcove with two Phalanxes",
+      "the tall Cabal observation tower and its dark base structure seen just before",
+      "crate dispensers on the sand",
+      "dune slopes"
+    ],
+    "player_xyz": null,
+    "uncertainty": [
+      "The bubble is inferred from the region banner and alias",
+      "The position relative to S025 / S017 (tower objective nav points) is not registered"
+    ]
+  },
+  "recent_events": [
+    {
+      "id": "e17",
+      "start_seconds": 364,
+      "end_seconds": 381,
+      "kind": "movement",
+      "description": "The player crosses a dark, curved Cabal tunnel or pipe interior. They pass a ring bulkhead with a hanging mechanism (366\u2013369), a lit hanging lamp and crates (374), and ribbed conduits with orange strip lights (376\u2013379). No enemies are seen. The light changes toward an exit at 381.",
+      "evidence_frames": [
+        364,
+        366,
+        368,
+        369,
+        370,
+        372,
+        374,
+        376,
+        378,
+        379,
+        380,
+        381
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The route inside the tunnel is only partly legible from 1 fps samples"
+      ]
+    },
+    {
+      "id": "e18",
+      "start_seconds": 382,
+      "end_seconds": 386,
+      "kind": "environment",
+      "description": "The player exits through a broken rock opening onto open dunes, with a burning Cabal wall or banner line in the distance. A region banner reading 'RUBICON WASTES' shows at 383, with 'MERIDIAN BAY, MARS' added at 384. It stays until about 388.",
+      "evidence_frames": [
+        382,
+        383,
+        384,
+        385,
+        386,
+        387,
+        388
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The banner shows when the region name updated, which may differ from the authored bubble boundary"
+      ]
+    },
+    {
+      "id": "e19",
+      "start_seconds": 385,
+      "end_seconds": 392,
+      "kind": "objective",
+      "description": "The objective notice 'ASSAULT THE TOWER' (with a details prompt) and a waypoint diamond appear at 385. The objective text stays at the left through 393.",
+      "evidence_frames": [
+        385,
+        386,
+        387,
+        388,
+        389,
+        390,
+        391,
+        392,
+        393
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Whether the objective was granted just now or was granted earlier and only shown on entering the region is unknown"
+      ]
+    },
+    {
+      "id": "e20",
+      "start_seconds": 385,
+      "end_seconds": 390,
+      "kind": "dialogue_subtitle",
+      "description": "A subtitle shows, with a 'GHOST' speaker label at upper right at 387\u2013389. It says, in paraphrase, that there should be a way to locate the Spire from the observation tower overhead.",
+      "evidence_frames": [
+        385,
+        386,
+        387,
+        388,
+        389,
+        390
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "No audio. This is displayed text only"
+      ]
+    },
+    {
+      "id": "e21",
+      "start_seconds": 387,
+      "end_seconds": 392,
+      "kind": "movement",
+      "description": "The player climbs a dune past a rock spur. A tall Cabal tower with a hanging module comes into view at upper left (388), and the player heads toward its base, where there is a long dark Cabal structure (391\u2013392).",
+      "evidence_frames": [
+        387,
+        388,
+        389,
+        390,
+        391,
+        392
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e22",
+      "start_seconds": 392,
+      "end_seconds": 401,
+      "kind": "combat",
+      "description": "Notices that 'SuperStiles64 is near' (392\u2013397) and 'ArtNinja JL is near' (396\u2013401) show at the left. At the tower-base structure the player aims down sights at a level-16 'Psion' and hits it with arc effects (393\u2013394). They then hit a Psion near a crate dispenser at close range (398), with 259 damage numbers at 399 and 401 and a bright impact at 400.",
+      "evidence_frames": [
+        392,
+        393,
+        394,
+        396,
+        398,
+        399,
+        400,
+        401
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The 'is near' notices point to other players nearby. Whether they are fireteam members or public players is not stated"
+      ]
+    },
+    {
+      "id": "e23",
+      "start_seconds": 402,
+      "end_seconds": 407,
+      "kind": "death",
+      "description": "A 'Revive!' marker with a Ghost icon shows at left from 402 to 408. Bodies lie on the sand by the crate dispenser at 402. A feed line reading 'casechase15 died.' shows at 406\u2013407.",
+      "evidence_frames": [
+        402,
+        403,
+        404,
+        405,
+        406,
+        407
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The revive marker appears before the death notice. Feed timing may lag, or two separate events may be involved",
+        "What killed the other player is not shown"
+      ]
+    },
+    {
+      "id": "e24",
+      "start_seconds": 408,
+      "end_seconds": 409,
+      "kind": "combat",
+      "description": "Two green-tinted Cabal shield-bearers (tag 'Phalanx', level 16) stand in a rock alcove. The player aims down sights and fires at them, with a muzzle flash at 409. The clip ends mid-engagement.",
+      "evidence_frames": [
+        408,
+        409
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The green tint may be lighting or a shield effect",
+        "The outcome falls after the end of the interval"
+      ]
+    }
+  ],
+  "recent_movement": [
+    {
+      "start_seconds": 331,
+      "end_seconds": 362,
+      "description": "The player fights Psions and then a Colossus in an area of cylinder racks and dark metal panels in front of a round tunnel arch lit by a red strip, using panels as cover.",
+      "region": "Firebase Rubicon",
+      "map_bubble": 20,
+      "feature_ids": [
+        "S301",
+        "S303",
+        "S302",
+        "S041"
+      ],
+      "controller_ids": [
+        "21709520:58:57",
+        "21709520:29:47",
+        "21709520:58:56",
+        "21709520:29:46"
+      ],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        331,
+        336,
+        341,
+        345,
+        351,
+        355,
+        358,
+        361,
+        363
+      ],
+      "uncertainty": [
+        "S303 (tv_psions, pt_psions) is listed only because its name matches the visible Psions and it lies on the north side of the bubble, next to S302 (tv_countdown) and S041 (tv_seq_d_o1_s04). Physical correspondence is not established"
+      ]
+    },
+    {
+      "start_seconds": 363,
+      "end_seconds": 381,
+      "description": "The player passes through the tunnel mouth into a dark, curved Cabal tunnel with ring bulkheads, a hanging lamp, conduits and orange strip lights, and comes out through a broken rock opening.",
+      "region": "transition between Firebase Rubicon and Rubicon Wastes",
+      "map_bubble": null,
+      "feature_ids": [
+        "S042"
+      ],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        364,
+        366,
+        369,
+        374,
+        376,
+        379,
+        381
+      ],
+      "uncertainty": [
+        "S042 (tv_seq_d_o1_s05, map -1, x 348\u2013397, y \u2212287 to \u2212253) lies just past the north-east edge of S041 and is only a candidate for the transition area. Map -1 has unresolved scope, and nothing ties the tunnel to it"
+      ]
+    },
+    {
+      "start_seconds": 382,
+      "end_seconds": 409,
+      "description": "The player comes out onto the Rubicon Wastes dunes and heads up a slope toward the tall Cabal observation tower and the dark Cabal structure at its base. They fight Psions and Phalanxes there near crate dispensers and a rock alcove.",
+      "region": "Rubicon Wastes (HUD banner; alias for bubble 14)",
+      "map_bubble": 14,
+      "feature_ids": [
+        "S043",
+        "S025",
+        "S017",
+        "S035"
+      ],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        383,
+        384,
+        385,
+        388,
+        392,
+        393,
+        398,
+        402,
+        408
+      ],
+      "uncertainty": [
+        "The bubble comes from the HUD banner plus the region alias. Banner and bubble timing may differ",
+        "S043 (tv_seq_d_o1_s06) is a large volume between Rubicon and the tower. S025 (phase_3_mesa_goto nav point) and S017 / S035 cluster near (406\u2013409, \u2212145, about 51\u201353), which may be the tower objective. The player's position relative to them is not registered"
+      ]
+    }
+  ],
+  "unresolved": [
+    "What the top-centre white or red bar from 313 to 363 is",
+    "Whether the Colossus and every Rubicon squad were fully cleared",
+    "Whether 'Assault the Tower' was newly granted at 385 or carried over from before",
+    "Which sequence (seq_d_o1_s05, seq_d_o1_s06 or the phase_3 incoming sequence) showed the observation-tower subtitle",
+    "Whether seq_d_o1_s04 (S041) fired during this chunk",
+    "Whether the players named as 'near' and the one who died are fireteam members or public players",
+    "The outcome of the Phalanx engagement at 408\u2013409"
+  ]
+}

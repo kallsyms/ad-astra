@@ -1,0 +1,544 @@
+--- a/v2/internal/bap/dread_patrol_presentation.go
++++ b/v2/internal/bap/dread_patrol_presentation.go
+@@ -12,6 +12,19 @@
+ // does not earn one. The beacon1/2 incoming resources are null placeholders;
+ // neither they nor the generic patrol music/event producers are started here.
+ func dreadPatrolPresentation(command game.Command, state map[string]any) ([]storySensorCommand, bool, error) {
++	if command.Type == "encounter.activate" && command.Objective == "scout-survey" {
++		// Source8127ccaa owns the entered sound and its sustained layer. Its
++		// native F58:76 prerequisite gates start; the accepted F28 observation
++		// supplies the reconstructed start/release boundary. Same markers keep
++		// playback age, including during a cancellable wipe or observer reset.
++		const name = "plant0sight_breach_phase.patrol_sighting0._seq_enter_ping"
++		beacons, _ := state["beacons"].([]any)
++		if state["scoutSurveyActive"] == true && state["phase"] == "scout" && len(beacons) == 3 && beacons[0] == true &&
++			state["scoutComplete"] != true && state["completed"] != true {
++			return []storySensorCommand{primarySequenceCommand(dreadPatrolMission, name, 0)}, true, nil
++		}
++		return []storySensorCommand{stopSequenceCommand(dreadPatrolMission, name)}, true, nil
++	}
+ 	if command.Type != "encounter.activate" || !strings.HasPrefix(command.Objective, "presentation/") {
+ 		return nil, false, nil
+ 	}
+--- a/v2/internal/bap/dread_patrol_scout.go
++++ b/v2/internal/bap/dread_patrol_scout.go
+@@ -51,7 +51,7 @@
+ 
+ // The ordinary adapter deliberately has no binding for these F28 producers. A matching
+ // current challenge after settled publication, owned player Started and actual
+-// positive occupancy can begin its continuous deadline. Empty AllMatched
++// positive occupancy can begin a qualified occupancy interval. Empty AllMatched
+ // observations and earlier resource joins do not establish occupancy.
+ func (activity *activityInstance) dreadPatrolMonitorEvent(session *Session, update StorySenseUpdate) *game.Event {
+ 	if activity.game == nil || session == nil || session.closed.Load() {
+--- /dev/null
++++ b/v2/internal/bap/dread_patrol_second_pass_test.go
+@@ -0,0 +1,312 @@
++package bap
++
++import (
++	"crypto/sha256"
++	"encoding/binary"
++	"encoding/hex"
++	"encoding/json"
++	"fmt"
++	"os"
++	"reflect"
++	"testing"
++	"testing/synctest"
++	"time"
++
++	"github.com/kallsyms/ad-astra/v2/internal/game"
++)
++
++var dreadSurveyKey = StorySensorKey{dreadPatrolMission, 5, 9}
++
++// This route is independent of presentation expectations and can run unchanged
++// under the frozen implementation and damaging controls. Its 3.7s/6.3s split
++// illustrates the footage's retained37% using the existing10s default; it is not
++// a new measurement of the exact retail duration or native monitor timestamps.
++func dreadSecondScoutOccurrence(t *testing.T, verify bool) {
++	t.Helper()
++	trial := newDreadAVScoutTrial(t)
++	a, session := trial.activity, trial.sessions[1]
++	if err := dreadAVProject(t, trial, "dread-second/committed-monitor", "current"); err != nil {
++		t.Fatal(err)
++	}
++	var steps []map[string]any
++	capture := func(id string) {
++		t.Helper()
++		trial.Refresh(t, 1)
++		state := a.game.Snapshot().State
++		steps = append(steps, map[string]any{"id": id, "phase": state["phase"], "settled_elapsed": state["scoutElapsed"],
++			"inside": state["scoutInside"], "survey_active": state["scoutSurveyActive"], "deadline": state["scoutDeadline"]})
++	}
++	request := func(count int32) SelectedAccountRequest {
++		revision := int32(a.game.Snapshot().State["scoutRevision"].(float64))
++		return dreadAVMonitorRequest(t, session, session.restorationWire().sensorEpoch,
++			PlayerMonitorSense{AnyMatched: count > 0, AllMatched: true, MatchedCount: count, Unknown08: revision})
++	}
++	capture("before-first-occupancy")
++	first := request(1)
++	dreadAVInput(t, trial, first, true)
++	capture("first-positive")
++	firstState := session.selectedCore.MissionAuthority[dreadSurveyKey].(SequenceSensorState)
++	time.Sleep(3700 * time.Millisecond)
++	empty := request(0)
++	dreadAVInput(t, trial, empty, true)
++	capture("empty-after-earned37percent")
++	dreadAVInput(t, trial, first, true)
++	capture("old-positive-cannot-reenter")
++	if verify && (a.game.Snapshot().State["scoutInside"] != false || a.game.Snapshot().State["scoutElapsed"] != float64(3700)) {
++		t.Fatal("accepted empty did not retain only earned occupancy", a.game.Snapshot().State)
++	}
++	time.Sleep(3 * time.Second)
++	second := request(1)
++	dreadAVInput(t, trial, second, true)
++	capture("fresh-positive-resumes-remainder")
++	secondState := session.selectedCore.MissionAuthority[dreadSurveyKey].(SequenceSensorState)
++	dreadAVInput(t, trial, empty, true)
++	capture("old-empty-cannot-stop-new-occupancy")
++	deadline := a.game.Snapshot().State["scoutDeadline"]
++	dreadAVInput(t, trial, second, true)
++	capture("duplicate-positive-retains-age")
++	retained := session.selectedCore.MissionAuthority[dreadSurveyKey].(SequenceSensorState)
++	if verify && (retained.StartTick != secondState.StartTick || retained.Marker != secondState.Marker ||
++		a.game.Snapshot().State["scoutDeadline"] != deadline) {
++		t.Fatal("duplicate monitor restarted survey or remaining duration", secondState, retained)
++	}
++	time.Sleep(6299 * time.Millisecond)
++	state := a.game.Snapshot().State
++	trial.Dispatch(t, game.Event{ID: "dread-second/too-early", Type: "dread-patrol.timer.elapsed", Data: map[string]any{
++		"scene": state["scene"], "epoch": state["sceneEpoch"], "observationEpoch": state["observationEpoch"],
++		"revision": state["timerRevision"], "deadline": state["scoutDeadline"], "atUnixMilli": time.Now().UnixMilli()}})
++	capture("remainder-not-yet-earned")
++	if verify && a.game.Snapshot().State["phase"] != "scout" {
++		t.Fatal("scouting completed before total qualified duration")
++	}
++	time.Sleep(time.Millisecond)
++	state = a.game.Snapshot().State
++	trial.Dispatch(t, game.Event{ID: "dread-second/earned", Type: "dread-patrol.timer.elapsed", Data: map[string]any{
++		"scene": state["scene"], "epoch": state["sceneEpoch"], "observationEpoch": state["observationEpoch"],
++		"revision": state["timerRevision"], "deadline": state["scoutDeadline"], "atUnixMilli": time.Now().UnixMilli()}})
++	capture("total-qualified-duration-earned")
++	var writer []map[string]any
++	for _, row := range trial.Observations() {
++		if row.Key == dreadSurveyKey && !row.Refresh {
++			writer = append(writer, map[string]any{"marker": row.State.Marker, "start_tick": row.State.StartTick, "header": row.Header})
++		}
++	}
++	finalState := session.selectedCore.MissionAuthority[dreadSurveyKey].(SequenceSensorState)
++	if verify {
++		if a.game.Snapshot().State["phase"] != "plant1" || firstState.Marker == SequenceStoppedMarker || secondState.Marker == SequenceStoppedMarker || finalState.Marker != SequenceStoppedMarker {
++			t.Fatal("earned occupancy or owned survey start/stop missing", steps, writer)
++		}
++		var markers []uint8
++		for _, row := range trial.Observations() {
++			if row.Key != dreadSurveyKey || row.Refresh || len(markers) > 0 && markers[len(markers)-1] == row.State.Marker {
++				continue
++			}
++			markers = append(markers, row.State.Marker)
++		}
++		if len(markers) > 0 && markers[0] == SequenceStoppedMarker {
++			markers = markers[1:]
++		}
++		if !reflect.DeepEqual(markers, []uint8{0, SequenceStoppedMarker, 0, SequenceStoppedMarker}) {
++			t.Fatal("selected writer did not separate the two owned survey occurrences", markers)
++		}
++	}
++	if directory := os.Getenv("D1_DREAD_SECOND_EXPORT_DIR"); directory != "" {
++		if err := os.MkdirAll(directory, 0755); err != nil {
++			t.Fatal(err)
++		}
++		body, err := json.MarshalIndent(map[string]any{"steps": steps, "survey_writer": writer,
++			"completed_scout": a.game.Snapshot().State["phase"] == "plant1", "limits": []string{
++				"Actual registered mission, native-shaped accepted F28, projector and successful selected writer.",
++				"Explicit matching timer events preserve the existing deadline contract; synthetic time is not registered to video.",
++				"No native audio rendering or retail server timestamp claim."}}, "", "  ")
++		if err != nil {
++			t.Fatal(err)
++		}
++		if err := os.WriteFile(directory+"/scout-occurrence.json", append(body, '\n'), 0644); err != nil {
++			t.Fatal(err)
++		}
++	}
++}
++
++func TestDreadPatrolSecondPassScoutExport(t *testing.T) {
++	synctest.Test(t, func(t *testing.T) { dreadSecondScoutOccurrence(t, false) })
++}
++
++func TestDreadPatrolSecondPassNativeScoutEarnedTimeAndSurvey(t *testing.T) {
++	synctest.Test(t, func(t *testing.T) { dreadSecondScoutOccurrence(t, true) })
++}
++
++func TestDreadPatrolSecondPassSurveyObservationAndCancellation(t *testing.T) {
++	synctest.Test(t, func(t *testing.T) {
++		trial := newDreadAVMissionTrial(t)
++		trial.beacon(0)
++		session := trial.serving.sessions[1]
++		positive := func() {
++			t.Helper()
++			state := trial.serving.activity.game.Snapshot().State
++			request := dreadAVMonitorRequest(t, session, session.restorationWire().sensorEpoch,
++				PlayerMonitorSense{AnyMatched: true, AllMatched: true, MatchedCount: 1, Unknown08: int32(state["scoutRevision"].(float64))})
++			dreadAVInput(t, trial.serving, request, true)
++		}
++		positive()
++		first := session.selectedCore.MissionAuthority[dreadSurveyKey].(SequenceSensorState)
++		if first.Marker == SequenceStoppedMarker {
++			t.Fatal("current owned scout did not start survey audio")
++		}
++		time.Sleep(time.Second)
++		trial.send("combat.report", map[string]any{"kind": "death", "solo": true, "checkpointWipe": true})
++		trial.send("player.respawned", map[string]any{"checkpointCancelled": true})
++		trial.serving.Refresh(t, 1)
++		if got := session.selectedCore.MissionAuthority[dreadSurveyKey].(SequenceSensorState); !reflect.DeepEqual(first, got) {
++			t.Fatal("cancellable wipe changed living survey authority", first, got)
++		}
++		definition, ok := trial.serving.activity.policy.gameDefinition()
++		if !ok {
++			t.Fatal("registered Dread definition missing")
++		}
++		definition.ActivityHash = dreadPatrolSelection.ActivityHash
++		reopened, err := game.OpenDefinition(trial.serving.ctx, trial.serving.activity.id,
++			trial.serving.activity.owner, definition, trial.serving.main.server.Store)
++		if err != nil || reopened.Snapshot().State["scoutSurveyActive"] != true {
++			t.Fatal("persistent VM lost the live owned survey occurrence", err)
++		}
++		trial.serving.activity.game = reopened
++		trial.send("strike.observation.restarted", nil)
++		trial.scene("hull", 8)
++		trial.serving.Refresh(t, 1)
++		if got := session.selectedCore.MissionAuthority[dreadSurveyKey].(SequenceSensorState); got.StartTick != first.StartTick || got.Marker != first.Marker {
++			t.Fatal("observer replacement reset retained survey age", first, got)
++		}
++		state := trial.serving.activity.game.Snapshot().State
++		if state["scoutElapsed"] != float64(0) || state["scoutDeadline"] != float64(0) {
++			t.Fatal("observation loss invented unobserved occupancy time", state)
++		}
++		positive()
++		trial.send("combat.report", map[string]any{"kind": "death", "solo": true, "checkpointWipe": true})
++		trial.send("strike.checkpoint.retry", map[string]any{"scene": "hull", "epoch": trial.serving.activity.game.Snapshot().State["sceneEpoch"].(float64) + 1})
++		trial.serving.Refresh(t, 1)
++		if got := session.selectedCore.MissionAuthority[dreadSurveyKey].(SequenceSensorState); got.Marker != SequenceStoppedMarker || got.StartTick != -1 {
++			t.Fatal("committed retry did not release survey audio", got)
++		}
++		trial.scene("hull", 8)
++		positive()
++		trial.scene("mausoleum", 152)
++		if got := session.selectedCore.MissionAuthority[dreadSurveyKey].(SequenceSensorState); got.Marker != SequenceStoppedMarker {
++			t.Fatal("admitted departure retained old survey audio", got)
++		}
++	})
++}
++
++func TestDreadPatrolSecondPassIndependentSurveySource(t *testing.T) {
++	body, err := os.ReadFile("testdata/dread-patrol-survey-source.json")
++	if err != nil {
++		t.Fatal(err)
++	}
++	var fixture struct {
++		Scenario string
++		Sources  []struct {
++			Tag, SHA256 string
++			RawHex      string `json:"raw_hex"`
++		}
++	}
++	if err := json.Unmarshal(body, &fixture); err != nil || fixture.Scenario != "812700e8" {
++		t.Fatal("independent installed survey fixture", err)
++	}
++	raw := make(map[string][]byte)
++	for _, source := range fixture.Sources {
++		data, err := hex.DecodeString(source.RawHex)
++		if err != nil || fmt.Sprintf("%x", sha256.Sum256(data)) != source.SHA256 {
++			t.Fatal("installed source changed", source.Tag, err)
++		}
++		raw[source.Tag] = data
++	}
++	config := raw["8127ccaa"]
++	if binary.BigEndian.Uint32(config[480:]) != 1 || binary.BigEndian.Uint32(config[484:]) != 28 || config[488] != 2 ||
++		binary.BigEndian.Uint32(config[528:]) != dreadPatrolMission || binary.BigEndian.Uint32(config[532:]) != 0x3a00004c {
++		t.Fatal("survey no longer has its exact mode2/scout-volume prerequisite")
++	}
++	descriptor := raw["8165744e"]
++	if binary.BigEndian.Uint32(descriptor[4:]) != 0x9ecf5f2a || binary.BigEndian.Uint32(descriptor[8:]) != 0xce2bb202 ||
++		binary.BigEndian.Uint32(descriptor[32:]) != 0x81657463 {
++		t.Fatal("survey primary/secondary bank ownership changed")
++	}
++	bank := raw["81657463"]
++	for offset, expected := range map[int]uint32{
++		2183: 0x9ecf5f2a, 2191: 20283561, 2195: 418232941, 2199: 498973909, 2203: 953299290,
++		2156: 801838464, 2164: 500, 2168: 500,
++		2291: 0xce2bb202, 2299: 587090764, 2218: 801838464,
++		1504: 0, 1600: 0,
++	} {
++		if binary.BigEndian.Uint32(bank[offset:]) != expected {
++			t.Fatal("source entry actions, authored delay, loop or secondary stop changed", offset)
++		}
++	}
++	if bank[1487] != 7 || bank[1587] != 7 {
++		t.Fatal("source Loop property identifiers changed")
++	}
++}
++
++func TestDreadPatrolSecondPassFailedWriteThenEmptyReleasesSurvey(t *testing.T) {
++	synctest.Test(t, func(t *testing.T) {
++		trial := newDreadAVScoutTrial(t)
++		a, session := trial.activity, trial.sessions[1]
++		if err := dreadAVProject(t, trial, "dread-second/committed-monitor-before-failure", "current"); err != nil {
++			t.Fatal(err)
++		}
++		revision := int32(a.game.Snapshot().State["scoutRevision"].(float64))
++		positive := dreadAVMonitorRequest(t, session, session.restorationWire().sensorEpoch,
++			PlayerMonitorSense{AnyMatched: true, AllMatched: true, MatchedCount: 1, Unknown08: revision})
++		if _, err := session.destinationCoreSensorFeedback(positive); err != nil {
++			t.Fatal(err)
++		}
++		mark := len(trial.Observations())
++		trial.connections[1].fail.Store(true)
++		a.mu.Lock()
++		err := a.input(trial.ctx, session, positive)
++		a.mu.Unlock()
++		if err == nil || len(a.storyPending) == 0 || a.game.Snapshot().State["scoutSurveyActive"] != true {
++			t.Fatal("real failed writer did not retain the accepted occupancy and pending output", err)
++		}
++		time.Sleep(time.Second)
++		trial.connections[1].fail.Store(false)
++		empty := dreadAVMonitorRequest(t, session, session.restorationWire().sensorEpoch,
++			PlayerMonitorSense{AllMatched: true, Unknown08: revision})
++		dreadAVInput(t, trial, empty, true)
++		trial.Refresh(t, 1)
++		if a.game.Snapshot().State["scoutSurveyActive"] != false {
++			t.Fatal("accepted empty was suppressed by unrelated pending output")
++		}
++		// The ordinary adapter first drains the previously earned start;
++		// the wrapper then admits this empty F28 and releases it. The native
++		// F58 prerequisite still gates that earlier start while outside.
++		// Do not mislabel publication before admission as publication after it.
++		stopped := session.selectedCore.MissionAuthority[dreadSurveyKey].(SequenceSensorState)
++		if stopped.Marker != SequenceStoppedMarker || stopped.StartTick != -1 {
++			t.Fatal("accepted exit left the failed occurrence active", stopped)
++		}
++		afterExit := len(trial.Observations())
++		trial.Refresh(t, 1)
++		trial.Refresh(t, 1)
++		for _, row := range trial.Observations()[afterExit:] {
++			if row.Key == dreadSurveyKey && row.State.Marker != SequenceStoppedMarker {
++				t.Fatal("later pending output restarted the accepted empty survey", row)
++			}
++		}
++		if directory := os.Getenv("D1_DREAD_SECOND_EXPORT_DIR"); directory != "" {
++			var rows []map[string]any
++			for _, row := range trial.Observations()[mark:] {
++				if row.Key == dreadSurveyKey {
++					rows = append(rows, map[string]any{"header": row.Header, "marker": row.State.Marker, "start_tick": row.State.StartTick, "refresh": row.Refresh})
++				}
++			}
++			body, err := json.MarshalIndent(map[string]any{"writer": rows, "final_stopped": true,
++				"limit": "Ordinary drain precedes wrapper admission of the incoming emptyF28; an earlier earned start can publish before that admission. SourceF58 independently gates native start outside."}, "", "  ")
++			if err != nil {
++				t.Fatal(err)
++			}
++			if err := os.WriteFile(directory+"/failed-write-order.json", append(body, '\n'), 0644); err != nil {
++				t.Fatal(err)
++			}
++		}
++	})
++}
+--- /dev/null
++++ b/v2/internal/bap/testdata/dread-patrol-survey-source.json
+@@ -0,0 +1,24 @@
++{
++  "scenario": "812700e8",
++  "provenance": "Reused manifest/block-verified source from prior Dread pass. Source raw audit f5-raw-audit.json; native offsets from Eye F5 prerequisite contract.",
++  "sources": [
++    {
++      "tag": "8127ccaa",
++      "sha256": "7aa2b44468f3c2dfd0813d97aacbfa5de12c9840af2965615c452eb6683f0072",
++      "raw_hex": "000002ba000000000000003400000188000000040000020c0000000200000234ffffffffffffffff00000208000000000008000005010000808026b98127ccaa00000194808028da00000000ffffffffffffffffffffffffffffffff00000000ffffffff80800404000000038127ccaa0000003c808026b9ffffffffffffffffffffffff00000000ffffffffffffffffffffffffffffffff00000000ffffffff808026b9000000038127ccaa0000003c808026b9ffffffffffffffffffffffff00000000ffffffffffffffffffffffffffffffff00000000ffffffffffffffffffffffffffffffff00000000ffffffff808026b9000000028127ccaa0000003c808026b9ffffffffffffffffffffffff00000000ffffffff808026b9000000048127ccaa0000003c808026b9ffffffffffffffffffffffff00000000ffffffffffffffffffffffffff00000000000000000000000000000000000000811c9dc5ff00ffffffffffffffffffff000000000000000000000000000000000000000000000000000000000000000000000000808028da8127ccaa0000003c808026b9811c9dc5ffffffffffffffffffffffff00000000ffffffff2fe3797f05000009ffffffff04000000811c9dc5ffffffff808029a1000000ac8165744700000000000000010000001c02000000000000000000000000000000000000008080018400000001808004b100000000000000002fe3797f3a00004c0000000080800184000000048080423f0000000000000000fffffe3cfffffe74fffffec0fffffee40000000000000000000000008080018400000002808009300000000000000000fffffddc8080040400010002fffffdd0808026b900000001808000650000003a706c616e743073696768745f6272656163685f70686173652e706174726f6c5f7369676874696e67302e5f7365715f656e7465725f70696e6700",
++      "path": "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/dread-patrol/source-tags/8127ccaa_ref-80800861_type-10_subtype-00.bin"
++    },
++    {
++      "tag": "8165744e",
++      "sha256": "b3b092139efbca373e02936842b48300ad492d4b56bae570c87e19959eae2948",
++      "raw_hex": "0000007c9ecf5f2ace2bb2020000000000000000000000000000000081657462816574630000000b00000018ffffffff000000000000000000000000808001840000000b8080001400000000000000008165746480aa3cfd80aa3cfe80aa3cff816574658165746680aa819a8165746781657468816574698165746a",
++      "path": "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/dread-patrol/source-tags/8165744e_ref-8080080a_type-10_subtype-00.bin"
++    },
++    {
++      "tag": "81657463",
++      "sha256": "4b56109c570cf07bde16e0e8e4bd4030988bb9ce26741c00da7328122c14dd8b",
++      "raw_hex": "424b484400000018000000598c984d070000000000000000000000000000000048495243000008df0000001f0e0000006700cf8c3c00000000ff01020000030000000000000000000000093f000000000000000000000740a00000c2800000000000040000040000000042480000000000093f00000042480000000000043f800000412000000000000940a00000412000000000000400000e000000820ef9acf3000000000102030000030000000000000000000000093f80000000000000000000094120000000000000000000040000030000000000000000000000093f80000000000000000000094120000000000000000000040000030000000042c80000000000093f80000042c80000000000094120000042c800000000000400000e0000008238bac5890000000001020300000300000000000000000000000940400000000000000000000741f00000c28000000000000400000300000000000000000000000940400000000000000000000441f0000042200000000000040000030000000041c80000000000094040000041c800000000000441f0000041200000000000040000020000004917a5996a00040001000000012343ad932343ad9300001570000000000000000059cf4500000200024130000043fa000000000000000001000000000000000000000000000000000000020000003f34cbc3e800040001000000010b1a22f40b1a22f40000195c000000000000001baaa8dc00000000000000000001000000000000000000000000000000000000020000004939d7a3330004000100000001034d55ff034d55ff00001bff000000000000001baaa8dc000002050642a00000c11000000000000000000000000002000100000000000000000000000002000000493dd350a6000400010000000100b82d0b00b82d0b000020a6000000000000001baaa8dc000002050642a00000c110000000000000000000000000020001000000000000000000000000050000007f1baaa8dc0000000000000059cf45000003000506c0c0000042a00000c110000000000000000000000100140002000000000000000000000000000100000000447a00000000000000000000000100000000010000010000000334cbc3e839d7a3333dd350a600033dd350a60000c35039d7a3330000c35034cbc3e80000c350020000003f104a06c1000400010000000104a25e3304a25e3300001723000000000000001bdea34d00000000000000000001000000000000000000000000000000000000020000003f30bf7bfa00040001000000010821c3a10821c3a1000019e8000000000000001bdea34d00000000000000000001000000000000000000000000000000000000020000003f3d723c0d00040001000000010fc61e660fc61e660000171e000000000000001bdea34d0000000000000000000100000000000000000000000000000000000005000000ab1bdea34d0000000000000059cf4500000400020506c0a00000c404800042a00000c11000000000000000000000010014000200000000000000000000000139fd3b240000000a3fb00419000002000000003f800000000000093f8000000000000000000009000100000000447a000000000000000000000001000000000100000100000003104a06c130bf7bfa3d723c0d0003104a06c10000c3503d723c0d0000c35030bf7bfa0000c350020000005318a0a0ae000400010000000129b984ea29b984ea00000f110000000000000022577d1e000004000205064110000043fa000042a00000c110000000000000000000000100140002000000000000000000000000050000006722577d1e0000000000000059cf4500000300050640a0000042a00000c110000000000000000000000100140002000000000000000000000000000100000000447a00000000000000000000000100000000010000010000000118a0a0ae000118a0a0ae0000c350020000006030163a2f0004000100000001186d4be1186d4be1000014a10001010000000000000001000000002fcb15800000050002050607c1900000c3fa000042a00000c11000000000000000000000000000000100140002000000000000000000000000020000005b35b36a16000400010000000104a1d52c04a1d52c0000181e0001010000000000000001000000002fcb158000000400050607bf80000042a00000c11000000000000000000000000000000100140002000000000000000000000000090000003f2fcb15800000000000000059cf450000010041100000000000000000010000000000000000000000000000000000000000000230163a2f35b36a1600000000020000005b3474137000040001000000012dd6b4f12dd6b4f1000014a10001010000000000000001000000000059cf45000004000205063f8000004396000042a00000c11000000000000000000000010014000200000000000000000000000007000000500059cf450000000000003016868a000002000540e0000042be0000000000000000000001000a00020101000000000000000000000000000617a5996a1baaa8dc1bdea34d22577d1e2fcb15803474137007000000413016868a0000f0a18d6e3012b8f50100030005063f80000042a00000c110000000000000000001000000020000010000000000000000000000000000010059cf4507000000373012b8f50000c0d29c9137301fb800000100c080000000000000000000000000000000000000000000000000000000000000013016868a070000003f37301fb800005c770db7000000000000020006c0c00000c1100000000101000000000000000000000a0101000000000000000000000000000000013012b8f50300000012013580a9040317a5996a000000048c984d07030000001218edba6d04031baaa8dc000000048c984d0703000000121dbdbcd5040334741370000000048c984d07030000001c38d2315a04032fcb158000020e0f000001f4000001f400078c984d0704000000189ecf5f2a00000004013580a918edba6d1dbdbcd538d2315a030000001722fe4b4c01032fcb158000010f000000c8000400000000030000001719898a66040322577d1e00010e000000c800048c984d07030000001200db20ab04031bdea34d000000048c984d070400000014ce2bb2020000000322fe4b4c19898a6600db20ab535449440000002400000001000000018c984d07177375727665795f706f736974696f6e5f656e7465726564",
++      "path": "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/dread-patrol/mission-audio/banks/81657463.bnk"
++    }
++  ]
++}
+--- a/v2/internal/game/dread_patrol_definition.go
++++ b/v2/internal/game/dread_patrol_definition.go
+@@ -30,7 +30,7 @@
+ 			{Type: "objective.activate", Names: []string{"current"}},
+ 			{Type: "encounter.activate", Names: []string{"current", "retry", "committed-retry", "presentation/beacon-0", "presentation/beacon-1",
+ 				"presentation/beacon-2", "presentation/scout-complete", "presentation/race-complete", "presentation/hunt-complete",
+-				"presentation/arrival", "music/stop", "music/intro", "music/race", "music/hunt"}},
++				"presentation/arrival", "scout-survey", "music/stop", "music/intro", "music/race", "music/hunt"}},
+ 			{Type: "activity.stats", Names: []string{"current"}},
+ 			{Type: "activity.complete", Names: []string{"dread-patrol"}},
+ 			{Type: "activity.results", Names: []string{"dread-patrol"}},
+--- /dev/null
++++ b/v2/internal/game/dread_patrol_second_pass_test.go
+@@ -0,0 +1,16 @@
++package game_test
++
++import "testing"
++
++func TestDreadPatrolSecondPassRejectsBackwardScoutTime(t *testing.T) {
++	trial := newDreadPatrolTrial(t)
++	trial.beacon(0)
++	trial.scout(1, 100000)
++	trial.scout(0, 103700)
++	before := trial.run.Snapshot().State
++	trial.scout(1, 103699)
++	after := trial.run.Snapshot().State
++	if before["scoutElapsed"] != after["scoutElapsed"] || after["scoutInside"] != false || after["scoutDeadline"] != float64(0) {
++		t.Fatal("backward monitor time earned or restarted occupancy", after)
++	}
++}
+--- a/v2/internal/game/scripts/dread_patrol.js
++++ b/v2/internal/game/scripts/dread_patrol.js
+@@ -8,6 +8,7 @@
+         ctx.emit("objective.activate", {id:"current"});
+         ctx.emit("encounter.activate", {id:retry === "committed" ? "committed-retry" : retry ? "retry" : "current"});
+         updateMusic();
++        ctx.emit("encounter.activate", {id:"scout-survey"});
+     }
+     function stopMusic() {
+         ctx.emit("encounter.activate", {id:"music/stop"});
+@@ -37,8 +38,18 @@
+         if (owner) ctx.emit("encounter.activate", {id:"music/" + owner});
+     }
+     function validTime(at) { return Number.isSafeInteger(at) && at > 0 && at < 9007199254740000; }
++    function stopSurvey() {
++        ctx.state.scoutSurveyActive = false;
++        ctx.emit("encounter.activate", {id:"scout-survey"});
++    }
++    function scoutElapsed() {
++        var elapsed = ctx.state.scoutElapsed;
++        return Number.isSafeInteger(elapsed) && elapsed >= 0 ? Math.min(elapsed, policy.scoutDuration) : 0;
++    }
+     function resetTimedWork() {
+         ctx.state.scoutDeadline = 0;
++        ctx.state.scoutStartedAt = 0;
++        ctx.state.scoutObservedAt = 0;
+         ctx.state.scoutInside = false;
+         ctx.state.monitorSequence = 0;
+         ctx.state.raceArmed = false;
+@@ -59,6 +70,15 @@
+         else if (!ctx.state.beacons[2]) ctx.state.phase = "plant2";
+         else ctx.state.phase = "hunt";
+         project(retry);
++    }
++    function finishScout() {
++        ctx.state.scoutComplete = true;
++        ctx.state.scoutElapsed = policy.scoutDuration;
++        stopSurvey();
++        common.presentation(ctx, "scout-complete");
++        ctx.state.scoutDeadline = 0;
++        ctx.state.timerRevision++;
++        restore();
+     }
+     function groupPrefix(group, blight) {
+         return group < 2 ? "taken_hunt_shroud._blight_group[" + group + "]._blight[" + blight + "]" :
+@@ -116,6 +136,8 @@
+         ctx.state.phase = "loading";
+         ctx.state.beacons = [false, false, false];
+         ctx.state.scoutComplete = false;
++        ctx.state.scoutElapsed = 0;
++        ctx.state.scoutSurveyActive = false;
+         ctx.state.scoutClears = {};
+         ctx.state.raceComplete = false;
+         ctx.state.huntGroup = 0;
+@@ -155,6 +177,7 @@
+             return;
+         }
+         if (event.id !== "hull") {
++            stopSurvey();
+             ctx.state.musicIntroActive = false;
+             ctx.state.presentationArrivalPending = false;
+         }
+@@ -200,15 +223,28 @@
+             event.sequence <= ctx.state.monitorSequence || event.revision !== ctx.state.scoutRevision ||
+             !Number.isInteger(event.count) || event.count < 0 ||
+             !validTime(event.atUnixMilli)) return;
++        if (ctx.state.scoutObservedAt > event.atUnixMilli) return;
++        ctx.state.scoutObservedAt = event.atUnixMilli;
+         ctx.state.monitorSequence = event.sequence;
+-        ctx.state.scoutInside = event.count > 0;
+-        if (!ctx.state.scoutInside) {
++        var inside = event.count > 0;
++        if (!inside) {
++            // Only a settled, admitted interval earns time. Observation loss
++            // discards its unknown trailing interval instead of estimating it.
++            if (ctx.state.scoutInside && ctx.state.scoutStartedAt > 0) {
++                ctx.state.scoutElapsed = Math.min(policy.scoutDuration,
++                    scoutElapsed() + event.atUnixMilli - ctx.state.scoutStartedAt);
++            }
++            ctx.state.scoutStartedAt = 0;
+             ctx.state.scoutDeadline = 0;
+             ctx.state.timerRevision++;
+         } else if (!ctx.state.scoutDeadline) {
+-            ctx.state.scoutDeadline = event.atUnixMilli + policy.scoutDuration;
++            ctx.state.scoutStartedAt = event.atUnixMilli;
++            ctx.state.scoutDeadline = event.atUnixMilli + policy.scoutDuration - scoutElapsed();
+             ctx.state.timerRevision++;
+         }
++        ctx.state.scoutInside = inside;
++        ctx.state.scoutSurveyActive = inside;
++        if (scoutElapsed() >= policy.scoutDuration) { finishScout(); return; }
+         project(false);
+     });
+     ctx.on("dread-patrol.hunt-arena", function(event) {
+@@ -244,11 +280,7 @@
+         if (ctx.state.phase === "scout" && ctx.state.scene === "hull" && ctx.state.scoutInside &&
+             event.deadline === ctx.state.scoutDeadline && ctx.state.scoutDeadline > 0 &&
+             event.atUnixMilli >= ctx.state.scoutDeadline) {
+-            ctx.state.scoutComplete = true;
+-            common.presentation(ctx, "scout-complete");
+-            ctx.state.scoutDeadline = 0;
+-            ctx.state.timerRevision++;
+-            restore();
++            finishScout();
+         } else if (ctx.state.phase === "race" && ctx.state.scene === "mausoleum" &&
+             event.deadline === ctx.state.raceDeadline && ctx.state.raceDeadline > 0 &&
+             event.atUnixMilli >= ctx.state.raceDeadline && decayRace(event.atUnixMilli)) {
+@@ -326,6 +358,7 @@
+             if (event.checkpointWipe === undefined) {
+                 ctx.state.musicIntroActive = false;
+                 stopMusic();
++                stopSurvey();
+                 restart();
+             }
+         }
+@@ -338,6 +371,7 @@
+         ctx.state.musicHuntCombatEarned = false;
+         stopMusic();
+         common.retry(ctx.state);
++        stopSurvey();
+         restart();
+         restore("committed");
+     });
+@@ -353,6 +387,7 @@
+         ctx.state.musicHuntCombatEarned = false;
+         stopMusic();
+         common.restartObservations(ctx.state);
++        stopSurvey();
+         restart();
+         restore("committed");
+     });
+@@ -360,6 +395,7 @@
+         if (!ctx.state.completed || ctx.state.phase === "postgame") return;
+         ctx.state.phase = "postgame";
+         stopMusic();
++        stopSurvey();
+         ctx.emit("activity.results", {id:"dread-patrol"});
+     });
+ })

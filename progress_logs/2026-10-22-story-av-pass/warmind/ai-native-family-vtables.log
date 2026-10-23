@@ -1,0 +1,125 @@
+openjdk version "21.0.3" 2024-04-16 LTS
+OpenJDK Runtime Environment Corretto-21.0.3.9.1 (build 21.0.3+9-LTS)
+OpenJDK 64-Bit Server VM Corretto-21.0.3.9.1 (build 21.0.3+9-LTS, mixed mode)
+Module manifest file error on line 2 of file: /Users/nickgregory/Library/ghidra/ghidra_12.0.4_PUBLIC/Extensions/GhidraMCP/Module.manifest
+	-> Invalid line encountered: GHIDRA_MODULE_NAME=GhidraMCP
+Module manifest file error on line 3 of file: /Users/nickgregory/Library/ghidra/ghidra_12.0.4_PUBLIC/Extensions/GhidraMCP/Module.manifest
+	-> Invalid line encountered: GHIDRA_MODULE_DESC=An HTTP server plugin for Ghidra
+Module manifest file error on line 2 of file: /Users/nickgregory/Library/ghidra/ghidra_12.0.4_PUBLIC/Extensions/GhidraMCP/Module.manifest
+	-> Invalid line encountered: GHIDRA_MODULE_NAME=GhidraMCP
+Module manifest file error on line 3 of file: /Users/nickgregory/Library/ghidra/ghidra_12.0.4_PUBLIC/Extensions/GhidraMCP/Module.manifest
+	-> Invalid line encountered: GHIDRA_MODULE_DESC=An HTTP server plugin for Ghidra
+INFO  Using log config file: jar:file:/opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Framework/Generic/lib/Generic.jar!/generic.log4j.xml (LoggingInitialization)  
+INFO  Using log file: /dev/null (LoggingInitialization)  
+INFO  Loading user preferences: /Users/nickgregory/Library/ghidra/ghidra_12.0.4_PUBLIC/preferences (Preferences)  
+INFO  Searching for classes... (ClassSearcher)  
+INFO  Class search complete (673 ms) (ClassSearcher)  
+INFO  Initializing SSL Context (DefaultSSLContextInitializer)  
+INFO  Initializing Random Number Generator... (SecureRandomFactory)  
+INFO  Random Number Generator initialization complete: NativePRNGNonBlocking (SecureRandomFactory)  
+INFO  Trust manager disabled, cacerts have not been set (DefaultTrustManagerFactory)  
+INFO  Headless startup complete (4342 ms) (AnalyzeHeadless)  
+INFO  Class searcher loaded 59 extension points (18 false positives) (ClassSearcher)  
+INFO  HEADLESS Script Paths:
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/Base/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/SystemEmulation/ghidra_scripts
+    /Users/nickgregory/Library/ghidra/ghidra_12.0.4_PUBLIC/Extensions/Ps3GhidraScripts/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/FileFormats/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/WildcardAssembler/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/BSim/ghidra_scripts
+    /Users/nickgregory/dev/d1/tools
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Processors/8051/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/BytePatterns/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Processors/Atmel/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Debug/Debugger-rmi-trace/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/Jython/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Processors/DATA/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/FunctionID/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/PyGhidra/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/MicrosoftCodeAnalyzer/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/SwiftDemangler/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/PDB/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Processors/JVM/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/Decompiler/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/GnuDemangler/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/VersionTracking/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/DecompilerDependent/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Processors/PIC/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Debug/Debugger/ghidra_scripts (HeadlessAnalyzer)  
+INFO  HEADLESS: execution starts (HeadlessAnalyzer)  
+INFO  Opening existing project: /Users/nickgregory/dev/d1/./destiny (HeadlessAnalyzer)  
+INFO  Opening project: /Users/nickgregory/dev/d1/./destiny (HeadlessProject)  
+INFO  REPORT: Processing read-only project file: /EBOOT.1.24.elf (HeadlessAnalyzer)  
+INFO  REPORT: Execute script: GhidraTraceOpdVtables.java '0x0007fce0' '0x00150920' '0x00226b00' '0x004fbbf0' '0x00279388' '0x00881078'  (HeadlessAnalyzer)  
+INFO  SCRIPT: /Users/nickgregory/dev/d1/tools/GhidraTraceOpdVtables.java (HeadlessAnalyzer)  
+INFO  GhidraTraceOpdVtables.java> code 0007fce0 func=.opd.FUN_0007fce0 @ 0007fce0 (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>   descriptor 0184b5e0 (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>     entry 013e2bf8 type=DATA (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>   descriptor 0184d410 (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>     entry 013e5878 type=DATA (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>     entry 013e5aa0 type=DATA (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>     entry 01411810 type=DATA (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>   descriptor 0184e988 (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>     entry 013e6244 type=DATA (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>   descriptor 01858f78 (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>     entry 013e9f7c type=DATA (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>   descriptor 01862b80 (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>     entry 013ee848 type=DATA (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>   descriptor 01862c48 (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>     entry 013ee92c type=DATA (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>   descriptor 01862ce0 (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>     entry 013eea2c type=DATA (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>     entry 013eeb8c type=DATA (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>     entry 013eec2c type=DATA (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>   descriptor 01862e48 (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>     entry 013eec28 type=DATA (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>       entry_ref 006fc834 type=DATA func=<none> (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>   descriptor 01862f60 (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>     entry 013eee0c type=DATA (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>   descriptor 01863480 (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>     entry 013ef24c type=DATA (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>   descriptor 01868768 (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>     entry 00ef4a78 type=READ (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>       entry_ref 00ef4a60 type=CONDITIONAL_JUMP func=FUN_00ef4878 @ 00ef4878 (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>     entry 00ef42d8 type=READ (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>       entry_ref 00ef42c0 type=CONDITIONAL_JUMP func=FUN_00ef4280 @ 00ef4280 (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>     entry 00ef42a4 type=PARAM (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>     entry 018a7918 type=DATA (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>       entry_ref 00ef4a48 type=READ func=FUN_00ef4878 @ 00ef4878 (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>       entry_ref 00ef42a4 type=READ func=FUN_00ef4280 @ 00ef4280 (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>   descriptor 018687a8 (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>     entry 00ef3fa8 type=READ (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>       entry_ref 00ef3f90 type=CONDITIONAL_JUMP func=FUN_00ef3f50 @ 00ef3f50 (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>     entry 00ef3f74 type=PARAM (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>     entry 00ef4d00 type=READ (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>       entry_ref 00ef4ce8 type=CONDITIONAL_JUMP func=FUN_00ef4878 @ 00ef4878 (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>     entry 018a7958 type=DATA (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>       entry_ref 00ef3f74 type=READ func=FUN_00ef3f50 @ 00ef3f50 (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>       entry_ref 00ef4cd0 type=READ func=FUN_00ef4878 @ 00ef4878 (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>   descriptor 01879138 (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>     entry 013fb35c type=DATA (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>   descriptor 0187abc0 (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>     entry 013fc3a0 type=DATA (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>   descriptor 0187ac88 (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>     entry 013fc3b8 type=DATA (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>       entry_ref 0093b780 type=DATA func=.opd.FUN_0093b724 @ 0093b724 (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>   descriptor 0187af88 (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>     entry 013fc644 type=DATA (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>   descriptor 0187fcc8 (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>     entry 01845a70 type=DATA (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java> code 00150920 func=FUN_001507c4 @ 001507c4 (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java> code 00226b00 func=<none> (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java> code 004fbbf0 func=FUN_004fbbe4 @ 004fbbe4 (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java> code 00279388 func=.opd.FUN_00279388 @ 00279388 (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>   descriptor 018509e8 (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>     entry 01898f50 type=DATA (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>   descriptor 01850ae8 (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>     entry 01898ee8 type=DATA (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>   descriptor 01858cb0 (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>     entry 013e9ca8 type=DATA (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>       entry_ref 00476e4c type=DATA func=.opd.FUN_00476a4c @ 00476a4c (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>   descriptor 0185e6c0 (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>     entry 013ed830 type=DATA (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>   descriptor 0187a428 (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>     entry 013fbe54 type=DATA (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java> code 00881078 func=FUN_00881048 @ 00881048 (GhidraScript)  

@@ -1,0 +1,230 @@
+{
+  "format_version": 1,
+  "scope": "Additive Shadow Thief consumer integration of the released passive actor availability contract; accepted primary Shadow and Echo reports frozen",
+  "accepted_source_archive_sha256": "9ee163bd955b7515810843c37190a250f194f6a2ba434c8d2d933248efe8bb03",
+  "intake_restore": {
+    "files": 3797,
+    "mismatches": [],
+    "archive_sha256": "9ee163bd955b7515810843c37190a250f194f6a2ba434c8d2d933248efe8bb03",
+    "compile_started": false
+  },
+  "released_overlay": {
+    "v2/internal/bap/authored_strike.go": "d76c66af7040a79d1abaa766b755cf8f59e73fa224769398753476d7e20f9018",
+    "v2/internal/bap/authored_strike_input.go": "28a490dd9d9d316d44dc19e83f3743192cb712c70c5113dd0a4502ec0bbaf68e",
+    "v2/internal/bap/authored_strike_actor_availability.go": "d042b2012fd9432e4a9f6e484ea397fcfcf51d60234bc046f41e671bff00bb57",
+    "v2/internal/game/authored_strike_definition.go": "86ee06e364ba5aabf634f6523172e9f88e275d411ea543cb4b3828c9fcdaaf4c",
+    "v2/internal/game/scripts/authored_strike.js": "3f85519e263bea398bc82596cb859c44b47d1e03a7aaa3afe8fbacbe25ae7faa",
+    "v2/internal/game/authored_strike_actor_availability_test.go": "26a0cbb573bffa99b18b74e27cf8eafc5e0526851e810c7a8237ea215ac4fa20"
+  },
+  "mission_intake_pins": {
+    "v2/internal/bap/shadow_thief.go": "bdbe9d0ab93a63a3a1b8621ba582fb1425ac4c0a8bddef5811da3918d62e6d7a",
+    "v2/internal/bap/shadow_thief_recovery.go": "971b5372f74174bcefc01db287b7a7087a68bf487e1087a3f37c0a3aed91d875",
+    "v2/internal/game/scripts/shadow_thief.js": "6f06a5ea42815766b409d65ada9a4299db44b5090bb50a08012fb39138f3fd3a"
+  },
+  "tested_source_pins": {
+    "v2/internal/bap/authored_strike.go": "d76c66af7040a79d1abaa766b755cf8f59e73fa224769398753476d7e20f9018",
+    "v2/internal/bap/authored_strike_input.go": "28a490dd9d9d316d44dc19e83f3743192cb712c70c5113dd0a4502ec0bbaf68e",
+    "v2/internal/bap/authored_strike_actor_availability.go": "d042b2012fd9432e4a9f6e484ea397fcfcf51d60234bc046f41e671bff00bb57",
+    "v2/internal/game/authored_strike_definition.go": "86ee06e364ba5aabf634f6523172e9f88e275d411ea543cb4b3828c9fcdaaf4c",
+    "v2/internal/game/scripts/authored_strike.js": "3f85519e263bea398bc82596cb859c44b47d1e03a7aaa3afe8fbacbe25ae7faa",
+    "v2/internal/game/authored_strike_actor_availability_test.go": "26a0cbb573bffa99b18b74e27cf8eafc5e0526851e810c7a8237ea215ac4fa20",
+    "v2/internal/bap/shadow_thief.go": "7b60382fcb43ed75d8cbdd801e2d506d4db05ea7a2e453ac89e0caa68c388331",
+    "v2/internal/bap/shadow_thief_recovery.go": "a3382fee576f7550e2928e50f032f8a0f353c8efaf1a7d795a08a0d0f517c53b",
+    "v2/internal/game/scripts/shadow_thief.js": "e45fa4e1a55f22c59c403e0cfbd1180669bfc5c456211f22d8efa1004ccbf949",
+    "v2/internal/bap/shadow_thief_passive_recovery_test.go": "e470372ea14451f6df11e9079b84da0a7d52525e8e9a352ba571113a933fa0ed"
+  },
+  "final_commands": {
+    "checks": [
+      {
+        "log": "final-tests.jsonl",
+        "command": [
+          "go",
+          "test",
+          "./v2/internal/bap",
+          "./v2/internal/game",
+          "-run",
+          "TestShadow|TestAuthoredStrikePassiveActorAvailability|TestNormalEarnedPendingReconnectKeepsResultsAfterPlayerReadmission|TestNormalUnfinishedReconnectRetriesPlayerAdmission|TestMissionRewardEncodingMatchesHardware|TestEarnedDirectorCheckpointControlsInitialAdmission",
+          "-count=1",
+          "-timeout=180s",
+          "-json"
+        ],
+        "exit_code": 0,
+        "sha256": "6ec9c0e1b3f2c65c7f6a9616d7f506f9818b4fcf1bc256170f9a4cf4ceb4ed2b"
+      },
+      {
+        "log": "final-build.log",
+        "command": [
+          "go",
+          "build",
+          "-o",
+          "/mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/shadow-thief/followup-passive-proof/final-server",
+          "./v2/cmd/d1-v2-server"
+        ],
+        "exit_code": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "environment": {
+      "GOMAXPROCS": 2,
+      "GOTMPDIR": "/tmp/d1-strike-second-pass-20261022/shadow-thief/go-tmp",
+      "GOCACHE": "/home/nickgregory/.cache/go-build"
+    }
+  },
+  "tests": {
+    "cases": 154,
+    "top_level": 62,
+    "failed": [],
+    "log_sha256": "6ec9c0e1b3f2c65c7f6a9616d7f506f9818b4fcf1bc256170f9a4cf4ceb4ed2b"
+  },
+  "controls": {
+    "controls": [
+      {
+        "control": "old-active-key-selector",
+        "command": [
+          "go",
+          "test",
+          "./v2/internal/bap",
+          "-run",
+          "TestShadowPassiveRecoveryFirstHeld",
+          "-count=1",
+          "-timeout=90s",
+          "-json"
+        ],
+        "exit_code": 1,
+        "failed": [
+          "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife/warrens-taniks/explicit_cancel=false",
+          "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife/warrens-taniks/explicit_cancel=true",
+          "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife/eye-taniks/explicit_cancel=false",
+          "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife/eye-taniks/explicit_cancel=true",
+          "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife/walker/explicit_cancel=false",
+          "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife/walker/explicit_cancel=true",
+          "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife/chase-taniks/explicit_cancel=false",
+          "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife/chase-taniks/explicit_cancel=true",
+          "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife/final-taniks/explicit_cancel=false",
+          "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife/final-taniks/explicit_cancel=true",
+          "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife"
+        ],
+        "log": "control-old-active-key-selector.jsonl",
+        "sha256": "47a54f0ed8e084a1f6faf00592db02896379bde1f1d136ca03d468f2f1f319c2"
+      },
+      {
+        "control": "block-all-issued-requests",
+        "command": [
+          "go",
+          "test",
+          "./v2/internal/bap",
+          "-run",
+          "TestShadowPassiveRecoveryFirstHeld",
+          "-count=1",
+          "-timeout=90s",
+          "-json"
+        ],
+        "exit_code": 1,
+        "failed": [
+          "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife/warrens-taniks/explicit_cancel=false",
+          "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife/warrens-taniks/explicit_cancel=true",
+          "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife/eye-taniks/explicit_cancel=false",
+          "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife/eye-taniks/explicit_cancel=true",
+          "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife/walker/explicit_cancel=false",
+          "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife/walker/explicit_cancel=true",
+          "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife/chase-taniks/explicit_cancel=false",
+          "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife/chase-taniks/explicit_cancel=true",
+          "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife/final-taniks/explicit_cancel=false",
+          "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife/final-taniks/explicit_cancel=true",
+          "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife"
+        ],
+        "log": "control-block-all-issued-requests.jsonl",
+        "sha256": "f0a567d36cee66ac42120607b1a27aef577dfcd66101ff30654a329fa54f7785"
+      },
+      {
+        "control": "omit-passive-optin",
+        "command": [
+          "go",
+          "test",
+          "./v2/internal/bap",
+          "-run",
+          "TestShadowPassiveRecoveryFirstHeld",
+          "-count=1",
+          "-timeout=90s",
+          "-json"
+        ],
+        "exit_code": 1,
+        "failed": [
+          "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife/warrens-taniks/explicit_cancel=false",
+          "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife/warrens-taniks/explicit_cancel=true",
+          "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife/eye-taniks/explicit_cancel=false",
+          "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife/eye-taniks/explicit_cancel=true",
+          "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife/walker/explicit_cancel=false",
+          "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife/walker/explicit_cancel=true",
+          "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife/chase-taniks/explicit_cancel=false",
+          "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife/chase-taniks/explicit_cancel=true",
+          "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife/final-taniks/explicit_cancel=false",
+          "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife/final-taniks/explicit_cancel=true",
+          "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife"
+        ],
+        "log": "control-omit-passive-optin.jsonl",
+        "sha256": "391b8ae81246cb6d8b861e78e874719fc47b61c77cbc6211739011160f32f293"
+      },
+      {
+        "control": "restore-local-retirement-producer",
+        "command": [
+          "go",
+          "test",
+          "./v2/internal/bap",
+          "-run",
+          "TestShadowPassiveRecoveryStopsNewLegacy",
+          "-count=1",
+          "-timeout=90s",
+          "-json"
+        ],
+        "exit_code": 1,
+        "failed": [
+          "TestShadowPassiveRecoveryStopsNewLegacyRetirementReceipts"
+        ],
+        "log": "control-restore-local-retirement-producer.jsonl",
+        "sha256": "9f91b94acdf2f0868008f1810a78dc38c042cf068285906ed6fdff32463ee8bd"
+      }
+    ],
+    "production_restored": true
+  },
+  "review": {
+    "read_only_reviewer": "strike_refinery",
+    "production_diff": "consumer-diff.patch",
+    "result": "Approved explicit required names, existing activeBoss/retreat gates, accessor proof.generation, ACK-only local producer and saved receipt fallback; root accepted final3production pins/results."
+  },
+  "archive": {
+    "source": "/tmp/d1-strike-second-pass-20261022/shadow-thief/source",
+    "archive": "/mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/shadow-thief/followup-passive-proof/final-tested-source.tar.gz",
+    "archive_sha256": "02267681da1562f09fed71a470cbcef058469b7dad6405a16bb0e67ae0ff80c6",
+    "archive_bytes": 29830766,
+    "file_count": 3800,
+    "actual_restore": "/tmp/d1-strike-second-pass-20261022/shadow-thief/go-tmp/passive-proof-archive-restore/source",
+    "verified_files": 3800,
+    "mismatches": [],
+    "accepted_source_difference_count": 10,
+    "source_manifest_sha256": "c600e6719adda01e75cdf2002e9f2866c7e86d826aec22e2d50a1b9b63b05c27",
+    "source_pin_count": 10
+  },
+  "cleanup": {
+    "utc": "2026-10-23T08:11:40.704467+00:00",
+    "authorization": "Root accepted154cases62top+4controls/build and authorized only ownedShadow scratch cleanup after actual restore verification",
+    "archive_sha256": "02267681da1562f09fed71a470cbcef058469b7dad6405a16bb0e67ae0ff80c6",
+    "actual_restore_verified_files": 3800,
+    "mismatches": [],
+    "removed": [
+      "/tmp/d1-strike-second-pass-20261022/shadow-thief/source",
+      "/tmp/d1-strike-second-pass-20261022/shadow-thief/go-tmp"
+    ],
+    "retained": "Accepted primary Shadow/Echo reports and archives, new successor archive, manifests, assets/media untouched"
+  },
+  "formatting": {
+    "gofmt_unformatted": [],
+    "scoped_git_diff_check_exit": 0
+  },
+  "limits": [
+    "Native-schema F2 inputs and actual committed collector/selected writer are exercised; hold/cancel events and prior earned-route cutoffs are explicit admitted-contract premises.",
+    "Retained legacy receipt replay and removal of the new passive map are explicit pre-passive journal-shape fixtures, not newly unqualified live input.",
+    "No new population/phase/terminal/reward/VO/music policy and no native/audible/retransmission parity claim.",
+    "No RPCS3, commit or push; coordinator owns full coherent integration."
+  ]
+}

@@ -1,0 +1,188 @@
+--- a/v2/internal/game/scripts/cayde_stash.js
++++ b/v2/internal/game/scripts/cayde_stash.js
+@@ -42,6 +42,23 @@
+             squad.completedGeneration === squad.authorityGeneration)
+             ctx.state.elevatorCleared = true;
+     }
++    function rememberUnavailableEcho() {
++        if (ctx.state.phase !== "boss" || ctx.state.bossDead || ctx.state.completed) return;
++        var actor = ctx.state.actors && ctx.state.actors.echo;
++        if (!actor || !Number.isInteger(actor.generation) || actor.generation <= 0 ||
++            actor.generation !== actor.authorityGeneration || actor.retired !== true || actor.bodyVitality !== 0) return;
++        // Retired zero alone earns no death. Remember this current unavailable
++        // life before its generation/terminal proof is invalidated.
++        ctx.state.echoRecoveryPending = true;
++    }
++    function restoreEcho(reset) {
++        effect(reset ? "boss" : "boss-restore");
++        if (ctx.state.echoRecoveryPending) {
++            if (!reset) effect("echo-recover");
++            // The durable emitted command owns delivery and frozen retries.
++            delete ctx.state.echoRecoveryPending;
++        }
++    }
+     function armLift() {
+         var revision = ctx.state.liftRevision || 0;
+         if (!Number.isInteger(revision) || revision < 0 || revision >= 2147483647)
+@@ -70,7 +87,7 @@
+         if (["spire", "elevator", "bridge", "scan", "climb", "boss", "cache"].indexOf(ctx.state.phase) >= 0)
+             objective(ctx.state.phase);
+         if (ctx.state.phase === "scan") armScan();
+-        else if (ctx.state.phase === "boss" && !ctx.state.bossDead) effect(reset ? "boss" : "boss-restore");
++        else if (ctx.state.phase === "boss" && !ctx.state.bossDead) restoreEcho(reset);
+         else if (ctx.state.phase === "cache" && ctx.state.bossDead) effect("cache");
+         else if (ctx.state.bridgePowered) effect("bridge");
+         else if (["elevator", "bridge"].indexOf(ctx.state.phase) >= 0) effect("elevator-restore");
+@@ -113,6 +130,7 @@
+             event.observationEpoch !== ctx.state.observationEpoch || event.id === ctx.state.scene) return;
+         rememberElevatorClear();
+         rememberPopulationClears();
++        rememberUnavailableEcho();
+         common.enterScene(ctx.state, event.id);
+         // A newly introduced finite entry cue belongs only to this run's
+         // first real admission. Legacy snapshots do not gain a new intro.
+@@ -254,6 +272,7 @@
+         ctx.emit("strike.quest.credit", {id:"cayde-stash.complete"});
+     });
+     ctx.on("strike.observation.restarted", function() {
++        rememberUnavailableEcho();
+         common.restartObservations(ctx.state);
+         ctx.state.scene = "";
+     });
+@@ -280,7 +299,9 @@
+         // A teammate revived before the shared reset committed. Keep current
+         // populations, scanner challenges and earned attempt state intact.
+         if (event.checkpointCancelled === true) return;
++        rememberUnavailableEcho();
+         common.restartObservations(ctx.state);
++        if (ctx.state.echoRecoveryPending && ctx.state.scene === "spire" && ctx.state.phase === "boss") restoreEcho(false);
+     });
+     ctx.on("mission.countdown.elapsed", function() {
+         if (!ctx.state.completed || ctx.state.phase === "postgame") return;
+--- a/v2/internal/game/scripts/the_dreadnaught.js
++++ b/v2/internal/game/scripts/the_dreadnaught.js
+@@ -52,6 +52,15 @@
+         ctx.state.traversalSequences = {};
+         ctx.state.traversalReports = {};
+         effect("traversal");
++    }
++    function rememberUnavailableGoliath() {
++        if (ctx.state.phase !== "tank" || ctx.state.tankDead || ctx.state.completed) return;
++        var actor = ctx.state.actors && ctx.state.actors.goliath;
++        if (!actor || !Number.isInteger(actor.generation) || actor.generation <= 0 ||
++            actor.generation !== actor.authorityGeneration || actor.retired !== true || actor.bodyVitality !== 0) return;
++        // Unpaired retirement never earns death. Capture only this current
++        // unavailable life before observation or scene reset loses its proof.
++        ctx.state.goliathRecoveryPending = true;
+     }
+     function resume(reset) {
+         if (ctx.state.scene === "landing" && ctx.state.phase === "infiltrate") {
+@@ -70,6 +79,12 @@
+         } else if (ctx.state.scene === "hull" && ctx.state.phase === "tank") {
+             objective("tank");
+             effect(reset ? "tank" : "tank-restore");
++            if (ctx.state.goliathRecoveryPending) {
++                if (!reset) effect("goliath-recover");
++                // The emitted command owns failed/frozen delivery; a repeated
++                // reset without a current getter cannot renew this life again.
++                delete ctx.state.goliathRecoveryPending;
++            }
+             effect(reset ? "population-retry" : "population-restore");
+         } else if (ctx.state.scene === "hull" && ctx.state.phase === "outro") {
+             ctx.emit("cinematic.activate", {id:"dustoff"});
+@@ -138,6 +153,7 @@
+     ctx.on("strike.scene.ready", function(event) {
+         if (ctx.state.completed || event.epoch !== ctx.state.sceneEpoch ||
+             event.observationEpoch !== ctx.state.observationEpoch || event.id === ctx.state.scene) return;
++        rememberUnavailableGoliath();
+         common.enterScene(ctx.state, event.id);
+         ctx.state.coreLive = {};
+         ctx.state.pendingCoreTerminal = null;
+@@ -319,6 +335,7 @@
+         ctx.emit("strike.quest.credit", {id:"the-dreadnaught.complete"});
+     });
+     ctx.on("strike.observation.restarted", function() {
++        rememberUnavailableGoliath();
+         common.restartObservations(ctx.state);
+         ctx.state.scene = "";
+         ctx.state.scanSequences = {};
+@@ -352,6 +369,7 @@
+         // A teammate revived before the shared reset committed. Keep current
+         // populations, scanner challenges and earned attempt state intact.
+         if (event.checkpointCancelled === true) return;
++        rememberUnavailableGoliath();
+         common.restartObservations(ctx.state);
+         ctx.state.coreLive = {};
+         ctx.state.pendingCoreTerminal = null;
+--- a/v2/internal/game/cayde_stash_definition.go
++++ b/v2/internal/game/cayde_stash_definition.go
+@@ -13,7 +13,7 @@
+ 		Commands: []CommandCapability{
+ 			{Type: "objective.activate", Names: []string{"approach", "spire", "elevator", "bridge", "scan", "climb", "boss", "cache"}},
+ 			{Type: "encounter.activate", Names: []string{
+-				"elevator", "elevator-restore", "lift", "scan", "bridge", "climb", "boss", "boss-restore", "cache", "population-restore",
++				"elevator", "elevator-restore", "lift", "scan", "bridge", "climb", "boss", "boss-restore", "echo-recover", "cache", "population-restore",
+ 				"wave/blast-entry", "wave/lair-entry", "wave/lair-psions", "wave/climb-ambush", "wave/climb-midsection", "wave/climb-ring", "wave/climb-taken-ring", "wave/climb-lift",
+ 				"presentation/lift-started", "presentation/bridge-powered", "presentation/echo-defeated",
+ 				"presentation/taken-arrival", "presentation/taken-spread", "presentation/vault-entered", "presentation/elevator-ready",
+--- a/v2/internal/game/the_dreadnaught_definition.go
++++ b/v2/internal/game/the_dreadnaught_definition.go
+@@ -12,7 +12,7 @@
+ 		Activity: "the-dreadnaught", Source: AuthoredStrikeScript(theDreadnaughtSource),
+ 		Commands: []CommandCapability{
+ 			{Type: "objective.activate", Names: []string{"infiltrate", "cores", "beacon", "tank"}},
+-			{Type: "encounter.activate", Names: []string{"infiltrate", "cores", "core-state", "beacon", "tank", "traversal", "tank-restore", "population-restore", "population-retry", "wave/caves", "wave/hall-intro", "wave/taken-cores", "wave/hull-brawl",
++			{Type: "encounter.activate", Names: []string{"infiltrate", "cores", "core-state", "beacon", "tank", "traversal", "tank-restore", "goliath-recover", "population-restore", "population-retry", "wave/caves", "wave/hall-intro", "wave/taken-cores", "wave/hull-brawl",
+ 				"sound/core-destroyed", "sound/beacon-alarm", "music/stopped", "music/arrival", "music/infiltrate", "music/core-1", "music/core-2", "music/core-exit", "music/hull-travel", "music/beacon", "music/tank", "music/ending",
+ 				"presentation/landing-briefing", "presentation/orb", "presentation/vanished-bridge", "presentation/hall-arrival", "presentation/weapon-shield", "presentation/hull-directions", "presentation/cabal-ship", "presentation/beacon-tank", "presentation/tank-defeated", "presentation/foothold", "presentation/core-1", "presentation/core-2", "presentation/core-3"}},
+ 			{Type: "cinematic.activate", Names: []string{"dustoff"}},
+--- a/v2/internal/bap/cayde_stash_population.go
++++ b/v2/internal/bap/cayde_stash_population.go
+@@ -124,6 +124,22 @@
+ }
+ 
+ func caydeStashPopulation(id string, state map[string]any) ([]storySensorCommand, error) {
++	if id == "echo-recover" {
++		if state["bossDead"] == true || state["completed"] == true {
++			return nil, fmt.Errorf("Cayde Echo recovery follows earned death")
++		}
++		commands, err := caydeStashPopulation("boss", state)
++		if err != nil {
++			return nil, err
++		}
++		for _, command := range commands {
++			if command.Family == 2 && command.Name == "boss_squad__boss" {
++				command.Restart, command.ResumeAllocation = true, false
++				return []storySensorCommand{command}, nil
++			}
++		}
++		return nil, fmt.Errorf("Cayde source Echo actor is absent")
++	}
+ 	if id == "population-restore" {
+ 		return caydeStashRestorePopulation(state)
+ 	}
+--- a/v2/internal/bap/the_dreadnaught.go
++++ b/v2/internal/bap/the_dreadnaught.go
+@@ -341,6 +341,22 @@
+ }
+ 
+ func theDreadnaughtPopulation(id string, state map[string]any) ([]storySensorCommand, error) {
++	if id == "goliath-recover" {
++		if state["tankDead"] == true || state["completed"] == true {
++			return nil, fmt.Errorf("Dreadnaught Goliath recovery follows earned death")
++		}
++		commands, err := theDreadnaughtPopulation("tank", state)
++		if err != nil {
++			return nil, err
++		}
++		for _, command := range commands {
++			if command.Family == 2 && command.Name == "goliath_squad__pilot" {
++				command.Restart, command.ResumeAllocation = true, false
++				return []storySensorCommand{command}, nil
++			}
++		}
++		return nil, fmt.Errorf("Dreadnaught source Goliath actor is absent")
++	}
+ 	if strings.HasPrefix(id, "wave/") {
+ 		return theDreadnaughtWave(strings.TrimPrefix(id, "wave/"), state, false)
+ 	}

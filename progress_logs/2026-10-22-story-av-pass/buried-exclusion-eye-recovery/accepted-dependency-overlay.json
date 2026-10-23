@@ -1,0 +1,20 @@
+{
+  "archive": "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/the-wakening/accepted-source-20261022/source.tar.gz",
+  "archive_sha256": "a853dbf2e65bb9e01e5e95e8286a6b77b919dd1b93fbb1883281f85378340c4a",
+  "exact_accepted_helper_files": {
+    "v2/internal/bap/rising_tide_av_test.go": "7a7679f8ea817ac20cc39280084176a448637fe76686297d0171d057cb01c936",
+    "v2/internal/bap/rising_tide_monitor.go": "384463b9b0bea58b8a84210347443ccbeb7dc496e8d2fff8dae1ce85567288b1",
+    "v2/internal/bap/rising_tide_population.go": "fb4c078dcbea88974c71c28e6335b0ee342df4c45275e8d41edf42c73ff60d1f",
+    "v2/internal/bap/rising_tide_presentation.go": "14af2929873d647edb6135bd96452bbdc26f78d4231ea26d1dad482d0377e01e",
+    "v2/internal/bap/wolves_gambit_population.go": "a0f8f018eb651fb9212e85e168a21c8d6cc3ba0d8a33e628bed1248b5bf64d95"
+  },
+  "root_authorized_scratch_test_omissions": {
+    "v2/internal/bap/authored_strike_cohort_checkpoint_test.go": "0619a8013742f0bc822d2de86e805b4315a6426d9eddd8010f1ae7112a90f619",
+    "v2/internal/bap/authored_strike_cohort_consumers_test.go": "63156cc6278e968861eeae5a0932761c3e3518dbdc511c960315bd8d7b16d453"
+  },
+  "limits": [
+    "All released production helper13 dependencies retained; only two unrelated new shared tests omitted in focused scratch",
+    "Accepted Rising AVtest supplies native context helper called by accepted Eye AVtest; unrelated Rising tests not selected",
+    "Local/root final tree untouched; root final integration includes omitted shared tests"
+  ]
+}

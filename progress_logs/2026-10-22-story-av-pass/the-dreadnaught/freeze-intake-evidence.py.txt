@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""Freeze original matcher/null data, qualified identities and registered intake.
+
+Only direct bank-qualified voices in the reviewed playable interval are positive.
+The controller/key closure and raw fingerprints precede candidate evaluation.
+"""
+import copy
+import gzip
+import hashlib
+import json
+from pathlib import Path
+import encounter_audio_evidence as audio
+
+ROOT = Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/the-dreadnaught')
+SOURCE = Path('/tmp/d1-story-av-20261022/the-dreadnaught/source')
+MEDIA = Path('/mnt/nas/srv/tmp/d1-story-av-20261022/media/the-dreadnaught')
+
+def write(name, value):
+    body = (json.dumps(value, indent=2) + '\n').encode()
+    (ROOT/name).write_bytes(gzip.compress(body, mtime=0) if name.endswith('.gz') else body)
+
+bundle = json.loads((ROOT/'qualified-source-audio.json').read_text())
+bundle['includes_full_subtitle_text'] = False
+branch = json.loads((ROOT/'branch-media-map.json').read_text())['controllers'][0]
+by_ref = {row['reference']: row for row in bundle['references']}
+for choice in branch['choices']:
+    for path in choice['paths']:
+        for media in path['media']:
+            row = by_ref.setdefault(media['reference'], dict(reference=media['reference'], sha256=media['wav_sha256'], media_id=media['media_id'], controllers=[]))
+            identity = dict(key='5476e5b1:11:30', registry='5476e5b1', family=11, index=30, name='music', catalog='the-dreadnaught',
+                            descriptor='8127115f', bank_tag='81271163', media_event_path_verified=True,
+                            source_branch_mask=choice['mask_bit'], source_branch_keys=path['keys'],
+                            native_audio_transition='ungraded_family11', media_event_role_unresolved=False,
+                            provenance='branch-media-map.json; independently verified bank Play/tree and raw source choice')
+            if identity not in row['controllers']: row['controllers'].append(identity)
+bundle['references'] = list(by_ref.values())
+recordings = [dict(id='TKlBlBl3S4Y', url='https://www.youtube.com/watch?v=TKlBlBl3S4Y',
+                  qualification='Shacknews2015-09-15 ordinary level28; platform unresolved; intro abridged; full playable route, one visibly sampled Goliath wipe and retry.',
+                  visual_review_scope='All192 five-second overview frames viewed; sampled timeline, not continuous playback.'),
+              dict(id='w1dgdQORcUs', url='https://www.youtube.com/watch?v=w1dgdQORcUs',
+                  qualification='theRadBrad2015-09-18 explicitPS4;0-897 preceding Cayde mission/film excluded. Dreadnaught intro900-995, playable1000-1748; full route, no sampled Dreadnaught death.',
+                  visual_review_scope='All351 five-second overview frames viewed, including prefix qualification; sampled timeline, not continuous playback.')]
+context = {
+ 'TKlBlBl3S4Y': [(20,90,'landing-orb-chasm','Playable landing, orb approach and vanished first bridge.'), (95,145,'first-nav','Ghost/Nav reveals first platforms; physical crossing.'), (150,235,'caves','Hive caves, optional inspection and Hall entrance.'), (240,310,'first-core','Second Nav bridge, first white core scan and physical shooting/death.'), (310,445,'core-two','Taken appear after first core; yellow second core.'), (450,605,'core-three','Red wall core last, scan/combat, third death and earned directions.'), (615,710,'hull-approach','Travel corridor, Hull view and Cabal ship dialogue.'), (720,765,'beacon','Hive/Cabal fight and owned beacon; Goliath arrival.'), (770,805,'wipe','Visible wipe and actual respawn/menu interruption.'), (810,905,'tank','Current Goliath fight to terminal.'), (925,952,'outro','First-person Zavala and Cayde ending conversation.')],
+ 'w1dgdQORcUs': [(0,897,'excluded-prefix','Prior Cayde mission and Tower/Hangar film, outside Dreadnaught review.'), (900,995,'intro-film','Full Dreadnaught owned opening movie.'), (1000,1060,'landing-orb-chasm','Playable landing briefing, orb and vanished bridge.'), (1065,1135,'first-nav-caves','Nav crossing and Hive cave combat.'), (1140,1207,'first-core','Hall arrival/bridge, first white core scan and physical death.'), (1210,1315,'core-two','Taken then red wall second core.'), (1340,1465,'core-three','Yellow passage last, scan/combat, third death and directions.'), (1470,1547,'hull-approach','Travel, Hull Breach and Cabal ship conversation.'), (1550,1615,'beacon','Hive/Cabal fight, owned beacon and Goliath arrival.'), (1620,1718,'tank','Goliath fight and qualified death, Zavala ending.'), (1720,1750,'outro','Mission-complete first-person Cayde ending, no visible outro cutscene.')]
+}
+events=[]
+for rid, rows in context.items():
+    for start,end,name,description in rows:
+        events.append(dict(id='video:'+rid+':'+name, recording_id=rid, interval_seconds=[start,end], kind='reviewed_video_context', observation=description))
+reports = {rid: json.loads((ROOT/(rid+'.matches.json')).read_text()) for rid in context}
+decisions=[]
+for rid, report in reports.items():
+    for reference in report['references']:
+        binding = by_ref.get(reference['reference'],{})
+        verified = any(row.get('media_event_path_verified') and row['key'].split(':')[1]=='5' for row in binding.get('controllers',[]))
+        for index, peak in enumerate(reference['peaks']):
+            supported = (verified and peak['distinct_reference_landmarks']>=8 and peak['supported_half_second_bins']>=4
+                         and peak['query_support_seconds'][1]-peak['query_support_seconds'][0]>=1
+                         and (rid!='w1dgdQORcUs' or peak['query_support_seconds'][0]>=1000))
+            if supported:
+                decisions.append(dict(recording_id=rid, reference=reference['reference'], peak_index=index, status='supported',
+                    reason='Direct primary Event/Play/Sound raw-bank path; coherent >=8 distinct landmarks over >=4 half-second bins within reviewed Dreadnaught playable context. Asset identity only; no server onset or unique shared-media producer inferred.'))
+            elif rid=='w1dgdQORcUs' and peak['query_support_seconds'][1]<995:
+                decisions.append(dict(recording_id=rid, reference=reference['reference'], peak_index=index, status='rejected',reason='Preceding Cayde mission/film or opening cinematic prefix; not Dreadnaught first-person controller evidence.'))
+reviews=dict(format_version=1,recordings=recordings,events=events,decisions=decisions,
+    limits=['Music fingerprints are weak and remain candidates; source branches qualify policy, not audible selection.',
+            'Threshold is a conservative analyst identity screen; all original peaks and shuffled-time nulls remain in ledger.',
+            'Shared shield media retains indices8/9; no unique later9 inferred.'])
+ledger=audio.build(bundle,reports,reviews,source_provenance=['source-integrity.json','audio/integrity.json','voice-bank-review.json','branch-media-map.json'])
+census=json.load(gzip.open(ROOT/'full-presentation-intake.json.gz','rt'))
+coverage=sorted({row['registry']+':'+str(row['family'])+':'+str(row['index']) for row in census['presentation_controllers']})
+log=(ROOT/'before-runtime.log').read_text()
+assert '--- PASS: TestTheDreadnaughtAVRuntimeDriver ' in log
+before=json.loads(next(line.split('D1_DREADNAUGHT_AV_JSON=',1)[1] for line in log.splitlines() if 'D1_DREADNAUGHT_AV_JSON=' in line))
+write('reviewed-source-audio.json.gz',bundle);write('reviewed-audio-ledger.json.gz',ledger);write('reviews.json',reviews);write('coverage.json',coverage)
+write('before-runtime.json',before)
+write('before-runtime-receipt.json',dict(driver_sha256=hashlib.sha256((SOURCE/'v2/internal/bap/the_dreadnaught_av_runtime_test.go').read_bytes()).hexdigest(),
+                                      log_sha256=hashlib.sha256((ROOT/'before-runtime.log').read_bytes()).hexdigest(), baseline='Unchanged intake production plus immutable event driver and metadata declaration only.'))
+write('before-feedback.json.gz',audio.evaluate(ledger,before,coverage))
+print('Supported observations',len([row for row in decisions if row['status']=='supported']))

@@ -1,0 +1,97 @@
+{
+  "format_version": 1,
+  "kind": "devils-lair",
+  "validated_utc": "2026-10-22T07:27:22.356682+00:00",
+  "scope": "Offline ordinary node299 implementation; isolated source copy and same-activity transport replacement, without RPCS3 or audible synthesis.",
+  "host": "a3950x",
+  "remote_source": "/tmp/d1-strike-audio-repair-20261022-devils-lair/source",
+  "command": [
+    "go",
+    "test",
+    "./v2/internal/bap",
+    "./v2/internal/game",
+    "-run",
+    "DevilsLair",
+    "-count=1",
+    "-json"
+  ],
+  "packages": [
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "result": "pass",
+      "elapsed_seconds": 3.702
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "result": "pass",
+      "elapsed_seconds": 3.718
+    }
+  ],
+  "top_level_tests": 64,
+  "tests_including_subtests": 177,
+  "failures": 0,
+  "audio_tests": [
+    "TestDevilsLairAudioFullScriptProjection",
+    "TestDevilsLairAudioAlarmStopUsesOriginalRetirementAcknowledgements",
+    "TestDevilsLairAudioAlarmStopRejectsOldLoadAndIncompleteAcknowledgements",
+    "TestDevilsLairAudioMeshAcknowledgementsUpdateRetainedMusic",
+    "TestDevilsLairAudioDepartureCleansUpBeforeLateAcknowledgements",
+    "TestDevilsLairAudioMeshRejectsUnpublishedAndOldLoadReports"
+  ],
+  "tested_owned_source_sha256": {
+    "v2/internal/bap/devils_lair_audio_presentation_test.go": "677a187392ca5797a4575ee676550ffa6d8ee4efbe34ace0dadf259c2a3fb069",
+    "v2/internal/bap/devils_lair_effect_commands.go": "583c738a6690c345398f388f4e3fb27b9758b548a3e5c56fec9de1728d8021c5",
+    "v2/internal/bap/devils_lair_objectives.go": "ce6cd0b986af8b3a3d24800afa8b46efc2dfd7ffa4195c34b794fe2d9ab297a1",
+    "v2/internal/bap/devils_lair_projection_fixture_test.go": "0644da23f84774a9abe794ad5b7793a0cc89a5b907190dce20e7a96058e8d241",
+    "v2/internal/game/devils_lair_definition.go": "32a80e9ec5d23696e002703373c3b0c8219309417cbee10e5bd068901b2f0a00",
+    "v2/internal/game/scripts/devils_lair.js": "e50c8318c1932dcd8ce619546387c00f136530b224e5651bd19e5e5a9c3639f9"
+  },
+  "native_evidence_sha256": {
+    "captures/ps3/analysis/20260918-devils-lair/encounter-effects.jsonl": "f8017151bd6360ed4ebeaef12533d84f6f82325371848788a24b92fed73912fc",
+    "v2/internal/bap/testdata/retail-presentation/devils-lair-brackets.json": "d844b5cab344ce62b067d14801b0a466d0a26230ba109263ab92fd906d8bbb5f",
+    "v2/internal/bap/testdata/retail-presentation/devils-lair-startup-brackets.json": "7739e2951208e76f145956e7fdab5f8a1fa7b6fe0e27721928e3385d1df4dfa1"
+  },
+  "audio_input_sha256": {
+    "progress_logs/2026-10-22-audio-rollout/assets/strikes/devils-lair/mission-bundle.json.gz": "dd9ab65053b757af117075a96efcad5930b47f1421b0252184df1c2840f036d6",
+    "progress_logs/2026-10-22-audio-rollout/assets/strikes/devils-lair/mission-matches.json.gz": "d5340660d7b346239b71334cedf9d68cfde2d579319ae0dd147cfd746e3f8dc0"
+  },
+  "artifact_sha256": {
+    "README.md": "efd26bef6756468033611d5ee24dba5920f740ffdee469be1937ff1a5f11a06f",
+    "intake.json": "f9b6bb716f5e5cbd333241009ef7a9ce686ffd491619bb40d555bcc34aa9e8c0",
+    "audio-reviews.json": "22d6144e1d51b79c6cbfc8780e6fd2123db8c81fbf07dabe2b3074f08ca570c2",
+    "audio-ledger.json.gz": "e0a920845ccda9896c7aa768541bec2a5b67c51fe625b419c712452625a6ddd9",
+    "trusted-controller-coverage.json": "fdce454438d9d39d52bfb43f4c87344578a179ad311548203f16cb4a90841384",
+    "full-runtime-initial.json": "791585cd2771ae8474e1ebed6439bce4c644e36e602d5d9db59187a145f3ac19",
+    "full-runtime.json": "066acc0f11fb30256a083bf312f2563d21dfd01c50905a5d31c1941fc7aec840",
+    "audio-feedback-initial.json.gz": "5860463fba3eaef1c0e0233dba715c2b48b2daa84e53b9cfc90f46958432117b",
+    "audio-feedback-final.json.gz": "a8edcc946eb80c80019f77674463e14453da33d8a81135e18129edbf2f33f963",
+    "hypotheses.json": "c9032514196eef9573d0824bcac9b503e80e196fef0b115bf392d32c8ff446c2",
+    "focused-checks.jsonl.gz": "431d771f9dbb2c3872094e7b59daf7896da5c139ce1fbb1ea8e0cfaae0db590f"
+  },
+  "feedback_provenance_verified": true,
+  "controller_output_counts": {
+    "possible_binding_emitted_unresolved_action_role": 5,
+    "not_scored_identity_unresolved": 146
+  },
+  "audio_identity_counts": {
+    "supported": 5,
+    "candidate": 144,
+    "unmatched": 2
+  },
+  "checks": {
+    "gofmt_owned_go": "pass; no listed files",
+    "git_diff_check_owned_tracked": "pass",
+    "untracked_test_whitespace": "pass; no output from git diff --no-index --check (exit1 denotes added file)",
+    "source_copy_identity": "all six final owned source files match tested remote hashes",
+    "feedback_input_identity": "all three feedback provenance hashes match durable inputs"
+  },
+  "limits": [
+    "Shared parent-owned source may have advanced after isolated source sync; parent combined integration remains separate.",
+    "The full94-step script/projector driver uses admitted contract events and synthetic step clocks, while repaired boundaries use separate unchanged original inputs and actual selected writer.",
+    "F4 native Reset1/generated Reset0 framing difference is explicitly normalized; no whole-packet byte parity claim.",
+    "Primary transport replacement preserves typed authority in the existing activity. VM reopen preserves script proofs only; cold server restart or a fresh participant without retained authority is outside this guarantee.",
+    "Retirement acknowledgements provide qualified music anchors; native extra delays and exact retail predicates remain unresolved.",
+    "Final alarm and music are ordered at the cage boundary; native later8402 cohort is not separately gated.",
+    "Audio feedback remains possible-only because event-role reachability is independently unresolved."
+  ]
+}

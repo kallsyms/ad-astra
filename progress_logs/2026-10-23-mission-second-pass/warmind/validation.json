@@ -1,0 +1,90 @@
+{
+  "scope": "The Warmind167 ordinary fresh second content pass",
+  "production_change": false,
+  "persistent_test_change": false,
+  "source_pins": "source-pins.json",
+  "build_environment": {
+    "GOMAXPROCS": "2",
+    "GOCACHE": "/home/nickgregory/.cache/go-build",
+    "GOTMPDIR": "/tmp/d1-mission-second-pass-20261023/warmind/go-tmp"
+  },
+  "focused_test_run": {
+    "test_command": [
+      "go",
+      "test",
+      "-json",
+      "./v2/internal/bap",
+      "./v2/internal/game",
+      "-run",
+      "^TestWarmind|^TestLegacyWarmind|^TestEarthMoonRetailWarmind|^TestEarthMoonRetailStartupSeparatesLandingPresentation/warmind|^TestEarthMoonCheckpoint",
+      "-count=1",
+      "-v",
+      "-timeout=90s"
+    ],
+    "test_exit": 0,
+    "test_elapsed_seconds": 44.81467795372009,
+    "build_command": [
+      "go",
+      "build",
+      "-o",
+      "/tmp/d1-mission-second-pass-20261023/warmind/d1-v2-server",
+      "./v2/cmd/d1-v2-server"
+    ],
+    "build_exit": 0,
+    "build_elapsed_seconds": 13.48437237739563,
+    "passed_cases": 75,
+    "passed_top_level": 32,
+    "failed": [],
+    "package_results": [
+      {
+        "Time": "2026-10-23T16:10:30.411330603Z",
+        "Action": "pass",
+        "Package": "github.com/kallsyms/ad-astra/v2/internal/game",
+        "Elapsed": 2.225
+      },
+      {
+        "Time": "2026-10-23T16:10:34.795069895Z",
+        "Action": "pass",
+        "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+        "Elapsed": 6.609
+      }
+    ],
+    "actual_f5_observations": 19,
+    "source_rows": 1201,
+    "capture_sha256_verified": true,
+    "retained_replacement_header_logs": [
+      "    warmind_av_test.go:369: WARMIND_REPLACEMENT_HEADER before=10363 admitted=10364 after=10373 start=10362"
+    ]
+  },
+  "behavior_cases_excluding_report_exporter": 74,
+  "top_level_behavior_tests_excluding_report_exporter": 31,
+  "scoped_gofmt_clean": true,
+  "diff_check_exit": 0,
+  "source_manifest_equal": true,
+  "oracle_pins": {
+    "captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl": "f2c98a8cb8e38ae4b87e1236e587d40cf514a71d3223fce2994ede1d78e52099",
+    "v2/internal/bap/testdata/retail-presentation/warmind-av-private-flow.json": "7ae2c0babe9c376ac403617f950a3b4d16324947f960d48b490bc53b87e4db85",
+    "tools/encounter_audio_evidence.py": "cc2e126026e467c734e9ad88a1173d8c3fa167d27af9647626f8e1bba9e7c323"
+  },
+  "reused_audio_oracle_pins": {
+    "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/warmind/audio-ledger-final.json.gz": "a12aba7d861ed293ea1652d691db14459e09ac906e6e914ef08be9f530a06563",
+    "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/warmind/trusted-audio-coverage.json": "90da1000598e6215a84a9f6f1e4e489821e94c950948fbb325ba24db19fe2576",
+    "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/warmind/final-runtime.json": "35a30d2b4de9299f42cdb676f75c8284477ea6d087ea70042dce9bb3c5c29a1d",
+    "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/warmind/producer-controls-final.json": "b19807449d47a109b998fbe8a14f166fdd53b2c6dca96e75052e6660131d7d08"
+  },
+  "frozen_audio_before_after": {
+    "compatible_controller_emitted": 4,
+    "possible_binding_emitted_unresolved_action_role": 4,
+    "unknown_runtime_coverage": 6,
+    "not_scored_identity_unresolved": 361,
+    "actual_f5_observations": 19,
+    "timing_score": "Not registered; no native timing or audible improvement claimed."
+  },
+  "controls": "No new production/test improvement claimed. Existing independent prior actual-writer arming omission and wave02c omission controls are retained as provenance; the new complete census adds content evidence without re-running unchanged shared mutations. The partial nested quota and ordinary false actor45 constructor are captured negative controls.",
+  "not_run": [
+    "RPCS3",
+    "new Ghidra session",
+    "full Go/staticcheck/CI",
+    "commit/push"
+  ]
+}

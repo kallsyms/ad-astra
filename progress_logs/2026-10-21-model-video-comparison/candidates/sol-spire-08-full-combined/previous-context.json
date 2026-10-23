@@ -1,0 +1,254 @@
+{
+  "evidence_status": "Previous chunk model output, not independently verified ground truth. Re-evaluate inferred map IDs and causal explanations against current imagery.",
+  "last_location": {
+    "time_seconds": 809,
+    "region": "The Legion's Keep",
+    "map_bubble": 28,
+    "visible_landmarks": [
+      "Upper exposed platform beyond the broad ramp",
+      "Large dark equipment crate beside the recent route",
+      "Illuminated structure ahead across the platforms",
+      "Massive illuminated vessel-like structure overhead to the right",
+      "Two airborne humanoid figures above the route"
+    ],
+    "player_xyz": null,
+    "uncertainty": [
+      "Map 28 follows the displayed Keep banner, supplied alias, and continuous route; no exact camera registration exists.",
+      "The player has not demonstrably crossed a particular bridge-trigger boundary.",
+      "The figures' subsequent landing and combat are unseen."
+    ]
+  },
+  "recent_events": [
+    {
+      "id": "e30",
+      "start_seconds": 787,
+      "end_seconds": 791,
+      "kind": "movement",
+      "description": "The player turns left past cylinders and moves through a low opening onto an exposed platform. A broad elevated span and distant illuminated structures become visible.",
+      "evidence_frames": [
+        787,
+        788,
+        789,
+        790,
+        791
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The exact relationship between the visible span and individual authored bridge volumes remains unregistered."
+      ]
+    },
+    {
+      "id": "e31",
+      "start_seconds": 792,
+      "end_seconds": 793,
+      "kind": "dialogue_subtitle",
+      "description": "A Ghost subtitle states that the bridge must be crossed.",
+      "evidence_frames": [
+        792,
+        793
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The subtitle establishes displayed dialogue, not its trigger time."
+      ]
+    },
+    {
+      "id": "e32",
+      "start_seconds": 792,
+      "end_seconds": 794,
+      "kind": "movement",
+      "description": "The player advances along the platform's right side toward an illuminated passage beneath the elevated span.",
+      "evidence_frames": [
+        792,
+        793,
+        794
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e33",
+      "start_seconds": 795,
+      "end_seconds": 796,
+      "kind": "environment",
+      "description": "The player tilts the view upward to inspect a massive illuminated vessel-like structure overhead.",
+      "evidence_frames": [
+        794,
+        795,
+        796
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Camera inspection does not establish a scripted reveal or a newly arrived object."
+      ]
+    },
+    {
+      "id": "e34",
+      "start_seconds": 797,
+      "end_seconds": 803,
+      "kind": "movement",
+      "description": "The view returns to the route. The player approaches the illuminated passage and climbs successive short ramps beneath overhead beams.",
+      "evidence_frames": [
+        797,
+        798,
+        799,
+        800,
+        801,
+        802,
+        803
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e35",
+      "start_seconds": 804,
+      "end_seconds": 808,
+      "kind": "movement",
+      "description": "The player turns left up a wider ramp, crests beside a large dark crate, and edges around its left side to look toward a lit structure across the platforms.",
+      "evidence_frames": [
+        804,
+        805,
+        806,
+        807,
+        808
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e36",
+      "start_seconds": 807,
+      "end_seconds": 809,
+      "kind": "dialogue_subtitle",
+      "description": "A Ghost subtitle identifies the Spire as straight ahead.",
+      "evidence_frames": [
+        807,
+        808,
+        809
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The referenced destination is not registered to an exact authored object in the supplied evidence."
+      ]
+    },
+    {
+      "id": "e37",
+      "start_seconds": 809,
+      "end_seconds": 809,
+      "kind": "enemy_appearance",
+      "description": "Looking upward reveals two dark humanoid figures airborne above the route, while the radar shows a red threat sector.",
+      "evidence_frames": [
+        808,
+        809
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The figures are plausibly hostile arrivals, but their identities, origins, spawn times, landing positions, and subsequent actions are outside the visible evidence."
+      ]
+    }
+  ],
+  "recent_movement": [
+    {
+      "start_seconds": 781,
+      "end_seconds": 791,
+      "description": "Circle the pale machinery base, ascend the interior ramp, turn left past cylinders, and emerge through the low opening onto an exposed platform overlooking the elevated span.",
+      "region": "The Legion's Keep",
+      "map_bubble": 28,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        781,
+        782,
+        783,
+        785,
+        787,
+        789,
+        791
+      ],
+      "uncertainty": [
+        "Region association follows the displayed banner and continuous route; no exact pose registration exists."
+      ]
+    },
+    {
+      "start_seconds": 792,
+      "end_seconds": 803,
+      "description": "Advance along the right side toward the lit passage beneath the span, briefly look overhead, then climb the short ramps. S036 and S013 are candidate dialogue/bridge-approach associations, not demonstrated volume crossings.",
+      "region": "The Legion's Keep",
+      "map_bubble": 28,
+      "feature_ids": [
+        "S036",
+        "S013"
+      ],
+      "controller_ids": [
+        "3d68033c:5:25",
+        "f305afe6:29:52"
+      ],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        792,
+        793,
+        795,
+        796,
+        797,
+        799,
+        800,
+        803
+      ],
+      "uncertainty": [
+        "S036 is map-28 volume 3d68033c:58:38, source 80d0bbad; its record has no controller links.",
+        "Sequence family 5/index 25 has placement map -1, phase 811c9dc5, config 80d0bb9f; it is listed in map-28 scope state 162aa800 and other scopes.",
+        "S013 is map-28 volume f305afe6:58:109, source 80d0070c, directly linked to player-trigger family 29/index 52, config 80d00731, phase 811c9dc5, scope map 28/state 162aa800."
+      ]
+    },
+    {
+      "start_seconds": 804,
+      "end_seconds": 809,
+      "description": "Turn left up the broad ramp, crest beside the dark crate, move around its left side, and look toward the route ahead and airborne figures. S037 and the bridge-spawn volumes are reconstruction candidates for this vicinity.",
+      "region": "The Legion's Keep",
+      "map_bubble": 28,
+      "feature_ids": [
+        "S037",
+        "S009",
+        "S010"
+      ],
+      "controller_ids": [
+        "3d68033c:5:26",
+        "f305afe6:29:48",
+        "f305afe6:29:49"
+      ],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        804,
+        805,
+        806,
+        807,
+        808,
+        809
+      ],
+      "uncertainty": [
+        "S037 is map-28 volume 3d68033c:58:39, source 80d0bbad, with no controller links in its feature record.",
+        "Sequence family 5/index 26 uses config 80d0bba0, phase 811c9dc5, placement map -1; map-28 scope state 162aa800 is among its listed scopes.",
+        "S009 and S010 are map-28 volumes f305afe6:58:105 and :58:106, source 80d0070c, linked to player-trigger family 29/indices 48 and 49, configs 80d00727 and 80d00728, phase 811c9dc5, scope map 28/state 162aa800.",
+        "Neither the visible route nor the figures establishes acceptance of either spawn trigger."
+      ]
+    }
+  ],
+  "unresolved": [
+    "The earlier gatehouse activation and wall/travel-trigger distinction remain unresolved. Current footage does not independently establish their earlier acceptance.",
+    "The scan ending, objective notification, rotating fitting, visible opening, and collision release must remain separate reconstruction milestones.",
+    "The red gate's candidate ambush_door association is supported by nearby Ghost/button origins and function, but lacks direct object-to-image registration.",
+    "The exit enemies cannot be assigned securely to sq_exit_a, sq_exit_b, a numbered wave, or a miniboss controller. Their first visibility is not a spawn timestamp.",
+    "The prior global Taken notice does not classify the enemies shown here.",
+    "The circular rock-set door's controller is unidentified; it must not inherit the earlier red gate's object identifier.",
+    "No complete squad-clearance condition is proven by the final close-range defeat or by the player's departure.",
+    "S047 and S048 retain unresolved map -1. Their names and coordinates do not assign them to a connecting room.",
+    "Map-28 volumes S009, S010, S013, S036, and S037 are distinct authored candidates. The rendered views show overlapping footprints and elevations, not a registered player route.",
+    "Matching subtitle resources support sequence identification, while the sequence bindings retain placement map -1 and targets outside the verified cohort. They do not establish mission producer wiring or playback-request timing.",
+    "No evidence establishes that the final airborne figures were caused by either bridge-spawn trigger, or that the player had crossed the bridge by the end."
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "format_version": 1,
+  "hypotheses": [
+    {
+      "id": "cerberus-arrival-preserved",
+      "claim": "Existing controller 5:3 is compatible with the observed landing Ghost line.",
+      "status": "supported",
+      "evidence_ids": [
+        "audio:DsjkZGQxn0g:320413227.wav:0",
+        "video:primary:landing",
+        "bank-review:80d061bb"
+      ],
+      "controller_candidates": [
+        "83f52850:5:3"
+      ],
+      "alternatives": [
+        "Activation may precede the first visible world frame; native age/admission timing is unregistered."
+      ],
+      "discriminator": "Original retail F5 with clock and source anchors would distinguish arming from audible/subtitle onset.",
+      "candidate_change": null
+    },
+    {
+      "id": "cerberus-missing-ghost-ending",
+      "claim": "The primary recording shows Ghost kill confirmation from controller 5:11 before the existing Zavala completion. The production runtime emits no compatible 5:11 command.",
+      "status": "supported",
+      "evidence_ids": [
+        "audio:DsjkZGQxn0g:839512939.wav:0",
+        "video:primary:valus-terminal",
+        "video:primary:ghost-ending",
+        "bank-review:80d061d7"
+      ],
+      "controller_candidates": [
+        "83f52850:5:11"
+      ],
+      "alternatives": [
+        "The original server may sequence the controllers.",
+        "The native queue could defer or drop these requests under unresolved defaults."
+      ],
+      "discriminator": "Recover global dialogue priority/drop-budget values or original F5 order. Do not add simultaneous starts or fit the video gap.",
+      "candidate_change": "Deferred: preserve the existing completion until safe ordering is qualified.",
+      "timing": {
+        "recording_id": "DsjkZGQxn0g",
+        "endpoint_event_ids": [
+          "video:primary:ghost-ending",
+          "video:primary:zavala-ending"
+        ],
+        "interval_seconds": null,
+        "meaning": "unknown"
+      }
+    },
+    {
+      "id": "cerberus-music-masks",
+      "claim": "Authored mask bits join bank paths, but the primary matched passages do not establish a specific music mask or server trigger.",
+      "status": "unresolved",
+      "evidence_ids": [
+        "music-verified:81657363",
+        "audio:DsjkZGQxn0g:361694218.wav:0",
+        "audio:DsjkZGQxn0g:365426874.wav:0"
+      ],
+      "controller_candidates": [
+        "83f52850:5:1"
+      ],
+      "alternatives": [
+        "Bits 4 and 8 share the matched passage.",
+        "A queued client playlist transition can explain the change.",
+        "Different entry or phase events remain possible."
+      ],
+      "discriminator": "Obtain independent State/volume eligibility, distinctive passage matches, and a qualified producer.",
+      "candidate_change": null
+    }
+  ],
+  "runs": [
+    {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "TestCerberus|TestOrdinaryStrikePresentationSourceAndColdRegistration",
+        "-count=1",
+        "-v"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "progress_logs/2026-10-22-audio-rollout/strikes/cerberus-vae-iii/final-audio-feedback.json.gz",
+      "result": "Seven registered-runtime invariants pass; two compatible voice controllers and one missing Ghost controller; timing and trigger remain unknown."
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestCerberusAudioFullMissionRuntime$",
+        "-count=1",
+        "-v"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "progress_logs/2026-10-22-audio-rollout/strikes/cerberus-vae-iii/removed-arrival-feedback.json.gz",
+      "result": "Scratch-only arrival deletion: all seven gameplay invariants still pass; audio feedback changes from two compatible/one missing to one compatible/two missing. Exact source restored."
+    }
+  ],
+  "remaining_gaps": [
+    "Missing Ghost post-boss producer and nonoverlapping ending order.",
+    "State 556e3739 producer and native volume/choice eligibility.",
+    "Exact music allowed-mask policy and client transition timing.",
+    "Original retail F5 input boundary, actual audio playback, and variant parity."
+  ]
+}

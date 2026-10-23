@@ -1,0 +1,6758 @@
+{
+  "format_version": 1,
+  "source": "Installed PS3 1.24 Wwise89 bank parser inventory; event reachability is structural, playback and mission producers remain separately qualified.",
+  "descriptors": [
+    {
+      "descriptor": "80ac2a1f",
+      "primary_event": "d9ead7e2",
+      "secondary_event": "cddc75da",
+      "bank": {
+        "tag": "80ac2625",
+        "reference": "29d440ef",
+        "filename": "80ac2625_ref-29d440ef_type-00_subtype-14.bin",
+        "bytes": 70,
+        "sha256": "bd1b155d2119bcce777e39c11985c95f278652d6ec9d4f9e9a2b17431720d6d4",
+        "magic": "424b4844",
+        "status": "available",
+        "bank_version": 89,
+        "bank_id": "29d440ef",
+        "language_id": 0
+      },
+      "objects": [
+        {
+          "type": "CAkEvent",
+          "id": "3453777370",
+          "fields": [
+            {
+              "offset": "49",
+              "type": "sid",
+              "name": "ulID",
+              "value": "3453777370"
+            }
+          ]
+        },
+        {
+          "type": "CAkEvent",
+          "id": "3656046562",
+          "fields": [
+            {
+              "offset": "62",
+              "type": "sid",
+              "name": "ulID",
+              "value": "3656046562"
+            }
+          ]
+        }
+      ],
+      "parser_anomalies": []
+    },
+    {
+      "descriptor": "80fe1f02",
+      "primary_event": "92969904",
+      "secondary_event": "7430a9b8",
+      "bank": {
+        "tag": "80fe1f0c",
+        "reference": "1502b7d5",
+        "filename": "80fe1f0c_ref-1502b7d5_type-00_subtype-14.bin",
+        "bytes": 824,
+        "sha256": "e68388f2a4c294b6d8cf77d628fb135d2ada121bdd159b9538a0cdc79fc60f2a",
+        "magic": "424b4844",
+        "status": "available",
+        "bank_version": 89,
+        "bank_id": "1502b7d5",
+        "language_id": 0
+      },
+      "objects": [
+        {
+          "type": "CAkMusicTrack",
+          "id": "59403313",
+          "fields": [
+            {
+              "offset": "49",
+              "type": "sid",
+              "name": "ulID",
+              "value": "59403313"
+            },
+            {
+              "offset": "65",
+              "type": "tid",
+              "name": "sourceID",
+              "value": "81421809"
+            },
+            {
+              "offset": "69",
+              "type": "tid",
+              "name": "uFileID",
+              "value": "81421809"
+            },
+            {
+              "offset": "86",
+              "type": "tid",
+              "name": "sourceID",
+              "value": "81421809"
+            },
+            {
+              "offset": "90",
+              "type": "d64",
+              "name": "fPlayAt",
+              "value": "0.0"
+            },
+            {
+              "offset": "98",
+              "type": "d64",
+              "name": "fBeginTrimOffset",
+              "value": "0.0"
+            },
+            {
+              "offset": "106",
+              "type": "d64",
+              "name": "fEndTrimOffset",
+              "value": "0.0"
+            },
+            {
+              "offset": "114",
+              "type": "d64",
+              "name": "fSrcDuration",
+              "value": "80000.0"
+            },
+            {
+              "offset": "132",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "0"
+            },
+            {
+              "offset": "136",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "936349331"
+            }
+          ]
+        },
+        {
+          "type": "CAkMusicSegment",
+          "id": "936349331",
+          "fields": [
+            {
+              "offset": "181",
+              "type": "sid",
+              "name": "ulID",
+              "value": "936349331"
+            },
+            {
+              "offset": "187",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "0"
+            },
+            {
+              "offset": "191",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "216598846"
+            },
+            {
+              "offset": "227",
+              "type": "tid",
+              "name": "ulChildID",
+              "value": "59403313"
+            },
+            {
+              "offset": "231",
+              "type": "d64",
+              "name": "fGridPeriod",
+              "value": "1000.0"
+            },
+            {
+              "offset": "239",
+              "type": "d64",
+              "name": "fGridOffset",
+              "value": "0.0"
+            },
+            {
+              "offset": "258",
+              "type": "d64",
+              "name": "fDuration",
+              "value": "80000.0"
+            },
+            {
+              "offset": "270",
+              "type": "tid",
+              "name": "id",
+              "value": "43573010"
+            },
+            {
+              "offset": "274",
+              "type": "d64",
+              "name": "fPosition",
+              "value": "0.0"
+            },
+            {
+              "offset": "286",
+              "type": "tid",
+              "name": "id",
+              "value": "1539036744"
+            },
+            {
+              "offset": "290",
+              "type": "d64",
+              "name": "fPosition",
+              "value": "80000.0"
+            }
+          ]
+        },
+        {
+          "type": "CAkMusicRanSeqCntr",
+          "id": "216598846",
+          "fields": [
+            {
+              "offset": "307",
+              "type": "sid",
+              "name": "ulID",
+              "value": "216598846"
+            },
+            {
+              "offset": "313",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "0"
+            },
+            {
+              "offset": "317",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "70182046"
+            },
+            {
+              "offset": "353",
+              "type": "tid",
+              "name": "ulChildID",
+              "value": "936349331"
+            },
+            {
+              "offset": "357",
+              "type": "d64",
+              "name": "fGridPeriod",
+              "value": "1000.0"
+            },
+            {
+              "offset": "365",
+              "type": "d64",
+              "name": "fGridOffset",
+              "value": "0.0"
+            },
+            {
+              "offset": "392",
+              "type": "tid",
+              "name": "srcID",
+              "value": "-1"
+            },
+            {
+              "offset": "400",
+              "type": "tid",
+              "name": "dstID",
+              "value": "-1"
+            },
+            {
+              "offset": "416",
+              "type": "u32",
+              "name": "eSyncType",
+              "value": "7",
+              "valuefmt": "0x07 [ExitMarker]"
+            },
+            {
+              "offset": "441",
+              "type": "tid",
+              "name": "uJumpToID",
+              "value": "0"
+            },
+            {
+              "offset": "445",
+              "type": "u16",
+              "name": "eEntryType",
+              "value": "0",
+              "valuefmt": "0x00 [EntryMarker]"
+            },
+            {
+              "offset": "454",
+              "type": "tid",
+              "name": "SegmentID",
+              "value": "0"
+            },
+            {
+              "offset": "458",
+              "type": "sid",
+              "name": "playlistItemID",
+              "value": "394966557"
+            },
+            {
+              "offset": "480",
+              "type": "tid",
+              "name": "SegmentID",
+              "value": "936349331"
+            },
+            {
+              "offset": "484",
+              "type": "sid",
+              "name": "playlistItemID",
+              "value": "486135118"
+            }
+          ]
+        },
+        {
+          "type": "CAkMusicSwitchCntr",
+          "id": "70182046",
+          "fields": [
+            {
+              "offset": "511",
+              "type": "sid",
+              "name": "ulID",
+              "value": "70182046"
+            },
+            {
+              "offset": "517",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "1564565979"
+            },
+            {
+              "offset": "521",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "0"
+            },
+            {
+              "offset": "575",
+              "type": "tid",
+              "name": "ulChildID",
+              "value": "216598846"
+            },
+            {
+              "offset": "579",
+              "type": "d64",
+              "name": "fGridPeriod",
+              "value": "8000.0"
+            },
+            {
+              "offset": "587",
+              "type": "d64",
+              "name": "fGridOffset",
+              "value": "0.0"
+            },
+            {
+              "offset": "614",
+              "type": "tid",
+              "name": "srcID",
+              "value": "-1"
+            },
+            {
+              "offset": "622",
+              "type": "tid",
+              "name": "dstID",
+              "value": "-1"
+            },
+            {
+              "offset": "638",
+              "type": "u32",
+              "name": "eSyncType",
+              "value": "7",
+              "valuefmt": "0x07 [ExitMarker]"
+            },
+            {
+              "offset": "663",
+              "type": "tid",
+              "name": "uJumpToID",
+              "value": "0"
+            },
+            {
+              "offset": "667",
+              "type": "u16",
+              "name": "eEntryType",
+              "value": "0",
+              "valuefmt": "0x00 [EntryMarker]"
+            },
+            {
+              "offset": "682",
+              "type": "tid",
+              "name": "key",
+              "value": "0"
+            },
+            {
+              "offset": "686",
+              "type": "tid",
+              "name": "audioNodeId",
+              "value": "65536"
+            }
+          ]
+        },
+        {
+          "type": "CAkActionStop",
+          "id": "106190549",
+          "fields": [
+            {
+              "offset": "699",
+              "type": "sid",
+              "name": "ulID",
+              "value": "106190549"
+            },
+            {
+              "offset": "705",
+              "type": "tid",
+              "name": "idExt",
+              "value": "216598846"
+            }
+          ]
+        },
+        {
+          "type": "CAkEvent",
+          "id": "1949346232",
+          "fields": [
+            {
+              "offset": "732",
+              "type": "sid",
+              "name": "ulID",
+              "value": "1949346232"
+            },
+            {
+              "offset": "740",
+              "type": "tid",
+              "name": "ulActionID",
+              "value": "106190549"
+            }
+          ]
+        },
+        {
+          "type": "CAkActionPlay",
+          "id": "698913266",
+          "fields": [
+            {
+              "offset": "749",
+              "type": "sid",
+              "name": "ulID",
+              "value": "698913266"
+            },
+            {
+              "offset": "755",
+              "type": "tid",
+              "name": "idExt",
+              "value": "216598846"
+            },
+            {
+              "offset": "763",
+              "type": "tid",
+              "name": "fileID",
+              "value": "352499669",
+              "hashname": "venus_portal1_intro"
+            }
+          ]
+        },
+        {
+          "type": "CAkEvent",
+          "id": "2459343108",
+          "fields": [
+            {
+              "offset": "772",
+              "type": "sid",
+              "name": "ulID",
+              "value": "2459343108"
+            },
+            {
+              "offset": "780",
+              "type": "tid",
+              "name": "ulActionID",
+              "value": "698913266"
+            }
+          ]
+        }
+      ],
+      "parser_anomalies": []
+    },
+    {
+      "descriptor": "80fe1f03",
+      "primary_event": "70c84022",
+      "secondary_event": "8abde21a",
+      "bank": {
+        "tag": "80fe1f0d",
+        "reference": "adbc3d2f",
+        "filename": "80fe1f0d_ref-adbc3d2f_type-00_subtype-14.bin",
+        "bytes": 5658,
+        "sha256": "f335d471868950e4a8b7e3007bdd4191d46a11c54e9b22ed3cdc0f56dd252740",
+        "magic": "424b4844",
+        "status": "available",
+        "bank_version": 89,
+        "bank_id": "adbc3d2f",
+        "language_id": 0
+      },
+      "objects": [
+        {
+          "type": "CAkMusicTrack",
+          "id": "171273231",
+          "fields": [
+            {
+              "offset": "49",
+              "type": "sid",
+              "name": "ulID",
+              "value": "171273231"
+            },
+            {
+              "offset": "65",
+              "type": "tid",
+              "name": "sourceID",
+              "value": "22972172"
+            },
+            {
+              "offset": "69",
+              "type": "tid",
+              "name": "uFileID",
+              "value": "22972172"
+            },
+            {
+              "offset": "86",
+              "type": "tid",
+              "name": "sourceID",
+              "value": "22972172"
+            },
+            {
+              "offset": "90",
+              "type": "d64",
+              "name": "fPlayAt",
+              "value": "0.0"
+            },
+            {
+              "offset": "98",
+              "type": "d64",
+              "name": "fBeginTrimOffset",
+              "value": "0.0"
+            },
+            {
+              "offset": "106",
+              "type": "d64",
+              "name": "fEndTrimOffset",
+              "value": "0.0"
+            },
+            {
+              "offset": "114",
+              "type": "d64",
+              "name": "fSrcDuration",
+              "value": "67338.125"
+            },
+            {
+              "offset": "132",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "0"
+            },
+            {
+              "offset": "136",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "279835593"
+            }
+          ]
+        },
+        {
+          "type": "CAkMusicSegment",
+          "id": "279835593",
+          "fields": [
+            {
+              "offset": "181",
+              "type": "sid",
+              "name": "ulID",
+              "value": "279835593"
+            },
+            {
+              "offset": "187",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "0"
+            },
+            {
+              "offset": "191",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "555228556"
+            },
+            {
+              "offset": "227",
+              "type": "tid",
+              "name": "ulChildID",
+              "value": "171273231"
+            },
+            {
+              "offset": "231",
+              "type": "d64",
+              "name": "fGridPeriod",
+              "value": "1000.0"
+            },
+            {
+              "offset": "239",
+              "type": "d64",
+              "name": "fGridOffset",
+              "value": "0.0"
+            },
+            {
+              "offset": "258",
+              "type": "d64",
+              "name": "fDuration",
+              "value": "67338.125"
+            },
+            {
+              "offset": "270",
+              "type": "tid",
+              "name": "id",
+              "value": "43573010"
+            },
+            {
+              "offset": "274",
+              "type": "d64",
+              "name": "fPosition",
+              "value": "0.0"
+            },
+            {
+              "offset": "286",
+              "type": "tid",
+              "name": "id",
+              "value": "1539036744"
+            },
+            {
+              "offset": "290",
+              "type": "d64",
+              "name": "fPosition",
+              "value": "67338.125"
+            }
+          ]
+        },
+        {
+          "type": "CAkMusicTrack",
+          "id": "1067183860",
+          "fields": [
+            {
+              "offset": "307",
+              "type": "sid",
+              "name": "ulID",
+              "value": "1067183860"
+            },
+            {
+              "offset": "323",
+              "type": "tid",
+              "name": "sourceID",
+              "value": "109140957"
+            },
+            {
+              "offset": "327",
+              "type": "tid",
+              "name": "uFileID",
+              "value": "109140957"
+            },
+            {
+              "offset": "344",
+              "type": "tid",
+              "name": "sourceID",
+              "value": "109140957"
+            },
+            {
+              "offset": "348",
+              "type": "d64",
+              "name": "fPlayAt",
+              "value": "0.0"
+            },
+            {
+              "offset": "356",
+              "type": "d64",
+              "name": "fBeginTrimOffset",
+              "value": "0.0"
+            },
+            {
+              "offset": "364",
+              "type": "d64",
+              "name": "fEndTrimOffset",
+              "value": "-114130.02196448312"
+            },
+            {
+              "offset": "372",
+              "type": "d64",
+              "name": "fSrcDuration",
+              "value": "126906.45833333333"
+            },
+            {
+              "offset": "438",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "0"
+            },
+            {
+              "offset": "442",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "482673205"
+            }
+          ]
+        },
+        {
+          "type": "CAkMusicSegment",
+          "id": "482673205",
+          "fields": [
+            {
+              "offset": "487",
+              "type": "sid",
+              "name": "ulID",
+              "value": "482673205"
+            },
+            {
+              "offset": "493",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "0"
+            },
+            {
+              "offset": "497",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "440920006"
+            },
+            {
+              "offset": "538",
+              "type": "tid",
+              "name": "ulChildID",
+              "value": "1067183860"
+            },
+            {
+              "offset": "542",
+              "type": "d64",
+              "name": "fGridPeriod",
+              "value": "1000.0"
+            },
+            {
+              "offset": "550",
+              "type": "d64",
+              "name": "fGridOffset",
+              "value": "0.0"
+            },
+            {
+              "offset": "569",
+              "type": "d64",
+              "name": "fDuration",
+              "value": "125611.510791367"
+            },
+            {
+              "offset": "581",
+              "type": "tid",
+              "name": "id",
+              "value": "43573010"
+            },
+            {
+              "offset": "585",
+              "type": "d64",
+              "name": "fPosition",
+              "value": "1294.96402877698"
+            },
+            {
+              "offset": "597",
+              "type": "tid",
+              "name": "id",
+              "value": "1539036744"
+            },
+            {
+              "offset": "601",
+              "type": "d64",
+              "name": "fPosition",
+              "value": "125611.510791367"
+            }
+          ]
+        },
+        {
+          "type": "CAkMusicTrack",
+          "id": "943816452",
+          "fields": [
+            {
+              "offset": "618",
+              "type": "sid",
+              "name": "ulID",
+              "value": "943816452"
+            },
+            {
+              "offset": "634",
+              "type": "tid",
+              "name": "sourceID",
+              "value": "109140957"
+            },
+            {
+              "offset": "638",
+              "type": "tid",
+              "name": "uFileID",
+              "value": "109140957"
+            },
+            {
+              "offset": "655",
+              "type": "tid",
+              "name": "sourceID",
+              "value": "109140957"
+            },
+            {
+              "offset": "659",
+              "type": "d64",
+              "name": "fPlayAt",
+              "value": "0.0"
+            },
+            {
+              "offset": "667",
+              "type": "d64",
+              "name": "fBeginTrimOffset",
+              "value": "0.0"
+            },
+            {
+              "offset": "675",
+              "type": "d64",
+              "name": "fEndTrimOffset",
+              "value": "-3.346940502524376e-10"
+            },
+            {
+              "offset": "683",
+              "type": "d64",
+              "name": "fSrcDuration",
+              "value": "126906.45833333333"
+            },
+            {
+              "offset": "701",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "0"
+            },
+            {
+              "offset": "705",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "664960386"
+            }
+          ]
+        },
+        {
+          "type": "CAkMusicSegment",
+          "id": "664960386",
+          "fields": [
+            {
+              "offset": "750",
+              "type": "sid",
+              "name": "ulID",
+              "value": "664960386"
+            },
+            {
+              "offset": "756",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "0"
+            },
+            {
+              "offset": "760",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "440920006"
+            },
+            {
+              "offset": "801",
+              "type": "tid",
+              "name": "ulChildID",
+              "value": "943816452"
+            },
+            {
+              "offset": "805",
+              "type": "d64",
+              "name": "fGridPeriod",
+              "value": "1000.0"
+            },
+            {
+              "offset": "813",
+              "type": "d64",
+              "name": "fGridOffset",
+              "value": "0.0"
+            },
+            {
+              "offset": "832",
+              "type": "d64",
+              "name": "fDuration",
+              "value": "126906.458333333"
+            },
+            {
+              "offset": "844",
+              "type": "tid",
+              "name": "id",
+              "value": "43573010"
+            },
+            {
+              "offset": "848",
+              "type": "d64",
+              "name": "fPosition",
+              "value": "1294.96402877698"
+            },
+            {
+              "offset": "860",
+              "type": "tid",
+              "name": "id",
+              "value": "1539036744"
+            },
+            {
+              "offset": "864",
+              "type": "d64",
+              "name": "fPosition",
+              "value": "125611.510791367"
+            }
+          ]
+        },
+        {
+          "type": "CAkMusicRanSeqCntr",
+          "id": "440920006",
+          "fields": [
+            {
+              "offset": "881",
+              "type": "sid",
+              "name": "ulID",
+              "value": "440920006"
+            },
+            {
+              "offset": "887",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "0"
+            },
+            {
+              "offset": "891",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "555228556"
+            },
+            {
+              "offset": "927",
+              "type": "tid",
+              "name": "ulChildID",
+              "value": "482673205"
+            },
+            {
+              "offset": "931",
+              "type": "tid",
+              "name": "ulChildID",
+              "value": "664960386"
+            },
+            {
+              "offset": "935",
+              "type": "d64",
+              "name": "fGridPeriod",
+              "value": "1000.0"
+            },
+            {
+              "offset": "943",
+              "type": "d64",
+              "name": "fGridOffset",
+              "value": "0.0"
+            },
+            {
+              "offset": "970",
+              "type": "tid",
+              "name": "srcID",
+              "value": "-1"
+            },
+            {
+              "offset": "978",
+              "type": "tid",
+              "name": "dstID",
+              "value": "-1"
+            },
+            {
+              "offset": "994",
+              "type": "u32",
+              "name": "eSyncType",
+              "value": "7",
+              "valuefmt": "0x07 [ExitMarker]"
+            },
+            {
+              "offset": "1019",
+              "type": "tid",
+              "name": "uJumpToID",
+              "value": "0"
+            },
+            {
+              "offset": "1023",
+              "type": "u16",
+              "name": "eEntryType",
+              "value": "0",
+              "valuefmt": "0x00 [EntryMarker]"
+            },
+            {
+              "offset": "1032",
+              "type": "tid",
+              "name": "SegmentID",
+              "value": "0"
+            },
+            {
+              "offset": "1036",
+              "type": "sid",
+              "name": "playlistItemID",
+              "value": "134831263"
+            },
+            {
+              "offset": "1058",
+              "type": "tid",
+              "name": "SegmentID",
+              "value": "664960386"
+            },
+            {
+              "offset": "1062",
+              "type": "sid",
+              "name": "playlistItemID",
+              "value": "767245245"
+            },
+            {
+              "offset": "1084",
+              "type": "tid",
+              "name": "SegmentID",
+              "value": "482673205"
+            },
+            {
+              "offset": "1088",
+              "type": "sid",
+              "name": "playlistItemID",
+              "value": "501675933"
+            }
+          ]
+        },
+        {
+          "type": "CAkMusicTrack",
+          "id": "337124314",
+          "fields": [
+            {
+              "offset": "1115",
+              "type": "sid",
+              "name": "ulID",
+              "value": "337124314"
+            },
+            {
+              "offset": "1131",
+              "type": "tid",
+              "name": "sourceID",
+              "value": "238078903"
+            },
+            {
+              "offset": "1135",
+              "type": "tid",
+              "name": "uFileID",
+              "value": "238078903"
+            },
+            {
+              "offset": "1152",
+              "type": "tid",
+              "name": "sourceID",
+              "value": "238078903"
+            },
+            {
+              "offset": "1156",
+              "type": "d64",
+              "name": "fPlayAt",
+              "value": "0.0"
+            },
+            {
+              "offset": "1164",
+              "type": "d64",
+              "name": "fBeginTrimOffset",
+              "value": "0.0"
+            },
+            {
+              "offset": "1172",
+              "type": "d64",
+              "name": "fEndTrimOffset",
+              "value": "-176115.1002697842"
+            },
+            {
+              "offset": "1180",
+              "type": "d64",
+              "name": "fSrcDuration",
+              "value": "186474.8125"
+            },
+            {
+              "offset": "1246",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "0"
+            },
+            {
+              "offset": "1250",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "820569145"
+            }
+          ]
+        },
+        {
+          "type": "CAkMusicSegment",
+          "id": "820569145",
+          "fields": [
+            {
+              "offset": "1295",
+              "type": "sid",
+              "name": "ulID",
+              "value": "820569145"
+            },
+            {
+              "offset": "1301",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "0"
+            },
+            {
+              "offset": "1305",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "512788873"
+            },
+            {
+              "offset": "1346",
+              "type": "tid",
+              "name": "ulChildID",
+              "value": "337124314"
+            },
+            {
+              "offset": "1350",
+              "type": "d64",
+              "name": "fGridPeriod",
+              "value": "1000.0"
+            },
+            {
+              "offset": "1358",
+              "type": "d64",
+              "name": "fGridOffset",
+              "value": "0.0"
+            },
+            {
+              "offset": "1377",
+              "type": "d64",
+              "name": "fDuration",
+              "value": "10359.7122302158"
+            },
+            {
+              "offset": "1389",
+              "type": "tid",
+              "name": "id",
+              "value": "43573010"
+            },
+            {
+              "offset": "1393",
+              "type": "d64",
+              "name": "fPosition",
+              "value": "0.0"
+            },
+            {
+              "offset": "1405",
+              "type": "tid",
+              "name": "id",
+              "value": "0"
+            },
+            {
+              "offset": "1409",
+              "type": "d64",
+              "name": "fPosition",
+              "value": "2589.92805755396"
+            },
+            {
+              "offset": "1421",
+              "type": "tid",
+              "name": "id",
+              "value": "0"
+            },
+            {
+              "offset": "1425",
+              "type": "d64",
+              "name": "fPosition",
+              "value": "5179.85611510791"
+            },
+            {
+              "offset": "1437",
+              "type": "tid",
+              "name": "id",
+              "value": "0"
+            },
+            {
+              "offset": "1441",
+              "type": "d64",
+              "name": "fPosition",
+              "value": "7769.78417266187"
+            },
+            {
+              "offset": "1453",
+              "type": "tid",
+              "name": "id",
+              "value": "1539036744"
+            },
+            {
+              "offset": "1457",
+              "type": "d64",
+              "name": "fPosition",
+              "value": "10359.7122302158"
+            }
+          ]
+        },
+        {
+          "type": "CAkMusicTrack",
+          "id": "101709368",
+          "fields": [
+            {
+              "offset": "1474",
+              "type": "sid",
+              "name": "ulID",
+              "value": "101709368"
+            },
+            {
+              "offset": "1490",
+              "type": "tid",
+              "name": "sourceID",
+              "value": "238078903"
+            },
+            {
+              "offset": "1494",
+              "type": "tid",
+              "name": "uFileID",
+              "value": "238078903"
+            },
+            {
+              "offset": "1511",
+              "type": "tid",
+              "name": "sourceID",
+              "value": "238078903"
+            },
+            {
+              "offset": "1515",
+              "type": "d64",
+              "name": "fPlayAt",
+              "value": "0.0"
+            },
+            {
+              "offset": "1523",
+              "type": "d64",
+              "name": "fBeginTrimOffset",
+              "value": "0.0"
+            },
+            {
+              "offset": "1531",
+              "type": "d64",
+              "name": "fEndTrimOffset",
+              "value": "0.0"
+            },
+            {
+              "offset": "1539",
+              "type": "d64",
+              "name": "fSrcDuration",
+              "value": "186474.8125"
+            },
+            {
+              "offset": "1557",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "0"
+            },
+            {
+              "offset": "1561",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "881725679"
+            }
+          ]
+        },
+        {
+          "type": "CAkMusicSegment",
+          "id": "881725679",
+          "fields": [
+            {
+              "offset": "1606",
+              "type": "sid",
+              "name": "ulID",
+              "value": "881725679"
+            },
+            {
+              "offset": "1612",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "0"
+            },
+            {
+              "offset": "1616",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "512788873"
+            },
+            {
+              "offset": "1657",
+              "type": "tid",
+              "name": "ulChildID",
+              "value": "101709368"
+            },
+            {
+              "offset": "1661",
+              "type": "d64",
+              "name": "fGridPeriod",
+              "value": "1000.0"
+            },
+            {
+              "offset": "1669",
+              "type": "d64",
+              "name": "fGridOffset",
+              "value": "0.0"
+            },
+            {
+              "offset": "1688",
+              "type": "d64",
+              "name": "fDuration",
+              "value": "186474.8125"
+            },
+            {
+              "offset": "1700",
+              "type": "tid",
+              "name": "id",
+              "value": "43573010"
+            },
+            {
+              "offset": "1704",
+              "type": "d64",
+              "name": "fPosition",
+              "value": "0.0"
+            },
+            {
+              "offset": "1716",
+              "type": "tid",
+              "name": "id",
+              "value": "0"
+            },
+            {
+              "offset": "1720",
+              "type": "d64",
+              "name": "fPosition",
+              "value": "2589.92805755396"
+            },
+            {
+              "offset": "1732",
+              "type": "tid",
+              "name": "id",
+              "value": "0"
+            },
+            {
+              "offset": "1736",
+              "type": "d64",
+              "name": "fPosition",
+              "value": "5179.85611510791"
+            },
+            {
+              "offset": "1748",
+              "type": "tid",
+              "name": "id",
+              "value": "0"
+            },
+            {
+              "offset": "1752",
+              "type": "d64",
+              "name": "fPosition",
+              "value": "7769.78417266187"
+            },
+            {
+              "offset": "1764",
+              "type": "tid",
+              "name": "id",
+              "value": "0"
+            },
+            {
+              "offset": "1768",
+              "type": "d64",
+              "name": "fPosition",
+              "value": "12949.6402877698"
+            },
+            {
+              "offset": "1780",
+              "type": "tid",
+              "name": "id",
+              "value": "0"
+            },
+            {
+              "offset": "1784",
+              "type": "d64",
+              "name": "fPosition",
+              "value": "18129.4964028777"
+            },
+            {
+              "offset": "1796",
+              "type": "tid",
+              "name": "id",
+              "value": "0"
+            },
+            {
+              "offset": "1800",
+              "type": "d64",
+              "name": "fPosition",
+              "value": "38848.9208633094"
+            },
+            {
+              "offset": "1812",
+              "type": "tid",
+              "name": "id",
+              "value": "0"
+            },
+            {
+              "offset": "1816",
+              "type": "d64",
+              "name": "fPosition",
+              "value": "54388.4892086331"
+            },
+            {
+              "offset": "1828",
+              "type": "tid",
+              "name": "id",
+              "value": "0"
+            },
+            {
+              "offset": "1832",
+              "type": "d64",
+              "name": "fPosition",
+              "value": "76402.8776978417"
+            },
+            {
+              "offset": "1844",
+              "type": "tid",
+              "name": "id",
+              "value": "0"
+            },
+            {
+              "offset": "1848",
+              "type": "d64",
+              "name": "fPosition",
+              "value": "80287.7697841726"
+            },
+            {
+              "offset": "1860",
+              "type": "tid",
+              "name": "id",
+              "value": "0"
+            },
+            {
+              "offset": "1864",
+              "type": "d64",
+              "name": "fPosition",
+              "value": "82877.6978417266"
+            },
+            {
+              "offset": "1876",
+              "type": "tid",
+              "name": "id",
+              "value": "0"
+            },
+            {
+              "offset": "1880",
+              "type": "d64",
+              "name": "fPosition",
+              "value": "84172.6618705036"
+            },
+            {
+              "offset": "1892",
+              "type": "tid",
+              "name": "id",
+              "value": "0"
+            },
+            {
+              "offset": "1896",
+              "type": "d64",
+              "name": "fPosition",
+              "value": "95827.3381294964"
+            },
+            {
+              "offset": "1908",
+              "type": "tid",
+              "name": "id",
+              "value": "0"
+            },
+            {
+              "offset": "1912",
+              "type": "d64",
+              "name": "fPosition",
+              "value": "101007.194244604"
+            },
+            {
+              "offset": "1924",
+              "type": "tid",
+              "name": "id",
+              "value": "0"
+            },
+            {
+              "offset": "1928",
+              "type": "d64",
+              "name": "fPosition",
+              "value": "107482.014388489"
+            },
+            {
+              "offset": "1940",
+              "type": "tid",
+              "name": "id",
+              "value": "0"
+            },
+            {
+              "offset": "1944",
+              "type": "d64",
+              "name": "fPosition",
+              "value": "110071.942446043"
+            },
+            {
+              "offset": "1956",
+              "type": "tid",
+              "name": "id",
+              "value": "0"
+            },
+            {
+              "offset": "1960",
+              "type": "d64",
+              "name": "fPosition",
+              "value": "112661.870503597"
+            },
+            {
+              "offset": "1972",
+              "type": "tid",
+              "name": "id",
+              "value": "0"
+            },
+            {
+              "offset": "1976",
+              "type": "d64",
+              "name": "fPosition",
+              "value": "116546.762589928"
+            },
+            {
+              "offset": "1988",
+              "type": "tid",
+              "name": "id",
+              "value": "0"
+            },
+            {
+              "offset": "1992",
+              "type": "d64",
+              "name": "fPosition",
+              "value": "123021.582733813"
+            },
+            {
+              "offset": "2004",
+              "type": "tid",
+              "name": "id",
+              "value": "0"
+            },
+            {
+              "offset": "2008",
+              "type": "d64",
+              "name": "fPosition",
+              "value": "138561.151079137"
+            },
+            {
+              "offset": "2020",
+              "type": "tid",
+              "name": "id",
+              "value": "0"
+            },
+            {
+              "offset": "2024",
+              "type": "d64",
+              "name": "fPosition",
+              "value": "143741.007194245"
+            },
+            {
+              "offset": "2036",
+              "type": "tid",
+              "name": "id",
+              "value": "0"
+            },
+            {
+              "offset": "2040",
+              "type": "d64",
+              "name": "fPosition",
+              "value": "148920.863309353"
+            },
+            {
+              "offset": "2052",
+              "type": "tid",
+              "name": "id",
+              "value": "0"
+            },
+            {
+              "offset": "2056",
+              "type": "d64",
+              "name": "fPosition",
+              "value": "150215.827338129"
+            },
+            {
+              "offset": "2068",
+              "type": "tid",
+              "name": "id",
+              "value": "0"
+            },
+            {
+              "offset": "2072",
+              "type": "d64",
+              "name": "fPosition",
+              "value": "163165.467625899"
+            },
+            {
+              "offset": "2084",
+              "type": "tid",
+              "name": "id",
+              "value": "0"
+            },
+            {
+              "offset": "2088",
+              "type": "d64",
+              "name": "fPosition",
+              "value": "167050.35971223"
+            },
+            {
+              "offset": "2100",
+              "type": "tid",
+              "name": "id",
+              "value": "0"
+            },
+            {
+              "offset": "2104",
+              "type": "d64",
+              "name": "fPosition",
+              "value": "181294.964028777"
+            },
+            {
+              "offset": "2116",
+              "type": "tid",
+              "name": "id",
+              "value": "0"
+            },
+            {
+              "offset": "2120",
+              "type": "d64",
+              "name": "fPosition",
+              "value": "183884.892086331"
+            },
+            {
+              "offset": "2132",
+              "type": "tid",
+              "name": "id",
+              "value": "1539036744"
+            },
+            {
+              "offset": "2136",
+              "type": "d64",
+              "name": "fPosition",
+              "value": "186474.8125"
+            }
+          ]
+        },
+        {
+          "type": "CAkMusicRanSeqCntr",
+          "id": "512788873",
+          "fields": [
+            {
+              "offset": "2153",
+              "type": "sid",
+              "name": "ulID",
+              "value": "512788873"
+            },
+            {
+              "offset": "2159",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "0"
+            },
+            {
+              "offset": "2163",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "555228556"
+            },
+            {
+              "offset": "2199",
+              "type": "tid",
+              "name": "ulChildID",
+              "value": "820569145"
+            },
+            {
+              "offset": "2203",
+              "type": "tid",
+              "name": "ulChildID",
+              "value": "881725679"
+            },
+            {
+              "offset": "2207",
+              "type": "d64",
+              "name": "fGridPeriod",
+              "value": "1000.0"
+            },
+            {
+              "offset": "2215",
+              "type": "d64",
+              "name": "fGridOffset",
+              "value": "0.0"
+            },
+            {
+              "offset": "2242",
+              "type": "tid",
+              "name": "srcID",
+              "value": "-1"
+            },
+            {
+              "offset": "2250",
+              "type": "tid",
+              "name": "dstID",
+              "value": "-1"
+            },
+            {
+              "offset": "2266",
+              "type": "u32",
+              "name": "eSyncType",
+              "value": "7",
+              "valuefmt": "0x07 [ExitMarker]"
+            },
+            {
+              "offset": "2291",
+              "type": "tid",
+              "name": "uJumpToID",
+              "value": "0"
+            },
+            {
+              "offset": "2295",
+              "type": "u16",
+              "name": "eEntryType",
+              "value": "0",
+              "valuefmt": "0x00 [EntryMarker]"
+            },
+            {
+              "offset": "2304",
+              "type": "tid",
+              "name": "SegmentID",
+              "value": "0"
+            },
+            {
+              "offset": "2308",
+              "type": "sid",
+              "name": "playlistItemID",
+              "value": "866502566"
+            },
+            {
+              "offset": "2330",
+              "type": "tid",
+              "name": "SegmentID",
+              "value": "881725679"
+            },
+            {
+              "offset": "2334",
+              "type": "sid",
+              "name": "playlistItemID",
+              "value": "268870598"
+            },
+            {
+              "offset": "2356",
+              "type": "tid",
+              "name": "SegmentID",
+              "value": "820569145"
+            },
+            {
+              "offset": "2360",
+              "type": "sid",
+              "name": "playlistItemID",
+              "value": "737651497"
+            }
+          ]
+        },
+        {
+          "type": "CAkMusicTrack",
+          "id": "16928166",
+          "fields": [
+            {
+              "offset": "2387",
+              "type": "sid",
+              "name": "ulID",
+              "value": "16928166"
+            },
+            {
+              "offset": "2403",
+              "type": "tid",
+              "name": "sourceID",
+              "value": "60948858"
+            },
+            {
+              "offset": "2407",
+              "type": "tid",
+              "name": "uFileID",
+              "value": "60948858"
+            },
+            {
+              "offset": "2424",
+              "type": "tid",
+              "name": "sourceID",
+              "value": "60948858"
+            },
+            {
+              "offset": "2428",
+              "type": "d64",
+              "name": "fPlayAt",
+              "value": "0.0"
+            },
+            {
+              "offset": "2436",
+              "type": "d64",
+              "name": "fBeginTrimOffset",
+              "value": "0.0"
+            },
+            {
+              "offset": "2444",
+              "type": "d64",
+              "name": "fEndTrimOffset",
+              "value": "0.0"
+            },
+            {
+              "offset": "2452",
+              "type": "d64",
+              "name": "fSrcDuration",
+              "value": "46618.625"
+            },
+            {
+              "offset": "2470",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "0"
+            },
+            {
+              "offset": "2474",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "85162133"
+            }
+          ]
+        },
+        {
+          "type": "CAkMusicSegment",
+          "id": "85162133",
+          "fields": [
+            {
+              "offset": "2519",
+              "type": "sid",
+              "name": "ulID",
+              "value": "85162133"
+            },
+            {
+              "offset": "2525",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "0"
+            },
+            {
+              "offset": "2529",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "567459380"
+            },
+            {
+              "offset": "2570",
+              "type": "tid",
+              "name": "ulChildID",
+              "value": "16928166"
+            },
+            {
+              "offset": "2574",
+              "type": "d64",
+              "name": "fGridPeriod",
+              "value": "1000.0"
+            },
+            {
+              "offset": "2582",
+              "type": "d64",
+              "name": "fGridOffset",
+              "value": "0.0"
+            },
+            {
+              "offset": "2601",
+              "type": "d64",
+              "name": "fDuration",
+              "value": "46618.625"
+            },
+            {
+              "offset": "2613",
+              "type": "tid",
+              "name": "id",
+              "value": "43573010"
+            },
+            {
+              "offset": "2617",
+              "type": "d64",
+              "name": "fPosition",
+              "value": "0.0"
+            },
+            {
+              "offset": "2629",
+              "type": "tid",
+              "name": "id",
+              "value": "1539036744"
+            },
+            {
+              "offset": "2633",
+              "type": "d64",
+              "name": "fPosition",
+              "value": "46618.625"
+            }
+          ]
+        },
+        {
+          "type": "CAkMusicTrack",
+          "id": "571059701",
+          "fields": [
+            {
+              "offset": "2650",
+              "type": "sid",
+              "name": "ulID",
+              "value": "571059701"
+            },
+            {
+              "offset": "2666",
+              "type": "tid",
+              "name": "sourceID",
+              "value": "238147540"
+            },
+            {
+              "offset": "2670",
+              "type": "tid",
+              "name": "uFileID",
+              "value": "238147540"
+            },
+            {
+              "offset": "2687",
+              "type": "tid",
+              "name": "sourceID",
+              "value": "238147540"
+            },
+            {
+              "offset": "2691",
+              "type": "d64",
+              "name": "fPlayAt",
+              "value": "0.0"
+            },
+            {
+              "offset": "2699",
+              "type": "d64",
+              "name": "fBeginTrimOffset",
+              "value": "0.0"
+            },
+            {
+              "offset": "2707",
+              "type": "d64",
+              "name": "fEndTrimOffset",
+              "value": "4.3655745685100555e-11"
+            },
+            {
+              "offset": "2715",
+              "type": "d64",
+              "name": "fSrcDuration",
+              "value": "69927.97916666666"
+            },
+            {
+              "offset": "2733",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "0"
+            },
+            {
+              "offset": "2737",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "354240059"
+            }
+          ]
+        },
+        {
+          "type": "CAkMusicSegment",
+          "id": "354240059",
+          "fields": [
+            {
+              "offset": "2782",
+              "type": "sid",
+              "name": "ulID",
+              "value": "354240059"
+            },
+            {
+              "offset": "2788",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "0"
+            },
+            {
+              "offset": "2792",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "567459380"
+            },
+            {
+              "offset": "2833",
+              "type": "tid",
+              "name": "ulChildID",
+              "value": "571059701"
+            },
+            {
+              "offset": "2837",
+              "type": "d64",
+              "name": "fGridPeriod",
+              "value": "1000.0"
+            },
+            {
+              "offset": "2845",
+              "type": "d64",
+              "name": "fGridOffset",
+              "value": "0.0"
+            },
+            {
+              "offset": "2864",
+              "type": "d64",
+              "name": "fDuration",
+              "value": "69927.9791666667"
+            },
+            {
+              "offset": "2876",
+              "type": "tid",
+              "name": "id",
+              "value": "43573010"
+            },
+            {
+              "offset": "2880",
+              "type": "d64",
+              "name": "fPosition",
+              "value": "0.0"
+            },
+            {
+              "offset": "2892",
+              "type": "tid",
+              "name": "id",
+              "value": "1539036744"
+            },
+            {
+              "offset": "2896",
+              "type": "d64",
+              "name": "fPosition",
+              "value": "69927.9791666667"
+            }
+          ]
+        },
+        {
+          "type": "CAkMusicTrack",
+          "id": "502013152",
+          "fields": [
+            {
+              "offset": "2913",
+              "type": "sid",
+              "name": "ulID",
+              "value": "502013152"
+            },
+            {
+              "offset": "2929",
+              "type": "tid",
+              "name": "sourceID",
+              "value": "139984873"
+            },
+            {
+              "offset": "2933",
+              "type": "tid",
+              "name": "uFileID",
+              "value": "139984873"
+            },
+            {
+              "offset": "2950",
+              "type": "tid",
+              "name": "sourceID",
+              "value": "139984873"
+            },
+            {
+              "offset": "2954",
+              "type": "d64",
+              "name": "fPlayAt",
+              "value": "0.0"
+            },
+            {
+              "offset": "2962",
+              "type": "d64",
+              "name": "fBeginTrimOffset",
+              "value": "0.0"
+            },
+            {
+              "offset": "2970",
+              "type": "d64",
+              "name": "fEndTrimOffset",
+              "value": "-45323.6627697842"
+            },
+            {
+              "offset": "2978",
+              "type": "d64",
+              "name": "fSrcDuration",
+              "value": "55683.375"
+            },
+            {
+              "offset": "3044",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "0"
+            },
+            {
+              "offset": "3048",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "526797663"
+            }
+          ]
+        },
+        {
+          "type": "CAkMusicSegment",
+          "id": "526797663",
+          "fields": [
+            {
+              "offset": "3093",
+              "type": "sid",
+              "name": "ulID",
+              "value": "526797663"
+            },
+            {
+              "offset": "3099",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "0"
+            },
+            {
+              "offset": "3103",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "567459380"
+            },
+            {
+              "offset": "3144",
+              "type": "tid",
+              "name": "ulChildID",
+              "value": "502013152"
+            },
+            {
+              "offset": "3148",
+              "type": "d64",
+              "name": "fGridPeriod",
+              "value": "1000.0"
+            },
+            {
+              "offset": "3156",
+              "type": "d64",
+              "name": "fGridOffset",
+              "value": "0.0"
+            },
+            {
+              "offset": "3175",
+              "type": "d64",
+              "name": "fDuration",
+              "value": "10359.7122302158"
+            },
+            {
+              "offset": "3187",
+              "type": "tid",
+              "name": "id",
+              "value": "43573010"
+            },
+            {
+              "offset": "3191",
+              "type": "d64",
+              "name": "fPosition",
+              "value": "0.0"
+            },
+            {
+              "offset": "3203",
+              "type": "tid",
+              "name": "id",
+              "value": "1539036744"
+            },
+            {
+              "offset": "3207",
+              "type": "d64",
+              "name": "fPosition",
+              "value": "10359.7122302158"
+            }
+          ]
+        },
+        {
+          "type": "CAkMusicTrack",
+          "id": "962895497",
+          "fields": [
+            {
+              "offset": "3224",
+              "type": "sid",
+              "name": "ulID",
+              "value": "962895497"
+            },
+            {
+              "offset": "3240",
+              "type": "tid",
+              "name": "sourceID",
+              "value": "139984873"
+            },
+            {
+              "offset": "3244",
+              "type": "tid",
+              "name": "uFileID",
+              "value": "139984873"
+            },
+            {
+              "offset": "3261",
+              "type": "tid",
+              "name": "sourceID",
+              "value": "139984873"
+            },
+            {
+              "offset": "3265",
+              "type": "d64",
+              "name": "fPlayAt",
+              "value": "0.0"
+            },
+            {
+              "offset": "3273",
+              "type": "d64",
+              "name": "fBeginTrimOffset",
+              "value": "0.0"
+            },
+            {
+              "offset": "3281",
+              "type": "d64",
+              "name": "fEndTrimOffset",
+              "value": "0.0"
+            },
+            {
+              "offset": "3289",
+              "type": "d64",
+              "name": "fSrcDuration",
+              "value": "55683.375"
+            },
+            {
+              "offset": "3307",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "0"
+            },
+            {
+              "offset": "3311",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "552369585"
+            }
+          ]
+        },
+        {
+          "type": "CAkMusicSegment",
+          "id": "552369585",
+          "fields": [
+            {
+              "offset": "3356",
+              "type": "sid",
+              "name": "ulID",
+              "value": "552369585"
+            },
+            {
+              "offset": "3362",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "0"
+            },
+            {
+              "offset": "3366",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "567459380"
+            },
+            {
+              "offset": "3407",
+              "type": "tid",
+              "name": "ulChildID",
+              "value": "962895497"
+            },
+            {
+              "offset": "3411",
+              "type": "d64",
+              "name": "fGridPeriod",
+              "value": "1000.0"
+            },
+            {
+              "offset": "3419",
+              "type": "d64",
+              "name": "fGridOffset",
+              "value": "0.0"
+            },
+            {
+              "offset": "3438",
+              "type": "d64",
+              "name": "fDuration",
+              "value": "55683.375"
+            },
+            {
+              "offset": "3450",
+              "type": "tid",
+              "name": "id",
+              "value": "43573010"
+            },
+            {
+              "offset": "3454",
+              "type": "d64",
+              "name": "fPosition",
+              "value": "0.0"
+            },
+            {
+              "offset": "3466",
+              "type": "tid",
+              "name": "id",
+              "value": "1539036744"
+            },
+            {
+              "offset": "3470",
+              "type": "d64",
+              "name": "fPosition",
+              "value": "55683.375"
+            }
+          ]
+        },
+        {
+          "type": "CAkMusicTrack",
+          "id": "473065929",
+          "fields": [
+            {
+              "offset": "3487",
+              "type": "sid",
+              "name": "ulID",
+              "value": "473065929"
+            },
+            {
+              "offset": "3503",
+              "type": "tid",
+              "name": "sourceID",
+              "value": "329452719"
+            },
+            {
+              "offset": "3507",
+              "type": "tid",
+              "name": "uFileID",
+              "value": "329452719"
+            },
+            {
+              "offset": "3524",
+              "type": "tid",
+              "name": "sourceID",
+              "value": "329452719"
+            },
+            {
+              "offset": "3528",
+              "type": "d64",
+              "name": "fPlayAt",
+              "value": "0.0"
+            },
+            {
+              "offset": "3536",
+              "type": "d64",
+              "name": "fBeginTrimOffset",
+              "value": "0.0"
+            },
+            {
+              "offset": "3544",
+              "type": "d64",
+              "name": "fEndTrimOffset",
+              "value": "-3.2741809263825417e-11"
+            },
+            {
+              "offset": "3552",
+              "type": "d64",
+              "name": "fSrcDuration",
+              "value": "14244.520833333332"
+            },
+            {
+              "offset": "3606",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "0"
+            },
+            {
+              "offset": "3610",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "858327418"
+            }
+          ]
+        },
+        {
+          "type": "CAkMusicSegment",
+          "id": "858327418",
+          "fields": [
+            {
+              "offset": "3655",
+              "type": "sid",
+              "name": "ulID",
+              "value": "858327418"
+            },
+            {
+              "offset": "3661",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "0"
+            },
+            {
+              "offset": "3665",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "567459380"
+            },
+            {
+              "offset": "3706",
+              "type": "tid",
+              "name": "ulChildID",
+              "value": "473065929"
+            },
+            {
+              "offset": "3710",
+              "type": "d64",
+              "name": "fGridPeriod",
+              "value": "1000.0"
+            },
+            {
+              "offset": "3718",
+              "type": "d64",
+              "name": "fGridOffset",
+              "value": "0.0"
+            },
+            {
+              "offset": "3737",
+              "type": "d64",
+              "name": "fDuration",
+              "value": "14244.5208333333"
+            },
+            {
+              "offset": "3749",
+              "type": "tid",
+              "name": "id",
+              "value": "43573010"
+            },
+            {
+              "offset": "3753",
+              "type": "d64",
+              "name": "fPosition",
+              "value": "0.0"
+            },
+            {
+              "offset": "3765",
+              "type": "tid",
+              "name": "id",
+              "value": "1539036744"
+            },
+            {
+              "offset": "3769",
+              "type": "d64",
+              "name": "fPosition",
+              "value": "14244.5208333333"
+            }
+          ]
+        },
+        {
+          "type": "CAkMusicRanSeqCntr",
+          "id": "567459380",
+          "fields": [
+            {
+              "offset": "3786",
+              "type": "sid",
+              "name": "ulID",
+              "value": "567459380"
+            },
+            {
+              "offset": "3792",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "0"
+            },
+            {
+              "offset": "3796",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "555228556"
+            },
+            {
+              "offset": "3832",
+              "type": "tid",
+              "name": "ulChildID",
+              "value": "85162133"
+            },
+            {
+              "offset": "3836",
+              "type": "tid",
+              "name": "ulChildID",
+              "value": "354240059"
+            },
+            {
+              "offset": "3840",
+              "type": "tid",
+              "name": "ulChildID",
+              "value": "526797663"
+            },
+            {
+              "offset": "3844",
+              "type": "tid",
+              "name": "ulChildID",
+              "value": "552369585"
+            },
+            {
+              "offset": "3848",
+              "type": "tid",
+              "name": "ulChildID",
+              "value": "858327418"
+            },
+            {
+              "offset": "3852",
+              "type": "d64",
+              "name": "fGridPeriod",
+              "value": "1000.0"
+            },
+            {
+              "offset": "3860",
+              "type": "d64",
+              "name": "fGridOffset",
+              "value": "0.0"
+            },
+            {
+              "offset": "3887",
+              "type": "tid",
+              "name": "srcID",
+              "value": "-1"
+            },
+            {
+              "offset": "3895",
+              "type": "tid",
+              "name": "dstID",
+              "value": "-1"
+            },
+            {
+              "offset": "3911",
+              "type": "u32",
+              "name": "eSyncType",
+              "value": "7",
+              "valuefmt": "0x07 [ExitMarker]"
+            },
+            {
+              "offset": "3936",
+              "type": "tid",
+              "name": "uJumpToID",
+              "value": "0"
+            },
+            {
+              "offset": "3940",
+              "type": "u16",
+              "name": "eEntryType",
+              "value": "0",
+              "valuefmt": "0x00 [EntryMarker]"
+            },
+            {
+              "offset": "3949",
+              "type": "tid",
+              "name": "SegmentID",
+              "value": "0"
+            },
+            {
+              "offset": "3953",
+              "type": "sid",
+              "name": "playlistItemID",
+              "value": "1017617096"
+            },
+            {
+              "offset": "3975",
+              "type": "tid",
+              "name": "SegmentID",
+              "value": "858327418"
+            },
+            {
+              "offset": "3979",
+              "type": "sid",
+              "name": "playlistItemID",
+              "value": "833895696"
+            },
+            {
+              "offset": "4001",
+              "type": "tid",
+              "name": "SegmentID",
+              "value": "0"
+            },
+            {
+              "offset": "4005",
+              "type": "sid",
+              "name": "playlistItemID",
+              "value": "821212869"
+            },
+            {
+              "offset": "4027",
+              "type": "tid",
+              "name": "SegmentID",
+              "value": "354240059"
+            },
+            {
+              "offset": "4031",
+              "type": "sid",
+              "name": "playlistItemID",
+              "value": "783717372"
+            },
+            {
+              "offset": "4053",
+              "type": "tid",
+              "name": "SegmentID",
+              "value": "85162133"
+            },
+            {
+              "offset": "4057",
+              "type": "sid",
+              "name": "playlistItemID",
+              "value": "628653794"
+            },
+            {
+              "offset": "4079",
+              "type": "tid",
+              "name": "SegmentID",
+              "value": "552369585"
+            },
+            {
+              "offset": "4083",
+              "type": "sid",
+              "name": "playlistItemID",
+              "value": "119160238"
+            },
+            {
+              "offset": "4105",
+              "type": "tid",
+              "name": "SegmentID",
+              "value": "526797663"
+            },
+            {
+              "offset": "4109",
+              "type": "sid",
+              "name": "playlistItemID",
+              "value": "356322724"
+            }
+          ]
+        },
+        {
+          "type": "CAkMusicSegment",
+          "id": "82319556",
+          "fields": [
+            {
+              "offset": "4136",
+              "type": "sid",
+              "name": "ulID",
+              "value": "82319556"
+            },
+            {
+              "offset": "4142",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "0"
+            },
+            {
+              "offset": "4146",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "767004553"
+            },
+            {
+              "offset": "4182",
+              "type": "d64",
+              "name": "fGridPeriod",
+              "value": "1000.0"
+            },
+            {
+              "offset": "4190",
+              "type": "d64",
+              "name": "fGridOffset",
+              "value": "0.0"
+            },
+            {
+              "offset": "4209",
+              "type": "d64",
+              "name": "fDuration",
+              "value": "1000.0"
+            },
+            {
+              "offset": "4221",
+              "type": "tid",
+              "name": "id",
+              "value": "43573010"
+            },
+            {
+              "offset": "4225",
+              "type": "d64",
+              "name": "fPosition",
+              "value": "0.0"
+            },
+            {
+              "offset": "4237",
+              "type": "tid",
+              "name": "id",
+              "value": "1539036744"
+            },
+            {
+              "offset": "4241",
+              "type": "d64",
+              "name": "fPosition",
+              "value": "1000.0"
+            }
+          ]
+        },
+        {
+          "type": "CAkMusicRanSeqCntr",
+          "id": "767004553",
+          "fields": [
+            {
+              "offset": "4258",
+              "type": "sid",
+              "name": "ulID",
+              "value": "767004553"
+            },
+            {
+              "offset": "4264",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "0"
+            },
+            {
+              "offset": "4268",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "555228556"
+            },
+            {
+              "offset": "4304",
+              "type": "tid",
+              "name": "ulChildID",
+              "value": "82319556"
+            },
+            {
+              "offset": "4308",
+              "type": "d64",
+              "name": "fGridPeriod",
+              "value": "1000.0"
+            },
+            {
+              "offset": "4316",
+              "type": "d64",
+              "name": "fGridOffset",
+              "value": "0.0"
+            },
+            {
+              "offset": "4343",
+              "type": "tid",
+              "name": "srcID",
+              "value": "-1"
+            },
+            {
+              "offset": "4351",
+              "type": "tid",
+              "name": "dstID",
+              "value": "-1"
+            },
+            {
+              "offset": "4367",
+              "type": "u32",
+              "name": "eSyncType",
+              "value": "7",
+              "valuefmt": "0x07 [ExitMarker]"
+            },
+            {
+              "offset": "4392",
+              "type": "tid",
+              "name": "uJumpToID",
+              "value": "0"
+            },
+            {
+              "offset": "4396",
+              "type": "u16",
+              "name": "eEntryType",
+              "value": "0",
+              "valuefmt": "0x00 [EntryMarker]"
+            },
+            {
+              "offset": "4405",
+              "type": "tid",
+              "name": "SegmentID",
+              "value": "0"
+            },
+            {
+              "offset": "4409",
+              "type": "sid",
+              "name": "playlistItemID",
+              "value": "728871128"
+            },
+            {
+              "offset": "4431",
+              "type": "tid",
+              "name": "SegmentID",
+              "value": "82319556"
+            },
+            {
+              "offset": "4435",
+              "type": "sid",
+              "name": "playlistItemID",
+              "value": "482660183"
+            }
+          ]
+        },
+        {
+          "type": "CAkMusicTrack",
+          "id": "671457128",
+          "fields": [
+            {
+              "offset": "4462",
+              "type": "sid",
+              "name": "ulID",
+              "value": "671457128"
+            },
+            {
+              "offset": "4478",
+              "type": "tid",
+              "name": "sourceID",
+              "value": "26171664"
+            },
+            {
+              "offset": "4482",
+              "type": "tid",
+              "name": "uFileID",
+              "value": "26171664"
+            },
+            {
+              "offset": "4499",
+              "type": "tid",
+              "name": "sourceID",
+              "value": "26171664"
+            },
+            {
+              "offset": "4503",
+              "type": "d64",
+              "name": "fPlayAt",
+              "value": "0.0"
+            },
+            {
+              "offset": "4511",
+              "type": "d64",
+              "name": "fBeginTrimOffset",
+              "value": "0.0"
+            },
+            {
+              "offset": "4519",
+              "type": "d64",
+              "name": "fEndTrimOffset",
+              "value": "3.2741809263825417e-11"
+            },
+            {
+              "offset": "4527",
+              "type": "d64",
+              "name": "fSrcDuration",
+              "value": "11654.604166666668"
+            },
+            {
+              "offset": "4545",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "0"
+            },
+            {
+              "offset": "4549",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "1054210407"
+            }
+          ]
+        },
+        {
+          "type": "CAkMusicSegment",
+          "id": "1054210407",
+          "fields": [
+            {
+              "offset": "4594",
+              "type": "sid",
+              "name": "ulID",
+              "value": "1054210407"
+            },
+            {
+              "offset": "4600",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "0"
+            },
+            {
+              "offset": "4604",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "555228556"
+            },
+            {
+              "offset": "4645",
+              "type": "tid",
+              "name": "ulChildID",
+              "value": "671457128"
+            },
+            {
+              "offset": "4649",
+              "type": "d64",
+              "name": "fGridPeriod",
+              "value": "1000.0"
+            },
+            {
+              "offset": "4657",
+              "type": "d64",
+              "name": "fGridOffset",
+              "value": "0.0"
+            },
+            {
+              "offset": "4676",
+              "type": "d64",
+              "name": "fDuration",
+              "value": "11654.6762589928"
+            },
+            {
+              "offset": "4688",
+              "type": "tid",
+              "name": "id",
+              "value": "43573010"
+            },
+            {
+              "offset": "4692",
+              "type": "d64",
+              "name": "fPosition",
+              "value": "1294.96402877698"
+            },
+            {
+              "offset": "4704",
+              "type": "tid",
+              "name": "id",
+              "value": "1539036744"
+            },
+            {
+              "offset": "4708",
+              "type": "d64",
+              "name": "fPosition",
+              "value": "11654.6762589928"
+            }
+          ]
+        },
+        {
+          "type": "CAkMusicSwitchCntr",
+          "id": "555228556",
+          "fields": [
+            {
+              "offset": "4725",
+              "type": "sid",
+              "name": "ulID",
+              "value": "555228556"
+            },
+            {
+              "offset": "4731",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "1449693167"
+            },
+            {
+              "offset": "4735",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "123926393"
+            },
+            {
+              "offset": "4776",
+              "type": "tid",
+              "name": "ulChildID",
+              "value": "279835593"
+            },
+            {
+              "offset": "4780",
+              "type": "tid",
+              "name": "ulChildID",
+              "value": "440920006"
+            },
+            {
+              "offset": "4784",
+              "type": "tid",
+              "name": "ulChildID",
+              "value": "512788873"
+            },
+            {
+              "offset": "4788",
+              "type": "tid",
+              "name": "ulChildID",
+              "value": "567459380"
+            },
+            {
+              "offset": "4792",
+              "type": "tid",
+              "name": "ulChildID",
+              "value": "767004553"
+            },
+            {
+              "offset": "4796",
+              "type": "tid",
+              "name": "ulChildID",
+              "value": "1054210407"
+            },
+            {
+              "offset": "4800",
+              "type": "d64",
+              "name": "fGridPeriod",
+              "value": "5179.856115107914"
+            },
+            {
+              "offset": "4808",
+              "type": "d64",
+              "name": "fGridOffset",
+              "value": "0.0"
+            },
+            {
+              "offset": "4835",
+              "type": "tid",
+              "name": "srcID",
+              "value": "-1"
+            },
+            {
+              "offset": "4843",
+              "type": "tid",
+              "name": "dstID",
+              "value": "-1"
+            },
+            {
+              "offset": "4859",
+              "type": "u32",
+              "name": "eSyncType",
+              "value": "0",
+              "valuefmt": "0x00 [Immediate]"
+            },
+            {
+              "offset": "4884",
+              "type": "tid",
+              "name": "uJumpToID",
+              "value": "0"
+            },
+            {
+              "offset": "4888",
+              "type": "u16",
+              "name": "eEntryType",
+              "value": "0",
+              "valuefmt": "0x00 [EntryMarker]"
+            },
+            {
+              "offset": "4897",
+              "type": "tid",
+              "name": "srcID",
+              "value": "567459380"
+            },
+            {
+              "offset": "4905",
+              "type": "tid",
+              "name": "dstID",
+              "value": "512788873"
+            },
+            {
+              "offset": "4921",
+              "type": "u32",
+              "name": "eSyncType",
+              "value": "0",
+              "valuefmt": "0x00 [Immediate]"
+            },
+            {
+              "offset": "4946",
+              "type": "tid",
+              "name": "uJumpToID",
+              "value": "0"
+            },
+            {
+              "offset": "4950",
+              "type": "u16",
+              "name": "eEntryType",
+              "value": "0",
+              "valuefmt": "0x00 [EntryMarker]"
+            },
+            {
+              "offset": "4955",
+              "type": "tid",
+              "name": "segmentID",
+              "value": "279835593"
+            },
+            {
+              "offset": "4989",
+              "type": "tid",
+              "name": "srcID",
+              "value": "512788873"
+            },
+            {
+              "offset": "4997",
+              "type": "tid",
+              "name": "dstID",
+              "value": "440920006"
+            },
+            {
+              "offset": "5013",
+              "type": "u32",
+              "name": "eSyncType",
+              "value": "4",
+              "valuefmt": "0x04 [NextMarker]"
+            },
+            {
+              "offset": "5038",
+              "type": "tid",
+              "name": "uJumpToID",
+              "value": "0"
+            },
+            {
+              "offset": "5042",
+              "type": "u16",
+              "name": "eEntryType",
+              "value": "0",
+              "valuefmt": "0x00 [EntryMarker]"
+            },
+            {
+              "offset": "5051",
+              "type": "tid",
+              "name": "srcID",
+              "value": "440920006"
+            },
+            {
+              "offset": "5059",
+              "type": "tid",
+              "name": "dstID",
+              "value": "1054210407"
+            },
+            {
+              "offset": "5075",
+              "type": "u32",
+              "name": "eSyncType",
+              "value": "2",
+              "valuefmt": "0x02 [NextBar]"
+            },
+            {
+              "offset": "5100",
+              "type": "tid",
+              "name": "uJumpToID",
+              "value": "0"
+            },
+            {
+              "offset": "5104",
+              "type": "u16",
+              "name": "eEntryType",
+              "value": "0",
+              "valuefmt": "0x00 [EntryMarker]"
+            },
+            {
+              "offset": "5114",
+              "type": "tid",
+              "name": "ulGroup",
+              "value": "2724869341"
+            },
+            {
+              "offset": "5122",
+              "type": "u8",
+              "name": "eGroupType",
+              "value": "0",
+              "valuefmt": "0x00 [Switch]"
+            },
+            {
+              "offset": "5118",
+              "type": "tid",
+              "name": "ulGroup",
+              "value": "1433286457"
+            },
+            {
+              "offset": "5123",
+              "type": "u8",
+              "name": "eGroupType",
+              "value": "1",
+              "valuefmt": "0x01 [State]"
+            },
+            {
+              "offset": "5129",
+              "type": "tid",
+              "name": "key",
+              "value": "0"
+            },
+            {
+              "offset": "5141",
+              "type": "tid",
+              "name": "key",
+              "value": "0"
+            },
+            {
+              "offset": "5201",
+              "type": "tid",
+              "name": "key",
+              "value": "2996603896"
+            },
+            {
+              "offset": "5205",
+              "type": "tid",
+              "name": "audioNodeId",
+              "value": "767004553"
+            },
+            {
+              "offset": "5153",
+              "type": "tid",
+              "name": "key",
+              "value": "788884573"
+            },
+            {
+              "offset": "5213",
+              "type": "tid",
+              "name": "key",
+              "value": "748895195"
+            },
+            {
+              "offset": "5217",
+              "type": "tid",
+              "name": "audioNodeId",
+              "value": "1054210407"
+            },
+            {
+              "offset": "5165",
+              "type": "tid",
+              "name": "key",
+              "value": "1100754038"
+            },
+            {
+              "offset": "5225",
+              "type": "tid",
+              "name": "key",
+              "value": "748895195"
+            },
+            {
+              "offset": "5229",
+              "type": "tid",
+              "name": "audioNodeId",
+              "value": "512788873"
+            },
+            {
+              "offset": "5177",
+              "type": "tid",
+              "name": "key",
+              "value": "1281810935"
+            },
+            {
+              "offset": "5237",
+              "type": "tid",
+              "name": "key",
+              "value": "748895195"
+            },
+            {
+              "offset": "5241",
+              "type": "tid",
+              "name": "audioNodeId",
+              "value": "567459380"
+            },
+            {
+              "offset": "5189",
+              "type": "tid",
+              "name": "key",
+              "value": "3201957360"
+            },
+            {
+              "offset": "5249",
+              "type": "tid",
+              "name": "key",
+              "value": "748895195"
+            },
+            {
+              "offset": "5253",
+              "type": "tid",
+              "name": "audioNodeId",
+              "value": "440920006"
+            }
+          ]
+        },
+        {
+          "type": "CAkMusicSwitchCntr",
+          "id": "123926393",
+          "fields": [
+            {
+              "offset": "5266",
+              "type": "sid",
+              "name": "ulID",
+              "value": "123926393"
+            },
+            {
+              "offset": "5272",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "3991942870"
+            },
+            {
+              "offset": "5276",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "0"
+            },
+            {
+              "offset": "5325",
+              "type": "tid",
+              "name": "ulChildID",
+              "value": "555228556"
+            },
+            {
+              "offset": "5329",
+              "type": "d64",
+              "name": "fGridPeriod",
+              "value": "8000.0"
+            },
+            {
+              "offset": "5337",
+              "type": "d64",
+              "name": "fGridOffset",
+              "value": "0.0"
+            },
+            {
+              "offset": "5364",
+              "type": "tid",
+              "name": "srcID",
+              "value": "-1"
+            },
+            {
+              "offset": "5372",
+              "type": "tid",
+              "name": "dstID",
+              "value": "-1"
+            },
+            {
+              "offset": "5388",
+              "type": "u32",
+              "name": "eSyncType",
+              "value": "7",
+              "valuefmt": "0x07 [ExitMarker]"
+            },
+            {
+              "offset": "5413",
+              "type": "tid",
+              "name": "uJumpToID",
+              "value": "0"
+            },
+            {
+              "offset": "5417",
+              "type": "u16",
+              "name": "eEntryType",
+              "value": "0",
+              "valuefmt": "0x00 [EntryMarker]"
+            },
+            {
+              "offset": "5432",
+              "type": "tid",
+              "name": "key",
+              "value": "0"
+            },
+            {
+              "offset": "5436",
+              "type": "tid",
+              "name": "audioNodeId",
+              "value": "65536"
+            }
+          ]
+        },
+        {
+          "type": "CAkActionPlay",
+          "id": "382620690",
+          "fields": [
+            {
+              "offset": "5449",
+              "type": "sid",
+              "name": "ulID",
+              "value": "382620690"
+            },
+            {
+              "offset": "5455",
+              "type": "tid",
+              "name": "idExt",
+              "value": "555228556"
+            },
+            {
+              "offset": "5463",
+              "type": "tid",
+              "name": "fileID",
+              "value": "2914794799",
+              "hashname": "venus_portal1_cue1"
+            }
+          ]
+        },
+        {
+          "type": "CAkActionSetState",
+          "id": "562987817",
+          "fields": [
+            {
+              "offset": "5472",
+              "type": "sid",
+              "name": "ulID",
+              "value": "562987817"
+            },
+            {
+              "offset": "5478",
+              "type": "tid",
+              "name": "idExt",
+              "value": "0"
+            },
+            {
+              "offset": "5485",
+              "type": "tid",
+              "name": "ulStateGroupID",
+              "value": "3610188607"
+            },
+            {
+              "offset": "5489",
+              "type": "tid",
+              "name": "ulTargetStateID",
+              "value": "1651971902"
+            }
+          ]
+        },
+        {
+          "type": "CAkEvent",
+          "id": "1892171810",
+          "fields": [
+            {
+              "offset": "5498",
+              "type": "sid",
+              "name": "ulID",
+              "value": "1892171810"
+            },
+            {
+              "offset": "5506",
+              "type": "tid",
+              "name": "ulActionID",
+              "value": "382620690"
+            },
+            {
+              "offset": "5510",
+              "type": "tid",
+              "name": "ulActionID",
+              "value": "562987817"
+            }
+          ]
+        },
+        {
+          "type": "CAkActionSetSwitch",
+          "id": "745716168",
+          "fields": [
+            {
+              "offset": "5519",
+              "type": "sid",
+              "name": "ulID",
+              "value": "745716168"
+            },
+            {
+              "offset": "5525",
+              "type": "tid",
+              "name": "idExt",
+              "value": "0"
+            },
+            {
+              "offset": "5532",
+              "type": "tid",
+              "name": "ulSwitchGroupID",
+              "value": "2724869341"
+            },
+            {
+              "offset": "5536",
+              "type": "tid",
+              "name": "ulSwitchStateID",
+              "value": "788884573"
+            }
+          ]
+        },
+        {
+          "type": "CAkActionStop",
+          "id": "619150367",
+          "fields": [
+            {
+              "offset": "5545",
+              "type": "sid",
+              "name": "ulID",
+              "value": "619150367"
+            },
+            {
+              "offset": "5551",
+              "type": "tid",
+              "name": "idExt",
+              "value": "555228556"
+            }
+          ]
+        },
+        {
+          "type": "CAkActionSetState",
+          "id": "886297592",
+          "fields": [
+            {
+              "offset": "5573",
+              "type": "sid",
+              "name": "ulID",
+              "value": "886297592"
+            },
+            {
+              "offset": "5579",
+              "type": "tid",
+              "name": "idExt",
+              "value": "0"
+            },
+            {
+              "offset": "5586",
+              "type": "tid",
+              "name": "ulStateGroupID",
+              "value": "3610188607"
+            },
+            {
+              "offset": "5590",
+              "type": "tid",
+              "name": "ulTargetStateID",
+              "value": "930712164"
+            }
+          ]
+        },
+        {
+          "type": "CAkEvent",
+          "id": "2327699994",
+          "fields": [
+            {
+              "offset": "5599",
+              "type": "sid",
+              "name": "ulID",
+              "value": "2327699994"
+            },
+            {
+              "offset": "5607",
+              "type": "tid",
+              "name": "ulActionID",
+              "value": "745716168"
+            },
+            {
+              "offset": "5611",
+              "type": "tid",
+              "name": "ulActionID",
+              "value": "619150367"
+            },
+            {
+              "offset": "5615",
+              "type": "tid",
+              "name": "ulActionID",
+              "value": "886297592"
+            }
+          ]
+        }
+      ],
+      "parser_anomalies": []
+    },
+    {
+      "descriptor": "80fe1f04",
+      "primary_event": "87a67123",
+      "secondary_event": "811c9dc5",
+      "bank": {
+        "tag": "80fe81eb",
+        "reference": "87a67123",
+        "filename": "80fe81eb_ref-87a67123_type-00_subtype-14.bin",
+        "bytes": 1273,
+        "sha256": "f1a0e6782925916404369ebfb43b3b5b818b9c2f2082568850085bbdb0a47c6d",
+        "magic": "424b4844",
+        "status": "available",
+        "bank_version": 89,
+        "bank_id": "87a67123",
+        "language_id": 12
+      },
+      "objects": [
+        {
+          "type": "CAkAttenuation",
+          "id": "468736396",
+          "fields": [
+            {
+              "offset": "49",
+              "type": "sid",
+              "name": "ulID",
+              "value": "468736396"
+            }
+          ]
+        },
+        {
+          "type": "CAkAttenuation",
+          "id": "929125505",
+          "fields": [
+            {
+              "offset": "184",
+              "type": "sid",
+              "name": "ulID",
+              "value": "929125505"
+            }
+          ]
+        },
+        {
+          "type": "CAkSound",
+          "id": "829032918",
+          "fields": [
+            {
+              "offset": "430",
+              "type": "sid",
+              "name": "ulID",
+              "value": "829032918"
+            },
+            {
+              "offset": "442",
+              "type": "tid",
+              "name": "sourceID",
+              "value": "348802227"
+            },
+            {
+              "offset": "446",
+              "type": "tid",
+              "name": "uFileID",
+              "value": "348802227"
+            },
+            {
+              "offset": "457",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "0"
+            },
+            {
+              "offset": "461",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "256192813"
+            }
+          ]
+        },
+        {
+          "type": "CAkActorMixer",
+          "id": "256192813",
+          "fields": [
+            {
+              "offset": "503",
+              "type": "sid",
+              "name": "ulID",
+              "value": "256192813"
+            },
+            {
+              "offset": "509",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "0"
+            },
+            {
+              "offset": "513",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "394419740"
+            },
+            {
+              "offset": "549",
+              "type": "tid",
+              "name": "ulChildID",
+              "value": "829032918"
+            }
+          ]
+        },
+        {
+          "type": "CAkActorMixer",
+          "id": "394419740",
+          "fields": [
+            {
+              "offset": "558",
+              "type": "sid",
+              "name": "ulID",
+              "value": "394419740"
+            },
+            {
+              "offset": "564",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "4023194814"
+            },
+            {
+              "offset": "568",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "885927624"
+            },
+            {
+              "offset": "604",
+              "type": "tid",
+              "name": "uAttenuationID",
+              "value": "929125505"
+            },
+            {
+              "offset": "614",
+              "type": "tid",
+              "name": "auxID",
+              "value": "779307472"
+            },
+            {
+              "offset": "618",
+              "type": "tid",
+              "name": "auxID",
+              "value": "0"
+            },
+            {
+              "offset": "622",
+              "type": "tid",
+              "name": "auxID",
+              "value": "0"
+            },
+            {
+              "offset": "626",
+              "type": "tid",
+              "name": "auxID",
+              "value": "0"
+            },
+            {
+              "offset": "649",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "718051593"
+            },
+            {
+              "offset": "657",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "833218486"
+            },
+            {
+              "offset": "712",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "718051593"
+            },
+            {
+              "offset": "720",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "512347367"
+            },
+            {
+              "offset": "775",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "718051593"
+            },
+            {
+              "offset": "783",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "841384319"
+            },
+            {
+              "offset": "826",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "2913239303"
+            },
+            {
+              "offset": "834",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "1073120798"
+            },
+            {
+              "offset": "865",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "972897060"
+            },
+            {
+              "offset": "873",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "66757598"
+            },
+            {
+              "offset": "908",
+              "type": "tid",
+              "name": "ulChildID",
+              "value": "256192813"
+            }
+          ]
+        },
+        {
+          "type": "CAkActorMixer",
+          "id": "885927624",
+          "fields": [
+            {
+              "offset": "917",
+              "type": "sid",
+              "name": "ulID",
+              "value": "885927624"
+            },
+            {
+              "offset": "923",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "1235749641"
+            },
+            {
+              "offset": "927",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "0"
+            },
+            {
+              "offset": "957",
+              "type": "tid",
+              "name": "uAttenuationID",
+              "value": "468736396"
+            },
+            {
+              "offset": "986",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "767571114"
+            },
+            {
+              "offset": "994",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "722414016"
+            },
+            {
+              "offset": "1037",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "767571114"
+            },
+            {
+              "offset": "1045",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "247577586"
+            },
+            {
+              "offset": "1088",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "1177238691"
+            },
+            {
+              "offset": "1096",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "388303816"
+            },
+            {
+              "offset": "1139",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "1177238691"
+            },
+            {
+              "offset": "1147",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "921427941"
+            },
+            {
+              "offset": "1194",
+              "type": "tid",
+              "name": "ulChildID",
+              "value": "394419740"
+            }
+          ]
+        },
+        {
+          "type": "CAkActionPlay",
+          "id": "933730993",
+          "fields": [
+            {
+              "offset": "1203",
+              "type": "sid",
+              "name": "ulID",
+              "value": "933730993"
+            },
+            {
+              "offset": "1209",
+              "type": "tid",
+              "name": "idExt",
+              "value": "829032918"
+            },
+            {
+              "offset": "1217",
+              "type": "tid",
+              "name": "fileID",
+              "value": "2275832099",
+              "hashname": "VNS01_0060_gho"
+            }
+          ]
+        },
+        {
+          "type": "CAkEvent",
+          "id": "2275832099",
+          "fields": [
+            {
+              "offset": "1226",
+              "type": "sid",
+              "name": "ulID",
+              "value": "2275832099",
+              "hashname": "VNS01_0060_gho"
+            },
+            {
+              "offset": "1234",
+              "type": "tid",
+              "name": "ulActionID",
+              "value": "933730993"
+            }
+          ]
+        }
+      ],
+      "parser_anomalies": []
+    },
+    {
+      "descriptor": "80fe1f05",
+      "primary_event": "bf5faf70",
+      "secondary_event": "811c9dc5",
+      "bank": {
+        "tag": "80fe81ef",
+        "reference": "bf5faf70",
+        "filename": "80fe81ef_ref-bf5faf70_type-00_subtype-14.bin",
+        "bytes": 1278,
+        "sha256": "45a1b072ddfec92a3f400afc4589ef2e528f737b0baf3f018ecf22217e83bbcf",
+        "magic": "424b4844",
+        "status": "available",
+        "bank_version": 89,
+        "bank_id": "bf5faf70",
+        "language_id": 12
+      },
+      "objects": [
+        {
+          "type": "CAkAttenuation",
+          "id": "468736396",
+          "fields": [
+            {
+              "offset": "49",
+              "type": "sid",
+              "name": "ulID",
+              "value": "468736396"
+            }
+          ]
+        },
+        {
+          "type": "CAkAttenuation",
+          "id": "929125505",
+          "fields": [
+            {
+              "offset": "184",
+              "type": "sid",
+              "name": "ulID",
+              "value": "929125505"
+            }
+          ]
+        },
+        {
+          "type": "CAkSound",
+          "id": "856265322",
+          "fields": [
+            {
+              "offset": "430",
+              "type": "sid",
+              "name": "ulID",
+              "value": "856265322"
+            },
+            {
+              "offset": "442",
+              "type": "tid",
+              "name": "sourceID",
+              "value": "194863519"
+            },
+            {
+              "offset": "446",
+              "type": "tid",
+              "name": "uFileID",
+              "value": "194863519"
+            },
+            {
+              "offset": "457",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "0"
+            },
+            {
+              "offset": "461",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "256192813"
+            }
+          ]
+        },
+        {
+          "type": "CAkActorMixer",
+          "id": "256192813",
+          "fields": [
+            {
+              "offset": "508",
+              "type": "sid",
+              "name": "ulID",
+              "value": "256192813"
+            },
+            {
+              "offset": "514",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "0"
+            },
+            {
+              "offset": "518",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "394419740"
+            },
+            {
+              "offset": "554",
+              "type": "tid",
+              "name": "ulChildID",
+              "value": "856265322"
+            }
+          ]
+        },
+        {
+          "type": "CAkActorMixer",
+          "id": "394419740",
+          "fields": [
+            {
+              "offset": "563",
+              "type": "sid",
+              "name": "ulID",
+              "value": "394419740"
+            },
+            {
+              "offset": "569",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "4023194814"
+            },
+            {
+              "offset": "573",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "885927624"
+            },
+            {
+              "offset": "609",
+              "type": "tid",
+              "name": "uAttenuationID",
+              "value": "929125505"
+            },
+            {
+              "offset": "619",
+              "type": "tid",
+              "name": "auxID",
+              "value": "779307472"
+            },
+            {
+              "offset": "623",
+              "type": "tid",
+              "name": "auxID",
+              "value": "0"
+            },
+            {
+              "offset": "627",
+              "type": "tid",
+              "name": "auxID",
+              "value": "0"
+            },
+            {
+              "offset": "631",
+              "type": "tid",
+              "name": "auxID",
+              "value": "0"
+            },
+            {
+              "offset": "654",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "718051593"
+            },
+            {
+              "offset": "662",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "833218486"
+            },
+            {
+              "offset": "717",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "718051593"
+            },
+            {
+              "offset": "725",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "512347367"
+            },
+            {
+              "offset": "780",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "718051593"
+            },
+            {
+              "offset": "788",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "841384319"
+            },
+            {
+              "offset": "831",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "2913239303"
+            },
+            {
+              "offset": "839",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "1073120798"
+            },
+            {
+              "offset": "870",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "972897060"
+            },
+            {
+              "offset": "878",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "66757598"
+            },
+            {
+              "offset": "913",
+              "type": "tid",
+              "name": "ulChildID",
+              "value": "256192813"
+            }
+          ]
+        },
+        {
+          "type": "CAkActorMixer",
+          "id": "885927624",
+          "fields": [
+            {
+              "offset": "922",
+              "type": "sid",
+              "name": "ulID",
+              "value": "885927624"
+            },
+            {
+              "offset": "928",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "1235749641"
+            },
+            {
+              "offset": "932",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "0"
+            },
+            {
+              "offset": "962",
+              "type": "tid",
+              "name": "uAttenuationID",
+              "value": "468736396"
+            },
+            {
+              "offset": "991",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "767571114"
+            },
+            {
+              "offset": "999",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "722414016"
+            },
+            {
+              "offset": "1042",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "767571114"
+            },
+            {
+              "offset": "1050",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "247577586"
+            },
+            {
+              "offset": "1093",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "1177238691"
+            },
+            {
+              "offset": "1101",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "388303816"
+            },
+            {
+              "offset": "1144",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "1177238691"
+            },
+            {
+              "offset": "1152",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "921427941"
+            },
+            {
+              "offset": "1199",
+              "type": "tid",
+              "name": "ulChildID",
+              "value": "394419740"
+            }
+          ]
+        },
+        {
+          "type": "CAkActionPlay",
+          "id": "1026299586",
+          "fields": [
+            {
+              "offset": "1208",
+              "type": "sid",
+              "name": "ulID",
+              "value": "1026299586"
+            },
+            {
+              "offset": "1214",
+              "type": "tid",
+              "name": "idExt",
+              "value": "856265322"
+            },
+            {
+              "offset": "1222",
+              "type": "tid",
+              "name": "fileID",
+              "value": "3210719088",
+              "hashname": "VNS01_0070_gho"
+            }
+          ]
+        },
+        {
+          "type": "CAkEvent",
+          "id": "3210719088",
+          "fields": [
+            {
+              "offset": "1231",
+              "type": "sid",
+              "name": "ulID",
+              "value": "3210719088",
+              "hashname": "VNS01_0070_gho"
+            },
+            {
+              "offset": "1239",
+              "type": "tid",
+              "name": "ulActionID",
+              "value": "1026299586"
+            }
+          ]
+        }
+      ],
+      "parser_anomalies": []
+    },
+    {
+      "descriptor": "80fe1f06",
+      "primary_event": "8c5af4df",
+      "secondary_event": "811c9dc5",
+      "bank": {
+        "tag": "80fe81f3",
+        "reference": "8c5af4df",
+        "filename": "80fe81f3_ref-8c5af4df_type-00_subtype-14.bin",
+        "bytes": 1273,
+        "sha256": "4230c259f8209d066eafca23cee03bc4ffa19cfabdba3e1c0055f15f972f1d8f",
+        "magic": "424b4844",
+        "status": "available",
+        "bank_version": 89,
+        "bank_id": "8c5af4df",
+        "language_id": 12
+      },
+      "objects": [
+        {
+          "type": "CAkAttenuation",
+          "id": "468736396",
+          "fields": [
+            {
+              "offset": "49",
+              "type": "sid",
+              "name": "ulID",
+              "value": "468736396"
+            }
+          ]
+        },
+        {
+          "type": "CAkAttenuation",
+          "id": "929125505",
+          "fields": [
+            {
+              "offset": "184",
+              "type": "sid",
+              "name": "ulID",
+              "value": "929125505"
+            }
+          ]
+        },
+        {
+          "type": "CAkSound",
+          "id": "365228261",
+          "fields": [
+            {
+              "offset": "430",
+              "type": "sid",
+              "name": "ulID",
+              "value": "365228261"
+            },
+            {
+              "offset": "442",
+              "type": "tid",
+              "name": "sourceID",
+              "value": "561612705"
+            },
+            {
+              "offset": "446",
+              "type": "tid",
+              "name": "uFileID",
+              "value": "561612705"
+            },
+            {
+              "offset": "457",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "737171198"
+            },
+            {
+              "offset": "461",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "256192813"
+            }
+          ]
+        },
+        {
+          "type": "CAkActorMixer",
+          "id": "256192813",
+          "fields": [
+            {
+              "offset": "503",
+              "type": "sid",
+              "name": "ulID",
+              "value": "256192813"
+            },
+            {
+              "offset": "509",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "0"
+            },
+            {
+              "offset": "513",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "394419740"
+            },
+            {
+              "offset": "549",
+              "type": "tid",
+              "name": "ulChildID",
+              "value": "365228261"
+            }
+          ]
+        },
+        {
+          "type": "CAkActorMixer",
+          "id": "394419740",
+          "fields": [
+            {
+              "offset": "558",
+              "type": "sid",
+              "name": "ulID",
+              "value": "394419740"
+            },
+            {
+              "offset": "564",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "4023194814"
+            },
+            {
+              "offset": "568",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "885927624"
+            },
+            {
+              "offset": "604",
+              "type": "tid",
+              "name": "uAttenuationID",
+              "value": "929125505"
+            },
+            {
+              "offset": "614",
+              "type": "tid",
+              "name": "auxID",
+              "value": "779307472"
+            },
+            {
+              "offset": "618",
+              "type": "tid",
+              "name": "auxID",
+              "value": "0"
+            },
+            {
+              "offset": "622",
+              "type": "tid",
+              "name": "auxID",
+              "value": "0"
+            },
+            {
+              "offset": "626",
+              "type": "tid",
+              "name": "auxID",
+              "value": "0"
+            },
+            {
+              "offset": "649",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "718051593"
+            },
+            {
+              "offset": "657",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "833218486"
+            },
+            {
+              "offset": "712",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "718051593"
+            },
+            {
+              "offset": "720",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "512347367"
+            },
+            {
+              "offset": "775",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "718051593"
+            },
+            {
+              "offset": "783",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "841384319"
+            },
+            {
+              "offset": "826",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "2913239303"
+            },
+            {
+              "offset": "834",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "1073120798"
+            },
+            {
+              "offset": "865",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "972897060"
+            },
+            {
+              "offset": "873",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "66757598"
+            },
+            {
+              "offset": "908",
+              "type": "tid",
+              "name": "ulChildID",
+              "value": "256192813"
+            }
+          ]
+        },
+        {
+          "type": "CAkActorMixer",
+          "id": "885927624",
+          "fields": [
+            {
+              "offset": "917",
+              "type": "sid",
+              "name": "ulID",
+              "value": "885927624"
+            },
+            {
+              "offset": "923",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "1235749641"
+            },
+            {
+              "offset": "927",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "0"
+            },
+            {
+              "offset": "957",
+              "type": "tid",
+              "name": "uAttenuationID",
+              "value": "468736396"
+            },
+            {
+              "offset": "986",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "767571114"
+            },
+            {
+              "offset": "994",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "722414016"
+            },
+            {
+              "offset": "1037",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "767571114"
+            },
+            {
+              "offset": "1045",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "247577586"
+            },
+            {
+              "offset": "1088",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "1177238691"
+            },
+            {
+              "offset": "1096",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "388303816"
+            },
+            {
+              "offset": "1139",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "1177238691"
+            },
+            {
+              "offset": "1147",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "921427941"
+            },
+            {
+              "offset": "1194",
+              "type": "tid",
+              "name": "ulChildID",
+              "value": "394419740"
+            }
+          ]
+        },
+        {
+          "type": "CAkActionPlay",
+          "id": "2563825",
+          "fields": [
+            {
+              "offset": "1203",
+              "type": "sid",
+              "name": "ulID",
+              "value": "2563825"
+            },
+            {
+              "offset": "1209",
+              "type": "tid",
+              "name": "idExt",
+              "value": "365228261"
+            },
+            {
+              "offset": "1217",
+              "type": "tid",
+              "name": "fileID",
+              "value": "2354771167",
+              "hashname": "VNS01_0080_war"
+            }
+          ]
+        },
+        {
+          "type": "CAkEvent",
+          "id": "2354771167",
+          "fields": [
+            {
+              "offset": "1226",
+              "type": "sid",
+              "name": "ulID",
+              "value": "2354771167",
+              "hashname": "VNS01_0080_war"
+            },
+            {
+              "offset": "1234",
+              "type": "tid",
+              "name": "ulActionID",
+              "value": "2563825"
+            }
+          ]
+        }
+      ],
+      "parser_anomalies": []
+    },
+    {
+      "descriptor": "80fe1f07",
+      "primary_event": "894a9d43",
+      "secondary_event": "811c9dc5",
+      "bank": {
+        "tag": "80fe81f6",
+        "reference": "894a9d43",
+        "filename": "80fe81f6_ref-894a9d43_type-00_subtype-14.bin",
+        "bytes": 1273,
+        "sha256": "7a1e4cbdcb79389aefec969c1d754b149ee0dab26d3475673cee7a0c9c2ef9d8",
+        "magic": "424b4844",
+        "status": "available",
+        "bank_version": 89,
+        "bank_id": "894a9d43",
+        "language_id": 12
+      },
+      "objects": [
+        {
+          "type": "CAkAttenuation",
+          "id": "468736396",
+          "fields": [
+            {
+              "offset": "49",
+              "type": "sid",
+              "name": "ulID",
+              "value": "468736396"
+            }
+          ]
+        },
+        {
+          "type": "CAkAttenuation",
+          "id": "929125505",
+          "fields": [
+            {
+              "offset": "184",
+              "type": "sid",
+              "name": "ulID",
+              "value": "929125505"
+            }
+          ]
+        },
+        {
+          "type": "CAkSound",
+          "id": "118928328",
+          "fields": [
+            {
+              "offset": "430",
+              "type": "sid",
+              "name": "ulID",
+              "value": "118928328"
+            },
+            {
+              "offset": "442",
+              "type": "tid",
+              "name": "sourceID",
+              "value": "25782112"
+            },
+            {
+              "offset": "446",
+              "type": "tid",
+              "name": "uFileID",
+              "value": "25782112"
+            },
+            {
+              "offset": "457",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "0"
+            },
+            {
+              "offset": "461",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "256192813"
+            }
+          ]
+        },
+        {
+          "type": "CAkActorMixer",
+          "id": "256192813",
+          "fields": [
+            {
+              "offset": "503",
+              "type": "sid",
+              "name": "ulID",
+              "value": "256192813"
+            },
+            {
+              "offset": "509",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "0"
+            },
+            {
+              "offset": "513",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "394419740"
+            },
+            {
+              "offset": "549",
+              "type": "tid",
+              "name": "ulChildID",
+              "value": "118928328"
+            }
+          ]
+        },
+        {
+          "type": "CAkActorMixer",
+          "id": "394419740",
+          "fields": [
+            {
+              "offset": "558",
+              "type": "sid",
+              "name": "ulID",
+              "value": "394419740"
+            },
+            {
+              "offset": "564",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "4023194814"
+            },
+            {
+              "offset": "568",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "885927624"
+            },
+            {
+              "offset": "604",
+              "type": "tid",
+              "name": "uAttenuationID",
+              "value": "929125505"
+            },
+            {
+              "offset": "614",
+              "type": "tid",
+              "name": "auxID",
+              "value": "779307472"
+            },
+            {
+              "offset": "618",
+              "type": "tid",
+              "name": "auxID",
+              "value": "0"
+            },
+            {
+              "offset": "622",
+              "type": "tid",
+              "name": "auxID",
+              "value": "0"
+            },
+            {
+              "offset": "626",
+              "type": "tid",
+              "name": "auxID",
+              "value": "0"
+            },
+            {
+              "offset": "649",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "718051593"
+            },
+            {
+              "offset": "657",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "833218486"
+            },
+            {
+              "offset": "712",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "718051593"
+            },
+            {
+              "offset": "720",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "512347367"
+            },
+            {
+              "offset": "775",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "718051593"
+            },
+            {
+              "offset": "783",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "841384319"
+            },
+            {
+              "offset": "826",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "2913239303"
+            },
+            {
+              "offset": "834",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "1073120798"
+            },
+            {
+              "offset": "865",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "972897060"
+            },
+            {
+              "offset": "873",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "66757598"
+            },
+            {
+              "offset": "908",
+              "type": "tid",
+              "name": "ulChildID",
+              "value": "256192813"
+            }
+          ]
+        },
+        {
+          "type": "CAkActorMixer",
+          "id": "885927624",
+          "fields": [
+            {
+              "offset": "917",
+              "type": "sid",
+              "name": "ulID",
+              "value": "885927624"
+            },
+            {
+              "offset": "923",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "1235749641"
+            },
+            {
+              "offset": "927",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "0"
+            },
+            {
+              "offset": "957",
+              "type": "tid",
+              "name": "uAttenuationID",
+              "value": "468736396"
+            },
+            {
+              "offset": "986",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "767571114"
+            },
+            {
+              "offset": "994",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "722414016"
+            },
+            {
+              "offset": "1037",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "767571114"
+            },
+            {
+              "offset": "1045",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "247577586"
+            },
+            {
+              "offset": "1088",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "1177238691"
+            },
+            {
+              "offset": "1096",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "388303816"
+            },
+            {
+              "offset": "1139",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "1177238691"
+            },
+            {
+              "offset": "1147",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "921427941"
+            },
+            {
+              "offset": "1194",
+              "type": "tid",
+              "name": "ulChildID",
+              "value": "394419740"
+            }
+          ]
+        },
+        {
+          "type": "CAkActionPlay",
+          "id": "917140288",
+          "fields": [
+            {
+              "offset": "1203",
+              "type": "sid",
+              "name": "ulID",
+              "value": "917140288"
+            },
+            {
+              "offset": "1209",
+              "type": "tid",
+              "name": "idExt",
+              "value": "118928328"
+            },
+            {
+              "offset": "1217",
+              "type": "tid",
+              "name": "fileID",
+              "value": "2303368515",
+              "hashname": "VNS01_0011_gho"
+            }
+          ]
+        },
+        {
+          "type": "CAkEvent",
+          "id": "2303368515",
+          "fields": [
+            {
+              "offset": "1226",
+              "type": "sid",
+              "name": "ulID",
+              "value": "2303368515",
+              "hashname": "VNS01_0011_gho"
+            },
+            {
+              "offset": "1234",
+              "type": "tid",
+              "name": "ulActionID",
+              "value": "917140288"
+            }
+          ]
+        }
+      ],
+      "parser_anomalies": []
+    },
+    {
+      "descriptor": "80fe1f08",
+      "primary_event": "303a969f",
+      "secondary_event": "811c9dc5",
+      "bank": {
+        "tag": "80fe81fa",
+        "reference": "303a969f",
+        "filename": "80fe81fa_ref-303a969f_type-00_subtype-14.bin",
+        "bytes": 1273,
+        "sha256": "3a18246240c3c6aa216213cae35fcba34a902cf82f69469150a8c7f9b24dbf0f",
+        "magic": "424b4844",
+        "status": "available",
+        "bank_version": 89,
+        "bank_id": "303a969f",
+        "language_id": 12
+      },
+      "objects": [
+        {
+          "type": "CAkAttenuation",
+          "id": "468736396",
+          "fields": [
+            {
+              "offset": "49",
+              "type": "sid",
+              "name": "ulID",
+              "value": "468736396"
+            }
+          ]
+        },
+        {
+          "type": "CAkAttenuation",
+          "id": "929125505",
+          "fields": [
+            {
+              "offset": "184",
+              "type": "sid",
+              "name": "ulID",
+              "value": "929125505"
+            }
+          ]
+        },
+        {
+          "type": "CAkSound",
+          "id": "960851214",
+          "fields": [
+            {
+              "offset": "430",
+              "type": "sid",
+              "name": "ulID",
+              "value": "960851214"
+            },
+            {
+              "offset": "442",
+              "type": "tid",
+              "name": "sourceID",
+              "value": "555827082"
+            },
+            {
+              "offset": "446",
+              "type": "tid",
+              "name": "uFileID",
+              "value": "555827082"
+            },
+            {
+              "offset": "457",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "0"
+            },
+            {
+              "offset": "461",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "256192813"
+            }
+          ]
+        },
+        {
+          "type": "CAkActorMixer",
+          "id": "256192813",
+          "fields": [
+            {
+              "offset": "503",
+              "type": "sid",
+              "name": "ulID",
+              "value": "256192813"
+            },
+            {
+              "offset": "509",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "0"
+            },
+            {
+              "offset": "513",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "394419740"
+            },
+            {
+              "offset": "549",
+              "type": "tid",
+              "name": "ulChildID",
+              "value": "960851214"
+            }
+          ]
+        },
+        {
+          "type": "CAkActorMixer",
+          "id": "394419740",
+          "fields": [
+            {
+              "offset": "558",
+              "type": "sid",
+              "name": "ulID",
+              "value": "394419740"
+            },
+            {
+              "offset": "564",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "4023194814"
+            },
+            {
+              "offset": "568",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "885927624"
+            },
+            {
+              "offset": "604",
+              "type": "tid",
+              "name": "uAttenuationID",
+              "value": "929125505"
+            },
+            {
+              "offset": "614",
+              "type": "tid",
+              "name": "auxID",
+              "value": "779307472"
+            },
+            {
+              "offset": "618",
+              "type": "tid",
+              "name": "auxID",
+              "value": "0"
+            },
+            {
+              "offset": "622",
+              "type": "tid",
+              "name": "auxID",
+              "value": "0"
+            },
+            {
+              "offset": "626",
+              "type": "tid",
+              "name": "auxID",
+              "value": "0"
+            },
+            {
+              "offset": "649",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "718051593"
+            },
+            {
+              "offset": "657",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "833218486"
+            },
+            {
+              "offset": "712",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "718051593"
+            },
+            {
+              "offset": "720",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "512347367"
+            },
+            {
+              "offset": "775",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "718051593"
+            },
+            {
+              "offset": "783",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "841384319"
+            },
+            {
+              "offset": "826",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "2913239303"
+            },
+            {
+              "offset": "834",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "1073120798"
+            },
+            {
+              "offset": "865",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "972897060"
+            },
+            {
+              "offset": "873",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "66757598"
+            },
+            {
+              "offset": "908",
+              "type": "tid",
+              "name": "ulChildID",
+              "value": "256192813"
+            }
+          ]
+        },
+        {
+          "type": "CAkActorMixer",
+          "id": "885927624",
+          "fields": [
+            {
+              "offset": "917",
+              "type": "sid",
+              "name": "ulID",
+              "value": "885927624"
+            },
+            {
+              "offset": "923",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "1235749641"
+            },
+            {
+              "offset": "927",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "0"
+            },
+            {
+              "offset": "957",
+              "type": "tid",
+              "name": "uAttenuationID",
+              "value": "468736396"
+            },
+            {
+              "offset": "986",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "767571114"
+            },
+            {
+              "offset": "994",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "722414016"
+            },
+            {
+              "offset": "1037",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "767571114"
+            },
+            {
+              "offset": "1045",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "247577586"
+            },
+            {
+              "offset": "1088",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "1177238691"
+            },
+            {
+              "offset": "1096",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "388303816"
+            },
+            {
+              "offset": "1139",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "1177238691"
+            },
+            {
+              "offset": "1147",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "921427941"
+            },
+            {
+              "offset": "1194",
+              "type": "tid",
+              "name": "ulChildID",
+              "value": "394419740"
+            }
+          ]
+        },
+        {
+          "type": "CAkActionPlay",
+          "id": "134083178",
+          "fields": [
+            {
+              "offset": "1203",
+              "type": "sid",
+              "name": "ulID",
+              "value": "134083178"
+            },
+            {
+              "offset": "1209",
+              "type": "tid",
+              "name": "idExt",
+              "value": "960851214"
+            },
+            {
+              "offset": "1217",
+              "type": "tid",
+              "name": "fileID",
+              "value": "809146015",
+              "hashname": "VNS01_0020_gho"
+            }
+          ]
+        },
+        {
+          "type": "CAkEvent",
+          "id": "809146015",
+          "fields": [
+            {
+              "offset": "1226",
+              "type": "sid",
+              "name": "ulID",
+              "value": "809146015",
+              "hashname": "VNS01_0020_gho"
+            },
+            {
+              "offset": "1234",
+              "type": "tid",
+              "name": "ulActionID",
+              "value": "134083178"
+            }
+          ]
+        }
+      ],
+      "parser_anomalies": []
+    },
+    {
+      "descriptor": "80fe1f09",
+      "primary_event": "388b160c",
+      "secondary_event": "811c9dc5",
+      "bank": {
+        "tag": "80fe81fe",
+        "reference": "388b160c",
+        "filename": "80fe81fe_ref-388b160c_type-00_subtype-14.bin",
+        "bytes": 1273,
+        "sha256": "543ab2c6a5338c679d0f8d6ebd0fd5e5d764a656c2a08869680b85235c821e77",
+        "magic": "424b4844",
+        "status": "available",
+        "bank_version": 89,
+        "bank_id": "388b160c",
+        "language_id": 12
+      },
+      "objects": [
+        {
+          "type": "CAkAttenuation",
+          "id": "468736396",
+          "fields": [
+            {
+              "offset": "49",
+              "type": "sid",
+              "name": "ulID",
+              "value": "468736396"
+            }
+          ]
+        },
+        {
+          "type": "CAkAttenuation",
+          "id": "929125505",
+          "fields": [
+            {
+              "offset": "184",
+              "type": "sid",
+              "name": "ulID",
+              "value": "929125505"
+            }
+          ]
+        },
+        {
+          "type": "CAkSound",
+          "id": "349788176",
+          "fields": [
+            {
+              "offset": "430",
+              "type": "sid",
+              "name": "ulID",
+              "value": "349788176"
+            },
+            {
+              "offset": "442",
+              "type": "tid",
+              "name": "sourceID",
+              "value": "405056419"
+            },
+            {
+              "offset": "446",
+              "type": "tid",
+              "name": "uFileID",
+              "value": "405056419"
+            },
+            {
+              "offset": "457",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "0"
+            },
+            {
+              "offset": "461",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "256192813"
+            }
+          ]
+        },
+        {
+          "type": "CAkActorMixer",
+          "id": "256192813",
+          "fields": [
+            {
+              "offset": "503",
+              "type": "sid",
+              "name": "ulID",
+              "value": "256192813"
+            },
+            {
+              "offset": "509",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "0"
+            },
+            {
+              "offset": "513",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "394419740"
+            },
+            {
+              "offset": "549",
+              "type": "tid",
+              "name": "ulChildID",
+              "value": "349788176"
+            }
+          ]
+        },
+        {
+          "type": "CAkActorMixer",
+          "id": "394419740",
+          "fields": [
+            {
+              "offset": "558",
+              "type": "sid",
+              "name": "ulID",
+              "value": "394419740"
+            },
+            {
+              "offset": "564",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "4023194814"
+            },
+            {
+              "offset": "568",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "885927624"
+            },
+            {
+              "offset": "604",
+              "type": "tid",
+              "name": "uAttenuationID",
+              "value": "929125505"
+            },
+            {
+              "offset": "614",
+              "type": "tid",
+              "name": "auxID",
+              "value": "779307472"
+            },
+            {
+              "offset": "618",
+              "type": "tid",
+              "name": "auxID",
+              "value": "0"
+            },
+            {
+              "offset": "622",
+              "type": "tid",
+              "name": "auxID",
+              "value": "0"
+            },
+            {
+              "offset": "626",
+              "type": "tid",
+              "name": "auxID",
+              "value": "0"
+            },
+            {
+              "offset": "649",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "718051593"
+            },
+            {
+              "offset": "657",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "833218486"
+            },
+            {
+              "offset": "712",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "718051593"
+            },
+            {
+              "offset": "720",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "512347367"
+            },
+            {
+              "offset": "775",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "718051593"
+            },
+            {
+              "offset": "783",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "841384319"
+            },
+            {
+              "offset": "826",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "2913239303"
+            },
+            {
+              "offset": "834",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "1073120798"
+            },
+            {
+              "offset": "865",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "972897060"
+            },
+            {
+              "offset": "873",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "66757598"
+            },
+            {
+              "offset": "908",
+              "type": "tid",
+              "name": "ulChildID",
+              "value": "256192813"
+            }
+          ]
+        },
+        {
+          "type": "CAkActorMixer",
+          "id": "885927624",
+          "fields": [
+            {
+              "offset": "917",
+              "type": "sid",
+              "name": "ulID",
+              "value": "885927624"
+            },
+            {
+              "offset": "923",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "1235749641"
+            },
+            {
+              "offset": "927",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "0"
+            },
+            {
+              "offset": "957",
+              "type": "tid",
+              "name": "uAttenuationID",
+              "value": "468736396"
+            },
+            {
+              "offset": "986",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "767571114"
+            },
+            {
+              "offset": "994",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "722414016"
+            },
+            {
+              "offset": "1037",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "767571114"
+            },
+            {
+              "offset": "1045",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "247577586"
+            },
+            {
+              "offset": "1088",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "1177238691"
+            },
+            {
+              "offset": "1096",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "388303816"
+            },
+            {
+              "offset": "1139",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "1177238691"
+            },
+            {
+              "offset": "1147",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "921427941"
+            },
+            {
+              "offset": "1194",
+              "type": "tid",
+              "name": "ulChildID",
+              "value": "394419740"
+            }
+          ]
+        },
+        {
+          "type": "CAkActionPlay",
+          "id": "584560383",
+          "fields": [
+            {
+              "offset": "1203",
+              "type": "sid",
+              "name": "ulID",
+              "value": "584560383"
+            },
+            {
+              "offset": "1209",
+              "type": "tid",
+              "name": "idExt",
+              "value": "349788176"
+            },
+            {
+              "offset": "1217",
+              "type": "tid",
+              "name": "fileID",
+              "value": "948639244",
+              "hashname": "VNS01_0030_gho"
+            }
+          ]
+        },
+        {
+          "type": "CAkEvent",
+          "id": "948639244",
+          "fields": [
+            {
+              "offset": "1226",
+              "type": "sid",
+              "name": "ulID",
+              "value": "948639244",
+              "hashname": "VNS01_0030_gho"
+            },
+            {
+              "offset": "1234",
+              "type": "tid",
+              "name": "ulActionID",
+              "value": "584560383"
+            }
+          ]
+        }
+      ],
+      "parser_anomalies": []
+    },
+    {
+      "descriptor": "80fe1f0a",
+      "primary_event": "72bd2a59",
+      "secondary_event": "811c9dc5",
+      "bank": {
+        "tag": "80fe8202",
+        "reference": "72bd2a59",
+        "filename": "80fe8202_ref-72bd2a59_type-00_subtype-14.bin",
+        "bytes": 1273,
+        "sha256": "264112d537c9198accdf1349e90627f82caf05cf6bcc9065050bbc84eb131e52",
+        "magic": "424b4844",
+        "status": "available",
+        "bank_version": 89,
+        "bank_id": "72bd2a59",
+        "language_id": 12
+      },
+      "objects": [
+        {
+          "type": "CAkAttenuation",
+          "id": "468736396",
+          "fields": [
+            {
+              "offset": "49",
+              "type": "sid",
+              "name": "ulID",
+              "value": "468736396"
+            }
+          ]
+        },
+        {
+          "type": "CAkAttenuation",
+          "id": "929125505",
+          "fields": [
+            {
+              "offset": "184",
+              "type": "sid",
+              "name": "ulID",
+              "value": "929125505"
+            }
+          ]
+        },
+        {
+          "type": "CAkSound",
+          "id": "108110798",
+          "fields": [
+            {
+              "offset": "430",
+              "type": "sid",
+              "name": "ulID",
+              "value": "108110798"
+            },
+            {
+              "offset": "442",
+              "type": "tid",
+              "name": "sourceID",
+              "value": "77019973"
+            },
+            {
+              "offset": "446",
+              "type": "tid",
+              "name": "uFileID",
+              "value": "77019973"
+            },
+            {
+              "offset": "457",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "0"
+            },
+            {
+              "offset": "461",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "256192813"
+            }
+          ]
+        },
+        {
+          "type": "CAkActorMixer",
+          "id": "256192813",
+          "fields": [
+            {
+              "offset": "503",
+              "type": "sid",
+              "name": "ulID",
+              "value": "256192813"
+            },
+            {
+              "offset": "509",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "0"
+            },
+            {
+              "offset": "513",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "394419740"
+            },
+            {
+              "offset": "549",
+              "type": "tid",
+              "name": "ulChildID",
+              "value": "108110798"
+            }
+          ]
+        },
+        {
+          "type": "CAkActorMixer",
+          "id": "394419740",
+          "fields": [
+            {
+              "offset": "558",
+              "type": "sid",
+              "name": "ulID",
+              "value": "394419740"
+            },
+            {
+              "offset": "564",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "4023194814"
+            },
+            {
+              "offset": "568",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "885927624"
+            },
+            {
+              "offset": "604",
+              "type": "tid",
+              "name": "uAttenuationID",
+              "value": "929125505"
+            },
+            {
+              "offset": "614",
+              "type": "tid",
+              "name": "auxID",
+              "value": "779307472"
+            },
+            {
+              "offset": "618",
+              "type": "tid",
+              "name": "auxID",
+              "value": "0"
+            },
+            {
+              "offset": "622",
+              "type": "tid",
+              "name": "auxID",
+              "value": "0"
+            },
+            {
+              "offset": "626",
+              "type": "tid",
+              "name": "auxID",
+              "value": "0"
+            },
+            {
+              "offset": "649",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "718051593"
+            },
+            {
+              "offset": "657",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "833218486"
+            },
+            {
+              "offset": "712",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "718051593"
+            },
+            {
+              "offset": "720",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "512347367"
+            },
+            {
+              "offset": "775",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "718051593"
+            },
+            {
+              "offset": "783",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "841384319"
+            },
+            {
+              "offset": "826",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "2913239303"
+            },
+            {
+              "offset": "834",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "1073120798"
+            },
+            {
+              "offset": "865",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "972897060"
+            },
+            {
+              "offset": "873",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "66757598"
+            },
+            {
+              "offset": "908",
+              "type": "tid",
+              "name": "ulChildID",
+              "value": "256192813"
+            }
+          ]
+        },
+        {
+          "type": "CAkActorMixer",
+          "id": "885927624",
+          "fields": [
+            {
+              "offset": "917",
+              "type": "sid",
+              "name": "ulID",
+              "value": "885927624"
+            },
+            {
+              "offset": "923",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "1235749641"
+            },
+            {
+              "offset": "927",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "0"
+            },
+            {
+              "offset": "957",
+              "type": "tid",
+              "name": "uAttenuationID",
+              "value": "468736396"
+            },
+            {
+              "offset": "986",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "767571114"
+            },
+            {
+              "offset": "994",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "722414016"
+            },
+            {
+              "offset": "1037",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "767571114"
+            },
+            {
+              "offset": "1045",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "247577586"
+            },
+            {
+              "offset": "1088",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "1177238691"
+            },
+            {
+              "offset": "1096",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "388303816"
+            },
+            {
+              "offset": "1139",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "1177238691"
+            },
+            {
+              "offset": "1147",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "921427941"
+            },
+            {
+              "offset": "1194",
+              "type": "tid",
+              "name": "ulChildID",
+              "value": "394419740"
+            }
+          ]
+        },
+        {
+          "type": "CAkActionPlay",
+          "id": "770389920",
+          "fields": [
+            {
+              "offset": "1203",
+              "type": "sid",
+              "name": "ulID",
+              "value": "770389920"
+            },
+            {
+              "offset": "1209",
+              "type": "tid",
+              "name": "idExt",
+              "value": "108110798"
+            },
+            {
+              "offset": "1217",
+              "type": "tid",
+              "name": "fileID",
+              "value": "1924999769",
+              "hashname": "VNS01_0040_gho"
+            }
+          ]
+        },
+        {
+          "type": "CAkEvent",
+          "id": "1924999769",
+          "fields": [
+            {
+              "offset": "1226",
+              "type": "sid",
+              "name": "ulID",
+              "value": "1924999769",
+              "hashname": "VNS01_0040_gho"
+            },
+            {
+              "offset": "1234",
+              "type": "tid",
+              "name": "ulActionID",
+              "value": "770389920"
+            }
+          ]
+        }
+      ],
+      "parser_anomalies": []
+    },
+    {
+      "descriptor": "80fe1f0b",
+      "primary_event": "37f2a5d6",
+      "secondary_event": "811c9dc5",
+      "bank": {
+        "tag": "80fe8206",
+        "reference": "37f2a5d6",
+        "filename": "80fe8206_ref-37f2a5d6_type-00_subtype-14.bin",
+        "bytes": 1268,
+        "sha256": "f3685b49843b1b78bffaf0f72760022f9a5753070fa9416ae8f2ecbad8d500ca",
+        "magic": "424b4844",
+        "status": "available",
+        "bank_version": 89,
+        "bank_id": "37f2a5d6",
+        "language_id": 12
+      },
+      "objects": [
+        {
+          "type": "CAkAttenuation",
+          "id": "468736396",
+          "fields": [
+            {
+              "offset": "49",
+              "type": "sid",
+              "name": "ulID",
+              "value": "468736396"
+            }
+          ]
+        },
+        {
+          "type": "CAkAttenuation",
+          "id": "929125505",
+          "fields": [
+            {
+              "offset": "184",
+              "type": "sid",
+              "name": "ulID",
+              "value": "929125505"
+            }
+          ]
+        },
+        {
+          "type": "CAkSound",
+          "id": "893898591",
+          "fields": [
+            {
+              "offset": "430",
+              "type": "sid",
+              "name": "ulID",
+              "value": "893898591"
+            },
+            {
+              "offset": "442",
+              "type": "tid",
+              "name": "sourceID",
+              "value": "621546504"
+            },
+            {
+              "offset": "446",
+              "type": "tid",
+              "name": "uFileID",
+              "value": "621546504"
+            },
+            {
+              "offset": "457",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "0"
+            },
+            {
+              "offset": "461",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "256192813"
+            }
+          ]
+        },
+        {
+          "type": "CAkActorMixer",
+          "id": "256192813",
+          "fields": [
+            {
+              "offset": "498",
+              "type": "sid",
+              "name": "ulID",
+              "value": "256192813"
+            },
+            {
+              "offset": "504",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "0"
+            },
+            {
+              "offset": "508",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "394419740"
+            },
+            {
+              "offset": "544",
+              "type": "tid",
+              "name": "ulChildID",
+              "value": "893898591"
+            }
+          ]
+        },
+        {
+          "type": "CAkActorMixer",
+          "id": "394419740",
+          "fields": [
+            {
+              "offset": "553",
+              "type": "sid",
+              "name": "ulID",
+              "value": "394419740"
+            },
+            {
+              "offset": "559",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "4023194814"
+            },
+            {
+              "offset": "563",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "885927624"
+            },
+            {
+              "offset": "599",
+              "type": "tid",
+              "name": "uAttenuationID",
+              "value": "929125505"
+            },
+            {
+              "offset": "609",
+              "type": "tid",
+              "name": "auxID",
+              "value": "779307472"
+            },
+            {
+              "offset": "613",
+              "type": "tid",
+              "name": "auxID",
+              "value": "0"
+            },
+            {
+              "offset": "617",
+              "type": "tid",
+              "name": "auxID",
+              "value": "0"
+            },
+            {
+              "offset": "621",
+              "type": "tid",
+              "name": "auxID",
+              "value": "0"
+            },
+            {
+              "offset": "644",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "718051593"
+            },
+            {
+              "offset": "652",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "833218486"
+            },
+            {
+              "offset": "707",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "718051593"
+            },
+            {
+              "offset": "715",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "512347367"
+            },
+            {
+              "offset": "770",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "718051593"
+            },
+            {
+              "offset": "778",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "841384319"
+            },
+            {
+              "offset": "821",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "2913239303"
+            },
+            {
+              "offset": "829",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "1073120798"
+            },
+            {
+              "offset": "860",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "972897060"
+            },
+            {
+              "offset": "868",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "66757598"
+            },
+            {
+              "offset": "903",
+              "type": "tid",
+              "name": "ulChildID",
+              "value": "256192813"
+            }
+          ]
+        },
+        {
+          "type": "CAkActorMixer",
+          "id": "885927624",
+          "fields": [
+            {
+              "offset": "912",
+              "type": "sid",
+              "name": "ulID",
+              "value": "885927624"
+            },
+            {
+              "offset": "918",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "1235749641"
+            },
+            {
+              "offset": "922",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "0"
+            },
+            {
+              "offset": "952",
+              "type": "tid",
+              "name": "uAttenuationID",
+              "value": "468736396"
+            },
+            {
+              "offset": "981",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "767571114"
+            },
+            {
+              "offset": "989",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "722414016"
+            },
+            {
+              "offset": "1032",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "767571114"
+            },
+            {
+              "offset": "1040",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "247577586"
+            },
+            {
+              "offset": "1083",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "1177238691"
+            },
+            {
+              "offset": "1091",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "388303816"
+            },
+            {
+              "offset": "1134",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "1177238691"
+            },
+            {
+              "offset": "1142",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "921427941"
+            },
+            {
+              "offset": "1189",
+              "type": "tid",
+              "name": "ulChildID",
+              "value": "394419740"
+            }
+          ]
+        },
+        {
+          "type": "CAkActionPlay",
+          "id": "619896755",
+          "fields": [
+            {
+              "offset": "1198",
+              "type": "sid",
+              "name": "ulID",
+              "value": "619896755"
+            },
+            {
+              "offset": "1204",
+              "type": "tid",
+              "name": "idExt",
+              "value": "893898591"
+            },
+            {
+              "offset": "1212",
+              "type": "tid",
+              "name": "fileID",
+              "value": "938649046",
+              "hashname": "VNS01_0050_gho"
+            }
+          ]
+        },
+        {
+          "type": "CAkEvent",
+          "id": "938649046",
+          "fields": [
+            {
+              "offset": "1221",
+              "type": "sid",
+              "name": "ulID",
+              "value": "938649046",
+              "hashname": "VNS01_0050_gho"
+            },
+            {
+              "offset": "1229",
+              "type": "tid",
+              "name": "ulActionID",
+              "value": "619896755"
+            }
+          ]
+        }
+      ],
+      "parser_anomalies": []
+    },
+    {
+      "descriptor": "80fe1f0f",
+      "primary_event": "fda65e90",
+      "secondary_event": "811c9dc5",
+      "bank": {
+        "tag": "80fe820a",
+        "reference": "fda65e90",
+        "filename": "80fe820a_ref-fda65e90_type-00_subtype-14.bin",
+        "bytes": 1273,
+        "sha256": "730b059e4536e351cab56e5553e10b518d70a4592a1c12fb751a64cbacf447ce",
+        "magic": "424b4844",
+        "status": "available",
+        "bank_version": 89,
+        "bank_id": "fda65e90",
+        "language_id": 12
+      },
+      "objects": [
+        {
+          "type": "CAkAttenuation",
+          "id": "468736396",
+          "fields": [
+            {
+              "offset": "49",
+              "type": "sid",
+              "name": "ulID",
+              "value": "468736396"
+            }
+          ]
+        },
+        {
+          "type": "CAkAttenuation",
+          "id": "929125505",
+          "fields": [
+            {
+              "offset": "184",
+              "type": "sid",
+              "name": "ulID",
+              "value": "929125505"
+            }
+          ]
+        },
+        {
+          "type": "CAkSound",
+          "id": "947687083",
+          "fields": [
+            {
+              "offset": "430",
+              "type": "sid",
+              "name": "ulID",
+              "value": "947687083"
+            },
+            {
+              "offset": "442",
+              "type": "tid",
+              "name": "sourceID",
+              "value": "1015524821"
+            },
+            {
+              "offset": "446",
+              "type": "tid",
+              "name": "uFileID",
+              "value": "1015524821"
+            },
+            {
+              "offset": "457",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "737171198"
+            },
+            {
+              "offset": "461",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "256192813"
+            }
+          ]
+        },
+        {
+          "type": "CAkActorMixer",
+          "id": "256192813",
+          "fields": [
+            {
+              "offset": "503",
+              "type": "sid",
+              "name": "ulID",
+              "value": "256192813"
+            },
+            {
+              "offset": "509",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "0"
+            },
+            {
+              "offset": "513",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "394419740"
+            },
+            {
+              "offset": "549",
+              "type": "tid",
+              "name": "ulChildID",
+              "value": "947687083"
+            }
+          ]
+        },
+        {
+          "type": "CAkActorMixer",
+          "id": "394419740",
+          "fields": [
+            {
+              "offset": "558",
+              "type": "sid",
+              "name": "ulID",
+              "value": "394419740"
+            },
+            {
+              "offset": "564",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "4023194814"
+            },
+            {
+              "offset": "568",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "885927624"
+            },
+            {
+              "offset": "604",
+              "type": "tid",
+              "name": "uAttenuationID",
+              "value": "929125505"
+            },
+            {
+              "offset": "614",
+              "type": "tid",
+              "name": "auxID",
+              "value": "779307472"
+            },
+            {
+              "offset": "618",
+              "type": "tid",
+              "name": "auxID",
+              "value": "0"
+            },
+            {
+              "offset": "622",
+              "type": "tid",
+              "name": "auxID",
+              "value": "0"
+            },
+            {
+              "offset": "626",
+              "type": "tid",
+              "name": "auxID",
+              "value": "0"
+            },
+            {
+              "offset": "649",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "718051593"
+            },
+            {
+              "offset": "657",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "833218486"
+            },
+            {
+              "offset": "712",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "718051593"
+            },
+            {
+              "offset": "720",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "512347367"
+            },
+            {
+              "offset": "775",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "718051593"
+            },
+            {
+              "offset": "783",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "841384319"
+            },
+            {
+              "offset": "826",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "2913239303"
+            },
+            {
+              "offset": "834",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "1073120798"
+            },
+            {
+              "offset": "865",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "972897060"
+            },
+            {
+              "offset": "873",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "66757598"
+            },
+            {
+              "offset": "908",
+              "type": "tid",
+              "name": "ulChildID",
+              "value": "256192813"
+            }
+          ]
+        },
+        {
+          "type": "CAkActorMixer",
+          "id": "885927624",
+          "fields": [
+            {
+              "offset": "917",
+              "type": "sid",
+              "name": "ulID",
+              "value": "885927624"
+            },
+            {
+              "offset": "923",
+              "type": "tid",
+              "name": "OverrideBusId",
+              "value": "1235749641"
+            },
+            {
+              "offset": "927",
+              "type": "tid",
+              "name": "DirectParentID",
+              "value": "0"
+            },
+            {
+              "offset": "957",
+              "type": "tid",
+              "name": "uAttenuationID",
+              "value": "468736396"
+            },
+            {
+              "offset": "986",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "767571114"
+            },
+            {
+              "offset": "994",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "722414016"
+            },
+            {
+              "offset": "1037",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "767571114"
+            },
+            {
+              "offset": "1045",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "247577586"
+            },
+            {
+              "offset": "1088",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "1177238691"
+            },
+            {
+              "offset": "1096",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "388303816"
+            },
+            {
+              "offset": "1139",
+              "type": "tid",
+              "name": "RTPCID",
+              "value": "1177238691"
+            },
+            {
+              "offset": "1147",
+              "type": "sid",
+              "name": "rtpcCurveID",
+              "value": "921427941"
+            },
+            {
+              "offset": "1194",
+              "type": "tid",
+              "name": "ulChildID",
+              "value": "394419740"
+            }
+          ]
+        },
+        {
+          "type": "CAkActionPlay",
+          "id": "461188292",
+          "fields": [
+            {
+              "offset": "1203",
+              "type": "sid",
+              "name": "ulID",
+              "value": "461188292"
+            },
+            {
+              "offset": "1209",
+              "type": "tid",
+              "name": "idExt",
+              "value": "947687083"
+            },
+            {
+              "offset": "1217",
+              "type": "tid",
+              "name": "fileID",
+              "value": "4255538832",
+              "hashname": "VNS01_0010_war"
+            }
+          ]
+        },
+        {
+          "type": "CAkEvent",
+          "id": "4255538832",
+          "fields": [
+            {
+              "offset": "1226",
+              "type": "sid",
+              "name": "ulID",
+              "value": "4255538832",
+              "hashname": "VNS01_0010_war"
+            },
+            {
+              "offset": "1234",
+              "type": "tid",
+              "name": "ulActionID",
+              "value": "461188292"
+            }
+          ]
+        }
+      ],
+      "parser_anomalies": []
+    }
+  ]
+}

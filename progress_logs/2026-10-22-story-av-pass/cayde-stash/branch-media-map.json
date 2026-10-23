@@ -1,0 +1,2525 @@
+{
+  "format_version": 1,
+  "controllers": [
+    {
+      "kind": "cayde-stash",
+      "controller": "1142d37d:11:31",
+      "config_tag": "80cc1290",
+      "config_sha256": "75b03474f0236d4ca6fe69fafcf7dc38c682c733b6794383b5528cab55573897",
+      "initializer_schema": "8080307e",
+      "initializer_offset": 380,
+      "active_flags": {
+        "offset": 464,
+        "value": 511,
+        "hex": "000001ff"
+      },
+      "native_state_group": {
+        "offset": 468,
+        "id": "d72f1b3f"
+      },
+      "native_active_state": {
+        "offset": 472,
+        "id": "6277173e"
+      },
+      "native_inactive_state": "2ca33bdb",
+      "descriptor": {
+        "resource": "80cc12e0",
+        "sha256": "ef7246e4cd59d4944d5aeba293c4d4aa9e85391735e6f1f68ea10649e3f3248c",
+        "primary_event": "7f35043d",
+        "secondary_event": "cdb8f2bf",
+        "auxiliary_resource": "80cc2eff",
+        "bank_tag": "80cc12e6",
+        "media_tags": [
+          "80cc12e7",
+          "80cc12e8",
+          "80cc2efc",
+          "80cc2efd",
+          "80cc12e9",
+          "80cc12ea",
+          "80cc1f55",
+          "80cc1f56",
+          "80cc2efe",
+          "80cc1f57",
+          "80cc12eb",
+          "80aaf317"
+        ]
+      },
+      "primary_event_path": {
+        "id": "7f35043d",
+        "actions": [
+          {
+            "id": "299dadda",
+            "type": "CAkActionPlay",
+            "fields": [
+              {
+                "offset": "22213",
+                "type": "u16",
+                "name": "ulActionType",
+                "value": "1027",
+                "valuefmt": "0x0403 [Play]"
+              },
+              {
+                "offset": "22215",
+                "type": "tid",
+                "name": "idExt",
+                "value": "53748255"
+              },
+              {
+                "offset": "22223",
+                "type": "tid",
+                "name": "fileID",
+                "value": "75769264",
+                "hashname": "elevator_cue1"
+              }
+            ]
+          }
+        ]
+      },
+      "secondary_event_path": {
+        "id": "cdb8f2bf",
+        "actions": [
+          {
+            "id": "3871d060",
+            "type": "CAkActionSetSwitch",
+            "fields": [
+              {
+                "offset": "22253",
+                "type": "u16",
+                "name": "ulActionType",
+                "value": "6401",
+                "valuefmt": "0x1901 [SetSwitch]"
+              },
+              {
+                "offset": "22255",
+                "type": "tid",
+                "name": "idExt",
+                "value": "0"
+              },
+              {
+                "offset": "22262",
+                "type": "tid",
+                "name": "ulSwitchGroupID",
+                "value": "1246133352"
+              },
+              {
+                "offset": "22266",
+                "type": "tid",
+                "name": "ulSwitchStateID",
+                "value": "788884573"
+              }
+            ]
+          },
+          {
+            "id": "10206e38",
+            "type": "CAkActionStop",
+            "fields": [
+              {
+                "offset": "22279",
+                "type": "u16",
+                "name": "ulActionType",
+                "value": "259",
+                "valuefmt": "0x0103 [Stop_E_O]"
+              },
+              {
+                "offset": "22281",
+                "type": "tid",
+                "name": "idExt",
+                "value": "53748255"
+              },
+              {
+                "offset": "22287",
+                "type": "u8",
+                "name": "pID",
+                "value": "14",
+                "valuefmt": "0x0E [DelayTime]"
+              },
+              {
+                "offset": "22288",
+                "type": "uni",
+                "name": "pValue",
+                "value": "45000"
+              }
+            ]
+          }
+        ]
+      },
+      "played_tree": "0334221f",
+      "game_syncs": [
+        {
+          "group": "4a467c68",
+          "type": 0
+        },
+        {
+          "group": "556e3739",
+          "type": 1
+        }
+      ],
+      "choices": [
+        {
+          "index": 0,
+          "mask_bit": 1,
+          "value_hash": "b7ef9e4a",
+          "predicate_reference": {
+            "key": "811c9dc5",
+            "packed": "ff00ffff"
+          },
+          "predicate_sensor": {
+            "registry": "811c9dc5",
+            "family": 255,
+            "index": 65535
+          },
+          "switch_group": "4a467c68",
+          "switch_value": "44ed3f6c",
+          "descriptor": "80cc12e0",
+          "choice_offset": 528,
+          "action_offset": 656,
+          "paths": [
+            {
+              "keys": [
+                "44ed3f6c",
+                "2ca33bdb"
+              ],
+              "audio_node_id": "3631370c",
+              "leaf_index": 18,
+              "media": [
+                {
+                  "media_id": "0016ad48",
+                  "reference": "1486152.wav",
+                  "wav_sha256": "1ab1473290612f8282853fdf18827a4c63345a8e20b8fb57e7d7340ecfc57450",
+                  "duration_seconds": 142.5,
+                  "sample_rate": 48000,
+                  "channels": 2
+                },
+                {
+                  "media_id": "00b74fc2",
+                  "reference": "12013506.wav",
+                  "wav_sha256": "64a5686aa1672ef6247dfc4e8f4ef1354b33f124e5006acccfd067f6107392ef",
+                  "duration_seconds": 142.5,
+                  "sample_rate": 48000,
+                  "channels": 2
+                }
+              ],
+              "objects": [
+                {
+                  "id": "00c820b1",
+                  "type": "CAkMusicTrack",
+                  "clips": [
+                    {
+                      "trackID": "0",
+                      "sourceID": "12013506",
+                      "fPlayAt": "-36500.0",
+                      "fBeginTrimOffset": "36500.0",
+                      "fEndTrimOffset": "-10000.0",
+                      "fSrcDuration": "142500.0"
+                    }
+                  ]
+                },
+                {
+                  "id": "0f7ea0c1",
+                  "type": "CAkMusicSegment",
+                  "child_ids": [
+                    "1938c2c0",
+                    "2c751f91"
+                  ],
+                  "duration_milliseconds": [
+                    "16000.0"
+                  ]
+                },
+                {
+                  "id": "1394609d",
+                  "type": "CAkMusicTrack",
+                  "clips": [
+                    {
+                      "trackID": "0",
+                      "sourceID": "12013506",
+                      "fPlayAt": "0.0",
+                      "fBeginTrimOffset": "0.0",
+                      "fEndTrimOffset": "-105999.9999999999",
+                      "fSrcDuration": "142500.0"
+                    }
+                  ]
+                },
+                {
+                  "id": "1586bdba",
+                  "type": "CAkMusicTrack",
+                  "clips": [
+                    {
+                      "trackID": "0",
+                      "sourceID": "1486152",
+                      "fPlayAt": "-36500.0",
+                      "fBeginTrimOffset": "36500.0",
+                      "fEndTrimOffset": "-10000.0",
+                      "fSrcDuration": "142500.0"
+                    }
+                  ]
+                },
+                {
+                  "id": "1938c2c0",
+                  "type": "CAkMusicTrack",
+                  "clips": [
+                    {
+                      "trackID": "0",
+                      "sourceID": "1486152",
+                      "fPlayAt": "-36500.0",
+                      "fBeginTrimOffset": "36500.0",
+                      "fEndTrimOffset": "-90000.0",
+                      "fSrcDuration": "142500.0"
+                    }
+                  ]
+                },
+                {
+                  "id": "2c751f91",
+                  "type": "CAkMusicTrack",
+                  "clips": [
+                    {
+                      "trackID": "0",
+                      "sourceID": "12013506",
+                      "fPlayAt": "-36500.0",
+                      "fBeginTrimOffset": "36500.0",
+                      "fEndTrimOffset": "-90000.0",
+                      "fSrcDuration": "142500.0"
+                    }
+                  ]
+                },
+                {
+                  "id": "33ecafd0",
+                  "type": "CAkMusicSegment",
+                  "child_ids": [
+                    "00c820b1",
+                    "1586bdba"
+                  ],
+                  "duration_milliseconds": [
+                    "96000.0"
+                  ]
+                },
+                {
+                  "id": "3525b0c2",
+                  "type": "CAkMusicSegment",
+                  "child_ids": [
+                    "1394609d",
+                    "3720c736"
+                  ],
+                  "duration_milliseconds": [
+                    "36500.0000000001"
+                  ]
+                },
+                {
+                  "id": "3631370c",
+                  "type": "CAkMusicRanSeqCntr",
+                  "playlist_items": [
+                    {
+                      "SegmentID": "0",
+                      "playlistItemID": "504789083",
+                      "NumChildren": "3",
+                      "eRSType": "0",
+                      "Loop": "1",
+                      "Weight": "50000",
+                      "wAvoidRepeatCount": "1",
+                      "bIsUsingWeight": "1",
+                      "bIsShuffle": "0"
+                    },
+                    {
+                      "SegmentID": "891662530",
+                      "playlistItemID": "134075992",
+                      "NumChildren": "0",
+                      "eRSType": "-1",
+                      "Loop": "1",
+                      "Weight": "50000",
+                      "wAvoidRepeatCount": "0",
+                      "bIsUsingWeight": "0",
+                      "bIsShuffle": "0"
+                    },
+                    {
+                      "SegmentID": "871149520",
+                      "playlistItemID": "900241328",
+                      "NumChildren": "0",
+                      "eRSType": "-1",
+                      "Loop": "3",
+                      "Weight": "50000",
+                      "wAvoidRepeatCount": "0",
+                      "bIsUsingWeight": "0",
+                      "bIsShuffle": "0"
+                    },
+                    {
+                      "SegmentID": "259956929",
+                      "playlistItemID": "240457889",
+                      "NumChildren": "0",
+                      "eRSType": "-1",
+                      "Loop": "1",
+                      "Weight": "50000",
+                      "wAvoidRepeatCount": "0",
+                      "bIsUsingWeight": "0",
+                      "bIsShuffle": "0"
+                    }
+                  ],
+                  "child_ids": [
+                    "0f7ea0c1",
+                    "33ecafd0",
+                    "3525b0c2"
+                  ]
+                },
+                {
+                  "id": "3720c736",
+                  "type": "CAkMusicTrack",
+                  "clips": [
+                    {
+                      "trackID": "0",
+                      "sourceID": "1486152",
+                      "fPlayAt": "0.0",
+                      "fBeginTrimOffset": "0.0",
+                      "fEndTrimOffset": "-105999.9999999999",
+                      "fSrcDuration": "142500.0"
+                    }
+                  ]
+                }
+              ],
+              "unresolved_object_ids": []
+            }
+          ],
+          "sets_music_active_state": true
+        },
+        {
+          "index": 1,
+          "mask_bit": 2,
+          "value_hash": "624249b2",
+          "predicate_reference": {
+            "key": "1142d37d",
+            "packed": "3a000020"
+          },
+          "predicate_sensor": {
+            "registry": "1142d37d",
+            "family": 58,
+            "index": 32
+          },
+          "switch_group": "4a467c68",
+          "switch_value": "44ed3f6f",
+          "descriptor": "80cc12e0",
+          "choice_offset": 540,
+          "action_offset": 668,
+          "paths": [
+            {
+              "keys": [
+                "44ed3f6f",
+                "2ca33bdb"
+              ],
+              "audio_node_id": "333e117c",
+              "leaf_index": 20,
+              "media": [
+                {
+                  "media_id": "0016ad48",
+                  "reference": "1486152.wav",
+                  "wav_sha256": "1ab1473290612f8282853fdf18827a4c63345a8e20b8fb57e7d7340ecfc57450",
+                  "duration_seconds": 142.5,
+                  "sample_rate": 48000,
+                  "channels": 2
+                },
+                {
+                  "media_id": "00b74fc2",
+                  "reference": "12013506.wav",
+                  "wav_sha256": "64a5686aa1672ef6247dfc4e8f4ef1354b33f124e5006acccfd067f6107392ef",
+                  "duration_seconds": 142.5,
+                  "sample_rate": 48000,
+                  "channels": 2
+                },
+                {
+                  "media_id": "0fc47c87",
+                  "reference": "264535175.wav",
+                  "wav_sha256": "1609fd356881f34927b5d7815e56f41eef9a17aa0d80eefc6540ed25b609f60b",
+                  "duration_seconds": 208.5,
+                  "sample_rate": 48000,
+                  "channels": 2
+                },
+                {
+                  "media_id": "16034ff7",
+                  "reference": "369315831.wav",
+                  "wav_sha256": "6b187b1c7eb2af2a99d52666197295a530dac9715b1f837043e7903f5d1e8fee",
+                  "duration_seconds": 208.5,
+                  "sample_rate": 48000,
+                  "channels": 2
+                }
+              ],
+              "objects": [
+                {
+                  "id": "03effbd9",
+                  "type": "CAkMusicTrack",
+                  "clips": [
+                    {
+                      "trackID": "0",
+                      "sourceID": "12013506",
+                      "fPlayAt": "-132500.0",
+                      "fBeginTrimOffset": "132500.0",
+                      "fEndTrimOffset": "0.0",
+                      "fSrcDuration": "142500.0"
+                    }
+                  ]
+                },
+                {
+                  "id": "0e1357b6",
+                  "type": "CAkMusicSegment",
+                  "child_ids": [
+                    "2b53fc42",
+                    "3691626b"
+                  ],
+                  "duration_milliseconds": [
+                    "766500.0"
+                  ]
+                },
+                {
+                  "id": "2b53fc42",
+                  "type": "CAkMusicTrack",
+                  "clips": [
+                    {
+                      "trackID": "0",
+                      "sourceID": "369315831",
+                      "fPlayAt": "0.0",
+                      "fBeginTrimOffset": "0.0",
+                      "fEndTrimOffset": "-16125.0",
+                      "fSrcDuration": "208500.0"
+                    },
+                    {
+                      "trackID": "0",
+                      "sourceID": "369315831",
+                      "fPlayAt": "186000.0",
+                      "fBeginTrimOffset": "3750.00000000022",
+                      "fEndTrimOffset": "-16000.0",
+                      "fSrcDuration": "208500.0"
+                    },
+                    {
+                      "trackID": "0",
+                      "sourceID": "369315831",
+                      "fPlayAt": "372000.0",
+                      "fBeginTrimOffset": "3750.00000000022",
+                      "fEndTrimOffset": "-16000.0",
+                      "fSrcDuration": "208500.0"
+                    },
+                    {
+                      "trackID": "0",
+                      "sourceID": "369315831",
+                      "fPlayAt": "558000.0",
+                      "fBeginTrimOffset": "3750.00000000022",
+                      "fEndTrimOffset": "0.0",
+                      "fSrcDuration": "208500.0"
+                    }
+                  ]
+                },
+                {
+                  "id": "333e117c",
+                  "type": "CAkMusicRanSeqCntr",
+                  "playlist_items": [
+                    {
+                      "SegmentID": "0",
+                      "playlistItemID": "241108042",
+                      "NumChildren": "2",
+                      "eRSType": "0",
+                      "Loop": "1",
+                      "Weight": "50000",
+                      "wAvoidRepeatCount": "1",
+                      "bIsUsingWeight": "1",
+                      "bIsShuffle": "0"
+                    },
+                    {
+                      "SegmentID": "928647623",
+                      "playlistItemID": "258846910",
+                      "NumChildren": "0",
+                      "eRSType": "-1",
+                      "Loop": "1",
+                      "Weight": "50000",
+                      "wAvoidRepeatCount": "0",
+                      "bIsUsingWeight": "0",
+                      "bIsShuffle": "0"
+                    },
+                    {
+                      "SegmentID": "0",
+                      "playlistItemID": "994903578",
+                      "NumChildren": "1",
+                      "eRSType": "0",
+                      "Loop": "1",
+                      "Weight": "50000",
+                      "wAvoidRepeatCount": "1",
+                      "bIsUsingWeight": "1",
+                      "bIsShuffle": "0"
+                    },
+                    {
+                      "SegmentID": "236148662",
+                      "playlistItemID": "449759581",
+                      "NumChildren": "0",
+                      "eRSType": "-1",
+                      "Loop": "1",
+                      "Weight": "50000",
+                      "wAvoidRepeatCount": "0",
+                      "bIsUsingWeight": "0",
+                      "bIsShuffle": "0"
+                    }
+                  ],
+                  "child_ids": [
+                    "0e1357b6",
+                    "375a09c7"
+                  ]
+                },
+                {
+                  "id": "3691626b",
+                  "type": "CAkMusicTrack",
+                  "clips": [
+                    {
+                      "trackID": "0",
+                      "sourceID": "264535175",
+                      "fPlayAt": "0.0",
+                      "fBeginTrimOffset": "0.0",
+                      "fEndTrimOffset": "-18000.0",
+                      "fSrcDuration": "208500.0"
+                    },
+                    {
+                      "trackID": "0",
+                      "sourceID": "264535175",
+                      "fPlayAt": "186000.0",
+                      "fBeginTrimOffset": "2499.99999999983",
+                      "fEndTrimOffset": "-18000.0",
+                      "fSrcDuration": "208500.0"
+                    },
+                    {
+                      "trackID": "0",
+                      "sourceID": "264535175",
+                      "fPlayAt": "372000.0",
+                      "fBeginTrimOffset": "2499.99999999983",
+                      "fEndTrimOffset": "-18000.0",
+                      "fSrcDuration": "208500.0"
+                    },
+                    {
+                      "trackID": "0",
+                      "sourceID": "264535175",
+                      "fPlayAt": "558000.0",
+                      "fBeginTrimOffset": "2499.99999999983",
+                      "fEndTrimOffset": "0.0",
+                      "fSrcDuration": "208500.0"
+                    }
+                  ]
+                },
+                {
+                  "id": "375a09c7",
+                  "type": "CAkMusicSegment",
+                  "child_ids": [
+                    "03effbd9",
+                    "3b073a1c"
+                  ],
+                  "duration_milliseconds": [
+                    "10000.0"
+                  ]
+                },
+                {
+                  "id": "3b073a1c",
+                  "type": "CAkMusicTrack",
+                  "clips": [
+                    {
+                      "trackID": "0",
+                      "sourceID": "1486152",
+                      "fPlayAt": "-132500.0",
+                      "fBeginTrimOffset": "132500.0",
+                      "fEndTrimOffset": "0.0",
+                      "fSrcDuration": "142500.0"
+                    }
+                  ]
+                }
+              ],
+              "unresolved_object_ids": []
+            }
+          ],
+          "sets_music_active_state": true
+        },
+        {
+          "index": 2,
+          "mask_bit": 4,
+          "value_hash": "832b46f5",
+          "predicate_reference": {
+            "key": "1142d37d",
+            "packed": "3a000027"
+          },
+          "predicate_sensor": {
+            "registry": "1142d37d",
+            "family": 58,
+            "index": 39
+          },
+          "switch_group": "4a467c68",
+          "switch_value": "44ed3f6e",
+          "descriptor": "80cc12e0",
+          "choice_offset": 552,
+          "action_offset": 680,
+          "paths": [
+            {
+              "keys": [
+                "44ed3f6e",
+                "2ca33bdb"
+              ],
+              "audio_node_id": "08be71e8",
+              "leaf_index": 19,
+              "media": [
+                {
+                  "media_id": "0fc47c87",
+                  "reference": "264535175.wav",
+                  "wav_sha256": "1609fd356881f34927b5d7815e56f41eef9a17aa0d80eefc6540ed25b609f60b",
+                  "duration_seconds": 208.5,
+                  "sample_rate": 48000,
+                  "channels": 2
+                },
+                {
+                  "media_id": "269992a6",
+                  "reference": "647598758.wav",
+                  "wav_sha256": "2703aecd85cd48578fa62290136209fb9222859df92145ff9112b31d8a296476",
+                  "duration_seconds": 208.5,
+                  "sample_rate": 48000,
+                  "channels": 2
+                }
+              ],
+              "objects": [
+                {
+                  "id": "08be71e8",
+                  "type": "CAkMusicRanSeqCntr",
+                  "playlist_items": [
+                    {
+                      "SegmentID": "0",
+                      "playlistItemID": "477215976",
+                      "NumChildren": "1",
+                      "eRSType": "0",
+                      "Loop": "1",
+                      "Weight": "50000",
+                      "wAvoidRepeatCount": "1",
+                      "bIsUsingWeight": "1",
+                      "bIsShuffle": "0"
+                    },
+                    {
+                      "SegmentID": "655229715",
+                      "playlistItemID": "110768934",
+                      "NumChildren": "0",
+                      "eRSType": "-1",
+                      "Loop": "1",
+                      "Weight": "50000",
+                      "wAvoidRepeatCount": "0",
+                      "bIsUsingWeight": "0",
+                      "bIsShuffle": "0"
+                    }
+                  ],
+                  "child_ids": [
+                    "270e0313"
+                  ]
+                },
+                {
+                  "id": "15eb19ef",
+                  "type": "CAkMusicTrack",
+                  "clips": [
+                    {
+                      "trackID": "0",
+                      "sourceID": "264535175",
+                      "fPlayAt": "0.0",
+                      "fBeginTrimOffset": "0.0",
+                      "fEndTrimOffset": "-18000.0",
+                      "fSrcDuration": "208500.0"
+                    },
+                    {
+                      "trackID": "0",
+                      "sourceID": "264535175",
+                      "fPlayAt": "186000.0",
+                      "fBeginTrimOffset": "2499.99999999983",
+                      "fEndTrimOffset": "-18000.0",
+                      "fSrcDuration": "208500.0"
+                    },
+                    {
+                      "trackID": "0",
+                      "sourceID": "264535175",
+                      "fPlayAt": "372000.0",
+                      "fBeginTrimOffset": "2499.99999999983",
+                      "fEndTrimOffset": "-18000.0",
+                      "fSrcDuration": "208500.0"
+                    },
+                    {
+                      "trackID": "0",
+                      "sourceID": "264535175",
+                      "fPlayAt": "558000.0",
+                      "fBeginTrimOffset": "2499.99999999983",
+                      "fEndTrimOffset": "0.0",
+                      "fSrcDuration": "208500.0"
+                    }
+                  ]
+                },
+                {
+                  "id": "270e0313",
+                  "type": "CAkMusicSegment",
+                  "child_ids": [
+                    "15eb19ef",
+                    "3a49da9a"
+                  ],
+                  "duration_milliseconds": [
+                    "766500.0"
+                  ]
+                },
+                {
+                  "id": "3a49da9a",
+                  "type": "CAkMusicTrack",
+                  "clips": [
+                    {
+                      "trackID": "0",
+                      "sourceID": "647598758",
+                      "fPlayAt": "0.0",
+                      "fBeginTrimOffset": "0.0",
+                      "fEndTrimOffset": "-18500.0",
+                      "fSrcDuration": "208500.0"
+                    },
+                    {
+                      "trackID": "0",
+                      "sourceID": "647598758",
+                      "fPlayAt": "186000.0",
+                      "fBeginTrimOffset": "3826.90660258921",
+                      "fEndTrimOffset": "-18500.0",
+                      "fSrcDuration": "208500.0"
+                    },
+                    {
+                      "trackID": "0",
+                      "sourceID": "647598758",
+                      "fPlayAt": "372000.0",
+                      "fBeginTrimOffset": "3826.90660258921",
+                      "fEndTrimOffset": "-18500.0",
+                      "fSrcDuration": "208500.0"
+                    },
+                    {
+                      "trackID": "0",
+                      "sourceID": "647598758",
+                      "fPlayAt": "558000.0",
+                      "fBeginTrimOffset": "3826.90660258921",
+                      "fEndTrimOffset": "0.0",
+                      "fSrcDuration": "208500.0"
+                    }
+                  ]
+                }
+              ],
+              "unresolved_object_ids": []
+            }
+          ],
+          "sets_music_active_state": true
+        },
+        {
+          "index": 3,
+          "mask_bit": 8,
+          "value_hash": "5ff423a9",
+          "predicate_reference": {
+            "key": "1142d37d",
+            "packed": "3a000022"
+          },
+          "predicate_sensor": {
+            "registry": "1142d37d",
+            "family": 58,
+            "index": 34
+          },
+          "switch_group": "4a467c68",
+          "switch_value": "44ed3f69",
+          "descriptor": "80cc12e0",
+          "choice_offset": 564,
+          "action_offset": 692,
+          "paths": [
+            {
+              "keys": [
+                "44ed3f69",
+                "2ca33bdb"
+              ],
+              "audio_node_id": "273c3273",
+              "leaf_index": 15,
+              "media": [
+                {
+                  "media_id": "000807e0",
+                  "reference": "526304.wav",
+                  "wav_sha256": "3fa20276d8a4131431490ed129d0b05fafa4e9c82d4339b5cf635512103d6615",
+                  "duration_seconds": 1.0,
+                  "sample_rate": 44100,
+                  "channels": 1
+                }
+              ],
+              "objects": [
+                {
+                  "id": "05557908",
+                  "type": "CAkMusicTrack",
+                  "clips": [
+                    {
+                      "trackID": "0",
+                      "sourceID": "526304",
+                      "fPlayAt": "0.0",
+                      "fBeginTrimOffset": "0.0",
+                      "fEndTrimOffset": "0.0",
+                      "fSrcDuration": "1000.0"
+                    }
+                  ]
+                },
+                {
+                  "id": "1afcb331",
+                  "type": "CAkMusicSegment",
+                  "child_ids": [
+                    "05557908"
+                  ],
+                  "duration_milliseconds": [
+                    "1000.0"
+                  ]
+                },
+                {
+                  "id": "273c3273",
+                  "type": "CAkMusicRanSeqCntr",
+                  "playlist_items": [
+                    {
+                      "SegmentID": "0",
+                      "playlistItemID": "388933243",
+                      "NumChildren": "1",
+                      "eRSType": "0",
+                      "Loop": "1",
+                      "Weight": "50000",
+                      "wAvoidRepeatCount": "1",
+                      "bIsUsingWeight": "1",
+                      "bIsShuffle": "0"
+                    },
+                    {
+                      "SegmentID": "452768561",
+                      "playlistItemID": "840188179",
+                      "NumChildren": "0",
+                      "eRSType": "-1",
+                      "Loop": "1",
+                      "Weight": "50000",
+                      "wAvoidRepeatCount": "0",
+                      "bIsUsingWeight": "0",
+                      "bIsShuffle": "0"
+                    }
+                  ],
+                  "child_ids": [
+                    "1afcb331"
+                  ]
+                }
+              ],
+              "unresolved_object_ids": []
+            }
+          ],
+          "sets_music_active_state": true
+        },
+        {
+          "index": 4,
+          "mask_bit": 16,
+          "value_hash": "381c7599",
+          "predicate_reference": {
+            "key": "1142d37d",
+            "packed": "3a000023"
+          },
+          "predicate_sensor": {
+            "registry": "1142d37d",
+            "family": 58,
+            "index": 35
+          },
+          "switch_group": "4a467c68",
+          "switch_value": "44ed3f68",
+          "descriptor": "80cc12e0",
+          "choice_offset": 576,
+          "action_offset": 704,
+          "paths": [
+            {
+              "keys": [
+                "44ed3f68",
+                "2ca33bdb"
+              ],
+              "audio_node_id": "385210b7",
+              "leaf_index": 14,
+              "media": [
+                {
+                  "media_id": "0072271d",
+                  "reference": "7481117.wav",
+                  "wav_sha256": "067e36fffb1d21cecb3599096f27313bc667d9d71f79d98499938df3447f0985",
+                  "duration_seconds": 13.0,
+                  "sample_rate": 48000,
+                  "channels": 2
+                },
+                {
+                  "media_id": "29b41f01",
+                  "reference": "699670273.wav",
+                  "wav_sha256": "4ab683c68a8d057e79d51ccf96f2eceb1112fdee9713409f735c2b30dc89475c",
+                  "duration_seconds": 4.5,
+                  "sample_rate": 48000,
+                  "channels": 2
+                },
+                {
+                  "media_id": "3e4c01c4",
+                  "reference": "1045168580.wav",
+                  "wav_sha256": "7633aea41e8cd8896ae55dfb3faa28a44a5256f5b0f4f3bae910420d1a46e1a5",
+                  "duration_seconds": 32.0,
+                  "sample_rate": 48000,
+                  "channels": 2
+                }
+              ],
+              "objects": [
+                {
+                  "id": "0c0b76c6",
+                  "type": "CAkMusicSegment",
+                  "child_ids": [
+                    "2a138e58"
+                  ],
+                  "duration_milliseconds": [
+                    "32000.0"
+                  ]
+                },
+                {
+                  "id": "0c3be494",
+                  "type": "CAkMusicSegment",
+                  "child_ids": [
+                    "2c5cf22a"
+                  ],
+                  "duration_milliseconds": [
+                    "4500.0"
+                  ]
+                },
+                {
+                  "id": "1c4063ff",
+                  "type": "CAkMusicSegment",
+                  "child_ids": [
+                    "2d10455e"
+                  ],
+                  "duration_milliseconds": [
+                    "13000.0"
+                  ]
+                },
+                {
+                  "id": "2a138e58",
+                  "type": "CAkMusicTrack",
+                  "clips": [
+                    {
+                      "trackID": "0",
+                      "sourceID": "1045168580",
+                      "fPlayAt": "0.0",
+                      "fBeginTrimOffset": "0.0",
+                      "fEndTrimOffset": "0.0",
+                      "fSrcDuration": "32000.0"
+                    }
+                  ]
+                },
+                {
+                  "id": "2c5cf22a",
+                  "type": "CAkMusicTrack",
+                  "clips": [
+                    {
+                      "trackID": "0",
+                      "sourceID": "699670273",
+                      "fPlayAt": "0.0",
+                      "fBeginTrimOffset": "0.0",
+                      "fEndTrimOffset": "0.0",
+                      "fSrcDuration": "4500.0"
+                    }
+                  ]
+                },
+                {
+                  "id": "2d10455e",
+                  "type": "CAkMusicTrack",
+                  "clips": [
+                    {
+                      "trackID": "0",
+                      "sourceID": "7481117",
+                      "fPlayAt": "0.0",
+                      "fBeginTrimOffset": "0.0",
+                      "fEndTrimOffset": "0.0",
+                      "fSrcDuration": "13000.0"
+                    }
+                  ]
+                },
+                {
+                  "id": "385210b7",
+                  "type": "CAkMusicRanSeqCntr",
+                  "playlist_items": [
+                    {
+                      "SegmentID": "0",
+                      "playlistItemID": "365208702",
+                      "NumChildren": "3",
+                      "eRSType": "0",
+                      "Loop": "1",
+                      "Weight": "50000",
+                      "wAvoidRepeatCount": "1",
+                      "bIsUsingWeight": "1",
+                      "bIsShuffle": "0"
+                    },
+                    {
+                      "SegmentID": "205251732",
+                      "playlistItemID": "856758156",
+                      "NumChildren": "0",
+                      "eRSType": "-1",
+                      "Loop": "1",
+                      "Weight": "50000",
+                      "wAvoidRepeatCount": "0",
+                      "bIsUsingWeight": "0",
+                      "bIsShuffle": "0"
+                    },
+                    {
+                      "SegmentID": "202077894",
+                      "playlistItemID": "1007479865",
+                      "NumChildren": "0",
+                      "eRSType": "-1",
+                      "Loop": "4",
+                      "Weight": "50000",
+                      "wAvoidRepeatCount": "0",
+                      "bIsUsingWeight": "0",
+                      "bIsShuffle": "0"
+                    },
+                    {
+                      "SegmentID": "473981951",
+                      "playlistItemID": "616610029",
+                      "NumChildren": "0",
+                      "eRSType": "-1",
+                      "Loop": "1",
+                      "Weight": "50000",
+                      "wAvoidRepeatCount": "0",
+                      "bIsUsingWeight": "0",
+                      "bIsShuffle": "0"
+                    }
+                  ],
+                  "child_ids": [
+                    "0c0b76c6",
+                    "0c3be494",
+                    "1c4063ff"
+                  ]
+                }
+              ],
+              "unresolved_object_ids": []
+            }
+          ],
+          "sets_music_active_state": true
+        },
+        {
+          "index": 5,
+          "mask_bit": 32,
+          "value_hash": "bcf326fa",
+          "predicate_reference": {
+            "key": "1142d37d",
+            "packed": "3a000024"
+          },
+          "predicate_sensor": {
+            "registry": "1142d37d",
+            "family": 58,
+            "index": 36
+          },
+          "switch_group": "4a467c68",
+          "switch_value": "44ed3f6b",
+          "descriptor": "80cc12e0",
+          "choice_offset": 588,
+          "action_offset": 716,
+          "paths": [
+            {
+              "keys": [
+                "44ed3f6b",
+                "2ca33bdb"
+              ],
+              "audio_node_id": "3e94c0d1",
+              "leaf_index": 17,
+              "media": [
+                {
+                  "media_id": "000807e0",
+                  "reference": "526304.wav",
+                  "wav_sha256": "3fa20276d8a4131431490ed129d0b05fafa4e9c82d4339b5cf635512103d6615",
+                  "duration_seconds": 1.0,
+                  "sample_rate": 44100,
+                  "channels": 1
+                },
+                {
+                  "media_id": "003305fa",
+                  "reference": "3343866.wav",
+                  "wav_sha256": "28b6c01a85caff8cf4940f763328b72de8bb0f9b8d6f54830c27f8e8afd1ab54",
+                  "duration_seconds": 598.0,
+                  "sample_rate": 48000,
+                  "channels": 2
+                },
+                {
+                  "media_id": "0072271d",
+                  "reference": "7481117.wav",
+                  "wav_sha256": "067e36fffb1d21cecb3599096f27313bc667d9d71f79d98499938df3447f0985",
+                  "duration_seconds": 13.0,
+                  "sample_rate": 48000,
+                  "channels": 2
+                },
+                {
+                  "media_id": "02d3b2e2",
+                  "reference": "47428322.wav",
+                  "wav_sha256": "9e7f6cfdb7b062ec77e2cf4902e205d408c71066196bb00c210c8d863548cea8",
+                  "duration_seconds": 598.0,
+                  "sample_rate": 48000,
+                  "channels": 2
+                }
+              ],
+              "objects": [
+                {
+                  "id": "0c78bfd9",
+                  "type": "CAkMusicTrack",
+                  "clips": [
+                    {
+                      "trackID": "0",
+                      "sourceID": "3343866",
+                      "fPlayAt": "-140000.0",
+                      "fBeginTrimOffset": "140000.0",
+                      "fEndTrimOffset": "-438000.0",
+                      "fSrcDuration": "598000.0"
+                    }
+                  ]
+                },
+                {
+                  "id": "0c950241",
+                  "type": "CAkMusicTrack",
+                  "clips": [
+                    {
+                      "trackID": "0",
+                      "sourceID": "47428322",
+                      "fPlayAt": "-15875.0",
+                      "fBeginTrimOffset": "15987.3534877551",
+                      "fEndTrimOffset": "-470000.0",
+                      "fSrcDuration": "598000.0"
+                    },
+                    {
+                      "trackID": "0",
+                      "sourceID": "47428322",
+                      "fPlayAt": "104125.0",
+                      "fBeginTrimOffset": "0.0",
+                      "fEndTrimOffset": "-581995.7895898775",
+                      "fSrcDuration": "598000.0"
+                    }
+                  ]
+                },
+                {
+                  "id": "12eed94d",
+                  "type": "CAkMusicTrack",
+                  "clips": [
+                    {
+                      "trackID": "0",
+                      "sourceID": "3343866",
+                      "fPlayAt": "1000.0",
+                      "fBeginTrimOffset": "0.0",
+                      "fEndTrimOffset": "-590000.0",
+                      "fSrcDuration": "598000.0"
+                    },
+                    {
+                      "trackID": "0",
+                      "sourceID": "3343866",
+                      "fPlayAt": "-119000.0",
+                      "fBeginTrimOffset": "124000.0",
+                      "fEndTrimOffset": "-461994.60318672797",
+                      "fSrcDuration": "598000.0"
+                    }
+                  ]
+                },
+                {
+                  "id": "132e27fe",
+                  "type": "CAkMusicTrack",
+                  "clips": [
+                    {
+                      "trackID": "0",
+                      "sourceID": "7481117",
+                      "fPlayAt": "0.0",
+                      "fBeginTrimOffset": "0.0",
+                      "fEndTrimOffset": "0.0",
+                      "fSrcDuration": "13000.0"
+                    }
+                  ]
+                },
+                {
+                  "id": "14b6588d",
+                  "type": "CAkMusicSegment",
+                  "child_ids": [
+                    "0c950241",
+                    "2dcf973f"
+                  ],
+                  "duration_milliseconds": [
+                    "120129.21041012279"
+                  ]
+                },
+                {
+                  "id": "1540f531",
+                  "type": "CAkMusicSegment",
+                  "child_ids": [
+                    "12eed94d",
+                    "132e27fe",
+                    "3de9fcc6"
+                  ],
+                  "duration_milliseconds": [
+                    "17005.396813272004"
+                  ]
+                },
+                {
+                  "id": "171234e7",
+                  "type": "CAkMusicSegment",
+                  "child_ids": [
+                    "26a49318"
+                  ],
+                  "duration_milliseconds": [
+                    "1000.0"
+                  ]
+                },
+                {
+                  "id": "1a58a9a7",
+                  "type": "CAkMusicTrack",
+                  "clips": [
+                    {
+                      "trackID": "0",
+                      "sourceID": "47428322",
+                      "fPlayAt": "-16000.0",
+                      "fBeginTrimOffset": "16000.0",
+                      "fEndTrimOffset": "-562000.0",
+                      "fSrcDuration": "598000.0"
+                    }
+                  ]
+                },
+                {
+                  "id": "20399375",
+                  "type": "CAkMusicTrack",
+                  "clips": [
+                    {
+                      "trackID": "0",
+                      "sourceID": "3343866",
+                      "fPlayAt": "-139874.999999999",
+                      "fBeginTrimOffset": "139962.903564082",
+                      "fEndTrimOffset": "-426000.0",
+                      "fSrcDuration": "598000.0"
+                    },
+                    {
+                      "trackID": "0",
+                      "sourceID": "3343866",
+                      "fPlayAt": "-247874.999999999",
+                      "fBeginTrimOffset": "256000.0",
+                      "fEndTrimOffset": "-234000.0",
+                      "fSrcDuration": "598000.0"
+                    },
+                    {
+                      "trackID": "0",
+                      "sourceID": "3343866",
+                      "fPlayAt": "-15875.0",
+                      "fBeginTrimOffset": "112000.0",
+                      "fEndTrimOffset": "-461996.441938175",
+                      "fSrcDuration": "598000.0"
+                    }
+                  ]
+                },
+                {
+                  "id": "21742d4f",
+                  "type": "CAkMusicSegment",
+                  "child_ids": [
+                    "20399375",
+                    "242d701c"
+                  ],
+                  "duration_milliseconds": [
+                    "120128.5580618254"
+                  ]
+                },
+                {
+                  "id": "242d701c",
+                  "type": "CAkMusicTrack",
+                  "clips": [
+                    {
+                      "trackID": "0",
+                      "sourceID": "47428322",
+                      "fPlayAt": "-15875.0",
+                      "fBeginTrimOffset": "15962.9035640816",
+                      "fEndTrimOffset": "-470000.0",
+                      "fSrcDuration": "598000.0"
+                    },
+                    {
+                      "trackID": "0",
+                      "sourceID": "47428322",
+                      "fPlayAt": "104125.0",
+                      "fBeginTrimOffset": "0.0",
+                      "fEndTrimOffset": "-581996.4419381747",
+                      "fSrcDuration": "598000.0"
+                    }
+                  ]
+                },
+                {
+                  "id": "26a49318",
+                  "type": "CAkMusicTrack",
+                  "clips": [
+                    {
+                      "trackID": "0",
+                      "sourceID": "526304",
+                      "fPlayAt": "0.0",
+                      "fBeginTrimOffset": "0.0",
+                      "fEndTrimOffset": "0.0",
+                      "fSrcDuration": "1000.0"
+                    }
+                  ]
+                },
+                {
+                  "id": "28e46ec5",
+                  "type": "CAkMusicSegment",
+                  "child_ids": [
+                    "0c78bfd9",
+                    "1a58a9a7"
+                  ],
+                  "duration_milliseconds": [
+                    "20000.0"
+                  ]
+                },
+                {
+                  "id": "2dcf973f",
+                  "type": "CAkMusicTrack",
+                  "clips": [
+                    {
+                      "trackID": "0",
+                      "sourceID": "3343866",
+                      "fPlayAt": "-139875.0",
+                      "fBeginTrimOffset": "139987.353487755",
+                      "fEndTrimOffset": "-426000.0",
+                      "fSrcDuration": "598000.0"
+                    },
+                    {
+                      "trackID": "0",
+                      "sourceID": "3343866",
+                      "fPlayAt": "-367875.000000001",
+                      "fBeginTrimOffset": "384000.0",
+                      "fEndTrimOffset": "-114000.0",
+                      "fSrcDuration": "598000.0"
+                    },
+                    {
+                      "trackID": "0",
+                      "sourceID": "3343866",
+                      "fPlayAt": "-15875.0000000002",
+                      "fBeginTrimOffset": "108000.0",
+                      "fEndTrimOffset": "-461995.789589877",
+                      "fSrcDuration": "598000.0"
+                    }
+                  ]
+                },
+                {
+                  "id": "3de9fcc6",
+                  "type": "CAkMusicTrack",
+                  "clips": [
+                    {
+                      "trackID": "0",
+                      "sourceID": "47428322",
+                      "fPlayAt": "1000.0",
+                      "fBeginTrimOffset": "0.0",
+                      "fEndTrimOffset": "-581994.603186728",
+                      "fSrcDuration": "598000.0"
+                    }
+                  ]
+                },
+                {
+                  "id": "3e94c0d1",
+                  "type": "CAkMusicRanSeqCntr",
+                  "playlist_items": [
+                    {
+                      "SegmentID": "0",
+                      "playlistItemID": "677972679",
+                      "NumChildren": "3",
+                      "eRSType": "0",
+                      "Loop": "1",
+                      "Weight": "50000",
+                      "wAvoidRepeatCount": "1",
+                      "bIsUsingWeight": "1",
+                      "bIsShuffle": "0"
+                    },
+                    {
+                      "SegmentID": "356578609",
+                      "playlistItemID": "15574427",
+                      "NumChildren": "0",
+                      "eRSType": "-1",
+                      "Loop": "1",
+                      "Weight": "50000",
+                      "wAvoidRepeatCount": "0",
+                      "bIsUsingWeight": "0",
+                      "bIsShuffle": "0"
+                    },
+                    {
+                      "SegmentID": "0",
+                      "playlistItemID": "842182110",
+                      "NumChildren": "2",
+                      "eRSType": "2",
+                      "Loop": "0",
+                      "Weight": "50000",
+                      "wAvoidRepeatCount": "1",
+                      "bIsUsingWeight": "1",
+                      "bIsShuffle": "0"
+                    },
+                    {
+                      "SegmentID": "561261903",
+                      "playlistItemID": "429129229",
+                      "NumChildren": "0",
+                      "eRSType": "-1",
+                      "Loop": "1",
+                      "Weight": "50000",
+                      "wAvoidRepeatCount": "0",
+                      "bIsUsingWeight": "0",
+                      "bIsShuffle": "0"
+                    },
+                    {
+                      "SegmentID": "347494541",
+                      "playlistItemID": "919659683",
+                      "NumChildren": "0",
+                      "eRSType": "-1",
+                      "Loop": "1",
+                      "Weight": "50000",
+                      "wAvoidRepeatCount": "0",
+                      "bIsUsingWeight": "0",
+                      "bIsShuffle": "0"
+                    },
+                    {
+                      "SegmentID": "686059205",
+                      "playlistItemID": "994070925",
+                      "NumChildren": "0",
+                      "eRSType": "-1",
+                      "Loop": "1",
+                      "Weight": "50000",
+                      "wAvoidRepeatCount": "0",
+                      "bIsUsingWeight": "0",
+                      "bIsShuffle": "0"
+                    }
+                  ],
+                  "child_ids": [
+                    "14b6588d",
+                    "1540f531",
+                    "171234e7",
+                    "21742d4f",
+                    "28e46ec5"
+                  ]
+                }
+              ],
+              "unresolved_object_ids": []
+            }
+          ],
+          "sets_music_active_state": true
+        },
+        {
+          "index": 6,
+          "mask_bit": 64,
+          "value_hash": "d874fb6e",
+          "predicate_reference": {
+            "key": "1142d37d",
+            "packed": "3a000025"
+          },
+          "predicate_sensor": {
+            "registry": "1142d37d",
+            "family": 58,
+            "index": 37
+          },
+          "switch_group": "4a467c68",
+          "switch_value": "44ed3f6a",
+          "descriptor": "80cc12e0",
+          "choice_offset": 600,
+          "action_offset": 728,
+          "paths": [
+            {
+              "keys": [
+                "44ed3f6a",
+                "2ca33bdb"
+              ],
+              "audio_node_id": "228a636b",
+              "leaf_index": 16,
+              "media": [
+                {
+                  "media_id": "003305fa",
+                  "reference": "3343866.wav",
+                  "wav_sha256": "28b6c01a85caff8cf4940f763328b72de8bb0f9b8d6f54830c27f8e8afd1ab54",
+                  "duration_seconds": 598.0,
+                  "sample_rate": 48000,
+                  "channels": 2
+                },
+                {
+                  "media_id": "02d3b2e2",
+                  "reference": "47428322.wav",
+                  "wav_sha256": "9e7f6cfdb7b062ec77e2cf4902e205d408c71066196bb00c210c8d863548cea8",
+                  "duration_seconds": 598.0,
+                  "sample_rate": 48000,
+                  "channels": 2
+                }
+              ],
+              "objects": [
+                {
+                  "id": "030689ea",
+                  "type": "CAkMusicTrack",
+                  "clips": [
+                    {
+                      "trackID": "0",
+                      "sourceID": "3343866",
+                      "fPlayAt": "-139875.0",
+                      "fBeginTrimOffset": "139987.353487755",
+                      "fEndTrimOffset": "-426000.0",
+                      "fSrcDuration": "598000.0"
+                    },
+                    {
+                      "trackID": "0",
+                      "sourceID": "3343866",
+                      "fPlayAt": "-367875.000000001",
+                      "fBeginTrimOffset": "384000.0",
+                      "fEndTrimOffset": "-114000.0",
+                      "fSrcDuration": "598000.0"
+                    },
+                    {
+                      "trackID": "0",
+                      "sourceID": "3343866",
+                      "fPlayAt": "-15875.0000000002",
+                      "fBeginTrimOffset": "108000.0",
+                      "fEndTrimOffset": "-461995.789589877",
+                      "fSrcDuration": "598000.0"
+                    }
+                  ]
+                },
+                {
+                  "id": "15dd263a",
+                  "type": "CAkMusicSegment",
+                  "child_ids": [
+                    "030689ea",
+                    "2de8fadb"
+                  ],
+                  "duration_milliseconds": [
+                    "120129.21041012279"
+                  ]
+                },
+                {
+                  "id": "1d4ff164",
+                  "type": "CAkMusicSegment",
+                  "child_ids": [
+                    "2603e041",
+                    "2636bb4c"
+                  ],
+                  "duration_milliseconds": [
+                    "20000.0"
+                  ]
+                },
+                {
+                  "id": "1e05e423",
+                  "type": "CAkMusicTrack",
+                  "clips": [
+                    {
+                      "trackID": "0",
+                      "sourceID": "3343866",
+                      "fPlayAt": "-139874.999999999",
+                      "fBeginTrimOffset": "139962.903564082",
+                      "fEndTrimOffset": "-426000.0",
+                      "fSrcDuration": "598000.0"
+                    },
+                    {
+                      "trackID": "0",
+                      "sourceID": "3343866",
+                      "fPlayAt": "-247874.999999999",
+                      "fBeginTrimOffset": "256000.0",
+                      "fEndTrimOffset": "-234000.0",
+                      "fSrcDuration": "598000.0"
+                    },
+                    {
+                      "trackID": "0",
+                      "sourceID": "3343866",
+                      "fPlayAt": "-15875.0",
+                      "fBeginTrimOffset": "112000.0",
+                      "fEndTrimOffset": "-461996.441938175",
+                      "fSrcDuration": "598000.0"
+                    }
+                  ]
+                },
+                {
+                  "id": "228a636b",
+                  "type": "CAkMusicRanSeqCntr",
+                  "playlist_items": [
+                    {
+                      "SegmentID": "0",
+                      "playlistItemID": "725106665",
+                      "NumChildren": "2",
+                      "eRSType": "0",
+                      "Loop": "1",
+                      "Weight": "50000",
+                      "wAvoidRepeatCount": "1",
+                      "bIsUsingWeight": "1",
+                      "bIsShuffle": "0"
+                    },
+                    {
+                      "SegmentID": "0",
+                      "playlistItemID": "493342336",
+                      "NumChildren": "2",
+                      "eRSType": "2",
+                      "Loop": "0",
+                      "Weight": "50000",
+                      "wAvoidRepeatCount": "1",
+                      "bIsUsingWeight": "1",
+                      "bIsShuffle": "0"
+                    },
+                    {
+                      "SegmentID": "720068328",
+                      "playlistItemID": "308775599",
+                      "NumChildren": "0",
+                      "eRSType": "-1",
+                      "Loop": "1",
+                      "Weight": "50000",
+                      "wAvoidRepeatCount": "0",
+                      "bIsUsingWeight": "0",
+                      "bIsShuffle": "0"
+                    },
+                    {
+                      "SegmentID": "366814778",
+                      "playlistItemID": "253067558",
+                      "NumChildren": "0",
+                      "eRSType": "-1",
+                      "Loop": "1",
+                      "Weight": "50000",
+                      "wAvoidRepeatCount": "0",
+                      "bIsUsingWeight": "0",
+                      "bIsShuffle": "0"
+                    },
+                    {
+                      "SegmentID": "491778404",
+                      "playlistItemID": "967482278",
+                      "NumChildren": "0",
+                      "eRSType": "-1",
+                      "Loop": "1",
+                      "Weight": "50000",
+                      "wAvoidRepeatCount": "0",
+                      "bIsUsingWeight": "0",
+                      "bIsShuffle": "0"
+                    }
+                  ],
+                  "child_ids": [
+                    "15dd263a",
+                    "1d4ff164",
+                    "2aeb5ee8"
+                  ]
+                },
+                {
+                  "id": "2603e041",
+                  "type": "CAkMusicTrack",
+                  "clips": [
+                    {
+                      "trackID": "0",
+                      "sourceID": "47428322",
+                      "fPlayAt": "-16000.0",
+                      "fBeginTrimOffset": "16000.0",
+                      "fEndTrimOffset": "-562000.0",
+                      "fSrcDuration": "598000.0"
+                    }
+                  ]
+                },
+                {
+                  "id": "2636bb4c",
+                  "type": "CAkMusicTrack",
+                  "clips": [
+                    {
+                      "trackID": "0",
+                      "sourceID": "3343866",
+                      "fPlayAt": "-140000.0",
+                      "fBeginTrimOffset": "140000.0",
+                      "fEndTrimOffset": "-438000.0",
+                      "fSrcDuration": "598000.0"
+                    }
+                  ]
+                },
+                {
+                  "id": "2aeb5ee8",
+                  "type": "CAkMusicSegment",
+                  "child_ids": [
+                    "1e05e423",
+                    "359bcc7e"
+                  ],
+                  "duration_milliseconds": [
+                    "120128.5580618254"
+                  ]
+                },
+                {
+                  "id": "2de8fadb",
+                  "type": "CAkMusicTrack",
+                  "clips": [
+                    {
+                      "trackID": "0",
+                      "sourceID": "47428322",
+                      "fPlayAt": "-15875.0",
+                      "fBeginTrimOffset": "15987.3534877551",
+                      "fEndTrimOffset": "-470000.0",
+                      "fSrcDuration": "598000.0"
+                    },
+                    {
+                      "trackID": "0",
+                      "sourceID": "47428322",
+                      "fPlayAt": "104125.0",
+                      "fBeginTrimOffset": "0.0",
+                      "fEndTrimOffset": "-581995.7895898775",
+                      "fSrcDuration": "598000.0"
+                    }
+                  ]
+                },
+                {
+                  "id": "359bcc7e",
+                  "type": "CAkMusicTrack",
+                  "clips": [
+                    {
+                      "trackID": "0",
+                      "sourceID": "47428322",
+                      "fPlayAt": "-15875.0",
+                      "fBeginTrimOffset": "15962.9035640816",
+                      "fEndTrimOffset": "-470000.0",
+                      "fSrcDuration": "598000.0"
+                    },
+                    {
+                      "trackID": "0",
+                      "sourceID": "47428322",
+                      "fPlayAt": "104125.0",
+                      "fBeginTrimOffset": "0.0",
+                      "fEndTrimOffset": "-581996.4419381747",
+                      "fSrcDuration": "598000.0"
+                    }
+                  ]
+                }
+              ],
+              "unresolved_object_ids": []
+            }
+          ],
+          "sets_music_active_state": true
+        },
+        {
+          "index": 7,
+          "mask_bit": 128,
+          "value_hash": "a45cc697",
+          "predicate_reference": {
+            "key": "1142d37d",
+            "packed": "3a000026"
+          },
+          "predicate_sensor": {
+            "registry": "1142d37d",
+            "family": 58,
+            "index": 38
+          },
+          "switch_group": "4a467c68",
+          "switch_value": "44ed3f65",
+          "descriptor": "80cc12e0",
+          "choice_offset": 612,
+          "action_offset": 740,
+          "paths": [
+            {
+              "keys": [
+                "44ed3f65",
+                "2ca33bdb"
+              ],
+              "audio_node_id": "3464d5f6",
+              "leaf_index": 13,
+              "media": [
+                {
+                  "media_id": "003305fa",
+                  "reference": "3343866.wav",
+                  "wav_sha256": "28b6c01a85caff8cf4940f763328b72de8bb0f9b8d6f54830c27f8e8afd1ab54",
+                  "duration_seconds": 598.0,
+                  "sample_rate": 48000,
+                  "channels": 2
+                },
+                {
+                  "media_id": "0072271d",
+                  "reference": "7481117.wav",
+                  "wav_sha256": "067e36fffb1d21cecb3599096f27313bc667d9d71f79d98499938df3447f0985",
+                  "duration_seconds": 13.0,
+                  "sample_rate": 48000,
+                  "channels": 2
+                },
+                {
+                  "media_id": "00b719c2",
+                  "reference": "11999682.wav",
+                  "wav_sha256": "8f3eaa551b62b680ad3bc4a60da6e02aaad3e436ca1c65242f8d0998ff4ae739",
+                  "duration_seconds": 598.0,
+                  "sample_rate": 48000,
+                  "channels": 2
+                },
+                {
+                  "media_id": "02d3b2e2",
+                  "reference": "47428322.wav",
+                  "wav_sha256": "9e7f6cfdb7b062ec77e2cf4902e205d408c71066196bb00c210c8d863548cea8",
+                  "duration_seconds": 598.0,
+                  "sample_rate": 48000,
+                  "channels": 2
+                }
+              ],
+              "objects": [
+                {
+                  "id": "019ddd5f",
+                  "type": "CAkMusicTrack",
+                  "clips": [
+                    {
+                      "trackID": "0",
+                      "sourceID": "11999682",
+                      "fPlayAt": "-272000.0",
+                      "fBeginTrimOffset": "272000.0",
+                      "fEndTrimOffset": "-82000.0",
+                      "fSrcDuration": "598000.0"
+                    },
+                    {
+                      "trackID": "0",
+                      "sourceID": "11999682",
+                      "fPlayAt": "-11999.9999999994",
+                      "fBeginTrimOffset": "255749.999999999",
+                      "fEndTrimOffset": "-326000.0",
+                      "fSrcDuration": "598000.0"
+                    }
+                  ]
+                },
+                {
+                  "id": "04ae3fc8",
+                  "type": "CAkMusicTrack",
+                  "clips": [
+                    {
+                      "trackID": "0",
+                      "sourceID": "47428322",
+                      "fPlayAt": "1000.0",
+                      "fBeginTrimOffset": "0.0",
+                      "fEndTrimOffset": "-581994.603186728",
+                      "fSrcDuration": "598000.0"
+                    }
+                  ]
+                },
+                {
+                  "id": "0cb351c3",
+                  "type": "CAkMusicTrack",
+                  "clips": [
+                    {
+                      "trackID": "0",
+                      "sourceID": "3343866",
+                      "fPlayAt": "-139875.0",
+                      "fBeginTrimOffset": "139987.353487755",
+                      "fEndTrimOffset": "-426000.0",
+                      "fSrcDuration": "598000.0"
+                    },
+                    {
+                      "trackID": "0",
+                      "sourceID": "3343866",
+                      "fPlayAt": "-367875.000000001",
+                      "fBeginTrimOffset": "384000.0",
+                      "fEndTrimOffset": "-114000.0",
+                      "fSrcDuration": "598000.0"
+                    },
+                    {
+                      "trackID": "0",
+                      "sourceID": "3343866",
+                      "fPlayAt": "-15875.0000000002",
+                      "fBeginTrimOffset": "108000.0",
+                      "fEndTrimOffset": "-461995.789589877",
+                      "fSrcDuration": "598000.0"
+                    }
+                  ]
+                },
+                {
+                  "id": "0e3fffca",
+                  "type": "CAkMusicSegment",
+                  "child_ids": [
+                    "0cb351c3",
+                    "108c3a14"
+                  ],
+                  "duration_milliseconds": [
+                    "120129.21041012279"
+                  ]
+                },
+                {
+                  "id": "0f2ef1a6",
+                  "type": "CAkMusicSegment",
+                  "child_ids": [
+                    "308b8008"
+                  ],
+                  "duration_milliseconds": [
+                    "132000.000000001"
+                  ]
+                },
+                {
+                  "id": "108c3a14",
+                  "type": "CAkMusicTrack",
+                  "clips": [
+                    {
+                      "trackID": "0",
+                      "sourceID": "47428322",
+                      "fPlayAt": "-15875.0",
+                      "fBeginTrimOffset": "15987.3534877551",
+                      "fEndTrimOffset": "-470000.0",
+                      "fSrcDuration": "598000.0"
+                    },
+                    {
+                      "trackID": "0",
+                      "sourceID": "47428322",
+                      "fPlayAt": "104125.0",
+                      "fBeginTrimOffset": "0.0",
+                      "fEndTrimOffset": "-581995.7895898775",
+                      "fSrcDuration": "598000.0"
+                    }
+                  ]
+                },
+                {
+                  "id": "12ec2a68",
+                  "type": "CAkMusicTrack",
+                  "clips": [
+                    {
+                      "trackID": "0",
+                      "sourceID": "47428322",
+                      "fPlayAt": "-15875.0",
+                      "fBeginTrimOffset": "15962.9035640816",
+                      "fEndTrimOffset": "-470000.0",
+                      "fSrcDuration": "598000.0"
+                    },
+                    {
+                      "trackID": "0",
+                      "sourceID": "47428322",
+                      "fPlayAt": "104125.0",
+                      "fBeginTrimOffset": "0.0",
+                      "fEndTrimOffset": "-581996.4419381747",
+                      "fSrcDuration": "598000.0"
+                    }
+                  ]
+                },
+                {
+                  "id": "166eccdc",
+                  "type": "CAkMusicTrack",
+                  "clips": [
+                    {
+                      "trackID": "0",
+                      "sourceID": "11999682",
+                      "fPlayAt": "-272000.0",
+                      "fBeginTrimOffset": "272000.0",
+                      "fEndTrimOffset": "-310000.0",
+                      "fSrcDuration": "598000.0"
+                    }
+                  ]
+                },
+                {
+                  "id": "1c2a0d21",
+                  "type": "CAkMusicTrack",
+                  "clips": [
+                    {
+                      "trackID": "0",
+                      "sourceID": "11999682",
+                      "fPlayAt": "-272000.0",
+                      "fBeginTrimOffset": "272000.0",
+                      "fEndTrimOffset": "-278000.0",
+                      "fSrcDuration": "598000.0"
+                    },
+                    {
+                      "trackID": "0",
+                      "sourceID": "11999682",
+                      "fPlayAt": "-336000.0",
+                      "fBeginTrimOffset": "383875.0",
+                      "fEndTrimOffset": "-182000.0",
+                      "fSrcDuration": "598000.0"
+                    },
+                    {
+                      "trackID": "0",
+                      "sourceID": "11999682",
+                      "fPlayAt": "-368000.0",
+                      "fBeginTrimOffset": "447923.394212508",
+                      "fEndTrimOffset": "-82000.0",
+                      "fSrcDuration": "598000.0"
+                    },
+                    {
+                      "trackID": "0",
+                      "sourceID": "11999682",
+                      "fPlayAt": "-108000.0",
+                      "fBeginTrimOffset": "255749.999999999",
+                      "fEndTrimOffset": "-326000.0",
+                      "fSrcDuration": "598000.0"
+                    }
+                  ]
+                },
+                {
+                  "id": "23279db0",
+                  "type": "CAkMusicSegment",
+                  "child_ids": [
+                    "019ddd5f"
+                  ],
+                  "duration_milliseconds": [
+                    "260000.0000000006"
+                  ]
+                },
+                {
+                  "id": "267824eb",
+                  "type": "CAkMusicSegment",
+                  "child_ids": [
+                    "04ae3fc8",
+                    "3339445b",
+                    "35884fa4"
+                  ],
+                  "duration_milliseconds": [
+                    "17005.396813272004"
+                  ]
+                },
+                {
+                  "id": "30670dff",
+                  "type": "CAkMusicSegment",
+                  "child_ids": [
+                    "1c2a0d21"
+                  ],
+                  "duration_milliseconds": [
+                    "164000.0"
+                  ]
+                },
+                {
+                  "id": "308b8008",
+                  "type": "CAkMusicTrack",
+                  "clips": [
+                    {
+                      "trackID": "0",
+                      "sourceID": "11999682",
+                      "fPlayAt": "-272000.0",
+                      "fBeginTrimOffset": "272000.0",
+                      "fEndTrimOffset": "-278000.0",
+                      "fSrcDuration": "598000.0"
+                    },
+                    {
+                      "trackID": "0",
+                      "sourceID": "11999682",
+                      "fPlayAt": "-400000.0",
+                      "fBeginTrimOffset": "447975.680702383",
+                      "fEndTrimOffset": "-82000.0",
+                      "fSrcDuration": "598000.0"
+                    },
+                    {
+                      "trackID": "0",
+                      "sourceID": "11999682",
+                      "fPlayAt": "-139999.999999999",
+                      "fBeginTrimOffset": "255749.999999999",
+                      "fEndTrimOffset": "-326000.0",
+                      "fSrcDuration": "598000.0"
+                    }
+                  ]
+                },
+                {
+                  "id": "324b25f4",
+                  "type": "CAkMusicSegment",
+                  "child_ids": [
+                    "3454b54c"
+                  ],
+                  "duration_milliseconds": [
+                    "17000.0"
+                  ]
+                },
+                {
+                  "id": "3339445b",
+                  "type": "CAkMusicTrack",
+                  "clips": [
+                    {
+                      "trackID": "0",
+                      "sourceID": "3343866",
+                      "fPlayAt": "1000.0",
+                      "fBeginTrimOffset": "0.0",
+                      "fEndTrimOffset": "-590000.0",
+                      "fSrcDuration": "598000.0"
+                    },
+                    {
+                      "trackID": "0",
+                      "sourceID": "3343866",
+                      "fPlayAt": "-119000.0",
+                      "fBeginTrimOffset": "124000.0",
+                      "fEndTrimOffset": "-461994.60318672797",
+                      "fSrcDuration": "598000.0"
+                    }
+                  ]
+                },
+                {
+                  "id": "3454b54c",
+                  "type": "CAkMusicTrack",
+                  "clips": [
+                    {
+                      "trackID": "0",
+                      "sourceID": "7481117",
+                      "fPlayAt": "0.0",
+                      "fBeginTrimOffset": "0.0",
+                      "fEndTrimOffset": "-11500.0",
+                      "fSrcDuration": "13000.0"
+                    },
+                    {
+                      "trackID": "0",
+                      "sourceID": "11999682",
+                      "fPlayAt": "-255000.0",
+                      "fBeginTrimOffset": "256000.0",
+                      "fEndTrimOffset": "-326000.0",
+                      "fSrcDuration": "598000.0"
+                    }
+                  ]
+                },
+                {
+                  "id": "3464d5f6",
+                  "type": "CAkMusicRanSeqCntr",
+                  "playlist_items": [
+                    {
+                      "SegmentID": "0",
+                      "playlistItemID": "560489082",
+                      "NumChildren": "5",
+                      "eRSType": "0",
+                      "Loop": "0",
+                      "Weight": "50000",
+                      "wAvoidRepeatCount": "1",
+                      "bIsUsingWeight": "1",
+                      "bIsShuffle": "0"
+                    },
+                    {
+                      "SegmentID": "843785716",
+                      "playlistItemID": "373228403",
+                      "NumChildren": "0",
+                      "eRSType": "-1",
+                      "Loop": "1",
+                      "Weight": "50000",
+                      "wAvoidRepeatCount": "0",
+                      "bIsUsingWeight": "0",
+                      "bIsShuffle": "0"
+                    },
+                    {
+                      "SegmentID": "812060159",
+                      "playlistItemID": "94413207",
+                      "NumChildren": "0",
+                      "eRSType": "-1",
+                      "Loop": "1",
+                      "Weight": "50000",
+                      "wAvoidRepeatCount": "0",
+                      "bIsUsingWeight": "0",
+                      "bIsShuffle": "0"
+                    },
+                    {
+                      "SegmentID": "0",
+                      "playlistItemID": "348186857",
+                      "NumChildren": "3",
+                      "eRSType": "2",
+                      "Loop": "3",
+                      "Weight": "50000",
+                      "wAvoidRepeatCount": "1",
+                      "bIsUsingWeight": "1",
+                      "bIsShuffle": "0"
+                    },
+                    {
+                      "SegmentID": "812060159",
+                      "playlistItemID": "556305055",
+                      "NumChildren": "0",
+                      "eRSType": "-1",
+                      "Loop": "1",
+                      "Weight": "50000",
+                      "wAvoidRepeatCount": "0",
+                      "bIsUsingWeight": "0",
+                      "bIsShuffle": "0"
+                    },
+                    {
+                      "SegmentID": "589798832",
+                      "playlistItemID": "403098010",
+                      "NumChildren": "0",
+                      "eRSType": "-1",
+                      "Loop": "1",
+                      "Weight": "50000",
+                      "wAvoidRepeatCount": "0",
+                      "bIsUsingWeight": "0",
+                      "bIsShuffle": "0"
+                    },
+                    {
+                      "SegmentID": "254734758",
+                      "playlistItemID": "340144485",
+                      "NumChildren": "0",
+                      "eRSType": "-1",
+                      "Loop": "1",
+                      "Weight": "50000",
+                      "wAvoidRepeatCount": "0",
+                      "bIsUsingWeight": "0",
+                      "bIsShuffle": "0"
+                    },
+                    {
+                      "SegmentID": "645407979",
+                      "playlistItemID": "713121640",
+                      "NumChildren": "0",
+                      "eRSType": "-1",
+                      "Loop": "1",
+                      "Weight": "50000",
+                      "wAvoidRepeatCount": "0",
+                      "bIsUsingWeight": "0",
+                      "bIsShuffle": "0"
+                    },
+                    {
+                      "SegmentID": "0",
+                      "playlistItemID": "153332718",
+                      "NumChildren": "2",
+                      "eRSType": "2",
+                      "Loop": "2",
+                      "Weight": "50000",
+                      "wAvoidRepeatCount": "1",
+                      "bIsUsingWeight": "1",
+                      "bIsShuffle": "0"
+                    },
+                    {
+                      "SegmentID": "971113741",
+                      "playlistItemID": "995083755",
+                      "NumChildren": "0",
+                      "eRSType": "-1",
+                      "Loop": "1",
+                      "Weight": "50000",
+                      "wAvoidRepeatCount": "0",
+                      "bIsUsingWeight": "0",
+                      "bIsShuffle": "0"
+                    },
+                    {
+                      "SegmentID": "239075274",
+                      "playlistItemID": "413274806",
+                      "NumChildren": "0",
+                      "eRSType": "-1",
+                      "Loop": "1",
+                      "Weight": "50000",
+                      "wAvoidRepeatCount": "0",
+                      "bIsUsingWeight": "0",
+                      "bIsShuffle": "0"
+                    }
+                  ],
+                  "child_ids": [
+                    "0e3fffca",
+                    "0f2ef1a6",
+                    "23279db0",
+                    "267824eb",
+                    "30670dff",
+                    "324b25f4",
+                    "39c47f6b",
+                    "39e2050d"
+                  ]
+                },
+                {
+                  "id": "35884fa4",
+                  "type": "CAkMusicTrack",
+                  "clips": [
+                    {
+                      "trackID": "0",
+                      "sourceID": "7481117",
+                      "fPlayAt": "0.0",
+                      "fBeginTrimOffset": "0.0",
+                      "fEndTrimOffset": "0.0",
+                      "fSrcDuration": "13000.0"
+                    }
+                  ]
+                },
+                {
+                  "id": "39c47f6b",
+                  "type": "CAkMusicSegment",
+                  "child_ids": [
+                    "166eccdc"
+                  ],
+                  "duration_milliseconds": [
+                    "16000.0"
+                  ]
+                },
+                {
+                  "id": "39e2050d",
+                  "type": "CAkMusicSegment",
+                  "child_ids": [
+                    "12ec2a68",
+                    "3e7113c1"
+                  ],
+                  "duration_milliseconds": [
+                    "120128.5580618254"
+                  ]
+                },
+                {
+                  "id": "3e7113c1",
+                  "type": "CAkMusicTrack",
+                  "clips": [
+                    {
+                      "trackID": "0",
+                      "sourceID": "3343866",
+                      "fPlayAt": "-139874.999999999",
+                      "fBeginTrimOffset": "139962.903564082",
+                      "fEndTrimOffset": "-426000.0",
+                      "fSrcDuration": "598000.0"
+                    },
+                    {
+                      "trackID": "0",
+                      "sourceID": "3343866",
+                      "fPlayAt": "-247874.999999999",
+                      "fBeginTrimOffset": "256000.0",
+                      "fEndTrimOffset": "-234000.0",
+                      "fSrcDuration": "598000.0"
+                    },
+                    {
+                      "trackID": "0",
+                      "sourceID": "3343866",
+                      "fPlayAt": "-15875.0",
+                      "fBeginTrimOffset": "112000.0",
+                      "fEndTrimOffset": "-461996.441938175",
+                      "fSrcDuration": "598000.0"
+                    }
+                  ]
+                }
+              ],
+              "unresolved_object_ids": []
+            }
+          ],
+          "sets_music_active_state": true
+        },
+        {
+          "index": 8,
+          "mask_bit": 256,
+          "value_hash": "d08fdca9",
+          "predicate_reference": {
+            "key": "1142d37d",
+            "packed": "3a000026"
+          },
+          "predicate_sensor": {
+            "registry": "1142d37d",
+            "family": 58,
+            "index": 38
+          },
+          "switch_group": "4a467c68",
+          "switch_value": "44ed3f64",
+          "descriptor": "80cc12e0",
+          "choice_offset": 624,
+          "action_offset": 752,
+          "paths": [
+            {
+              "keys": [
+                "44ed3f64",
+                "2ca33bdb"
+              ],
+              "audio_node_id": "06f736c1",
+              "leaf_index": 12,
+              "media": [
+                {
+                  "media_id": "0072271d",
+                  "reference": "7481117.wav",
+                  "wav_sha256": "067e36fffb1d21cecb3599096f27313bc667d9d71f79d98499938df3447f0985",
+                  "duration_seconds": 13.0,
+                  "sample_rate": 48000,
+                  "channels": 2
+                },
+                {
+                  "media_id": "00b719c2",
+                  "reference": "11999682.wav",
+                  "wav_sha256": "8f3eaa551b62b680ad3bc4a60da6e02aaad3e436ca1c65242f8d0998ff4ae739",
+                  "duration_seconds": 598.0,
+                  "sample_rate": 48000,
+                  "channels": 2
+                },
+                {
+                  "media_id": "02d3b2e2",
+                  "reference": "47428322.wav",
+                  "wav_sha256": "9e7f6cfdb7b062ec77e2cf4902e205d408c71066196bb00c210c8d863548cea8",
+                  "duration_seconds": 598.0,
+                  "sample_rate": 48000,
+                  "channels": 2
+                }
+              ],
+              "objects": [
+                {
+                  "id": "031daccc",
+                  "type": "CAkMusicSegment",
+                  "child_ids": [
+                    "1de51d40",
+                    "3b2a769b"
+                  ],
+                  "duration_milliseconds": [
+                    "31000.0"
+                  ]
+                },
+                {
+                  "id": "06f736c1",
+                  "type": "CAkMusicRanSeqCntr",
+                  "playlist_items": [
+                    {
+                      "SegmentID": "0",
+                      "playlistItemID": "910533821",
+                      "NumChildren": "2",
+                      "eRSType": "1",
+                      "Loop": "1",
+                      "Weight": "50000",
+                      "wAvoidRepeatCount": "1",
+                      "bIsUsingWeight": "1",
+                      "bIsShuffle": "0"
+                    },
+                    {
+                      "SegmentID": "52276428",
+                      "playlistItemID": "471886163",
+                      "NumChildren": "0",
+                      "eRSType": "-1",
+                      "Loop": "1",
+                      "Weight": "50000",
+                      "wAvoidRepeatCount": "0",
+                      "bIsUsingWeight": "0",
+                      "bIsShuffle": "0"
+                    },
+                    {
+                      "SegmentID": "678384031",
+                      "playlistItemID": "19640036",
+                      "NumChildren": "0",
+                      "eRSType": "-1",
+                      "Loop": "1",
+                      "Weight": "50000",
+                      "wAvoidRepeatCount": "0",
+                      "bIsUsingWeight": "0",
+                      "bIsShuffle": "0"
+                    }
+                  ],
+                  "child_ids": [
+                    "031daccc",
+                    "286f519f"
+                  ]
+                },
+                {
+                  "id": "1ae77395",
+                  "type": "CAkMusicTrack",
+                  "clips": [
+                    {
+                      "trackID": "0",
+                      "sourceID": "7481117",
+                      "fPlayAt": "0.0",
+                      "fBeginTrimOffset": "0.0",
+                      "fEndTrimOffset": "0.0",
+                      "fSrcDuration": "13000.0"
+                    }
+                  ]
+                },
+                {
+                  "id": "1de51d40",
+                  "type": "CAkMusicTrack",
+                  "clips": [
+                    {
+                      "trackID": "0",
+                      "sourceID": "47428322",
+                      "fPlayAt": "989.982320099953",
+                      "fBeginTrimOffset": "0.0",
+                      "fEndTrimOffset": "-568000.0",
+                      "fSrcDuration": "598000.0"
+                    }
+                  ]
+                },
+                {
+                  "id": "286f519f",
+                  "type": "CAkMusicSegment",
+                  "child_ids": [
+                    "1ae77395",
+                    "3063f083"
+                  ],
+                  "duration_milliseconds": [
+                    "31000.0"
+                  ]
+                },
+                {
+                  "id": "3063f083",
+                  "type": "CAkMusicTrack",
+                  "clips": [
+                    {
+                      "trackID": "0",
+                      "sourceID": "47428322",
+                      "fPlayAt": "1000.0",
+                      "fBeginTrimOffset": "0.0",
+                      "fEndTrimOffset": "-568000.0",
+                      "fSrcDuration": "598000.0"
+                    }
+                  ]
+                },
+                {
+                  "id": "3b2a769b",
+                  "type": "CAkMusicTrack",
+                  "clips": [
+                    {
+                      "trackID": "0",
+                      "sourceID": "7481117",
+                      "fPlayAt": "0.0",
+                      "fBeginTrimOffset": "0.0",
+                      "fEndTrimOffset": "-11893.50252198533",
+                      "fSrcDuration": "13000.0"
+                    },
+                    {
+                      "trackID": "0",
+                      "sourceID": "11999682",
+                      "fPlayAt": "-579000.000000001",
+                      "fBeginTrimOffset": "579989.982320101",
+                      "fEndTrimOffset": "0.0",
+                      "fSrcDuration": "598000.0"
+                    }
+                  ]
+                }
+              ],
+              "unresolved_object_ids": []
+            }
+          ],
+          "sets_music_active_state": true
+        }
+      ],
+      "limits": [
+        "Native row/flag interpretation from shared-f11-native/native-contract.json.",
+        "Branch paths/media membership do not establish gameplay trigger, actual eligibility, audible playback, or source clock onset.",
+        "Clip offsets/durations are native Wwise milliseconds, never fitted server delays.",
+        "F11 handle close is distinct from explicit authored ending selection; bank secondary actions are separately reported."
+      ]
+    }
+  ]
+}

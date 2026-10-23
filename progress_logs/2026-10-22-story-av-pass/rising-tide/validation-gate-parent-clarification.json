@@ -1,0 +1,42 @@
+{
+  "scope": "One affected selected-writer test only; production source unchanged",
+  "command": "go test -json ./v2/internal/bap -run ^TestRisingTideGateRefightWritesFreshFiveWithoutResettingSupport$ -count=1",
+  "runs": [
+    {
+      "log": "gate-parent-writer-tests.jsonl.gz",
+      "sha256": "c175a3aea7591103a5d18c3f20fb2140cd49bc2640a5780990da640623b16726",
+      "status": "pass",
+      "tests": [
+        "TestRisingTideGateRefightWritesFreshFiveWithoutResettingSupport"
+      ]
+    },
+    {
+      "log": "gate-parent-writer-restored-tests.jsonl.gz",
+      "sha256": "28f4803dd730d2159f11e33b3ccc1fb0457f56ade9f9ef5a0f2f74be186cb6c0",
+      "status": "pass",
+      "tests": [
+        "TestRisingTideGateRefightWritesFreshFiveWithoutResettingSupport"
+      ]
+    }
+  ],
+  "control": {
+    "control": "restart zero-demand gate1 F1 parent along with F2 refight",
+    "status": "expected behavior failure",
+    "returncode": 1,
+    "production_source_restored_sha256": "fb4c078dcbea88974c71c28e6335b0ee342df4c45275e8d41edf42c73ff60d1f",
+    "failed_tests": [
+      "TestRisingTideGateRefightWritesFreshFiveWithoutResettingSupport"
+    ],
+    "assertion": "fixed F2 renewal changed its retained zero-demand F1 parent authority"
+  },
+  "checks": [
+    "gofmt and scoped git diff --check pass",
+    "All2466 prior tested source files checked: only the expanded gate recovery test differs.",
+    "All133 earlier artifact hashes remain unchanged."
+  ],
+  "old_full_validation": "validation-gate-lifecycle-final.json",
+  "limits": [
+    "No repeated broad tests/server build needed: changed test assertions only; previous105-case/build receipts remain exact history.",
+    "The affected test is part of the existing105-case scope, not an additional distinct test to add to that total."
+  ]
+}

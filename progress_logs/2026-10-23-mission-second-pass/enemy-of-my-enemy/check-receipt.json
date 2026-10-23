@@ -1,0 +1,74 @@
+[
+  {
+    "label": "focused-candidate",
+    "command": [
+      "go",
+      "test",
+      "./v2/internal/bap",
+      "./v2/internal/game",
+      "-run",
+      "EnemyOfMyEnemy",
+      "-count=1",
+      "-v"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "elapsed_seconds": 39.078,
+    "log_sha256": "ab19e1928790e35e1637f25159f251f5e45d2c93e26e587b58c641f438dc0b17",
+    "binding_sha256": "03072086b10bb318330de8d6db98e9956687140ccebc7a979d8aa3e27c716b42",
+    "production_script_sha256": "2e15a306ed1cf28703cf9ae842c7a1336a3830fb0e3e76f57241728d9ca39705"
+  },
+  {
+    "label": "wrong-cue15-control",
+    "command": [
+      "go",
+      "test",
+      "./v2/internal/bap",
+      "-run",
+      "^TestEnemyOfMyEnemySecondPass",
+      "-count=1",
+      "-v"
+    ],
+    "exit_code": 1,
+    "expected_exit": 1,
+    "elapsed_seconds": 37.466,
+    "log_sha256": "2202205c58b13ed4820cfd1946f0cb0a04bdec00b551a29fc59fc6d01746fbf9",
+    "binding_sha256": "9907ec133e8b2f99c58eb84e5509c9bb19b8bc7dded2559860c01e98e6fb5ac0",
+    "production_script_sha256": "2e15a306ed1cf28703cf9ae842c7a1336a3830fb0e3e76f57241728d9ca39705"
+  },
+  {
+    "label": "focused-final",
+    "command": [
+      "go",
+      "test",
+      "./v2/internal/bap",
+      "./v2/internal/game",
+      "-run",
+      "EnemyOfMyEnemy",
+      "-count=1",
+      "-v"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "elapsed_seconds": 4.79,
+    "log_sha256": "45943c088211c2f99552006089f7b9dd72e323d3b544dcd9ae4572908307453b",
+    "binding_sha256": "03072086b10bb318330de8d6db98e9956687140ccebc7a979d8aa3e27c716b42",
+    "production_script_sha256": "2e15a306ed1cf28703cf9ae842c7a1336a3830fb0e3e76f57241728d9ca39705"
+  },
+  {
+    "label": "production-build",
+    "command": [
+      "go",
+      "build",
+      "-o",
+      "/tmp/d1-mission-second-pass-20261023/enemy-of-my-enemy/d1-v2-server",
+      "./v2/cmd/d1-v2-server"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "elapsed_seconds": 13.256,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "binding_sha256": "03072086b10bb318330de8d6db98e9956687140ccebc7a979d8aa3e27c716b42",
+    "production_script_sha256": "2e15a306ed1cf28703cf9ae842c7a1336a3830fb0e3e76f57241728d9ca39705"
+  }
+]

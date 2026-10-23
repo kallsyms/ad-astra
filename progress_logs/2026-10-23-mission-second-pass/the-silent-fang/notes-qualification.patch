@@ -1,0 +1,18 @@
+--- a/notes/the-silent-fang-mission.md
++++ b/notes/the-silent-fang-mission.md
+@@ -53,6 +53,15 @@
+ policy assignment, selected groups and ordering are reconstructed. Two drop-B
+ groups carry named choices without AI identity initializers; these and transport
+ pilots are retained registrations but are not required actor kill quotas.
++
++Those two drop-B templates, `80cc0d88` and `80cc2b84`, do contain typed AI
++definition components (`80cc0d8a` and `80cc2b85`). Both reference compiled AI
++`80cc2d8d`, also used by the final Fang template. The missing placement-level
++identity overrides therefore do not establish that they are non-AI props. Their
++ordinary activation and selected identities remain unresolved; this correction
++does not activate them or add required kill quotas. The October23
++[source and recording review](../progress_logs/2026-10-23-mission-second-pass/the-silent-fang/README.md)
++preserves the earlier report and records the narrower evidence.
+ 
+ The [historical retail guide](https://www.gamerguides.com/destiny/guide/dlc-house-of-wolves/missions-6/the-silent-fang)
+ corroborates the Divide/Breach/exterior route and completion after the final

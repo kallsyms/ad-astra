@@ -1,0 +1,68 @@
+{
+  "controls": [
+    {
+      "name": "remove-baron-near",
+      "mutation_source": "v2/internal/game/scripts/shrine_oryx.js",
+      "mutation_sha256": "2e8671bfb53c1c0f3390204064a15c483b7ca6403a20cfaa07077059802a191b",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestShrineOryxAVRuntimeLedger$",
+        "-count=1",
+        "-timeout",
+        "90s",
+        "-json"
+      ],
+      "exit_code": 0,
+      "expected_exit": 0,
+      "log": "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/shrine-oryx/remove-baron-near.log",
+      "log_sha256": "1bf1c745fa652874f911b0e59df39912da8e697b205933f9f03a06c36faed594",
+      "restored_sha256": "19e3e84312de99d8c47080ac5725a23236bf907b1d57b8658d133497e56c83f1"
+    },
+    {
+      "name": "premature-reactor-4",
+      "mutation_source": "v2/internal/game/scripts/shrine_oryx.js",
+      "mutation_sha256": "9cfb909d4bed577edc7adb406bfab84dc6a1056c6e46e2dc11fe3c2af5cbbd32",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestShrineOryxAVMusicWaitsForChamberAndRetainsAgeAcrossChoiceChange$",
+        "-count=1",
+        "-timeout",
+        "90s",
+        "-json"
+      ],
+      "exit_code": 1,
+      "expected_exit": 1,
+      "log": "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/shrine-oryx/premature-reactor-4.log",
+      "log_sha256": "e124393562cbd6461d88ee3717f71514784057dc74f2104aba78166e15246668",
+      "restored_sha256": "19e3e84312de99d8c47080ac5725a23236bf907b1d57b8658d133497e56c83f1"
+    },
+    {
+      "name": "remove-cold-allocation",
+      "mutation_source": "v2/internal/bap/shrine_oryx_av_population.go",
+      "mutation_sha256": "c18128b9f72c0ea6cd1853d3491aeea882b0057dfc4f8be4a13884de96d75395",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestShrineOryxAVColdEarnedRestoreAllocatesOnceWithoutHistoricalVoice$",
+        "-count=1",
+        "-timeout",
+        "90s",
+        "-json"
+      ],
+      "exit_code": 1,
+      "expected_exit": 1,
+      "log": "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/shrine-oryx/remove-cold-allocation.log",
+      "log_sha256": "ca0055e1bee674e5c0802e15348878296d49a11a80996b8736c605c433ee9bc4",
+      "restored_sha256": "915f8f029503dea0b9fd388347d18f753f2cffae6737ef113393366f3ab820ad"
+    }
+  ],
+  "all_original_sources_restored": true
+}

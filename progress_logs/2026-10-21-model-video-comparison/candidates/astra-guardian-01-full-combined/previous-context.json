@@ -1,0 +1,226 @@
+{
+  "evidence_status": "Previous chunk model output, not independently verified ground truth. Re-evaluate inferred map IDs and causal explanations against current imagery.",
+  "last_location": {
+    "time_seconds": 109,
+    "region": "Mars cinematic rocky rise; preceding wide shots establish the setting",
+    "map_bubble": null,
+    "visible_landmarks": [
+      "Gold-tinted helmet visor in close-up",
+      "Hazy ochre background with faint distant terrain",
+      "Broken rocks and three explorers on a rise in the immediately preceding shots"
+    ],
+    "player_xyz": null,
+    "uncertainty": [
+      "This is the last visible cinematic setting, not an established player location.",
+      "No destination or object beyond the rise is revealed.",
+      "No frame at second 110 is supplied."
+    ]
+  },
+  "recent_events": [
+    {
+      "id": "e23",
+      "start_seconds": 90,
+      "end_seconds": 94,
+      "kind": "cinematic",
+      "description": "The explorers climb increasingly rocky ground. Side and frontal views show them stepping uphill between scattered rocks, with one maintaining the lead.",
+      "evidence_frames": [
+        90,
+        91,
+        92,
+        93,
+        94
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Individual continuity across shots is uncertain because the suits are similar."
+      ]
+    },
+    {
+      "id": "e24",
+      "start_seconds": 95,
+      "end_seconds": 96,
+      "kind": "cinematic",
+      "description": "From behind the following explorers, the leader is visible on a higher rock holding a rifle-like weapon and lifting its barrel upward.",
+      "evidence_frames": [
+        95,
+        96
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "No shot, target, enemy or combat outcome is visible."
+      ]
+    },
+    {
+      "id": "e25",
+      "start_seconds": 97,
+      "end_seconds": 97,
+      "kind": "environment",
+      "description": "A wide cut reveals a steep, broken rocky escarpment with a lower valley and distant peak to the left.",
+      "evidence_frames": [
+        97
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Its exact relation to the preceding rock ledge is not registered."
+      ]
+    },
+    {
+      "id": "e26",
+      "start_seconds": 98,
+      "end_seconds": 100,
+      "kind": "cinematic",
+      "description": "A visor-framed viewpoint first looks across the slope with a companion partly visible at left, then tips down toward nearby rock and the wearer's suited arms.",
+      "evidence_frames": [
+        98,
+        99,
+        100
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The motion suggests negotiating rough footing; a stumble or fall is not proven. The first-person framing does not establish player control."
+      ]
+    },
+    {
+      "id": "e27",
+      "start_seconds": 101,
+      "end_seconds": 102,
+      "kind": "cinematic",
+      "description": "A close-up shows boots stepping through loose soil on an incline. A wide shot then places three small figures along the upper part of a steep rock face.",
+      "evidence_frames": [
+        101,
+        102
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The cut does not show a continuous climb between those positions."
+      ]
+    },
+    {
+      "id": "e28",
+      "start_seconds": 103,
+      "end_seconds": 104,
+      "kind": "cinematic",
+      "description": "An explorer in the foreground turns their helmet toward the camera while two companions approach behind across rocky ground; one companion carries a rifle-like weapon.",
+      "evidence_frames": [
+        103,
+        104
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "No visible object establishes what prompted the head turn."
+      ]
+    },
+    {
+      "id": "e29",
+      "start_seconds": 105,
+      "end_seconds": 106,
+      "kind": "cinematic",
+      "description": "A distant view shows the group continuing up a broad diagonal hillside, with the terrain rising toward screen right and a deep valley to the left.",
+      "evidence_frames": [
+        105,
+        106
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "No coordinate frame, path length or physical trigger boundary can be recovered."
+      ]
+    },
+    {
+      "id": "e30",
+      "start_seconds": 107,
+      "end_seconds": 109,
+      "kind": "cinematic",
+      "description": "The three explorers reach a broken rocky rise. The central figure stands higher while companions remain lower among the rocks. The interval ends on a close-up of a gold-tinted helmet visor.",
+      "evidence_frames": [
+        107,
+        108,
+        109
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Their destination or the subject of their attention is not revealed before the supplied frames end."
+      ]
+    }
+  ],
+  "recent_movement": [
+    {
+      "start_seconds": 90,
+      "end_seconds": 97,
+      "description": "The group climbs from the plain into uneven rocky slopes. A leader gains a higher rock while the other two approach from below. The next landscape shot shows a larger escarpment.",
+      "region": "Mars cinematic rocky ascent",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        90,
+        92,
+        93,
+        95,
+        96,
+        97
+      ],
+      "uncertainty": [
+        "No proof connects the higher rock to a particular point on the wide escarpment.",
+        "Weapon carriage is not evidence of combat or an encounter trigger."
+      ]
+    },
+    {
+      "start_seconds": 98,
+      "end_seconds": 104,
+      "description": "Visor-framed shots look across and down the slope; boots then step through loose ground. A distant view places the three along a steep face, followed by a closer view of two companions approaching a foreground explorer.",
+      "region": "Mars cinematic rocky ascent",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        98,
+        99,
+        100,
+        101,
+        102,
+        103,
+        104
+      ],
+      "uncertainty": [
+        "The viewpoint wearer cannot be reliably tracked between edits.",
+        "The downward camera movement does not prove falling or a player movement command."
+      ]
+    },
+    {
+      "start_seconds": 105,
+      "end_seconds": 109,
+      "description": "The explorers continue diagonally uphill toward screen right, then reach a rocky rise where one stands higher than the companions. The final shot isolates a helmet against the hazy landscape.",
+      "region": "Mars cinematic rocky rise",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        105,
+        106,
+        107,
+        108,
+        109
+      ],
+      "uncertainty": [
+        "The far side of the rise and any destination beyond it remain unseen.",
+        "No player-controlled avatar or registered camera pose is established."
+      ]
+    }
+  ],
+  "unresolved": [
+    "The initial white emblem at seconds 1\u201310 cannot be confidently classified as game-native or recording-added from the supplied evidence.",
+    "The initiating condition for the Mars cinematic is unseen. Its first visible frame does not identify when native playback was armed or started.",
+    "geometry/index.json provides the Cosmodrome highway as the known playable start, map 14, with an intro cinematic preceding play. That supplied context does not identify the visible Mars sequence as map 14.",
+    "Two inspected cinematic candidates are 992bb471:6:1, cosmo_m0_phase00_highway_intro.pf_104_res._cinematic, placed_tag 80cb8d52, config_tag 80cb8d56; and 992bb471:6:2, cosmo_m0_phase00_highway_intro.pf_104_res_fp._cinematic, placed_tag 80cb8d53, config_tag 80cb8d57. Both are cinematic family 6, key 992bb471, under object 80cb8d51 and phase 00bc0bb1, with scope state_hash 00bc0bb1, map_bubble 14, state_index 1; their controller placement map is -1 and remains unresolved. Their inspected definitions provide no verified resource binding to these Mars shots. Neither controller is assigned to an observed event.",
+    "G168 is the authored skeleton object origin in map 14, phase 00bc0bb1, scope state_hash 00bc0bb1/state_index 1, controller 992bb471:4:0, source_tag 80cb8d66, template 80cb8d67. No matching skeleton landmark is visible here. Its origin is neither a measured player position nor an anchor for the Mars terrain.",
+    "The index states that sequence metadata is not provided, while sequence-metadata.json and sequence-bindings.json are present. Their contents were treated as supplied static evidence with explicit playback limitations, not as proof of execution or displayed dialogue.",
+    "The wrist-display action, hand gesture, weapon lift and final head turn have visible ordering but no established mission-trigger semantics.",
+    "No spatial sensor entry, controller activation, actor spawn, gameplay prerequisite completion or map transition can be reconstructed from this interval alone."
+  ]
+}

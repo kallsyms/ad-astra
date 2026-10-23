@@ -171,6 +171,12 @@ func siegeOfTheWarmindObjective(id string) ([]storySensorCommand, error) {
 }
 
 func siegeOfTheWarmindEffects(command game.Command, snapshot map[string]any) ([]storySensorCommand, error) {
+	if command.Type == "encounter.activate" && (command.Objective == "recover-omnigul" || command.Objective == "recover-might") {
+		return siegeOfTheWarmindRecoverActor(command.Objective[len("recover-"):], snapshot)
+	}
+	if command.Type == "encounter.activate" && (command.Objective == "music-state" || command.Objective == "music-stop") {
+		return siegeOfTheWarmindMusicCommands(snapshot, command.Objective == "music-stop"), nil
+	}
 	if commands, handled := earthMoonPresentationCommands("siege-warmind", command); handled {
 		return commands, nil
 	}

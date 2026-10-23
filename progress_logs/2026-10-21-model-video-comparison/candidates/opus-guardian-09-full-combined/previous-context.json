@@ -1,0 +1,259 @@
+{
+  "evidence_status": "Previous chunk model output, not independently verified ground truth. Re-evaluate inferred map IDs and causal explanations against current imagery.",
+  "last_location": {
+    "time_seconds": 909,
+    "region": null,
+    "map_bubble": null,
+    "visible_landmarks": [
+      "Black loading screen with a hexagonal glyph at lower right"
+    ],
+    "player_xyz": null,
+    "uncertainty": [
+      "The mission has ended, and the next destination has not been shown yet.",
+      "The last in-world player shot is at 850 (transmat out of the hangar, inferred to be bubble 13)."
+    ]
+  },
+  "recent_events": [
+    {
+      "id": "e15",
+      "start_seconds": 857,
+      "end_seconds": 858,
+      "kind": "enemy_appearance",
+      "description": "High shot of a pillared hangar floor with the round white machine and a red tank. A tall Fallen and at least three smaller Fallen (Dreg-like) move across the floor after the ship has left.",
+      "evidence_frames": [
+        857,
+        858
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "These are cinematic actors. Their entry is not a gameplay spawn and does not show that gameplay Fallen survived.",
+        "The room is the same hangar only by inference from matching props."
+      ]
+    },
+    {
+      "id": "e16",
+      "start_seconds": 859,
+      "end_seconds": 863,
+      "kind": "cinematic",
+      "description": "Exterior shots. A long sheds or wall complex and rooftops appear, and the jumpship flies low over them with engines firing (859\u2013863). Subtitle paraphrase (860\u2013862): they can come back for them later, and now it is time to go home.",
+      "evidence_frames": [
+        859,
+        860,
+        861,
+        862,
+        863
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "'Them' is unresolved from the subtitle alone."
+      ]
+    },
+    {
+      "id": "e17",
+      "start_seconds": 864,
+      "end_seconds": 871,
+      "kind": "cinematic",
+      "description": "A hooded, cloaked figure with a rifle, not the white-armoured player Titan, stands on a rooftop or ledge watching the ship shrink toward the clouds and distant towers. The picture fades to dark from 870 to 871.",
+      "evidence_frames": [
+        864,
+        865,
+        866,
+        867,
+        868,
+        869,
+        870,
+        871
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The figure's identity is not established by any on-screen text."
+      ]
+    },
+    {
+      "id": "e18",
+      "start_seconds": 872,
+      "end_seconds": 876,
+      "kind": "loading",
+      "description": "The screen is fully black (872\u2013874), then a white hexagonal loading glyph appears at lower right (875\u2013876) with a faint image showing through.",
+      "evidence_frames": [
+        872,
+        873,
+        874,
+        875,
+        876
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e19",
+      "start_seconds": 877,
+      "end_seconds": 881,
+      "kind": "menu",
+      "description": "A post-mission menu background fades in with a spinner (877). Then an ADVANCEMENT screen appears showing the Titan model, Striker upgrades 'Flashbang Grenade' (its icon gains a green ring and '+' marker by 879) and 'Lift' (a progress arc), and Bounties: none active. The screen slides out at 881.",
+      "evidence_frames": [
+        877,
+        878,
+        879,
+        880,
+        881
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Whether the Flashbang upgrade unlocked during this mission or was only shown as available cannot be told from these frames alone."
+      ]
+    },
+    {
+      "id": "e20",
+      "start_seconds": 882,
+      "end_seconds": 887,
+      "kind": "menu",
+      "description": "ACTIVITY REWARDS screen. Player row 'OptimusPrimeDLG', level indicator 2, with 53 kills, 10 precision kills and 0 deaths. Reward icons animate in (883\u2013886) and resolve to a ship thumbnail plus one more engram-style icon. A footer appears at 887 with Advancement, a 'Y CONTINUE' prompt and Mission Summary.",
+      "evidence_frames": [
+        882,
+        883,
+        884,
+        885,
+        886,
+        887
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The second reward icon's content is not shown."
+      ]
+    },
+    {
+      "id": "e21",
+      "start_seconds": 888,
+      "end_seconds": 892,
+      "kind": "interaction",
+      "description": "The cursor hovers over the ship reward and a tooltip shows 'ARCADIA CLASS JUMPSHIP', Ship, with flavour text. The circular indicator by CONTINUE fills over 889\u2013892, which looks like a hold-to-continue input.",
+      "evidence_frames": [
+        888,
+        889,
+        890,
+        891,
+        892
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The ring fill is taken to mean the player is holding the button; the button press itself is not visible."
+      ]
+    },
+    {
+      "id": "e22",
+      "start_seconds": 893,
+      "end_seconds": 909,
+      "kind": "loading",
+      "description": "Black loading screen with an animated hexagonal glyph at lower right through the end of the interval. A reward icon flies in at 897, then an 'Arcadia Class Jumpship' item notification with a thumbnail shows at upper right (898\u2013903) and disappears by 904. The glyph keeps animating to 909.",
+      "evidence_frames": [
+        893,
+        894,
+        895,
+        896,
+        897,
+        898,
+        899,
+        900,
+        901,
+        902,
+        903,
+        904,
+        905,
+        906,
+        907,
+        908,
+        909
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The destination (presumably a social space or orbit) is not visible within the interval."
+      ]
+    }
+  ],
+  "recent_movement": [
+    {
+      "start_seconds": 790,
+      "end_seconds": 856,
+      "description": "Cutscene only, with no player control. The Guardian is placed by authored camera shots on the hangar floor under the suspended jumpship, next to the round white machine and the yellow cargo-lift frame. At 850 they are transmatted aboard, and the ship climbs out through the roof opening. Camera framing is not a player pose.",
+      "region": "Hangar with the suspended jumpship (cinematic)",
+      "map_bubble": 13,
+      "feature_ids": [
+        "G137",
+        "G138",
+        "G139"
+      ],
+      "controller_ids": [
+        "992bb471:6:29"
+      ],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        797,
+        800,
+        811,
+        813,
+        825,
+        829,
+        849,
+        850,
+        853
+      ],
+      "uncertainty": [
+        "Map 13 is inferred from the hangar or ship props seen in the previous chunk and from the o_ship (G137, 062dd95d:4:2, origin about [74.5,-573.6,9.9]) and obj_placement_m0_m05._object (G139, 062dd95d:4:13) records, which are bubble 13 state 194d9275. The bubble state is not observed.",
+        "Controller 992bb471:6:29 (cosmo_m0_phase04_outro.pf_105_cto._cinematic, scope bubble 13 state 439d9d22 index 1) is a name-level candidate for this cutscene, not a proven binding."
+      ]
+    },
+    {
+      "start_seconds": 857,
+      "end_seconds": 871,
+      "description": "Cinematic cutaways: the hangar floor with Fallen (857\u2013858), then exterior rooftops or wall sheds as the ship flies away, then a hooded figure on a ledge. None of these is the player's position.",
+      "region": "Exterior over the walled complex (cinematic)",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        857,
+        859,
+        862,
+        865
+      ],
+      "uncertainty": [
+        "The exterior shots may be outside any mission bubble in the atlas."
+      ]
+    },
+    {
+      "start_seconds": 872,
+      "end_seconds": 909,
+      "description": "Mission end: loading, then post-game Advancement and Activity Rewards menus, then loading to the next destination. There is no in-world location.",
+      "region": null,
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        872,
+        878,
+        883,
+        888,
+        893,
+        905
+      ],
+      "uncertainty": [
+        "Next destination unknown."
+      ]
+    }
+  ],
+  "unresolved": [
+    "What native trigger starts cosmo_m0_phase04_outro.pf_105_cto._cinematic (992bb471:6:29), and whether that controller is the cutscene seen.",
+    "Whether the phase change to 439d9d22 (bubble 13, state index 1) follows obj_m0_m04b completion directly.",
+    "Which sequence resources carry the outro subtitle lines. None match in sequence-metadata.json.",
+    "Whether the Fallen in the cutscene (846\u2013848, 857\u2013858) correspond to any gameplay encounter state.",
+    "Who the hooded figure at 864\u2013871 is (not established from on-screen evidence).",
+    "Whether the Flashbang Grenade upgrade unlocked from this mission's XP.",
+    "Whether activity completion is flagged at the start of the cinematic or at its end."
+  ]
+}

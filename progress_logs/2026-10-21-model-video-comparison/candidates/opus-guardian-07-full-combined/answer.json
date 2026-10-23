@@ -1,0 +1,1166 @@
+{
+  "events": [
+    {
+      "id": "e01",
+      "start_seconds": 690,
+      "end_seconds": 695,
+      "kind": "combat",
+      "description": "This continues the fight in the snowy yard in front of a garage. A Dreg body ragdolls on the snow at 690. The player then fires at a Dreg labelled in the open garage doorway beside a rusted yellow truck (damage number 21 at 693). The Dreg retreats or stays inside the dark doorway (694\u2013695). A weapon reload animation plays at 695.",
+      "evidence_frames": [
+        690,
+        691,
+        692,
+        693,
+        694,
+        695
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Whether every member of the yard group died is not shown.",
+        "This is the same engagement as the previous chunk's garage-front combat. The previous chunk's event IDs are not reused here."
+      ]
+    },
+    {
+      "id": "e02",
+      "start_seconds": 696,
+      "end_seconds": 699,
+      "kind": "combat",
+      "description": "The player enters the dark garage interior (wooden crates, a red tarp-covered vehicle, debris). A labelled Dreg is at point-blank range at 698. A hit with the number 107 shows at 699. The primary auto rifle shows 0 rounds in the magazine.",
+      "evidence_frames": [
+        696,
+        697,
+        698,
+        699
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The Dreg's death is inferred from the large hit and its absence afterward. No corpse is clearly framed."
+      ]
+    },
+    {
+      "id": "e03",
+      "start_seconds": 700,
+      "end_seconds": 706,
+      "kind": "menu",
+      "description": "A 'LEVEL UP / LEVEL 2' banner appears immediately after the close-range kill. A small engram-like icon shows near the ammo HUD at 701.",
+      "evidence_frames": [
+        700,
+        701,
+        702,
+        703,
+        704,
+        705,
+        706
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Most likely caused by accumulated XP from the kill, not a mission script."
+      ]
+    },
+    {
+      "id": "e04",
+      "start_seconds": 701,
+      "end_seconds": 707,
+      "kind": "movement",
+      "description": "The auto rifle is reloaded (25/227 at 701). The player then switches to a second weapon that reloads incrementally from 0 to 5 while crossing a grated floor, climbing metal stairs toward an orange-lit doorway, and reaching a peach/orange-walled room with a white door.",
+      "evidence_frames": [
+        701,
+        702,
+        703,
+        704,
+        705,
+        706,
+        707
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The weapon type is read from HUD silhouettes only."
+      ]
+    },
+    {
+      "id": "e05",
+      "start_seconds": 702,
+      "end_seconds": 707,
+      "kind": "dialogue_subtitle",
+      "description": "A Ghost speaker icon appears at top right, labelled 'GHOST' from 704. The subtitle paraphrases as: the Ghost detects an old jumpship that could get them out.",
+      "evidence_frames": [
+        702,
+        703,
+        704,
+        705,
+        706,
+        707
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The text matches catalog sequence seq_d_o5_10 (binding 3c2f5ed5 family 5 index 30, resource 80cb917d, duration 4.156 s). The roughly 6 s on screen is consistent with 1 fps sampling plus fade."
+      ]
+    },
+    {
+      "id": "e06",
+      "start_seconds": 707,
+      "end_seconds": 712,
+      "kind": "objective",
+      "description": "An objective notice 'FIND THE SHIP' (with a details hint) appears at the upper left with a white diamond waypoint. The waypoint is at right of center at 707 and left of center at 709\u2013711, guiding the player through doorways.",
+      "evidence_frames": [
+        707,
+        708,
+        709,
+        710,
+        711,
+        712
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The native objective controller is not identified from imagery. Candidates are in the causal hypotheses."
+      ]
+    },
+    {
+      "id": "e07",
+      "start_seconds": 708,
+      "end_seconds": 712,
+      "kind": "menu",
+      "description": "An 'UPGRADE UNLOCKED' notice with an item icon appears while the player moves through orange-walled rooms.",
+      "evidence_frames": [
+        708,
+        709,
+        710,
+        711,
+        712
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Probably a progression unlock linked to reaching Level 2, not a mission trigger."
+      ]
+    },
+    {
+      "id": "e08",
+      "start_seconds": 709,
+      "end_seconds": 712,
+      "kind": "environment",
+      "description": "Orange flashes or fire are visible in a doorway ahead (709), beside crates (710) and at the far right (712). They are consistent with Fallen weapon fire or an ambient fire source in the next room.",
+      "evidence_frames": [
+        709,
+        710,
+        712
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "Enemy fire and an ambient flame prop cannot be told apart. No labelled enemy is visible until 713."
+      ]
+    },
+    {
+      "id": "e09",
+      "start_seconds": 711,
+      "end_seconds": 718,
+      "kind": "environment",
+      "description": "A location banner appears at the lower left: 'DOCK 13' at 711, then 'DOCK 13 / OLD RUSSIA, EARTH' from 712 until it fades after 718.",
+      "evidence_frames": [
+        711,
+        712,
+        713,
+        714,
+        715,
+        716,
+        717,
+        718
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "A HUD location name is not proof of a native map-bubble change."
+      ]
+    },
+    {
+      "id": "e10",
+      "start_seconds": 712,
+      "end_seconds": 716,
+      "kind": "combat",
+      "description": "In an office-like dock interior with windows, fluorescent lights and crates, the player aims down sights at a labelled Dreg (713\u2013715). Hit numbers 54 and 51 show. A body lies on the floor by 716.",
+      "evidence_frames": [
+        712,
+        713,
+        714,
+        715,
+        716
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "When these Dregs entered the area is unknown. First visibility is not their spawn time."
+      ]
+    },
+    {
+      "id": "e11",
+      "start_seconds": 717,
+      "end_seconds": 721,
+      "kind": "combat",
+      "description": "The player takes cover by a large crate and switches to the incremental-reload weapon. Fallen are visible through a window into an adjacent room: a white/purple figure at 718, and a red Dreg and another figure at 720. A bright explosion or blast fills the view at 719 with a labelled target. The reserve ammo jumps (243\u2192318, '+5 / +75' pickup notices at 720).",
+      "evidence_frames": [
+        717,
+        718,
+        719,
+        720,
+        721
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The 719 blast could be the player's grenade, a shotgun blast or a Fallen weapon effect."
+      ]
+    },
+    {
+      "id": "e12",
+      "start_seconds": 722,
+      "end_seconds": 727,
+      "kind": "combat",
+      "description": "Close-quarters fight near a corridor with a rolling shutter door. A Dreg lunges at melee range (722). A labelled Vandal stands near the shutter with an arc-lightning effect beside it (723\u2013724), next to a red canister. The player sidesteps past a wall panel (725) and engages a close enemy (726). A ragdoll kill with hit number 108 follows at 727.",
+      "evidence_frames": [
+        722,
+        723,
+        724,
+        725,
+        726,
+        727
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The arc effect's source (player ability or enemy) is not determinable.",
+        "Whether the 727 victim is the Vandal or the Dreg is not certain."
+      ]
+    },
+    {
+      "id": "e13",
+      "start_seconds": 728,
+      "end_seconds": 731,
+      "kind": "movement",
+      "description": "With no labelled enemies in view, the player walks through a debris-strewn room past a corrugated door toward an opening with stairs and blue-white lights beyond.",
+      "evidence_frames": [
+        728,
+        729,
+        730,
+        731
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Off-screen enemies may remain."
+      ]
+    },
+    {
+      "id": "e14",
+      "start_seconds": 731,
+      "end_seconds": 733,
+      "kind": "environment",
+      "description": "First view of a large jumpship suspended by cables inside a lit hangar, beyond the opening. A red cylindrical tank is in the foreground and grass grows on the floor. The player switches back to the auto rifle (16 rounds at 733).",
+      "evidence_frames": [
+        731,
+        732,
+        733
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e15",
+      "start_seconds": 734,
+      "end_seconds": 736,
+      "kind": "dialogue_subtitle",
+      "description": "The Ghost speaker icon returns. The subtitle paraphrases as: the Ghost spots a ship and tells the player to clear the enemies out.",
+      "evidence_frames": [
+        734,
+        735,
+        736
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The text matches catalog sequence seq_d_o5_20 (3c2f5ed5:5:31, resource 80cb917e, 2.244 s)."
+      ]
+    },
+    {
+      "id": "e16",
+      "start_seconds": 735,
+      "end_seconds": 737,
+      "kind": "enemy_appearance",
+      "description": "A named enemy, 'Rohn, Devil Captain', is labelled beneath the jumpship (the label is partly legible at 735 and fully legible at 736). The player fires at it immediately, and a Captain label is still visible at 737.",
+      "evidence_frames": [
+        735,
+        736,
+        737
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Its spawn time and whether it was pre-placed or delivered are unknown."
+      ]
+    },
+    {
+      "id": "e17",
+      "start_seconds": 736,
+      "end_seconds": 745,
+      "kind": "objective",
+      "description": "An objective notice 'CLEAR OUT THE FALLEN' replaces 'FIND THE SHIP' at the upper left. It stays visible through 745 and is gone by 746.",
+      "evidence_frames": [
+        736,
+        737,
+        738,
+        739,
+        740,
+        741,
+        742,
+        743,
+        744,
+        745,
+        746
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The notice disappearing at 746 is HUD timing, not proof the objective completed."
+      ]
+    },
+    {
+      "id": "e18",
+      "start_seconds": 737,
+      "end_seconds": 737,
+      "kind": "combat",
+      "description": "An orange/red full-screen damage vignette shows the player taking heavy fire while targeting the Captain.",
+      "evidence_frames": [
+        737
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "Interpreted as a player-damage overlay. The damage source is not visible."
+      ]
+    },
+    {
+      "id": "e19",
+      "start_seconds": 738,
+      "end_seconds": 745,
+      "kind": "combat",
+      "description": "Firefight from cover at the hangar edge. The player shoots from beside a container (738), ducks behind the red tank (739) and retreats behind a dark container (740\u2013741). The player then re-engages the Captain (742), a labelled Dreg (743\u2013744, hit 50) and a labelled Vandal (745) on the lit floor beneath the ship.",
+      "evidence_frames": [
+        738,
+        739,
+        740,
+        741,
+        742,
+        743,
+        744,
+        745
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e20",
+      "start_seconds": 746,
+      "end_seconds": 751,
+      "kind": "combat",
+      "description": "The player moves around the red tank and past a white rounded machine prop. Two or three Fallen are seen together in a lit area under the ship (748). The player closes in on labelled Dregs at 749 and 751. A body is on the ground at 751.",
+      "evidence_frames": [
+        746,
+        747,
+        748,
+        749,
+        750,
+        751
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e21",
+      "start_seconds": 752,
+      "end_seconds": 756,
+      "kind": "enemy_appearance",
+      "description": "A red Shank drone is visible down an aisle (752). A shielded figure with a blue glow, consistent with the Captain, is behind crates (753). A labelled Shank and a Dreg are at close range with hit numbers 25 and 26 (754). The player backs through a doorway past rolling shutters (755\u2013756).",
+      "evidence_frames": [
+        752,
+        753,
+        754,
+        755,
+        756
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Whether the Shanks are late reinforcements or were present from the start is unknown. First visibility is not a spawn."
+      ]
+    },
+    {
+      "id": "e22",
+      "start_seconds": 757,
+      "end_seconds": 760,
+      "kind": "combat",
+      "description": "Close-quarters fight beside a crate under the ship. A Vandal is in melee range next to a corpse (757). A partly visible label ending in '\u2026tain' is at the screen edge (758). A large Captain-type figure with glowing eyes and a blue aura is at point-blank range (759). A labelled Vandal and another Fallen are in front of the crates (760).",
+      "evidence_frames": [
+        757,
+        758,
+        759,
+        760
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The 759 figure is identified as the Captain by its silhouette only. No label is legible in that frame."
+      ]
+    },
+    {
+      "id": "e23",
+      "start_seconds": 761,
+      "end_seconds": 768,
+      "kind": "combat",
+      "description": "The player falls back, then pushes forward. A red Shank hovers near a white prop (762, 764). 'Rohn, Devil Captain' is labelled and hit with numbers around 24\u201326 (763). A Fallen stands by a red box (764). A blinding white/blue flash fills the view (765). A labelled Shank is targeted (766\u2013767) and explodes or flashes blue at close range (767). An arc bolt is visible at 768.",
+      "evidence_frames": [
+        761,
+        762,
+        763,
+        764,
+        765,
+        766,
+        767,
+        768
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The Captain's death is not clearly visible. The 765 flash could be the Captain dying, a shield break, a grenade or an ability."
+      ]
+    },
+    {
+      "id": "e24",
+      "start_seconds": 769,
+      "end_seconds": 772,
+      "kind": "combat",
+      "description": "The player rounds the white machine prop and kills a labelled Dreg at close range (771\u2013772, hit numbers around 22).",
+      "evidence_frames": [
+        769,
+        770,
+        771,
+        772
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "This is the last labelled enemy seen. It does not prove all Fallen were dead."
+      ]
+    },
+    {
+      "id": "e25",
+      "start_seconds": 773,
+      "end_seconds": 780,
+      "kind": "waiting",
+      "description": "Quiet period: no enemy labels or fire. Fallen bodies lie in the lit grassy patch under the ship. The player walks along the floor past a yellow cargo-lift frame and turns to look up at the suspended jumpship.",
+      "evidence_frames": [
+        773,
+        774,
+        775,
+        776,
+        777,
+        778,
+        779,
+        780
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "A Dreg was still being fired upon at 775\u2013776 (labelled at 775). The final kill is around 776."
+      ]
+    },
+    {
+      "id": "e26",
+      "start_seconds": 781,
+      "end_seconds": 783,
+      "kind": "dialogue_subtitle",
+      "description": "The Ghost speaker icon appears while the player faces the jumpship. The subtitle paraphrases as: the Ghost will see whether it can get them out.",
+      "evidence_frames": [
+        781,
+        782,
+        783
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The text matches catalog sequence seq_d_o5_30 (3c2f5ed5:5:32, resource 80cb917f, 2.527 s)."
+      ]
+    },
+    {
+      "id": "e27",
+      "start_seconds": 784,
+      "end_seconds": 789,
+      "kind": "loading",
+      "description": "Black screen with a white animated hexagonal loading glyph at the lower right. There is no HUD.",
+      "evidence_frames": [
+        784,
+        785,
+        786,
+        787,
+        788,
+        789
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Could be a cinematic stream-in rather than a level load."
+      ]
+    },
+    {
+      "id": "e28",
+      "start_seconds": 790,
+      "end_seconds": 794,
+      "kind": "cinematic",
+      "description": "A letterboxed cutscene fades in. The Guardian walks toward the camera across a cracked hangar floor, with the Ghost floating beside them.",
+      "evidence_frames": [
+        790,
+        791,
+        792,
+        793,
+        794
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e29",
+      "start_seconds": 795,
+      "end_seconds": 803,
+      "kind": "dialogue_subtitle",
+      "description": "Cinematic subtitle, paraphrased: the ship has sat here for centuries without jumping, and the Fallen have not fully stripped it. Shots: close on the Guardian (795\u2013796), a wide shot of the suspended ship with the Guardian below beside the round machine (797\u2013799), and an overhead view where the Ghost flies to the ship and scans it with a blue beam (800\u2013803).",
+      "evidence_frames": [
+        795,
+        796,
+        797,
+        798,
+        799,
+        800,
+        801,
+        802,
+        803
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "This line was not found in the supplied sequence-metadata text, so its native binding is unknown."
+      ]
+    },
+    {
+      "id": "e30",
+      "start_seconds": 804,
+      "end_seconds": 806,
+      "kind": "dialogue_subtitle",
+      "description": "Over-shoulder shot of the Guardian looking at the ship while the Ghost scans its hull. The subtitle asks whether it will fly.",
+      "evidence_frames": [
+        804,
+        805,
+        806
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The speaker is presumably the Guardian. This is inferred from shot framing only."
+      ]
+    },
+    {
+      "id": "e31",
+      "start_seconds": 807,
+      "end_seconds": 809,
+      "kind": "dialogue_subtitle",
+      "description": "Close-up of the Ghost scanning the ship's engine area. The subtitle says the Ghost can make it work. The subtitle is fading at 809.",
+      "evidence_frames": [
+        807,
+        808,
+        809
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The cinematic continues past this chunk."
+      ]
+    }
+  ],
+  "movement": [
+    {
+      "start_seconds": 690,
+      "end_seconds": 699,
+      "description": "From the snowy yard in front of the garage (rusted yellow truck at the doorway, small tree, posted sign), the player advances into the dark garage interior past crates and a red tarp-covered vehicle.",
+      "region": "Garage frontage and interior after the graveyard (continuity candidate)",
+      "map_bubble": 12,
+      "feature_ids": [
+        "G036",
+        "G099",
+        "G100"
+      ],
+      "controller_ids": [
+        "9243dffb:29:31",
+        "3c2f5ed5:29:53"
+      ],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        690,
+        691,
+        693,
+        696,
+        697,
+        698
+      ],
+      "uncertainty": [
+        "The map 12 assignment is carried over from the previous chunk and is unverified.",
+        "G036 tv_exit_shanks (map 12, X 97\u2013182, Y -641..-559) and G100 tv_hangar1 (map -1, X 23\u2013153, Y -630..-486; pt_hangar1 is scoped to many bubbles) are associated by name and extent only."
+      ]
+    },
+    {
+      "start_seconds": 700,
+      "end_seconds": 711,
+      "description": "The player crosses a grated floor inside the building, climbs metal stairs to an orange-lit doorway, and passes through peach/orange-walled rooms with a white door, a light stand and debris. The player follows the FIND THE SHIP waypoint.",
+      "region": "Building interior between the garage and the dock offices",
+      "map_bubble": null,
+      "feature_ids": [
+        "G100",
+        "G108"
+      ],
+      "controller_ids": [
+        "3c2f5ed5:29:53"
+      ],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        701,
+        702,
+        705,
+        707,
+        709,
+        711
+      ],
+      "uncertainty": [
+        "G108 tv_music_hangar_start (map -1) has no controller in the supplied record. Its relevance is by name and extent only."
+      ]
+    },
+    {
+      "start_seconds": 711,
+      "end_seconds": 730,
+      "description": "Inside the 'Dock 13' office/warehouse complex: a room with windows, overhead fluorescent lights and crates, then a corridor with rolling shutters and a wall panel, then a debris room leading to stairs and an opening.",
+      "region": "Dock 13 interior (HUD location name)",
+      "map_bubble": null,
+      "feature_ids": [
+        "G100",
+        "G045",
+        "G047"
+      ],
+      "controller_ids": [
+        "3c2f5ed5:29:53",
+        "062dd95d:29:16",
+        "062dd95d:29:18"
+      ],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        711,
+        713,
+        716,
+        718,
+        723,
+        725,
+        729,
+        730
+      ],
+      "uncertainty": [
+        "The 'DOCK 13' banner shows a named area but not whether native bubble 13 is active.",
+        "Map-13 volumes G045 tv_main_room (X 55\u2013106, Y -564..-529) and G047 tv_fallen_backup (X 55\u2013119, Y -605..-556) are candidates only. No measured position can be placed inside them."
+      ]
+    },
+    {
+      "start_seconds": 731,
+      "end_seconds": 745,
+      "description": "The player reaches the opening overlooking the hangar floor, where the jumpship hangs on cables with a red tank in front. The player then fights from cover at the hangar edge (container, red tank).",
+      "region": "Hangar entry edge facing the suspended jumpship",
+      "map_bubble": 13,
+      "feature_ids": [
+        "G101",
+        "G046",
+        "G135",
+        "G065",
+        "G137"
+      ],
+      "controller_ids": [
+        "3c2f5ed5:29:54",
+        "062dd95d:29:17",
+        "992bb471:29:41"
+      ],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        731,
+        732,
+        733,
+        734,
+        736,
+        739,
+        740
+      ],
+      "uncertainty": [
+        "G137 o_ship (74.5,-573.6,9.9) is the authored ship origin in map 13. The visible ship plausibly corresponds to it.",
+        "The small G101 tv_hangar2 volume (X 95\u2013112, Y -540..-525) contains G135 o_hangar_gating_nux (105.7,-537.8). This suggests an entry chokepoint, but the camera is not registered to it.",
+        "G065 is the obj_m0_m04a player-trigger volume (X 67\u2013108, Y -564..-524). Entry into it is hypothesized, not measured."
+      ]
+    },
+    {
+      "start_seconds": 746,
+      "end_seconds": 772,
+      "description": "The player circles the hangar floor beneath the ship: around the red tank, past the white rounded machine and wooden/red crates, through a shuttered side doorway and back, and finishes near the white machine and the lit grassy patch.",
+      "region": "Hangar floor under the jumpship",
+      "map_bubble": 13,
+      "feature_ids": [
+        "G062",
+        "G047",
+        "G045",
+        "G044"
+      ],
+      "controller_ids": [
+        "062dd95d:29:18",
+        "062dd95d:29:16",
+        "062dd95d:29:15"
+      ],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        746,
+        748,
+        751,
+        755,
+        757,
+        762,
+        766,
+        769,
+        771
+      ],
+      "uncertainty": [
+        "G062 tv_obj_m0_m04b (X 47\u2013122, Y -603..-522) has no controller record in the supplied data.",
+        "Association with the pt_fallen_backup and pt_grenade_reinforce volumes is by name and region only."
+      ]
+    },
+    {
+      "start_seconds": 773,
+      "end_seconds": 783,
+      "description": "With combat over, the player walks past bodies and the yellow cargo-lift frame toward the ship's underside, then looks up at the jumpship.",
+      "region": "Beneath the suspended jumpship",
+      "map_bubble": 13,
+      "feature_ids": [
+        "G137",
+        "G139",
+        "G054",
+        "G052"
+      ],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        773,
+        777,
+        779,
+        781,
+        783
+      ],
+      "uncertainty": [
+        "G139 obj_placement_m0_m05._object (74.7,-571.5,6.5) and G054 obj_m0_m04a nav point (78.8,-565.4,10.6) lie at the ship. No player position is registered."
+      ]
+    },
+    {
+      "start_seconds": 784,
+      "end_seconds": 809,
+      "description": "Loading screen, then a cutscene in the hangar. Camera shots are authored, so player movement is not under player control.",
+      "region": "Hangar (cinematic)",
+      "map_bubble": null,
+      "feature_ids": [
+        "G137"
+      ],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        784,
+        790,
+        797,
+        800,
+        804,
+        807
+      ],
+      "uncertainty": [
+        "Cinematic camera and character placement are not the player's gameplay position."
+      ]
+    }
+  ],
+  "causal_hypotheses": [
+    {
+      "effect_event_ids": [
+        "e03",
+        "e07"
+      ],
+      "candidate_cause": "XP threshold crossed by the close-range kill at 699. The UPGRADE UNLOCKED notice follows the level-up.",
+      "cause_event_ids": [
+        "e02"
+      ],
+      "evidence_frames": [
+        699,
+        700,
+        708
+      ],
+      "feature_ids": [],
+      "controller_ids": [],
+      "support": "observation_only",
+      "confidence": "medium",
+      "alternatives": [
+        "A scripted XP grant on an objective step."
+      ],
+      "needed_to_discriminate": "Per-kill XP telemetry or a replay with a different kill order."
+    },
+    {
+      "effect_event_ids": [
+        "e05",
+        "e06"
+      ],
+      "candidate_cause": "Completion of the graveyard/exit encounter, or advancement to the hangar phase, starts seq_d_o5_10 (3c2f5ed5:5:30). It is followed by the 'FIND THE SHIP' objective, plausibly cosmo_m0_phase03_hangar.obj_m0_goto_hangar or obj_m0_m04a (incoming sequences 992bb471:5:21 and 992bb471:5:24 have null resources).",
+      "cause_event_ids": [
+        "e01",
+        "e02"
+      ],
+      "evidence_frames": [
+        699,
+        702,
+        707
+      ],
+      "feature_ids": [
+        "G100",
+        "G053"
+      ],
+      "controller_ids": [
+        "3c2f5ed5:29:53"
+      ],
+      "support": "static_supported",
+      "confidence": "low",
+      "alternatives": [
+        "Player entry into a volume such as tv_hangar1 (G100) triggered the line.",
+        "An encounter-death count from the garage group triggered it."
+      ],
+      "needed_to_discriminate": "Native objective-state logs or a replay where the player enters the garage without killing the last Dreg."
+    },
+    {
+      "effect_event_ids": [
+        "e09"
+      ],
+      "candidate_cause": "Crossing into a named location region labelled Dock 13 produced the HUD location banner.",
+      "cause_event_ids": [
+        "e06"
+      ],
+      "evidence_frames": [
+        711,
+        712
+      ],
+      "feature_ids": [],
+      "controller_ids": [],
+      "support": "unresolved",
+      "confidence": "low",
+      "alternatives": [
+        "The banner may be tied to bubble 13 activation rather than a separate region volume."
+      ],
+      "needed_to_discriminate": "The location-name volume source or bubble-transition telemetry."
+    },
+    {
+      "effect_event_ids": [
+        "e10",
+        "e11",
+        "e12"
+      ],
+      "candidate_cause": "Fallen pre-placed or activated in the Dock 13 offices when the player reached the hangar approach (pt_hangar1 or pt_main_room sensors).",
+      "cause_event_ids": [
+        "e06"
+      ],
+      "evidence_frames": [
+        709,
+        713,
+        718,
+        723
+      ],
+      "feature_ids": [
+        "G100",
+        "G045"
+      ],
+      "controller_ids": [
+        "3c2f5ed5:29:53",
+        "062dd95d:29:16"
+      ],
+      "support": "static_supported",
+      "confidence": "low",
+      "alternatives": [
+        "These were stragglers from the garage group.",
+        "They were ambient placements with no trigger."
+      ],
+      "needed_to_discriminate": "Spawn timestamps compared with player-volume entry times for G100/G045."
+    },
+    {
+      "effect_event_ids": [
+        "e15",
+        "e16",
+        "e17"
+      ],
+      "candidate_cause": "The player reached the hangar opening with the ship in sight. Entering the obj_m0_m04a player trigger (G065, 992bb471:29:41) completed FIND THE SHIP, which played seq_d_o5_20 (3c2f5ed5:5:31) and started obj_m0_m04b (CLEAR OUT THE FALLEN, tied to the G062 volume).",
+      "cause_event_ids": [
+        "e14"
+      ],
+      "evidence_frames": [
+        731,
+        733,
+        734,
+        736
+      ],
+      "feature_ids": [
+        "G065",
+        "G054",
+        "G062",
+        "G101",
+        "G046"
+      ],
+      "controller_ids": [
+        "992bb471:29:41",
+        "3c2f5ed5:29:54",
+        "062dd95d:29:17"
+      ],
+      "support": "static_supported",
+      "confidence": "medium",
+      "alternatives": [
+        "pt_hangar2 (G101) or pt_fallen_ship (G046) sensors started the dialogue and the Captain encounter independently of the objective.",
+        "The Captain was already active before the player saw him."
+      ],
+      "needed_to_discriminate": "Objective completion and dialogue start timestamps relative to player XYZ crossing G065, G101 and G046."
+    },
+    {
+      "effect_event_ids": [
+        "e21",
+        "e22",
+        "e23"
+      ],
+      "candidate_cause": "Reinforcement waves (Shanks, extra Vandals) were released mid-fight by pt_fallen_backup or pt_grenade_reinforce sensors, or by an encounter death count.",
+      "cause_event_ids": [
+        "e19",
+        "e20"
+      ],
+      "evidence_frames": [
+        752,
+        754,
+        762,
+        766
+      ],
+      "feature_ids": [
+        "G047",
+        "G044"
+      ],
+      "controller_ids": [
+        "062dd95d:29:18",
+        "062dd95d:29:15"
+      ],
+      "support": "static_supported",
+      "confidence": "low",
+      "alternatives": [
+        "All enemies were present from the start and only came into view later."
+      ],
+      "needed_to_discriminate": "Actor spawn logs and player position relative to G047/G044 at 745\u2013755."
+    },
+    {
+      "effect_event_ids": [
+        "e26",
+        "e27",
+        "e28"
+      ],
+      "candidate_cause": "Killing the remaining hangar Fallen completed obj_m0_m04b (completion sequence 992bb471:5:28). This played seq_d_o5_30 (3c2f5ed5:5:32) and then transitioned to the ship cinematic or the m05 step (obj_placement_m0_m05, G139).",
+      "cause_event_ids": [
+        "e24",
+        "e25"
+      ],
+      "evidence_frames": [
+        776,
+        781,
+        784,
+        790
+      ],
+      "feature_ids": [
+        "G062",
+        "G139",
+        "G137"
+      ],
+      "controller_ids": [],
+      "support": "static_supported",
+      "confidence": "medium",
+      "alternatives": [
+        "The player's proximity to the ship (G139 or G054 area) triggered the line or the cinematic after the clear.",
+        "A timer after the clear."
+      ],
+      "needed_to_discriminate": "An objective-completion event timestamp and whether the cinematic waits for a player position or interaction."
+    },
+    {
+      "effect_event_ids": [
+        "e23"
+      ],
+      "candidate_cause": "The white flash at 765 may be the Devil Captain's death or shield break.",
+      "cause_event_ids": [],
+      "evidence_frames": [
+        763,
+        765
+      ],
+      "feature_ids": [],
+      "controller_ids": [],
+      "support": "unresolved",
+      "confidence": "low",
+      "alternatives": [
+        "Player grenade or ability.",
+        "Shank explosion."
+      ],
+      "needed_to_discriminate": "A higher frame rate or a kill feed for 763\u2013768."
+    }
+  ],
+  "coverage": {
+    "frames_inspected": [
+      690,
+      691,
+      692,
+      693,
+      694,
+      695,
+      696,
+      697,
+      698,
+      699,
+      700,
+      701,
+      702,
+      703,
+      704,
+      705,
+      706,
+      707,
+      708,
+      709,
+      710,
+      711,
+      712,
+      713,
+      714,
+      715,
+      716,
+      717,
+      718,
+      719,
+      720,
+      721,
+      722,
+      723,
+      724,
+      725,
+      726,
+      727,
+      728,
+      729,
+      730,
+      731,
+      732,
+      733,
+      734,
+      735,
+      736,
+      737,
+      738,
+      739,
+      740,
+      741,
+      742,
+      743,
+      744,
+      745,
+      746,
+      747,
+      748,
+      749,
+      750,
+      751,
+      752,
+      753,
+      754,
+      755,
+      756,
+      757,
+      758,
+      759,
+      760,
+      761,
+      762,
+      763,
+      764,
+      765,
+      766,
+      767,
+      768,
+      769,
+      770,
+      771,
+      772,
+      773,
+      774,
+      775,
+      776,
+      777,
+      778,
+      779,
+      780,
+      781,
+      782,
+      783,
+      784,
+      785,
+      786,
+      787,
+      788,
+      789,
+      790,
+      791,
+      792,
+      793,
+      794,
+      795,
+      796,
+      797,
+      798,
+      799,
+      800,
+      801,
+      802,
+      803,
+      804,
+      805,
+      806,
+      807,
+      808,
+      809
+    ],
+    "unseen_intervals": [
+      "Sub-second action between 1 fps samples throughout, especially the fast combat at 719, 754, 759 and 765.",
+      "784\u2013789: black loading screen. No world state is visible."
+    ],
+    "audio_available": false,
+    "limitations": [
+      "No audio, so dialogue is known only from subtitles.",
+      "Geometry is volumes and origins only. The player position was never registered.",
+      "Map -1 features (G100, G108) have unresolved scope.",
+      "Controller-parameters.json had no records for the hangar sensor keys queried. Associations rely on map JSON controller names.",
+      "The cinematic line about the ship being here for centuries is not in the supplied sequence metadata."
+    ]
+  },
+  "last_location": {
+    "time_seconds": 809,
+    "region": "Hangar beside the suspended jumpship (cinematic)",
+    "map_bubble": null,
+    "visible_landmarks": [
+      "The Ghost scanning the ship's engine nacelle",
+      "The jumpship's hull",
+      "The hangar interior (from 797\u2013806: white round machine, cables, lights)"
+    ],
+    "player_xyz": null,
+    "uncertainty": [
+      "A cinematic camera is not a player pose.",
+      "Map 13 is likely given G137 o_ship, but bubble state is not observed."
+    ]
+  },
+  "unresolved": [
+    "Which native objective displays 'FIND THE SHIP' (obj_m0_goto_hangar vs obj_m0_m04a).",
+    "Whether 'CLEAR OUT THE FALLEN' corresponds to obj_m0_m04b and what its completion condition is.",
+    "The exact moment of the Devil Captain's death.",
+    "Whether the Shanks and later Vandals were reinforcements or pre-placed.",
+    "What triggers the cutscene at 784: the objective clear, a timer, or player proximity to the ship.",
+    "Whether the Dock 13 banner reflects a map-bubble change from 12 to 13.",
+    "What triggered seq_d_o5_10 at about 702.",
+    "The source of the arc-lightning effects at 723 and 768."
+  ]
+}

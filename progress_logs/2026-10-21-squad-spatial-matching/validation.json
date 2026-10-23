@@ -1,0 +1,45 @@
+{
+  "input_integrity": {
+    "named": {
+      "unchanged_input_files": 109,
+      "changes": [],
+      "receipt": {
+        "exit_code": -15,
+        "seconds": 94.63,
+        "valid": false
+      }
+    },
+    "blind": {
+      "unchanged_input_files": 32,
+      "changes": [],
+      "receipt": {
+        "exit_code": 0,
+        "seconds": 49.06,
+        "valid": true
+      }
+    }
+  },
+  "tests": {
+    "squad_spatial": 3,
+    "proximity_device": 2,
+    "encounter_graph": 27,
+    "sensor_catalog": 14,
+    "total": 46,
+    "failed": 0
+  },
+  "commands": [
+    "python3 -m unittest discover -s tools/tests -p test_package_squad_spatial.py",
+    "python3 -m unittest discover -s tools/tests -p test_package_proximity_device.py",
+    "python3 -m unittest discover -s tools/tests -p test_package_encounter_graph.py",
+    "python3 -m unittest discover -s tools/tests -p test_package_sensor_catalog.py"
+  ],
+  "python_syntax": "pass",
+  "relative_document_links": "pass",
+  "git_diff_check": "pass",
+  "earlier_report_hashes_unchanged": {
+    "progress_logs/2026-10-21-model-video-comparison": 1224,
+    "progress_logs/2026-10-21-spawn-camera": 64
+  },
+  "physics_blocks_issues": [],
+  "limits": "Tests validate parsing against retained independent source fixtures and integrity. They do not prove exact video-camera registration, live door polarity, active population or original server activation policy."
+}

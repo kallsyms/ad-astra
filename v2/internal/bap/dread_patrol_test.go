@@ -146,12 +146,12 @@ func TestDreadPatrolInstalledSceneBindingsAndNativeBossIdentity(t *testing.T) {
 	authority := map[StorySensorKey]missionSensorState{bossKey: SquadSensorState{
 		Generation: resourcePointer(uint32(4)), DesiredMemberCounts: resourcePointer([]int16{1}),
 	}}
-	binding, generation, admitted := authoredStrikeQuestCombatant(scenes[128], authority, dreadPatrolBoss)
+	binding, generation, admitted := authoredStrikeQuestCombatant(scenes[128], authority, nil, dreadPatrolBoss)
 	if !admitted || binding.key != bossKey || generation != 4 {
 		t.Fatal("unique active boss terminal admission")
 	}
 	for _, wrong := range []uint32{0x96fffadd, 0x10c1f1a7, EmptyDefinitionHash} {
-		if _, _, admitted := authoredStrikeQuestCombatant(scenes[128], authority, wrong); admitted {
+		if _, _, admitted := authoredStrikeQuestCombatant(scenes[128], authority, nil, wrong); admitted {
 			t.Fatal("foreign identity acquired boss proof", wrong)
 		}
 	}
@@ -227,7 +227,7 @@ func TestDreadPatrolBeaconIntrinsicFilterAndEarnedPopulationRetirement(t *testin
 	}
 	bossName := dreadPatrolHuntPrefix(2, 0) + "._sq_taken[0]"
 	state := map[string]any{"phase": "hunt", "scene": "trench", "huntGroup": float64(2),
-		"squads": map[string]any{}, "destroyedBlights": map[string]any{}}
+		"squads": map[string]any{}, "destroyedBlights": map[string]any{}, "scoutRevision": float64(2)}
 	commands, err = dreadPatrolPopulation(state, false)
 	if err != nil {
 		t.Fatal(err)

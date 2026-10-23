@@ -1,0 +1,47 @@
+package bap
+
+import (
+	"encoding/json"
+	"fmt"
+	"testing"
+)
+
+// Export-only driver. Temporarily install in the isolated scratch as a _test.go
+// file; it has no music assertions and runs identical inputs before/after.
+func TestEchoMusicReportRuntime(t *testing.T) {
+	trial := newEchoMusicTrial(t)
+	trial.boss()
+	trial.send("strike.actor", map[string]any{"name": "restorative_mind", "generation": 4,
+		"authorityGeneration": 4, "bodyVitality": 15, "retired": false, "requiresDeathWitness": true})
+	trial.send("strike.actor.killed", map[string]any{"name": "restorative_mind", "authorityGeneration": 4,
+		"requiresDeathWitness": true, "killed": true})
+	trial.send("strike.actor", map[string]any{"name": "restorative_mind", "generation": 4,
+		"authorityGeneration": 4, "bodyVitality": 0, "retired": false, "requiresDeathWitness": true})
+	trial.send("mission.countdown.elapsed", nil)
+	if trial.trial.activity.game.Snapshot().State["phase"] != "postgame" {
+		t.Fatal("identical registered contract route failed to reach Results")
+	}
+	var emissions []map[string]any
+	for _, row := range trial.trial.Observations() {
+		if row.Refresh || row.Key.Key != 0xde6a20d5 || row.State.Marker == 255 {
+			continue
+		}
+		emissions = append(emissions, map[string]any{"controller_key": fmt.Sprintf("%08x:5:%d", row.Key.Key, row.Key.Index),
+			"marker": row.State.Marker, "arguments": row.State.Arguments, "source": "actual_selected_writer"})
+	}
+	for _, row := range trial.trial.MusicObservations() {
+		if row.Refresh || row.Key != echoMusicKey {
+			continue
+		}
+		emissions = append(emissions, map[string]any{"controller_key": "de6a20d5:11:11", "arguments": row.State.Arguments,
+			"source": "actual_selected_writer"})
+	}
+	data, err := json.Marshal(map[string]any{"runtime_kind": "offline_contract_driver", "presentation_emissions": emissions,
+		"checks": []map[string]any{{"id": "same-registered-full-route-results", "passed": true}},
+		"limits": []string{"Actual registered script/adapter/selected writer; synthetic admitted contracts, not retail replay.",
+			"F11 has no marker/clock; no inferred video-clock registration or native playback acceptance."}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("ECHO_MUSIC_REPORT_JSON %s", data)
+}

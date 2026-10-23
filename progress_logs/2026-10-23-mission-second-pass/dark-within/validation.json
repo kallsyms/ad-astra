@@ -1,0 +1,58 @@
+{
+  "scope": "The Dark Within165 ordinary second combined review",
+  "production_change": false,
+  "source_pins": "source-pins.json",
+  "commands": [
+    {
+      "command": "GOMAXPROCS=2 GOCACHE=/home/nickgregory/.cache/go-build GOTMPDIR=/tmp/d1-mission-second-pass-20261023/dark-within/go-tmp go test -json ./v2/internal/bap ./v2/internal/game -run TestDarkWithin|TestLegacyDarkWithin|TestEarthMoonRetailDarkWithin|TestEarthMoonRetailStartupSeparatesLandingPresentation/dark-within|TestEarthMoonCheckpoint -count=1",
+      "result": "70 behavior passes/25 top-level; intake plus reportexporter71/26",
+      "evidence": "final-focused-tests.jsonl"
+    },
+    {
+      "command": "go build -o /tmp/d1-mission-second-pass-20261023/dark-within/d1-v2-server ./v2/cmd/d1-v2-server (same environment)",
+      "result": "exit0;empty stderr",
+      "evidence": "final-build.stderr"
+    },
+    {
+      "command": "omission-control.py; exact remote source only, approved actor18 removal",
+      "result": "strengthenedexit1 versus priororacleexit0; exactscratchrestored",
+      "evidence": "omission-control-receipt.json"
+    },
+    {
+      "command": "gofmt -l [two owned test files]",
+      "result": "exit0;empty output",
+      "evidence": "gofmt.stdout"
+    },
+    {
+      "command": "git diff --no-index --check IMMUTABLE_BASELINE EXCLUSIVE_SOURCE",
+      "result": "exit1 for expected test differences;no whitespace diagnostics",
+      "evidence": "diff-check.stdout"
+    },
+    {
+      "command": "git apply --check progress_logs/2026-10-23-mission-second-pass/dark-within/source.patch",
+      "result": "exit0 against shared Mac intake;read-only"
+    },
+    {
+      "command": "encounter_audio_evidence.py evaluate unchanged audio-ledger-final/trustedcoverage with prior andfinalruntime",
+      "result": "both4compatible/5possible/7outside/433unscored",
+      "evidence": "frozen-audio-feedback.json.gz"
+    }
+  ],
+  "baseline_manifest_sha256": "a2da1a49bb46fe77e835f50b15da9df4d187de39dffad659aad7880eafb3c86c",
+  "final_manifest_sha256": "05bd1d94c2b9abe5315ea517d2914c74e5649c3a89b9d4ef68c86c6285008568",
+  "production_files_identical_to_baseline": true,
+  "overlay_verified": true,
+  "oracle_pins": {
+    "captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl": "f2c98a8cb8e38ae4b87e1236e587d40cf514a71d3223fce2994ede1d78e52099",
+    "v2/internal/bap/testdata/retail-presentation/dark-within-av-private-flow.json": "9bf7f84506ef297766e5a9d40035ede43bbedc0a6434bfc1bad4666df67500e1",
+    "v2/internal/bap/testdata/retail-presentation/dark-within-av-completion.json": "ff5110b7b773704db53508ce83606981b035aa6986a1be2f245a2c28dfe3e893",
+    "progress_logs/2026-10-22-story-av-pass/dark-within/audio-ledger-final.json.gz": "808a903e339407c19434baac744f231dd375bf4464433f8aef265685cf059cdf",
+    "progress_logs/2026-10-22-story-av-pass/dark-within/trusted-audio-coverage.json": "3772ea0244108c58db4fa9a2ac34946f0ea368082f039dd6d328ce3f3a7c5b95",
+    "tools/encounter_audio_evidence.py": "cc2e126026e467c734e9ad88a1173d8c3fa167d27af9647626f8e1bba9e7c323"
+  },
+  "not_run": [
+    "RPCS3",
+    "fullGo/staticcheck/CI",
+    "commit/push"
+  ]
+}

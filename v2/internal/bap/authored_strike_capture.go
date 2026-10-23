@@ -14,39 +14,53 @@ type committedObjectSenseKey struct {
 // eligible; a pending release or replacement generation does not.
 func (a *activityInstance) publishedStrikeCaptureAuthority(session *Session, core *selectedAccountCore, key StorySensorKey) missionSensorState {
 	authority := core.MissionAuthority[key]
-	matched := false
-	for _, plan := range a.storyPending {
-		owner := plan.owners[1]
-		if owner == nil || owner.target != session || owner.core != core || owner.generation != session.resourceJoinGeneration {
+	plan, owner, role, valid := a.matchingStoryPublicationOwner(session, core)
+	if !valid {
+		return nil
+	}
+	if owner == nil {
+		return authority
+	}
+	_, affected := owner.baseline[key]
+	for _, batch := range plan.batches {
+		if _, changed := batch.after[key]; batch.role == role && changed {
+			affected = true
+		}
+	}
+	if affected {
+		// An introduced controller has no prior published authority.
+		authority = owner.baseline[key]
+	}
+	for _, batch := range plan.batches {
+		if batch.role != role || batch.receipt == nil || !batch.receipt.written.Load() {
 			continue
 		}
-		// projectStoryCommands permits only one pending effect. Fail closed
-		// if a malformed recovery state violates that invariant; map order
-		// must never choose the native authority or selected player team.
-		if matched {
-			return nil
-		}
-		matched = true
-		_, affected := owner.baseline[key]
-		for _, batch := range plan.batches {
-			if _, changed := batch.after[key]; batch.role == 1 && changed {
-				affected = true
-			}
-		}
-		if affected {
-			// An introduced controller has no prior published authority.
-			authority = owner.baseline[key]
-		}
-		for _, batch := range plan.batches {
-			if batch.role != 1 || batch.receipt == nil || !batch.receipt.written.Load() {
-				continue
-			}
-			if written, affected := batch.after[key]; affected {
-				authority = written
-			}
+		if written, affected := batch.after[key]; affected {
+			authority = written
 		}
 	}
 	return authority
+}
+
+// Roles own separate authority even when their sensor keys coincide. A frozen
+// plan identifies the exact stream/core/join that can have delivered a batch.
+// A malformed recovery with multiple matching owners must fail closed.
+func (a *activityInstance) matchingStoryPublicationOwner(session *Session, core *selectedAccountCore) (*storyDeliveryPlan, *storyDeliveryOwner, int, bool) {
+	var matchedPlan *storyDeliveryPlan
+	var matchedOwner *storyDeliveryOwner
+	matchedRole := 0
+	for _, plan := range a.storyPending {
+		for role, owner := range plan.owners {
+			if owner == nil || owner.target != session || owner.core != core || owner.generation != session.resourceJoinGeneration {
+				continue
+			}
+			if matchedOwner != nil {
+				return nil, nil, 0, false
+			}
+			matchedPlan, matchedOwner, matchedRole = plan, owner, role
+		}
+	}
+	return matchedPlan, matchedOwner, matchedRole, true
 }
 
 func (a *activityInstance) publishedStrikeCaptureTeam(session *Session, core *selectedAccountCore) (int8, bool) {

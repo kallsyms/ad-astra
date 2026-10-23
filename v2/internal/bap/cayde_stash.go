@@ -76,13 +76,38 @@ var caydeStashTriggers = []struct {
 	{"goto-boss", "climb_ball_phase.goto_boss_trigger_volume_objective._player_trigger", 8},
 }
 
+var caydeStashAVTriggers = []struct {
+	id, name string
+	scene    int32
+	registry uint32
+}{
+	{"lair-psions", "psion_spawn_trigger", 168, 0x73410941},
+	{"climb-ambush", "ambush_trigger", 8, caydeStashBall},
+	{"climb-midsection", "midsecton_spawn_trigger", 8, caydeStashBall},
+	{"climb-ring", "spawn_ring_trigger", 8, caydeStashBall},
+	{"climb-taken-ring", "taken_ring_spawn_trigger", 8, caydeStashBall},
+	{"climb-lift", "lift_spawn_trigger", 8, caydeStashBall},
+}
+
 func caydeStashSpec() authoredStrikeSpec {
 	spec := authoredStrikeSpec{Catalog: "cayde-stash", Definition: game.CaydeStashDefinition,
 		ResultsPhaseIndex: 5, Initialize: caydeStashInitial, Effects: caydeStashEffects}
-	for _, route := range []struct {
+	routes := []struct {
 		id    string
 		index int32
-	}{{"blast", 16}, {"spire", 8}} {
+	}{{"blast", 16}, {"lair", 168}, {"spire", 8}}
+	// All state0 residents are declared by the source catalogue. Observing an
+	// actual departure also lets the global music owner release its selection;
+	// these additional scenes earn no objectives or populations.
+	for index := int32(0); index < 22; index++ {
+		if index != 1 && index != 2 && index != 21 {
+			routes = append(routes, struct {
+				id    string
+				index int32
+			}{fmt.Sprintf("route-%d", index), index * 8})
+		}
+	}
+	for _, route := range routes {
 		scene := authoredStrikeScene{ID: route.id, Index: route.index, Bindings: []authoredStrikeBinding{
 			{ID: "player", Registry: storyCommonRegistry, Name: "players[0]", Family: 12},
 		}}
@@ -90,6 +115,25 @@ func caydeStashSpec() authoredStrikeSpec {
 			if trigger.scene == route.index {
 				scene.Bindings = append(scene.Bindings,
 					authoredStrikeBinding{ID: trigger.id, Registry: caydeStashMission, Name: trigger.name, Family: 29})
+			}
+		}
+		for _, trigger := range caydeStashAVTriggers {
+			if trigger.scene == route.index {
+				scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: trigger.id, Registry: trigger.registry, Name: trigger.name, Family: 29})
+			}
+		}
+		bound := map[string]bool{}
+		for _, id := range append([]string{"elevator", "boss"}, caydeStashWaveOrder...) {
+			encounter := caydeStashEncounters[id]
+			if encounter.MapBubble*8 != route.index {
+				continue
+			}
+			for _, group := range encounter.Groups {
+				if bound[group.Name] {
+					continue
+				}
+				bound[group.Name] = true
+				scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: "optional:" + group.Name, Registry: encounter.Registry, Name: group.Name, Family: 1})
 			}
 		}
 		if route.index == 8 {
@@ -100,16 +144,10 @@ func caydeStashSpec() authoredStrikeSpec {
 						Name: caydeStashLiftName(lift, "pm_"+level), Family: 28})
 				}
 			}
-			for _, id := range []string{"elevator", "climb", "boss"} {
-				for _, group := range caydeStashEncounters[id].Groups {
-					scene.Bindings = append(scene.Bindings, authoredStrikeBinding{
-						ID: "optional:" + group.Name, Registry: caydeStashBall, Name: group.Name, Family: 1})
-				}
-			}
 			scene.Bindings = append(scene.Bindings,
 				authoredStrikeBinding{ID: "gantry-ghost", Registry: caydeStashMission, Name: "gantry_ball_phase.gantry_ghost_link", Family: 63},
 				authoredStrikeBinding{ID: "echo", Registry: caydeStashBall, Name: "boss_squad__boss", Family: 2,
-					CombatantHash: 0xfdbd7070, RequireDeathWitness: true},
+					CombatantHash: 0xfdbd7070, RequireDeathWitness: true, TrackActorAvailability: true},
 				authoredStrikeBinding{ID: "cache", Registry: caydeStashMission, Name: "get_item_ball_phase.pf_placement_button_loot._object", Family: 4,
 					InteractionToken: caydeStashCacheToken})
 		}
@@ -162,7 +200,7 @@ func caydeStashInitial(scene packageSceneDefinition) ([]namedSensorInitialState,
 	life := caydeStashLifetime(0)
 	life.MapBubble = scene.MapBubble
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
-		Registries: []uint32{storyCommonRegistry, caydeStashMission, caydeStashBall},
+		Registries: []uint32{storyCommonRegistry, caydeStashMission, caydeStashBall, 0x4a0f2dd9, 0x73410941},
 		Lifetime:   life, EnableTriggers: true})
 	if err != nil {
 		return nil, nil, err
@@ -199,10 +237,20 @@ func caydeStashInitial(scene packageSceneDefinition) ([]namedSensorInitialState,
 		return nil, nil, err
 	}
 	commands = append(commands, presentation...)
+	music, err := stoppedMusicInitialCommands(scene, caydeStashDialogue, "music")
+	if err != nil {
+		return nil, nil, err
+	}
+	commands = append(commands, music...)
 	return annotations, commands, nil
 }
 
 func caydeStashEffects(command game.Command, state map[string]any) ([]storySensorCommand, error) {
+	if command.Type == "encounter.activate" {
+		if commands, handled, err := caydeStashMusicEffect(command.Objective); handled {
+			return commands, err
+		}
+	}
 	if commands, handled, err := ttkCampaignPresentation("cayde-stash", command, state); handled {
 		return commands, err
 	}

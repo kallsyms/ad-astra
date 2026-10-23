@@ -46,6 +46,9 @@ func TestDarkBeyondOrderedInteractionsMovieDeathAndCompletion(t *testing.T) {
 		darkBeyondKill(send, name, 1)
 	}
 	phase("scan-accelerator")
+	if len(runtime.Snapshot().State["clearedActors"].(map[string]any)) != 0 {
+		t.Fatal("unallocated pre-scan actors earned historical deaths")
+	}
 	send("strike.interaction", map[string]any{"name": "accelerator-scan"})
 	send("strike.interaction", map[string]any{"name": "accelerator-scan"})
 	phase("accelerator-defense")
@@ -116,6 +119,7 @@ func TestDarkBeyondResumeAndSceneReentryRetainEarnedActorsOnly(t *testing.T) {
 	runtime, send := authoredMissionTrial(t, game.DarkBeyondDefinition())
 	send("activity.ready", nil)
 	send("strike.scene.ready", map[string]any{"id": "accelerator"})
+	send("strike.interaction", map[string]any{"name": "accelerator-scan"})
 	darkBeyondKill(send, darkBeyondResidents[0], 1)
 	send("combat.report", map[string]any{"kind": "kill", "primary": true, "xp": 100})
 	old := runtime.Snapshot().State
@@ -138,8 +142,8 @@ func TestDarkBeyondResumeAndSceneReentryRetainEarnedActorsOnly(t *testing.T) {
 	for _, name := range darkBeyondResidents[1:] {
 		darkBeyondKill(send, name, 2)
 	}
-	if runtime.Snapshot().State["phase"] != "scan-accelerator" {
-		t.Fatal("resident combat displaced the available scan")
+	if runtime.Snapshot().State["phase"] != "accelerator-defense" {
+		t.Fatal("resident combat skipped the current defense")
 	}
 }
 

@@ -1,0 +1,11 @@
+--- a/v2/internal/bap/sword_crota.go
++++ b/v2/internal/bap/sword_crota.go
+@@ -258,7 +258,7 @@
+ 			stage = int(value)
+ 		}
+ 		for _, actor := range swordCrotaFixedActors {
+-			active := stage > 0 && actor.ID == fmt.Sprintf("prince-%d", stage)
++			active := stage > 0 // misordering control: enable future Princes
+ 			batch, err := swordCrotaFixedCommands(actor.ID, snapshot, !active)
+ 			if err != nil {
+ 				return nil, err

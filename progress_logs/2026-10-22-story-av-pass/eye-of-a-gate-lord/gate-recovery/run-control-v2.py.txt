@@ -1,0 +1,20 @@
+import pathlib,subprocess,os,json,hashlib
+root=pathlib.Path('/tmp/d1-story-av-20261022/eye-gate-recovery/source')
+base=pathlib.Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/eye-gate-recovery')
+p=root/'v2/internal/bap/eye_gate_lord_population.go'
+raw=p.read_bytes();sha=hashlib.sha256(raw).hexdigest()
+assert raw.count(b'if refightGates {')==1
+p.write_bytes(raw.replace(b'if refightGates {',b'if false && refightGates {'))
+env=dict(os.environ,GOMAXPROCS='4',GOCACHE='/home/nickgregory/.cache/go-build',GOTMPDIR='/tmp/d1-story-av-20261022/eye-gate-recovery/go-tmp')
+try:
+ with (base/'removed-refight-v2.tests.jsonl').open('w') as out:
+  result=subprocess.run(['go','test','./v2/internal/bap','-run','^TestEyeGateLordPartialNativeGateProofRecovers','-count=1','-json'],cwd=root,env=env,stdout=out,stderr=out,timeout=240)
+finally:
+ p.write_bytes(raw)
+assert hashlib.sha256(p.read_bytes()).hexdigest()==sha
+rows=[json.loads(l)for l in (base/'removed-refight-v2.tests.jsonl').read_text().splitlines()]
+failed=[r['Test']for r in rows if r.get('Action')=='fail'and r.get('Test')]
+passed=[r['Test']for r in rows if r.get('Action')=='pass'and r.get('Test')]
+receipt=dict(control='Remove only explicit unsatisfied six-gate refight',exit_code=result.returncode,failed=failed,passed=passed,source_sha256=sha,restored_source_sha256=hashlib.sha256(p.read_bytes()).hexdigest(),expected='Four proof-losing paths fail; committed retry and cancelled proposal remain passing.')
+(base/'control-v2-receipt.json').write_text(json.dumps(receipt,indent=2)+'\n')
+print(json.dumps(receipt))

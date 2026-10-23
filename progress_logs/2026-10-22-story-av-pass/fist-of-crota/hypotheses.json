@@ -1,0 +1,209 @@
+{
+  "format_version": 1,
+  "hypotheses": [
+    {
+      "id": "ritual-admission-vs-quota",
+      "claim": "An admitted ritual approach can release Blade while the ritual Acolyte supply is still alive; whole-cohort exhaustion is not the sole required route.",
+      "status": "supported",
+      "evidence_ids": [
+        "ign-ritual315",
+        "ign-blade324-326",
+        "ign-acolyte328-330",
+        "selectbutton-ritual238",
+        "selectbutton-blade252-256",
+        "source-monitor19-volume42"
+      ],
+      "controller_candidates": [
+        "478ee338:28:19",
+        "478ee338:1:6",
+        "478ee338:2:7"
+      ],
+      "alternatives": [
+        "Acolytes sacrifice/retire before Blade and later Acolytes are a different cohort.",
+        "A native ritual timer or visual performance owns the interval after approach.",
+        "Partial Acolyte loss or external fireteam action also advances the ritual."
+      ],
+      "discriminator": "Use the exact local player monitor and preserved native effect graph; require a current qualified positive admitted observation and retain the existing qualified quota fallback. Do not fit the observed interval as a delay.",
+      "candidate_change": "Implemented source-local F28 occupancy alternative with current accepted load/challenge and settled owned scene checks; qualified quota fallback and native sword terminal remain."
+    },
+    {
+      "id": "passage-vo-early",
+      "claim": "The tunnel warning belongs to earned passage toward the Grottos, later than Blade death.",
+      "status": "supported",
+      "evidence_ids": [
+        "ign-blade-terminal-before360",
+        "ign-shadow-vo431-440",
+        "selectbutton-blade-before270",
+        "selectbutton-shadow-vo311-320"
+      ],
+      "controller_candidates": [
+        "da7309d3:5:2"
+      ],
+      "alternatives": [
+        "A late Refinery volume owns activation.",
+        "Committed Grottos scene admission occurs before its visual area title.",
+        "An unresolved passage-wave condition owns activation."
+      ],
+      "discriminator": "Preserve the native4s sequence delay and choose an earned source-owned travel event; compare actual admitted-scene producer coverage rather than reading area-title onset as Current.",
+      "candidate_change": "Implemented current-earned pending warning consumed at committed Grottos admission; source4s delay retained. Admission-vs-area-title registration remains qualified."
+    },
+    {
+      "id": "passage-population-spatial",
+      "claim": "Five currently simultaneous passage cohorts occupy at least three distinct source regions along the Refinery route.",
+      "status": "supported",
+      "evidence_ids": [
+        "source-wave01-y138",
+        "source-wave02-y108-to134",
+        "source-wave03-y81-to123",
+        "source-wave04-y98",
+        "source-wave05-y105",
+        "ign-sword-passage360-420",
+        "selectbutton-sword-passage270-315"
+      ],
+      "controller_candidates": [
+        "478ee338:1:1",
+        "478ee338:1:2",
+        "478ee338:1:3",
+        "478ee338:1:4",
+        "478ee338:1:5",
+        "478ee338:29:20",
+        "478ee338:29:21",
+        "478ee338:29:22",
+        "478ee338:29:25"
+      ],
+      "alternatives": [
+        "All supply is allocated early and native AI/placements explain later visibility.",
+        "Traversal volume crossings stage demand.",
+        "Quota exhaustion or partial kills release later groups."
+      ],
+      "discriminator": "Join each authored placement/firing area and trigger region to complete video visibility intervals before assigning a demand gate.",
+      "candidate_change": "No added passage-wave gates: source placement and first visibility do not discriminate early allocation/AI against demand staging. Existing finite categories/counts remain."
+    },
+    {
+      "id": "music-bonzo-branches",
+      "claim": "Bonzo branch1 owns the strongly matched Grottos approach media; branch2 is a separate source-backed choice and branch4 has no path in the inspected bank.",
+      "status": "supported",
+      "evidence_ids": [
+        "source-bonzo-bank80cc0604",
+        "source-bonzo-branch1-media82832687",
+        "ign-bonzo-support442-468",
+        "source-bonzo-branch2",
+        "source-bonzo-bit4-no-path"
+      ],
+      "controller_candidates": [
+        "da7309d3:5:5"
+      ],
+      "alternatives": [
+        "Branch2 is selected earlier during traversal rather than only at Sardon activation.",
+        "Unrecovered global State can suppress either branch.",
+        "A different revision supplies a branch4 path."
+      ],
+      "discriminator": "Keep descriptor/bank-qualified joins, inspect the two playlists and both recordings around earned approach/fight boundaries; retain bit4 as unresolved.",
+      "candidate_change": "Implemented fresh intro1, earned Grotto Bonzo1\u2192conditional eligibility3 on boss activation, source secondary release on terminal/departure/accepted retry. Unknown State and bit4 remain unresolved."
+    },
+    {
+      "id": "live-acolyte-resume",
+      "claim": "The new Blade-active restoration branch must preserve surviving ritual Acolyte generation, seed and native partial depletion; cold authority must still allocate.",
+      "status": "supported",
+      "evidence_ids": [
+        "constructed-native-schema-F1-partial-1-0-0",
+        "ritual-live-resume-before-failure",
+        "native-cohort-reset-semantics"
+      ],
+      "controller_candidates": [
+        "478ee338:1:8"
+      ],
+      "alternatives": [
+        "Existing same-activity authority survives independently and can be retained.",
+        "A cold authority reconstruction lacks native partial consumption and can only recreate the documented finite demand."
+      ],
+      "discriminator": "Execute registered early monitor admission, actual encoded family1 partial quota, observer Resume and cold reconstruction through the actual projector/writer.",
+      "candidate_change": "Use the reviewed shared ResumeAllocation policy only for active live-Acolyte restoration; cleared demand neither restarts nor opts in."
+    }
+  ],
+  "runs": [
+    {
+      "command": [
+        "GOMAXPROCS=4",
+        "go",
+        "test",
+        "./v2/internal/game",
+        "./v2/internal/bap",
+        "-run",
+        "TestFistOfCrota",
+        "-count=1",
+        "-v"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "a3950x:/mnt/nas/srv/tmp/d1-story-av-20261022/assets/fist-of-crota/intake-go-tests.log",
+      "result": "Intake unchanged source:13 top-level tests/47 total cases pass; this is implementation baseline, not retail AV agreement."
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "TestFistOfCrotaAVRitualBladeResume",
+        "-count=1",
+        "-v"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "a3950x:/mnt/nas/srv/tmp/d1-story-av-20261022/assets/fist-of-crota/ritual-live-resume-before.log",
+      "result": "New regression reproduces generation replacement on the newly added live-Acolyte restoration branch; final recovery policy pending shared API closure. Final reviewed ResumeAllocation consumer passes live-generation/seed/partial-quota preservation and cold allocation in24top/69cases."
+    },
+    {
+      "command": [
+        "python3",
+        "run-controls.py"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "progress_logs/2026-10-22-story-av-pass/fist-of-crota/controls-validation.json",
+      "result": "Pre-recovery four-variant controls: intake/removal/misorder each complete Results and fail intended independent assertions; final23top/68cases passes."
+    },
+    {
+      "command": [
+        "python3",
+        "tools/encounter_audio_evidence.py",
+        "evaluate",
+        "--ledger",
+        "audio-ledger-final-v2.json",
+        "--candidate",
+        "runtime-final.json",
+        "--coverage",
+        "trusted-coverage.json"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "progress_logs/2026-10-22-story-av-pass/fist-of-crota/evaluation-final.json.gz",
+      "result": "8VOcompatible unchanged;1music possible binding unresolved actionrole; all timing/selection/causal occurrence ungraded."
+    },
+    {
+      "command": [
+        "GOMAXPROCS=4",
+        "GOCACHE=/home/nickgregory/.cache/go-build",
+        "GOTMPDIR=/tmp/d1-story-av-20261022/fist-of-crota/go-tmp",
+        "go",
+        "test",
+        "./v2/internal/game",
+        "./v2/internal/bap",
+        "-run",
+        "TestFistOfCrota",
+        "-count=1",
+        "-v"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "progress_logs/2026-10-22-story-av-pass/fist-of-crota/final-recovery-focused.log.gz",
+      "result": "Final24top/69total passes. Native partial ritual quota[1,0,0] survives observer Resume at generation1; cold authority allocates. Normal runtime JSON exactly equal to pre-recovery route."
+    }
+  ],
+  "remaining_gaps": [
+    "No original retail204 startup/input capture is available.",
+    "Primary2014 recording lacks menu selection; enemy levels24 support original normal scope, not byte-exact1.24 identity. Secondary has three-player/harder selection, and corroborates sequence only.",
+    "Native ritual input/visual timing remains unresolved; no fitted server timer will be added.",
+    "Complete source graph still has unrelated unresolved dependencies and public/variant cohorts.",
+    "No RPCS3/native audible acceptance in this pass; music fingerprints do not establish activation times.",
+    "Omnigul currently retains the existing reconstructed invulnerability routing; optional damage/retreat policy remains incomplete. Source start/leave volumes and a health-dependent alternative exist, but no reliable exact quantized threshold was recovered. No <=11 threshold was invented.",
+    "The mission-local F28 wrapper consumes only the final accepted monitor observation in a same-packet multi-record batch; transient positive then empty does not admit the ritual. Generic F28 shared freshness hardening remains a separate task.",
+    "Same-activity primary replacement retains typed music authority and StartTick. A cold server restart that loses this authority cannot reconstruct elapsed native playback age from VM state alone."
+  ]
+}

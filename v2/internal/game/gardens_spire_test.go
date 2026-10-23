@@ -11,11 +11,9 @@ import (
 // raw member templates exercised by the BAP serving tests.
 var spireQuotas = map[string]map[string][]int{
 	"ambush-1": {"sq_wave_1_b": {1, 1, 1, 1}},
-	"ambush-2": {"sq_wave_2_a": {2, 2}, "sq_wave_2_b": {1, 2}},
-	"ambush-3": {"sq_wave_3_a": {2, 2}, "sq_wave_3_b": {1, 2, 2}, "sq_miniboss": {1},
-		"sq_miniboss_backup": {1, 1}, "sq_miniboss_backup2": {1, 1, 1}},
-	"preboss": {"sq_preboss1": {1}, "sq_preboss2": {1, 1, 2}, "sq_preboss3": {2, 1},
-		"sq_preboss4": {2, 1}, "sq_preboss5": {2, 1}, "sq_preboss6": {2, 1}},
+	"ambush-2": {"sq_wave_2_a": {2, 2}, "sq_wave_2_b": {1, 3}},
+	"ambush-3": {"sq_wave_3_a": {2, 2}, "sq_wave_3_b": {1, 1, 2}},
+	"preboss":  {"sq_preboss1": {3}, "sq_preboss2": {1, 1, 2}},
 }
 
 func spireClear(send func(string, map[string]any), stage string) {
@@ -68,6 +66,9 @@ func spireWarbase(t *testing.T) (*game.Instance, func(string, map[string]any)) {
 	send("strike.interaction", map[string]any{"name": "gate"})
 	send("strike.scene.ready", map[string]any{"id": "warbase"})
 	send("strike.trigger", map[string]any{"name": "warbase"})
+	for _, name := range []string{"bridge-close", "bridge-spawn", "bridge-second", "preboss"} {
+		send("strike.trigger", map[string]any{"name": name})
+	}
 	return run, send
 }
 
@@ -147,7 +148,8 @@ func TestGardensSpireAscendRequiresRealVolumeAndDoesNotRestartPreboss(t *testing
 	send("strike.trigger", map[string]any{"name": "ascend"})
 	after := run.Snapshot()
 	if after.State["ascended"] != true || after.State["prebossCleared"] == true || after.State["phase"] != "preboss" ||
-		len(after.Pending) != len(before.Pending)+1 || after.Pending[len(after.Pending)-1].Objective != "refresh" {
+		len(after.Pending) != len(before.Pending)+2 || after.Pending[len(after.Pending)-1].Objective != "refresh" ||
+		after.Pending[len(before.Pending)].Objective != "presentation/seq_d_o3_s06" {
 		t.Fatal("early actual ascent restarted or skipped the active combat", after)
 	}
 	spireClear(send, "preboss")

@@ -1,0 +1,62 @@
+{
+  "round": 4,
+  "scope": "Supplied ordinary Iron Line capture; no clock-based activation rule or species inference from resource IDs.",
+  "decisions": [
+    {
+      "id": "H1",
+      "hypothesis": "The miniboss and first backup were incorrectly included in pre-gate ambush completion; the admitted gate action releases this optional cohort.",
+      "decision": "Adopt as the improved causal candidate, not as recovered native scheduling code. Ambush 3 requires only both wave-3 squads. All earlier ambush and fixed-actor prerequisites remain. Gate interaction ownership/controller admission remains in the unchanged native adapter.",
+      "ledger_event_ids": ["e042", "e051", "e053", "e054", "e055", "e057", "e058", "e059", "e060", "e061", "e062", "e063", "e066", "e068", "e072"],
+      "evidence": "Wave-3 saturation e042/e051 precedes owned gate action e057 (2805, token 5b54c09c, owner 200000000ef35ec8), previously rejected as candidate_controller_disabled in ambush-3. Gate device responses and sequences intervene before the first positive miniboss requests e061/e062. The later quota saturation e068/e072 cannot be a prerequisite for that recorded earlier action. Retail guides independently describe ambush clearance, Ghost at the huge gate, then enemies beyond it.",
+      "spatial_evidence": "native-brief.json places wave 3 near (110,-85,59), miniboss/backup near (35..41,-88..-85,62), and the recorded gate interaction at (41.09,-91.15,63.28). Separation and gate proximity support the assignment but alone do not establish the side of the door plane or species.",
+      "predicted_effects": [
+        "After earned e042/e051 and earlier prerequisites, phase becomes gate with the gate F4 controller and player token enabled. The native decoder should admit e057 under the explicit capture owner.",
+        "Only the accepted gate action sets gateScanned, projects open doors and issues post-gate demand sq_miniboss [1], sq_miniboss_backup [1,1], backup2 [0,0,0]. Travel becomes available without waiting for post-gate quota/death reports.",
+        "Action-withheld negative control: retain all quota, device and presentation observations but omit e057. Gate objective remains available, gateScanned stays false, doors remain commanded closed and there are no positive post-gate requests, even if e068/e072 are replayed.",
+        "Withhold either wave-3 saturation or either required wave-2 saturation: the gate action remains unavailable; no post-gate release. Duplicating the accepted action must not release another cohort."
+      ],
+      "falsifiers": [
+        "A same-scope ordinary retail trace positively requests this cohort before an admitted gate action while the gate remains unopened.",
+        "A controlled ordinary run withholding the gate action still requests this cohort after ambush completion.",
+        "A current-generation native replay with the earned gate controller enabled still rejects e057, showing another admission issue rather than this completion-set error.",
+        "An independently established placement/door-plane join puts the entire cohort on the pre-gate side and shows it must clear before the recorded interaction."
+      ]
+    },
+    {
+      "id": "H2",
+      "hypothesis": "The bounded ordinary quotas remain valid independently of the gate-order correction.",
+      "decision": "Preserve all six captured vectors, selectors and attachments: wave2_a [2,2], wave2_b [1,3], wave3_a [2,2], wave3_b [1,1,2], miniboss [1], backup [1,1]. Keep backup2 bound with zero demand.",
+      "ledger_event_ids": ["e000", "e001", "e023", "e025", "e028", "e029", "e042", "e051", "e061", "e062", "e068", "e069", "e072"],
+      "predicted_effects": ["Partial consumption remains insufficient. Mismatched generation, stale sequence and wrong observation/scene epoch retain shared rejection semantics. Quota saturation remains a consumption receipt, not a per-enemy death witness."],
+      "falsifiers": ["Native request authority in the corresponding ordinary scope supplies different positive vectors or activates backup2."]
+    },
+    {
+      "id": "H3",
+      "hypothesis": "There is insufficient evidence for automatic sq_exit_* activation at this gate, or for rebuilding partially consumed optional squads safely after a cold reset.",
+      "decision": "Replace the automatic gate-time sq_exit_* release with the witnessed miniboss cohort. Retain exit bindings and inherited vectors without automatic activation. Issue post-gate demand once from the admitted action; refresh, serialized VM reopen, scene restoration and checkpoint recovery restore navigation/devices but do not reissue optional squad demand. Accept shared validated optional quota clears and persist clearedGroups for retirement.",
+      "ledger_event_ids": ["e057", "e061", "e062", "e068", "e069", "e072"],
+      "predicted_effects": [
+        "No additional sq_exit_a [2,1] or sq_exit_b [2] request is fabricated on the ordinary gate action. Their placements farther along the route do not identify an activation predicate.",
+        "Repeated action, refresh or reopen cannot recreate killed optional enemies by requesting a fresh full cohort. Existing native authority may retain survivors; a cold reconstruction may omit optional survivors instead of respawning defeated members.",
+        "e068/e072 retire optional demand through the existing shared path without changing travel progression. e069 alone does not clear backup."
+      ],
+      "falsifiers": [
+        "A supplied ordinary trace establishes positive sq_exit_* requests at this exact action.",
+        "Recovery evidence establishes a safe per-lifetime/per-member reconstruction mechanism and shows survivors must be restored for mission progression.",
+        "Replay shows a refresh/reopen or duplicate action issues fresh positive optional demand, contradicting the intended one-shot policy."
+      ]
+    }
+  ],
+  "unresolved": [
+    "Exact native scheduler or animation prerequisite between the admitted gate action and e061/e062. The candidate releases immediately from the action; it does not fit the observed residual with a timer or wait for an unseen completion report.",
+    "Visible animation onset, completion, Ghost deployment duration and presentation/audio timing. F4 feedback and sequence state do not resolve these.",
+    "Species and actor-to-squad lifetime joins for unnamed resources, including miniboss; no species is assigned from names or resource IDs.",
+    "Other variants, backup2 activation, and later sq_exit_* activation remain unknown.",
+    "Cold optional-survivor recovery is deliberately conservative and may omit survivors. Full mission, transport and checkpoint-wipe equivalence are not demonstrated by local checks.",
+    "Video B supplies corroborating qualitative order, not capture-clock synchronization, exact counts or birth times. Its cover-versus-circular-hatch correction is retained; no hatch motion or enemy crossing is inferred."
+  ],
+  "validation": {
+    "local": "Node syntax check; gofmt; adapter-level JavaScript exercise using ledger quota fields and unchanged shared helpers: progression, each missing wave2/wave3 saturation, action withheld despite later quotas, duplicate action, optional retirement, serialized VM reopen. Passed.",
+    "not_performed": "No Go build, native-byte replay, RPCS3, web/remote access or other models. Coordinator owns compilation and original C06+C12 replay. Synthetic adapter-level interaction delivery does not verify native ownership admission."
+  }
+}

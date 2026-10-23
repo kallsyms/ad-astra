@@ -1,0 +1,84 @@
+{
+  "format_version": 1,
+  "status": "no integration proposed",
+  "bindings": [],
+  "deferred_bindings": [
+    {
+      "catalog": "cerberus-vae-iii",
+      "cue": "boss-confirmed",
+      "registry": "83f52850",
+      "family": 5,
+      "index": 11,
+      "name": "mss02_030_010_trigger._dialog_sequence",
+      "authority_schema": "808029a1",
+      "config_tag": "80d0be23",
+      "config_sha256": "04864732ba373a48d12c69a9e89afcdd8bc0eb093abf3e6d6f92a58f4a349cbb",
+      "component_offset": 404,
+      "sequence_resource": "80d082a1",
+      "duration_seconds": 5.035999774932861,
+      "mode": 0,
+      "source_scene_indices": [
+        0,
+        8,
+        16,
+        24,
+        32,
+        40,
+        48,
+        56,
+        64,
+        72,
+        80,
+        88,
+        96,
+        104,
+        112,
+        120,
+        128,
+        136,
+        144,
+        152,
+        160,
+        168,
+        176,
+        184,
+        192,
+        200,
+        208,
+        216,
+        224
+      ],
+      "events": [
+        {
+          "index": 0,
+          "offset": 1144,
+          "schema": "808007aa",
+          "delay_seconds": [
+            0.0,
+            0.0
+          ],
+          "duration_seconds": [
+            5.035999774932861,
+            5.035999774932861
+          ],
+          "component": "80d082ad",
+          "audio": [
+            {
+              "role": "primary",
+              "audio_resource": "80d082bd",
+              "string_bank": "80d082cd",
+              "string_hash": "6405bad1",
+              "text_sha256": "111256a1f3a83f3cebc7548fadab83d5258eb98041f3edd19e9675394cfa545d"
+            }
+          ]
+        }
+      ],
+      "extraction_provenance": {
+        "mission_bundle": "progress_logs/2026-10-22-audio-rollout/assets/strikes/cerberus-vae-iii/mission-bundle.json.gz",
+        "scan_receipt": "progress_logs/2026-10-22-audio-rollout/assets/strikes/cerberus-vae-iii/scan-receipt.json",
+        "verified_primary_event_path": "progress_logs/2026-10-22-audio-rollout/strikes/cerberus-vae-iii/bank-review.json"
+      }
+    }
+  ],
+  "reason": "Missing Ghost asset/controller is proven, but sequencing with preserved Zavala completion requires unqualified native priority/drop-budget defaults or an original producer. Do not integrate the deferred row as an active producer."
+}

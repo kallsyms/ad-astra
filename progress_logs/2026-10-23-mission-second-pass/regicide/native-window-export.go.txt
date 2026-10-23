@@ -1,0 +1,127 @@
+package bap
+
+import (
+	"compress/gzip"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"io"
+	"os"
+	"testing"
+)
+
+// Report-only inspection of an accepted custom-server native window. These
+// packets are not retail Regicide authority and are not replayed into policy.
+func TestRegicideSecondPassNativeWindow(t *testing.T) {
+	path := os.Getenv("D1_REGICIDE_SECOND_NATIVE_SOURCE")
+	if path == "" {
+		t.Fatal("source evidence destination required")
+	}
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if fmt.Sprintf("%x", sha256.Sum256(raw)) != "a6cf9fd8285d37442927026c23d1837f32723b59e8ca1784b635c95c2dab0af8" {
+		t.Fatal("native evidence pin changed")
+	}
+	input, err := os.Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer input.Close()
+	zipped, err := gzip.NewReader(input)
+	if err != nil {
+		t.Fatal(err)
+	}
+	data, err := io.ReadAll(zipped)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var window struct {
+		Packets []struct {
+			Frame     int     `json:"frame_index"`
+			Time      float64 `json:"time"`
+			Kind      int     `json:"kind"`
+			Direction string  `json:"direction"`
+			Hex       string  `json:"inner_hex"`
+			SHA       string  `json:"inner_sha256"`
+		} `json:"packets"`
+	}
+	if err := json.Unmarshal(data, &window); err != nil {
+		t.Fatal(err)
+	}
+	var rows []map[string]any
+	counts := map[string]int{}
+	var decodeErrors []map[string]any
+	for _, packet := range window.Packets {
+		body, err := hex.DecodeString(packet.Hex)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if fmt.Sprintf("%x", sha256.Sum256(body)) != packet.SHA {
+			t.Fatal("inner evidence pin changed", packet.Frame)
+		}
+		row := map[string]any{"frame": packet.Frame, "time": packet.Time, "kind": packet.Kind, "direction": packet.Direction, "inner_sha256": packet.SHA}
+		if packet.Direction == "client_to_server" && packet.Kind == 6 {
+			counts["C06_packets"]++
+			update, err := DecodeStorySense(body)
+			if err != nil {
+				decodeErrors = append(decodeErrors, map[string]any{"frame": packet.Frame, "kind": packet.Kind, "error": err.Error()})
+				continue
+			}
+			for _, record := range update.Records {
+				counts[fmt.Sprintf("C06_family%d", record.Sensor.Variant)]++
+				if record.Sensor.Variant == 40 || record.Sensor.Variant == 6 || record.Sensor.Key == regicideAltar && record.Sensor.Variant == 2 {
+					value := map[string]any{}
+					for k, v := range row {
+						value[k] = v
+					}
+					value["record"] = record
+					rows = append(rows, value)
+				}
+			}
+		} else if packet.Direction == "server_to_client" && packet.Kind == 5 {
+			counts["S05_packets"]++
+			stream, err := parseSensorInitializationRecords(body)
+			if err != nil {
+				decodeErrors = append(decodeErrors, map[string]any{"frame": packet.Frame, "kind": packet.Kind, "error": err.Error()})
+				continue
+			}
+			for _, record := range stream.Records {
+				counts[fmt.Sprintf("S05_family%d", record.Key.Variant)]++
+				if record.Key.Variant != 40 && record.Key.Variant != 6 && !(record.Key.Key == regicideAltar && record.Key.Variant == 2) {
+					continue
+				}
+				value := map[string]any{}
+				for k, v := range row {
+					value[k] = v
+				}
+				value["sensor"], value["header"], value["record_hex"], value["bits"] = record.Key, stream.Header, hex.EncodeToString(record.Data), record.Bits
+				if record.Key.Variant == 40 && record.Bits > 2 {
+					reader := newBubbleReader(record.Data)
+					value["reset"], value["present"] = reader.bit(), reader.bit()
+					fields, err := scanSelectedSchemaState(reader, 0x80800556, -1, 0, true)
+					if err != nil {
+						t.Fatal(packet.Frame, record.Key, err)
+					}
+					value["fields"] = fields
+				}
+				rows = append(rows, value)
+			}
+		}
+	}
+	result := map[string]any{"scope": "Accepted October13 custom-server native capture; not retail authority or a fresh gameplay trial", "source_sha256": fmt.Sprintf("%x", sha256.Sum256(raw)), "counts": counts, "rows": rows, "decode_errors": decodeErrors}
+	output := os.Getenv("D1_REGICIDE_SECOND_NATIVE_OUT")
+	if output == "" {
+		t.Fatal("export destination required")
+	}
+	encoded, err := json.MarshalIndent(result, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(output, append(encoded, '\n'), 0644); err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("native custom-server packets: C06=%d S05=%d; decode errors=%d; F40 C06=%d S05=%d", counts["C06_packets"], counts["S05_packets"], len(decodeErrors), counts["C06_family40"], counts["S05_family40"])
+}

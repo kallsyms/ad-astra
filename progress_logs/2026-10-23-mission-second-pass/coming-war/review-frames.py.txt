@@ -1,0 +1,19 @@
+import hashlib,json,pathlib,subprocess
+from PIL import Image,ImageDraw
+media=pathlib.Path('/mnt/nas/srv/tmp/d1-story-av-20261022/media/coming-war')
+out=pathlib.Path('/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/media/coming-war')
+ff='/tmp/d1-audio-matching-20261021/python-libs/imageio_ffmpeg/binaries/ffmpeg-linux-x86_64-v7.0.2'
+windows=[('A-reveal','tonza33IBEU',235,267,1),('B-reveal','v4HAQII9hbk',155,185,1),('A-retreat','tonza33IBEU',370,446,2),('B-retreat','v4HAQII9hbk',193,219,1),('A-approach','tonza33IBEU',175,235,2),('B-approach','v4HAQII9hbk',115,165,2)]
+receipt=[]
+for name,rec,start,end,step in windows:
+ frames=[];frameout=out/name;frameout.mkdir(parents=True,exist_ok=True)
+ for second in range(start,end+1,step):
+  p=frameout/f'{second:04}.jpg'
+  subprocess.run([ff,'-hide_banner','-loglevel','error','-ss',str(second),'-i',str(media/f'{rec}.video.mp4'),'-frames:v','1','-vf','scale=448:-1','-q:v','3','-y',str(p)],check=True)
+  frames.append((second,p));receipt.append({'recording_id':rec,'second':second,'path':str(p),'sha256':hashlib.sha256(p.read_bytes()).hexdigest(),'window':name})
+ w,h=448,276;sheet=Image.new('RGB',(w*6,h*((len(frames)+5)//6)),(18,18,18));draw=ImageDraw.Draw(sheet)
+ for i,(second,p) in enumerate(frames):
+  x=(i%6)*w;y=(i//6)*h;im=Image.open(p);sheet.paste(im,(x,y+24));draw.text((x+4,y+4),f'{rec} {second}s',fill='white')
+ sheet.save(out/f'{name}.jpg',quality=87)
+(out/'dense-review-frame-manifest.json').write_text(json.dumps({'windows':windows,'frames':receipt,'source_videos':[{'id':r,'sha256':hashlib.sha256((media/f'{r}.video.mp4').read_bytes()).hexdigest()}for r in ['tonza33IBEU','v4HAQII9hbk']]},indent=2)+'\n')
+print('frames',len(receipt))

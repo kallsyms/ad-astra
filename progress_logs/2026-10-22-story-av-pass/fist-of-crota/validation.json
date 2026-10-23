@@ -1,0 +1,35 @@
+{
+  "format_version": 1,
+  "status": "complete_offline",
+  "activity": "fist-of-crota",
+  "ordinary_node": 204,
+  "owned_source_receipt": "tested-source-hashes.json",
+  "owned_source_receipt_sha256": "6428f82814b38bc39d030043df76308d3e0ef6f65b5b4d1604ebbd379c8753a9",
+  "final_focus": {
+    "top_level": 24,
+    "total_cases": 69,
+    "failures": 0,
+    "log": "final-recovery-focused.log.gz",
+    "sha256": "b02b2bffe5c4fa8b6042edb730c6be3b86df97f8cde7d53e59199fc2f617f58b"
+  },
+  "pre_recovery_control_receipt": "controls-validation.json",
+  "pre_recovery_source_receipt": "pre-recovery-source-receipt.json",
+  "normal_runtime_exactly_equal": true,
+  "audio_feedback": "evaluation-final-recovery.json.gz",
+  "audio_feedback_sha256": "bb559d18ae7e3bc0516c629ddb607dfbe72842570f6bdecce2a4dd81c97571f0",
+  "shared_recovery_release": "progress_logs/2026-10-22-story-av-pass/sword-crota/shared-resume-validation.json",
+  "production_scope": "5owned production files;3newmission fixture/test files; shared recovery API bySword/root",
+  "checks": [
+    "24top/69focusedcasespass",
+    "3immutable presentationcontrols fail expected assertions and all reachResults",
+    "actualencodedpartialcohort liveResume+coldallocation pass",
+    "sourceowned local=tested hashes match",
+    "allJSON/gzipJSON parse",
+    "gofmt and diffcheck reviewed"
+  ],
+  "limits": [
+    "Offline admitted contracts, not native gameplay or audible acceptance",
+    "Synthetic clocks not registered to video",
+    "Omnigul exact retreat, original callbacks, musicState/eligibility and unsupported candidates remain explicit"
+  ]
+}

@@ -1,0 +1,26 @@
+from pathlib import Path
+import gzip
+import hashlib
+import json
+import subprocess
+
+p=Path('progress_logs/2026-10-23-mission-second-pass/lost-to-light')
+old=Path('progress_logs/2026-10-22-story-av-pass/lost-to-light')
+sha=lambda q:hashlib.sha256(q.read_bytes()).hexdigest()
+a=json.loads((p/'intake-runtime.json').read_text());b=json.loads((p/'final-runtime.json').read_text());prior=json.load(gzip.open(old/'after-runtime-v10.json.gz','rt'))
+assert a==b==prior
+wa=json.load(gzip.open(p/'intake-writer.json.gz','rt'));wb=json.load(gzip.open(p/'final-writer.json.gz','rt'));assert wa==wb
+counts={}
+for label in('intake','final'):
+ for kind,suffix in [('driver','runtime.json'),('writer','writer.json.gz')]:
+  out=p/(label+'-'+kind+'-feedback.json')
+  subprocess.run(['python3','tools/encounter_audio_evidence.py','evaluate','--ledger',str(old/'reviewed-audio-ledger.json.gz'),'--candidate',str(p/(label+'-'+suffix)),'--coverage',str(old/'coverage.json'),'--out',str(out)],check=True)
+  x=json.loads(out.read_text());counts[label+'-'+kind]=x['controller_output_counts']
+  (p/(out.name+'.gz')).write_bytes(gzip.compress((json.dumps(x,indent=2)+'\n').encode(),mtime=0));out.unlink()
+assert counts['intake-driver']==counts['final-driver']and counts['intake-writer']==counts['final-writer']
+receipt=dict(evidence_id='LL2-FIXED-ORACLE',source_change=False,runtime_intake_final_prior_equal=True,complete_existing_presentation_writer_export_equal=True,emission_counts={k:len(b[k+'_emissions'])for k in['presentation','population']},feedback_counts=counts,
+ pins={str(q):sha(q)for q in[old/'reviewed-audio-ledger.json.gz',old/'coverage.json',old/'after-runtime-v10.json.gz',Path('tools/encounter_audio_evidence.py'),p/'intake-runtime.json',p/'final-runtime.json',p/'intake-writer.json.gz',p/'final-writer.json.gz']},
+ controls='No improvement or mutation control claimed. Existing focused negatives cover235/236 selection, native owner/load/publication, optional scan revisions, current parent/revision deposits, retained/cold allocation and pending/cancelled/committed retry.',
+ limits=['Generated source-key inputs are the existing offline contract, not original Lost packets or a new native gameplay replay.','The writer JSON exports recorded presentation/F11 intent; existing full-route assertions exercise the parent-qualified six deposits and Results but this pass adds no raw ingress/population recording.','Unchanged output compatibility does not prove audible timing, native F11 predicate eligibility or State; video/native/synthetic clocks remain separate.'])
+(p/'fixed-oracle-receipt.json').write_text(json.dumps(receipt,indent=2)+'\n')
+print('exact baseline/runtime/writer equality',counts)

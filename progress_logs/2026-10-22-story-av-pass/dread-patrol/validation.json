@@ -1,0 +1,130 @@
+{
+  "format_version": 1,
+  "environment": {
+    "host": "a3950x",
+    "GOMAXPROCS": "4",
+    "GOCACHE": "/home/nickgregory/.cache/go-build",
+    "GOTMPDIR": "/tmp/d1-story-av-20261022/dread-patrol/go-tmp"
+  },
+  "checks": {
+    "final-cancellation-envelope-tests.jsonl": {
+      "sha256": "5414e5200071565482cd8647f6ae5b373fdaea7abd836f7fac40315f88879f9a",
+      "passed_cases": 77,
+      "top_level": 30,
+      "failed": [],
+      "packages": [
+        "github.com/kallsyms/ad-astra/v2/internal/bap",
+        "github.com/kallsyms/ad-astra/v2/internal/game"
+      ],
+      "durable": "final-cancellation-envelope-tests.jsonl.gz"
+    },
+    "quest-preservation-tests.jsonl": {
+      "sha256": "d7b8eef0983e2d66b682d860175616b1a28d3523db94156f04ca960e68a7af58",
+      "passed_cases": 29,
+      "top_level": 4,
+      "failed": [],
+      "packages": [
+        "github.com/kallsyms/ad-astra/v2/internal/db"
+      ],
+      "durable": "quest-preservation-tests.jsonl.gz"
+    },
+    "shared-cancellation-regression-tests.jsonl": {
+      "sha256": "2d02f08ae71025edb999e7a0c38853042603a41004097e8219be6eaf3eb3acce",
+      "passed_cases": 11,
+      "top_level": 11,
+      "failed": [],
+      "packages": [
+        "github.com/kallsyms/ad-astra/v2/internal/bap"
+      ],
+      "durable": "shared-cancellation-regression-tests.jsonl.gz"
+    }
+  },
+  "controls": {
+    "receipt": "controls-validation-v2.json.gz",
+    "expected_and_observed_exit_codes": [
+      0,
+      1,
+      1,
+      1,
+      0
+    ],
+    "final_source_restored": true,
+    "rejected_hypothesis": "The earlier ordinary-error-removal control passed; no exception retained and no analogous Fist defect claimed."
+  },
+  "scope": "Offline registered/adapters/projector/selected-writer and explicit native-shaped C06/C12 boundaries; root owns full integration. No RPCS3 or retail gameplay pass.",
+  "source_receipt": "final-tested-source-hashes.json",
+  "source_receipt_sha256": "7c038d9994944e8ba42af5af5ee629e3c22d8bccc607f2d03966fefcf5257f68",
+  "owned_and_leased_local_remote_equal": true,
+  "shared_test_variances": [
+    {
+      "path": "v2/internal/bap/retail_presentation_harness_test.go",
+      "group": "shared_dependencies",
+      "tested": "f19f703e7e826a15b55e22eab9b92a99fdf2c2463100b40cd6de9d5c5e999af3",
+      "local": "c120cbe6d35adc1bc6aee9506496e52867be3ce5484944f42ee3e73115edd7fd",
+      "basis": "Released f19 identity-correct harness was tested; later root-owned shared fixture changes belong to integration."
+    },
+    {
+      "path": "v2/internal/bap/authored_strike_trigger_report_test.go",
+      "group": "shared_dependencies",
+      "tested": "8df18be5cf26b72bb7f30fa5d7cc228b0cc5da9fe63d53ba1c0c68303b896d41",
+      "local": "82c0e1baca45699fe0af4fc9c31e25f7f63d09faa90bcf7220e4fc1644a7a638",
+      "basis": "Earlier coherent fixture version; later primary-F29 admission fixture corrections belong to root integration."
+    },
+    {
+      "path": "v2/internal/bap/authored_strike_primary_trigger_occurrence_test.go",
+      "group": "shared_dependencies",
+      "tested": "c709c54559ec5df463b9d08191b5986bd57877e88824850f6e444c59b4c572c7",
+      "local": "7413543f3a3335d318368c1a7655e953209c5ebea93dab9fb9793a3b3f135153",
+      "basis": "Earlier coherent fixture version; later root-owned primary-F29 fixture corrections belong to integration."
+    }
+  ],
+  "formatting": {
+    "gofmt_list": [],
+    "owned_git_diff_check_exit": 0
+  },
+  "audio_feedback": {
+    "before": {
+      "compatible_controller_emitted": 12,
+      "missing_compatible_controller_output": 2,
+      "unknown_runtime_controller_semantics": 3,
+      "not_scored_identity_unresolved": 368
+    },
+    "after": {
+      "compatible_controller_emitted": 14,
+      "missing_compatible_controller_output": 0,
+      "unknown_runtime_controller_semantics": 3,
+      "not_scored_identity_unresolved": 368
+    },
+    "supported_assets": 17,
+    "observations": 385,
+    "timing": "unregistered, no score",
+    "F11": "ungraded before and after"
+  },
+  "preserved_policy": {
+    "selection": "234/7c3c011b",
+    "unrestricted_respawn": true,
+    "scout_millis": 10000,
+    "race_target": 100,
+    "race_blue": 30,
+    "race_gold": 25,
+    "race_decay_per_second": 2.25,
+    "hunt_squad_stages": [
+      6,
+      6,
+      5
+    ],
+    "whole_final_quota_plus_current_life_boss_terminal": true,
+    "existing_voice_controller_indices": [
+      7,
+      4,
+      15,
+      16,
+      44,
+      0
+    ],
+    "new_fresh_landing_voice_controller_index": 6,
+    "quest_raw_kind": 38889,
+    "quest_objective_hash": 3759162958,
+    "quest_activity_hash": 2084307227
+  }
+}

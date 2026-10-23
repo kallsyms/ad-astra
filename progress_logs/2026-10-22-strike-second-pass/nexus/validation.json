@@ -1,0 +1,273 @@
+{
+  "format_version": 1,
+  "scope": "ordinary Director Nexus306, scenario80fe00bf; no alternate/Taken tiers combined",
+  "status": "accepted offline by root; final candidate focused tests/controls/build and cross-lane existing shared regressions pass; coherent root integration pending",
+  "host": "a3950x",
+  "source_root": "/tmp/d1-strike-second-pass-20261022/nexus/source",
+  "frozen_seed": "/tmp/d1-story-av-20261022/integration-final/source",
+  "GOMAXPROCS": 2,
+  "GOTMPDIR": "/tmp/d1-strike-second-pass-20261022/nexus/go-tmp",
+  "GOCACHE": "/home/nickgregory/.cache/go-build",
+  "final_owned_files": {
+    "v2/internal/bap/nexus.go": {
+      "sha256": "dd5334536af56789276267aff0903c99ed646dec2f3326fb0a34b3508eceddbc",
+      "bytes": 12265
+    },
+    "v2/internal/bap/nexus_recovery.go": {
+      "sha256": "448ebe4abbd47113606571194e9f72805206785e29888a3be8139ebf71fdf796",
+      "bytes": 6269
+    },
+    "v2/internal/bap/nexus_actor_recovery_test.go": {
+      "sha256": "b5eacc48768fe89e213f4f06d77ff54444d27b3d08aefaa7f4f512931bc49e71",
+      "bytes": 13666
+    },
+    "v2/internal/bap/nexus_audio_presentation_test.go": {
+      "sha256": "e522adeed135e9fe491fe5849a90b44ce9003af53f188564d060358983b932fa",
+      "bytes": 11793
+    },
+    "v2/internal/bap/nexus_music_test.go": {
+      "sha256": "6fbde857fd682c2707570b0cfe660d868807a16654b6706f5ef20419d0d1a191",
+      "bytes": 11141
+    },
+    "v2/internal/bap/story_generation.go": {
+      "sha256": "2decb8258bc311424cefb428c64b3aeb948fecb0b6e3bc686f5cf88b206925b8",
+      "bytes": 19074
+    },
+    "v2/internal/game/nexus_definition.go": {
+      "sha256": "e5e61a074e0d9d7aadc8460db08a02d54b601db645602ecfe64ad97317d6d275",
+      "bytes": 1200
+    },
+    "v2/internal/game/scripts/nexus.js": {
+      "sha256": "e636d00ac05a8add0f478c491957a2766526461bd8f186166d74998e9a372864",
+      "bytes": 15922
+    }
+  },
+  "shared_lease": {
+    "file": "v2/internal/bap/story_generation.go",
+    "reason": "Actual twice-C03 source/native-player admission circular wait",
+    "delta": "Generalize existing pre-input advanceRetainedStoryStartup block from movie replacements to all primary Story.PlayerReadmission. No new helper or native fields.",
+    "receipt": "shared-readmission-validation.json"
+  },
+  "focused": {
+    "command": [
+      "go",
+      "test",
+      "./v2/internal/bap",
+      "./v2/internal/game",
+      "-run",
+      "Nexus|OrdinaryStrikePresentationSourceAndColdRegistration|AuthoredStrike.*Checkpoint|MissionCinematic.*Readmission|MissionCinematic.*Replacement|MissionPlayer|StoryStartup|GeneratedStory",
+      "-count=1",
+      "-v"
+    ],
+    "returncode": 0,
+    "log": "final-checks.log.gz",
+    "top_level_passes": 39,
+    "nexus_passes": 20,
+    "cinematic_readmission_cases": 5,
+    "mission_player_sequence_cases": 6,
+    "ordinary_strike_registration_subtests": 14
+  },
+  "plain_production_build": {
+    "command": [
+      "go",
+      "build",
+      "-o",
+      "/mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/nexus/d1-v2-server-final",
+      "./v2/cmd/d1-v2-server"
+    ],
+    "returncode": 0,
+    "log": "production-build-final.log",
+    "binary_sha256": "19f6c0ea3804c8dd4a0e6829f22b5d7183b2b6a9d4a530c9fc01f0e4e929838a"
+  },
+  "controls": [
+    {
+      "label": "old-readmission-order-control",
+      "path": "v2/internal/bap/story_generation.go",
+      "mutation_sha256": "771b58c852139f44ddc1f9ac02297c1004823445e8083409d5501a1724d3d590",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestNexusRequiredActorRecoveryWaitsForActualC03Started$",
+        "-count=1",
+        "-v"
+      ],
+      "returncode": 1,
+      "expected_returncode": 1,
+      "log": "old-readmission-order-control.log"
+    },
+    {
+      "label": "old-nexus-policy-control",
+      "path": "v2/internal/game/scripts/nexus.js",
+      "mutation_sha256": "21b7e32b1a1ad2f664d54e6921dbaee6ee91b825a52195ad2501598004ee21f1",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "./v2/internal/game",
+        "-run",
+        "TestNexusMusicEarnedStagesAndLifecycleThroughSelectedWriter|TestNexusRequiredActorObserverRecoveryPreservesSurvivors|TestNexusRequiresItsThreeServitorsAndSixArenaGuards",
+        "-count=1",
+        "-v"
+      ],
+      "returncode": 1,
+      "expected_returncode": 1,
+      "log": "old-nexus-policy-control.log"
+    },
+    {
+      "label": "unpublished-ack-control",
+      "path": "v2/internal/bap/nexus_recovery.go",
+      "mutation_sha256": "b048309dac2028a167552615129d33e4fd324907af49b742c2f9e6f5fd597ce4",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestNexusRequiredActorRecoveryRetainsFailedWriteAndRejectsObsoleteIntent$",
+        "-count=1",
+        "-v"
+      ],
+      "returncode": 1,
+      "expected_returncode": 1,
+      "log": "unpublished-ack-control.log"
+    }
+  ],
+  "intake_controls": [
+    {
+      "log": "pending-wipe-old-policy.log",
+      "returncode": 1,
+      "boundary": "Actual music writer emits marker255/StartTick\u22121 at modern proposed wipe."
+    },
+    {
+      "log": "sekrion-old-policy.log",
+      "returncode": 1,
+      "boundary": "Living twin retainsG1; retired-zero unproven twin incorrectly retains unavailableG1 after Mission.Resume."
+    }
+  ],
+  "diagnostic_runs": [
+    {
+      "nas_log": "candidate-tests-2.log",
+      "outcome": "Observer/terminal passes; failed-write assertion exposed staged MissionAuthority versus published state; strict new wrapper consumed actual C03 request too early."
+    },
+    {
+      "nas_log": "candidate-recovery-3.log",
+      "outcome": "Failed write/new-life and genuine second loss pass; old-scope Current=nil classification consumed C03 request."
+    },
+    {
+      "nas_log": "candidate-recovery-4.log",
+      "outcome": "Request retained, exposing Started admission circular wait in ordinary serving."
+    },
+    {
+      "nas_log": "candidate-recovery-5.log",
+      "outcome": "Bounded Nexus wrapper could settle actual admission, but root correctly assigned startup order to shared serving. That provisional mission startup orchestration is absent from final source."
+    }
+  ],
+  "source_snapshot": {
+    "archive": "/mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/nexus/final-tested-source.tar.gz",
+    "sha256": "be1f0e56201f54a60cdc043277f95a09f95d91087fe46dc209737fffa1f7641c",
+    "bytes": 36362790,
+    "file_count": 3797,
+    "verification": "Every archived regular file matches source before/after; complete tar readback verified.",
+    "source_manifest": "final-tested-source-manifest.json.gz",
+    "production_binary_sha256": "19f6c0ea3804c8dd4a0e6829f22b5d7183b2b6a9d4a530c9fc01f0e4e929838a"
+  },
+  "oracle_hashes": {
+    "progress_logs/2026-10-22-music-trigger-pass/nexus/audio-ledger.json.gz": {
+      "sha256": "44bbc6a15e391acea0b14aa173d5af1a52697e7e39c8a3c67fc4032200b5a361",
+      "bytes": 119059
+    },
+    "progress_logs/2026-10-22-audio-rollout/strikes/nexus/reviews.json": {
+      "sha256": "85354cdef514ebeeb0ed98637fe1008b9acf2091be6c42c7a95219550266a0ce",
+      "bytes": 13173
+    },
+    "progress_logs/2026-10-22-audio-rollout/strikes/nexus/trusted-playing-controller-coverage.json": {
+      "sha256": "5301ff5e9cc9965fcbceae7b2069cc67fcefaf649f5cf1a280901da0ae272351",
+      "bytes": 166
+    },
+    "captures/ps3/analysis/20261016-nexus-traversal/source-contract.json": {
+      "sha256": "db667b35e95f55813cddfcf142d03e423789e36931b53e4524beca975e0e4dec",
+      "bytes": 117103
+    }
+  },
+  "audio_feedback": {
+    "before": "feedback-intake.json.gz",
+    "after": "feedback-final.json.gz",
+    "same_reviewed_supported_observations": 12,
+    "same_total_observations": 381,
+    "counts": {
+      "compatible_controller_emitted": 10,
+      "unknown_runtime_coverage": 2,
+      "not_scored_identity_unresolved": 369
+    },
+    "normal_route_emissions_identical": true,
+    "scope": "Registered JavaScript+production projection. Lifecycle-specific actual writer assertions detect changes with unchanged aggregate. No runtime/video clock alignment, native State/eligibility or audible occurrence acceptance."
+  },
+  "population": {
+    "source_census": "source-census.json.gz",
+    "normal_runtime": "runtime-final.json",
+    "summary": "population-runtime-summary.json",
+    "normal_positive_f1_controllers": 30,
+    "normal_positive_f2_controllers": 1,
+    "complete_mission_source_f1_identities": 60,
+    "complete_mission_source_f2_identities": 4,
+    "limits": "Alternative identities are not populations. Demand, allocated/visible actors, quota, kills and progression remain separate."
+  },
+  "pending_existing_tests": {
+    "command": [
+      "go",
+      "test",
+      "./v2/internal/bap",
+      "-run",
+      "^Test(NormalEarnedPendingReconnectKeepsResultsAfterPlayerReadmission|NormalUnfinishedReconnectRetriesPlayerAdmission|MissionRewardEncodingMatchesHardware|EarnedDirectorCheckpointControlsInitialAdmission)$",
+      "-count=1",
+      "-v"
+    ],
+    "status": "PASS in root-authorized Shadow lane on exact shared successor",
+    "cross_lane_receipt": {
+      "status": "PASS",
+      "host": "a3950x",
+      "worker": "strike_shadow",
+      "source_root": "/tmp/d1-strike-second-pass-20261022/shadow-thief/source",
+      "shared_source": "v2/internal/bap/story_generation.go",
+      "shared_sha256": "2decb8258bc311424cefb428c64b3aeb948fecb0b6e3bc686f5cf88b206925b8",
+      "log": "shared-final-regressions.log",
+      "log_sha256": "85c49e796d5de7cd07e677811edf5587ca11c6bc16104ffa3aeb824fe59b2166",
+      "source": "Root verified and released this exact successor; cross-lane existing regression receipt, not a second native observation."
+    }
+  },
+  "native_validation": false,
+  "audible_validation": false,
+  "commit_push": false,
+  "remaining_gaps": [
+    "Precise source callback and audible timing for music branches remain unrecovered; no fitted timers.",
+    "Support vitality thresholds and enforcer30s schedule remain explicit old reconstruction.",
+    "Source presence of three warpstorm F2 actors is not qualified positive runtime demand or missing mandatory enemies.",
+    "Unused ending VO3 has no qualified nonoverlapping producer; intro/loading/ascent remain outside playing coverage.",
+    "Older2014 recording limits negative voice/choreography comparisons; visible release is not allocation time.",
+    "Generic actor ingress can still expose staged authority; this mission scopes recovery proof/ack to exact committed F2 only."
+  ],
+  "evidence_manifest": "evidence-manifest.json",
+  "cleanup": {
+    "archive_sha256": "be1f0e56201f54a60cdc043277f95a09f95d91087fe46dc209737fffa1f7641c",
+    "actual_restore": "/mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/nexus/restored-tested-source",
+    "verified_files": 3797,
+    "verification": "Actual extracted files and scratch source both exactly match every tested manifest entry before cleanup.",
+    "removed_only": [
+      "/tmp/d1-strike-second-pass-20261022/nexus/source",
+      "/tmp/d1-strike-second-pass-20261022/nexus/go-tmp"
+    ],
+    "evidence_preserved": "/mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/nexus"
+  },
+  "cross_lane_shared_regressions": {
+    "status": "PASS",
+    "host": "a3950x",
+    "worker": "strike_shadow",
+    "source_root": "/tmp/d1-strike-second-pass-20261022/shadow-thief/source",
+    "shared_source": "v2/internal/bap/story_generation.go",
+    "shared_sha256": "2decb8258bc311424cefb428c64b3aeb948fecb0b6e3bc686f5cf88b206925b8",
+    "log": "shared-final-regressions.log",
+    "log_sha256": "85c49e796d5de7cd07e677811edf5587ca11c6bc16104ffa3aeb824fe59b2166",
+    "source": "Root verified and released this exact successor; cross-lane existing regression receipt, not a second native observation."
+  }
+}

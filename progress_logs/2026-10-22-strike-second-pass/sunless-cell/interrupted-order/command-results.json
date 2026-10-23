@@ -1,0 +1,346 @@
+[
+  {
+    "name": "accepted-consumer-intake",
+    "command": [
+      "go",
+      "test",
+      "-json",
+      "-count=1",
+      "-timeout=180s",
+      "./v2/internal/bap",
+      "-run",
+      "TestSunlessCellHeld"
+    ],
+    "exit_code": 1,
+    "seconds": 39.06572699546814
+  },
+  {
+    "name": "candidate-focused",
+    "command": [
+      "go",
+      "test",
+      "-json",
+      "-count=1",
+      "-timeout=180s",
+      "./v2/internal/bap",
+      "./v2/internal/game",
+      "-run",
+      "TestSunless|TestAuthoredStrike.*Darkblade|TestAuthoredStrikePassiveActorAvailability"
+    ],
+    "exit_code": 0,
+    "seconds": 41.63792705535889
+  },
+  {
+    "name": "omitted-ordinary-opt-in-control",
+    "command": [
+      "go",
+      "test",
+      "-json",
+      "-count=1",
+      "-timeout=180s",
+      "./v2/internal/bap",
+      "-run",
+      "TestSunlessCellHeld"
+    ],
+    "exit_code": 1,
+    "seconds": 37.712106704711914,
+    "source_pins": {
+      "v2/internal/bap/sunless_cell.go": "7a41806f6aa777ab64de27f6f613fab13d767206e1a25475172b0f7ac40ca8da",
+      "v2/internal/bap/sunless_cell_recovery.go": "e2fec1014b2b80208dc1693791486318055647d7fd0094677a0a9c6f7931a1ea",
+      "v2/internal/game/scripts/sunless_cell.js": "7a1c5834dedef175bc2cd5f63705bacaed14f9825c189c97b58e76e65a42a5d1",
+      "v2/internal/bap/sunless_cell_interrupted_order_test.go": "48cf7f783ff6e50501a29d3d3131896d1c1e0b79b7187d32938e8b8649f6f0bd",
+      "v2/internal/bap/authored_strike.go": "d76c66af7040a79d1abaa766b755cf8f59e73fa224769398753476d7e20f9018",
+      "v2/internal/bap/authored_strike_input.go": "28a490dd9d9d316d44dc19e83f3743192cb712c70c5113dd0a4502ec0bbaf68e",
+      "v2/internal/bap/authored_strike_actor_availability.go": "d042b2012fd9432e4a9f6e484ea397fcfcf51d60234bc046f41e671bff00bb57",
+      "v2/internal/game/authored_strike_definition.go": "86ee06e364ba5aabf634f6523172e9f88e275d411ea543cb4b3828c9fcdaaf4c",
+      "v2/internal/game/scripts/authored_strike.js": "3f85519e263bea398bc82596cb859c44b47d1e03a7aaa3afe8fbacbe25ae7faa",
+      "v2/internal/game/authored_strike_actor_availability_test.go": "26a0cbb573bffa99b18b74e27cf8eafc5e0526851e810c7a8237ea215ac4fa20"
+    }
+  },
+  {
+    "name": "control-runner-assertion",
+    "exit_code": 1,
+    "detail": "After opt-in control, shell quoting altered the next fixture-match literal; assertion stopped before mutation. finally restored source. Resumed via quoted stdin heredoc; no policy/test expectation changed."
+  },
+  {
+    "name": "stale-issued-request-control",
+    "command": [
+      "go",
+      "test",
+      "-json",
+      "-count=1",
+      "-timeout=180s",
+      "./v2/internal/bap",
+      "-run",
+      "TestSunlessCellHeld"
+    ],
+    "exit_code": 1,
+    "seconds": 39.10462951660156,
+    "source_pins": {
+      "v2/internal/bap/sunless_cell.go": "927f0bf7b5f908ec2cf09b2db6430bc73a42f95eb94527ef537835e962112019",
+      "v2/internal/bap/sunless_cell_recovery.go": "e2fec1014b2b80208dc1693791486318055647d7fd0094677a0a9c6f7931a1ea",
+      "v2/internal/game/scripts/sunless_cell.js": "04129417439016d560e74cca195d6e2d2ed490e5a161b78f277434ff7ffaee25",
+      "v2/internal/bap/sunless_cell_interrupted_order_test.go": "48cf7f783ff6e50501a29d3d3131896d1c1e0b79b7187d32938e8b8649f6f0bd",
+      "v2/internal/bap/authored_strike.go": "d76c66af7040a79d1abaa766b755cf8f59e73fa224769398753476d7e20f9018",
+      "v2/internal/bap/authored_strike_input.go": "28a490dd9d9d316d44dc19e83f3743192cb712c70c5113dd0a4502ec0bbaf68e",
+      "v2/internal/bap/authored_strike_actor_availability.go": "d042b2012fd9432e4a9f6e484ea397fcfcf51d60234bc046f41e671bff00bb57",
+      "v2/internal/game/authored_strike_definition.go": "86ee06e364ba5aabf634f6523172e9f88e275d411ea543cb4b3828c9fcdaaf4c",
+      "v2/internal/game/scripts/authored_strike.js": "3f85519e263bea398bc82596cb859c44b47d1e03a7aaa3afe8fbacbe25ae7faa",
+      "v2/internal/game/authored_strike_actor_availability_test.go": "26a0cbb573bffa99b18b74e27cf8eafc5e0526851e810c7a8237ea215ac4fa20"
+    }
+  },
+  {
+    "name": "late-proof-consumption-control",
+    "command": [
+      "go",
+      "test",
+      "-json",
+      "-count=1",
+      "-timeout=180s",
+      "./v2/internal/bap",
+      "-run",
+      "TestSunlessCellHeld"
+    ],
+    "exit_code": 1,
+    "seconds": 38.31599307060242,
+    "source_pins": {
+      "v2/internal/bap/sunless_cell.go": "927f0bf7b5f908ec2cf09b2db6430bc73a42f95eb94527ef537835e962112019",
+      "v2/internal/bap/sunless_cell_recovery.go": "e2fec1014b2b80208dc1693791486318055647d7fd0094677a0a9c6f7931a1ea",
+      "v2/internal/game/scripts/sunless_cell.js": "d603c88d6ebfbf9a415da4ca8c20c3cbf3f8ae7dc716f82fd5e18e1eb8783c07",
+      "v2/internal/bap/sunless_cell_interrupted_order_test.go": "48cf7f783ff6e50501a29d3d3131896d1c1e0b79b7187d32938e8b8649f6f0bd",
+      "v2/internal/bap/authored_strike.go": "d76c66af7040a79d1abaa766b755cf8f59e73fa224769398753476d7e20f9018",
+      "v2/internal/bap/authored_strike_input.go": "28a490dd9d9d316d44dc19e83f3743192cb712c70c5113dd0a4502ec0bbaf68e",
+      "v2/internal/bap/authored_strike_actor_availability.go": "d042b2012fd9432e4a9f6e484ea397fcfcf51d60234bc046f41e671bff00bb57",
+      "v2/internal/game/authored_strike_definition.go": "86ee06e364ba5aabf634f6523172e9f88e275d411ea543cb4b3828c9fcdaaf4c",
+      "v2/internal/game/scripts/authored_strike.js": "3f85519e263bea398bc82596cb859c44b47d1e03a7aaa3afe8fbacbe25ae7faa",
+      "v2/internal/game/authored_strike_actor_availability_test.go": "26a0cbb573bffa99b18b74e27cf8eafc5e0526851e810c7a8237ea215ac4fa20"
+    }
+  },
+  {
+    "name": "final-restored-focused",
+    "command": [
+      "go",
+      "test",
+      "-json",
+      "-count=1",
+      "-timeout=180s",
+      "./v2/internal/bap",
+      "./v2/internal/game",
+      "-run",
+      "TestSunless|TestAuthoredStrike.*Darkblade|TestAuthoredStrikePassiveActorAvailability"
+    ],
+    "exit_code": 0,
+    "seconds": 7.642611980438232,
+    "source_pins": {
+      "v2/internal/bap/sunless_cell.go": "927f0bf7b5f908ec2cf09b2db6430bc73a42f95eb94527ef537835e962112019",
+      "v2/internal/bap/sunless_cell_recovery.go": "e2fec1014b2b80208dc1693791486318055647d7fd0094677a0a9c6f7931a1ea",
+      "v2/internal/game/scripts/sunless_cell.js": "7a1c5834dedef175bc2cd5f63705bacaed14f9825c189c97b58e76e65a42a5d1",
+      "v2/internal/bap/sunless_cell_interrupted_order_test.go": "48cf7f783ff6e50501a29d3d3131896d1c1e0b79b7187d32938e8b8649f6f0bd",
+      "v2/internal/bap/authored_strike.go": "d76c66af7040a79d1abaa766b755cf8f59e73fa224769398753476d7e20f9018",
+      "v2/internal/bap/authored_strike_input.go": "28a490dd9d9d316d44dc19e83f3743192cb712c70c5113dd0a4502ec0bbaf68e",
+      "v2/internal/bap/authored_strike_actor_availability.go": "d042b2012fd9432e4a9f6e484ea397fcfcf51d60234bc046f41e671bff00bb57",
+      "v2/internal/game/authored_strike_definition.go": "86ee06e364ba5aabf634f6523172e9f88e275d411ea543cb4b3828c9fcdaaf4c",
+      "v2/internal/game/scripts/authored_strike.js": "3f85519e263bea398bc82596cb859c44b47d1e03a7aaa3afe8fbacbe25ae7faa",
+      "v2/internal/game/authored_strike_actor_availability_test.go": "26a0cbb573bffa99b18b74e27cf8eafc5e0526851e810c7a8237ea215ac4fa20"
+    }
+  },
+  {
+    "name": "production-build",
+    "command": [
+      "go",
+      "build",
+      "-o",
+      "/mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/sunless-cell/interrupted-order/d1-v2-server-final",
+      "./v2/cmd/d1-v2-server"
+    ],
+    "exit_code": 0,
+    "seconds": 14.151192665100098,
+    "source_pins": {
+      "v2/internal/bap/sunless_cell.go": "927f0bf7b5f908ec2cf09b2db6430bc73a42f95eb94527ef537835e962112019",
+      "v2/internal/bap/sunless_cell_recovery.go": "e2fec1014b2b80208dc1693791486318055647d7fd0094677a0a9c6f7931a1ea",
+      "v2/internal/game/scripts/sunless_cell.js": "7a1c5834dedef175bc2cd5f63705bacaed14f9825c189c97b58e76e65a42a5d1",
+      "v2/internal/bap/sunless_cell_interrupted_order_test.go": "48cf7f783ff6e50501a29d3d3131896d1c1e0b79b7187d32938e8b8649f6f0bd",
+      "v2/internal/bap/authored_strike.go": "d76c66af7040a79d1abaa766b755cf8f59e73fa224769398753476d7e20f9018",
+      "v2/internal/bap/authored_strike_input.go": "28a490dd9d9d316d44dc19e83f3743192cb712c70c5113dd0a4502ec0bbaf68e",
+      "v2/internal/bap/authored_strike_actor_availability.go": "d042b2012fd9432e4a9f6e484ea397fcfcf51d60234bc046f41e671bff00bb57",
+      "v2/internal/game/authored_strike_definition.go": "86ee06e364ba5aabf634f6523172e9f88e275d411ea543cb4b3828c9fcdaaf4c",
+      "v2/internal/game/scripts/authored_strike.js": "3f85519e263bea398bc82596cb859c44b47d1e03a7aaa3afe8fbacbe25ae7faa",
+      "v2/internal/game/authored_strike_actor_availability_test.go": "26a0cbb573bffa99b18b74e27cf8eafc5e0526851e810c7a8237ea215ac4fa20"
+    }
+  },
+  {
+    "name": "legacy-respawn-intake",
+    "command": [
+      "go",
+      "test",
+      "-json",
+      "-count=1",
+      "-timeout=180s",
+      "./v2/internal/bap",
+      "-run",
+      "TestSunlessCellHeldNativeRetirementCancellationAndDirectResume/legacy-respawn"
+    ],
+    "exit_code": 1,
+    "seconds": 37.199488162994385
+  },
+  {
+    "name": "legacy-candidate-focused",
+    "command": [
+      "go",
+      "test",
+      "-json",
+      "-count=1",
+      "-timeout=180s",
+      "./v2/internal/bap",
+      "-run",
+      "TestSunlessCellHeld"
+    ],
+    "exit_code": 0,
+    "seconds": 38.65649604797363,
+    "source_pins": {
+      "v2/internal/bap/sunless_cell.go": "927f0bf7b5f908ec2cf09b2db6430bc73a42f95eb94527ef537835e962112019",
+      "v2/internal/bap/sunless_cell_recovery.go": "e2fec1014b2b80208dc1693791486318055647d7fd0094677a0a9c6f7931a1ea",
+      "v2/internal/game/scripts/sunless_cell.js": "218e5957d38396e83bdccd7116aa10469b240d9d14a46440979008f14755c1bb",
+      "v2/internal/bap/sunless_cell_interrupted_order_test.go": "9434c3b993cca4823ab57e107dcea269643043118b447e03691acfff2cd55e4e",
+      "v2/internal/bap/authored_strike.go": "d76c66af7040a79d1abaa766b755cf8f59e73fa224769398753476d7e20f9018",
+      "v2/internal/bap/authored_strike_input.go": "28a490dd9d9d316d44dc19e83f3743192cb712c70c5113dd0a4502ec0bbaf68e",
+      "v2/internal/bap/authored_strike_actor_availability.go": "d042b2012fd9432e4a9f6e484ea397fcfcf51d60234bc046f41e671bff00bb57",
+      "v2/internal/game/authored_strike_definition.go": "86ee06e364ba5aabf634f6523172e9f88e275d411ea543cb4b3828c9fcdaaf4c",
+      "v2/internal/game/scripts/authored_strike.js": "3f85519e263bea398bc82596cb859c44b47d1e03a7aaa3afe8fbacbe25ae7faa",
+      "v2/internal/game/authored_strike_actor_availability_test.go": "26a0cbb573bffa99b18b74e27cf8eafc5e0526851e810c7a8237ea215ac4fa20"
+    }
+  },
+  {
+    "name": "final-omitted-ordinary-opt-in-control",
+    "command": [
+      "go",
+      "test",
+      "-json",
+      "-count=1",
+      "-timeout=180s",
+      "./v2/internal/bap",
+      "-run",
+      "TestSunlessCellHeld"
+    ],
+    "exit_code": 1,
+    "seconds": 37.5491099357605,
+    "source_pins": {
+      "v2/internal/bap/sunless_cell.go": "7a41806f6aa777ab64de27f6f613fab13d767206e1a25475172b0f7ac40ca8da",
+      "v2/internal/bap/sunless_cell_recovery.go": "e2fec1014b2b80208dc1693791486318055647d7fd0094677a0a9c6f7931a1ea",
+      "v2/internal/game/scripts/sunless_cell.js": "218e5957d38396e83bdccd7116aa10469b240d9d14a46440979008f14755c1bb",
+      "v2/internal/bap/sunless_cell_interrupted_order_test.go": "9434c3b993cca4823ab57e107dcea269643043118b447e03691acfff2cd55e4e",
+      "v2/internal/bap/authored_strike.go": "d76c66af7040a79d1abaa766b755cf8f59e73fa224769398753476d7e20f9018",
+      "v2/internal/bap/authored_strike_input.go": "28a490dd9d9d316d44dc19e83f3743192cb712c70c5113dd0a4502ec0bbaf68e",
+      "v2/internal/bap/authored_strike_actor_availability.go": "d042b2012fd9432e4a9f6e484ea397fcfcf51d60234bc046f41e671bff00bb57",
+      "v2/internal/game/authored_strike_definition.go": "86ee06e364ba5aabf634f6523172e9f88e275d411ea543cb4b3828c9fcdaaf4c",
+      "v2/internal/game/scripts/authored_strike.js": "3f85519e263bea398bc82596cb859c44b47d1e03a7aaa3afe8fbacbe25ae7faa",
+      "v2/internal/game/authored_strike_actor_availability_test.go": "26a0cbb573bffa99b18b74e27cf8eafc5e0526851e810c7a8237ea215ac4fa20"
+    }
+  },
+  {
+    "name": "final-stale-issued-request-control",
+    "command": [
+      "go",
+      "test",
+      "-json",
+      "-count=1",
+      "-timeout=180s",
+      "./v2/internal/bap",
+      "-run",
+      "TestSunlessCellHeld"
+    ],
+    "exit_code": 1,
+    "seconds": 38.903502464294434,
+    "source_pins": {
+      "v2/internal/bap/sunless_cell.go": "927f0bf7b5f908ec2cf09b2db6430bc73a42f95eb94527ef537835e962112019",
+      "v2/internal/bap/sunless_cell_recovery.go": "e2fec1014b2b80208dc1693791486318055647d7fd0094677a0a9c6f7931a1ea",
+      "v2/internal/game/scripts/sunless_cell.js": "71ba019ec12fdc3e060fcc4f7eff43681bfd0c587b00607913c67bf2d76f9d68",
+      "v2/internal/bap/sunless_cell_interrupted_order_test.go": "9434c3b993cca4823ab57e107dcea269643043118b447e03691acfff2cd55e4e",
+      "v2/internal/bap/authored_strike.go": "d76c66af7040a79d1abaa766b755cf8f59e73fa224769398753476d7e20f9018",
+      "v2/internal/bap/authored_strike_input.go": "28a490dd9d9d316d44dc19e83f3743192cb712c70c5113dd0a4502ec0bbaf68e",
+      "v2/internal/bap/authored_strike_actor_availability.go": "d042b2012fd9432e4a9f6e484ea397fcfcf51d60234bc046f41e671bff00bb57",
+      "v2/internal/game/authored_strike_definition.go": "86ee06e364ba5aabf634f6523172e9f88e275d411ea543cb4b3828c9fcdaaf4c",
+      "v2/internal/game/scripts/authored_strike.js": "3f85519e263bea398bc82596cb859c44b47d1e03a7aaa3afe8fbacbe25ae7faa",
+      "v2/internal/game/authored_strike_actor_availability_test.go": "26a0cbb573bffa99b18b74e27cf8eafc5e0526851e810c7a8237ea215ac4fa20"
+    }
+  },
+  {
+    "name": "final-late-proof-consumption-control",
+    "command": [
+      "go",
+      "test",
+      "-json",
+      "-count=1",
+      "-timeout=180s",
+      "./v2/internal/bap",
+      "-run",
+      "TestSunlessCellHeld"
+    ],
+    "exit_code": 1,
+    "seconds": 39.18632364273071,
+    "source_pins": {
+      "v2/internal/bap/sunless_cell.go": "927f0bf7b5f908ec2cf09b2db6430bc73a42f95eb94527ef537835e962112019",
+      "v2/internal/bap/sunless_cell_recovery.go": "e2fec1014b2b80208dc1693791486318055647d7fd0094677a0a9c6f7931a1ea",
+      "v2/internal/game/scripts/sunless_cell.js": "0e087fe78925a9d1e8c7ce62a5537848c2b465ca06d9494120cb71467c187ed1",
+      "v2/internal/bap/sunless_cell_interrupted_order_test.go": "9434c3b993cca4823ab57e107dcea269643043118b447e03691acfff2cd55e4e",
+      "v2/internal/bap/authored_strike.go": "d76c66af7040a79d1abaa766b755cf8f59e73fa224769398753476d7e20f9018",
+      "v2/internal/bap/authored_strike_input.go": "28a490dd9d9d316d44dc19e83f3743192cb712c70c5113dd0a4502ec0bbaf68e",
+      "v2/internal/bap/authored_strike_actor_availability.go": "d042b2012fd9432e4a9f6e484ea397fcfcf51d60234bc046f41e671bff00bb57",
+      "v2/internal/game/authored_strike_definition.go": "86ee06e364ba5aabf634f6523172e9f88e275d411ea543cb4b3828c9fcdaaf4c",
+      "v2/internal/game/scripts/authored_strike.js": "3f85519e263bea398bc82596cb859c44b47d1e03a7aaa3afe8fbacbe25ae7faa",
+      "v2/internal/game/authored_strike_actor_availability_test.go": "26a0cbb573bffa99b18b74e27cf8eafc5e0526851e810c7a8237ea215ac4fa20"
+    }
+  },
+  {
+    "name": "successor-final-restored-focused",
+    "command": [
+      "go",
+      "test",
+      "-json",
+      "-count=1",
+      "-timeout=180s",
+      "./v2/internal/bap",
+      "./v2/internal/game",
+      "-run",
+      "TestSunless|TestAuthoredStrike.*Darkblade|TestAuthoredStrikePassiveActorAvailability"
+    ],
+    "exit_code": 0,
+    "seconds": 7.388610601425171,
+    "source_pins": {
+      "v2/internal/bap/sunless_cell.go": "927f0bf7b5f908ec2cf09b2db6430bc73a42f95eb94527ef537835e962112019",
+      "v2/internal/bap/sunless_cell_recovery.go": "e2fec1014b2b80208dc1693791486318055647d7fd0094677a0a9c6f7931a1ea",
+      "v2/internal/game/scripts/sunless_cell.js": "218e5957d38396e83bdccd7116aa10469b240d9d14a46440979008f14755c1bb",
+      "v2/internal/bap/sunless_cell_interrupted_order_test.go": "9434c3b993cca4823ab57e107dcea269643043118b447e03691acfff2cd55e4e",
+      "v2/internal/bap/authored_strike.go": "d76c66af7040a79d1abaa766b755cf8f59e73fa224769398753476d7e20f9018",
+      "v2/internal/bap/authored_strike_input.go": "28a490dd9d9d316d44dc19e83f3743192cb712c70c5113dd0a4502ec0bbaf68e",
+      "v2/internal/bap/authored_strike_actor_availability.go": "d042b2012fd9432e4a9f6e484ea397fcfcf51d60234bc046f41e671bff00bb57",
+      "v2/internal/game/authored_strike_definition.go": "86ee06e364ba5aabf634f6523172e9f88e275d411ea543cb4b3828c9fcdaaf4c",
+      "v2/internal/game/scripts/authored_strike.js": "3f85519e263bea398bc82596cb859c44b47d1e03a7aaa3afe8fbacbe25ae7faa",
+      "v2/internal/game/authored_strike_actor_availability_test.go": "26a0cbb573bffa99b18b74e27cf8eafc5e0526851e810c7a8237ea215ac4fa20"
+    }
+  },
+  {
+    "name": "successor-production-build",
+    "command": [
+      "go",
+      "build",
+      "-o",
+      "/mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/sunless-cell/interrupted-order/d1-v2-server-successor-final",
+      "./v2/cmd/d1-v2-server"
+    ],
+    "exit_code": 0,
+    "seconds": 13.17320203781128,
+    "source_pins": {
+      "v2/internal/bap/sunless_cell.go": "927f0bf7b5f908ec2cf09b2db6430bc73a42f95eb94527ef537835e962112019",
+      "v2/internal/bap/sunless_cell_recovery.go": "e2fec1014b2b80208dc1693791486318055647d7fd0094677a0a9c6f7931a1ea",
+      "v2/internal/game/scripts/sunless_cell.js": "218e5957d38396e83bdccd7116aa10469b240d9d14a46440979008f14755c1bb",
+      "v2/internal/bap/sunless_cell_interrupted_order_test.go": "9434c3b993cca4823ab57e107dcea269643043118b447e03691acfff2cd55e4e",
+      "v2/internal/bap/authored_strike.go": "d76c66af7040a79d1abaa766b755cf8f59e73fa224769398753476d7e20f9018",
+      "v2/internal/bap/authored_strike_input.go": "28a490dd9d9d316d44dc19e83f3743192cb712c70c5113dd0a4502ec0bbaf68e",
+      "v2/internal/bap/authored_strike_actor_availability.go": "d042b2012fd9432e4a9f6e484ea397fcfcf51d60234bc046f41e671bff00bb57",
+      "v2/internal/game/authored_strike_definition.go": "86ee06e364ba5aabf634f6523172e9f88e275d411ea543cb4b3828c9fcdaaf4c",
+      "v2/internal/game/scripts/authored_strike.js": "3f85519e263bea398bc82596cb859c44b47d1e03a7aaa3afe8fbacbe25ae7faa",
+      "v2/internal/game/authored_strike_actor_availability_test.go": "26a0cbb573bffa99b18b74e27cf8eafc5e0526851e810c7a8237ea215ac4fa20"
+    }
+  }
+]

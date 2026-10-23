@@ -112,7 +112,15 @@ func TestDarkBeyondResumeReconcilesActualSameSceneAdmission(t *testing.T) {
 			t.Fatal("scan removed or fabricated fixed combatants", actors, wantActors)
 		}
 	}
-	assertScan(8)
+	// Original535 independently constructs all8 room actors disabled/gen0.
+	// Guide/video order earns the first allocation at the real scan.
+	assertScan(0)
+	if err := runtime.Dispatch(ctx, game.Event{ID: "scan-before-owned-combat", Type: "strike.interaction", Data: map[string]any{"name": "accelerator-scan", "scene": "accelerator", "epoch": before["sceneEpoch"], "observationEpoch": before["observationEpoch"]}}); err != nil {
+		t.Fatal(err)
+	}
+	if err := activity.drain(ctx); err != nil {
+		t.Fatal(err)
+	}
 	actor := darkBeyondFixedActors[0]
 	data := map[string]any{"name": actor.ID, "scene": "accelerator", "epoch": before["sceneEpoch"],
 		"observationEpoch": before["observationEpoch"], "authorityGeneration": 1, "generation": 1,
@@ -152,12 +160,20 @@ func TestDarkBeyondResumeReconcilesActualSameSceneAdmission(t *testing.T) {
 		t.Fatal(err)
 	}
 	after := runtime.Snapshot().State
-	if len(projected) == 0 || after["scene"] != "accelerator" || after["phase"] != "scan-accelerator" || after["needsRestore"] != false ||
+	if len(projected) == 0 || after["scene"] != "accelerator" || after["phase"] != "accelerator-defense" || after["needsRestore"] != false ||
 		after["sceneEpoch"] != before["sceneEpoch"] || after["observationEpoch"] != float64(1) ||
 		after["clearedActors"].(map[string]any)[actor.ID] != true {
 		t.Fatal("fresh same-scene admission lost earnings or skipped reconstruction", after, projected)
 	}
-	assertScan(7)
+	enabled := 0
+	for _, authority := range core.MissionAuthority {
+		if actor, ok := authority.(ActorSensorState); ok && actor.Enabled {
+			enabled++
+		}
+	}
+	if enabled != 7 {
+		t.Fatal("restore lost live actors or resurrected earned death", enabled)
+	}
 	for _, command := range projected {
 		if command.Type != "encounter.activate" {
 			continue

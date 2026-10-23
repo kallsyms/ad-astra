@@ -1,0 +1,112 @@
+"""Archive-only source/record inspection; run from the repository root.
+
+Inputs are the fresh package_sensor_catalog.py full export, qualified tag folder,
+and unchanged prior actor fixture. This creates no serving state or policy.
+"""
+import argparse
+from collections import Counter
+import gzip
+import hashlib
+import json
+from pathlib import Path
+import struct
+import sys
+
+sys.path.insert(0, "tools")
+from offline_actor_record import decode_actor_record
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def source_audit(catalog_path, tag_folder):
+    catalog = json.loads(catalog_path.read_text())
+    slots = {
+        (obj["key"], slot["variant"], slot["index"]): slot["name"]
+        for obj in catalog["objects"]
+        for slot in obj["slots"]
+    }
+    registries = {"3d68033c", "db9e22b4", "f305afe6"}
+    rows = {}
+    for descriptor in catalog["descriptors"]:
+        key = (descriptor["key"], descriptor["variant"], descriptor["index"])
+        if key[0] in registries and key[1] in (1, 2, 5, 6, 11, 40, 56):
+            rows[key] = dict(descriptor, name=slots.get(key))
+    configs = []
+    for tag in ("80d0bb91", "80d0bb92", "80d0bb89", "80d0bb86", "80d0bb87"):
+        path, = tag_folder.glob(tag + "_*.bin")
+        blob = path.read_bytes()
+        root = 404
+        count = struct.unpack_from(">I", blob, root + 0x4c)[0]
+        relative = struct.unpack_from(">i", blob, root + 0x50)[0]
+        start = root + 0x60 + relative
+        references = []
+        for index in range(count):
+            offset = start + index * 8
+            registry, packed = struct.unpack_from(">II", blob, offset)
+            references.append({
+                "registry": f"{registry:08x}", "family": packed >> 24,
+                "index": packed & 65535, "offset": offset,
+            })
+        configs.append({
+            "tag": tag, "source": str(path), "sha256": sha(blob),
+            "root": root, "mode": blob[root + 0x54],
+            "duration_bits": blob[root + 0x48:root + 0x4c].hex(),
+            "prerequisites": references, "raw_hex": blob.hex(),
+        })
+    tasks = []
+    for row in rows.values():
+        if row["variant"] != 56:
+            continue
+        path, = tag_folder.glob(row["config_tag"] + "_*.bin")
+        blob = path.read_bytes()
+        tasks.append({
+            "index": row["index"], "name": row["name"],
+            "tag": row["config_tag"], "sha256": sha(blob),
+            "raw_hex": blob.hex(),
+        })
+    unique = {
+        (row["key"], row["variant"], row["index"])
+        for row in catalog["descriptors"]
+    }
+    return {
+        "full_catalog_sha256": sha(catalog_path.read_bytes()),
+        "missing_tags": catalog["missing_tags"],
+        "selected_unique_family_counts": dict(Counter(key[1] for key in unique)),
+        "scope_registries": sorted(registries),
+        "scope_counts": dict(Counter(key[1] for key in rows)),
+        "rows": [rows[key] for key in sorted(rows)],
+        "f5_prerequisite_configs": configs,
+        "task_resources": tasks,
+    }
+
+
+def transport_audit(actor_path):
+    with gzip.open(actor_path, "rt") as stream:
+        fixture = json.load(stream)
+    result = []
+    for row in fixture["timeline"]:
+        if int(row["key"].split(":")[-1]) not in (32, 34, 36):
+            continue
+        result.append({
+            "frame": row["frame"], "capture_time_us": row["capture_time_us"],
+            "key": row["key"], "decoded": decode_actor_record(row["record"]),
+            "record": row["record"],
+        })
+    return result
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--catalog", type=Path, required=True)
+    parser.add_argument("--tags", type=Path, required=True)
+    parser.add_argument("--actors", type=Path, required=True)
+    parser.add_argument("--out", type=Path, required=True)
+    args = parser.parse_args()
+    result = {
+        "source": source_audit(args.catalog, args.tags),
+        "transport_records": transport_audit(args.actors),
+        "limit": "Source and original output inspection; no causal or native-playback claim.",
+    }
+    args.out.write_text(json.dumps(result, indent=2) + "\n")

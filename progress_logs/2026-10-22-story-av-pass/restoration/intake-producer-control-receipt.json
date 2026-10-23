@@ -1,0 +1,34 @@
+{
+  "control": "Exact intake producer overlay, not an entire historical repository tree",
+  "command": [
+    "go",
+    "test",
+    "-json",
+    "./v2/internal/bap",
+    "-run",
+    "TestRestorationRetailNetworkTargetAcknowledgment|TestRestorationAVNetworkFeedbackExport",
+    "-count=1",
+    "-v"
+  ],
+  "expected_exit_code": 1,
+  "actual_exit_code": 1,
+  "candidate_before": {
+    "v2/internal/bap/restoration_mission.go": "3748e02f7e668850d12ad941fbb978e407cac4926d22f8a190f52ba05862fd8b",
+    "v2/internal/bap/story_effect_commands.go": "e6b5a0a8d35224843f17d410a89daf9f4d55a38384026af4260493754833d6d0",
+    "v2/internal/game/restoration_definition.go": "8c623b070ff02dfe32dbae9876f72c017130a50b293fd2a4afd3072aeb45d633",
+    "v2/internal/game/scripts/restoration.js": "7c9eeb0bf4ca214649ee40be779aabf8034261ca2957decefe8807b340988fca"
+  },
+  "intake_during": {
+    "v2/internal/bap/restoration_mission.go": "f77d6ff8f702bcc522c30a257f13da72a406c75c27612c8a7496ed2ab43f4b5f",
+    "v2/internal/bap/story_effect_commands.go": "12dc6627f412b229e720cdfe67c2aa69241b34ea2acd8c9a0eacadf16bb6843a",
+    "v2/internal/game/restoration_definition.go": "59bcad0c47698034045119987af214c9097c1b12c7d8f3fcdb94670a9c089719",
+    "v2/internal/game/scripts/restoration.js": "e335b062ae0119a114fd38ea34378d0eb27a89d33152e39d79f608b39f09b759"
+  },
+  "candidate_restored": {
+    "v2/internal/bap/restoration_mission.go": "3748e02f7e668850d12ad941fbb978e407cac4926d22f8a190f52ba05862fd8b",
+    "v2/internal/bap/story_effect_commands.go": "e6b5a0a8d35224843f17d410a89daf9f4d55a38384026af4260493754833d6d0",
+    "v2/internal/game/restoration_definition.go": "8c623b070ff02dfe32dbae9876f72c017130a50b293fd2a4afd3072aeb45d633",
+    "v2/internal/game/scripts/restoration.js": "7c9eeb0bf4ca214649ee40be779aabf8034261ca2957decefe8807b340988fca"
+  },
+  "shared_role_lookup_note": "New role-qualified publication helper remains in both trees; it does not alter original premature producer policy."
+}

@@ -1,0 +1,101 @@
+#!/usr/bin/env python3
+"""Compact source, ownership, group dispositions and qualified media receipts."""
+import collections
+import gzip
+import hashlib
+import json
+from pathlib import Path
+
+ROOT=Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/the-dreadnaught')
+MEDIA=Path('/mnt/nas/srv/tmp/d1-story-av-20261022/media/the-dreadnaught')
+SOURCE=Path('/tmp/d1-story-av-20261022/the-dreadnaught/source')
+OLD=Path('/home/nickgregory/d1-touchdown-static-20261011-dread')
+
+def sha(path):
+    h=hashlib.sha256()
+    with path.open('rb') as stream:
+        for block in iter(lambda:stream.read(1024*1024),b''):h.update(block)
+    return h.hexdigest()
+
+def read(name):
+    path=ROOT/name
+    return json.loads(gzip.decompress(path.read_bytes()) if name.endswith('.gz') else path.read_bytes())
+
+def write(name,value):
+    body=(json.dumps(value,indent=2)+'\n').encode()
+    (ROOT/name).write_bytes(gzip.compress(body,mtime=0) if name.endswith('.gz') else body)
+
+census=read('full-presentation-intake.json.gz');bundle=read('reviewed-source-audio.json.gz')
+implemented={0,1,2,3,8,12,13,17,18,19,22,27,28}
+limits={4:'Source ghost prompt shares an already occupied approach region with the vanished-bridge sequence; native prompt/voice priority not recovered. No invented queue.',
+        7:'Second platform/weapon discovery competes with Hall-arrival and first arena speech; no separately verified source/native callback or positive match.',
+        9:'Shares exact shield media with8, whose multi-line sequence is already used. Separate later9 cannot be identified acoustically.',
+        14:'Optional interdimensional/DeadKing context; ordinary core route eligibility differs from optional Hall encounter.',
+        15:'Optional excursion/DeadKing context; no ordinary272 earned event established.',
+        21:'Ghost transmat activation competes with separately matched22 on the same beacon interaction; no independent voice FIFO assumed.',
+        25:'Supported ammo advice, including after A retry. Native heavy-cache/ship availability is not modelled as a qualified distinct input; immediate beacon co-dispatch overlaps22. Feasible future anchor is current native crate availability after ship arrival, not a video-fitted delay.',
+        29:'Additional foothold variant beyond matched27/28; no distinct qualified eligible producer established.'}
+for row in census['presentation_controllers']:
+    key=f"{row['registry']}:{row['family']}:{row['index']}"
+    if row['family']==11:
+        row.update(disposition='implemented_sole_music_owner',policy='Source-qualified complete F11 masks; native predicates/State and audio remain client-owned.')
+    elif row['family']==6:
+        row.update(disposition='preserved_existing_owned_lifecycle',policy='Opening129→playable128 and qualified dustoff retirement/completion remain unchanged.')
+    elif row['registry']=='5476e5b1' and row['index'] in implemented:
+        row.update(disposition='implemented_narrative',policy='Existing3 plus10 earned best-effort additions; no retrospective Resume speech.')
+    elif key in {'9e7d3c02:5:61','0c6ea3a4:5:40'}:
+        row.update(disposition='implemented_environmental_sound',policy='Unique physical-core credit markers0/1/2 or earned beacon; no music/VO owner substitution.')
+    else:
+        row.update(disposition='preserved_unimplemented_or_native_context',policy=limits.get(row['index'],'No independently identified added producer. Retained source declaration; objective/native/environment variant ownership unresolved.') if row['registry']=='5476e5b1' else 'Local objective/native/environment context retained. No new trigger inferred from a family/name alone.')
+write('presentation-family-inventory-final.json.gz',census)
+groups=read('group-inventory-intake.json.gz')
+used={'9405a5b0':{'cave1_h1_squad':'caves','cave2_h1_squad':'caves','cave3_h1_squad':'caves'},
+      '9e7d3c02':{'intro_minion1_squad':'hall-intro','breech_minion1_squad':'taken-cores','passage_minion1_squad':'taken-cores','wall_minion1_squad':'taken-cores'},
+      '0c6ea3a4':{'goliath_squad':'earned-beacon-fixed-Goliath','goliath_squad__pilot':'earned-beacon-fixed-Goliath','cabal_w1s1_squad':'hull-brawl','cabal_w1s2_squad':'hull-brawl','hive_w1s1_squad':'hull-brawl','hive_w1s2_squad':'hull-brawl'}}
+for row in groups['controllers']:
+    stage=used.get(row['registry'],{}).get(row['name'])
+    if stage:
+        row.update(disposition='used',activation_policy=stage,confidence='Installed member/placement/AI route; finite count and earned-event scheduling reconstructed. Demand is not a kill count.')
+    elif row['registry'] not in used:
+        row.update(disposition='outside_owned_route_context_unresolved',activation_policy='Preserved without new demand. Full catalogue declaration is not ordinary mission activation proof.')
+    elif 'cutter' in row['name'] or row['name'].startswith('hive_intro'):
+        row.update(disposition='transport_or_fixed_native_candidate_unresolved',activation_policy='Source fixed pilot/trooper paths are distinct from ordinary ground quotas. No transport timer invented.')
+    elif 'transept' in row['name'] or 'gateway' in row['name'] or 'global_turret' in row['name']:
+        row.update(disposition='optional_or_ambient_context_unresolved',activation_policy='Separate Hall/public-prefab encounter context; not enabled with all three core arenas.')
+    else:
+        row.update(disposition='alternative_or_later_cohort_unresolved',activation_policy='Candidate member/placement retained; no observed independent ordinary wave or native summon/alternate selection proved. Not merged into initial demand.')
+groups['counts']=dict(total=len(groups['controllers']),dispositions=dict(collections.Counter(r['disposition'] for r in groups['controllers'])))
+groups['limits']=['243 unique F1/F2 controllers are inventoried, including unresolved alternatives; this is not a claim all belong to normal272.',
+                  'Source squad placements and policy rows do not establish exact retail spawn counts or kill-triggered waves.',
+                  'Two source playthroughs put Taken after the first white core; their last two cores are destroyed in opposite order.',
+                  'Tortured Wizard/major alternative/native summon ownership remains unresolved; no arbitrary timed wave added.']
+write('group-inventory-final.json.gz',groups)
+selected=[r for r in groups['controllers'] if r['disposition']=='used']
+write('mission-squad-spatial-final.json.gz',dict(source_graph_sha256=groups['source_graph_sha256'],controllers=selected,limits=groups['limits']))
+policies=read('route-ai-source.json')
+for p in policies:
+    tag=p['controller']['config_tag'];path=next((OLD/'tags').glob(tag+'_*'));p['config_sha256']=sha(path)
+write('route-ai-source-final.json.gz',policies)
+film=read('film-sequence-review-components.json');native=read('core-native-sequence-review.json');beacon=read('beacon-native-sequence-review.json')
+native_banks=[]
+for descriptor in read('native-object-audio-descriptors.json'):
+    path=next((ROOT/'film-tags').glob(descriptor['bank_tag']+'_*'));blob=path.read_bytes();assert blob[:4]==b'BKHD'
+    native_banks.append(dict(**descriptor,bank_sha256=sha(path),bank_bytes=len(blob),contains_core_destroyed_media_word=(600908908).to_bytes(4,'big') in blob))
+assert not any(r['contains_core_destroyed_media_word'] for r in native_banks)
+write('native-presentation-owner-review.json',dict(film_lookup=dict(config='812710db',field_offset=612,value='06545404',component='81271141',component_offset=5580,roots=['81271161','81271162']),
+    film_component_closure=film,core_native_components=native,beacon_native_components=beacon,native_core_audio_banks=native_banks,
+    scope='Direct source graph/component and bank comparisons; no native execution or complete animation/cinematic interpreter.',
+    conclusions=['Dustoff direct entity roots have complete component lists and no80800610 audio event component or exact27/28 line identity. Deeper native animation behavior is not proved audio-free.',
+                 'Core object does own a separate audio event component. Its four authored audio descriptors/events/banks differ from F5 core_destroyed; the four complete bank byte streams lack media600908908.',
+                 'Beacon direct entity component list has no event component. No direct duplicate of cabal_alarm was found.',
+                 'F5 ending27/28 use distinct earned death/retirement anchors; retirement timing is later than observed13s spacing and can include native skipping. No FIFO or server timer is asserted.']))
+media=[]
+for rid in ['TKlBlBl3S4Y','w1dgdQORcUs']:
+    m=json.load(open(MEDIA/(rid+'.metadata.json')))
+    media.append(dict(id=rid,url='https://www.youtube.com/watch?v='+rid,title=m.get('title'),uploader=m.get('uploader'),upload_date=m.get('upload_date'),duration_seconds=m.get('duration'),
+                      files=[dict(name=p.name,bytes=p.stat().st_size,sha256=sha(p)) for p in [MEDIA/(rid+'.video.mp4'),MEDIA/(rid+'.pcm.wav'),MEDIA/(rid+'.metadata.json')]],
+                      reviewed_overview_frames=192 if rid.startswith('TKl') else 351,qualified_playable_interval=[20,952] if rid.startswith('TKl') else [1000,1750]))
+write('media-receipt.json',dict(recordings=media,limits=['Five-second overview samples were viewed across the complete recordings; not continuous playback.','A platform unconfirmed; B explicitlyPS4; installed source/native contract is PS3TTK.','B Cayde prefix excluded, full initial Dreadnaught film qualifies separate F6 ownership.']))
+write('overview-frame-manifest.json.gz',json.load(open(MEDIA/'overview-frame-manifest.json')))
+for name,target in [('audio/receipt.json','audio-receipt.json.gz'),('audio/integrity.json','audio-integrity.json.gz'),('audio/decode.json','audio-decode.json.gz'),('audio/bank-summary.json','audio-bank-summary.json.gz'),('audio/payload-inventory.json','audio-payload-inventory.json.gz'),('branch-media-map.json','branch-media-map.json.gz')]:write(target,read(name))
+print(json.dumps(groups['counts']))

@@ -1,0 +1,24 @@
+{
+  "format_version": 1,
+  "comparison": {
+    "final-runtime": {
+      "current_baseline_exactly_equal": true,
+      "prior_exactly_equal": true,
+      "baseline": "baseline-runtime.json.gz",
+      "prior": "progress_logs/2026-10-22-story-av-pass/last-rites/candidate-repeat.json.gz",
+      "steps": 31,
+      "presentation_emissions": 14,
+      "population_records": 506
+    },
+    "final-writer": {
+      "current_baseline_exactly_equal": true,
+      "prior_exactly_equal": true,
+      "baseline": "baseline-writer.json.gz",
+      "prior": "progress_logs/2026-10-22-story-av-pass/last-rites/actual-writer-runtime.json.gz",
+      "steps": 0,
+      "presentation_emissions": 149,
+      "population_records": 255
+    }
+  },
+  "qualification": "Complete JSON output equality; original fixed drivers contain no committed retry. The new event-relative encrypted-writer proof independently tests replay. Original clocks/reviews/coverage unchanged."
+}

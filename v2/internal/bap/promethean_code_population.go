@@ -1,6 +1,31 @@
 package bap
 
-import "fmt"
+import (
+	"fmt"
+	"slices"
+	"strings"
+)
+
+// These ordinary inbound source categories were previously cold forever.
+// One finite member per category is conservative reconstructed demand, not a
+// retail count or the native repeating-wave budget. Later Thralls use own F29s.
+var prometheanCodeInboundEncounters = map[string]missionEncounter{
+	"vault": {17, prometheanCodeVault, "mission_turing_rasputin_objective", []missionEncounterGroup{
+		{"sniper_front_squad", 1, 0, []int16{1}},
+		{"sniper_mid_squad", 2, 1, []int16{1}},
+		{"sniper_stairs_squad", 3, 2, []int16{1}},
+		{"sniper_back_squad", 4, 3, []int16{1}},
+		{"mid_anchor_squad", 5, 4, []int16{1}},
+		{"back_anchor_squad", 6, 5, []int16{1}},
+		{"thrall_squad01", 7, 6, []int16{1}},
+	}},
+	"vault-thrall-2": {17, prometheanCodeVault, "mission_turing_rasputin_objective", []missionEncounterGroup{
+		{"thrall_squad02", 7, 6, []int16{1}},
+	}},
+	"vault-thrall-3": {17, prometheanCodeVault, "mission_turing_rasputin_objective", []missionEncounterGroup{
+		{"thrall_squad03", 7, 6, []int16{1}},
+	}},
+}
 
 // The installed member categories and AI policy rows are source-qualified.
 // Counts and the grouping into finite encounters are reconstructed policy.
@@ -34,6 +59,35 @@ var prometheanCodeEncounters = map[string]missionEncounter{
 }
 
 func prometheanCodePopulation(id string, state map[string]any) ([]storySensorCommand, error) {
+	if strings.HasPrefix(id, "restore/") {
+		commands, err := prometheanCodePopulation(strings.TrimPrefix(id, "restore/"), state)
+		for index := range commands {
+			if squad, ok := commands[index].State.(SquadSensorState); ok {
+				commands[index].Restart = false
+				commands[index].ResumeAllocation = squad.DesiredMemberCounts != nil &&
+					slices.ContainsFunc(*squad.DesiredMemberCounts, func(count int16) bool { return count > 0 })
+			}
+		}
+		return commands, err
+	}
+	if encounter, found := prometheanCodeInboundEncounters[id]; found {
+		if state["scene"] != "route-17" || state["phase"] != "approach" || state["vaultEntered"] != true ||
+			id == "vault-thrall-2" && state["vaultThrall2"] != true || id == "vault-thrall-3" && state["vaultThrall3"] != true {
+			return nil, fmt.Errorf("promethean inbound %s lacks its earned scene/trigger", id)
+		}
+		var commands []storySensorCommand
+		cleared, _ := state["cleared"].(map[string]any)
+		for _, group := range encounter.Groups {
+			one := encounter
+			one.Groups = []missionEncounterGroup{group}
+			batch, err := missionEncounterCommands("promethean-code", one, cleared["vault:"+group.Name] == true)
+			if err != nil {
+				return nil, err
+			}
+			commands = append(commands, batch...)
+		}
+		return commands, nil
+	}
 	if encounter, found := prometheanCodeEncounters[id]; found {
 		wantScene := "mine"
 		if id == "bunker" {
@@ -62,6 +116,20 @@ func prometheanCodePopulation(id string, state map[string]any) ([]storySensorCom
 		return commands, nil
 	}
 	switch id {
+	case "av-triggers":
+		var commands []storySensorCommand
+		if state["scene"] == "route-17" {
+			for _, trigger := range []struct{ name, flag string }{
+				{"thrall_squad02_trigger", "vaultThrall2"}, {"thrall_squad03_trigger", "vaultThrall3"},
+			} {
+				commands = append(commands, storySensorCommand{Role: 1, Registry: prometheanCodeVault, Name: trigger.name, Family: 29,
+					State: TriggerInitialState{Enabled: state["phase"] == "approach" && state["vaultEntered"] == true && state[trigger.flag] != true}})
+			}
+		} else if state["scene"] == "bunker" {
+			commands = append(commands, storySensorCommand{Role: 1, Registry: prometheanCodeBunker, Name: "end_music_trigger", Family: 29,
+				State: TriggerInitialState{Enabled: state["bunkerCleared"] == true && state["bunkerExitReached"] != true}})
+		}
+		return commands, nil
 	case "scans":
 		return prometheanCodeScans(state)
 	case "doors":

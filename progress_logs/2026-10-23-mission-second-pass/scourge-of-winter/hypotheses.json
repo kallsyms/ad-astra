@@ -1,0 +1,183 @@
+{
+  "format_version": 1,
+  "hypotheses": [
+    {
+      "id": "dock-boarding-gate",
+      "claim": "A positive surviving-required-cohort bypass would justify revising the dock or boarding quota gate.",
+      "status": "unresolved",
+      "evidence_ids": [
+        "B-dock-to-bay",
+        "B-ketch-entry"
+      ],
+      "controller_candidates": [
+        "3a9ab084:F1 dock/boarding cohorts",
+        "21d6e12f:F29:21/22"
+      ],
+      "alternatives": [
+        "Visible clears precede boarding, but hidden actors prevent whole-cohort proof.",
+        "Different difficulty or route can explain apparent density differences."
+      ],
+      "discriminator": "A normal-mode recording or retail output with an identified surviving required group and open destination gate; no such bypass was observed.",
+      "candidate_change": null
+    },
+    {
+      "id": "interior-throne-support",
+      "claim": "A normal188 omitted staged squad can be identified from the additional Kell Guard observations.",
+      "status": "unresolved",
+      "evidence_ids": [
+        "A-launch-challenge",
+        "A-control-guards",
+        "A-boss-support",
+        "B-control",
+        "B-boss-admission"
+      ],
+      "controller_candidates": [
+        "74ad1531:1:6 sq_control_anchor",
+        "74ad1531:1:14 sq_throne_back",
+        "74ad1531:1:21 sq_captain_vandals"
+      ],
+      "alternatives": [
+        "Existing major-Vandal category already supplies the visible type.",
+        "A selected Hard20 and cannot establish normal counts/staging."
+      ],
+      "discriminator": "Exact normal allocation/route or repeat-spawn event distinct from existing source templates; source alternatives and visible rank alone are insufficient.",
+      "candidate_change": null
+    },
+    {
+      "id": "native-boss-completion",
+      "claim": "The original current-generation Draksis seed/live/terminal/retired sequence completes with optional support positively demanded; incomplete native proof cannot.",
+      "status": "supported",
+      "evidence_ids": [
+        "native fixture frames5027/5579/5639/5642",
+        "final.tests.jsonl.gz",
+        "native-writer.json.gz"
+      ],
+      "controller_candidates": [
+        "74ad1531:2:16",
+        "9ed3bc2b:5:14",
+        "9ed3bc2b:5:16"
+      ],
+      "alternatives": [
+        "An empty or already-complete setup could hide a required support gate.",
+        "Unseeded sparse getters cannot provide current-life actor proof."
+      ],
+      "discriminator": "Registered input plus actual writer, generation1 and four positive optional demands; omitted terminal/retired getter/generation seed controls.",
+      "candidate_change": "Test/fixture corroboration only; production immutable."
+    },
+    {
+      "id": "native-presentation-prerequisites",
+      "claim": "The re-read source configs reveal a missing preceding-speech predicate or a justified new audible wrapper start.",
+      "status": "contradicted",
+      "evidence_ids": [
+        "native-prerequisites.json",
+        "local-wrappers.json",
+        "frozen-evidence-pins.json"
+      ],
+      "controller_candidates": [
+        "9ed3bc2b:F5:0\u201316",
+        "21d6e12f:F5 objective wrappers"
+      ],
+      "alternatives": [
+        "Existing source volumes provide qualified best-effort anchors.",
+        "Native shared State producer and client mode semantics can constrain audibility independently."
+      ],
+      "discriminator": "Raw hashed prerequisite arrays show only scoped spatial predicates; all12 local wrappers have null resource and zero duration/prerequisites. No previous-speech row or new payload was found.",
+      "candidate_change": null
+    }
+  ],
+  "runs": [
+    {
+      "command": [
+        "python3",
+        "research.py.txt"
+      ],
+      "runtime_kind": "static_analysis",
+      "feedback_path": "native-prerequisites.json",
+      "result": "17 hashed narrative configs read;180 new dense recording frames reviewed plus35 launch frames."
+    },
+    {
+      "command": [
+        "python3",
+        "read-local-wrappers.py.txt"
+      ],
+      "runtime_kind": "static_analysis",
+      "feedback_path": "local-wrappers.json",
+      "result": "12 local wrapper configs read from retained static tags; all null resource/zero duration/prerequisites."
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "TestScourgeOfWinterSecondPass",
+        "-count=1",
+        "-json"
+      ],
+      "runtime_kind": "original_input_replay",
+      "feedback_path": "native-first.tests.jsonl.gz",
+      "result": "Incomplete setup rejected original sparse F2 deltas lacking generation seed; omission cases passed; positive failed."
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "TestScourgeOfWinterSecondPass",
+        "-count=1",
+        "-json"
+      ],
+      "runtime_kind": "original_input_replay",
+      "feedback_path": "native-epoch.tests.jsonl.gz",
+      "result": "Declaring epoch0 alone did not supply missing native actor generation; positive correctly remained incomplete."
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "./v2/internal/game",
+        "-run",
+        "scoped expression in validation.json",
+        "-count=1",
+        "-json"
+      ],
+      "runtime_kind": "original_input_replay",
+      "feedback_path": "final.tests.jsonl.gz",
+      "result": "340 named cases passed, including original seed/live/terminal/retired pair, three omissions, existing lifecycle and original-oracle controls."
+    },
+    {
+      "command": [
+        "python3",
+        "tools/encounter_audio_evidence.py",
+        "evaluate",
+        "unchanged frozen ledger and coverage"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "audio-evaluation.json.gz",
+      "result": "Normal runtime exactly prior accepted;5 supported compatible outputs and524 unscored."
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "TestScourgeOfWinterSecondPassOriginalDraksisPairWithDemandedSupport",
+        "-count=1",
+        "-json"
+      ],
+      "runtime_kind": "original_input_replay",
+      "feedback_path": "final-demand-wording.tests.jsonl.gz",
+      "result": "Final name/comment-only qualification revision narrow rerun; assertions and production unchanged. Exact result in validation.json."
+    }
+  ],
+  "remaining_gaps": [
+    "Exact normal dock/boarding/interior counts and required native quota assignment remain reconstructed.",
+    "A is Hard20; no independent normal-mode count or reinforcement schedule can be claimed from its major density.",
+    "No newly recovered shared State556e3739 producer, native audible timing, speech FIFO or stronger music identity.",
+    "Source predicate rows do not identify the original server callbacks; tunnel6 has no native prerequisite array.",
+    "No new RPCS3 acceptance or retail server-output comparison."
+  ]
+}

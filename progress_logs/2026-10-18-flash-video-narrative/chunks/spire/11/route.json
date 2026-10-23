@@ -1,0 +1,435 @@
+{
+  "mission": "spire",
+  "chunk": 11,
+  "media_read": {
+    "video": true,
+    "audio": false
+  },
+  "atlas_files_read": [
+    "atlas/index.json",
+    "atlas/map-28.json",
+    "atlas/map-28.png"
+  ],
+  "segments": [
+    {
+      "start_seconds": 1090,
+      "end_seconds": 1099,
+      "observation_event_ids": [
+        "spire-11-e01",
+        "spire-11-e02",
+        "spire-11-e03",
+        "spire-11-e04",
+        "spire-11-e05",
+        "spire-11-e06"
+      ],
+      "movement": "Player stands on the raised circular metal platform as Primus Sha'aull disintegrates, then traverses forward across radial floor plates toward the perimeter edge and steps.",
+      "visible_landmarks": [
+        "Raised circular metal platform with perimeter railings and radial metal floor plates",
+        "Disintegrating Cabal boss combatant (Primus Sha'aull) in platform center",
+        "Area title banner 'THE LEGION'S KEEP' on HUD",
+        "Objective prompt 'CLAIM THE EYE' with diamond waypoint in world ahead"
+      ],
+      "region_hypothesis": "The Legion's Keep",
+      "map_bubble": 28,
+      "feature_candidates": [
+        {
+          "id": "S021",
+          "relationship": "near",
+          "reason": "Authored boss kill nav point (phase_8_warbase.pf_kill_boss._nav_point) where Primus Sha'aull is defeated on the elevated circular platform",
+          "confidence": "high",
+          "alternatives": [
+            "S005",
+            "S007"
+          ]
+        },
+        {
+          "id": "S005",
+          "relationship": "near",
+          "reason": "Activity point (ap_ogre_announce) situated on the upper arena platform near the boss encounter area",
+          "confidence": "medium",
+          "alternatives": []
+        },
+        {
+          "id": "S016",
+          "relationship": "same_region",
+          "reason": "Boss arena volume envelope (kv_boss_arena) encompassing the encounter perimeter",
+          "confidence": "low",
+          "alternatives": [
+            "S033"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        37.92,
+        143.72,
+        120.47
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Exact player coordinates on the circular metal platform are unmeasured; landmark coordinates refer to the package boss kill nav point S021."
+      ]
+    },
+    {
+      "start_seconds": 1099,
+      "end_seconds": 1104,
+      "observation_event_ids": [
+        "spire-11-e05",
+        "spire-11-e07",
+        "spire-11-e08",
+        "spire-11-e09",
+        "spire-11-e10"
+      ],
+      "movement": "Player steps off the elevated metal platform rim, dropping downward onto the red dirt slope below, and advances forward across the dirt terrain past fallen Cabal corpses and ammo pickups.",
+      "visible_landmarks": [
+        "Perimeter rim and steps of the elevated circular metal platform",
+        "Red dirt terrain and slope below platform with fallen Cabal corpses",
+        "Ammo container pickup on ground",
+        "Distant stone pillars and canyon backdrop"
+      ],
+      "region_hypothesis": "The Legion's Keep",
+      "map_bubble": 28,
+      "feature_candidates": [
+        {
+          "id": "S021",
+          "relationship": "near",
+          "reason": "Platform departure point adjacent to the boss kill nav point (phase_8_warbase.pf_kill_boss._nav_point)",
+          "confidence": "medium",
+          "alternatives": [
+            "S006"
+          ]
+        },
+        {
+          "id": "S006",
+          "relationship": "approach",
+          "reason": "Activity point (ap_wave_announce_drop1) situated along the descent path between the boss platform and the central basin",
+          "confidence": "low",
+          "alternatives": [
+            "S014"
+          ]
+        },
+        {
+          "id": "S033",
+          "relationship": "same_region",
+          "reason": "Phase 8 warbase climax volume (sv_mars_m5_climax_2_so) covering the descent terrain",
+          "confidence": "low",
+          "alternatives": [
+            "S034"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        37.92,
+        143.72,
+        120.47
+      ],
+      "confidence": "medium",
+      "uncertainty": [
+        "Path across unmeshed red dirt slope between the elevated platform and the stone structure lacks discrete package path triggers."
+      ]
+    },
+    {
+      "start_seconds": 1104,
+      "end_seconds": 1109,
+      "observation_event_ids": [
+        "spire-11-e05",
+        "spire-11-e10",
+        "spire-11-e11"
+      ],
+      "movement": "Player sprints forward along the descending red dirt pathway, passing dead Cabal combatants and metal containers, approaching the weathered stone pillar structure and coming to a halt directly facing its circular aperture.",
+      "visible_landmarks": [
+        "Red dirt pathway leading toward stone structures",
+        "Weathered stone pillar structure with central circular aperture",
+        "Second tall stone Vex pillar standing in background to the right",
+        "'Deploy Ghost' [Square] interaction prompt on HUD centered on the aperture"
+      ],
+      "region_hypothesis": "The Legion's Keep",
+      "map_bubble": 28,
+      "feature_candidates": [
+        {
+          "id": "S019",
+          "relationship": "approach",
+          "reason": "Objective interaction nav point (phase_8_warbase.pf_objective_button_b._nav_point) at the circular Ghost deployment aperture on the stone pillar",
+          "confidence": "high",
+          "alternatives": [
+            "S023"
+          ]
+        },
+        {
+          "id": "S360",
+          "relationship": "approach",
+          "reason": "Authored object origin for the Minotaur eye cage structure (phase_8_warbase.o_minoeye_cage) housing the aperture",
+          "confidence": "high",
+          "alternatives": [
+            "S361",
+            "S367"
+          ]
+        },
+        {
+          "id": "S364",
+          "relationship": "near",
+          "reason": "Companion Vex stone pillar (specops_warbase_key.vex_pillar) passed on the right side during approach to the aperture",
+          "confidence": "medium",
+          "alternatives": [
+            "S363",
+            "S365",
+            "S366"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        -33.96,
+        114.99,
+        121.86
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Authored feature points represent object origins and interaction nodes rather than continuous player footing."
+      ]
+    },
+    {
+      "start_seconds": 1109,
+      "end_seconds": 1126,
+      "observation_event_ids": [
+        "spire-11-e05",
+        "spire-11-e11",
+        "spire-11-e12",
+        "spire-11-e13",
+        "spire-11-e14",
+        "spire-11-e15",
+        "spire-11-e16",
+        "spire-11-e17",
+        "spire-11-e18"
+      ],
+      "movement": "Player stands stationary facing the circular aperture on the stone pillar, holding the deploy button to place the Ghost inside, then waits as the aperture mechanism spins, glows, and charges the Eye through mission completion.",
+      "visible_landmarks": [
+        "Circular aperture mechanism on weathered stone pillar with spinning mechanical shutters and glowing core",
+        "Weathered stone pillar block on concrete/stone foundation",
+        "Companion tall Vex stone pillar in background connected by conduit cables",
+        "'MISSION COMPLETE' and 'THE GARDEN'S SPIRE' HUD banner with 29-second countdown timer"
+      ],
+      "region_hypothesis": "The Legion's Keep",
+      "map_bubble": 28,
+      "feature_candidates": [
+        {
+          "id": "S019",
+          "relationship": "interact",
+          "reason": "Authored objective interaction nav point (phase_8_warbase.pf_objective_button_b._nav_point) for the 'Deploy Ghost' prompt at the circular aperture",
+          "confidence": "high",
+          "alternatives": [
+            "S023"
+          ]
+        },
+        {
+          "id": "S361",
+          "relationship": "interact",
+          "reason": "Object placement entity (phase_8_warbase.pf_placement_button_b._object) for the interactive button node on the pillar aperture",
+          "confidence": "high",
+          "alternatives": [
+            "S362"
+          ]
+        },
+        {
+          "id": "S367",
+          "relationship": "interact",
+          "reason": "Object origin for the Vex eye (specops_warbase_key.o_minotaur_eye) placed inside the aperture conduit to be charged",
+          "confidence": "high",
+          "alternatives": [
+            "S360"
+          ]
+        },
+        {
+          "id": "S364",
+          "relationship": "near",
+          "reason": "Companion Vex pillar (specops_warbase_key.vex_pillar) linked by conduit cables/laser opposite the interaction platform",
+          "confidence": "medium",
+          "alternatives": [
+            "S363"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        -33.72,
+        114.98,
+        122.64
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Stationary interaction point is tightly bounded by authored placement objects S360, S361, S367 and nav point S019, but exact player standing position is unmeasured."
+      ]
+    },
+    {
+      "start_seconds": 1126,
+      "end_seconds": 1133,
+      "observation_event_ids": [
+        "spire-11-e16",
+        "spire-11-e17",
+        "spire-11-e18",
+        "spire-11-e19",
+        "spire-11-e20"
+      ],
+      "movement": "Player turns roughly 90 degrees right away from the stone pillar aperture and walks across the red dirt ground toward a dark metal supply crate and dead Cabal soldier, collecting a glowing green engram.",
+      "visible_landmarks": [
+        "Red dirt ground to the right of the stone pillar",
+        "Dark metallic supply crate and fallen Cabal legionary corpse",
+        "Glowing green engram on dirt ground yielding 'Psi Tempus III' scout rifle",
+        "Base of elevated circular metal platform in background"
+      ],
+      "region_hypothesis": "The Legion's Keep",
+      "map_bubble": 28,
+      "feature_candidates": [
+        {
+          "id": "S360",
+          "relationship": "near",
+          "reason": "Departure point from the Minotaur eye cage structure (phase_8_warbase.o_minoeye_cage) as the player turns rightward",
+          "confidence": "high",
+          "alternatives": [
+            "S361",
+            "S367"
+          ]
+        },
+        {
+          "id": "S364",
+          "relationship": "near",
+          "reason": "Companion Vex pillar (specops_warbase_key.vex_pillar) situated adjacent to the dirt area where loot dropped",
+          "confidence": "medium",
+          "alternatives": []
+        },
+        {
+          "id": "S028",
+          "relationship": "near",
+          "reason": "Activity point (phase_7_5_warbase.ap_clear_obj) located in the adjacent dirt clearing",
+          "confidence": "low",
+          "alternatives": []
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        -32.95,
+        114.92,
+        121.72
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Loot drop location is dynamic; movement across the dirt ground is guided by item visibility rather than an authored mission path."
+      ]
+    },
+    {
+      "start_seconds": 1133,
+      "end_seconds": 1144,
+      "observation_event_ids": [
+        "spire-11-e16",
+        "spire-11-e17",
+        "spire-11-e20",
+        "spire-11-e21"
+      ],
+      "movement": "Player advances forward along the perimeter cliffside dirt path, keeping the circular platform structure on the left and the canyon overlook on the right, passing Cabal metal crates, industrial cooling panels, and metal railings.",
+      "visible_landmarks": [
+        "Perimeter dirt pathway along cliffside overlooking Martian canyon",
+        "Curved metal skirting and structure of circular platform on left",
+        "Cabal metal cargo containers, cooling fins/radiator panels, and perimeter railings on right",
+        "Distant Martian rock formations and Cabal towers across canyon"
+      ],
+      "region_hypothesis": "The Legion's Keep",
+      "map_bubble": 28,
+      "feature_candidates": [
+        {
+          "id": "S008",
+          "relationship": "same_region",
+          "reason": "Broad warbase hardpoint trigger envelope (tv_hardpoint) covering the upper perimeter facilities and canyon overlook",
+          "confidence": "low",
+          "alternatives": [
+            "S032"
+          ]
+        },
+        {
+          "id": "S034",
+          "relationship": "same_region",
+          "reason": "Climax encounter volume (phase_7_5_warbase.sv_mars_m5_climax_1_so) spanning the upper warbase facility walkway",
+          "confidence": "low",
+          "alternatives": [
+            "S033"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": null,
+      "confidence": "medium",
+      "uncertainty": [
+        "Walkway along the cliffside perimeter lacks distinct point markers in map-28; covered generally by broad facility trigger envelopes."
+      ]
+    },
+    {
+      "start_seconds": 1144,
+      "end_seconds": 1155,
+      "observation_event_ids": [
+        "spire-11-e16",
+        "spire-11-e17",
+        "spire-11-e22",
+        "spire-11-e23",
+        "spire-11-e24"
+      ],
+      "movement": "Player runs down an angled metal ramp onto a lower metallic deck, crosses the deck past large Cabal containers, approaches a raised platform section with an open illuminated square floor hatch, and jumps toward the hatch opening as the countdown timer runs out.",
+      "visible_landmarks": [
+        "Angled metal ramp descending from dirt path to lower deck",
+        "Lower metallic deck paved with dark metal plates and white border markings",
+        "Large white Cabal cargo container with four circular ports and rectangular metal crate",
+        "Raised platform deck section with open illuminated square floor hatch emitting warm yellow/orange interior light",
+        "Massive tiered Cabal fortress wall and towering cylindrical structure in distant background"
+      ],
+      "region_hypothesis": "The Legion's Keep",
+      "map_bubble": 28,
+      "feature_candidates": [
+        {
+          "id": "S032",
+          "relationship": "near",
+          "reason": "Warbase ascend trigger volume (phase_7_5_warbase.pf_trigger_ascend._trigger_volume) encompassing ramp and deck elevation transitions",
+          "confidence": "low",
+          "alternatives": [
+            "S018"
+          ]
+        },
+        {
+          "id": "S008",
+          "relationship": "same_region",
+          "reason": "Broad hardpoint facility envelope (tv_hardpoint) containing the lower metallic deck structures",
+          "confidence": "low",
+          "alternatives": [
+            "S013"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": null,
+      "confidence": "medium",
+      "uncertainty": [
+        "Specific lower deck ramp and illuminated floor hatch lack discrete authored activity points or object origins in map-28; geometry remains unresolved beyond general facility bounds."
+      ]
+    }
+  ],
+  "last_location": {
+    "at_seconds": 1155,
+    "region": "The Legion's Keep",
+    "map_bubble": 28,
+    "feature_ids": [
+      "S008",
+      "S032"
+    ],
+    "player_xyz_estimate": null,
+    "visible_landmarks": [
+      "Lower metallic facility platform near descending ramp and open illuminated rectangular floor hatch",
+      "Tiered Cabal wall architecture and large cylindrical tower in distant background"
+    ],
+    "confidence": "medium",
+    "basis": "Visible gameplay concludes at 1155s as the player jumps toward the open illuminated rectangular hatch on the lower metallic deck in The Legion's Keep (map bubble 28); screen fades to black with a loading spinner icon from 1155s through clip end at 1157s. Facility deck is within the warbase hardpoint envelope (tv_hardpoint S008 / pf_trigger_ascend S032) but the hatch lacks a discrete authored landmark origin."
+  },
+  "continuity_corrections": [],
+  "unresolved": [
+    "Exact player world XYZ coordinates throughout the route: The landmark atlas provides package-derived authored trigger volumes, object origins, and nav points, but does not provide continuous walkable floor mesh geometry or camera-to-world registration.",
+    "Terminal lower facility structures (1144-1155s): The descending metal ramp, lower metallic deck, and open illuminated square floor hatch lack discrete authored feature records (object origins or activity points) in map-28, residing generically within broad facility envelopes (tv_hardpoint S008 and pf_trigger_ascend S032).",
+    "Dynamic collectible entities: The dropped ammo box (1103s) and green engram ('Psi Tempus III' at 1131s) are dynamic gameplay entities whose precise coordinates on the dirt terrain are not present in static authored map packages."
+  ]
+}

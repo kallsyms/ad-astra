@@ -1,6 +1,9 @@
 package bap
 
-import "fmt"
+import (
+	"fmt"
+	"strings"
+)
 
 // Source routing/member categories and reconstructed finite counts remain distinct.
 var blackGardenCohorts = map[string]missionEncounter{
@@ -228,6 +231,31 @@ func blackGardenRequiredActorCommands(id string, snapshot map[string]any) ([]sto
 			MemberNameHash: actor.Member, State: ActorSensorState{Enabled: true}}}}, make([]int16, len(members)), true)
 }
 
+// Restore only an unearned, explicitly retired required actor after its old
+// observation proof was invalidated. Its zero-demand F1 parent and live support
+// allocations are independent and keep their existing published lifetimes.
+func blackGardenRecoverActorCommands(id string, snapshot map[string]any) ([]storySensorCommand, error) {
+	cleared, _ := snapshot["clearedActors"].(map[string]any)
+	if snapshot["completed"] == true || snapshot["phase"] != id || cleared[id] == true {
+		return nil, fmt.Errorf("black garden actor recovery is outside its unearned phase %q", id)
+	}
+	for _, actor := range blackGardenFixedActors {
+		if actor.ID != id || !actor.Required || actor.Map != blackGardenSceneMap(snapshot) {
+			continue
+		}
+		commands, err := blackGardenRequiredActorCommands(id, snapshot)
+		if err != nil {
+			return nil, err
+		}
+		for _, command := range commands {
+			if command.Family == 2 && command.Name == actor.Name {
+				return []storySensorCommand{command}, nil
+			}
+		}
+	}
+	return nil, fmt.Errorf("black garden actor recovery has no owned actor %q", id)
+}
+
 func blackGardenTriggerEnabled(id string, snapshot map[string]any) bool {
 	switch id {
 	case "valley":
@@ -313,6 +341,8 @@ func blackGardenPhysicalCommands(mapBubble, stateIndex int32, snapshot map[strin
 }
 
 func blackGardenPopulation(id string, snapshot map[string]any) ([]storySensorCommand, error) {
+	resume := strings.HasPrefix(id, "resume/") || id == "refresh"
+	id = strings.TrimPrefix(strings.TrimPrefix(id, "resume/"), "restart/")
 	mapBubble := blackGardenSceneMap(snapshot)
 	stateIndex := int32(0)
 	if snapshot["scene"] == "heart-movie" {
@@ -330,18 +360,58 @@ func blackGardenPopulation(id string, snapshot map[string]any) ([]storySensorCom
 		commands = append(commands, interaction...)
 	}
 	commands = append(commands, blackGardenPlayerTokens(snapshot))
+	if mapBubble == 13 && stateIndex == 0 {
+		commands = append(commands, blackGardenSpireTrigger(snapshot))
+	}
 	for _, trigger := range blackGardenTriggers {
 		if trigger.Map == mapBubble {
 			commands = append(commands, storySensorCommand{Role: 1, Registry: blackGardenMission,
 				Name: trigger.Name, Family: 29, State: TriggerInitialState{Enabled: snapshot["completed"] != true && blackGardenTriggerEnabled(trigger.ID, snapshot)}})
 		}
 	}
-	// Only an entry to a reconstructed encounter allocates its fresh cohort.
-	// Refreshes and partial reports preserve existing generations/lifetimes.
-	if cohort, ok := blackGardenCohorts[id]; ok && cohort.MapBubble == mapBubble {
-		batch, err := blackGardenCohortCommands(id, snapshot)
+	// Reconstruct earned optional demand on replacement as well as ordinary
+	// progression. ResumeAllocation retains partial deaths/generation in the
+	// existing world; a committed retry explicitly starts a new attempt.
+	active := map[string]bool{id: true}
+	clearedActors, _ := snapshot["clearedActors"].(map[string]any)
+	if mapBubble == 25 && snapshot["catacombsReached"] == true {
+		active["upper"] = true
+	}
+	if mapBubble == 13 && stateIndex == 0 {
+		active["clusters"] = snapshot["lowerReached"] == true && snapshot["movieRequested"] != true
+		active["worshippers"] = snapshot["movieRetired"] == true && snapshot["worshippersCleared"] != true
+		active["progeny-a"] = snapshot["bossReached"] == true && clearedActors["progeny-a"] != true
+		active["progeny-b"] = clearedActors["progeny-a"] == true && clearedActors["progeny-b"] != true
+		active["progeny-c"] = clearedActors["progeny-b"] == true && clearedActors["progeny-c"] != true
+	}
+	for _, cohortID := range blackGardenCohortOrder {
+		cohort := blackGardenCohorts[cohortID]
+		if cohort.MapBubble != mapBubble || stateIndex != 0 {
+			continue
+		}
+		retire := mapBubble == 13 && snapshot["movieRequested"] == true && cohortID == "clusters"
+		retire = retire || cohortID == "worshippers" && snapshot["worshippersCleared"] == true ||
+			strings.HasPrefix(cohortID, "progeny-") && clearedActors[cohortID] == true
+		if !active[cohortID] && !retire {
+			continue
+		}
+		batch, err := blackGardenCohortCommands(cohortID, snapshot)
 		if err != nil {
 			return nil, err
+		}
+		if retire {
+			for i := range batch {
+				batch[i].Restart = false
+				switch value := batch[i].State.(type) {
+				case SquadSensorState:
+					counts := make([]int16, len(*value.DesiredMemberCounts))
+					value.DesiredMemberCounts = &counts
+					batch[i].State = value
+				case ActorSensorState:
+					value.Enabled = false
+					batch[i].State = value
+				}
+			}
 		}
 		commands = append(commands, batch...)
 	}
@@ -352,6 +422,38 @@ func blackGardenPopulation(id string, snapshot map[string]any) ([]storySensorCom
 				return nil, err
 			}
 			commands = append(commands, batch...)
+		}
+	}
+	if resume {
+		activeParents := map[string]bool{}
+		for _, actor := range blackGardenFixedActors {
+			for _, command := range commands {
+				if command.Family == 2 && command.Name == actor.Name && command.State.(ActorSensorState).Enabled {
+					activeParents[actor.Squad] = true
+				}
+			}
+		}
+		for i := range commands {
+			if commands[i].Role == 2 && commands[i].Family == 1 {
+				commands[i].Restart = false
+				commands[i].RetainWorld = true
+				continue
+			}
+			if commands[i].Role != 1 {
+				continue
+			}
+			switch value := commands[i].State.(type) {
+			case SquadSensorState:
+				active := activeParents[commands[i].Name]
+				if value.DesiredMemberCounts != nil {
+					for _, count := range *value.DesiredMemberCounts {
+						active = active || count > 0
+					}
+				}
+				commands[i].Restart, commands[i].ResumeAllocation = false, active
+			case ActorSensorState:
+				commands[i].Restart, commands[i].ResumeAllocation = false, value.Enabled
+			}
 		}
 	}
 	return commands, nil

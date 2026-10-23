@@ -1,0 +1,95 @@
+{
+  "test_source_hashes": {
+    "v2/internal/bap/eye_gate_lord_av_test.go": "da66c4d41b8df826697f827c06eeef69e4efd5c80f1d9049f5311308f1d23520",
+    "v2/internal/bap/eye_gate_lord_av_runtime_test.go": "346abc7c7f296f2806195c144efe446162d5730f443b4d8dffde6f0c50aec452"
+  },
+  "controls": [
+    {
+      "name": "remove-supported-citadel-voice",
+      "path": "v2/internal/game/scripts/eye_gate_lord.js",
+      "candidate_sha256": "0eab677b9a28b2c42532d6c7acc24650950f733f16c9d91e642f6dc37ac4a5f8",
+      "mutant_sha256": "fa444d46e9116814fb906d6398580b66f64d84b81178900229dde79a8589dea4",
+      "test": "TestEyeGateLordAVRuntimeDriver",
+      "exit_code": 0,
+      "expected_exit": 0,
+      "log": "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/eye-of-a-gate-lord/controls-final/remove-supported-citadel-voice.tests.jsonl",
+      "log_sha256": "a72c55c9ee61667f8fe173752cb3d3c6f76d34a892a61a25a5df10846fc60375",
+      "failures": []
+    },
+    {
+      "name": "wrong-boss-music",
+      "path": "v2/internal/game/scripts/eye_gate_lord.js",
+      "candidate_sha256": "0eab677b9a28b2c42532d6c7acc24650950f733f16c9d91e642f6dc37ac4a5f8",
+      "mutant_sha256": "cce6927ca8736879285aaa4593596d09fdb621660dddd0a04ec2d28abcf77ace",
+      "test": "TestEyeGateLordAVFullWriterFlowPreservesIndependentGates",
+      "exit_code": 1,
+      "expected_exit": 1,
+      "log": "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/eye-of-a-gate-lord/controls-final/wrong-boss-music.tests.jsonl",
+      "log_sha256": "3acde2f38905ca2645a4831f88e9122ca6603514e0c8eaf5ba4d9531a230d6e0",
+      "failures": [
+        "eye_gate_lord_av_runtime_test.go:318: positive pillar changed music age or failed active boss choice {10041 0 [2] {2166136261 -1 -1}} {10041 0 [2] {2166136261 -1 -1}}"
+      ]
+    },
+    {
+      "name": "restart-surviving-allocation",
+      "path": "v2/internal/bap/eye_gate_lord_population.go",
+      "candidate_sha256": "99fe1c50f2f3a832c38e12260ad674543cae4f0d2e80933fece8a9451b5f69af",
+      "mutant_sha256": "477eb8631c9a9247d3afdd99baecfa0f8e6f590a95fd72f084632c400a17ce47",
+      "test": "TestEyeGateLordAVRestoreKeepsSurvivorsAndMusicAge",
+      "exit_code": 1,
+      "expected_exit": 1,
+      "log": "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/eye-of-a-gate-lord/controls-final/restart-surviving-allocation.tests.jsonl",
+      "log_sha256": "1fb65d6afce7ed91d548cc59e9d230c9e2eeb458308d88d87d54179cbd55ff9a",
+      "failures": [
+        "eye_gate_lord_av_runtime_test.go:355: observation restore restarted live ascent cohort { <nil> 0x2fd04b377b40 <nil> <nil> 0x2fd04b15eac8 0x2fd04b377b50 0x2fd04b377f68 0x2fd04b377f6c <nil> <nil> <nil> <nil> <nil> 0x2fd04b377b48 0x2fd04b377b4c <nil> 0 0 <nil>} { <nil> 0x2fd04b841a80 <nil> <nil> 0x2fd04b15fb90 0x2fd04b841a90 0x2fd04b841ea8 0x2fd04b841eac <nil> <nil> <nil> <nil> <nil> 0x2fd04b841a88 0x2fd04b841a8c <nil> 0 0 <nil>}"
+      ]
+    },
+    {
+      "name": "stop-on-cancellable-wipe",
+      "path": "v2/internal/game/scripts/eye_gate_lord.js",
+      "candidate_sha256": "0eab677b9a28b2c42532d6c7acc24650950f733f16c9d91e642f6dc37ac4a5f8",
+      "mutant_sha256": "a5b06b5ace253f8f3173e3bfdf07a53b74d29b6f53e636cff5e3a898b9326d80",
+      "test": "TestEyeGateLordAVRestoreKeepsSurvivorsAndMusicAge",
+      "exit_code": 1,
+      "expected_exit": 1,
+      "log": "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/eye-of-a-gate-lord/controls-final/stop-on-cancellable-wipe.tests.jsonl",
+      "log_sha256": "86cf0cc446b8ec76022e9b81f895443da3ee3171407d21310cab9cad098dc2f8",
+      "failures": [
+        "eye_gate_lord_av_runtime_test.go:378: cancelled checkpoint proposal restarted music {10014 0 [2] {2166136261 -1 -1}}"
+      ]
+    },
+    {
+      "name": "skip-six-gate-terminals",
+      "path": "v2/internal/game/scripts/eye_gate_lord.js",
+      "candidate_sha256": "0eab677b9a28b2c42532d6c7acc24650950f733f16c9d91e642f6dc37ac4a5f8",
+      "mutant_sha256": "b166e775986ae75ab57906c54542b83cb921501a422644eff1360f3bd207cec8",
+      "test": "TestEyeGateLordAVFullWriterFlowPreservesIndependentGates",
+      "exit_code": 1,
+      "expected_exit": 1,
+      "log": "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/eye-of-a-gate-lord/controls-final/skip-six-gate-terminals.tests.jsonl",
+      "log_sha256": "de1f0cf448794e548a87c8bcbec4eb63e06216fa2d6f860a2d911401c2761bba",
+      "failures": [
+        "eye_gate_lord_av_runtime_test.go:290: Hydra alone skipped six distinct current gate terminals"
+      ]
+    },
+    {
+      "name": "replay-finite-intro-on-return",
+      "path": "v2/internal/game/scripts/eye_gate_lord.js",
+      "candidate_sha256": "0eab677b9a28b2c42532d6c7acc24650950f733f16c9d91e642f6dc37ac4a5f8",
+      "mutant_sha256": "91d93627299f56ba9b0101a1974894e75e1b05e1220af17fd583930c021226df",
+      "test": "TestEyeGateLordAVLegacyAndReturnCannotReplayFinitePresentation",
+      "exit_code": 1,
+      "expected_exit": 1,
+      "log": "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/eye-of-a-gate-lord/controls-final/replay-finite-intro-on-return.tests.jsonl",
+      "log_sha256": "2b184bb6beb6299bf4793c3aee8e4680220eaf68945eb36f93400311c823c78e",
+      "failures": [
+        "eye_gate_lord_av_runtime_test.go:476: mission handler: Error: presentation cue needs its current scene occurrence at presentation (<eval>:41:23(76))",
+        "eye_gate_lord_av_runtime_test.go:503: retail controller transition count 1/0: [{Role:1 At:0s Header:10009 Key:{Key:945075045 Variant:5 Index:0} State:{StartTick:10008 Marker:0 Arguments:[] Source:{Registry:2166136261 Family:-1 Index:-1}} Refresh:false}]"
+      ]
+    }
+  ],
+  "restored": {
+    "v2/internal/game/scripts/eye_gate_lord.js": "0eab677b9a28b2c42532d6c7acc24650950f733f16c9d91e642f6dc37ac4a5f8",
+    "v2/internal/bap/eye_gate_lord_population.go": "99fe1c50f2f3a832c38e12260ad674543cae4f0d2e80933fece8a9451b5f69af"
+  }
+}

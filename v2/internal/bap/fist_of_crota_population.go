@@ -111,13 +111,42 @@ func fistOfCrotaPopulation(id string, snapshot map[string]any) ([]storySensorCom
 			storySensorCommand{Role: 1, Registry: fistCrotaBlast, Name: "ho_invulnerable", Family: 24,
 				State: HolderSensorState{Filter: SensorReference{fistCrotaBlast, 33, 103}}}), nil
 	}
-	if id == "ritual" {
-		commands, err := fistOfCrotaCohortCommands(id, snapshot, false)
+	if id == "ritual" || id == "ritual-restore" {
+		revision, err := fistOfCrotaRitualRevision(snapshot)
 		if err != nil {
 			return nil, err
 		}
-		return append(commands, storySensorCommand{Role: 1, Registry: fistCrotaRefinery,
-			Name: "ritual_spawn_of_crota_prefab.spawner_object", Family: 4, State: ObjectInitialState{Enabled: true}}), nil
+		commands, err := fistOfCrotaCohortCommands("ritual", snapshot, false)
+		if err != nil {
+			return nil, err
+		}
+		if id == "ritual-restore" {
+			for index := range commands {
+				command := &commands[index]
+				state, squad := command.State.(SquadSensorState)
+				if !squad {
+					continue
+				}
+				// This newly restored prior cohort can still have survivors.
+				// Retain its published lifetime; allocate only if authority was
+				// actually lost. A cleared zero-demand cohort stays retired.
+				command.Restart = false
+				if state.DesiredMemberCounts != nil {
+					for _, count := range *state.DesiredMemberCounts {
+						if count > 0 {
+							command.ResumeAllocation = true
+							break
+						}
+					}
+				}
+			}
+		}
+		return append(commands,
+			storySensorCommand{Role: 1, Registry: fistCrotaRefinery,
+				Name: "ritual_spawn_of_crota_prefab.spawner_object", Family: 4, State: ObjectInitialState{Enabled: true}},
+			storySensorCommand{Role: 1, Registry: fistCrotaRefinery,
+				Name: "ritual_spawn_of_crota_prefab._player_monitor", Family: 28,
+				State: PlayerMonitorState{Filter: nullSensorReference(), Unknown08: revision}}), nil
 	}
 	if id == "blade" {
 		return fistOfCrotaFixedPopulation(id, false)

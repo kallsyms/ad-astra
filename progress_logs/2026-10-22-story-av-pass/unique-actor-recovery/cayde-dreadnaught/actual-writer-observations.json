@@ -1,0 +1,56 @@
+{
+  "observations": [
+    {
+      "test": "TestCaydeStashUniqueActorObserverRecovery/retired=false",
+      "evidence": "cayde_stash_unique_recovery_test.go:219: UNIQUE_ACTOR_WRITER=9d6d5f70:2:24 generation=1 role=1 refresh=true"
+    },
+    {
+      "test": "TestCaydeStashUniqueActorObserverRecovery/retired=true",
+      "evidence": "cayde_stash_unique_recovery_test.go:219: UNIQUE_ACTOR_WRITER=9d6d5f70:2:24 generation=2 role=1 refresh=true"
+    },
+    {
+      "test": "TestCaydeStashUniqueActorResetBoundaries/repeated-before-admission",
+      "evidence": "cayde_stash_unique_recovery_test.go:308: UNIQUE_ACTOR_WRITER=9d6d5f70:2:24 generation=2 role=1 refresh=true"
+    },
+    {
+      "test": "TestCaydeStashUniqueActorResetBoundaries/departure-return",
+      "evidence": "cayde_stash_unique_recovery_test.go:308: UNIQUE_ACTOR_WRITER=9d6d5f70:2:24 generation=2 role=1 refresh=true"
+    },
+    {
+      "test": "TestCaydeStashUniqueActorResetBoundaries/legacy-respawn",
+      "evidence": "cayde_stash_unique_recovery_test.go:308: UNIQUE_ACTOR_WRITER=9d6d5f70:2:24 generation=2 role=1 refresh=true"
+    },
+    {
+      "test": "TestCaydeStashUniqueActorFrozenRecovery",
+      "evidence": "cayde_stash_unique_recovery_test.go:380: UNIQUE_ACTOR_WRITER=9d6d5f70:2:24 generation=2 role=1 refresh=true"
+    },
+    {
+      "test": "TestTheDreadnaughtUniqueActorObserverRecovery/retired=false",
+      "evidence": "cayde_stash_unique_recovery_test.go:219: UNIQUE_ACTOR_WRITER=0c6ea3a4:2:8 generation=1 role=1 refresh=true"
+    },
+    {
+      "test": "TestTheDreadnaughtUniqueActorObserverRecovery/retired=true",
+      "evidence": "cayde_stash_unique_recovery_test.go:219: UNIQUE_ACTOR_WRITER=0c6ea3a4:2:8 generation=2 role=1 refresh=true"
+    },
+    {
+      "test": "TestTheDreadnaughtUniqueActorResetBoundaries/repeated-before-admission",
+      "evidence": "cayde_stash_unique_recovery_test.go:308: UNIQUE_ACTOR_WRITER=0c6ea3a4:2:8 generation=2 role=1 refresh=true"
+    },
+    {
+      "test": "TestTheDreadnaughtUniqueActorResetBoundaries/departure-return",
+      "evidence": "cayde_stash_unique_recovery_test.go:308: UNIQUE_ACTOR_WRITER=0c6ea3a4:2:8 generation=2 role=1 refresh=true"
+    },
+    {
+      "test": "TestTheDreadnaughtUniqueActorResetBoundaries/legacy-respawn",
+      "evidence": "cayde_stash_unique_recovery_test.go:308: UNIQUE_ACTOR_WRITER=0c6ea3a4:2:8 generation=2 role=1 refresh=true"
+    },
+    {
+      "test": "TestTheDreadnaughtUniqueActorFrozenRecovery",
+      "evidence": "cayde_stash_unique_recovery_test.go:380: UNIQUE_ACTOR_WRITER=0c6ea3a4:2:8 generation=2 role=1 refresh=true"
+    }
+  ],
+  "limits": [
+    "Successful selected-writer records decoded independently; no receipt on deliberate failure",
+    "Refreshed output is publication proof, not new native entity visibility"
+  ]
+}

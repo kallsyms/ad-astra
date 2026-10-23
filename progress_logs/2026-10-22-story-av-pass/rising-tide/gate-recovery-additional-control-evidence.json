@@ -1,0 +1,25 @@
+[
+  {
+    "id": "gate_eligibility_waits_for_late_support",
+    "log": "gate_eligibility_waits_for_late_support-gate-final-control.jsonl.gz",
+    "failed_tests": [
+      "TestRisingTideEarlyGateTerminalBeforeLaterSupportVolumesIsAccepted"
+    ],
+    "assertions": [
+      "rising_tide_gate_recovery_test.go:61: gate lacks successfully published enabled lifetime {3280941635 2 36} {<nil> 0 0 false <nil> <nil> <nil>}"
+    ]
+  },
+  {
+    "id": "missing_gate_refight",
+    "log": "missing_gate_refight-gate-final-control.jsonl.gz",
+    "failed_tests": [
+      "TestRisingTidePartialGateRecoveryRefightsUnsatisfiedCohort/observer",
+      "TestRisingTidePartialGateRecoveryRefightsUnsatisfiedCohort/replacement",
+      "TestRisingTidePartialGateRecoveryRefightsUnsatisfiedCohort"
+    ],
+    "assertions": [
+      "rising_tide_gate_recovery_test.go:133: ambiguous partial proof was discarded without a recoverable refight 1 1 map[actors:map[gate-1:map[authorityGeneration:1 boundWitness:false retired:true sequence:0] gate-2:map[authorityGeneration:1 boundWitness:false retired:false sequence:0] gate-3:map[authorityGeneration:1 boundWitness:false retired:false sequence:0] gate-4:map[authorityGeneration:1 boundWitness:false retired:false sequence:0] gate-5:map[authorityGeneration:1 boundWitness:false retired:false sequence:0]] arrivalPresented:true battlegroundReached:true bgMonitorRevision:1 bgTravelPresented:false carryRecoveryRequests:map[] carryRevisions:map[] claimScanned:false clearedActors:map[cyclops:true] clearedGroups:map[cloud_d_dropship_encounter._squad[0]:true sq_n_cloud1_support1:true sq_n_cloud1_support2:true sq_n_cloud1_support3:true sq_n_cloud2_support1:true sq_n_cloud2_support2:true sq_n_cloud2_support3:true sq_n_cloud2_support4:true sq_n_mezz_support1:true sq_n_pit_turret_support1:true sq_n_plat_support",
+      "rising_tide_gate_recovery_test.go:133: ambiguous partial proof was discarded without a recoverable refight 1 1 map[actors:map[gate-1:map[authorityGeneration:1 boundWitness:false retired:true sequence:0] gate-2:map[authorityGeneration:1 boundWitness:false retired:false sequence:0] gate-3:map[authorityGeneration:1 boundWitness:false retired:false sequence:0] gate-4:map[authorityGeneration:1 boundWitness:false retired:false sequence:0] gate-5:map[authorityGeneration:1 boundWitness:false retired:false sequence:0]] arrivalPresented:true battlegroundReached:true bgMonitorRevision:1 bgTravelPresented:false carryRecoveryRequests:map[] carryRevisions:map[] claimScanned:false clearedActors:map[cyclops:true] clearedGroups:map[cloud_d_dropship_encounter._squad[0]:true sq_n_cloud1_support1:true sq_n_cloud1_support2:true sq_n_cloud1_support3:true sq_n_cloud2_support1:true sq_n_cloud2_support2:true sq_n_cloud2_support3:true sq_n_cloud2_support4:true sq_n_mezz_support1:true sq_n_pit_turret_support1:true sq_n_plat_support"
+    ]
+  }
+]

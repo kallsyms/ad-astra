@@ -246,7 +246,13 @@ func TestComingWarEarnedAirfieldReconnectWaitsForFreshAdmission(t *testing.T) {
 		t.Fatal("airfield reentry replayed the earned Psion cohorts")
 	}
 	newCommands := after.Pending[len(before.Pending):]
-	if len(newCommands) != 1 || newCommands[0].Type != "encounter.activate" || newCommands[0].Objective != "airfield" {
-		t.Fatalf("fresh airfield admission did not reconstruct only its earned escape effects: %+v", newCommands)
+	want := []string{"airfield", "airfield-restore", "music/escape"}
+	if len(newCommands) != len(want) {
+		t.Fatalf("fresh airfield admission did not restore its earned door, cohorts and music: %+v", newCommands)
+	}
+	for index, name := range want {
+		if newCommands[index].Type != "encounter.activate" || newCommands[index].Objective != name {
+			t.Fatalf("unexpected replacement command: %+v", newCommands[index])
+		}
 	}
 }

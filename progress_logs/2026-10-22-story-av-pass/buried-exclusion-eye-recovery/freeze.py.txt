@@ -1,0 +1,132 @@
+import gzip
+import hashlib
+import json
+import pathlib
+
+source = pathlib.Path('/tmp/d1-story-av-20261022/buried-exclusion-eye-recovery/source')
+assets = pathlib.Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/buried-exclusion-eye-recovery')
+inputs = json.loads((assets / 'freeze-input.json').read_text())
+assert source.is_dir() and not (source / 'source').exists()
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def write(name, value):
+    (assets / name).write_text(json.dumps(value, indent=2) + '\n')
+
+
+def summarize(name):
+    rows = []
+    other = []
+    for line in (assets / name).read_text().splitlines():
+        try:
+            rows.append(json.loads(line))
+        except ValueError:
+            other.append(line)
+    return dict(
+        path=name,
+        sha256=digest(assets / name),
+        named_passes=[row['Test'] for row in rows if row.get('Action') == 'pass' and row.get('Test')],
+        named_failures=[row['Test'] for row in rows if row.get('Action') == 'fail' and row.get('Test')],
+        passing_packages=[row['Package'] for row in rows if row.get('Action') == 'pass' and not row.get('Test')],
+        failing_packages=[row['Package'] for row in rows if row.get('Action') == 'fail' and not row.get('Test')],
+        non_json_lines=other,
+    )
+
+
+owned = []
+for row in inputs['owned']:
+    path = source / row['path']
+    assert digest(path) == row['sha256'], row['path']
+    owned.append(row)
+for row in inputs['notes']:
+    path = assets / pathlib.Path(row['path']).name
+    assert digest(path) == row['sha256'], row['path']
+notes = inputs['notes']
+dependencies = []
+for name in inputs['dependencies']:
+    path = source / name
+    assert path.is_file(), name
+    dependencies.append(dict(path=name, bytes=path.stat().st_size, sha256=digest(path), role='tested_dependency'))
+dependencies_receipt = json.loads((assets / 'accepted-dependency-overlay.json').read_text())
+for name, sha in dependencies_receipt['exact_accepted_helper_files'].items():
+    assert digest(source / name) == sha, name
+for name in dependencies_receipt['root_authorized_scratch_test_omissions']:
+    assert not (source / name).exists(), name
+candidate = json.loads((assets / 'intake-source-hashes-v2.json').read_text())
+for row in candidate['files']:
+    assert digest(source / row['path']) == row['candidate_sha256'], row['path']
+write('tested-source-hashes.json', dict(
+    baseline='/tmp/d1-story-av-20261022/integration-25/source + explicit released overlays',
+    files=owned + notes + dependencies,
+    all_owned_local_and_tested_source_equal=True,
+    candidate_restored_after_all_controls=True,
+    accepted_helper_archive=dependencies_receipt['archive'],
+    accepted_helper_archive_sha256=dependencies_receipt['archive_sha256'],
+    root_authorized_scratch_test_omissions=dependencies_receipt['root_authorized_scratch_test_omissions'],
+    declared_variance=[
+        'Scoped scratch contains seed25 Queen production and current shared Queen test; final selector excludes that unrelated shared test; failed broad run preserved',
+        'Final root tree includes the two omitted unrelated new shared cohort tests',
+        'Five accepted Rising/Wolves dependency helpers are frozen from Wakening accepted archive, not active worker sources',
+    ],
+))
+
+final = summarize('final-cohort-v2.tests.jsonl')
+intake = summarize('clean-intake-repro-v2.tests.jsonl')
+broad = summarize('final-cohort.tests.jsonl')
+compile_failure = summarize('clean-intake-repro.tests.jsonl')
+assert not final['named_failures'] and not final['failing_packages']
+assert len(final['named_passes']) == 298 and len(final['passing_packages']) == 2
+recovery = [name for name in final['named_passes'] if name.startswith('TestBuriedExclusionEye')]
+assert len(recovery) == 24
+assert len([name for name in intake['named_failures'] if name.endswith('retired=true')]) == 3
+assert len([name for name in intake['named_passes'] if name.endswith('retired=false')]) == 3
+assert broad['named_failures'] == ['TestVenusMarsPresentationKeepsCaptureAndAscentWitnessesDistinct']
+controls = json.loads((assets / 'removal-controls.json').read_text())
+assert len(controls['controls']) == 3
+for control in controls['controls']:
+    result = summarize(control['kind'] + '-removal-control.tests.jsonl')
+    assert any(name.endswith('retired=true') for name in result['named_failures'])
+    assert any(name.endswith('retired=false') for name in result['named_passes'])
+write('final-test-summary.json', dict(final=final, new_recovery_cases=recovery, intake=intake, preserved_failed_broad_selection=broad, preserved_initial_compile_failure=compile_failure))
+
+tree = []
+for path in sorted(source.rglob('*')):
+    if path.is_file():
+        assert not path.is_symlink(), path
+        tree.append(dict(path=str(path.relative_to(source)), bytes=path.stat().st_size, sha256=digest(path)))
+with gzip.GzipFile(str(assets / 'tested-tree-manifest.json.gz'), 'wb', mtime=0) as stream:
+    stream.write((json.dumps(dict(files=tree), indent=2) + '\n').encode())
+
+command = 'GOMAXPROCS=4 GOCACHE=/home/nickgregory/.cache/go-build GOTMPDIR=/tmp/d1-story-av-20261022/buried-exclusion-eye-recovery/go-tmp go test -json ./v2/internal/bap ./v2/internal/game -run "BuriedCity|ExclusionZone|EyeGateLord|GateLord|BuriedExclusionEye|AuthoredStrike.*Actor|ActorLifecycle" -count=1'
+write('validation.json', dict(
+    named_test_passes=len(final['named_passes']),
+    new_recovery_cases=len(recovery),
+    passing_packages=final['passing_packages'],
+    command=command,
+    clean_intake_expected_unavailable_actors=3,
+    clean_intake_positive_live_controls=3,
+    removal_controls=3,
+    source_files=len(owned) + len(notes) + len(dependencies),
+    owned_production_files=9,
+    owned_test_files=1,
+    approved_notes=3,
+    tested_tree_files=len(tree),
+    local_gofmt_and_owned_diff_check='passed, empty output',
+    all_owned_local_and_tested_source_equal=True,
+    candidate_restored_after_all_controls=True,
+    limits=[
+        'Only new clean isolated source results count. Generic unique-actor-recovery scratch/logs remain quarantined and unaccepted.',
+        'Failed clean compile and failed broad selection retained; neither counted as passing.',
+        'Original immutable source/audio/capture evidence unchanged; current-policy notes addenda are separately pinned.',
+        'Exclusion committed reentry changes existing server-only passengerAllocationEpoch; same-scene parent/support retention is exact and native passenger wire fields remain equal.',
+        'Offline native-layout representative C06/C12 and actual C03 input through registered mission/adapter/projector/selected writer, with declared policy prerequisites; no new captured gameplay or audible acceptance.',
+        'No RPCS3, commit, push, client patch or fullrepo worker check; root owns combined integration.',
+    ],
+))
+for path in sorted(assets.glob('*.tests.jsonl')):
+    with gzip.GzipFile(str(path) + '.gz', 'wb', mtime=0) as stream:
+        stream.write(path.read_bytes())
+print(json.dumps(dict(named_test_passes=len(final['named_passes']), new_recovery_cases=len(recovery), source_files=len(owned) + len(notes) + len(dependencies), tested_tree_files=len(tree))))

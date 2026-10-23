@@ -1,0 +1,325 @@
+{
+  "totals": {
+    "matched_counts": 2,
+    "different_counts": 2,
+    "missing_request": 2
+  },
+  "ordering": {
+    "totals": {
+      "preserved": 4,
+      "unresolved_missing_request": 8
+    },
+    "findings": [
+      {
+        "before": "sq_wave_2_a",
+        "after": "sq_wave_3_a",
+        "status": "preserved",
+        "before_occurrence": 0,
+        "after_occurrence": 0
+      },
+      {
+        "before": "sq_wave_2_a",
+        "after": "sq_wave_3_b",
+        "status": "preserved",
+        "before_occurrence": 0,
+        "after_occurrence": 0
+      },
+      {
+        "before": "sq_wave_2_a",
+        "after": "sq_miniboss",
+        "status": "unresolved_missing_request",
+        "before_occurrence": 0,
+        "after_occurrence": 0
+      },
+      {
+        "before": "sq_wave_2_a",
+        "after": "sq_miniboss_backup",
+        "status": "unresolved_missing_request",
+        "before_occurrence": 0,
+        "after_occurrence": 0
+      },
+      {
+        "before": "sq_wave_2_b",
+        "after": "sq_wave_3_a",
+        "status": "preserved",
+        "before_occurrence": 0,
+        "after_occurrence": 0
+      },
+      {
+        "before": "sq_wave_2_b",
+        "after": "sq_wave_3_b",
+        "status": "preserved",
+        "before_occurrence": 0,
+        "after_occurrence": 0
+      },
+      {
+        "before": "sq_wave_2_b",
+        "after": "sq_miniboss",
+        "status": "unresolved_missing_request",
+        "before_occurrence": 0,
+        "after_occurrence": 0
+      },
+      {
+        "before": "sq_wave_2_b",
+        "after": "sq_miniboss_backup",
+        "status": "unresolved_missing_request",
+        "before_occurrence": 0,
+        "after_occurrence": 0
+      },
+      {
+        "before": "sq_wave_3_a",
+        "after": "sq_miniboss",
+        "status": "unresolved_missing_request",
+        "before_occurrence": 0,
+        "after_occurrence": 0
+      },
+      {
+        "before": "sq_wave_3_a",
+        "after": "sq_miniboss_backup",
+        "status": "unresolved_missing_request",
+        "before_occurrence": 0,
+        "after_occurrence": 0
+      },
+      {
+        "before": "sq_wave_3_b",
+        "after": "sq_miniboss",
+        "status": "unresolved_missing_request",
+        "before_occurrence": 0,
+        "after_occurrence": 0
+      },
+      {
+        "before": "sq_wave_3_b",
+        "after": "sq_miniboss_backup",
+        "status": "unresolved_missing_request",
+        "before_occurrence": 0,
+        "after_occurrence": 0
+      }
+    ],
+    "scope": "Observed request precedence in this recording, not a recovered prerequisite predicate."
+  },
+  "pending_demand": {
+    "squads": [
+      {
+        "key": "db9e22b4:1:16",
+        "name": "sq_wave_3_b",
+        "requested": [
+          1,
+          2,
+          2
+        ],
+        "generation": 1,
+        "current_generation_feedback": true,
+        "consumed": [
+          1,
+          1,
+          2
+        ],
+        "shortfall": [
+          0,
+          1,
+          0
+        ]
+      }
+    ],
+    "scope": "Retained positive demand at the end of this bounded replay; not proof of a live deadlock. Missing binding-name joins remain unknown."
+  },
+  "candidate_final_state": {
+    "actors": {},
+    "ascended": false,
+    "bossWaveA": false,
+    "bossWaveB": false,
+    "carryRecoveryRequests": {},
+    "carryRevisions": {},
+    "claimScanned": false,
+    "clearedActors": {},
+    "clearedAmbushes": {
+      "1": true,
+      "2": true
+    },
+    "clearedBridgePairs": {},
+    "clearedGroups": {
+      "sq_wave_2_a": true,
+      "sq_wave_2_b": true,
+      "sq_wave_3_a": true
+    },
+    "completed": false,
+    "gateScanned": false,
+    "gatehouseReached": true,
+    "interrupted": false,
+    "mesaReached": true,
+    "needsRestore": false,
+    "objects": {},
+    "observationEpoch": 0,
+    "phase": "ambush-3",
+    "prebossCleared": false,
+    "presentationCues": {},
+    "primusDefeated": false,
+    "rubiconReached": true,
+    "scene": "gatehouse",
+    "sceneEpoch": 0,
+    "sceneToRestore": "",
+    "squads": {
+      "sq_wave_2_a": {
+        "authorityGeneration": 1,
+        "cleared": true,
+        "completedGeneration": 1,
+        "consumedByTemplate": [
+          2,
+          2
+        ],
+        "generation": 1,
+        "sequence": 71
+      },
+      "sq_wave_2_b": {
+        "authorityGeneration": 1,
+        "cleared": true,
+        "completedGeneration": 1,
+        "consumedByTemplate": [
+          1,
+          2
+        ],
+        "generation": 1,
+        "sequence": 52
+      },
+      "sq_wave_3_a": {
+        "authorityGeneration": 1,
+        "cleared": true,
+        "completedGeneration": 1,
+        "consumedByTemplate": [
+          2,
+          2
+        ],
+        "generation": 1,
+        "sequence": 96
+      },
+      "sq_wave_3_b": {
+        "authorityGeneration": 1,
+        "cleared": false,
+        "consumedByTemplate": [
+          1,
+          1,
+          2
+        ],
+        "generation": 1,
+        "sequence": 73
+      }
+    },
+    "stats": {
+      "deaths": 0,
+      "kills": 0,
+      "precision": 0,
+      "primary": 0
+    },
+    "towerScanned": true,
+    "wakeScanned": false,
+    "wallReached": true,
+    "warbaseReached": false
+  },
+  "candidate_coverage": {
+    "decoded_input_packets": 510,
+    "dispatched_squad_events": 284,
+    "no_positive_candidate_demand": 12,
+    "out_of_scope_input_records": 271,
+    "out_of_scope_projected_commands": 50,
+    "squad_records": 404
+  },
+  "limits": [
+    "Count comparison is per-controller occurrence in this one recording; no scalar gameplay score.",
+    "First-observed state is censored; it does not establish an activation time.",
+    "Cutoff restoration time is imposed. Timing deltas are descriptive, not inferred timers.",
+    "Only F1 feedback is dispatched. Other client inputs, physical feasibility and full mission completion remain unverified.",
+    "F5 controller changes are displayed, but VO/music onset and native tick age are not scored.",
+    "Reference demand is not fed to candidate logic. Divergent candidate demand can reject later retail feedback.",
+    "Unobserved requests are absent in this bounded recording, not proven impossible in every playthrough.",
+    "Video A/B clocks remain independent; no camera or cross-recording timing alignment is assumed."
+  ],
+  "requests": [
+    {
+      "name": "sq_wave_2_a",
+      "status": "matched_counts",
+      "retail_counts": [
+        2,
+        2
+      ],
+      "candidate_counts": [
+        2,
+        2
+      ],
+      "timing_status": "imposed_cutoff",
+      "request_time_delta_ms": null
+    },
+    {
+      "name": "sq_wave_2_b",
+      "status": "different_counts",
+      "retail_counts": [
+        1,
+        3
+      ],
+      "candidate_counts": [
+        1,
+        2
+      ],
+      "timing_status": "imposed_cutoff",
+      "request_time_delta_ms": null
+    },
+    {
+      "name": "sq_wave_3_a",
+      "status": "matched_counts",
+      "retail_counts": [
+        2,
+        2
+      ],
+      "candidate_counts": [
+        2,
+        2
+      ],
+      "timing_status": "observed_change",
+      "request_time_delta_ms": -3947.094
+    },
+    {
+      "name": "sq_wave_3_b",
+      "status": "different_counts",
+      "retail_counts": [
+        1,
+        1,
+        2
+      ],
+      "candidate_counts": [
+        1,
+        2,
+        2
+      ],
+      "timing_status": "observed_change",
+      "request_time_delta_ms": -3947.094
+    },
+    {
+      "name": "sq_miniboss",
+      "status": "missing_request",
+      "retail_counts": [
+        1
+      ],
+      "candidate_counts": null,
+      "timing_status": "unmatched",
+      "request_time_delta_ms": null
+    },
+    {
+      "name": "sq_miniboss_backup",
+      "status": "missing_request",
+      "retail_counts": [
+        1,
+        1
+      ],
+      "candidate_counts": null,
+      "timing_status": "unmatched",
+      "request_time_delta_ms": null
+    }
+  ],
+  "additional_observation": "The baseline before your changes also activated sq_miniboss_backup2 at [1,1,1]. No positive request for that squad occurs in this bounded ordinary-retail capture. That absence does not prove it is unused in other variants/runs.",
+  "evaluation_notes": [
+    "Compilation and execution succeeded.",
+    "The new event-gated release prevents concurrent miniboss demand but the inherited sq_wave_3_b quota is never met. The gate predicate remains a hypothesis; it is not disproven by this quota mismatch.",
+    "The capture is now training feedback, no longer hidden for this candidate. Do not claim independent discovery of its supplied counts.",
+    "Native F1 selectors/attachments are squad fields. F5 is sequence presentation (music/VO etc.), not squad selection. The prior report conflated these.",
+    "Do not replace unresolved gaps with recorded elapsed-time constants. Native retail release timing is still unexplained."
+  ]
+}

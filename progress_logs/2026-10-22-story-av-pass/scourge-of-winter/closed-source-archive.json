@@ -1,0 +1,33 @@
+{
+  "format_version": 1,
+  "kind": "scourge-of-winter",
+  "accepted_artifact_manifest_sha256": "cc1ed00f14849ba4b1d7f1b7d87bb682a76285d5f8f05f791f9a5126c6016741",
+  "archive": {
+    "path": "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/scourge-of-winter/closed-source-20261022.tar.gz",
+    "bytes": 18410685,
+    "sha256": "3dd2a3300680f20fae996e3d56810869ba17b87839967b8a8e78c0f2e118a641"
+  },
+  "manifest": {
+    "path": "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/scourge-of-winter/closed-source-20261022.manifest.json",
+    "sha256": "bad1303d7d29c4faf9585f696b929a2179957daf8b7e7960666683c593597e7d"
+  },
+  "verification": {
+    "actual_restore": "/tmp/d1-story-av-20261022/scourge-of-winter/archive-restore-check",
+    "files": 2391,
+    "bytes": 149988940,
+    "all_contents_and_paths_equal": true,
+    "source_unchanged_through_verification": true
+  },
+  "removed": [
+    "/tmp/d1-story-av-20261022/scourge-of-winter/source",
+    "/tmp/d1-story-av-20261022/scourge-of-winter/go-tmp",
+    "/tmp/d1-story-av-20261022/scourge-of-winter/archive-restore-check",
+    "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/scourge-of-winter/closed-source-20261022-restore-check"
+  ],
+  "preserved": [
+    "all NAS source/audio/media/evidence",
+    "shared Go cache",
+    "accepted durable report and frozen artifact manifest"
+  ],
+  "history": "Initial NAS restore was deliberately stopped because per-file CIFS latency was excessive. Final actual restore used an owned regenerable local source directory, verified against all source hashes before cleanup."
+}

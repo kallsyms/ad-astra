@@ -1,0 +1,162 @@
+{
+  "production_script_sha256": "956e10705c78a31bc2edfa648a80abc2a0e19d57f1a13d28c693765f159a0497",
+  "controls": [
+    {
+      "id": "remove-gravity-view",
+      "script_sha256": "dbbe483cc054de55452563bea3879fbe50fffb775cd0d3e26032b311814c2f54",
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "./v2/internal/bap",
+        "-run",
+        "^TestQueensRansomAV(RuntimeDriver|ActualSourceVolumesAndCaptureOrder)$",
+        "-count=1"
+      ],
+      "expected_failure": [
+        "TestQueensRansomAVActualSourceVolumesAndCaptureOrder"
+      ],
+      "returncode": 1,
+      "controller_output_counts": {
+        "not_scored_identity_unresolved": 871,
+        "missing_compatible_controller_output": 5,
+        "compatible_controller_emitted": 12
+      },
+      "limits": [
+        "Counterfactual mutation; not production",
+        "Aggregate audio compatibility does not score source-event ordering, music waveform identity or optional population; real writer/source assertions supply those controls"
+      ]
+    },
+    {
+      "id": "remove-midjump",
+      "script_sha256": "a3d599edf4e0fc5b4d5ee3f16133947f4a58f2ff089cc48084d2a8286ab7b85f",
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "./v2/internal/bap",
+        "-run",
+        "^TestQueensRansomAV(RuntimeDriver|ActualSourceVolumesAndCaptureOrder)$",
+        "-count=1"
+      ],
+      "expected_failure": [
+        "TestQueensRansomAVActualSourceVolumesAndCaptureOrder"
+      ],
+      "returncode": 1,
+      "controller_output_counts": {
+        "not_scored_identity_unresolved": 871,
+        "missing_compatible_controller_output": 6,
+        "compatible_controller_emitted": 11
+      },
+      "limits": [
+        "Counterfactual mutation; not production",
+        "Aggregate audio compatibility does not score source-event ordering, music waveform identity or optional population; real writer/source assertions supply those controls"
+      ]
+    },
+    {
+      "id": "remove-capture-request",
+      "script_sha256": "f0c92d31b3e3ff3deac63fc60ee7db4f6c5e9ad33ed6c4bd089daa19b1f28efe",
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "./v2/internal/bap",
+        "-run",
+        "^TestQueensRansomAV(RuntimeDriver|ActualSourceVolumesAndCaptureOrder)$",
+        "-count=1"
+      ],
+      "expected_failure": [
+        "TestQueensRansomAVActualSourceVolumesAndCaptureOrder"
+      ],
+      "returncode": 1,
+      "controller_output_counts": {
+        "not_scored_identity_unresolved": 871,
+        "missing_compatible_controller_output": 7,
+        "compatible_controller_emitted": 10
+      },
+      "limits": [
+        "Counterfactual mutation; not production",
+        "Aggregate audio compatibility does not score source-event ordering, music waveform identity or optional population; real writer/source assertions supply those controls"
+      ]
+    },
+    {
+      "id": "late-beam-voice",
+      "script_sha256": "3525eee9a88d1ddcf71efa6180c2cb0cc205c44ed6b554849f79436da2baf600",
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "./v2/internal/bap",
+        "-run",
+        "^TestQueensRansomAV(RuntimeDriver|ActualSourceVolumesAndCaptureOrder)$",
+        "-count=1"
+      ],
+      "expected_failure": [
+        "TestQueensRansomAVActualSourceVolumesAndCaptureOrder"
+      ],
+      "returncode": 1,
+      "controller_output_counts": {
+        "not_scored_identity_unresolved": 871,
+        "missing_compatible_controller_output": 4,
+        "compatible_controller_emitted": 13
+      },
+      "limits": [
+        "Counterfactual mutation; not production",
+        "Aggregate audio compatibility does not score source-event ordering, music waveform identity or optional population; real writer/source assertions supply those controls"
+      ]
+    },
+    {
+      "id": "wrong-upper2",
+      "script_sha256": "b92233bc6fda9494f9fbbc2e06a674d6371e8b6db6da5c08d5eb9fd537cfcc71",
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "./v2/internal/bap",
+        "-run",
+        "^TestQueensRansomAV(RuntimeDriver|ActualSourceVolumesAndCaptureOrder)$",
+        "-count=1"
+      ],
+      "expected_failure": [
+        "TestQueensRansomAVActualSourceVolumesAndCaptureOrder"
+      ],
+      "returncode": 1,
+      "controller_output_counts": {
+        "not_scored_identity_unresolved": 871,
+        "missing_compatible_controller_output": 4,
+        "compatible_controller_emitted": 13
+      },
+      "limits": [
+        "Counterfactual mutation; not production",
+        "Aggregate audio compatibility does not score source-event ordering, music waveform identity or optional population; real writer/source assertions supply those controls"
+      ]
+    },
+    {
+      "id": "omit-optional-cohorts",
+      "script_sha256": "ba437443358fb1bb65e96e036c1151240f6f91c116d5261f254a8d3cef7714e5",
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "./v2/internal/bap",
+        "-run",
+        "^TestQueensRansomAV(RuntimeDriver|ActualSourceVolumesAndCaptureOrder)$",
+        "-count=1"
+      ],
+      "expected_failure": [
+        "TestQueensRansomAVActualSourceVolumesAndCaptureOrder"
+      ],
+      "returncode": 1,
+      "controller_output_counts": {
+        "not_scored_identity_unresolved": 871,
+        "missing_compatible_controller_output": 4,
+        "compatible_controller_emitted": 13
+      },
+      "limits": [
+        "Counterfactual mutation; not production",
+        "Aggregate audio compatibility does not score source-event ordering, music waveform identity or optional population; real writer/source assertions supply those controls"
+      ]
+    }
+  ],
+  "historical_invalid_control": "unsupported-upper16 failed Definition capability validation before driver output; not an evaluated six-control result; preserved raw log"
+}

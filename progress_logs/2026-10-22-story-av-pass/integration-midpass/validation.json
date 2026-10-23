@@ -1,0 +1,65 @@
+{
+  "scope": "Frozen midpass integration after19accepted missions; subsequentworker work excluded. Not final39mission validation.",
+  "checks": [
+    {
+      "name": "go-tests",
+      "command": [
+        "go",
+        "test",
+        "./...",
+        "-count=1",
+        "-json"
+      ],
+      "exit_code": 0,
+      "seconds": 262.74579334259033,
+      "log_sha256": "f3c2357808e9203d26f4b740b5b17d3e741de46e23ac90caf810b43ae3cd5fff"
+    },
+    {
+      "name": "build",
+      "command": [
+        "go",
+        "build",
+        "-o",
+        "/tmp/d1-story-av-20261022/integration-midpass/d1-v2-server",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "exit_code": 0,
+      "seconds": 2.1529715061187744,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "staticcheck",
+      "command": [
+        "go",
+        "run",
+        "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+        "./..."
+      ],
+      "exit_code": 0,
+      "seconds": 43.758310079574585,
+      "log_sha256": "793a3e0c17c4233450a49601ab74d5dbc47a6d940eb7777d480e1337cb29dd60"
+    }
+  ],
+  "go_cases": 10015,
+  "go_top_level_tests": 3182,
+  "go_packages": 30,
+  "failures": [],
+  "formatting": {
+    "go_files": 1861,
+    "exit_code": 0,
+    "unformatted": [],
+    "stderr": ""
+  },
+  "source": {
+    "source_files": 2529,
+    "changed_during_run": [],
+    "scope": "Midpass combined snapshot; accepted18 plus frozen Dark Within tests; not final39mission tree"
+  },
+  "repairs": "integration-corrections.json",
+  "production_delta": "Lowercase diagnostic and name two distinct bit reads in passenger initializer; no missionpolicy change. Other corrections are stale fixtures/test cleanup.",
+  "not_run": [
+    "PostgreSQL configuration (no DB changes in pass)",
+    "Python tools suite deferred to final combinedtree",
+    "UI/browser unaffected"
+  ]
+}

@@ -1,0 +1,159 @@
+{
+  "format_version": 1,
+  "hypotheses": [
+    {
+      "id": "G1",
+      "claim": "The missing first-combat voice21 and cue1 mask31 can be anchored to a qualified current-life first-vandal clear rather than alert/reference change.",
+      "status": "supported",
+      "evidence_ids": [
+        "prior-guardian-full-flow-ledger",
+        "original-may-hardware",
+        "original1623-quota1",
+        "original1623-owned-kill",
+        "original1627",
+        "original1631",
+        "A494/496-subtitle",
+        "B428.5-432.5-subtitle"
+      ],
+      "controller_candidates": [
+        "fc0e45a3:1:21",
+        "3c2f5ed5:5:21",
+        "3c2f5ed5:5:0"
+      ],
+      "alternatives": [
+        "Alert/reference match change",
+        "Earned corridor travel",
+        "Native inactive predecessor or contextual eligibility"
+      ],
+      "discriminator": "Decode the complete original first-vandal sense/incident prefix through1627/1631 and inspect dense A/B context; identify independent quota/terminal versus only alert changes.",
+      "candidate_change": "Original complete C06 terminal1623/seq77 has nested consumed[1], with independent owned35XP kill; outputs1627 music31 and1631 voice21. Implement scoped current-published quota-finished anchor, not death credit."
+    },
+    {
+      "id": "G2",
+      "claim": "The omitted garage_exit76 wave is safely earned by the third-spawn volume107, independently of prior garage combat.",
+      "status": "contradicted",
+      "evidence_ids": [
+        "prior-guardian-full-flow-ledger",
+        "original-may-hardware",
+        "original1973",
+        "original2037-actor73-retired",
+        "original2053-actor69-retired",
+        "original2058-actor75-notretired",
+        "original2059"
+      ],
+      "controller_candidates": [
+        "fc0e45a3:1:76",
+        "fc0e45a3:29:107"
+      ],
+      "alternatives": [
+        "Prior-cohort terminal",
+        "Spatial eligibility plus native performance",
+        "Other unresolved context"
+      ],
+      "discriminator": "Compare107, all original squad senses/owned kill incidents and2059 demand; review continuous A garage frames for overlapping prior combat.",
+      "candidate_change": "Immediate107 would precede demand by11.08s; full prior fixed-actor clear is also contradicted: actor75 remains nonretired at2058 before2059 demand. No defensible recovered subset predicate; no change."
+    },
+    {
+      "id": "G3",
+      "claim": "The omitted Dock gating7 wave is an unconditional fresh-scene-entry population.",
+      "status": "contradicted",
+      "evidence_ids": [
+        "prior-guardian-full-flow-ledger",
+        "original-may-hardware",
+        "original2926",
+        "original2951",
+        "original2962",
+        "original2966",
+        "A699-735-dock-context"
+      ],
+      "controller_candidates": [
+        "062dd95d:1:7",
+        "062dd95d:1:5",
+        "062dd95d:1:6"
+      ],
+      "alternatives": [
+        "Initial-cohort clear",
+        "Objective40 arrival plus later prerequisite",
+        "Local threshold/performance"
+      ],
+      "discriminator": "Inspect original first positive authority and complete preceding native inputs, then compare dense Dock arrival/combat context in A and edited B.",
+      "candidate_change": "Unconditional scene-entry is contradicted by initial7 quota[0,0,0] at2926. Exact initial5 partial[1,0]2951 then consumed[1,1]2962 precedes gating positive2966; initial6 does not clear. Implement selective initial5 quota-finished anchor."
+    },
+    {
+      "id": "G4",
+      "claim": "Missing environmental F5 outputs36/38 require separate speech/music producers rather than already-owned local/performance or movie context.",
+      "status": "unresolved",
+      "evidence_ids": [
+        "prior-guardian-full-flow-ledger",
+        "original-may-hardware",
+        "prior-full-family-inventory",
+        "prior-audio-bundle",
+        "original2909-retained-36/38",
+        "prior-original-activation-brackets"
+      ],
+      "controller_candidates": [
+        "3c2f5ed5:5:36",
+        "3c2f5ed5:5:38"
+      ],
+      "alternatives": [
+        "Local F40 ownership",
+        "Native environment sequence",
+        "Source-scope or movie-owned context"
+      ],
+      "discriminator": "Join complete F5/F6/F40 inventory and source actions to bounded output context; reject duplicate speech without a distinct source-qualified Play path.",
+      "candidate_change": "36/38 are distinct environmental positional F5 controllers with F44 source references, not additional spoken Ghost lines or substitutes for F40 actors. No new source-qualified activation producer recovered; retain gap and avoid duplicate speech."
+    }
+  ],
+  "runs": [
+    {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "./v2/internal/bap",
+        "-run",
+        "^TestGuardianSecondPassCaptureContext$",
+        "-count=1"
+      ],
+      "runtime_kind": "static_analysis",
+      "feedback_path": "capture-context.json.gz",
+      "result": "Complete original nested quota decoding replaces earlier scalar-only export."
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "./v2/internal/game",
+        "./v2/internal/bap",
+        "-run",
+        "TestGuardian",
+        "-count=1"
+      ],
+      "runtime_kind": "original_input_replay",
+      "feedback_path": "final-complete-tests.jsonl",
+      "result": "74 test/subtest passes; selected actual writer boundaries and existing Guardian regression cohort."
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "./v2/internal/bap",
+        "-run",
+        "^TestGuardian(Quota|AVExportVolumeRuntime)",
+        "-count=1"
+      ],
+      "runtime_kind": "original_input_replay",
+      "feedback_path": "actual-writer-output.json.gz",
+      "result": "10 test/subtest passes; complete successful writer output, existing volume producers and new quota cases."
+    }
+  ],
+  "remaining_gaps": [
+    "No RPCS3 or new audible/native acceptance.",
+    "Quota exhaustion includes failed placements and retirement; no new personal kill credit or invented all-enemies-dead assertion.",
+    "Garage exit76, initial cue2mask3 and environmental F5:36/38 activation predicates remain unresolved.",
+    "The frozen audio ledger grades only its predeclared two voices; cue21/music31 gains are verified by original capture identity/event order, not aggregate audio-score changes.",
+    "Artificial zero-delay driver inputs are transport/order controls, not native combat speed bounds."
+  ]
+}

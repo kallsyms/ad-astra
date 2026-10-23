@@ -1,0 +1,53 @@
+{
+  "test_scopes": {
+    "speaker": {
+      "passed_cases": 5,
+      "top_level": [
+        "TestSpeakerAVActualWriterFrozenResultAndActivation",
+        "TestSpeakerCompleteInstalledSource",
+        "TestSpeakerNormalReadyStartedResultAndRetirement"
+      ]
+    },
+    "shared_cinematic_and_original_startup": {
+      "passed_cases": 24,
+      "top_level": [
+        "TestMissionCinematicReadmissionThroughRepeatedC03",
+        "TestMissionCinematicReadmissionFailedWriterRetries",
+        "TestMissionCinematicReadmissionRejectsUnqualifiedState",
+        "TestMissionCinematicReadmissionAfterRetirementDoesNotReplay",
+        "TestMissionCinematicReadmissionPendingAckSurvivesReplacement",
+        "TestNativeCinematicResultWaitsForWholeWriteAndRetriesOriginalQuestDecision",
+        "TestNativeCinematicResultReplacementReframesOnlyTransport",
+        "TestMissionCinematicLoadMovieAndRetirement",
+        "TestMissionCinematicFailedLoadAndReturnReset",
+        "TestMissionCinematicCurrentBeforeLoadCommitResetsPlayer",
+        "TestMissionCinematicRetirementAfterFailedActivationPrefix",
+        "TestMissionCinematicUnresolvedDefinitionChangesNoAuthority",
+        "TestMissionCinematicRejectsForeignSceneAndFreshReplacement",
+        "TestScriptedDestinationCapturedCinematicToPlayable",
+        "TestScriptedDestinationCapturedRetirementRetriesWholeWrite"
+      ]
+    }
+  },
+  "speaker_writer_summaries": [
+    {
+      "boundary": "result",
+      "f5_f11_population_outputs": 0,
+      "frozen_retry": true,
+      "playing_publications": 1,
+      "result_written": true
+    },
+    {
+      "boundary": "activation",
+      "f5_f11_population_outputs": 0,
+      "frozen_retry": true,
+      "playing_publications": 1,
+      "result_written": true
+    }
+  ],
+  "limits": [
+    "Shared real repeated-C03 readmission cases select Hangar or Awoken, not Speaker.",
+    "Speaker-specific writer tests cover its before-playback result and Playing whole-write failure; no new playhead-continuity or complete original-session replay claim.",
+    "Full test log retained. No new raw whole-wire export was added."
+  ]
+}

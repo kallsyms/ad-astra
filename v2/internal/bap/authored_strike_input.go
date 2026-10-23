@@ -93,19 +93,32 @@ func (a *activityInstance) authoredStrikeInput(ctx context.Context, session *Ses
 			player.PlayerState.Core.ContentOrdinal == scene.Index>>3 &&
 			player.PlayerState.Core.Ready() && player.PlayerState.Core.Started()
 	}
+	// A new primary trigger needs the current admitted player, independently
+	// of the looser constructor evidence used by scene reconciliation. A
+	// pending unrelated publication must not discard an otherwise valid entry.
+	primaryTriggerReady := role == 1 && session.selectedCoreOwned && core.Selection == a.selection &&
+		core.Load.Epoch == wire.sensorEpoch && missionAdmittedPlayerReady(core, wire)
 	// Copy the small set of relevant authorities. No callback retains a pointer
 	// into mutable selected-account state.
 	authority := make(map[StorySensorKey]missionSensorState, len(scene.bindings))
 	for key, binding := range scene.bindings {
 		if binding.sourceRole() == role && (binding.Catalog == "" || binding.Catalog == core.Catalog) {
 			authority[key] = core.MissionAuthority[key]
-			if binding.CaptureFilter != nil {
+			if binding.QuestTerminalAfterQuota && (!core.Published || core.PeerWithdrawn) {
+				authority[key] = nil
+				continue
+			}
+			if binding.CaptureFilter != nil || binding.Family == 29 || binding.Family == 63 || binding.QuestTerminalAfterQuota || authoredStrikeCohortRecoveryBinding(scene, key) {
 				authority[key] = a.publishedStrikeCaptureAuthority(session, core, key)
 			}
 		}
 	}
 	squadSenses := core.committedStrikeSquadSenses(senseUpdate, authority)
 	actorSenses := core.committedStrikeActorSenses(senseUpdate, authority)
+	var availability map[committedActorSenseKey]publishedActorAvailability
+	if snapshot.ID == a.id && snapshot.Owner == a.owner {
+		availability = a.publishedStrikeActorAvailability(session, scene, actorSenses)
+	}
 	objectSenses := core.committedStrikeObjectSenses(senseUpdate)
 	join := session.resourceJoinGeneration
 	var cohortScope authoredStrikeActorCohortScope
@@ -146,6 +159,12 @@ func (a *activityInstance) authoredStrikeInput(ctx context.Context, session *Ses
 			if !bound || !owned {
 				continue
 			}
+			// A Ghost-link acknowledgement belongs to the admitted primary
+			// player and the authority actually written to that stream. An
+			// unrelated frozen publication does not revoke that committed scan.
+			if binding.Family == 63 && !primaryTriggerReady {
+				continue
+			}
 			if record.Sensor.Variant == 1 {
 				var fresh bool
 				record, fresh = squadSenses[committedSquadSenseKey{record.Sensor, record.Sequence, recordIndex}]
@@ -175,6 +194,11 @@ func (a *activityInstance) authoredStrikeInput(ctx context.Context, session *Ses
 					if capture, qualified := authoredStrikeCaptureData(record, authority[record.Sensor], binding, captureTeam); qualified {
 						data["capture"] = capture
 					}
+				}
+			}
+			if passive, qualified := availability[committedActorSenseKey{record.Sensor, record.Sequence, recordIndex}]; qualified {
+				if err := event("actor.availability", fmt.Sprintf("%s/%d/%d", binding.ID, passive.Generation, passive.Sequence), passive.eventData(binding.ID)); err != nil {
+					return err
 				}
 			}
 			if parent, present := authoredStrikeAttachmentParent(record, authority[record.Sensor]); present {
@@ -246,6 +270,9 @@ func (a *activityInstance) authoredStrikeInput(ctx context.Context, session *Ses
 		if bound && binding.ReportRole == 2 && role == 2 {
 			return a.authoredStrikeWorldTriggerInput(ctx, session, scene, binding, trigger, state)
 		}
+		if role == 1 && !primaryTriggerReady {
+			return nil
+		}
 		controller, enabled := authority[key].(TriggerInitialState)
 		if bound && enabled && controller.Enabled && (binding.ReportRole == 0 || binding.ReportRole == role) {
 			return a.dispatchAuthoredStrikeTriggerOccurrence(ctx, session, scene, binding, trigger, character, state)
@@ -281,7 +308,7 @@ func (a *activityInstance) authoredStrikeInput(ctx context.Context, session *Ses
 			return a.drain(ctx)
 		}
 		if kind, serial, _ := classifyMissionCombat(incident); kind == "kill" {
-			if binding, generation, found := authoredStrikeQuestCombatant(scene, authority, combatant); found {
+			if binding, generation, found := authoredStrikeQuestCombatant(scene, authority, state, combatant); found {
 				if err := event("quest.kill", fmt.Sprintf("%s/%d/%s", binding.ID, generation, serial), map[string]any{
 					"name": binding.ID, "authorityGeneration": generation, "combatantHash": combatant, "serial": serial,
 					"requiresDeathWitness": binding.RequireDeathWitness,
@@ -787,10 +814,10 @@ func (a *activityInstance) reconcileAuthoredStrikeScene(ctx context.Context, ses
 }
 
 // Quest candidates can be ordinary squad members rather than fixed actors.
-// A semantic name is accepted only when exactly one current enabled controller
-// binds it. The incident carries no authority generation of its own; attach the
-// admitted controller generation so scripts can reject prior encounter state.
-func authoredStrikeQuestCombatant(scene resolvedStrikeScene, authority map[StorySensorKey]missionSensorState, combatant uint32) (resolvedStrikeBinding, uint32, bool) {
+// A semantic name requires exactly one current enabled controller, or an opted-in
+// same-generation completed-quota witness after its demand was retired. The
+// incident carries no generation; scripts receive the published generation.
+func authoredStrikeQuestCombatant(scene resolvedStrikeScene, authority map[StorySensorKey]missionSensorState, snapshot map[string]any, combatant uint32) (resolvedStrikeBinding, uint32, bool) {
 	var result resolvedStrikeBinding
 	var generation uint32
 	matches := 0
@@ -810,7 +837,7 @@ func authoredStrikeQuestCombatant(scene resolvedStrikeScene, authority map[Story
 			for _, demand := range *state.DesiredMemberCounts {
 				positive = positive || demand > 0
 			}
-			if !positive {
+			if !positive && !authoredStrikeCompletedQuestQuota(scene, binding, state, snapshot) {
 				continue
 			}
 			current = *state.Generation
@@ -821,6 +848,37 @@ func authoredStrikeQuestCombatant(scene resolvedStrikeScene, authority map[Story
 		matches++
 	}
 	return result, generation, matches == 1
+}
+
+// The common quota consumer sets completedGeneration only after positive quota
+// and received consumption coverage. Observation restart removes generation and
+// resets sequence; checkpoint retry removes the witness. Reuse that durable
+// proof instead of retaining live demand or interpreting a second quota parser.
+func authoredStrikeCompletedQuestQuota(scene resolvedStrikeScene, binding resolvedStrikeBinding, demand SquadSensorState, snapshot map[string]any) bool {
+	if !binding.QuestTerminalAfterQuota || binding.Family != 1 || binding.sourceRole() != 1 ||
+		snapshot["scene"] != scene.ID || snapshot["completed"] == true || snapshot["interrupted"] == true ||
+		demand.Generation == nil || *demand.Generation == 0 || *demand.Generation > 0x7fffffff ||
+		demand.DesiredMemberCounts == nil || len(*demand.DesiredMemberCounts) == 0 {
+		return false
+	}
+	for _, count := range *demand.DesiredMemberCounts {
+		if count != 0 {
+			return false
+		}
+	}
+	squads, _ := snapshot["squads"].(map[string]any)
+	witness, _ := squads[binding.ID].(map[string]any)
+	if witness["cleared"] != true {
+		return false
+	}
+	for _, field := range []string{"authorityGeneration", "generation", "completedGeneration"} {
+		value, ok := witness[field].(float64)
+		if !ok || value != float64(*demand.Generation) {
+			return false
+		}
+	}
+	sequence, ok := witness["sequence"].(float64)
+	return ok && sequence > 0 && sequence <= 0xffffffff && sequence == float64(uint32(sequence))
 }
 
 func authoredStrikeSenseData(record StorySenseRecord, authority missionSensorState) (string, map[string]any, bool) {

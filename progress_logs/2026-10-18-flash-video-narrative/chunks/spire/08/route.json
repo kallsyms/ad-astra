@@ -1,0 +1,473 @@
+{
+  "mission": "spire",
+  "chunk": 8,
+  "media_read": {
+    "video": true,
+    "audio": false
+  },
+  "atlas_files_read": [
+    "atlas/index.json",
+    "atlas/map-28.json",
+    "atlas/map-28.png",
+    "atlas/map-9.json",
+    "atlas/map-9.png",
+    "atlas/map--1.json",
+    "atlas/map--1.png"
+  ],
+  "segments": [
+    {
+      "start_seconds": 790,
+      "end_seconds": 800,
+      "observation_event_ids": [
+        "spire-08-e01",
+        "spire-08-e02",
+        "spire-08-e03"
+      ],
+      "movement": "Player advances forward along a covered industrial metal gantry concourse under a curved overhanging ceiling, looking outward toward a massive Cabal command ship hovering in the night sky, and approaches two inclined corrugated metal ramps leading up to an illuminated rectangular portal archway.",
+      "visible_landmarks": [
+        "Covered industrial metal walkway concourse",
+        "Massive Cabal command ship hovering in the dark Martian night sky",
+        "Illuminated rectangular bridge entry portal archway",
+        "Corrugated metal incline ramps at the portal foot"
+      ],
+      "region_hypothesis": "The Legion's Keep",
+      "map_bubble": 28,
+      "feature_candidates": [
+        {
+          "id": "S027",
+          "relationship": "approach",
+          "reason": "phase_7_warbase_goto objective nav point [35.56, -47.63, 97.65] marking the bridge approach concourse immediately prior to the bridge entrance",
+          "confidence": "medium",
+          "alternatives": [
+            "S036",
+            "S048"
+          ]
+        },
+        {
+          "id": "S036",
+          "relationship": "cross",
+          "reason": "tv_seq_d_o3_s03 sequence trigger volume covering the concourse and base of the bridge entry ramps",
+          "confidence": "medium",
+          "alternatives": [
+            "S048"
+          ]
+        },
+        {
+          "id": "S048",
+          "relationship": "near",
+          "reason": "tv_seq_d_o3_s02 trigger volume in unresolved map -1 scope covering the prior observation ledge / concourse transition",
+          "confidence": "low",
+          "alternatives": []
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        35.560646057128906,
+        -47.62578582763672,
+        97.6499252319336
+      ],
+      "confidence": "medium",
+      "uncertainty": [
+        "Player coordinates along the gantry concourse are unregistered to world geometry",
+        "Trigger volumes reflect authored script zones rather than walkable floor surfaces"
+      ]
+    },
+    {
+      "start_seconds": 800,
+      "end_seconds": 806,
+      "observation_event_ids": [
+        "spire-08-e04",
+        "spire-08-e05"
+      ],
+      "movement": "Player ascends two successive corrugated metal incline ramps through an illuminated rectangular archway portal, gaining elevation to emerge onto the open bridge catwalk.",
+      "visible_landmarks": [
+        "Two corrugated metal incline ramps",
+        "Illuminated rectangular bridge portal archway",
+        "Open grated metal bridge catwalk"
+      ],
+      "region_hypothesis": "The Legion's Keep",
+      "map_bubble": 28,
+      "feature_candidates": [
+        {
+          "id": "S036",
+          "relationship": "cross",
+          "reason": "tv_seq_d_o3_s03 sequence trigger volume encapsulating the ramp incline and portal transition",
+          "confidence": "medium",
+          "alternatives": [
+            "S010",
+            "S013"
+          ]
+        },
+        {
+          "id": "S010",
+          "relationship": "approach",
+          "reason": "tv_bridge_spawn_close trigger volume located at the bridge portal exit threshold",
+          "confidence": "medium",
+          "alternatives": [
+            "S037"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": null,
+      "confidence": "medium",
+      "uncertainty": [
+        "Elevation gain across the two ramps is observed visually but lacks exact vertical registration"
+      ]
+    },
+    {
+      "start_seconds": 806,
+      "end_seconds": 825,
+      "observation_event_ids": [
+        "spire-08-e05",
+        "spire-08-e06",
+        "spire-08-e07",
+        "spire-08-e08",
+        "spire-08-e09"
+      ],
+      "movement": "Player emerges onto the open bridge catwalk, faces forward toward the distant Spire as two Cabal Legionaries drop in via jump thrusters, and advances forward while firing pulse rifle bursts and delivering a melee strike to eliminate both hostiles.",
+      "visible_landmarks": [
+        "Open metal grated bridge catwalk spanning the chasm",
+        "Distant dark Spire structure straight ahead",
+        "Martian moon visible above the fortress silhouette",
+        "Low metal barriers and crates on the catwalk"
+      ],
+      "region_hypothesis": "The Legion's Keep",
+      "map_bubble": 28,
+      "feature_candidates": [
+        {
+          "id": "S010",
+          "relationship": "cross",
+          "reason": "tv_bridge_spawn_close trigger volume positioned at the initial bridge span where the two Legionaries land",
+          "confidence": "high",
+          "alternatives": [
+            "S009",
+            "S037"
+          ]
+        },
+        {
+          "id": "S009",
+          "relationship": "near",
+          "reason": "tv_bridge_spawn volume covering the broader forward bridge deck",
+          "confidence": "medium",
+          "alternatives": [
+            "S011"
+          ]
+        },
+        {
+          "id": "S037",
+          "relationship": "cross",
+          "reason": "tv_seq_d_o3_s04 sequence trigger volume covering the bridge span",
+          "confidence": "medium",
+          "alternatives": [
+            "S013"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": null,
+      "confidence": "high",
+      "uncertainty": [
+        "Trigger envelopes overlap extensively along the bridge corridor",
+        "Exact player position during combat maneuvering is uncalibrated"
+      ]
+    },
+    {
+      "start_seconds": 825,
+      "end_seconds": 837,
+      "observation_event_ids": [
+        "spire-08-e10",
+        "spire-08-e11",
+        "spire-08-e12"
+      ],
+      "movement": "Player runs along the grated walkway into an enclosed covered underpass structure in the middle of the bridge, engaging and defeating an advancing Psion and multiple Legionaries around central barricades with rifle fire and a melee strike.",
+      "visible_landmarks": [
+        "Enclosed covered underpass canopy structure with overhead ceiling and light fixtures",
+        "Central metal barricade and storage crates dividing the walkway",
+        "Grated bridge decking"
+      ],
+      "region_hypothesis": "The Legion's Keep",
+      "map_bubble": 28,
+      "feature_candidates": [
+        {
+          "id": "S037",
+          "relationship": "cross",
+          "reason": "tv_seq_d_o3_s04 sequence progression volume encompassing the central covered underpass span",
+          "confidence": "medium",
+          "alternatives": [
+            "S009",
+            "S011"
+          ]
+        },
+        {
+          "id": "S011",
+          "relationship": "near",
+          "reason": "tv_legionary_sq2 trigger volume covering Cabal infantry waves advancing through the bridge underpass",
+          "confidence": "medium",
+          "alternatives": [
+            "S009"
+          ]
+        },
+        {
+          "id": "S004",
+          "relationship": "near",
+          "reason": "ap_wave_announce1 activity point [42.64, 66.35, 113.50] located in the central bridge underpass corridor",
+          "confidence": "low",
+          "alternatives": []
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        42.64320755004883,
+        66.34878540039062,
+        113.50483703613281
+      ],
+      "confidence": "medium",
+      "uncertainty": [
+        "Internal division between open catwalk and underpass canopy is not isolated in package trigger polygons"
+      ]
+    },
+    {
+      "start_seconds": 837,
+      "end_seconds": 864,
+      "observation_event_ids": [
+        "spire-08-e13",
+        "spire-08-e14",
+        "spire-08-e15",
+        "spire-08-e16",
+        "spire-08-e17"
+      ],
+      "movement": "Player maneuvers between metal crates and side barriers within and exiting the covered underpass, engaging a Legionary and two advancing Phalanxes by targeting exposed limbs to stagger and eliminate them, then advances past fallen enemies along the walkway.",
+      "visible_landmarks": [
+        "Stacked metal crates with orange and white markings",
+        "Structural support portal frames of the underpass exit",
+        "Grated catwalk littered with fallen enemy shields and bodies",
+        "Cylindrical conduit barrier along the right edge of the walkway"
+      ],
+      "region_hypothesis": "The Legion's Keep",
+      "map_bubble": 28,
+      "feature_candidates": [
+        {
+          "id": "S037",
+          "relationship": "cross",
+          "reason": "tv_seq_d_o3_s04 sequence volume covering the underpass exit and walkway corridor",
+          "confidence": "medium",
+          "alternatives": [
+            "S015",
+            "S038"
+          ]
+        },
+        {
+          "id": "S015",
+          "relationship": "near",
+          "reason": "tv_phalanx_trench encounter trigger volume matching the observed Phalanx shield combat along this section",
+          "confidence": "medium",
+          "alternatives": [
+            "S011"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": null,
+      "confidence": "medium",
+      "uncertainty": [
+        "Player shifts laterally between local cover objects not individually cataloged in the landmark atlas"
+      ]
+    },
+    {
+      "start_seconds": 864,
+      "end_seconds": 881,
+      "observation_event_ids": [
+        "spire-08-e18",
+        "spire-08-e19",
+        "spire-08-e20",
+        "spire-08-e21",
+        "spire-08-e22",
+        "spire-08-e23",
+        "spire-08-e24"
+      ],
+      "movement": "Player halts beside the conduit barrier on the right side of the catwalk, scopes in with a sniper rifle across the gorge to eliminate a distant Colossus, fires hand cannon rounds toward secondary targets, and then sprints forward across the illuminated open bridge span toward an entrance portal flanked by Cabal skull banners.",
+      "visible_landmarks": [
+        "Conduit barrier on the right edge of the catwalk",
+        "Open chasm spanning between bridge sections",
+        "Far elevated bridge concourse where the Colossus stood",
+        "Illuminated entrance portal flanked by vertical Cabal skull banners"
+      ],
+      "region_hypothesis": "The Legion's Keep",
+      "map_bubble": 28,
+      "feature_candidates": [
+        {
+          "id": "S038",
+          "relationship": "cross",
+          "reason": "tv_seq_d_o3_s05 sequence volume covering the forward open bridge deck and the skull portal entrance",
+          "confidence": "medium",
+          "alternatives": [
+            "S013",
+            "S014"
+          ]
+        },
+        {
+          "id": "S013",
+          "relationship": "cross",
+          "reason": "tv_bridge_approach volume covering the northern span of the bridge catwalk up to the far portal",
+          "confidence": "medium",
+          "alternatives": [
+            "S038"
+          ]
+        },
+        {
+          "id": "S006",
+          "relationship": "approach",
+          "reason": "ap_wave_announce_drop1 activity point [7.63, 97.39, 128.09] located on the far elevated bridge structure across the gap",
+          "confidence": "low",
+          "alternatives": []
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        7.632181167602539,
+        97.3887710571289,
+        128.08535766601562
+      ],
+      "confidence": "medium",
+      "uncertainty": [
+        "Colossus eliminated at long range across the chasm gap; enemy origin point is separate from player stance",
+        "Player sprint trajectory across the open span lacks intermediate tracking anchors"
+      ]
+    },
+    {
+      "start_seconds": 881,
+      "end_seconds": 885,
+      "observation_event_ids": [
+        "spire-08-e25"
+      ],
+      "movement": "Player enters through the skull-banner portal into an enclosed inclined metal transit tunnel, running and sliding down the ramp before jumping out through the exit opening onto an elevated exterior platform at the base of the Spire.",
+      "visible_landmarks": [
+        "Portal framed by Cabal skull banners",
+        "Enclosed metal transit tunnel ramp descending downward",
+        "Tunnel exit opening framing the exterior platform and the base of the Spire"
+      ],
+      "region_hypothesis": "The Legion's Keep",
+      "map_bubble": 28,
+      "feature_candidates": [
+        {
+          "id": "S038",
+          "relationship": "cross",
+          "reason": "tv_seq_d_o3_s05 sequence progression volume containing the transit ramp tunnel connecting the bridge to the Spire platform",
+          "confidence": "medium",
+          "alternatives": [
+            "S014",
+            "S032"
+          ]
+        },
+        {
+          "id": "S014",
+          "relationship": "approach",
+          "reason": "tv_preboss trigger volume enclosing the transition from the transit ramp onto the Spire approach platform",
+          "confidence": "medium",
+          "alternatives": [
+            "S032"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": null,
+      "confidence": "medium",
+      "uncertainty": [
+        "Transit tunnel interior geometry is fully enclosed with minimal discrete landmark features"
+      ]
+    },
+    {
+      "start_seconds": 885,
+      "end_seconds": 910,
+      "observation_event_ids": [
+        "spire-08-e26",
+        "spire-08-e27",
+        "spire-08-e28",
+        "spire-08-e29",
+        "spire-08-e30",
+        "spire-08-e31"
+      ],
+      "movement": "Player emerges onto the elevated exterior platform directly beneath the towering Spire, shoots a Psion immediately upon exit, engages a Phalanx and another Psion beside support pillars, advances forward and jumps toward a cluster of square metal crates, crouching behind one to reload and peek-shoot at remaining Phalanxes as the clip concludes.",
+      "visible_landmarks": [
+        "Elevated exterior catwalk platform overlooking the base of the Spire",
+        "Towering dark Spire fortress structure looming directly overhead",
+        "Vertical support pillars and conduit housings along the platform",
+        "Cluster of square metal crates with wire mesh detailing providing cover",
+        "Phalanxes with energy shields behind low barricades ahead"
+      ],
+      "region_hypothesis": "The Legion's Keep",
+      "map_bubble": 28,
+      "feature_candidates": [
+        {
+          "id": "S032",
+          "relationship": "cross",
+          "reason": "phase_7_5_warbase.pf_trigger_ascend._trigger_volume encompassing the exterior platform at the base of the Spire warbase",
+          "confidence": "medium",
+          "alternatives": [
+            "S014",
+            "S038"
+          ]
+        },
+        {
+          "id": "S014",
+          "relationship": "cross",
+          "reason": "tv_preboss trigger volume covering combat encounters across the exterior platform leading to the Spire base",
+          "confidence": "medium",
+          "alternatives": [
+            "S015"
+          ]
+        },
+        {
+          "id": "S018",
+          "relationship": "approach",
+          "reason": "phase_7_5_warbase.pf_trigger_ascend._nav_point [-2.81, 115.15, 117.84] situated along the platform axis toward the Spire base",
+          "confidence": "medium",
+          "alternatives": [
+            "S028"
+          ]
+        },
+        {
+          "id": "S038",
+          "relationship": "cross",
+          "reason": "tv_seq_d_o3_s05 sequence volume covering the platform area",
+          "confidence": "low",
+          "alternatives": []
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        -2.8148860931396484,
+        115.15152740478516,
+        117.83849334716797
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Specific metal crate cluster used for cover is not individually designated in atlas landmark points",
+        "Overlapping phase boundaries (phase 7.5 vs phase 8 warbase) share platform space"
+      ]
+    }
+  ],
+  "last_location": {
+    "at_seconds": 910,
+    "region": "The Legion's Keep",
+    "map_bubble": 28,
+    "feature_ids": [
+      "S032",
+      "S014",
+      "S018"
+    ],
+    "player_xyz_estimate": null,
+    "visible_landmarks": [
+      "Crouched behind a square metal crate on an elevated exterior catwalk platform directly overlooking the base of the towering Spire structure."
+    ],
+    "confidence": "medium",
+    "basis": "Visual confirmation of player crouched behind metal crate cover on the elevated platform below the Spire, within map bubble 28 phase_7_5_warbase and tv_preboss trigger bounds; exact player XYZ unresolved."
+  },
+  "continuity_corrections": [],
+  "unresolved": [
+    "Exact player XYZ coordinates along the bridge catwalk and warbase platform remain unresolved due to lack of camera-to-world registration.",
+    "Walkable surface elevations vs trigger volume 3D bounding envelopes: trigger volumes (e.g., tv_hardpoint, tv_bridge_approach, tv_preboss) span large vertical ranges that do not correspond directly to walkable deck heights.",
+    "Runtime trigger execution: candidate features are identified by spatial proximity and geometry overlap, not as verified runtime sensor activations."
+  ]
+}

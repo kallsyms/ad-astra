@@ -193,6 +193,30 @@ type retailPresentationObservation struct {
 	Refresh bool
 }
 
+// Population records come only from the same successful serialized writer as
+// presentation observations. They retain raw F1/F2 state so tests can decode
+// the actual wire independently of the candidate's prepared authority map.
+type retailPresentationPopulationObservation struct {
+	Role    int
+	At      time.Duration
+	Header  uint32
+	Key     StorySensorKey
+	Record  initialSensorRecord
+	Refresh bool
+}
+
+// Family11 has a complete configured argument vector and no sequence marker
+// or StartTick. A historical count-zero body remains an empty observation,
+// distinct from an explicit zero-mask stop. Constructor-only bodies are absent.
+type retailPresentationMusicObservation struct {
+	Role    int
+	At      time.Duration
+	Header  uint32
+	Key     StorySensorKey
+	State   MusicSensorState
+	Refresh bool
+}
+
 type retailPresentationTrial struct {
 	activity    *activityInstance
 	main        *Session
@@ -203,6 +227,8 @@ type retailPresentationTrial struct {
 	originUS    int64
 	mu          sync.Mutex
 	observed    []retailPresentationObservation
+	music       []retailPresentationMusicObservation
+	populations []retailPresentationPopulationObservation
 	refresh     bool
 }
 
@@ -232,6 +258,7 @@ func newRetailPresentationTrial(t *testing.T, options retailPresentationOptions)
 	if !ok {
 		t.Fatal("registered mission has no real script", options.Kind)
 	}
+	gameDefinition.ActivityHash = options.Selection.ActivityHash
 	main := newPeerPublicationSession(t, NewRegistry(), nil, t.Name())
 	account, character, err := main.accountProjectionState(t.Context())
 	if err != nil {
@@ -244,7 +271,7 @@ func newRetailPresentationTrial(t *testing.T, options retailPresentationOptions)
 		}
 	}
 	_, _ = main.resourceActivity.selectActivity(options.Selection)
-	activity := &activityInstance{kind: options.Kind, id: t.Name(), owner: account.ID + "/" + character.ID, policy: &definition}
+	activity := &activityInstance{kind: options.Kind, selection: options.Selection, id: t.Name(), owner: account.ID + "/" + character.ID, policy: &definition}
 	main.activity = activity
 	activity.game, err = game.OpenDefinition(t.Context(), activity.id, activity.owner, gameDefinition, main.server.Store)
 	if err != nil {
@@ -388,6 +415,28 @@ func (trial *retailPresentationTrial) record(role int, messages []outboundMessag
 			return err
 		}
 		for _, record := range stream.Records {
+			if record.Key.Variant == 1 || record.Key.Variant == 2 {
+				wire := record.initialSensorRecord
+				wire.Data = slices.Clone(wire.Data)
+				trial.mu.Lock()
+				trial.populations = append(trial.populations, retailPresentationPopulationObservation{
+					Role: role, At: time.Since(trial.origin), Header: stream.Header.Sequence,
+					Key: record.Key, Record: wire, Refresh: trial.refresh,
+				})
+				trial.mu.Unlock()
+				continue
+			}
+			if record.Key.Variant == 11 && record.Bits > 2 {
+				state, err := readMusicSensorRecord(record.initialSensorRecord)
+				if err != nil {
+					return err
+				}
+				trial.mu.Lock()
+				trial.music = append(trial.music, retailPresentationMusicObservation{Role: role, At: time.Since(trial.origin),
+					Header: stream.Header.Sequence, Key: record.Key, State: state, Refresh: trial.refresh})
+				trial.mu.Unlock()
+				continue
+			}
 			if record.Key.Variant != 5 || record.Bits <= 2 {
 				continue
 			}
@@ -515,6 +564,38 @@ func (trial *retailPresentationTrial) Observations() []retailPresentationObserva
 	trial.mu.Lock()
 	defer trial.mu.Unlock()
 	return slices.Clone(trial.observed)
+}
+
+func (trial *retailPresentationTrial) MusicMark() int {
+	trial.mu.Lock()
+	defer trial.mu.Unlock()
+	return len(trial.music)
+}
+
+func (trial *retailPresentationTrial) PopulationMark() int {
+	trial.mu.Lock()
+	defer trial.mu.Unlock()
+	return len(trial.populations)
+}
+
+func (trial *retailPresentationTrial) PopulationObservations() []retailPresentationPopulationObservation {
+	trial.mu.Lock()
+	defer trial.mu.Unlock()
+	observations := slices.Clone(trial.populations)
+	for index := range observations {
+		observations[index].Record.Data = slices.Clone(observations[index].Record.Data)
+	}
+	return observations
+}
+
+func (trial *retailPresentationTrial) MusicObservations() []retailPresentationMusicObservation {
+	trial.mu.Lock()
+	defer trial.mu.Unlock()
+	observations := slices.Clone(trial.music)
+	for index := range observations {
+		observations[index].State.Arguments = slices.Clone(observations[index].State.Arguments)
+	}
+	return observations
 }
 
 // Assert compares the watched controller transitions, including ordering. It

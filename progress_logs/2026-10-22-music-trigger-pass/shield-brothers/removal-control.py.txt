@@ -1,0 +1,24 @@
+from pathlib import Path
+import subprocess,hashlib,json
+scratch=Path('/tmp/d1-music-trigger-20261022-shield-brothers')
+p=scratch/'repo/v2/internal/game/scripts/shield_brothers.js'
+original=p.read_bytes();old=hashlib.sha256(original).hexdigest()
+needle=b'var musicEnabled = !shotgunQuest &&'
+assert original.count(needle)==1
+receipt={'format_version':1,'mutation':'Disable only ordinary291 music opt-in in owned scratch script; preserve VO/gameplay/source-backed projector','sha256_before':old}
+try:
+ p.write_bytes(original.replace(needle,b'var musicEnabled = false && !shotgunQuest &&'))
+ with (scratch/'removed-music.log').open('wb') as stream:
+  result=subprocess.run(['go','test','./v2/internal/bap','-run','^TestShieldBrothers(AudioRuntimeDriver|MusicRegisteredEarnedStagesAndWire)$','-count=1','-v'],cwd=scratch/'repo',stdout=stream,stderr=subprocess.STDOUT)
+ text=(scratch/'removed-music.log').read_text()
+ runtime=json.loads(text.split('D1_AUDIO_RUNTIME_JSON=',1)[1].splitlines()[0])
+ assert runtime['steps'][-1]['phase']=='postgame' and len(runtime['steps'])==27
+ assert len(runtime['presentation_emissions'])==9
+ assert result.returncode!=0 and 'wrong retained music selection' in text
+ (scratch/'removed-music-runtime.json').write_text(json.dumps(runtime,indent=2)+'\n')
+ receipt.update(steps_completed=len(runtime['steps']),final_phase=runtime['steps'][-1]['phase'],preserved_voice_emissions=9,expected_failure='real selected-writer assertion after qualified tank reveal has stopped cue0',test_exit=result.returncode)
+finally:
+ p.write_bytes(original);assert hashlib.sha256(p.read_bytes()).hexdigest()==old
+ receipt['sha256_restored']=hashlib.sha256(p.read_bytes()).hexdigest()
+ (scratch/'removal-control.json').write_text(json.dumps(receipt,indent=2)+'\n')
+print(json.dumps(receipt))

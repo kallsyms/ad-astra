@@ -1,0 +1,490 @@
+{
+  "mission": "guardian",
+  "chunk": 7,
+  "media_read": {
+    "video": true,
+    "audio": false
+  },
+  "atlas_files_read": [
+    "atlas/index.json",
+    "atlas/map-12.json",
+    "atlas/map-12.png",
+    "atlas/map-13.json",
+    "atlas/map-13.png",
+    "atlas/map--1.json",
+    "atlas/map--1.png"
+  ],
+  "segments": [
+    {
+      "start_seconds": 690,
+      "end_seconds": 698,
+      "observation_event_ids": [
+        "guardian-07-e01",
+        "guardian-07-e02"
+      ],
+      "movement": "Player starts outdoors facing the open facility garage door, defeats an alerted Dreg near an abandoned rusted truck on the right, and sprints forward through the entrance into a dark corridor lined with wooden crates while reloading.",
+      "visible_landmarks": [
+        "snow-covered exterior ground outside facility",
+        "abandoned rusted flatbed utility truck",
+        "open industrial garage doorway",
+        "interior concrete hallway with dirt and rubble floor",
+        "stacked wooden cargo crates"
+      ],
+      "region_hypothesis": "Cosmodrome facility exterior entrance threshold, transitioning from the snowy yard into the lower entry corridor of Dock 13",
+      "map_bubble": 12,
+      "feature_candidates": [
+        {
+          "id": "G036",
+          "relationship": "cross",
+          "reason": "Volume tv_exit_shanks encompasses the exterior threshold and doorway leading out of the Graveyard area into the facility entrance.",
+          "confidence": "medium",
+          "alternatives": [
+            "G037",
+            "G047"
+          ]
+        },
+        {
+          "id": "G133",
+          "relationship": "near",
+          "reason": "Authored gating prop o_graveyard_gating_nux placed at [141.28, -609.04, 3.99] corresponds to the entrance doorway threshold.",
+          "confidence": "medium",
+          "alternatives": [
+            "G136"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        141.27963256835938,
+        -609.0372314453125,
+        3.9877967834472656
+      ],
+      "confidence": "medium",
+      "uncertainty": [
+        "Initial player position at 690s is mid-combat with approach vector outside the doorway truncated by the clip boundary.",
+        "Transition threshold between map bubble 12 (Graveyard) and bubble 13 (facility interior) is an authored boundary without discrete visible floor seams."
+      ]
+    },
+    {
+      "start_seconds": 698,
+      "end_seconds": 707,
+      "observation_event_ids": [
+        "guardian-07-e03",
+        "guardian-07-e04",
+        "guardian-07-e05"
+      ],
+      "movement": "Advances down the interior corridor, turns slightly right, melees an approaching Dreg, and ascends a metal-grated ramp walkway toward an elevated doorway while loading shotgun shells.",
+      "visible_landmarks": [
+        "interior corridor walls with electrical conduits",
+        "stacked wooden crates",
+        "metal-grated ramp walkway with right-side handrail",
+        "elevated open doorway leading to upper staging room"
+      ],
+      "region_hypothesis": "Cosmodrome facility interior lower connector corridor and metal stair ramp ascending toward Dock 13 upper rooms",
+      "map_bubble": 13,
+      "feature_candidates": [
+        {
+          "id": "G047",
+          "relationship": "cross",
+          "reason": "Volume tv_fallen_backup covers the lower interior facility corridor and foot of the ascending ramp walkway.",
+          "confidence": "medium",
+          "alternatives": [
+            "G045",
+            "G062"
+          ]
+        },
+        {
+          "id": "G136",
+          "relationship": "near",
+          "reason": "Authored prop o_hangar_gating_exit placed at [89.27, -600.84, 7.24] sits along the corridor passage.",
+          "confidence": "low",
+          "alternatives": []
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        89.27301788330078,
+        -600.8385620117188,
+        7.243398666381836
+      ],
+      "confidence": "medium",
+      "uncertainty": [
+        "Grating ramp elevation change is not modeled as walkable mesh in the atlas; player climbs several vertical meters toward the upper room."
+      ]
+    },
+    {
+      "start_seconds": 707,
+      "end_seconds": 713,
+      "observation_event_ids": [
+        "guardian-07-e06",
+        "guardian-07-e07",
+        "guardian-07-e08"
+      ],
+      "movement": "Passes through the doorway into a brightly lit orange staging room with portable halogen lights, walks straight across the room, and crosses the threshold into the first Dock 13 hall as the area title card appears.",
+      "visible_landmarks": [
+        "yellow-orange painted facility walls",
+        "twin halogen portable work lights on tripod stand",
+        "collapsed ceiling plaster debris on floor",
+        "metal shelving unit against left wall",
+        "interior doorway opening into Dock 13 kiosk hall",
+        "HUD diamond nav waypoint for FIND THE SHIP"
+      ],
+      "region_hypothesis": "Dock 13 upper staging room and threshold into the main entrance hall, Old Russia, Earth",
+      "map_bubble": 13,
+      "feature_candidates": [
+        {
+          "id": "G045",
+          "relationship": "approach",
+          "reason": "Player approaches and crosses into the boundary of tv_main_room covering the first chamber of Dock 13 as the location title card triggers.",
+          "confidence": "high",
+          "alternatives": [
+            "G047",
+            "G065"
+          ]
+        },
+        {
+          "id": "G054",
+          "relationship": "approach",
+          "reason": "Authored nav point cosmo_m0_phase03_hangar.obj_m0_m04a._nav_point at [78.81, -565.43, 10.63] corresponds to the distant FIND THE SHIP HUD waypoint diamond appearing at 707s.",
+          "confidence": "high",
+          "alternatives": []
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        78.81121826171875,
+        -565.4265747070312,
+        10.62789535522461
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "The HUD diamond marker indicates G054 in the distance inside the hangar, not the player's immediate foot position in the staging room."
+      ]
+    },
+    {
+      "start_seconds": 713,
+      "end_seconds": 728,
+      "observation_event_ids": [
+        "guardian-07-e09",
+        "guardian-07-e10",
+        "guardian-07-e11"
+      ],
+      "movement": "Enters the room, fires rifle at a Dreg behind crates, equips shotgun, moves forward along the right side of the central glass kiosk, circles around the kiosk corner while engaging a Vandal and Dregs in close quarters, and finishes clearing near the rear wall.",
+      "visible_landmarks": [
+        "central glass-walled office kiosk with counters and windows",
+        "wooden shipping crates and metal equipment containers",
+        "overhead fluorescent light strip fixtures",
+        "yellow and beige perimeter walls with peeling plaster",
+        "rear doorway opening leading toward the hangar corridor"
+      ],
+      "region_hypothesis": "Dock 13 central kiosk and office chamber, Old Russia, Earth",
+      "map_bubble": 13,
+      "feature_candidates": [
+        {
+          "id": "G045",
+          "relationship": "cross",
+          "reason": "Volume tv_main_room directly bounds the kiosk room where this encounter takes place.",
+          "confidence": "high",
+          "alternatives": [
+            "G044"
+          ]
+        },
+        {
+          "id": "G108",
+          "relationship": "cross",
+          "reason": "Volume tv_music_hangar_start in map -1 encompasses this space, spatially coinciding with the combat music beginning at 712s.",
+          "confidence": "medium",
+          "alternatives": []
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": null,
+      "confidence": "high",
+      "uncertainty": [
+        "Player circles around the glass kiosk during active combat; kiosk interior footprint is not individually outlined in the atlas package."
+      ]
+    },
+    {
+      "start_seconds": 728,
+      "end_seconds": 735,
+      "observation_event_ids": [
+        "guardian-07-e12",
+        "guardian-07-e13"
+      ],
+      "movement": "Passes through the rear doorway of the kiosk chamber, traverses a connecting corridor with corrugated metal siding, descends slightly onto a landing, and enters the open jumpship hangar bay.",
+      "visible_landmarks": [
+        "rear doorway of the kiosk room",
+        "corrugated metal siding panels along corridor walls",
+        "short flight of steps and landing overlooking hangar floor",
+        "blue Arcadia-class jumpship suspended from gantry cables",
+        "large red cylindrical/spherical fuel tank on hangar floor ahead"
+      ],
+      "region_hypothesis": "Dock 13 connecting corridor and entrance landing into the jumpship hangar bay",
+      "map_bubble": 13,
+      "feature_candidates": [
+        {
+          "id": "G045",
+          "relationship": "cross",
+          "reason": "Player exits through the rear boundary of tv_main_room.",
+          "confidence": "high",
+          "alternatives": []
+        },
+        {
+          "id": "G101",
+          "relationship": "approach",
+          "reason": "Volume tv_hangar2 covers the entrance threshold and upper floor leading into the hangar bay.",
+          "confidence": "medium",
+          "alternatives": [
+            "G046",
+            "G100"
+          ]
+        },
+        {
+          "id": "G135",
+          "relationship": "near",
+          "reason": "Authored prop o_hangar_gating_nux placed at [105.67, -537.77, 4.94] marks the doorway threshold into the hangar bay.",
+          "confidence": "medium",
+          "alternatives": []
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        105.6712417602539,
+        -537.77294921875,
+        4.943708896636963
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Corridor-to-hangar threshold is an overlapping volume boundary between tv_main_room, tv_hangar2, and tv_fallen_ship."
+      ]
+    },
+    {
+      "start_seconds": 735,
+      "end_seconds": 778,
+      "observation_event_ids": [
+        "guardian-07-e14",
+        "guardian-07-e15",
+        "guardian-07-e16",
+        "guardian-07-e17",
+        "guardian-07-e18"
+      ],
+      "movement": "Trades rifle fire with Rahn, Devil Captain from behind the large red fuel tank, retreats to recover shield, then pushes forward with shotgun across the central platform beneath the suspended jumpship, eliminating Rahn, Dregs, a Vandal, and a Shank in close quarters, before taking down two remaining Dregs near the right wall generator.",
+      "visible_landmarks": [
+        "Arcadia-class jumpship suspended by steel cables overhead",
+        "large red spherical fuel tank near hangar entrance",
+        "steel gantry framework and support scaffolding pillars",
+        "raised platform with metal handrails beneath the jumpship",
+        "electrical generator station and box on the right wall",
+        "snow and rubble patches across the concrete floor"
+      ],
+      "region_hypothesis": "Dock 13 jumpship hangar bay floor and central platform beneath the suspended spacecraft",
+      "map_bubble": 13,
+      "feature_candidates": [
+        {
+          "id": "G046",
+          "relationship": "cross",
+          "reason": "Volume tv_fallen_ship encompasses the hangar floor area where the ship is suspended and combat occurs.",
+          "confidence": "high",
+          "alternatives": [
+            "G062",
+            "G101",
+            "G100"
+          ]
+        },
+        {
+          "id": "G137",
+          "relationship": "near",
+          "reason": "Placed jumpship object origin o_ship at [74.55, -573.63, 9.87] suspended overhead directly above the combat area.",
+          "confidence": "high",
+          "alternatives": [
+            "G138",
+            "G139"
+          ]
+        },
+        {
+          "id": "G062",
+          "relationship": "cross",
+          "reason": "Trigger volume cosmo_m0_phase03_hangar.tv_obj_m0_m04b covers the active hangar combat space.",
+          "confidence": "medium",
+          "alternatives": []
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        74.54654693603516,
+        -573.6268920898438,
+        9.869182586669922
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Continuous high-mobility combat across the floor and platform beneath the jumpship prevents establishing a single static coordinate."
+      ]
+    },
+    {
+      "start_seconds": 778,
+      "end_seconds": 784,
+      "observation_event_ids": [
+        "guardian-07-e19",
+        "guardian-07-e20",
+        "guardian-07-e21"
+      ],
+      "movement": "Walks to the center of the hangar floor directly underneath the forward nose and wings of the suspended jumpship, halts, and aims weapon upward toward the cockpit until view fades out.",
+      "visible_landmarks": [
+        "underside of the Arcadia-class jumpship fuselage and wings",
+        "damaged hangar ceiling skylight with downwelling light rays",
+        "support rigging cables",
+        "concrete hangar deck with fallen debris"
+      ],
+      "region_hypothesis": "Dock 13 jumpship hangar bay, center floor directly beneath the suspended jumpship",
+      "map_bubble": 13,
+      "feature_candidates": [
+        {
+          "id": "G137",
+          "relationship": "near",
+          "reason": "Player stands directly beneath the placed jumpship object origin o_ship at [74.55, -573.63, 9.87].",
+          "confidence": "high",
+          "alternatives": [
+            "G139",
+            "G138"
+          ]
+        },
+        {
+          "id": "G139",
+          "relationship": "near",
+          "reason": "Authored object origin obj_placement_m0_m05._object at [74.68, -571.55, 6.49] closely marks the ground position under the vessel.",
+          "confidence": "high",
+          "alternatives": []
+        },
+        {
+          "id": "G062",
+          "relationship": "cross",
+          "reason": "Encompassed within the primary hangar objective trigger volume.",
+          "confidence": "medium",
+          "alternatives": []
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        74.67559814453125,
+        -571.5477294921875,
+        6.485424995422363
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Z-height of the ground floor is not modeled in atlas; G139 is at Z=6.49 while the suspended ship G137 is at Z=9.87."
+      ]
+    },
+    {
+      "start_seconds": 784,
+      "end_seconds": 790,
+      "observation_event_ids": [
+        "guardian-07-e22"
+      ],
+      "movement": "View fades to solid black with animated geometric loading icon in the bottom-right corner; first-person player control ceases.",
+      "visible_landmarks": [
+        "solid black screen",
+        "animated geometric loading indicator in bottom-right corner"
+      ],
+      "region_hypothesis": "Loading screen transition / mission phase completion",
+      "map_bubble": null,
+      "feature_candidates": [
+        {
+          "id": "G062",
+          "relationship": "same_region",
+          "reason": "Mission phase completion transition occurs in the context of the hangar encounter area.",
+          "confidence": "medium",
+          "alternatives": [
+            "G137"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": null,
+      "confidence": "high",
+      "uncertainty": [
+        "Gameplay screen is completely black; player control and physical motion are suspended."
+      ]
+    },
+    {
+      "start_seconds": 790,
+      "end_seconds": 810,
+      "observation_event_ids": [
+        "guardian-07-e23",
+        "guardian-07-e24",
+        "guardian-07-e25",
+        "guardian-07-e26"
+      ],
+      "movement": "Non-playable in-engine cutscene: scripted third-person camera angles show the Guardian walking under the suspended jumpship and conversing as Ghost flies up to scan the engine cowling with a blue beam.",
+      "visible_landmarks": [
+        "third-person Guardian character model",
+        "floating Ghost shell projecting blue scanning cone",
+        "Arcadia-class jumpship suspended from ceiling gantry",
+        "red fuel tank and hangar background walls",
+        "overhead hangar skylight"
+      ],
+      "region_hypothesis": "Dock 13 jumpship hangar bay, Old Russia, Earth (in-engine cutscene)",
+      "map_bubble": 13,
+      "feature_candidates": [
+        {
+          "id": "G137",
+          "relationship": "near",
+          "reason": "Cutscene is staged directly around the placed jumpship model o_ship at [74.55, -573.63, 9.87].",
+          "confidence": "high",
+          "alternatives": [
+            "G138",
+            "G139"
+          ]
+        },
+        {
+          "id": "G139",
+          "relationship": "near",
+          "reason": "Ground placement origin obj_placement_m0_m05._object at [74.68, -571.55, 6.49] corresponds to the staging area under the ship where the Guardian stands.",
+          "confidence": "high",
+          "alternatives": []
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        74.54654693603516,
+        -573.6268920898438,
+        9.869182586669922
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Non-playable cinematic sequence with scripted character animations and multiple rotating camera viewpoints rather than player navigation."
+      ]
+    }
+  ],
+  "last_location": {
+    "at_seconds": 809,
+    "region": "Dock 13 jumpship hangar bay, Old Russia, Earth",
+    "map_bubble": 13,
+    "feature_ids": [
+      "G137",
+      "G138",
+      "G139",
+      "G062",
+      "G052"
+    ],
+    "player_xyz_estimate": null,
+    "visible_landmarks": [
+      "Arcadia-class jumpship hull and engine cowling",
+      "Ghost shell emitting blue scanning beam",
+      "hangar ceiling gantry and support cables",
+      "hangar deck with scattered debris"
+    ],
+    "confidence": "high",
+    "basis": "Cinematic cutscene concludes with Ghost scanning the Arcadia-class jumpship (authored object G137 at [74.55, -573.63, 9.87]) in the Dock 13 hangar bay; playable first-person control previously ceased at 784s prior to the loading screen fade-to-black."
+  },
+  "continuity_corrections": [
+    {
+      "claim": "Previous location at 709s placed player in the upper staging room adjacent to jumpship hangar with feature IDs G054, G065, G101, G137, and G045.",
+      "correction": "Chunk 7 video begins at 690s in the snowy exterior outside the facility entrance (Graveyard exit threshold, map bubble 12) rather than at 709s. Furthermore, at 709s the player is in the orange staging room prior to the Dock 13 kiosk chamber; the doorway leads to the kiosk room, not directly into the jumpship hangar bay. Feature IDs G054 (nav point), G065 (trigger volume), G101 (tv_hangar2), and G137 (o_ship) are all located inside the jumpship hangar bay itself, which the player does not enter until ~734s. The HUD diamond marker at 707-711s indicates G054 in the distance as an objective waypoint, not the player's immediate foot position."
+    }
+  ],
+  "unresolved": [
+    "Precise player foot coordinates (XYZ) throughout the chunk: authored volumes, object origins, and nav points provide bounding and reference positions, but walkable mesh surface coordinates are not present in the atlas.",
+    "First-person movement continuity ends at 784s where the screen fades to black for a loading transition, followed by a scripted third-person cutscene from 790s to 810s.",
+    "Detailed layout of intermediate architectural features (e.g. the ascending grated ramp and the central glass kiosk) is not individually delineated in package atlas triggers."
+  ]
+}

@@ -1,0 +1,361 @@
+{
+  "activity": 197,
+  "sources": {
+    "A": {
+      "id": "6z7JGuC9hj8",
+      "url": "https://www.youtube.com/watch?v=6z7JGuC9hj8",
+      "uploader": "ZackGamer",
+      "published": "2017-05-30",
+      "duration_seconds": 1157.421859,
+      "coverage": "12 preexisting overlapping100s clips; full route reviewed with prior Sol events plus actual frame sheets",
+      "qualification": "ordinary mission appearance; exactplatform/build/difficulty unverified"
+    },
+    "B": {
+      "id": "VCHnQnq8nRI",
+      "url": "https://www.youtube.com/watch?v=VCHnQnq8nRI",
+      "uploader": "Victor Velo Dragon",
+      "published": "2023-07-29",
+      "duration_seconds": 1169.287256,
+      "coverage": "gameplay through~885s; laterresults/Tower/menuoutro excluded from mission timing",
+      "qualification": "visiblelevel16; upload date doesnotestablishgamebuild; menus hide wave3entry"
+    }
+  },
+  "guide_context": [
+    {
+      "url": "https://www.destinypedia.com/The_Garden%27s_Spire",
+      "use": "narrative identity and broad order only"
+    },
+    {
+      "url": "https://portforward.com/games/walkthroughs/Destiny/The-Gardens-Spire.htm",
+      "use": "route/objective order; no packet counts/causality inferred"
+    }
+  ],
+  "events": [
+    {
+      "id": "spire-story-01",
+      "event": "playable-intro-locate",
+      "video_a_seconds": [
+        39,
+        40
+      ],
+      "video_b_seconds": [
+        60,
+        61
+      ],
+      "controller_keys": [
+        "3d68033c:5:0",
+        "3d68033c:5:6"
+      ],
+      "evidence": "Original f54082 Playing316; F5 intro+locate start316. Audible locate occurs much later; source sequence owns delay.",
+      "policy": "Original Started C06 and native startup clock; no subtitle-derived arrival trigger",
+      "clock_limit": "video sample seconds, original capture/native ticks, and offline runtime are distinct clocks; no registration asserted"
+    },
+    {
+      "id": "spire-story-02",
+      "event": "landing",
+      "video_a_seconds": [
+        40,
+        44
+      ],
+      "video_b_seconds": null,
+      "controller_keys": [
+        "3d68033c:5:4"
+      ],
+      "evidence": "Original f54099 start341; 25 native100ms ticks after initial316.",
+      "policy": "Existing durable startup policy",
+      "clock_limit": "video sample seconds, original capture/native ticks, and offline runtime are distinct clocks; no registration asserted"
+    },
+    {
+      "id": "spire-story-03",
+      "event": "locate-audible",
+      "video_a_seconds": [
+        174,
+        179
+      ],
+      "video_b_seconds": [
+        143,
+        147
+      ],
+      "controller_keys": [
+        "3d68033c:5:6"
+      ],
+      "evidence": "Video/subtitle interval is not activation time.",
+      "policy": "No second activation",
+      "clock_limit": "video sample seconds, original capture/native ticks, and offline runtime are distinct clocks; no registration asserted"
+    },
+    {
+      "id": "spire-story-04",
+      "event": "mesa-tower",
+      "video_a_seconds": [
+        385,
+        390
+      ],
+      "video_b_seconds": [
+        281,
+        286
+      ],
+      "controller_keys": [
+        "3d68033c:5:9",
+        "3d68033c:5:10"
+      ],
+      "evidence": "Original f55683 coarms both controllers; video tower line+later suggestion.",
+      "policy": "Qualified mesa volume, source coarming",
+      "clock_limit": "video sample seconds, original capture/native ticks, and offline runtime are distinct clocks; no registration asserted"
+    },
+    {
+      "id": "spire-story-05",
+      "event": "tower-deploy",
+      "video_a_seconds": [
+        447,
+        456
+      ],
+      "video_b_seconds": [
+        338,
+        350
+      ],
+      "controller_keys": [
+        "3d68033c:5:11"
+      ],
+      "evidence": "Owned interaction with native source token481977e3.",
+      "policy": "Preserved actual interaction producer",
+      "clock_limit": "video sample seconds, original capture/native ticks, and offline runtime are distinct clocks; no registration asserted"
+    },
+    {
+      "id": "spire-story-06",
+      "event": "warning-after-tower",
+      "video_a_seconds": [
+        460,
+        464
+      ],
+      "video_b_seconds": [
+        350,
+        355
+      ],
+      "controller_keys": [
+        "3d68033c:5:12"
+      ],
+      "evidence": "Original f56123 positive; preceding exact narrative callback unresolved; separate dialogue queue not proven FIFO.",
+      "policy": "Retain explicit missing; do not overlap scan VO on guessed delay",
+      "clock_limit": "video sample seconds, original capture/native ticks, and offline runtime are distinct clocks; no registration asserted"
+    },
+    {
+      "id": "spire-story-07",
+      "event": "iron-line-entry",
+      "video_a_seconds": [
+        504,
+        516
+      ],
+      "video_b_seconds": [
+        450,
+        470
+      ],
+      "controller_keys": [
+        "3d68033c:5:13",
+        "3d68033c:5:14"
+      ],
+      "evidence": "Original invitation then trap; source-owned scene/actual entry volume separated.",
+      "policy": "Admitted gatehouse scene then qualified entry trigger",
+      "clock_limit": "video sample seconds, original capture/native ticks, and offline runtime are distinct clocks; no registration asserted"
+    },
+    {
+      "id": "spire-story-08",
+      "event": "ambush-waves",
+      "video_a_seconds": [
+        531,
+        675
+      ],
+      "video_b_seconds": [
+        469,
+        570
+      ],
+      "controller_keys": [
+        "db9e22b4:5:43",
+        "db9e22b4:5:44",
+        "db9e22b4:5:45"
+      ],
+      "evidence": "Capture-derived normal quotas/fixed actors; original545 demands preserved separately. Spatial Q entry A627\u2013630, Bhidden inventory; no invented10s timer.",
+      "policy": "Earned current cohort completion; fixed actor proof for firstwave",
+      "clock_limit": "video sample seconds, original capture/native ticks, and offline runtime are distinct clocks; no registration asserted"
+    },
+    {
+      "id": "spire-story-09",
+      "event": "gate-clear-warning",
+      "video_a_seconds": [
+        674,
+        679
+      ],
+      "video_b_seconds": [
+        569,
+        573
+      ],
+      "controller_keys": [
+        "3d68033c:5:20"
+      ],
+      "evidence": "Fingerprint+subtitle+original f57932; currentpolicy4.674903s early in original545 replay.",
+      "policy": "Third earned ambush clear; residual remains",
+      "clock_limit": "video sample seconds, original capture/native ticks, and offline runtime are distinct clocks; no registration asserted"
+    },
+    {
+      "id": "spire-story-10",
+      "event": "gate-action",
+      "video_a_seconds": [
+        690,
+        697
+      ],
+      "video_b_seconds": [
+        575,
+        581
+      ],
+      "controller_keys": [
+        "33ccb0f0:4:22"
+      ],
+      "evidence": "Owned original interaction2805 f57976 precedes optional miniboss requestf58018; no optional cohort prerequisite.",
+      "policy": "Actual admitted gate action; no softlock from postgate enemies",
+      "clock_limit": "video sample seconds, original capture/native ticks, and offline runtime are distinct clocks; no registration asserted"
+    },
+    {
+      "id": "spire-story-11",
+      "event": "warbase-travel",
+      "video_a_seconds": [
+        698,
+        779
+      ],
+      "video_b_seconds": [
+        600,
+        650
+      ],
+      "controller_keys": [
+        "3d68033c:5:23"
+      ],
+      "evidence": "Getting-close sourcef58027 precedes full scene entry; current chosen admittedwarbase anchor later in bounded545.",
+      "policy": "Best-effort qualified scene anchor; default545 still reports missing",
+      "clock_limit": "video sample seconds, original capture/native ticks, and offline runtime are distinct clocks; no registration asserted"
+    },
+    {
+      "id": "spire-story-12",
+      "event": "bridge",
+      "video_a_seconds": [
+        779,
+        930
+      ],
+      "video_b_seconds": [
+        650,
+        765
+      ],
+      "controller_keys": [
+        "3d68033c:5:25",
+        "3d68033c:5:26"
+      ],
+      "evidence": "Original f58399 coarms; scoped C12volumes49/48/53/50 precede separate demand stages.",
+      "policy": "Warbase objective volume coarms native dialogue; enemy demand uses four distinct own F29volumes",
+      "clock_limit": "video sample seconds, original capture/native ticks, and offline runtime are distinct clocks; no registration asserted"
+    },
+    {
+      "id": "spire-story-13",
+      "event": "ascent",
+      "video_a_seconds": [
+        930,
+        933
+      ],
+      "video_b_seconds": [
+        765,
+        770
+      ],
+      "controller_keys": [
+        "3d68033c:5:28"
+      ],
+      "evidence": "Original f59476 ascend incident precedes f59483holdoff.",
+      "policy": "Actual ascend volume retained even if native quota retirement arrives later",
+      "clock_limit": "video sample seconds, original capture/native ticks, and offline runtime are distinct clocks; no registration asserted"
+    },
+    {
+      "id": "spire-story-14",
+      "event": "eye-available",
+      "video_a_seconds": [
+        960,
+        968
+      ],
+      "video_b_seconds": [
+        771,
+        781
+      ],
+      "controller_keys": [
+        "3d68033c:5:1",
+        "3d68033c:5:29"
+      ],
+      "evidence": "Original musicmask1f59796 thenconduit29f59801. Two normal preboss groups andascend earn availability.",
+      "policy": "Source-backed mask1/conduit; conditional native eligibility still unresolved",
+      "clock_limit": "video sample seconds, original capture/native ticks, and offline runtime are distinct clocks; no registration asserted"
+    },
+    {
+      "id": "spire-story-15",
+      "event": "wake-eye",
+      "video_a_seconds": [
+        969,
+        980
+      ],
+      "video_b_seconds": [
+        790,
+        799
+      ],
+      "controller_keys": [
+        "3d68033c:5:1",
+        "3d68033c:5:30"
+      ],
+      "evidence": "Original actionf59855\u2192mask3f59857\u2192voice30f59866; same music activation age.",
+      "policy": "Actual owned wake interaction; writer music before voice",
+      "clock_limit": "video sample seconds, original capture/native ticks, and offline runtime are distinct clocks; no registration asserted"
+    },
+    {
+      "id": "spire-story-16",
+      "event": "primus",
+      "video_a_seconds": [
+        1021,
+        1090
+      ],
+      "video_b_seconds": [
+        835,
+        861
+      ],
+      "controller_keys": [
+        "f305afe6:2:26"
+      ],
+      "evidence": "Original fixedboss +intro[2,2]; A/B[3,1]; reinforce[2] after body4. A/B11/6 body observations precede demand by unexplained latency.",
+      "policy": "Preserve fresh-health11/6 best-effort policy; add latebody4 reinforcement; qualified one-shot retirement",
+      "clock_limit": "video sample seconds, original capture/native ticks, and offline runtime are distinct clocks; no registration asserted"
+    },
+    {
+      "id": "spire-story-17",
+      "event": "ending",
+      "video_a_seconds": [
+        1095,
+        1132
+      ],
+      "video_b_seconds": [
+        875,
+        889
+      ],
+      "controller_keys": [
+        "3d68033c:5:1",
+        "3d68033c:5:2",
+        "3d68033c:5:34"
+      ],
+      "evidence": "Original bossdeath\u2192marker255 args7, thenclaim\u2192ascent2/final34; final34 disambiguated from sharedmedia37 by capture identity.",
+      "policy": "Native secondary ending/fade, no serverdelay; claim actual terminal; ascent bankzero-actionstub, no audiblecredit",
+      "clock_limit": "video sample seconds, original capture/native ticks, and offline runtime are distinct clocks; no registration asserted"
+    },
+    {
+      "id": "spire-story-local-warbase-cues",
+      "event": "local warbase demand announcements",
+      "controller_keys": [
+        "f305afe6:5:37",
+        "f305afe6:5:38",
+        "f305afe6:5:39",
+        "f305afe6:5:40"
+      ],
+      "evidence": "local-sequence-reference.json.gz original f58455/f59985/f60127/f60516, source F44:112\u2013115; these were absent from the earlier 3d68033c-only narrative export",
+      "policy": "First close-volume release; first accepted nonzero current-generation observation after newly earned wake; fresh-health A/B cohort release. The latter anchors inherit the qualified demand timing gaps.",
+      "clock_limit": "Original source frames are not synthetic or video activation times; no guessed wait is introduced."
+    }
+  ]
+}

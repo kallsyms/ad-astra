@@ -71,12 +71,17 @@ func siegeOfTheWarmindCohorts(id string, snapshot map[string]any, retire bool) (
 		if err != nil {
 			return nil, err
 		}
+		if !retire && state["cleared"] != true {
+			for i := range batch {
+				batch[i].Restart, batch[i].ResumeAllocation = false, true
+			}
+		}
 		commands = append(commands, batch...)
 	}
 	return commands, nil
 }
 
-func siegeOfTheWarmindFixed(id string, retire bool) ([]storySensorCommand, error) {
+func siegeOfTheWarmindFixed(id string, retire bool, snapshot map[string]any) ([]storySensorCommand, error) {
 	squad, actor, objective := "sq_omnigul", "sq_omnigul__wizard", "obj_rasputin_m6"
 	index, member, selector, attachment := 16, uint32(0xbee2e8f0), int32(1), int32(0)
 	if id == "watch" {
@@ -95,11 +100,41 @@ func siegeOfTheWarmindFixed(id string, retire bool) ([]storySensorCommand, error
 	if err != nil {
 		return nil, err
 	}
-	return missionSquadCommands(scene, missionSquadDefinition{
+	commands, err := missionSquadCommands(scene, missionSquadDefinition{
 		Registry: siegeWarmindBoss, Name: squad, Objective: objective, Selector: selector, Attachment: attachment, Members: members,
 		FixedActors: []missionFixedActorDefinition{{Name: actor, SquadIndex: index, MemberNameHash: member,
 			State: ActorSensorState{Enabled: !retire}}},
 	}, make([]int16, len(members)), true)
+	if err != nil || retire {
+		return commands, err
+	}
+	for i := range commands {
+		commands[i].Restart, commands[i].ResumeAllocation = false, true
+	}
+	return commands, nil
+}
+
+// The script emits this distinct durable command only after invalidating an
+// acknowledged current-generation retired zero without an earned terminal.
+// Command identity survives the final snapshot; an immediately cleared flag
+// cannot carry an allocation decision into the later outbox projector.
+func siegeOfTheWarmindRecoverActor(id string, snapshot map[string]any) ([]storySensorCommand, error) {
+	valid := id == "omnigul" && snapshot["phase"] == "intro" && snapshot["omnigulRetreated"] != true ||
+		id == "might" && snapshot["phase"] == "boss"
+	if !valid || snapshot["completed"] == true || snapshot["scene"] != "vault" {
+		return nil, fmt.Errorf("siege unavailable actor recovery is outside its owned phase %q", id)
+	}
+	commands, err := siegeOfTheWarmindFixed(id, false, snapshot)
+	if err != nil {
+		return nil, err
+	}
+	for _, command := range commands {
+		if command.Family == 2 {
+			command.Restart, command.ResumeAllocation = true, false
+			return []storySensorCommand{command}, nil
+		}
+	}
+	return nil, fmt.Errorf("siege recovery actor is absent %q", id)
 }
 
 func siegeOfTheWarmindWatch(invulnerable bool) []storySensorCommand {
@@ -142,7 +177,7 @@ func siegeOfTheWarmindPopulation(id string, snapshot map[string]any) ([]storySen
 			return nil, err
 		}
 		if snapshot["omnigulRetreated"] != true {
-			batch, err := siegeOfTheWarmindFixed("omnigul", false)
+			batch, err := siegeOfTheWarmindFixed("omnigul", false, snapshot)
 			if err != nil {
 				return nil, err
 			}
@@ -151,11 +186,11 @@ func siegeOfTheWarmindPopulation(id string, snapshot map[string]any) ([]storySen
 		return append(commands, siegeOfTheWarmindActiveCore()...), nil
 	}
 	if id == "retreat" {
-		commands, err := siegeOfTheWarmindFixed("omnigul", true)
+		commands, err := siegeOfTheWarmindFixed("omnigul", true, snapshot)
 		if err != nil {
 			return nil, err
 		}
-		watch, err := siegeOfTheWarmindFixed("watch", false)
+		watch, err := siegeOfTheWarmindFixed("watch", false, snapshot)
 		return append(append(commands, watch...), siegeOfTheWarmindWatch(true)...), err
 	}
 	if id == "wave-1" || id == "wave-2" || id == "wave-3" {
@@ -163,7 +198,7 @@ func siegeOfTheWarmindPopulation(id string, snapshot map[string]any) ([]storySen
 		return append(append(commands, siegeOfTheWarmindWatch(true)...), siegeOfTheWarmindActiveCore()...), err
 	}
 	if id == "boss" {
-		commands, err := siegeOfTheWarmindFixed("might", false)
+		commands, err := siegeOfTheWarmindFixed("might", false, snapshot)
 		if err != nil {
 			return nil, err
 		}
@@ -173,7 +208,7 @@ func siegeOfTheWarmindPopulation(id string, snapshot map[string]any) ([]storySen
 	if id == "finished" {
 		var commands []storySensorCommand
 		for _, actor := range []string{"omnigul", "watch", "might"} {
-			batch, err := siegeOfTheWarmindFixed(actor, true)
+			batch, err := siegeOfTheWarmindFixed(actor, true, snapshot)
 			if err != nil {
 				return nil, err
 			}

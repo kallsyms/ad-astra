@@ -63,10 +63,14 @@ func TestCaydeStashIndependentSourceIdentityAndConstructorScope(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(resolved) != 2 || resolved[16].ID != "blast" || resolved[8].ID != "spire" {
-		t.Fatal("playable source scenes differ")
+	if len(resolved) != int(definition.Global.BubbleCount) || resolved[16].ID != "blast" ||
+		resolved[168].ID != "lair" || resolved[8].ID != "spire" {
+		t.Fatal("source route or global music departure observations differ")
 	}
 	for _, scene := range resolved {
+		if scene.Index != 8 && scene.Index != 16 && scene.Index != 168 && len(scene.bindings) != 1 {
+			t.Fatal("an unrelated resident gained gameplay producers", scene.ID)
+		}
 		for _, binding := range scene.bindings {
 			if binding.sourceRole() != 1 {
 				t.Fatal("private controller was attached to a public service")

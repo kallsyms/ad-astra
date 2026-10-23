@@ -1,0 +1,1298 @@
+[
+  {
+    "kind": "sword-crota",
+    "cue": "landing",
+    "catalog": "sword-crota",
+    "registry": "861cc3e2",
+    "index": 3,
+    "family": 5,
+    "authority_schema": "8080080f",
+    "name": "seq_d_accel_lz_s01",
+    "config": "80d4caf5",
+    "config_sha256": "305f7994ceedb7596f7913218553417407474845ce98cab534415ed684cf4061",
+    "sequence": "80d4cb07",
+    "sequence_resource": "80d4cb07",
+    "source_definitions": [
+      {
+        "object_tag": "80d4caa8",
+        "object_sha256": "4c1fb069e881e557c70bb872555a0776bd7f41a6e57021ce9cb15bbd81195951",
+        "config_tag": "80d4caf5",
+        "config_sha256": "305f7994ceedb7596f7913218553417407474845ce98cab534415ed684cf4061",
+        "descriptor_offset": 404,
+        "component_class": "808026b9",
+        "placed_tag": "80d4cac8",
+        "placement_map": -1,
+        "placement_phase_hash": "811c9dc5",
+        "placement_phase_names": [],
+        "sequence_definition": {
+          "component_base": 404,
+          "resource_field_offset": 68,
+          "resource_tag": "80d4cb07",
+          "duration_field_offset": 72,
+          "duration": 10.373000144958496,
+          "mode_field_offset": 84,
+          "mode": 0,
+          "semantics_evidence": "progress_logs/2026-09-17-sequence-clock-consumer.md",
+          "target_in_verified_cohort": false,
+          "target_class": null,
+          "target_sha256": null,
+          "resource_word": "80d4cb07",
+          "reference_state": "tag_reference_outside_verified_cohort"
+        }
+      },
+      {
+        "object_tag": "80d4c9b6",
+        "object_sha256": "c2a0aeab3db55eba1ef66d351ba9f2c323b68d02b352293fec21298abc120c99",
+        "config_tag": "80d4caf5",
+        "config_sha256": "305f7994ceedb7596f7913218553417407474845ce98cab534415ed684cf4061",
+        "descriptor_offset": 404,
+        "component_class": "808026b9",
+        "placed_tag": "80d4cac8",
+        "placement_map": -1,
+        "placement_phase_hash": "811c9dc5",
+        "placement_phase_names": [],
+        "sequence_definition": {
+          "component_base": 404,
+          "resource_field_offset": 68,
+          "resource_tag": "80d4cb07",
+          "duration_field_offset": 72,
+          "duration": 10.373000144958496,
+          "mode_field_offset": 84,
+          "mode": 0,
+          "semantics_evidence": "progress_logs/2026-09-17-sequence-clock-consumer.md",
+          "target_in_verified_cohort": false,
+          "target_class": null,
+          "target_sha256": null,
+          "resource_word": "80d4cb07",
+          "reference_state": "tag_reference_outside_verified_cohort"
+        }
+      },
+      {
+        "object_tag": "80d4c9c6",
+        "object_sha256": "ad1c08d38151126d991d16da8f4cd686c7e3bd294a5287892a20a16ab564aec7",
+        "config_tag": "80d4caf5",
+        "config_sha256": "305f7994ceedb7596f7913218553417407474845ce98cab534415ed684cf4061",
+        "descriptor_offset": 404,
+        "component_class": "808026b9",
+        "placed_tag": "80d4cac8",
+        "placement_map": -1,
+        "placement_phase_hash": "811c9dc5",
+        "placement_phase_names": [],
+        "sequence_definition": {
+          "component_base": 404,
+          "resource_field_offset": 68,
+          "resource_tag": "80d4cb07",
+          "duration_field_offset": 72,
+          "duration": 10.373000144958496,
+          "mode_field_offset": 84,
+          "mode": 0,
+          "semantics_evidence": "progress_logs/2026-09-17-sequence-clock-consumer.md",
+          "target_in_verified_cohort": false,
+          "target_class": null,
+          "target_sha256": null,
+          "resource_word": "80d4cb07",
+          "reference_state": "tag_reference_outside_verified_cohort"
+        }
+      }
+    ],
+    "components": [
+      {
+        "index": 0,
+        "resource": "80aad783",
+        "layout": {
+          "initial_state": {
+            "offset": 60,
+            "schema": "8080080f"
+          },
+          "runtime": {
+            "offset": 80,
+            "schema": "80800660"
+          },
+          "definition": {
+            "offset": 148,
+            "schema": "80800617"
+          },
+          "interfaces": [
+            {
+              "offset": 80,
+              "schema": "80800660",
+              "unknown_08": 1
+            }
+          ]
+        },
+        "payload_unresolved": true
+      },
+      {
+        "index": 1,
+        "resource": "80d4cb16",
+        "layout": {
+          "initial_state": {
+            "offset": 60,
+            "schema": "8080043f"
+          },
+          "runtime": {
+            "offset": 80,
+            "schema": "8080079a"
+          },
+          "definition": {
+            "offset": 632,
+            "schema": "80800610"
+          },
+          "interfaces": [
+            {
+              "offset": 80,
+              "schema": "8080079a",
+              "unknown_08": 65539
+            }
+          ]
+        },
+        "events": {
+          "triggers": [
+            {
+              "index": 0,
+              "offset": 1032,
+              "schema": "808007b0",
+              "name_hash": "811c9dc5",
+              "dispatch_kind": 0,
+              "delay_seconds": [
+                0.0,
+                0.0
+              ],
+              "duration_seconds": [
+                10.373000144958496,
+                10.373000144958496
+              ],
+              "unknown_04": "ff00ffff",
+              "flags_08": "00000000",
+              "unknown_1d": "000000",
+              "children": [
+                {
+                  "group": "one_shots",
+                  "index": 0,
+                  "unknown_01": 0
+                }
+              ]
+            }
+          ],
+          "sustained": [],
+          "one_shots": [
+            {
+              "index": 0,
+              "offset": 1144,
+              "schema": "808007aa",
+              "name_hash": "24e84725",
+              "dispatch_kind": 5,
+              "delay_seconds": [
+                0.0,
+                0.0
+              ],
+              "duration_seconds": [
+                10.373000144958496,
+                10.373000144958496
+              ],
+              "unknown_04": "00000000",
+              "flags_08": "00000000",
+              "unknown_1d": "000000",
+              "unknown_20": "efcd14be",
+              "audio_subtitle_fields": [
+                {
+                  "role": "primary",
+                  "offset": 1180,
+                  "audio_resource": "80d4cb24",
+                  "string_bank": "80d4cb34",
+                  "string_hash": "24e84725",
+                  "audio_descriptor": {
+                    "resource": "80d4cb24",
+                    "identifier": "24e84725",
+                    "unknown_08": "811c9dc5",
+                    "payload_reference_words_unresolved": [
+                      {
+                        "offset": 28,
+                        "word": "80d520a6"
+                      },
+                      {
+                        "offset": 32,
+                        "word": "80d520a7"
+                      }
+                    ],
+                    "payload_array_words_unresolved": [
+                      "80d520a9"
+                    ]
+                  },
+                  "subtitle": {
+                    "bank": "80d4cb34",
+                    "language": "english",
+                    "language_resource": "80d54092",
+                    "hash": "24e84725",
+                    "resolved": true,
+                    "text_sha256": "3f988557de223d8e50ec621aa0832f199a4290be78581acdebebbff4d3265afe",
+                    "character_count": 165,
+                    "text": "The only way to destroy the sword is to kill its makers, the Swarm Princes. One of them is said to guard a ritual site near the Hellmouth. We'll challenge him first."
+                  }
+                },
+                {
+                  "role": "alternate",
+                  "offset": 1192,
+                  "audio_resource": "ffffffff",
+                  "string_bank": "ffffffff",
+                  "string_hash": "811c9dc5",
+                  "audio_descriptor": null,
+                  "subtitle": null
+                }
+              ],
+              "selection_policy_unresolved": true
+            }
+          ],
+          "inputs": []
+        }
+      }
+    ],
+    "source_provenance": {
+      "source": "installed package block-verified presentation exports",
+      "bundle_sha256": "834d72e0d7b35f544133d53454cd965a04f7715e4459c85f698bc5a9f55afdd5"
+    },
+    "event_anchor": "fresh landing route-1 admission; pre-world driver excludes coverage"
+  },
+  {
+    "kind": "sword-crota",
+    "cue": "ritual",
+    "catalog": "sword-crota",
+    "registry": "861cc3e2",
+    "index": 5,
+    "family": 5,
+    "authority_schema": "8080080f",
+    "name": "seq_d_hellmouth_henge_s01",
+    "config": "80d4caf7",
+    "config_sha256": "750830034739a5442c2d7ea86bbf2eb5d1d41e3ad1f717b6c238cad9b017220c",
+    "sequence": "80d4cb09",
+    "sequence_resource": "80d4cb09",
+    "source_definitions": [
+      {
+        "object_tag": "80d4caa8",
+        "object_sha256": "4c1fb069e881e557c70bb872555a0776bd7f41a6e57021ce9cb15bbd81195951",
+        "config_tag": "80d4caf7",
+        "config_sha256": "750830034739a5442c2d7ea86bbf2eb5d1d41e3ad1f717b6c238cad9b017220c",
+        "descriptor_offset": 404,
+        "component_class": "808026b9",
+        "placed_tag": "80d4caca",
+        "placement_map": -1,
+        "placement_phase_hash": "811c9dc5",
+        "placement_phase_names": [],
+        "sequence_definition": {
+          "component_base": 404,
+          "resource_field_offset": 68,
+          "resource_tag": "80d4cb09",
+          "duration_field_offset": 72,
+          "duration": 2.943000078201294,
+          "mode_field_offset": 84,
+          "mode": 2,
+          "semantics_evidence": "progress_logs/2026-09-17-sequence-clock-consumer.md",
+          "target_in_verified_cohort": false,
+          "target_class": null,
+          "target_sha256": null,
+          "resource_word": "80d4cb09",
+          "reference_state": "tag_reference_outside_verified_cohort"
+        }
+      },
+      {
+        "object_tag": "80d4c9b6",
+        "object_sha256": "c2a0aeab3db55eba1ef66d351ba9f2c323b68d02b352293fec21298abc120c99",
+        "config_tag": "80d4caf7",
+        "config_sha256": "750830034739a5442c2d7ea86bbf2eb5d1d41e3ad1f717b6c238cad9b017220c",
+        "descriptor_offset": 404,
+        "component_class": "808026b9",
+        "placed_tag": "80d4caca",
+        "placement_map": -1,
+        "placement_phase_hash": "811c9dc5",
+        "placement_phase_names": [],
+        "sequence_definition": {
+          "component_base": 404,
+          "resource_field_offset": 68,
+          "resource_tag": "80d4cb09",
+          "duration_field_offset": 72,
+          "duration": 2.943000078201294,
+          "mode_field_offset": 84,
+          "mode": 2,
+          "semantics_evidence": "progress_logs/2026-09-17-sequence-clock-consumer.md",
+          "target_in_verified_cohort": false,
+          "target_class": null,
+          "target_sha256": null,
+          "resource_word": "80d4cb09",
+          "reference_state": "tag_reference_outside_verified_cohort"
+        }
+      },
+      {
+        "object_tag": "80d4c9c6",
+        "object_sha256": "ad1c08d38151126d991d16da8f4cd686c7e3bd294a5287892a20a16ab564aec7",
+        "config_tag": "80d4caf7",
+        "config_sha256": "750830034739a5442c2d7ea86bbf2eb5d1d41e3ad1f717b6c238cad9b017220c",
+        "descriptor_offset": 404,
+        "component_class": "808026b9",
+        "placed_tag": "80d4caca",
+        "placement_map": -1,
+        "placement_phase_hash": "811c9dc5",
+        "placement_phase_names": [],
+        "sequence_definition": {
+          "component_base": 404,
+          "resource_field_offset": 68,
+          "resource_tag": "80d4cb09",
+          "duration_field_offset": 72,
+          "duration": 2.943000078201294,
+          "mode_field_offset": 84,
+          "mode": 2,
+          "semantics_evidence": "progress_logs/2026-09-17-sequence-clock-consumer.md",
+          "target_in_verified_cohort": false,
+          "target_class": null,
+          "target_sha256": null,
+          "resource_word": "80d4cb09",
+          "reference_state": "tag_reference_outside_verified_cohort"
+        }
+      }
+    ],
+    "components": [
+      {
+        "index": 0,
+        "resource": "80aad783",
+        "layout": {
+          "initial_state": {
+            "offset": 60,
+            "schema": "8080080f"
+          },
+          "runtime": {
+            "offset": 80,
+            "schema": "80800660"
+          },
+          "definition": {
+            "offset": 148,
+            "schema": "80800617"
+          },
+          "interfaces": [
+            {
+              "offset": 80,
+              "schema": "80800660",
+              "unknown_08": 1
+            }
+          ]
+        },
+        "payload_unresolved": true
+      },
+      {
+        "index": 1,
+        "resource": "80d4cb18",
+        "layout": {
+          "initial_state": {
+            "offset": 60,
+            "schema": "8080043f"
+          },
+          "runtime": {
+            "offset": 80,
+            "schema": "8080079a"
+          },
+          "definition": {
+            "offset": 632,
+            "schema": "80800610"
+          },
+          "interfaces": [
+            {
+              "offset": 80,
+              "schema": "8080079a",
+              "unknown_08": 65539
+            }
+          ]
+        },
+        "events": {
+          "triggers": [
+            {
+              "index": 0,
+              "offset": 1032,
+              "schema": "808007b0",
+              "name_hash": "811c9dc5",
+              "dispatch_kind": 0,
+              "delay_seconds": [
+                0.0,
+                0.0
+              ],
+              "duration_seconds": [
+                2.943000078201294,
+                2.943000078201294
+              ],
+              "unknown_04": "ff00ffff",
+              "flags_08": "00000000",
+              "unknown_1d": "000000",
+              "children": [
+                {
+                  "group": "one_shots",
+                  "index": 0,
+                  "unknown_01": 0
+                }
+              ]
+            }
+          ],
+          "sustained": [],
+          "one_shots": [
+            {
+              "index": 0,
+              "offset": 1144,
+              "schema": "808007aa",
+              "name_hash": "5450225f",
+              "dispatch_kind": 5,
+              "delay_seconds": [
+                0.0,
+                0.0
+              ],
+              "duration_seconds": [
+                2.943000078201294,
+                2.943000078201294
+              ],
+              "unknown_04": "00000000",
+              "flags_08": "00000000",
+              "unknown_1d": "000000",
+              "unknown_20": "efcd14be",
+              "audio_subtitle_fields": [
+                {
+                  "role": "primary",
+                  "offset": 1180,
+                  "audio_resource": "80d4cb26",
+                  "string_bank": "80d4cb34",
+                  "string_hash": "5450225f",
+                  "audio_descriptor": {
+                    "resource": "80d4cb26",
+                    "identifier": "5450225f",
+                    "unknown_08": "811c9dc5",
+                    "payload_reference_words_unresolved": [
+                      {
+                        "offset": 28,
+                        "word": "80d520ae"
+                      },
+                      {
+                        "offset": 32,
+                        "word": "80d520af"
+                      }
+                    ],
+                    "payload_array_words_unresolved": [
+                      "80d520b1"
+                    ]
+                  },
+                  "subtitle": {
+                    "bank": "80d4cb34",
+                    "language": "english",
+                    "language_resource": "80d54092",
+                    "hash": "5450225f",
+                    "resolved": true,
+                    "text_sha256": "f6da7a536ab03886bcd180c3bc8d5b67b3c0e3f4c2930709fe87f7cf6753e546",
+                    "character_count": 50,
+                    "text": "This is where we'll find him. I hope you're ready."
+                  }
+                },
+                {
+                  "role": "alternate",
+                  "offset": 1192,
+                  "audio_resource": "80d4cb27",
+                  "string_bank": "80d4cb34",
+                  "string_hash": "68fdcbf0",
+                  "audio_descriptor": {
+                    "resource": "80d4cb27",
+                    "identifier": "68fdcbf0",
+                    "unknown_08": "811c9dc5",
+                    "payload_reference_words_unresolved": [
+                      {
+                        "offset": 28,
+                        "word": "80d520b2"
+                      },
+                      {
+                        "offset": 32,
+                        "word": "80d520b3"
+                      }
+                    ],
+                    "payload_array_words_unresolved": [
+                      "80d520b5"
+                    ]
+                  },
+                  "subtitle": {
+                    "bank": "80d4cb34",
+                    "language": "english",
+                    "language_resource": "80d54092",
+                    "hash": "68fdcbf0",
+                    "resolved": true,
+                    "text_sha256": "f6da7a536ab03886bcd180c3bc8d5b67b3c0e3f4c2930709fe87f7cf6753e546",
+                    "character_count": 50,
+                    "text": "This is where we'll find him. I hope you're ready."
+                  }
+                }
+              ],
+              "selection_policy_unresolved": true
+            }
+          ],
+          "inputs": []
+        }
+      }
+    ],
+    "source_provenance": {
+      "source": "installed package block-verified presentation exports",
+      "bundle_sha256": "834d72e0d7b35f544133d53454cd965a04f7715e4459c85f698bc5a9f55afdd5"
+    },
+    "event_anchor": "source-owned henge player trigger26 during admitted Banuk phase"
+  },
+  {
+    "kind": "sword-crota",
+    "cue": "tracking",
+    "catalog": "sword-crota",
+    "registry": "861cc3e2",
+    "index": 7,
+    "family": 5,
+    "authority_schema": "8080080f",
+    "name": "seq_d_hellmouth_to_upperc_s01",
+    "config": "80d4caf9",
+    "config_sha256": "ab7512c195eb10765e72ef7ded88e01aa12c2ab394c1d6b32b424b3ccf1769d9",
+    "sequence": "80d4cb0b",
+    "sequence_resource": "80d4cb0b",
+    "source_definitions": [
+      {
+        "object_tag": "80d4caa8",
+        "object_sha256": "4c1fb069e881e557c70bb872555a0776bd7f41a6e57021ce9cb15bbd81195951",
+        "config_tag": "80d4caf9",
+        "config_sha256": "ab7512c195eb10765e72ef7ded88e01aa12c2ab394c1d6b32b424b3ccf1769d9",
+        "descriptor_offset": 404,
+        "component_class": "808026b9",
+        "placed_tag": "80d4cacc",
+        "placement_map": -1,
+        "placement_phase_hash": "811c9dc5",
+        "placement_phase_names": [],
+        "sequence_definition": {
+          "component_base": 404,
+          "resource_field_offset": 68,
+          "resource_tag": "80d4cb0b",
+          "duration_field_offset": 72,
+          "duration": 7.159999847412109,
+          "mode_field_offset": 84,
+          "mode": 2,
+          "semantics_evidence": "progress_logs/2026-09-17-sequence-clock-consumer.md",
+          "target_in_verified_cohort": false,
+          "target_class": null,
+          "target_sha256": null,
+          "resource_word": "80d4cb0b",
+          "reference_state": "tag_reference_outside_verified_cohort"
+        }
+      },
+      {
+        "object_tag": "80d4c9b6",
+        "object_sha256": "c2a0aeab3db55eba1ef66d351ba9f2c323b68d02b352293fec21298abc120c99",
+        "config_tag": "80d4caf9",
+        "config_sha256": "ab7512c195eb10765e72ef7ded88e01aa12c2ab394c1d6b32b424b3ccf1769d9",
+        "descriptor_offset": 404,
+        "component_class": "808026b9",
+        "placed_tag": "80d4cacc",
+        "placement_map": -1,
+        "placement_phase_hash": "811c9dc5",
+        "placement_phase_names": [],
+        "sequence_definition": {
+          "component_base": 404,
+          "resource_field_offset": 68,
+          "resource_tag": "80d4cb0b",
+          "duration_field_offset": 72,
+          "duration": 7.159999847412109,
+          "mode_field_offset": 84,
+          "mode": 2,
+          "semantics_evidence": "progress_logs/2026-09-17-sequence-clock-consumer.md",
+          "target_in_verified_cohort": false,
+          "target_class": null,
+          "target_sha256": null,
+          "resource_word": "80d4cb0b",
+          "reference_state": "tag_reference_outside_verified_cohort"
+        }
+      },
+      {
+        "object_tag": "80d4c9c6",
+        "object_sha256": "ad1c08d38151126d991d16da8f4cd686c7e3bd294a5287892a20a16ab564aec7",
+        "config_tag": "80d4caf9",
+        "config_sha256": "ab7512c195eb10765e72ef7ded88e01aa12c2ab394c1d6b32b424b3ccf1769d9",
+        "descriptor_offset": 404,
+        "component_class": "808026b9",
+        "placed_tag": "80d4cacc",
+        "placement_map": -1,
+        "placement_phase_hash": "811c9dc5",
+        "placement_phase_names": [],
+        "sequence_definition": {
+          "component_base": 404,
+          "resource_field_offset": 68,
+          "resource_tag": "80d4cb0b",
+          "duration_field_offset": 72,
+          "duration": 7.159999847412109,
+          "mode_field_offset": 84,
+          "mode": 2,
+          "semantics_evidence": "progress_logs/2026-09-17-sequence-clock-consumer.md",
+          "target_in_verified_cohort": false,
+          "target_class": null,
+          "target_sha256": null,
+          "resource_word": "80d4cb0b",
+          "reference_state": "tag_reference_outside_verified_cohort"
+        }
+      }
+    ],
+    "components": [
+      {
+        "index": 0,
+        "resource": "80aad783",
+        "layout": {
+          "initial_state": {
+            "offset": 60,
+            "schema": "8080080f"
+          },
+          "runtime": {
+            "offset": 80,
+            "schema": "80800660"
+          },
+          "definition": {
+            "offset": 148,
+            "schema": "80800617"
+          },
+          "interfaces": [
+            {
+              "offset": 80,
+              "schema": "80800660",
+              "unknown_08": 1
+            }
+          ]
+        },
+        "payload_unresolved": true
+      },
+      {
+        "index": 1,
+        "resource": "80d4cb1a",
+        "layout": {
+          "initial_state": {
+            "offset": 60,
+            "schema": "8080043f"
+          },
+          "runtime": {
+            "offset": 80,
+            "schema": "8080079a"
+          },
+          "definition": {
+            "offset": 632,
+            "schema": "80800610"
+          },
+          "interfaces": [
+            {
+              "offset": 80,
+              "schema": "8080079a",
+              "unknown_08": 65539
+            }
+          ]
+        },
+        "events": {
+          "triggers": [
+            {
+              "index": 0,
+              "offset": 1032,
+              "schema": "808007b0",
+              "name_hash": "811c9dc5",
+              "dispatch_kind": 0,
+              "delay_seconds": [
+                0.0,
+                0.0
+              ],
+              "duration_seconds": [
+                7.159999847412109,
+                7.159999847412109
+              ],
+              "unknown_04": "ff00ffff",
+              "flags_08": "00000000",
+              "unknown_1d": "000000",
+              "children": [
+                {
+                  "group": "one_shots",
+                  "index": 0,
+                  "unknown_01": 0
+                }
+              ]
+            }
+          ],
+          "sustained": [],
+          "one_shots": [
+            {
+              "index": 0,
+              "offset": 1144,
+              "schema": "808007aa",
+              "name_hash": "d37c98cb",
+              "dispatch_kind": 5,
+              "delay_seconds": [
+                0.0,
+                0.0
+              ],
+              "duration_seconds": [
+                7.159999847412109,
+                7.159999847412109
+              ],
+              "unknown_04": "00000000",
+              "flags_08": "00000000",
+              "unknown_1d": "000000",
+              "unknown_20": "efcd14be",
+              "audio_subtitle_fields": [
+                {
+                  "role": "primary",
+                  "offset": 1180,
+                  "audio_resource": "80d4cb29",
+                  "string_bank": "80d4cb34",
+                  "string_hash": "d37c98cb",
+                  "audio_descriptor": {
+                    "resource": "80d4cb29",
+                    "identifier": "d37c98cb",
+                    "unknown_08": "811c9dc5",
+                    "payload_reference_words_unresolved": [
+                      {
+                        "offset": 28,
+                        "word": "80d520ba"
+                      },
+                      {
+                        "offset": 32,
+                        "word": "80d520bb"
+                      }
+                    ],
+                    "payload_array_words_unresolved": [
+                      "80d520bd"
+                    ]
+                  },
+                  "subtitle": {
+                    "bank": "80d4cb34",
+                    "language": "english",
+                    "language_resource": "80d54092",
+                    "hash": "d37c98cb",
+                    "resolved": true,
+                    "text_sha256": "9ebd1b8120ad5a9b48e3d0b07f0f793b5b60c811066e0e19a0cfd725e6555ebb",
+                    "character_count": 110,
+                    "text": "Not to unsettle you, but I'm tracking the Sword by the Light of the Guardians it's killed. It's further below."
+                  }
+                },
+                {
+                  "role": "alternate",
+                  "offset": 1192,
+                  "audio_resource": "ffffffff",
+                  "string_bank": "ffffffff",
+                  "string_hash": "811c9dc5",
+                  "audio_descriptor": null,
+                  "subtitle": null
+                }
+              ],
+              "selection_policy_unresolved": true
+            }
+          ],
+          "inputs": []
+        }
+      }
+    ],
+    "source_provenance": {
+      "source": "installed package block-verified presentation exports",
+      "bundle_sha256": "834d72e0d7b35f544133d53454cd965a04f7715e4459c85f698bc5a9f55afdd5"
+    },
+    "event_anchor": "first earned Gatehouse admission after Banuk"
+  },
+  {
+    "kind": "sword-crota",
+    "cue": "sword-close",
+    "catalog": "sword-crota",
+    "registry": "861cc3e2",
+    "index": 8,
+    "family": 5,
+    "authority_schema": "8080080f",
+    "name": "seq_d_upperc_travel_s01",
+    "config": "80d4cafa",
+    "config_sha256": "35f4f4423ac30baeafe302b2ef59509719f70cfcdccff04eda40a29ad3a99dce",
+    "sequence": "80d4cb0c",
+    "sequence_resource": "80d4cb0c",
+    "source_definitions": [
+      {
+        "object_tag": "80d4caa8",
+        "object_sha256": "4c1fb069e881e557c70bb872555a0776bd7f41a6e57021ce9cb15bbd81195951",
+        "config_tag": "80d4cafa",
+        "config_sha256": "35f4f4423ac30baeafe302b2ef59509719f70cfcdccff04eda40a29ad3a99dce",
+        "descriptor_offset": 404,
+        "component_class": "808026b9",
+        "placed_tag": "80d4cacd",
+        "placement_map": -1,
+        "placement_phase_hash": "811c9dc5",
+        "placement_phase_names": [],
+        "sequence_definition": {
+          "component_base": 404,
+          "resource_field_offset": 68,
+          "resource_tag": "80d4cb0c",
+          "duration_field_offset": 72,
+          "duration": 2.625999927520752,
+          "mode_field_offset": 84,
+          "mode": 2,
+          "semantics_evidence": "progress_logs/2026-09-17-sequence-clock-consumer.md",
+          "target_in_verified_cohort": false,
+          "target_class": null,
+          "target_sha256": null,
+          "resource_word": "80d4cb0c",
+          "reference_state": "tag_reference_outside_verified_cohort"
+        }
+      },
+      {
+        "object_tag": "80d4c9b6",
+        "object_sha256": "c2a0aeab3db55eba1ef66d351ba9f2c323b68d02b352293fec21298abc120c99",
+        "config_tag": "80d4cafa",
+        "config_sha256": "35f4f4423ac30baeafe302b2ef59509719f70cfcdccff04eda40a29ad3a99dce",
+        "descriptor_offset": 404,
+        "component_class": "808026b9",
+        "placed_tag": "80d4cacd",
+        "placement_map": -1,
+        "placement_phase_hash": "811c9dc5",
+        "placement_phase_names": [],
+        "sequence_definition": {
+          "component_base": 404,
+          "resource_field_offset": 68,
+          "resource_tag": "80d4cb0c",
+          "duration_field_offset": 72,
+          "duration": 2.625999927520752,
+          "mode_field_offset": 84,
+          "mode": 2,
+          "semantics_evidence": "progress_logs/2026-09-17-sequence-clock-consumer.md",
+          "target_in_verified_cohort": false,
+          "target_class": null,
+          "target_sha256": null,
+          "resource_word": "80d4cb0c",
+          "reference_state": "tag_reference_outside_verified_cohort"
+        }
+      },
+      {
+        "object_tag": "80d4c9c6",
+        "object_sha256": "ad1c08d38151126d991d16da8f4cd686c7e3bd294a5287892a20a16ab564aec7",
+        "config_tag": "80d4cafa",
+        "config_sha256": "35f4f4423ac30baeafe302b2ef59509719f70cfcdccff04eda40a29ad3a99dce",
+        "descriptor_offset": 404,
+        "component_class": "808026b9",
+        "placed_tag": "80d4cacd",
+        "placement_map": -1,
+        "placement_phase_hash": "811c9dc5",
+        "placement_phase_names": [],
+        "sequence_definition": {
+          "component_base": 404,
+          "resource_field_offset": 68,
+          "resource_tag": "80d4cb0c",
+          "duration_field_offset": 72,
+          "duration": 2.625999927520752,
+          "mode_field_offset": 84,
+          "mode": 2,
+          "semantics_evidence": "progress_logs/2026-09-17-sequence-clock-consumer.md",
+          "target_in_verified_cohort": false,
+          "target_class": null,
+          "target_sha256": null,
+          "resource_word": "80d4cb0c",
+          "reference_state": "tag_reference_outside_verified_cohort"
+        }
+      }
+    ],
+    "components": [
+      {
+        "index": 0,
+        "resource": "80aad783",
+        "layout": {
+          "initial_state": {
+            "offset": 60,
+            "schema": "8080080f"
+          },
+          "runtime": {
+            "offset": 80,
+            "schema": "80800660"
+          },
+          "definition": {
+            "offset": 148,
+            "schema": "80800617"
+          },
+          "interfaces": [
+            {
+              "offset": 80,
+              "schema": "80800660",
+              "unknown_08": 1
+            }
+          ]
+        },
+        "payload_unresolved": true
+      },
+      {
+        "index": 1,
+        "resource": "80d4cb1b",
+        "layout": {
+          "initial_state": {
+            "offset": 60,
+            "schema": "8080043f"
+          },
+          "runtime": {
+            "offset": 80,
+            "schema": "8080079a"
+          },
+          "definition": {
+            "offset": 632,
+            "schema": "80800610"
+          },
+          "interfaces": [
+            {
+              "offset": 80,
+              "schema": "8080079a",
+              "unknown_08": 65539
+            }
+          ]
+        },
+        "events": {
+          "triggers": [
+            {
+              "index": 0,
+              "offset": 1032,
+              "schema": "808007b0",
+              "name_hash": "811c9dc5",
+              "dispatch_kind": 0,
+              "delay_seconds": [
+                0.0,
+                0.0
+              ],
+              "duration_seconds": [
+                2.625999927520752,
+                2.625999927520752
+              ],
+              "unknown_04": "ff00ffff",
+              "flags_08": "00000000",
+              "unknown_1d": "000000",
+              "children": [
+                {
+                  "group": "one_shots",
+                  "index": 0,
+                  "unknown_01": 0
+                }
+              ]
+            }
+          ],
+          "sustained": [],
+          "one_shots": [
+            {
+              "index": 0,
+              "offset": 1144,
+              "schema": "808007aa",
+              "name_hash": "e0d34e46",
+              "dispatch_kind": 5,
+              "delay_seconds": [
+                0.0,
+                0.0
+              ],
+              "duration_seconds": [
+                2.625999927520752,
+                2.625999927520752
+              ],
+              "unknown_04": "00000000",
+              "flags_08": "00000000",
+              "unknown_1d": "000000",
+              "unknown_20": "efcd14be",
+              "audio_subtitle_fields": [
+                {
+                  "role": "primary",
+                  "offset": 1180,
+                  "audio_resource": "80d4cb2a",
+                  "string_bank": "80d4cb34",
+                  "string_hash": "e0d34e46",
+                  "audio_descriptor": {
+                    "resource": "80d4cb2a",
+                    "identifier": "e0d34e46",
+                    "unknown_08": "811c9dc5",
+                    "payload_reference_words_unresolved": [
+                      {
+                        "offset": 28,
+                        "word": "80d520be"
+                      },
+                      {
+                        "offset": 32,
+                        "word": "80d520bf"
+                      }
+                    ],
+                    "payload_array_words_unresolved": [
+                      "80d520c1"
+                    ]
+                  },
+                  "subtitle": {
+                    "bank": "80d4cb34",
+                    "language": "english",
+                    "language_resource": "80d54092",
+                    "hash": "e0d34e46",
+                    "resolved": true,
+                    "text_sha256": "d94581d9e81d45bac7ced80de7e806c63e56feb689f441291e61ad0464c8ae3d",
+                    "character_count": 41,
+                    "text": "The Sword is close, I can feel its power."
+                  }
+                },
+                {
+                  "role": "alternate",
+                  "offset": 1192,
+                  "audio_resource": "ffffffff",
+                  "string_bank": "ffffffff",
+                  "string_hash": "811c9dc5",
+                  "audio_descriptor": null,
+                  "subtitle": null
+                }
+              ],
+              "selection_policy_unresolved": true
+            }
+          ],
+          "inputs": []
+        }
+      }
+    ],
+    "source_provenance": {
+      "source": "installed package block-verified presentation exports",
+      "bundle_sha256": "834d72e0d7b35f544133d53454cd965a04f7715e4459c85f698bc5a9f55afdd5"
+    },
+    "event_anchor": "source-owned overlook_exit trigger66 before clearing room"
+  },
+  {
+    "kind": "sword-crota",
+    "cue": "princes-coming",
+    "catalog": "sword-crota",
+    "registry": "861cc3e2",
+    "index": 13,
+    "family": 5,
+    "authority_schema": "8080080f",
+    "name": "seq_d_upperc_prince_arrive_s01",
+    "config": "80d4caff",
+    "config_sha256": "1e5284772e6a65428320e6e0b7b8a116dd990a354d176a318cf20ab1fb3c0565",
+    "sequence": "80d4cb11",
+    "sequence_resource": "80d4cb11",
+    "source_definitions": [
+      {
+        "object_tag": "80d4caa8",
+        "object_sha256": "4c1fb069e881e557c70bb872555a0776bd7f41a6e57021ce9cb15bbd81195951",
+        "config_tag": "80d4caff",
+        "config_sha256": "1e5284772e6a65428320e6e0b7b8a116dd990a354d176a318cf20ab1fb3c0565",
+        "descriptor_offset": 404,
+        "component_class": "808026b9",
+        "placed_tag": "80d4cad2",
+        "placement_map": -1,
+        "placement_phase_hash": "811c9dc5",
+        "placement_phase_names": [],
+        "sequence_definition": {
+          "component_base": 404,
+          "resource_field_offset": 68,
+          "resource_tag": "80d4cb11",
+          "duration_field_offset": 72,
+          "duration": 3.8350000381469727,
+          "mode_field_offset": 84,
+          "mode": 1,
+          "semantics_evidence": "progress_logs/2026-09-17-sequence-clock-consumer.md",
+          "target_in_verified_cohort": false,
+          "target_class": null,
+          "target_sha256": null,
+          "resource_word": "80d4cb11",
+          "reference_state": "tag_reference_outside_verified_cohort"
+        }
+      },
+      {
+        "object_tag": "80d4c9b6",
+        "object_sha256": "c2a0aeab3db55eba1ef66d351ba9f2c323b68d02b352293fec21298abc120c99",
+        "config_tag": "80d4caff",
+        "config_sha256": "1e5284772e6a65428320e6e0b7b8a116dd990a354d176a318cf20ab1fb3c0565",
+        "descriptor_offset": 404,
+        "component_class": "808026b9",
+        "placed_tag": "80d4cad2",
+        "placement_map": -1,
+        "placement_phase_hash": "811c9dc5",
+        "placement_phase_names": [],
+        "sequence_definition": {
+          "component_base": 404,
+          "resource_field_offset": 68,
+          "resource_tag": "80d4cb11",
+          "duration_field_offset": 72,
+          "duration": 3.8350000381469727,
+          "mode_field_offset": 84,
+          "mode": 1,
+          "semantics_evidence": "progress_logs/2026-09-17-sequence-clock-consumer.md",
+          "target_in_verified_cohort": false,
+          "target_class": null,
+          "target_sha256": null,
+          "resource_word": "80d4cb11",
+          "reference_state": "tag_reference_outside_verified_cohort"
+        }
+      },
+      {
+        "object_tag": "80d4c9c6",
+        "object_sha256": "ad1c08d38151126d991d16da8f4cd686c7e3bd294a5287892a20a16ab564aec7",
+        "config_tag": "80d4caff",
+        "config_sha256": "1e5284772e6a65428320e6e0b7b8a116dd990a354d176a318cf20ab1fb3c0565",
+        "descriptor_offset": 404,
+        "component_class": "808026b9",
+        "placed_tag": "80d4cad2",
+        "placement_map": -1,
+        "placement_phase_hash": "811c9dc5",
+        "placement_phase_names": [],
+        "sequence_definition": {
+          "component_base": 404,
+          "resource_field_offset": 68,
+          "resource_tag": "80d4cb11",
+          "duration_field_offset": 72,
+          "duration": 3.8350000381469727,
+          "mode_field_offset": 84,
+          "mode": 1,
+          "semantics_evidence": "progress_logs/2026-09-17-sequence-clock-consumer.md",
+          "target_in_verified_cohort": false,
+          "target_class": null,
+          "target_sha256": null,
+          "resource_word": "80d4cb11",
+          "reference_state": "tag_reference_outside_verified_cohort"
+        }
+      }
+    ],
+    "components": [
+      {
+        "index": 0,
+        "resource": "80aad783",
+        "layout": {
+          "initial_state": {
+            "offset": 60,
+            "schema": "8080080f"
+          },
+          "runtime": {
+            "offset": 80,
+            "schema": "80800660"
+          },
+          "definition": {
+            "offset": 148,
+            "schema": "80800617"
+          },
+          "interfaces": [
+            {
+              "offset": 80,
+              "schema": "80800660",
+              "unknown_08": 1
+            }
+          ]
+        },
+        "payload_unresolved": true
+      },
+      {
+        "index": 1,
+        "resource": "80d4cb20",
+        "layout": {
+          "initial_state": {
+            "offset": 60,
+            "schema": "8080043f"
+          },
+          "runtime": {
+            "offset": 80,
+            "schema": "8080079a"
+          },
+          "definition": {
+            "offset": 632,
+            "schema": "80800610"
+          },
+          "interfaces": [
+            {
+              "offset": 80,
+              "schema": "8080079a",
+              "unknown_08": 65539
+            }
+          ]
+        },
+        "events": {
+          "triggers": [
+            {
+              "index": 0,
+              "offset": 1032,
+              "schema": "808007b0",
+              "name_hash": "811c9dc5",
+              "dispatch_kind": 0,
+              "delay_seconds": [
+                0.0,
+                0.0
+              ],
+              "duration_seconds": [
+                3.8350000381469727,
+                3.8350000381469727
+              ],
+              "unknown_04": "ff00ffff",
+              "flags_08": "00000000",
+              "unknown_1d": "000000",
+              "children": [
+                {
+                  "group": "one_shots",
+                  "index": 0,
+                  "unknown_01": 0
+                }
+              ]
+            }
+          ],
+          "sustained": [],
+          "one_shots": [
+            {
+              "index": 0,
+              "offset": 1144,
+              "schema": "808007aa",
+              "name_hash": "522ade5e",
+              "dispatch_kind": 5,
+              "delay_seconds": [
+                0.0,
+                0.0
+              ],
+              "duration_seconds": [
+                3.8350000381469727,
+                3.8350000381469727
+              ],
+              "unknown_04": "00000000",
+              "flags_08": "00000000",
+              "unknown_1d": "000000",
+              "unknown_20": "efcd14be",
+              "audio_subtitle_fields": [
+                {
+                  "role": "primary",
+                  "offset": 1180,
+                  "audio_resource": "80d4cb2f",
+                  "string_bank": "80d4cb34",
+                  "string_hash": "522ade5e",
+                  "audio_descriptor": {
+                    "resource": "80d4cb2f",
+                    "identifier": "522ade5e",
+                    "unknown_08": "811c9dc5",
+                    "payload_reference_words_unresolved": [
+                      {
+                        "offset": 28,
+                        "word": "80d520d2"
+                      },
+                      {
+                        "offset": 32,
+                        "word": "80d520d3"
+                      }
+                    ],
+                    "payload_array_words_unresolved": [
+                      "80d520d5"
+                    ]
+                  },
+                  "subtitle": {
+                    "bank": "80d4cb34",
+                    "language": "english",
+                    "language_resource": "80d54092",
+                    "hash": "522ade5e",
+                    "resolved": true,
+                    "text_sha256": "c68b29a06520c26f56ae93de49ad314e90d66cacb01b126eacdc544ff93d5d3b",
+                    "character_count": 70,
+                    "text": "Lots of movement, all around us!\u00a0The Princes are coming for the Sword."
+                  }
+                },
+                {
+                  "role": "alternate",
+                  "offset": 1192,
+                  "audio_resource": "ffffffff",
+                  "string_bank": "ffffffff",
+                  "string_hash": "811c9dc5",
+                  "audio_descriptor": null,
+                  "subtitle": null
+                }
+              ],
+              "selection_policy_unresolved": true
+            }
+          ],
+          "inputs": []
+        }
+      }
+    ],
+    "source_provenance": {
+      "source": "installed package block-verified presentation exports",
+      "bundle_sha256": "834d72e0d7b35f544133d53454cd965a04f7715e4459c85f698bc5a9f55afdd5"
+    },
+    "event_anchor": "qualified practice cohort completion immediately before earned Prince1"
+  }
+]

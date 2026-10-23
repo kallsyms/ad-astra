@@ -1,0 +1,257 @@
+--- a/v2/internal/game/scripts/gardens_spire.js
++++ b/v2/internal/game/scripts/gardens_spire.js
+@@ -1,11 +1,20 @@
+ (function(ctx) {
+     var common = AuthoredStrikeCommon;
++    var towerScanCue = "seq_d_o1_s08";
++    var eyeScanCue = "seq_d_o3_s08";
++    var ambushReleaseCues = {
++        "ambush-2": "seq_wave_announce2",
++        "ambush-3": "seq_wave_announce3"
++    };
++    var bossWaveAHealth = 11;
++    var bossWaveBHealth = 6;
+     var groups = {
+         "ambush-1": ["sq_wave_1_b"],
+         "ambush-2": ["sq_wave_2_a", "sq_wave_2_b"],
+-        "ambush-3": ["sq_wave_3_a", "sq_wave_3_b", "sq_miniboss", "sq_miniboss_backup", "sq_miniboss_backup2"],
++        "ambush-3": ["sq_wave_3_a", "sq_wave_3_b"],
+         preboss: ["sq_preboss1", "sq_preboss2", "sq_preboss3", "sq_preboss4", "sq_preboss5", "sq_preboss6"]
+     };
++    var postGate = ["sq_miniboss", "sq_miniboss_backup"];
+     var firstActors = ["wave1-psion1", "wave1-psion2", "wave1-leg1", "wave1-leg2"];
+     function effect(id) { ctx.emit("encounter.activate", {id: id}); }
+     function objective(id) { ctx.emit("objective.activate", {id: id}); }
+@@ -16,6 +25,10 @@
+         }
+         ctx.state.phase = phase;
+         effect(encounter);
++        // e002/e030 co-publish these controllers with the wave demand.
++        // Durable intent survives refresh, checkpoint retry and scene reentry;
++        // the client owns media selection and playback after this release.
++        if (ambushReleaseCues[encounter]) common.presentation(ctx, ambushReleaseCues[encounter]);
+         objective(target);
+     }
+     function allCleared(stage) {
+@@ -36,6 +49,10 @@
+             else if (!ctx.state.clearedAmbushes["2"]) project("ambush-2", "ambush-2", "ambush");
+             else if (!ctx.state.clearedAmbushes["3"]) project("ambush-3", "ambush-3", "ambush");
+             else project("gate", "gate", "gate");
++        } else if (ctx.state.scene === "gatehouse" && ctx.state.gateScanned) {
++            // Optional post-gate demand is issued once by the owned action.
++            // Restore doors/navigation without recreating killed combatants.
++            project("reach-warbase", "travel", "warbase");
+         } else if (ctx.state.scene === "warbase" && ctx.state.gateScanned) {
+             if (!ctx.state.warbaseReached) project("warbase", "warbase", "warbase");
+             else if (!ctx.state.prebossCleared) project("preboss", "preboss", "preboss");
+@@ -128,18 +145,19 @@
+         if (ctx.state.scene === "mesa" && ctx.state.phase === "tower" && event.name === "tower" &&
+             ctx.state.rubiconReached && ctx.state.mesaReached && !ctx.state.towerScanned) {
+             ctx.state.towerScanned = true;
+-            AuthoredStrikeCommon.presentation(ctx, "seq_d_o1_s08");
++            common.presentation(ctx, towerScanCue);
+             choose("reach-gatehouse", "travel", "gatehouse");
+         } else if (ctx.state.scene === "gatehouse" && ctx.state.phase === "gate" && event.name === "gate" &&
+             ctx.state.clearedAmbushes["1"] && ctx.state.clearedAmbushes["2"] && ctx.state.clearedAmbushes["3"] && !ctx.state.gateScanned) {
+             ctx.state.gateScanned = true;
+-            effect("gate");
++            effect("post-gate");
+             choose("reach-warbase", "travel", "warbase");
+         } else if (ctx.state.scene === "warbase" && ctx.state.phase === "wake" && event.name === "wake" &&
+             ctx.state.prebossCleared && ctx.state.ascended && !ctx.state.wakeScanned) {
+             ctx.state.wakeScanned = true;
+             choose("primus", "primus", "primus");
+-            AuthoredStrikeCommon.presentation(ctx, "seq_d_o3_s08");
++            common.presentation(ctx, eyeScanCue);
++
+         } else if (ctx.state.scene === "warbase" && ctx.state.phase === "claim" && event.name === "claim" &&
+             ctx.state.wakeScanned && ctx.state.primusDefeated && !ctx.state.claimScanned) {
+             ctx.state.claimScanned = true;
+@@ -151,6 +169,13 @@
+     });
+     ctx.on("strike.squad", function(event) {
+         var stage = ctx.state.phase;
++        if (ctx.state.scene === "gatehouse" && ctx.state.gateScanned && postGate.indexOf(event.name) >= 0) {
++            // Retire earned optional quotas, but never make travel depend on
++            // their deaths or reissue their full demand on a refresh/reopen.
++            if (ctx.state.clearedGroups[event.name] !== true && common.observeSquad(ctx, event))
++                ctx.state.clearedGroups[event.name] = true;
++            return;
++        }
+         if (!groups[stage] || groups[stage].indexOf(event.name) < 0 || !common.observeSquad(ctx, event)) return;
+         ctx.state.clearedGroups[event.name] = true;
+         if (stage.indexOf("ambush-") === 0) finishAmbush(stage);
+@@ -169,11 +194,11 @@
+         if (boss && health !== null && health > 0) {
+             // Retail health milestones are projected from fresh quantized
+             // native vitality; no timer or assumed damage starts a wave.
+-            if (health <= 11 && !ctx.state.bossWaveA) {
++            if (health <= bossWaveAHealth && !ctx.state.bossWaveA) {
+                 ctx.state.bossWaveA = true;
+                 effect("boss-wave-a");
+             }
+-            if (health <= 6 && !ctx.state.bossWaveB) {
++            if (health <= bossWaveBHealth && !ctx.state.bossWaveB) {
+                 ctx.state.bossWaveB = true;
+                 effect("boss-wave-b");
+             }
+--- a/v2/internal/game/gardens_spire_definition.go
++++ b/v2/internal/game/gardens_spire_definition.go
+@@ -13,7 +13,7 @@
+ 		Activity: "gardens-spire", Source: AuthoredStrikeScript(gardensSpireSource),
+ 		Commands: []CommandCapability{
+ 			{Type: "objective.activate", Names: []string{"rubicon", "mesa", "tower", "gatehouse", "wall", "ambush", "gate", "warbase", "preboss", "ascend", "wake", "primus", "claim"}},
+-			{Type: "encounter.activate", Names: []string{"presentation/seq_d_o1_s08", "presentation/seq_d_o3_s08", "travel", "refresh", "rubicon", "mesa", "tower", "gatehouse", "wall", "ambush-1", "ambush-2", "ambush-3", "gate", "exit", "warbase", "bridge", "preboss", "ascend", "wake", "primus", "boss-wave-a", "boss-wave-b", "claim", "finished"}},
++			{Type: "encounter.activate", Names: []string{"presentation/seq_d_o1_s08", "presentation/seq_d_o3_s08", "presentation/seq_wave_announce2", "presentation/seq_wave_announce3", "travel", "refresh", "rubicon", "mesa", "tower", "gatehouse", "wall", "ambush-1", "ambush-2", "ambush-3", "post-gate", "gate", "exit", "warbase", "bridge", "preboss", "ascend", "wake", "primus", "boss-wave-a", "boss-wave-b", "claim", "finished"}},
+ 			{Type: "activity.stats", Names: []string{"current"}},
+ 			{Type: "activity.complete", Names: []string{"gardens-spire"}},
+ 			{Type: "activity.results", Names: []string{"gardens-spire"}},
+--- a/v2/internal/bap/gardens_spire.go
++++ b/v2/internal/bap/gardens_spire.go
+@@ -8,11 +8,13 @@
+ )
+ 
+ const (
+-	gardensSpireMission   uint32 = 0x33ccb0f0
+-	gardensSpireNarrative uint32 = 0x3d68033c
+-	gardensSpireMesa      uint32 = 0x77e0c26a
+-	gardensSpireGatehouse uint32 = 0xdb9e22b4
+-	gardensSpireWarbase   uint32 = 0xf305afe6
++	gardensSpireMission     uint32 = 0x33ccb0f0
++	gardensSpireNarrative   uint32 = 0x3d68033c
++	gardensSpireMesa        uint32 = 0x77e0c26a
++	gardensSpireGatehouse   uint32 = 0xdb9e22b4
++	gardensSpireWarbase     uint32 = 0xf305afe6
++	gardensSpireWave2Source int16  = 94
++	gardensSpireWave3Source int16  = 95
+ )
+ 
+ var marsGardensSpireActivity = DirectorSelection{ActivityHash: 0x53ad8480, ActivityType: directorActivityTypeStory}
+@@ -184,6 +186,14 @@
+ 	if err != nil {
+ 		return nil, nil, err
+ 	}
++	if scene.MapBubble == 9 && scene.StateIndex == 0 {
++		stopped, err := stoppedSequenceInitialCommands(scene, gardensSpireGatehouse,
++			"seq_wave_announce2", "seq_wave_announce3")
++		if err != nil {
++			return nil, nil, err
++		}
++		commands = append(commands, stopped...)
++	}
+ 	for _, actor := range gardensSpireFixedActors {
+ 		if actor.Map == scene.MapBubble {
+ 			commands = append(commands, storySensorCommand{Role: 1, Registry: actor.Registry,
+@@ -291,6 +301,25 @@
+ }
+ 
+ func gardensSpireEffects(command game.Command, snapshot map[string]any) ([]storySensorCommand, error) {
++	if command.Type == "encounter.activate" {
++		name, point := "", int16(0)
++		switch command.Objective {
++		case "presentation/seq_wave_announce2":
++			name, point = "seq_wave_announce2", gardensSpireWave2Source
++		case "presentation/seq_wave_announce3":
++			name, point = "seq_wave_announce3", gardensSpireWave3Source
++		}
++		if name != "" {
++			cue := primarySequenceCommand(gardensSpireGatehouse, name, 0)
++			state := cue.State.(SequenceSensorState)
++			// e002/e030: context references, separate from marker0 and the
++			// empty argument vector. Retain the witnessed reference without
++			// claiming its spatial/audio meaning or treating it as a gate.
++			state.Source = SensorReference{gardensSpireGatehouse, 44, point}
++			cue.State = state
++			return []storySensorCommand{cue}, nil
++		}
++	}
+ 	if commands, handled, err := venusMarsPresentationCommands(0x3d68033c, command); handled {
+ 		return commands, err
+ 	}
+@@ -302,13 +331,16 @@
+ 		if err != nil {
+ 			return nil, err
+ 		}
+-		if (command.Objective == "primus" || command.Objective == "claim" || command.Objective == "refresh") &&
+-			snapshot["scene"] == "warbase" && snapshot["prebossCleared"] == true &&
++		// Music is earned steady state, restored independently of one-shot VO.
++		if snapshot["scene"] == "warbase" && snapshot["prebossCleared"] == true &&
+ 			snapshot["ascended"] == true && snapshot["wakeScanned"] == true {
+-			// Ordinary197's owned wake input changes the existing music mask
+-			// 1 to 3 without restarting it. The preceding mask1 start remains
+-			// outside this bounded policy; restoration retains the earned mask.
+-			commands = append([]storySensorCommand{primarySequenceCommand(gardensSpireNarrative, "seq_music_warbase", 0, 3)}, commands...)
++			cue := primarySequenceCommand(gardensSpireNarrative, "seq_music_warbase", 0)
++			state := cue.State.(SequenceSensorState)
++			// Retail f59857 allows choices 0+1 with retained marker/start tick.
++			// Preserve shared age policy; native eligibility/playback stays client-owned.
++			state.Arguments = append(state.Arguments[:0], 3)
++			cue.State = state
++			commands = append(commands, cue)
+ 		}
+ 		return commands, nil
+ 	default:
+--- a/v2/internal/bap/gardens_spire_population.go
++++ b/v2/internal/bap/gardens_spire_population.go
+@@ -2,8 +2,9 @@
+ 
+ import "fmt"
+ 
+-// Source selectors/AI rows are distinct. Their assignments and finite counts
+-// reconstruct ordinary197; candidate tiers are alternatives, never quotas.
++// Source selectors/AI rows are distinct. Iron Line wave-2/3 and miniboss
++// counts below are capture-informed ordinary-retail demand, not video-derived.
++// Other counts remain inherited policy, not decoded from tiers/placements.
+ var gardensSpireCohorts = map[string]missionEncounter{
+ 	"ambush-1": {9, gardensSpireGatehouse, "obj_gatehouse_m05", []missionEncounterGroup{
+ 		{"sq_wave_1_a", 2, 0, []int16{0, 0, 0, 0}},
+@@ -11,14 +12,20 @@
+ 	}},
+ 	"ambush-2": {9, gardensSpireGatehouse, "obj_gatehouse_m05", []missionEncounterGroup{
+ 		{"sq_wave_2_a", 5, 2, []int16{2, 2}},
+-		{"sq_wave_2_b", 6, 3, []int16{1, 2}},
++		{"sq_wave_2_b", 6, 3, []int16{1, 3}},
+ 	}},
+ 	"ambush-3": {9, gardensSpireGatehouse, "obj_gatehouse_m05", []missionEncounterGroup{
+ 		{"sq_wave_3_a", 8, 4, []int16{2, 2}},
+-		{"sq_wave_3_b", 9, 5, []int16{1, 2, 2}},
++		{"sq_wave_3_b", 9, 5, []int16{1, 1, 2}},
++	}},
++	// Ordinary post-gate cohort: release only from the admitted gate action.
++	// Optional for travel; no repeated demand on refresh or scene recovery.
++	"post-gate": {9, gardensSpireGatehouse, "obj_gatehouse_m05", []missionEncounterGroup{
+ 		{"sq_miniboss", 11, 6, []int16{1}},
+ 		{"sq_miniboss_backup", 10, 7, []int16{1, 1}},
+-		{"sq_miniboss_backup2", 10, 7, []int16{1, 1, 1}},
++		// No positive request in the bounded ordinary capture. Retain the
++		// binding/assignment; activation in other runs or variants is unknown.
++		{"sq_miniboss_backup2", 10, 7, []int16{0, 0, 0}},
+ 	}},
+ 	"exit": {9, gardensSpireGatehouse, "obj_gatehouse_m05", []missionEncounterGroup{
+ 		{"sq_exit_a", 12, 8, []int16{2, 1}},
+@@ -57,7 +64,7 @@
+ 	}},
+ }
+ 
+-var gardensSpireCohortOrder = []string{"ambush-1", "ambush-2", "ambush-3", "exit", "bridge", "preboss", "primus", "boss-wave-a", "boss-wave-b"}
++var gardensSpireCohortOrder = []string{"ambush-1", "ambush-2", "ambush-3", "post-gate", "exit", "bridge", "preboss", "primus", "boss-wave-a", "boss-wave-b"}
+ 
+ type gardensSpireFixedActor struct {
+ 	ID, Name, Squad  string
+@@ -255,13 +262,9 @@
+ 		}
+ 		return append(commands, batch...), nil
+ 	}
+-	if id == "gate" && snapshot["gateScanned"] == true {
+-		batch, err := gardensSpireCohortCommands("exit", snapshot)
+-		if err != nil {
+-			return nil, err
+-		}
+-		commands = append(commands, batch...)
+-	}
++	// sq_exit_* remain authored bindings with inherited counts, but this
++	// bounded ordinary path has no witnessed activation for them. The gate
++	// action releases post-gate instead; refresh/recovery adds no population.
+ 	switch id {
+ 	case "travel", "refresh", "rubicon", "mesa", "tower", "gatehouse", "wall", "gate", "warbase", "ascend", "wake", "claim", "finished":
+ 		return commands, nil

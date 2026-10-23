@@ -13,6 +13,7 @@ const (
 	nexusRegistry         uint32 = 0x0a302429
 	nexusUpperRegistry    uint32 = 0x97438d09
 	nexusEntranceRegistry uint32 = 0x9cf47ad5
+	nexusDialogueRegistry uint32 = 0xa8608b10
 	// Native C12 takes initializer80801333+10 through actor runtime+38.
 	nexusSekrionCombatant uint32 = 0x04d9ce0e
 	nexusEngineeringScene int32  = 7 * 8
@@ -29,7 +30,7 @@ func nexusActivityDefinition(node int16, level uint8) activityDefinition {
 		Kind: "nexus", Catalog: "nexus", WorldCatalog: "venus_world", Destination: "venus",
 		RespawnRestriction: nexusRespawnRestrictionPolicy(),
 		MissionLevel:       level, StoryProtocol: true, PrimaryHostsPrivateGlobals: true,
-		PrimaryHostsPrivateAreas: true, Completes: true, Mission: spec.adapter(),
+		PrimaryHostsPrivateAreas: true, Completes: true, Mission: nexusRecoveryAdapter(spec.adapter()),
 		Global: ActivityGlobalDefinition{
 			ActivityIdentifier: "venus_portal_1", BubbleCount: 29, DisabledBubbles: []int{14, 19},
 			// The guide establishes Ishtar Commons; a named spawn group remains
@@ -82,9 +83,11 @@ func nexusSpec() authoredStrikeSpec {
 			ID: "optional:" + group.Name, Registry: group.Registry, Name: group.Name, Family: 1})
 	}
 	ruins.Bindings = append(ruins.Bindings, authoredStrikeBinding{ID: "sekrion", Registry: nexusRegistry,
-		Name: "ruins_phase.sq_boss__ultra_hydra", Family: 2, CombatantHash: nexusSekrionCombatant})
+		Name: "ruins_phase.sq_boss__ultra_hydra", Family: 2, CombatantHash: nexusSekrionCombatant, TrackActorAvailability: true})
 	ruins.Bindings = append(ruins.Bindings,
 		authoredStrikeBinding{ID: "upper_ledge", Registry: nexusRegistry, Name: "ruins_phase.pm_enforcer", Family: 28},
+		authoredStrikeBinding{ID: "overlook", Registry: nexusDialogueRegistry,
+			Name: "md_s1_m3_d010_trigger._player_trigger", Family: 29},
 		authoredStrikeBinding{ID: "enforcer", Registry: nexusRegistry, Name: "ruins_phase.sq_boss_enforcer", Family: 1})
 	return authoredStrikeSpec{
 		Catalog: "nexus", Definition: game.NexusDefinition, ResultsPhaseIndex: 4,
@@ -126,10 +129,17 @@ func nexusInitialize(scene packageSceneDefinition) ([]namedSensorInitialState, [
 	if err != nil {
 		return nil, nil, err
 	}
+	music, err := stoppedSequenceInitialCommands(scene, nexusDialogueRegistry, "music01")
+	if err != nil {
+		return nil, nil, err
+	}
+	commands = append(commands, music...)
 	switch scene.MapBubble {
 	case 7:
 		commands = append(commands, nexusDoorInitial())
 	case 27:
+		commands = append(commands, storySensorCommand{Role: 1, Registry: nexusDialogueRegistry,
+			Name: "md_s1_m3_d010_trigger._player_trigger", Family: 29, State: TriggerInitialState{Enabled: true}})
 		commands = append(commands, nexusCommand("ruins_phase.sq_boss__ultra_hydra", 2, ActorSensorState{}),
 			nexusCommand("ruins_phase.ho_invincible", 24, HolderSensorState{Filter: nullSensorReference()}),
 			nexusCommand("ruins_phase.pm_enforcer", 28, PlayerMonitorState{Filter: nullSensorReference()}))
@@ -163,6 +173,25 @@ func nexusEffects(command game.Command, snapshot map[string]any) ([]storySensorC
 		return nexusObjective(command.Objective, snapshot)
 	}
 	if command.Type == "encounter.activate" {
+		switch command.Objective {
+		case "nexus_recover_sekrion":
+			if snapshot["scene"] != "ruins" || snapshot["phase"] != "boss" || snapshot["completed"] == true {
+				return nil, nil
+			}
+			// F2 owns this allocation lifetime independently of its zero-demand
+			// parent. Recovery must not replace surviving support generations.
+			actor := nexusCommand("ruins_phase.sq_boss__ultra_hydra", 2, ActorSensorState{Enabled: true})
+			actor.Restart = true
+			return []storySensorCommand{actor}, nil
+		case "nexus_music_2":
+			return []storySensorCommand{primarySequenceCommand(nexusDialogueRegistry, "music01", 0, 2)}, nil
+		case "nexus_music_4":
+			return []storySensorCommand{primarySequenceCommand(nexusDialogueRegistry, "music01", 0, 4)}, nil
+		case "nexus_music_stop":
+			// The authored secondary bank event selects its ending branch and
+			// owns the delayed stop. Do not reproduce that delay on the server.
+			return []storySensorCommand{stopSequenceCommand(nexusDialogueRegistry, "music01")}, nil
+		}
 		return nexusPopulationForSnapshot(command.Objective, snapshot)
 	}
 	return nil, fmt.Errorf("unsupported Nexus projection %s/%s", command.Type, command.Objective)

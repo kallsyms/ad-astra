@@ -1,0 +1,168 @@
+{
+  "format_version": 1,
+  "hypotheses": [
+    {
+      "id": "f1-survivor-lifetime",
+      "claim": "Unrelated quota/interaction/observer restore must retain surviving F1 generation",
+      "status": "supported",
+      "evidence_ids": [
+        "source:b6cb0732:1:5",
+        "source:b6cb0732:1:7",
+        "test:TestLastRitesAVQuotaAndObserverRetainSurvivors"
+      ],
+      "controller_candidates": [
+        "b6cb0732:1:5",
+        "b6cb0732:1:7"
+      ],
+      "alternatives": [
+        "A committed checkpoint retry deliberately owns a new generation"
+      ],
+      "discriminator": "Removal control restores Restarttrue and actually replenishes survivor",
+      "candidate_change": "ResumeAllocation current positive demand; ordinary zero retirement/committed retry unchanged"
+    },
+    {
+      "id": "coffin-analysis-speech",
+      "claim": "First current published positive partial F63 is a defensible essence-analysis anchor",
+      "status": "supported",
+      "evidence_ids": [
+        "source:6828d1a7:63:35",
+        "video:t0xarbgTlNw:5",
+        "video:1ebh9uGcftk:6",
+        "test:TestLastRitesAVPartialScanUsesPublishedAuthorityDuringFrozenWrites"
+      ],
+      "controller_candidates": [
+        "2879c98c:5:17"
+      ],
+      "alternatives": [
+        "Original activation may be interaction initiation or another progress threshold",
+        "No direct pointer does not exclude indirect native message owner"
+      ],
+      "discriminator": "Original F4/F63 and F5 activation records with native queue owner",
+      "candidate_change": "Once-only current-revision positive scanning partial; completion separate"
+    },
+    {
+      "id": "door-voice",
+      "claim": "Owned door F29:42 and source geometry provide a nearby earned bridge speech anchor",
+      "status": "supported",
+      "evidence_ids": [
+        "source:6828d1a7:29:42",
+        "source:2879c98c:58:32",
+        "video:1ebh9uGcftk:4"
+      ],
+      "controller_candidates": [
+        "2879c98c:5:11"
+      ],
+      "alternatives": [
+        "Original native F58 entry may activate it at a slightly different crossing"
+      ],
+      "discriminator": "Original current trigger and F5 activation trace",
+      "candidate_change": "Qualify deliveredHusk/currentbridge phase, enable source F29, once only"
+    },
+    {
+      "id": "survival-music",
+      "claim": "Clip-qualified A stem supports selected16 during post-coffin combat",
+      "status": "supported",
+      "evidence_ids": [
+        "bank:810960c9",
+        "source:2879c98c:11:26",
+        "audio:t0xarbgTlNw:1341292.wav:0",
+        "audio:t0xarbgTlNw:6969599.wav:0"
+      ],
+      "controller_candidates": [
+        "2879c98c:11:26"
+      ],
+      "alternatives": [
+        "Unknown externalState can affect native audible branch",
+        "Other media aliases can remain possible without full init/globalState"
+      ],
+      "discriminator": "Reference support442\u2013521 lies outside row32 stem trim528.8536+, plus exact native vector capture",
+      "candidate_change": "Complete[16] at earned coffin completion; native intro/playlist quantization retained"
+    },
+    {
+      "id": "music-event-policy",
+      "claim": "Intro1/stealth4/ending32 are reasonable event/arrangement reconstructions",
+      "status": "unresolved",
+      "evidence_ids": [
+        "source:81096088",
+        "bank:810960c9",
+        "video:t0xarbgTlNw:1",
+        "video:1ebh9uGcftk:2",
+        "video:t0xarbgTlNw:9"
+      ],
+      "controller_candidates": [
+        "2879c98c:11:26"
+      ],
+      "alternatives": [
+        "Exact retail selector switches can precede or follow those earned events",
+        "Unselected2/8 may own native silent preparation/stinger roles"
+      ],
+      "discriminator": "Original F11 vectors plus full State/transition context",
+      "candidate_change": "1\u21924\u219216\u219232, no speculative8; same descriptor continuity, explicit0 release"
+    },
+    {
+      "id": "incantation-gap",
+      "claim": "Existing survival-expiry/F28 path does not guarantee a distinct26s incantation window before24",
+      "status": "supported",
+      "evidence_ids": [
+        "source:2879c98c:5:23",
+        "video:t0xarbgTlNw:8",
+        "video:1ebh9uGcftk:9",
+        "test:TestLastRitesAVActualC03InputsWriterAndResults"
+      ],
+      "controller_candidates": [
+        "2879c98c:5:23",
+        "2879c98c:5:24"
+      ],
+      "alternatives": [
+        "Original native performance/queue may trigger earlier or serialize these controllers"
+      ],
+      "discriminator": "Recover original incantation task and native dialogue channel ordering",
+      "candidate_change": "Keep23 gap; no fitted timer/FIFO/gameplay delay"
+    },
+    {
+      "id": "fixed-actor-gap",
+      "claim": "Visible mixed patrols plus F2 placements do not recover every actor/native task activation",
+      "status": "unresolved",
+      "evidence_ids": [
+        "source:b6cb0732:2:12",
+        "source:b6cb0732:40:26",
+        "source:04c4619a:40:72",
+        "video:t0xarbgTlNw:2",
+        "video:1ebh9uGcftk:2"
+      ],
+      "controller_candidates": [
+        "b6cb0732:2:12",
+        "b6cb0732:2:14"
+      ],
+      "alternatives": [
+        "Exact fixed actor AI selector/path could reproduce additional stealth patrols",
+        "Some source rows may belong to detection/failure or scripted performances"
+      ],
+      "discriminator": "Native task/state dispatch plus geometric actor/source disambiguation",
+      "candidate_change": "No bulk actor activation; preserve finite22F1 policy and classify all77 source groups"
+    }
+  ],
+  "runs": [
+    {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "./v2/internal/bap",
+        "./v2/internal/game",
+        "-run",
+        "LastRites|TTKPresentation|StoryResumeAllocation|MusicController",
+        "-count=1"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "test-receipt.json",
+      "result": "202cases/48top-level tests pass; actual encrypted writer/collector/completion and removal controls retained"
+    }
+  ],
+  "remaining_gaps": [
+    "F5 1/4/5/6/7/13/14/16/19/20/23/25 native spatial/queue/variant ownership",
+    "Fixed actors/F40 stealth task/detection/failure cadence and repeating budgets",
+    "F11 unknown externalState, exact null-row roles and audible native acceptance",
+    "No newRPCS3 run; existing native completion acceptance remains separately qualified"
+  ]
+}

@@ -1,4 +1,5 @@
 """Typed component roots, interface views and authored AI interface bindings."""
+import math
 import struct
 
 import package_sensor_catalog as package
@@ -96,6 +97,41 @@ def pointer(blob, field):
     if not 4 <= target < len(blob):
         raise ValueError("component relative pointer outside resource")
     return target
+
+
+def proximity_device(blob, root):
+    """Local unit-proximity device requests, definition80802324/runtime80802635.
+
+    Native query/update00cc2a74/00cc2c98 and independent Winter source spans
+    establish these fields. Hold uses a native clock conversion; do not label
+    its authored value seconds. Position records still require provider binding
+    and owning placement composition before they become world query centers.
+    """
+    if package.word(blob, root - 4) != 0x80802324:
+        raise ValueError("unexpected proximity device definition")
+    enabled = blob[root + 0x78]
+    hold, radius = struct.unpack_from(">2f", blob, root + 0x7c)
+    if enabled not in (0, 1) or not all(math.isfinite(v) for v in (hold, radius)):
+        raise ValueError("invalid proximity device settings")
+    if radius < 0:
+        raise ValueError("negative proximity query radius")
+    positions = []
+    for offset in package.array(blob, root + 0xc0, 0x80800608, 64):
+        transform = struct.unpack_from(">8f", blob, offset + 0x10)
+        if not all(math.isfinite(value) for value in transform):
+            raise ValueError("nonfinite proximity position source")
+        positions.append(dict(
+            offset=offset,
+            rotation_like=list(transform[:4]), offset_like=list(transform[4:]),
+            unknown_words={f"unknown_{i:02x}": f"{package.word(blob, offset + i):08x}"
+                           for i in (*range(0, 0x10, 4), *range(0x30, 0x40, 4))}))
+    return dict(enabled=bool(enabled), authored_hold_value=hold, query_radius=radius,
+                optional_query_volume_offset=pointer(blob, root + 0x84),
+                position_records=positions,
+                native_query="00cc2a74", native_update="00cc2c98",
+                limits="Local requests to a bound device, subject to native guards; "
+                       "not a squad activation predicate, observed door polarity, "
+                       "host-time delay or measured world query center.")
 
 
 def layout(blob, native_types=None):

@@ -1,0 +1,113 @@
+{
+  "format_version": 1,
+  "source_root": "/tmp/d1-story-av-20261022/first-firewall/source",
+  "runs": [
+    {
+      "variant": "before",
+      "script_sha256": "7ff7068b6ee6106c52620e8ff8bc49b3b32df3742bff0e1108e9e187b1fc83f6",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "TestFirstFirewallAVMusicRetainsCompleteSpatialMaskAndReplacementAge|TestFirstFirewallAVOnlyQualifiedTerminalPublishesPowerSoundAndEnding|TestFirstFirewallAVRuntimeDriver",
+        "-count=1",
+        "-v"
+      ],
+      "returncode": 1,
+      "log": "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/first-firewall/control-before.log",
+      "log_sha256": "bd373e4a0d4ca8a93f2ce3d90a9705a4c75f2b6b89bffa4bf81e19169d64e673",
+      "runtime": "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/first-firewall/runtime-before.json",
+      "runtime_sha256": "c11c057dba2db575e511d7fd3fb6c3b8cb826b4210ec762b2330f6d031af0084",
+      "gameplay_checks": {
+        "completion_once": true,
+        "results": true,
+        "results_once": true
+      }
+    },
+    {
+      "variant": "removed-music",
+      "script_sha256": "5fcd2437d8fa6d5ee418dcc792a69d00484b902da95d38ab5fa3a4329faf78d4",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "TestFirstFirewallAVMusicRetainsCompleteSpatialMaskAndReplacementAge|TestFirstFirewallAVOnlyQualifiedTerminalPublishesPowerSoundAndEnding|TestFirstFirewallAVRuntimeDriver",
+        "-count=1",
+        "-v"
+      ],
+      "returncode": 1,
+      "log": "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/first-firewall/control-removed-music.log",
+      "log_sha256": "1539604bceb9d94145fff36251f72ff4edab7a8e08782dba6fe226090fb5d615",
+      "runtime": "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/first-firewall/runtime-removed-music.json",
+      "runtime_sha256": "2132e2e065a0fbf1cfb54564cad684c9adff2ca51832c120b964da798ba29698",
+      "gameplay_checks": {
+        "completion_once": true,
+        "results": true,
+        "results_once": true
+      }
+    },
+    {
+      "variant": "early-light",
+      "script_sha256": "5e18a5bd9c337ad947997e7e364556b0fb2274643c73685b3e064fd12d3b8fc0",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "TestFirstFirewallAVMusicRetainsCompleteSpatialMaskAndReplacementAge|TestFirstFirewallAVOnlyQualifiedTerminalPublishesPowerSoundAndEnding|TestFirstFirewallAVRuntimeDriver",
+        "-count=1",
+        "-v"
+      ],
+      "returncode": 1,
+      "log": "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/first-firewall/control-early-light.log",
+      "log_sha256": "52fb6a6030ceb53d9fe348d3bb7ab2a68d8130337982f0dc9c63ff4987537ffd",
+      "runtime": "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/first-firewall/runtime-early-light.json",
+      "runtime_sha256": "2156f37461deffafa03d66f1dc038975f803e45d982944e24b455de9b5644773",
+      "gameplay_checks": {
+        "completion_once": true,
+        "results": true,
+        "results_once": true
+      }
+    },
+    {
+      "variant": "final",
+      "script_sha256": "2cd9abd8c1953e4b70372c86f91c5fc48df2dec46af15c33b937408871a0c9d2",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "TestFirstFirewallAVMusicRetainsCompleteSpatialMaskAndReplacementAge|TestFirstFirewallAVOnlyQualifiedTerminalPublishesPowerSoundAndEnding|TestFirstFirewallAVRuntimeDriver",
+        "-count=1",
+        "-v"
+      ],
+      "returncode": 0,
+      "log": "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/first-firewall/control-final.log",
+      "log_sha256": "4931b224f634118827dd6120d27e717f2ff7da3b412c9464242331fc88678b12",
+      "runtime": "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/first-firewall/runtime-final.json",
+      "runtime_sha256": "37568e0156dafb0b12a5d280adb7f776eb098905f3669129ae0d8a88d3e38902",
+      "gameplay_checks": {
+        "completion_once": true,
+        "results": true,
+        "results_once": true
+      }
+    }
+  ],
+  "final_source_restored": true,
+  "limits": [
+    "Presentation controls share the unchanged actual registered gameplay driver.",
+    "Cohort/boss inputs are declared decoder-boundary contracts; synthetic clocks have no video registration."
+  ],
+  "unchanged_tested_source_hashes": {
+    "v2/internal/bap/first_firewall_av_test.go": "ea8d3333f04b91e2fbe2ae9a2f2f2886fd7457d92622e2fd1392796801605b2e",
+    "v2/internal/game/first_firewall_definition.go": "bbab1c209ee686c694763a592f66ade7c1892c666656aa8c7e1ebb5528a8eff1",
+    "v2/internal/bap/first_firewall.go": "004b9da32c546117cdd9ba55180f007c8bff03cb2c83f898f9423781445a3494",
+    "v2/internal/bap/mission_presentation.go": "358af68f88b15223a107b0c2c4191823e6dc2dabeb6a08f49fe8626a20912870",
+    "v2/internal/bap/mission_presentation_commands.go": "cb51189de7b17e8b97575fb2fbce516fc437d7e12ba57f4b3b50731de0afc687",
+    "v2/internal/bap/story_projection.go": "c5cdb633d842c610dbc6a2a16b05598c1399f6f7a2ecbb7c4dfb94ca001e1e56",
+    "v2/internal/bap/authored_strike_capture.go": "79edfcf3ab24d6bd356af775e6515e9461e716e6aa5e0a305aa99beb1f5bbca2",
+    "v2/internal/bap/checkpoint_object_lifetime.go": "68804f56c82f4042ad85b52e8fdcc2f534f0c8c499395705e8a0d626cf6c5eaa"
+  }
+}

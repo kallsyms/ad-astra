@@ -1,0 +1,50 @@
+// Archive-only source inspector, installed temporarily as a _test.go in the
+// isolated source scratch. It uses production decoders and creates no mission.
+package bap
+
+import (
+	"encoding/hex"
+	"encoding/json"
+	"os"
+	"testing"
+)
+
+func TestInspectOriginalSpireWarbaseInputs(t *testing.T) {
+	raw, err := os.ReadFile("/mnt/nas/srv/tmp/d1-story-av-20261022/assets/gardens-spire/warbase-inputs.json")
+	if err != nil { t.Fatal(err) }
+	var inputs []struct {
+		Frame int `json:"frame"`
+		Time int64 `json:"capture_time_us"`
+		Kind int `json:"kind"`
+		Hex string `json:"schema_hex"`
+	}
+	if err := json.Unmarshal(raw, &inputs); err != nil { t.Fatal(err) }
+	for _, input := range inputs {
+		body, err := hex.DecodeString(input.Hex)
+		if err != nil { t.Fatal(err) }
+		row := map[string]any{"frame": input.Frame, "capture_time_us": input.Time}
+		if input.Kind == 18 {
+			incident, err := DecodeStoryIncident(body)
+			if err != nil { t.Fatalf("frame%d incident: %v", input.Frame, err) }
+			if trigger, err := DecodeTriggerIncident(incident); err == nil {
+				row["trigger"] = trigger
+			} else if interaction, err := DecodeInteractionIncident(incident); err == nil {
+				row["interaction"] = interaction
+			} else { continue }
+		} else {
+			update, err := DecodeStorySense(body)
+			if err != nil { t.Fatalf("frame%d sense: %v", input.Frame, err) }
+			var records []StorySenseRecord
+			for _, record := range update.Records {
+				if record.Sensor.Key == gardensSpireWarbase && record.Sensor.Variant == 2 && record.Sensor.Index == 26 {
+					records = append(records, record)
+				}
+			}
+			if len(records) == 0 { continue }
+			row["primus_sense"] = records
+		}
+		encoded, err := json.Marshal(row)
+		if err != nil { t.Fatal(err) }
+		t.Log("SPIRE_RETAIL_INPUT_JSON " + string(encoded))
+	}
+}

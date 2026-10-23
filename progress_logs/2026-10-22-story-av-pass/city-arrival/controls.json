@@ -1,0 +1,145 @@
+{
+  "status": "three_asserting_controls_and_one_nonasserting_redundant_gate_baseline_restored",
+  "controls": [
+    {
+      "name": "unwritten-load-bypass",
+      "run": "^TestCitySecondMovieUsesAppliedLoadAcknowledgement$",
+      "exit_code": 0,
+      "original_source_sha256": "eae6da8d501f77b66ec2c3b7ee8527b61dd0bb9c268d863fa239a1f05e4e946b",
+      "mutant_source_sha256": "8bd8fc9a092443810933f7d47c4e32365880043ebef9d68cd1245010f7ae6c3c",
+      "source_path": "v2/internal/bap/city_arrival.go",
+      "replacement": {
+        "before": "if core.Publication.loadPending() {\n\t\treturn changed, nil\n\t}",
+        "after": "if false {\n\t\treturn changed, nil\n\t}"
+      },
+      "log": "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/city-arrival/unwritten-load-bypass.jsonl",
+      "log_sha256": "ecb7bf4cd6a8c2585725562f81fba719eacd3e19c78dba57547564e3c4764e48",
+      "failures": [],
+      "assertion_outputs": [],
+      "claim": "nonasserting; redundant upstream/publication guards preserve behavior"
+    },
+    {
+      "name": "current-c24-bypass",
+      "run": "^TestCityArrivalAVWrittenLoadWaitsForCurrentAcknowledgement$",
+      "exit_code": 1,
+      "original_source_sha256": "eae6da8d501f77b66ec2c3b7ee8527b61dd0bb9c268d863fa239a1f05e4e946b",
+      "mutant_source_sha256": "474cc74a5aeff9b4434fd9ca11c4059f33789358da5bc82d214c5332f6587cec",
+      "source_path": "v2/internal/bap/city_arrival.go",
+      "replacement": {
+        "before": "started = state.StartAcknowledged",
+        "after": "started = true"
+      },
+      "log": "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/city-arrival/current-c24-bypass.jsonl",
+      "log_sha256": "eca2f28867613517a98944ac6d5d8fa7031601359dc1dd4a5dd7d6ee4359a432",
+      "failures": [
+        {
+          "Time": "2026-10-23T02:16:51.191543344Z",
+          "Action": "fail",
+          "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+          "Test": "TestCityArrivalAVWrittenLoadWaitsForCurrentAcknowledgement",
+          "Elapsed": 1.04
+        },
+        {
+          "Time": "2026-10-23T02:16:51.208908834Z",
+          "Action": "fail",
+          "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+          "Elapsed": 1.2469999999999999
+        }
+      ],
+      "assertion_outputs": [
+        "city_arrival_av_test.go:72: written load/unrelated traffic started fly-in before its current C24"
+      ],
+      "claim": "intended assertion fails"
+    },
+    {
+      "name": "retirement-receipt-bypass",
+      "run": "^TestCityPhaseAnnouncementReceiptAndRecovery$",
+      "exit_code": 1,
+      "original_source_sha256": "eae6da8d501f77b66ec2c3b7ee8527b61dd0bb9c268d863fa239a1f05e4e946b",
+      "mutant_source_sha256": "45aba3cf109418270d3fb0b4779491198be439dbbb9aa5199bd107490d77bce7",
+      "source_path": "v2/internal/bap/city_arrival.go",
+      "replacement": {
+        "before": "if changed {\n\t\tcore.observeCityState(key, state.Movies[phase])\n\t}",
+        "after": "if changed {\n\t\tif phase == 0 && state.Movies[phase].Phase == CinematicRetired { state.continuation = cityNextScene }\n\t\tcore.observeCityState(key, state.Movies[phase])\n\t}"
+      },
+      "log": "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/city-arrival/retirement-receipt-bypass.jsonl",
+      "log_sha256": "6b867d947760b26ccbb71296d815a32fbd30de27726a41951e2996b517826494",
+      "failures": [
+        {
+          "Time": "2026-10-23T02:17:16.541339542Z",
+          "Action": "fail",
+          "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+          "Test": "TestCityPhaseAnnouncementReceiptAndRecovery/failed_retry",
+          "Elapsed": 1.07
+        },
+        {
+          "Time": "2026-10-23T02:17:16.574727027Z",
+          "Action": "fail",
+          "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+          "Test": "TestCityPhaseAnnouncementReceiptAndRecovery/late_success",
+          "Elapsed": 0.03
+        },
+        {
+          "Time": "2026-10-23T02:17:16.606825108Z",
+          "Action": "fail",
+          "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+          "Test": "TestCityPhaseAnnouncementReceiptAndRecovery/replacement",
+          "Elapsed": 0.03
+        },
+        {
+          "Time": "2026-10-23T02:17:16.606842058Z",
+          "Action": "fail",
+          "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+          "Test": "TestCityPhaseAnnouncementReceiptAndRecovery",
+          "Elapsed": 1.14
+        },
+        {
+          "Time": "2026-10-23T02:17:16.62477804Z",
+          "Action": "fail",
+          "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+          "Elapsed": 1.34
+        }
+      ],
+      "assertion_outputs": [
+        "city_publication_test.go:54: phase announcement lost event/load ordering",
+        "city_publication_test.go:54: phase announcement lost event/load ordering",
+        "city_publication_test.go:54: phase announcement lost event/load ordering"
+      ],
+      "claim": "intended assertion fails"
+    },
+    {
+      "name": "started-witness-bypass",
+      "run": "^TestCityCinematicOwnershipAndOrdering$",
+      "exit_code": 1,
+      "original_source_sha256": "eae6da8d501f77b66ec2c3b7ee8527b61dd0bb9c268d863fa239a1f05e4e946b",
+      "mutant_source_sha256": "9557a282ef1e235e5868ca53c54e37531f15c319a6c4aa2fdec13da1b41c88d3",
+      "source_path": "v2/internal/bap/city_arrival.go",
+      "replacement": {
+        "before": "key, true, event, in)",
+        "after": "key, false, event, in)"
+      },
+      "log": "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/city-arrival/started-witness-bypass.jsonl",
+      "log_sha256": "57d0bebb577c8c683af1bec0c773bcb1f368f4fa8b69d2e5eddab63f1ee8a300",
+      "failures": [
+        {
+          "Time": "2026-10-23T02:17:42.012446575Z",
+          "Action": "fail",
+          "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+          "Test": "TestCityCinematicOwnershipAndOrdering",
+          "Elapsed": 1.04
+        },
+        {
+          "Time": "2026-10-23T02:17:42.029347984Z",
+          "Action": "fail",
+          "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+          "Elapsed": 1.236
+        }
+      ],
+      "assertion_outputs": [
+        "city_arrival_test.go:34: retired before started observation"
+      ],
+      "claim": "intended assertion fails"
+    }
+  ],
+  "restored_source_sha256": "eae6da8d501f77b66ec2c3b7ee8527b61dd0bb9c268d863fa239a1f05e4e946b"
+}

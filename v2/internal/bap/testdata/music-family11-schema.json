@@ -1,0 +1,138 @@
+{
+  "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "source": "tools/decode_bap_schema_bits.py ElfImageClient direct original124 metadata",
+  "schemas": [
+    {
+      "handle": "80803116",
+      "identity": "static-inline@0x011727d4",
+      "root": "011727d4",
+      "layout": "inline124",
+      "fields": [
+        {
+          "index": 0,
+          "type_id": 1,
+          "has_presence": false,
+          "nested_handle": 2155896053,
+          "aux0": 0,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 0,
+          "bit_or_hash": 0,
+          "tag": 0
+        }
+      ],
+      "header_words": [
+        "80803116",
+        "00000010",
+        "00000010",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000"
+      ],
+      "array_wrapper": null
+    },
+    {
+      "handle": "80805cf5",
+      "identity": "static-inline@0x01188224",
+      "root": "01188224",
+      "layout": "inline124",
+      "fields": [
+        {
+          "index": 0,
+          "type_id": 5,
+          "has_presence": false,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 2,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 0,
+          "bit_or_hash": 0,
+          "tag": 0
+        },
+        {
+          "index": 1,
+          "type_id": 1,
+          "has_presence": false,
+          "nested_handle": 2155895908,
+          "aux0": 16777216,
+          "bit_width": 0,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 4,
+          "bit_or_hash": 4,
+          "tag": 0
+        }
+      ],
+      "header_words": [
+        "80805cf5",
+        "00000010",
+        "00000010",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000",
+        "00000000"
+      ],
+      "array_wrapper": null
+    },
+    {
+      "handle": "80805c64",
+      "identity": "static-inline@0x0116ebbc",
+      "root": "0116ebbc",
+      "layout": "inline124",
+      "fields": [
+        {
+          "index": 0,
+          "type_id": 9,
+          "has_presence": false,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 32,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 4,
+          "bit_or_hash": 4,
+          "tag": 0
+        }
+      ],
+      "header_words": [
+        "80805c64",
+        "0000000c",
+        "0000000c",
+        "00000000",
+        "00000003",
+        "00000004",
+        "00000004",
+        "00000000"
+      ],
+      "array_wrapper": {
+        "capacity": 3,
+        "child_handle": null,
+        "child_stride": 4,
+        "child_field_count": 0,
+        "scalar_field": {
+          "index": 0,
+          "type_id": 9,
+          "has_presence": false,
+          "nested_handle": 4294967295,
+          "aux0": 0,
+          "bit_width": 32,
+          "aux1": 0,
+          "aux2": 0,
+          "object_offset": 4,
+          "bit_or_hash": 4,
+          "tag": 0
+        }
+      }
+    }
+  ],
+  "limits": [
+    "Initial2-bit scalar is followed by counted scalar-array; no independent lifecycle enum asserted.",
+    "Native consumer meaning still under separate review."
+  ]
+}

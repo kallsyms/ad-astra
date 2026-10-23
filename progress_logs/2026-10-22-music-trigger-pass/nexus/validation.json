@@ -1,0 +1,191 @@
+{
+  "format_version": 1,
+  "activity": "nexus",
+  "ordinary_director_node": 306,
+  "date_utc": "2026-10-22T15:43:00.054494+00:00",
+  "status": "music reconstruction implemented; focused offline checks pass",
+  "changed_files": {
+    "v2/internal/game/scripts/nexus.js": {
+      "sha256": "21b7e32b1a1ad2f664d54e6921dbaee6ee91b825a52195ad2501598004ee21f1",
+      "bytes": 12717
+    },
+    "v2/internal/game/nexus_definition.go": {
+      "sha256": "e52c63eff6c430cf8635bdaaebee23e32a49b97d903aee3837a243df14818a05",
+      "bytes": 1175
+    },
+    "v2/internal/bap/nexus.go": {
+      "sha256": "40cd0f3caef80c19fd73b54d9ff1dc9d2c98144b744546b0d7aaabe2e17b63b7",
+      "bytes": 11778
+    },
+    "v2/internal/bap/nexus_audio_presentation_test.go": {
+      "sha256": "db509a9f2be3a1e041c296575441bf2e28b842c95fe8e9dbb16205af4d04decf",
+      "bytes": 11181
+    },
+    "v2/internal/bap/nexus_music_test.go": {
+      "sha256": "0aad64cfaccbf0611e5c310997d524895b4517a66c168a3dcb9f9fa0aa1bf3de",
+      "bytes": 10142
+    }
+  },
+  "tested_tree": {
+    "v2/internal/game/scripts/nexus.js": {
+      "sha256": "21b7e32b1a1ad2f664d54e6921dbaee6ee91b825a52195ad2501598004ee21f1",
+      "bytes": 12717
+    },
+    "v2/internal/game/nexus_definition.go": {
+      "sha256": "e52c63eff6c430cf8635bdaaebee23e32a49b97d903aee3837a243df14818a05",
+      "bytes": 1175
+    },
+    "v2/internal/bap/nexus.go": {
+      "sha256": "40cd0f3caef80c19fd73b54d9ff1dc9d2c98144b744546b0d7aaabe2e17b63b7",
+      "bytes": 11778
+    },
+    "v2/internal/bap/nexus_audio_presentation_test.go": {
+      "sha256": "db509a9f2be3a1e041c296575441bf2e28b842c95fe8e9dbb16205af4d04decf",
+      "bytes": 11181
+    },
+    "v2/internal/bap/nexus_music_test.go": {
+      "sha256": "0aad64cfaccbf0611e5c310997d524895b4517a66c168a3dcb9f9fa0aa1bf3de",
+      "bytes": 10142
+    },
+    "v2/internal/bap/strike_presentation.go": {
+      "sha256": "1f6ad24967e1d9d210c8ba2f28901f38c7f1a924ae790faff5628ba78ac5478c",
+      "bytes": 6375
+    },
+    "v2/internal/bap/strike_presentation_test.go": {
+      "sha256": "cea242b4bac512629ad0ca99bdea43b5e5e0ea20a2b658d364f8892188851bb0",
+      "bytes": 7197
+    },
+    "v2/internal/bap/testdata/strike-presentation-source.json": {
+      "sha256": "9eb4923bee70bc9dcaa3acdeecc6b1f769cb55e37c899316c506e46aa68419fe",
+      "bytes": 155079
+    },
+    "captures/ps3/analysis/20261016-nexus-traversal/source-contract.json": {
+      "sha256": "db667b35e95f55813cddfcf142d03e423789e36931b53e4524beca975e0e4dec",
+      "bytes": 117103
+    }
+  },
+  "checks": {
+    "host": "a3950x",
+    "source_root": "/tmp/d1-music-trigger-20261022-nexus",
+    "seed": "/tmp/d1-strike-audio-integration-20261022 (immutable); exact local Go tree overlay, exclusive changes only",
+    "command": [
+      "go",
+      "test",
+      "./v2/internal/bap",
+      "./v2/internal/game",
+      "-run",
+      "Nexus|OrdinaryStrikePresentationSourceAndColdRegistration",
+      "-count=1",
+      "-v"
+    ],
+    "exit_code": 0,
+    "top_level_passes": 18,
+    "shared_registration_subtests": 14,
+    "selected_writer_summary": "nexus_music_test.go:270: Nexus selected writer: 433 decoded publications, boss start 503, late mask start 503, retry start 4010",
+    "old_script_control": {
+      "expected_exit_code": 1,
+      "new_music_test": "FAIL: cold/stopped output after earned boss, detecting removed policy",
+      "unchanged_gameplay_test": "PASS: TestNexusRequiresItsThreeServitorsAndSixArenaGuards",
+      "log": "old-script-control.log.gz",
+      "restored_after_original_control_sha256": "53bd0bbc2df8d6414daef3ae36ced7bc1c29a19f8e55031b180336e867fe9660",
+      "note": "This original control restored the pre-followup candidate; cancellation-control.log.gz pins the later repaired hash."
+    },
+    "fixture_scope": "Registered JavaScript + persistent store, production projection, actual selected-account writer and real refresh records. Reconstructed admitted event inputs, not retail packets or native game.",
+    "lifecycle_covered": [
+      "prerequisite withheld",
+      "stale guard and late-health events",
+      "duplicate guard and first reinforcement do not restart",
+      "2\u21924 preserves StartTick",
+      "observation reset and persisted VM reopen preserve late mask and age, no intermediate255",
+      "qualified modern wipe stops; retry waits for guards and obtains new age",
+      "committed recognized departure stops",
+      "full runtime terminal stops and reaches Results",
+      "matching checkpoint-cancelled respawn resumes earned late mask with fresh age after stop",
+      "matching interrupted same-epoch ordinary respawn resumes late mask; stale/foreign/duplicate respawns guarded"
+    ],
+    "extra_tracked_fixtures_beyond_go_tree": [
+      {
+        "path": "captures/ps3/analysis/20261016-nexus-traversal/source-contract.json",
+        "sha256": "db667b35e95f55813cddfcf142d03e423789e36931b53e4524beca975e0e4dec",
+        "bytes": 117103
+      }
+    ],
+    "diff_check": "passed on exclusive changed files/report",
+    "permanent_test_export": "t.Log compact JSON or summary only; no environment flags/filesystem export",
+    "cancellation_review_control": {
+      "log": "cancellation-control.log.gz",
+      "expected_exit_code": 1,
+      "result": "Pre-followup music script fails on accepted cancellation remaining stopped; repaired script passes."
+    }
+  },
+  "feedback": {
+    "before": {
+      "controller_output_counts": {
+        "not_scored_identity_unresolved": 369,
+        "missing_compatible_controller_output": 4,
+        "compatible_controller_emitted": 6,
+        "unknown_runtime_coverage": 2
+      },
+      "timing_status": "No video-to-capture or video-to-driver clock registration supplied; no timing score computed.",
+      "positive_music_new_selection_status": {},
+      "positive_music_audible_occurrence_status": {}
+    },
+    "after": {
+      "controller_output_counts": {
+        "not_scored_identity_unresolved": 369,
+        "compatible_controller_emitted": 10,
+        "unknown_runtime_coverage": 2
+      },
+      "timing_status": "No video-to-capture or video-to-driver clock registration supplied; no timing score computed.",
+      "positive_music_new_selection_status": {
+        "violated": 4,
+        "unknown": 4
+      },
+      "positive_music_audible_occurrence_status": {
+        "unknown": 8
+      }
+    }
+  },
+  "feedback_scope": {
+    "same_reviews": "progress_logs/2026-10-22-audio-rollout/strikes/nexus/reviews.json",
+    "reviews_sha256": "85354cdef514ebeeb0ed98637fe1008b9acf2091be6c42c7a95219550266a0ce",
+    "same_coverage": "progress_logs/2026-10-22-audio-rollout/strikes/nexus/trusted-playing-controller-coverage.json",
+    "coverage_sha256": "5301ff5e9cc9965fcbceae7b2069cc67fcefaf649f5cf1a280901da0ae272351",
+    "same_source_observations": 381,
+    "same_reviewed_supported": 12,
+    "baseline": "Current accepted seven-VO script, captured before music edits; no reused pre-VO baseline.",
+    "narration_emissions_exactly_unchanged": true,
+    "before_emissions": 7,
+    "after_emissions": 10,
+    "clock_mapping": null
+  },
+  "confidence": "medium inferred trigger; source-backed media/allowed choices, exact retail predicate and threshold not recovered",
+  "native_validation": false,
+  "commit_push": false,
+  "remaining_limits": [
+    "No source/runtime clock registration: timing remains unknown.",
+    "Required Wwise State and native eligibility remain unknown; allowed-bit presence alone is not audible acceptance.",
+    "Earlier A mask4 motifs remain visible as competing alignments; first support gate is strongest alternative.",
+    "Secondary pre-TTK recording may differ in encounter choreography.",
+    "Intro/loading/ascent outside Ready-to-Results; bit1 remains unscheduled and bit8 is bank-owned ending path."
+  ],
+  "evidence_hashes": {
+    "README.md": "68c0d4a25e6ed17f0acfc488b505e16ed3dd9fb0a5de410a7074b36a356c6b7c",
+    "a-window.json": "dfaaa8e347bfdfd26600c6324ec9678f9d558fdc1a2a2fd5fc3eade670fdacd1",
+    "audio-ledger.json.gz": "44bbc6a15e391acea0b14aa173d5af1a52697e7e39c8a3c67fc4032200b5a361",
+    "b-opening-window.json": "0bbd5db2b6cf89ae21f6b69ca3bfa418ebb155fa714af305f1178bdae16b6a48",
+    "b-window.json": "cca61dc63b86471bec590d50de498416b6c25d441d95fcda275ed0a72e1b8221",
+    "baseline.log.gz": "84168eeaff807dd04794000ccf78123ad1e6104ef8043befb126baf8c7bb50c5",
+    "cancellation-checks.log.gz": "1197e454c3619dfe63126ba1a6008f6c296a681513de4d7e3a82ca8fcc7ff038",
+    "cancellation-control.log.gz": "9dcfbd5ee2ff5463b127aac2f9962964705b1c4b33aeb600903d03977da6b439",
+    "feedback-after.json.gz": "d03e9d32f076051115cb68bd72970bd292061ab7d696c0a152b7d15b1582ee31",
+    "feedback-before.json.gz": "27cd6a828a83f9e44f154aa7d229af829fb2f6374cf4d0e254c4659657c7da96",
+    "final-checks.log.gz": "59e299c32c509c57ebf91b18c3c8412a742d1032eb4ba380cb24a1eee3274142",
+    "music-bank-verified.json.gz": "a7fc4826c9d91ee34d1f5333d10455ce9f59e08c9fb59d09dca7c73e7c4df751",
+    "native-argument-semantics.json": "450d8107c5e6379faf44d984f389147d4ea7943942cb7d84ddce052a4415a4f9",
+    "old-script-control.log.gz": "4487fd559ab2812d942dae272d04675f2f338593c9af88df5f25fdc2a609d889",
+    "runtime-after.json": "6cabe023ef74ca0ef075385fe0a50ba9c0a24b57784cb246715cbbf509adf7bd",
+    "runtime-before.json": "0f5eaa32a769fcc6bc9fdd3389b9fcda3471c4d017ae87d78ed1dfce02e15596",
+    "timeline-and-policy.json": "03f1591e842d8da07d5b69bf9964d369f5660e01c0d1bf8d09686f5d2ce06793"
+  }
+}

@@ -1,0 +1,159 @@
+{
+  "recordings": [
+    {
+      "id": "A",
+      "url": "https://www.youtube.com/watch?v=hW721RU7giI",
+      "version": "TTK-era original strike; exact patch, console and voice edition unverified",
+      "source_clock": "Untrimmed original source media sample zero; no game-clock registration"
+    },
+    {
+      "id": "B",
+      "url": "https://www.youtube.com/watch?v=v6CfRhPcgeE",
+      "version": "TTK-era original strike; exact patch and console unverified",
+      "source_clock": "Both streams start zero; audio863.4804535s/video862.63s tail differs0.85s. Common paired interval only; no inferred internal offset."
+    }
+  ],
+  "events": [
+    {
+      "id": "video:A:capacitor",
+      "recording_id": "A",
+      "interval_seconds": [
+        550,
+        580
+      ],
+      "observation": "Harpies precede Disrupt the Time Bridge objective; capacitor line subtitle at555 precedes carry and first-deposit subtitle at580. No exact server-clock boundary.",
+      "source_context": "context-capacitor-a.json"
+    },
+    {
+      "id": "video:A:capacitor-retry",
+      "recording_id": "A",
+      "interval_seconds": [
+        895,
+        915
+      ],
+      "observation": "After prior guardian deaths/retry, capacitor instruction at903/905 precedes carry and first-deposit subtitle at915. Native replay policy across retries remains distinct from current durable once-only script.",
+      "source_context": "context-capacitor-a.json"
+    },
+    {
+      "id": "video:B:capacitor",
+      "recording_id": "B",
+      "interval_seconds": [
+        565,
+        590
+      ],
+      "observation": "Initial harpy fight before Disrupt the Time Bridge objective at579; capacitor instruction subtitle at581 precedes first-deposit subtitle at590.",
+      "source_context": "context-capacitor-b.json"
+    },
+    {
+      "id": "second-pass:A:organic",
+      "recording_id": "A",
+      "interval_seconds": [
+        220,
+        252
+      ],
+      "observation": "Fresh sampled source/video review in proposed-vo-bindings.json and NASA context sheets. Milestone order only; no measured native activation.",
+      "source_context": "NAS media/echo-chamber/dense-review-frames.json"
+    },
+    {
+      "id": "second-pass:A:ascent",
+      "recording_id": "A",
+      "interval_seconds": [
+        458,
+        480
+      ],
+      "observation": "Fresh sampled source/video review in proposed-vo-bindings.json and NASA context sheets. Milestone order only; no measured native activation.",
+      "source_context": "NAS media/echo-chamber/dense-review-frames.json"
+    },
+    {
+      "id": "second-pass:A:bridge",
+      "recording_id": "A",
+      "interval_seconds": [
+        520,
+        542
+      ],
+      "observation": "Fresh sampled source/video review in proposed-vo-bindings.json and NASA context sheets. Milestone order only; no measured native activation.",
+      "source_context": "NAS media/echo-chamber/dense-review-frames.json"
+    },
+    {
+      "id": "second-pass:B:organic",
+      "recording_id": "B",
+      "interval_seconds": [
+        280,
+        295
+      ],
+      "observation": "Fresh sampled source/video review in proposed-vo-bindings.json and NASB context sheets. Milestone order only; no measured native activation.",
+      "source_context": "NAS media/echo-chamber/dense-review-frames.json"
+    },
+    {
+      "id": "second-pass:B:ascent",
+      "recording_id": "B",
+      "interval_seconds": [
+        510,
+        544
+      ],
+      "observation": "Fresh sampled source/video review in proposed-vo-bindings.json and NASB context sheets. Milestone order only; no measured native activation.",
+      "source_context": "NAS media/echo-chamber/dense-review-frames.json"
+    },
+    {
+      "id": "second-pass:B:bridge",
+      "recording_id": "B",
+      "interval_seconds": [
+        548,
+        568
+      ],
+      "observation": "Fresh sampled source/video review in proposed-vo-bindings.json and NASB context sheets. Milestone order only; no measured native activation.",
+      "source_context": "NAS media/echo-chamber/dense-review-frames.json"
+    }
+  ],
+  "decisions": [
+    {
+      "recording_id": "A",
+      "reference": "82013947.wav",
+      "peak_index": 0,
+      "status": "supported",
+      "reason": "7 distributed landmarks at903.56\u2013905.53s agree with visible matching subtitle at903/905 and independent stronger B waveform. Identity only; no primary-event reachability, onset or trigger-clock claim."
+    },
+    {
+      "recording_id": "B",
+      "reference": "82013947.wav",
+      "peak_index": 0,
+      "status": "supported",
+      "reason": "35 landmarks span579.62\u2013581.54s with matching capacitor subtitle at581, after initial harpy fight and before first deposit. Unique installed controller; native event role remains unresolved."
+    },
+    {
+      "recording_id": "A",
+      "reference": "62856790.wav",
+      "peak_index": 0,
+      "status": "supported",
+      "reason": "18 distributed landmarks234.568\u2013243.949 vs shuffled2, with visible matching organic-Vex subtitle; supported identity only. B different visible branch remains weak waveform candidate."
+    },
+    {
+      "recording_id": "A",
+      "reference": "324098638.wav",
+      "peak_index": 0,
+      "status": "supported",
+      "reason": "25 landmarks470.274\u2013474.593 vs shuffled2 and matching subtitle; native F5:6 branch. No activation/onset claim."
+    },
+    {
+      "recording_id": "B",
+      "reference": "362082536.wav",
+      "peak_index": 0,
+      "status": "supported",
+      "reason": "54 landmarks529.879\u2013540.607 vs shuffled3 and matching ascent subtitle; alternate nativeF5:6 action fromA. No video/game clock registration."
+    },
+    {
+      "recording_id": "A",
+      "reference": "472619244.wav",
+      "peak_index": 0,
+      "status": "supported",
+      "reason": "8 landmarks530.460\u2013532.410 vs shuffled4; visible exact bridge subtitle and independent strongerB identity support this short sample. No exact callback claim."
+    },
+    {
+      "recording_id": "B",
+      "reference": "472619244.wav",
+      "peak_index": 0,
+      "status": "supported",
+      "reason": "13 landmarks556.118\u2013558.556 vs shuffled2 plus matching bridge subtitle before initial Harpy clear. No onset or native trigger equivalence."
+    }
+  ]
+}

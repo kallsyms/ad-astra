@@ -1,0 +1,43 @@
+{
+  "format_version": 1,
+  "scope": "Read-only PS3 1.24 F5 prerequisites; not a speech FIFO or a full-clip delayed playback guarantee.",
+  "program": {
+    "name": "EBOOT.1.24.elf",
+    "sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8"
+  },
+  "configuration": {
+    "initializer": "808026b9 / config source root404 in Eye examples",
+    "sequence_offset": "0x44",
+    "duration_seconds_offset": "0x48",
+    "prerequisite_count_offset": "0x4c",
+    "prerequisite_relative_pointer_offset": "0x50",
+    "prerequisite_rows": "8-byte808004b1 SensorReferences at initializer+0x60+relative_pointer",
+    "mode_byte_offset": "0x54"
+  },
+  "native": {
+    "classifier": "00c8dff0..00c8e164: mode2 bypasses duration expiry; blocked prerequisite yields pending result1, accepted result2. Modes0/1 differ; no generic queue.",
+    "prerequisite_loop": "00c8ddf4..00c8ded0: blocked if any resolvable reference getterfalse; unresolved references are ignored.",
+    "family58_getter": "00c8e708..00c8ea70: tests0021785c bitmask against resolved volume bit index; not a Family29 reporting producer.",
+    "family5_getter": "same getter: referenced native+131 !=0 and native+130==0. +131 records a start attempt; +130=1 pending,2 retained activehandle,0 inactive/released.",
+    "tick": "00c8ded0..00c8dff0 (class701 method2 OPD01885b70): pending rechecks prerequisite and calls starter with original retained authority+108; activehandle resolution failure clears state to0 and nulls handle.",
+    "update": "00c8e164..00c8e32c: changed non255 marker classifies; pending1, rejected0, or starts2; marker change/stop releases oldhandle.",
+    "elapsed_seek": "00c8dae0..00c8db4c: starter computes float(currentClock-authority[0])/owning clockfrequency and stores in sequence parameters. No mode2 age reset in this path."
+  },
+  "limits": [
+    "CRITICAL: deferredstart preserves original activation age. Coarming dependent finite lines can seek/skips clips by wait duration. Source dependencies do not prove fullclip onset on unblock.",
+    "CRITICAL: unresolved prerequisite references are ignored. Early arming before relevant native resource exists may play prematurely.",
+    "Family5 getter can pass after failedstart or explicitrelease; not proof successful speechfinished.",
+    "Native handle scheduling/audio seek/priority behavior has not been executed in this offline pass.",
+    "Do not replace missing source event with a fitted timer or interpret samecondition as genericFIFO.",
+    "Temporary analysis-only register-save NOP and no-return corrections were discarded; no client/project changes saved.",
+    "Initial truncated prologue exports remain ignored and are not used as evidence."
+  ],
+  "artifacts_sha256": {
+    "f5-tick-final.log.gz": "49deeaa618e27f364405e7a1d0a55bb963fcfc4f0a60f864f5d3edd77132133c",
+    "f5-getter-complete.log.gz": "74ccfe31ccc3fee65caf3787a8558eaf7df7155712fad76d29c8238ba361f162",
+    "f5-update-complete.log.gz": "85e27e4779261b86625b8a71e7a5f4afe4d23709aa1aaacdb206e4e424249211",
+    "f5-tick-after-start.log.gz": "62a0b6fb182de36e55d45cb157ddb49bbe991168f746c1ea07491ddfba22aea8",
+    "f5-methods.log.gz": "06d7bdc52868496bb98b40f72306c77a6c4445354bbd8decfa0925eed1853782",
+    "f5-classifier.log.gz": "0660d7f2a01e2bddaa8ca7956f1bcd62ac988396d8689f206b90f5f529cf5788"
+  }
+}

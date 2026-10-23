@@ -1,0 +1,311 @@
+{
+  "format_version": 1,
+  "activity": "dread-patrol",
+  "node": 234,
+  "production_files": 4,
+  "new_test_and_fixture_files": 3,
+  "local_overlay_verified": true,
+  "baseline_files": 3820,
+  "final_files": 3823,
+  "source_delta": "final-source-delta.json",
+  "source_bundle": "a3950x:/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/assets/dread-patrol/changed-files/",
+  "mission_patch": "mission.patch",
+  "test_only_successor": "test-only-successor.json",
+  "note": {
+    "path": "notes/dread-patrol-population.md",
+    "lease": "Exact root lease; applied after checks.",
+    "before_sha256": "add7661ed02a2cac97f370f310902aa497980f1d2807c9ae93376353283f53f9",
+    "after_sha256": "cc00c1d9547c0f2652a5ab989ea095bae297578cdfad9e6adcd1684fd35b5873",
+    "final_file": "dread-patrol-population.md.txt",
+    "patch": "notes-population.patch"
+  },
+  "checks": {
+    "focused_top_level": 47,
+    "focused_total": 118,
+    "quest_top_level": 4,
+    "quest_total": 29,
+    "plain_build": "pass",
+    "live_scout_persisted_vm_successor": "pass",
+    "gofmt_and_scoped_diff_check": "pass"
+  },
+  "known_limits": [
+    "Ten-second duration remains reconstructed; recordings establish retained progress, not exact native timer.",
+    "Survey occurrence is source-qualified; new native rendered HUD/audio and exact retail callback are unvalidated.",
+    "Existing supported voices and F11 policies semantically preserved.",
+    "Ordinary drain can publish prior earned start before incoming emptyF28 is admitted; subsequent release and sourceF58 guard remain explicit."
+  ],
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 11976,
+      "sha256": "f2319ea380b1152fec23ebf9186f34e7357ec7beed916090e0af7d8b8ca766cd"
+    },
+    {
+      "path": "baseline-runtime.json",
+      "bytes": 8740,
+      "sha256": "db839664eda2e9da98a60a43b8b9891d3955b234a34a3e7c16e04d2f4833e777"
+    },
+    {
+      "path": "candidate-first-check.json",
+      "bytes": 296,
+      "sha256": "70de1a730ec5348cabea2d4e3f3cf06bdc8ac7f00b4eaca890c44f2c20e16513"
+    },
+    {
+      "path": "candidate-first-tests.log.gz",
+      "bytes": 1536,
+      "sha256": "4b8a3e3561e03cdfaaf8a01e4736d77ce6a92f7ab5499cdc16443974ea41777a"
+    },
+    {
+      "path": "candidate-fourth-tests.log.gz",
+      "bytes": 803,
+      "sha256": "3b9c16ad592942a4f59097235211ba9892cde84525d5baaed848edcbfb383ea8"
+    },
+    {
+      "path": "candidate-second-tests.log.gz",
+      "bytes": 1547,
+      "sha256": "cf0c09870a2e0c546854d995665cb6d675c5b3b69c987a7ca51710a65a174aec"
+    },
+    {
+      "path": "candidate-third-tests.log.gz",
+      "bytes": 954,
+      "sha256": "16da7bce6715ae1cc7a11581c79dbd63dc2c31dd51fc2f0b396dea79152ef2ba"
+    },
+    {
+      "path": "checks.json",
+      "bytes": 1928,
+      "sha256": "860dcb42ae3b9fe2f572f50291c82dd9fe5f9042ee2516d6be5608bf48b94171"
+    },
+    {
+      "path": "commands.json",
+      "bytes": 12477,
+      "sha256": "0f68729917e8e766abf57da26c54ed7a923f8bf45951fcf60321cad818261d63"
+    },
+    {
+      "path": "control-driver-test-source.go.txt",
+      "bytes": 13818,
+      "sha256": "ece31c479902c2151a15a1d610d1d4c8e0d866b9f70845d7f6b1e23aa199aedd"
+    },
+    {
+      "path": "dread-patrol-population.md.txt",
+      "bytes": 3643,
+      "sha256": "cc00c1d9547c0f2652a5ab989ea095bae297578cdfad9e6adcd1684fd35b5873"
+    },
+    {
+      "path": "evaluation-command.json",
+      "bytes": 928,
+      "sha256": "336024696631c0527d0e649aa4ebec51b097ead285e34bfa32094fdc7ab1d41b"
+    },
+    {
+      "path": "f5-raw-audit.json",
+      "bytes": 5931,
+      "sha256": "3cd586b6319b3500d7bc902b8ffa5230a4a3b7a8f496e0e9e7f18673309ad1e9"
+    },
+    {
+      "path": "failed-write-order.json",
+      "bytes": 757,
+      "sha256": "3c7483ac2a5ce6ce8ed481ea0dfd7689ddc32ba674cdf96ec2ffd7cb96bf3ac7"
+    },
+    {
+      "path": "final-checks.json",
+      "bytes": 1256,
+      "sha256": "35804765a5f92f2d3f4435137da651e944c356199e7732fc528e621a4117e953"
+    },
+    {
+      "path": "final-evaluation.json",
+      "bytes": 1541319,
+      "sha256": "f4a69c1ca3ea512bca32bae25c6acb446a7de76ee1c4e0ab11fb40a8b829e4ab"
+    },
+    {
+      "path": "final-focused-tests.log.gz",
+      "bytes": 8376,
+      "sha256": "7341c2028e1a697245ecd0878abf42c1c9244a0da4de1a496517e69b1eda1eb3"
+    },
+    {
+      "path": "final-scout.json",
+      "bytes": 2480,
+      "sha256": "b4f7b4fef161b035a83867be39003cb6f31f61b2275953e0d0fa061da5ff8297"
+    },
+    {
+      "path": "final-scout.log.gz",
+      "bytes": 342,
+      "sha256": "c2d47dea730a2876ab69be31dee5c137fa6b53c6764d1995a19d8ae518c9f545"
+    },
+    {
+      "path": "final-source-delta.json",
+      "bytes": 2121,
+      "sha256": "70c41b67f820f7d31ed0de775c8c3319076ff0351f0c73aec357fb03ccc9efe3"
+    },
+    {
+      "path": "frame-manifests.json.gz",
+      "bytes": 15956,
+      "sha256": "03de310ca62e2d6350e8e8ac80c930d824145ef444761043771acbd5326f4a2b"
+    },
+    {
+      "path": "frame-review.json",
+      "bytes": 5562,
+      "sha256": "7e057e8d3a1340f51e295576f113e013e6ecd0c10f6567919abde182ebb5292e"
+    },
+    {
+      "path": "frozen-before-scout.json",
+      "bytes": 2090,
+      "sha256": "8534886d3c8492abf279854624e13c25ad9f07e6f6a2e2a69ecb89d94a1334b8"
+    },
+    {
+      "path": "frozen-before-scout.log.gz",
+      "bytes": 351,
+      "sha256": "9c2f09b33cc303adb1be5a06f48688ae186db1f6fa9c89630b52d2c2b705d199"
+    },
+    {
+      "path": "hypotheses.json",
+      "bytes": 3100,
+      "sha256": "fbd039ff4ba535c6ea5b2e74ec6f7dfbf0bee8252c50a6b555fe2f6da37d4287"
+    },
+    {
+      "path": "live-vm-successor-check.json",
+      "bytes": 448,
+      "sha256": "8bb82e29b8e3123b2b1c7560456a9fcd8be2b8c622063dad94a05aef0a5856fd"
+    },
+    {
+      "path": "live-vm-successor-tests.log.gz",
+      "bytes": 371,
+      "sha256": "0c163cbdce65f0cb32b3841a6ae98c8bdfd9ae3138793aa7742b21ac4584cd31"
+    },
+    {
+      "path": "mission.patch",
+      "bytes": 31645,
+      "sha256": "0b2e012c3ace9816be0af5e41233401451e080384840841454c663aeb0a6492d"
+    },
+    {
+      "path": "music-branch-audit.json",
+      "bytes": 4933,
+      "sha256": "967ff9c3f39a8cdc31ec0da45b101659dd2540cb13d6eadeb1e63c096666e4ee"
+    },
+    {
+      "path": "note-pins.json",
+      "bytes": 363,
+      "sha256": "7852e18ca9a87f0376c384cfb22776a5fc26c259629a3c37cf1eb02106d8824b"
+    },
+    {
+      "path": "notes-population.patch",
+      "bytes": 2338,
+      "sha256": "cb68fc07532177ecffdf7e29bdfe527ec03fdc115fc4baa82056e02547c4ac12"
+    },
+    {
+      "path": "old-reset-control.json",
+      "bytes": 2308,
+      "sha256": "8bb73600edaa08a4e5b335546f15178a96461df582f98298ceaf8ac00fe84ae6"
+    },
+    {
+      "path": "old-reset-control.log.gz",
+      "bytes": 350,
+      "sha256": "04629059f76206735a0c99141be3997b02201bb7e7b56e0ce0f0c352ccb5f100"
+    },
+    {
+      "path": "omitted-survey-control.json",
+      "bytes": 2158,
+      "sha256": "a375bbb528ea40ce2fdc2c271c2ce48a9c040b3cb10d5ad0a284d4cb7f9a90a7"
+    },
+    {
+      "path": "omitted-survey-control.log.gz",
+      "bytes": 358,
+      "sha256": "84f8fb3613bfd4dca767aa83ea55f048cb1e3f8dfa4a34740e57c8dd8fb0e97c"
+    },
+    {
+      "path": "pre-vm-source-delta.json",
+      "bytes": 2068,
+      "sha256": "e17bcf0860c0e442651b791009ee1a669fda4dfd449bb1e368f0de90916bb9b0"
+    },
+    {
+      "path": "quest-tests.log.gz",
+      "bytes": 1823,
+      "sha256": "62613815c6ff06702b700aea13b95a98e167a046ab40a572766bf9a30e4c83fb"
+    },
+    {
+      "path": "run-scout-controls-v1.py",
+      "bytes": 3195,
+      "sha256": "0e8665aa59dcfadc185322b13e7463d79852af8b3b589c63f865e8889dc747ea"
+    },
+    {
+      "path": "run-scout-controls.py",
+      "bytes": 3203,
+      "sha256": "67827c9dfdbe6a4cd4ce136608790c7b0b221a708d23ff76b16dfcf47ff2947b"
+    },
+    {
+      "path": "runtime-comparison.json",
+      "bytes": 15171,
+      "sha256": "ccd6d94a38854d0072a76cf50edf42f2ee641ba96b488dc6659e75d880b61d60"
+    },
+    {
+      "path": "runtime.json",
+      "bytes": 8934,
+      "sha256": "e3386976177eba189a51411ac18bde2bd05151dc72fd70a2df0da182b76bba96"
+    },
+    {
+      "path": "scoped-f5-configs.json",
+      "bytes": 1738,
+      "sha256": "0f16c4ccdad1d4f782abe778fcf1fc6cf87f581e77bf72f3aaffb9fba79c69b4"
+    },
+    {
+      "path": "scout-controls-v1.json",
+      "bytes": 804,
+      "sha256": "dd0e2cbcd7f7afed58ec819ef33ea196ec2c3823d059b7662fdd0fe6daacc16e"
+    },
+    {
+      "path": "scout-controls.json",
+      "bytes": 2709,
+      "sha256": "7f6bf62bfcabf023798d0cfe249b52c2e3c58acea95087590ed8e6377aa26e04"
+    },
+    {
+      "path": "scout-retained-progress-hud.jpg",
+      "bytes": 248174,
+      "sha256": "d023a0f957d4b4019c83c4d05236b26185911da40125efb9c0388c977873ebaa"
+    },
+    {
+      "path": "scout-retained-progress-hud.json",
+      "bytes": 4176,
+      "sha256": "2653f1f75368a1197c95b4e6fcb21ce2fe69627472546eaaee7f597dbfead118"
+    },
+    {
+      "path": "source-after.json.gz",
+      "bytes": 203770,
+      "sha256": "d788376f13e3cc24c6f85011e94b3568f3592e1b4dd8b9080853b771e8d639f6"
+    },
+    {
+      "path": "source-before-live-vm.json.gz",
+      "bytes": 203927,
+      "sha256": "b97ee35db3583d57bffb2cb80300e0b4c7a31136cfb4385928c3c1be65114a3d"
+    },
+    {
+      "path": "source-before.json.gz",
+      "bytes": 203771,
+      "sha256": "5a7703dfd46c9402bc80fcae476f4492d2b344c2f7d7bd25326cb5c13c83737c"
+    },
+    {
+      "path": "source-delta.json",
+      "bytes": 224,
+      "sha256": "283f5871d5dc7462d814cf3820276b13127bd9b25cd79c46e518065e431ce977"
+    },
+    {
+      "path": "source-final.json.gz",
+      "bytes": 203924,
+      "sha256": "bfc50d8e17b0470ad3996d6794b91bcebf9933a77df260441a9f7e59b56ed8a1"
+    },
+    {
+      "path": "survey-bank-audit.json",
+      "bytes": 2994,
+      "sha256": "b1ba5b7ebc0a27abf2e6bc51fd78c455f78614811c13840ca82cadd5509ad0a3"
+    },
+    {
+      "path": "test-only-successor.json",
+      "bytes": 1012,
+      "sha256": "bb4235542629e07222f3cecd1d9feb40157bcf940a0a9c9872af701d879eb3f0"
+    }
+  ],
+  "total_report_bytes": 2805176,
+  "local_regenerable_jpg_copies_removed_after_nas_hash_verification": 28,
+  "preserved": [
+    "All NAS evidence/media",
+    "Remote source,Go temp,binary pending root review",
+    "Accepted Firewall/Shadow history and append-only prerequisite corrections"
+  ]
+}

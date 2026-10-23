@@ -1,0 +1,438 @@
+--- a/notes/eye-of-a-gate-lord.md
++++ b/notes/eye-of-a-gate-lord.md
+@@ -1,4 +1,33 @@
+ # Eye of a Gate Lord
++
++The October23 [second pass](../progress_logs/2026-10-23-mission-second-pass/eye-of-a-gate-lord/README.md)
++adds progress speech14 (`md_vn07_020_50`) at the existing adapter's first eligible
++transfer-gate terminal receipt. The receipt requires admitted native input and
++the current finite cohort's live baselines; it does not attribute the shared
++combat identity to an individual gate. This presentation-only one-shot neither
++earns an individual death nor replaces all six newer retired getters, distinct
++terminal receipts and the independent Hydra requirement. Approach, ineligible
++receipts and saved Campus completion cannot own it. Source mode1/F58:27 and the
++native primary action are retained. B's subtitle after its first visible gate
++collapse supports the anchor; A supplies cross-version visual context, with its
++older PCM identity unconfirmed. The new original-input/writer tests are offline
++publication evidence, not a new native audible acceptance.
++
++The fresh dense B travel review places the Ember nameplate at62–68 seconds,
++correcting the earlier approximate70-second observation. Travel voice6 still
++begins earlier; no new scene producer, timer or broad startup arming follows.
++The broader original retail scan bracket separately retains route9 after ack8,
++with no family5 completion getter in the decoded gap. Its causal producer and
++the remaining warning/materialization/outro ownership remain unresolved.
++
++The [October22 unique-actor recovery supplement](../progress_logs/2026-10-22-story-av-pass/buried-exclusion-eye-recovery/README.md)
++adds a narrow Zydron refight when a current explicit retired-zero lifetime has
++not earned its independent terminal before real proof-invalidating recovery.
++Only that F2 receives one new generation; its parent, live supports and earned
++facts remain separate. A live boss, earned death and cancellable checkpoint
++proposal do not request it. This is distinct from the six ambiguous gates’
++existing recovery and changes no Hydra squad quota or public conflux policy.
++It creates no synthetic kill/completion; original native/audio claims remain.
+ 
+ Ordinary Venus node190 (`caa57e4e`) retains its accepted conflux, six-gate/Hydra,
+ summit-ring, Zydron and completion flow. The October17 population review adds
+@@ -24,6 +53,12 @@
+ Ordinary cohort counts remain unchanged. Observation restore retains primary
+ allocation generation/seed and the conflux guards' successfully written public
+ world occurrence; committed checkpoint retry creates a fresh live attempt.
++The first conflux allocation must take over an existing ambient generation,
++not retain it as a mission survivor. The shared public-world planner compares
++the prepared generation with the admitted scene's actual ambient generation
++under its owner locks; a distinct mission generation survives replacement.
++The unchanged captured rev54 continuation and failed-write controls cover this
++[integration correction](../progress_logs/2026-10-22-story-av-pass/eye-of-a-gate-lord/public-takeover/README.md).
+ Cancellation preserves music age. The fixed six-gate/Hydra and nonempty pillar
+ requirements remain independent. The immutable audio comparison improves from
+ 2 to 7 compatible outputs, with 3 identified gaps and 788 ungraded observations.
+@@ -81,3 +116,24 @@
+ alternative membership. Faster adds and extra Hobgoblins are explicitly
+ Heroic/Epic in the [Prima guide](https://primagames.com/eguides/destiny-signature-series-strategy-guide/venus/eye-of-a-gate-lord),
+ which separately describes Vex spawning ahead during the normal ascent.
++
++## Incomplete gate proof recovery
++
++The six Campus gates share their native terminal identity. Partial proof is
++scoped to the observer, core, join and scene, and previously accepted terminal
++receipts cannot be reused. Retaining retired gate generations after that proof
++is discarded can therefore prevent completion.
++
++An owned but incomplete Campus gate cohort now requests one scoped refight after
++observer replacement, departure/return or legacy non-cancelled respawn. Only its
++six explicitly identified parents/actors receive fresh generations; supports,
++Hydra and same-world music retain their ordinary policy. Completed gate milestones
++stay disabled, and cancelling a proposed checkpoint reset preserves the current
++partial proof. A committed retry remains a fresh attempt. This may require
++refighting unresolved gates; it does not reconstruct individual historical deaths.
++
++The [offline recovery supplement](../progress_logs/2026-10-22-story-av-pass/eye-of-a-gate-lord/gate-recovery/README.md)
++records274 passing focused cases, actual C03 load/Ready/Started replacement and
++native terminal/getter tests, plus a removal control that reproduces the defect.
++The previously accepted audio driver's output is unchanged. No new native
++gameplay or audible acceptance is claimed.
+--- a/v2/internal/game/scripts/eye_gate_lord.js
++++ b/v2/internal/game/scripts/eye_gate_lord.js
+@@ -187,6 +187,16 @@
+     }
+     ctx.on("strike.actor", function(event) { actor(event, false); });
+     ctx.on("strike.actor.killed", function(event) { actor(event, true); });
++    ctx.on("strike.actor.cohort.terminal-receipt", function(event) {
++        if (!common.accept(ctx.state, event) || ctx.state.scene !== "campus" || ctx.state.phase !== "clear-campus" ||
++            ctx.state.presentationFresh !== true || ctx.state.campusCleared || ctx.state.gatesCleared ||
++            event.id !== "transfer-gates" || event.eligible !== true ||
++            !Number.isInteger(event.serial) || event.serial <= 0 || event.serial > 4294967295) return;
++        // A qualified terminal establishes progress without assigning its
++        // shared combat identity to an individual gate. The existing finite
++        // cohort proof still independently owns the all-six milestone.
++        common.presentation(ctx, "md_vn07_020_50");
++    });
+     ctx.on("strike.actor.cohort.dead", function(event) {
+         if (!common.accept(ctx.state, event) || ctx.state.scene !== "campus" || ctx.state.phase !== "clear-campus" ||
+             event.id !== "transfer-gates" || event.trusted !== true ||
+--- a/v2/internal/game/eye_gate_lord_definition.go
++++ b/v2/internal/game/eye_gate_lord_definition.go
+@@ -12,7 +12,7 @@
+ 		"recover-zydron", "travel", "citadel", "campus", "steps", "steps-mid", "steps-top", "summon", "boss", "finished",
+ 		"presentation_triggers", "music/intro", "music/campus", "music/ascent", "music/boss", "music/stop",
+ 		"presentation/md_vn07_010_10", "presentation/md_vn07_010_30", "presentation/md_vn07_010_40",
+-		"presentation/md_vn07_020_10", "presentation/md_vn07_020_20", "presentation/md_vn07_020_60",
++		"presentation/md_vn07_020_10", "presentation/md_vn07_020_20", "presentation/md_vn07_020_50", "presentation/md_vn07_020_60",
+ 		"presentation/md_vn07_020_70", "presentation/md_vn07_020_80", "presentation/md_vn07_020_100", "presentation/md_vn07_020_120",
+ 	}
+ 	for _, cohort := range []string{"travel", "citadel", "campus", "steps", "steps-mid", "steps-top", "summon", "boss"} {
+--- /dev/null
++++ b/v2/internal/bap/eye_gate_lord_second_pass_test.go
+@@ -0,0 +1,253 @@
++package bap
++
++import (
++	"bytes"
++	"encoding/hex"
++	"encoding/json"
++	"errors"
++	"fmt"
++	"io"
++	"reflect"
++	"testing"
++	"testing/synctest"
++
++	"github.com/kallsyms/ad-astra/v2/internal/game"
++)
++
++func TestEyeGateLordSecondPassOriginalScanRouteGapKeepsNativeContext(t *testing.T) {
++	segment := loadRetailPresentationSegment(t, "venus-mars-brackets.json", "eye-conflux-output-gap")
++	var sequenceHistory, incidents []map[string]any
++	previous := map[StorySensorKey]SequenceSensorState{}
++	for _, output := range segment.OriginalOutputs {
++		body := retailPresentationBytes(t, output.InnerHex, output.InnerSHA256, output.ID)
++		stream, err := parseSensorInitializationRecords(body)
++		if err != nil {
++			t.Fatal(err)
++		}
++		for _, record := range stream.Records {
++			if record.Key.Key != gateLordNarrative || record.Key.Variant != 5 || record.Key.Index < 6 || record.Key.Index > 9 || record.Bits <= 2 {
++				continue
++			}
++			state, err := decodeRetailPresentationSequence(record.initialSensorRecord)
++			if err != nil {
++				t.Fatal(err)
++			}
++			prior, exists := previous[record.Key]
++			if !exists || !equalRetailPresentationState(prior, state, true) {
++				sequenceHistory = append(sequenceHistory, map[string]any{"frame": output.FrameOrder, "time_us": output.TimestampUS,
++					"connection": output.ConnIndex, "key": record.Key, "state": state})
++			}
++			previous[record.Key] = state
++		}
++	}
++	families := map[int]int{}
++	getters := 0
++	for _, input := range segment.OriginalInputs {
++		if input.FrameOrder <= 31874 || input.FrameOrder >= 31939 {
++			continue
++		}
++		inner := retailPresentationBytes(t, input.InnerHex, input.InnerSHA256, input.ID)
++		schema, err := hex.DecodeString(input.SchemaHex)
++		if err != nil || len(inner) < 4 || !bytes.Equal(inner[4:], schema) {
++			t.Fatal("original complete inner and schema bytes disagree", input.ID, err)
++		}
++		switch input.Kind {
++		case SAKind06:
++			update, err := DecodeStorySense(schema)
++			if err != nil {
++				t.Fatal("complete original getter failed to decode", input.ID, err)
++			}
++			getters++
++			for _, record := range update.Records {
++				families[record.Sensor.Variant]++
++			}
++		case SAIncident:
++			incident, err := DecodeStoryIncident(schema)
++			if err != nil {
++				t.Fatal(err)
++			}
++			incidents = append(incidents, map[string]any{"frame": input.FrameOrder, "connection": input.ConnIndex,
++				"events": incident.Events, "sha256": input.InnerSHA256})
++		}
++	}
++	if getters != 14 || len(incidents) != 6 || families[5] != 0 {
++		t.Fatal("original scan/route gap census changed", getters, len(incidents), families)
++	}
++	blob, err := json.Marshal(map[string]any{"sequence_history": sequenceHistory, "complete_getter_batches": getters,
++		"getter_family_counts": families, "incidents": incidents,
++		"limits": []string{"Native output ordering does not recover its causal script callback.",
++			"Family4/12 getters and unknown combat-event classes are preserved, not reinterpreted as speech completion."}})
++	if err != nil {
++		t.Fatal(err)
++	}
++	t.Logf("EYE_SECOND_RETAIL_GAP_JSON=%s", blob)
++	t.Logf("original F5:8 tick1973/frame31874 and F5:9 tick2064/frame31939 remain distinct; %s", fmt.Sprint(families))
++}
++
++func gateLordSecondCampus(t *testing.T) *gateLordAVTrial {
++	t.Helper()
++	cutoff := gateLordAVEarnedCampus(t).runtime.Snapshot().State
++	cutoff["scene"] = ""
++	trial := newGateLordAVTrial(t, cutoff, 168)
++	trial.send(t, "strike.scene.ready", map[string]any{"id": "campus"})
++	if trial.sessions[1].restorationWire().sensorEpoch != 0 {
++		t.Fatal("original native fixture requires its declared epoch zero")
++	}
++	return trial
++}
++
++func gateLordSecondInput(t *testing.T, trial *gateLordAVTrial, frame int) {
++	t.Helper()
++	source := gateObjectNativeFrames(t)[frame]
++	kind := SAKind06
++	if source.Kind == "C12" {
++		kind = SAIncident
++	}
++	trial.input(t, SelectedAccountRequest{ServiceToken: trial.sessions[1].serviceToken, Kind: kind, Body: source.body(t)})
++}
++
++func gateLordSecondProgressCount(trial *gateLordAVTrial, mark int) int {
++	count := 0
++	for _, row := range trial.Observations()[mark:] {
++		if !row.Refresh && row.Key == (StorySensorKey{gateLordNarrative, 5, 14}) && row.State.Marker == 0 && row.State.StartTick >= 0 {
++			count++
++		}
++	}
++	return count
++}
++
++func gateLordSecondWriter(t *testing.T, trial *gateLordAVTrial, label string) {
++	t.Helper()
++	blob, err := json.Marshal(map[string]any{"label": label, "sequences": trial.Observations(), "populations": trial.PopulationObservations()})
++	if err != nil {
++		t.Fatal(err)
++	}
++	t.Logf("EYE_SECOND_GATE_PROGRESS_WRITER_JSON=%s", blob)
++}
++
++// The existing finite collector admits these original native object terminals.
++// Progress speech does not assign a repeated identity to an individual gate,
++// consume a quota, earn a kill or replace the separate all-six/Hydra proof.
++func TestEyeGateLordSecondPassFirstEligibleNativeGateOwnsProgressSpeech(t *testing.T) {
++	synctest.Test(t, func(t *testing.T) {
++		trial := gateLordSecondCampus(t)
++		defer gateLordSecondWriter(t, trial, "first-native-progress")
++		mark := trial.Mark()
++		trial.trigger(t, gateLordNarrative, 24)
++		gateLordSecondInput(t, trial, 14932)
++		gateLordSecondInput(t, trial, 16028)
++		trial.AssertNone(t, mark, StorySensorKey{gateLordNarrative, 5, 14})
++		before := trial.activity.game.Snapshot().State["stats"]
++		gateLordSecondInput(t, trial, 16029)
++		if count := gateLordSecondProgressCount(trial, mark); count != 1 {
++			t.Fatal("first eligible original gate terminal omitted its distinct progress line", count)
++		}
++		state := trial.activity.game.Snapshot().State
++		collected := trial.activity.actorCohorts["transfer-gates"]
++		if collected == nil || len(collected.serials) != 1 || collected.emitted ||
++			state["gatesCleared"] != false || state["campusCleared"] != false || state["completed"] != false ||
++			len(state["clearedActors"].(map[string]any)) != 0 || !reflect.DeepEqual(state["stats"], before) {
++			t.Fatal("presentation-only progress changed finite proof, individual gates or combat credit")
++		}
++		gateLordSecondInput(t, trial, 16029)
++		gateLordSecondInput(t, trial, 16031)
++		snapshot := trial.activity.game.Snapshot()
++		definition := game.EyeGateLordDefinition()
++		definition.ActivityHash = trial.activity.selection.ActivityHash
++		reopened, err := game.OpenDefinition(trial.ctx, snapshot.ID, snapshot.Owner, definition, trial.main.server.Store)
++		if err != nil {
++			t.Fatal(err)
++		}
++		trial.activity.game = reopened
++		for _, frame := range []int{16985, 16986, 16988} {
++			gateLordSecondInput(t, trial, frame)
++		}
++		if count := gateLordSecondProgressCount(trial, mark); count != 1 || len(trial.activity.actorCohorts["transfer-gates"].serials) != 2 {
++			t.Fatal("duplicate, saved one-shot ownership or second distinct gate replayed progress", count)
++		}
++	})
++}
++
++func TestEyeGateLordSecondPassIneligibleOrSavedCompletedGatesDoNotOwnProgress(t *testing.T) {
++	for _, scenario := range []string{"missing native baselines", "saved Campus completion"} {
++		t.Run(scenario, func(t *testing.T) {
++			synctest.Test(t, func(t *testing.T) {
++				var trial *gateLordAVTrial
++				if scenario == "saved Campus completion" {
++					trial = newGateLordAVTrial(t, gateLordAVEarnedSteps(t), 168)
++					trial.send(t, "strike.scene.ready", map[string]any{"id": "campus"})
++				} else {
++					trial = gateLordSecondCampus(t)
++				}
++				mark := trial.Mark()
++				gateLordSecondInput(t, trial, 16029)
++				trial.AssertNone(t, mark, StorySensorKey{gateLordNarrative, 5, 14})
++				if scenario == "missing native baselines" {
++					gateLordSecondInput(t, trial, 14932)
++					gateLordSecondInput(t, trial, 16985)
++					gateLordSecondInput(t, trial, 16986)
++					if gateLordSecondProgressCount(trial, mark) != 1 {
++						t.Fatal("first later eligible native terminal failed to own progress")
++					}
++				}
++			})
++		})
++	}
++}
++
++func TestEyeGateLordSecondPassFailedEarlierWriterRetainsLaterProgressIntent(t *testing.T) {
++	synctest.Test(t, func(t *testing.T) {
++		trial := gateLordSecondCampus(t)
++		defer gateLordSecondWriter(t, trial, "failed-earlier-writer")
++		gateLordSecondInput(t, trial, 14932)
++		gateLordSecondInput(t, trial, 16028)
++		activity := trial.activity
++		state := activity.game.Snapshot().State
++		// This labelled decoder-boundary trigger queues the earlier warning.
++		// The subsequent progress producer remains the original native C12.
++		if err := activity.game.Dispatch(trial.ctx, game.Event{ID: "eye-second/queued-warning", Type: "strike.trigger", Data: map[string]any{
++			"name": "narrative-gates", "scene": state["scene"], "epoch": state["sceneEpoch"], "observationEpoch": state["observationEpoch"],
++		}}); err != nil {
++			t.Fatal(err)
++		}
++		mark := trial.Mark()
++		trial.connections[1].fail.Store(true)
++		source := gateObjectNativeFrames(t)[16029]
++		activity.mu.Lock()
++		err := activity.input(trial.ctx, trial.sessions[1], SelectedAccountRequest{ServiceToken: trial.sessions[1].serviceToken, Kind: SAIncident, Body: source.body(t)})
++		activity.mu.Unlock()
++		if !errors.Is(err, io.ErrClosedPipe) || trial.Mark() != mark {
++			t.Fatal("earlier real selected write did not fail without publication", err)
++		}
++		pending := activity.game.Snapshot().Pending
++		if len(pending) < 2 {
++			t.Fatal("failed writer lost later presentation intent", pending)
++		}
++		later := false
++		for _, command := range pending[1:] {
++			deliveryID := command.Type + "/" + command.Objective + "/" + command.ID
++			if command.Objective == "presentation/md_vn07_020_50" && activity.storyPending[deliveryID] == nil {
++				later = true
++			}
++		}
++		first := pending[0]
++		plan := activity.storyPending[first.Type+"/"+first.Objective+"/"+first.ID]
++		if !later || plan == nil || len(plan.batches) == 0 {
++			t.Fatal("progress was not a later unprepared command", pending)
++		}
++		frozen := clonePublicationRows(plan.batches[0].rows)
++		activity.mu.Lock()
++		err = activity.drain(trial.ctx)
++		activity.mu.Unlock()
++		if !errors.Is(err, io.ErrClosedPipe) || !reflect.DeepEqual(frozen, plan.batches[0].rows) {
++			t.Fatal("failed earlier retry changed its immutable plan", err)
++		}
++		trial.connections[1].fail.Store(false)
++		activity.mu.Lock()
++		err = activity.drain(trial.ctx)
++		activity.mu.Unlock()
++		if err != nil || !reflect.DeepEqual(frozen, plan.batches[0].rows) || gateLordSecondProgressCount(trial, mark) != 1 {
++			t.Fatal("successful retry lost later earned progress or changed frozen bytes", err)
++		}
++	})
++}
+--- a/v2/internal/bap/venus_mars_presentation.go
++++ b/v2/internal/bap/venus_mars_presentation.go
+@@ -146,6 +146,7 @@
+ 		"md_vn07_010_40",
+ 		"md_vn07_020_10",
+ 		"md_vn07_020_20",
++		"md_vn07_020_50",
+ 		"md_vn07_020_60",
+ 		"md_vn07_020_70",
+ 		"md_vn07_020_80",
+--- a/v2/internal/bap/testdata/venus-mars-presentation-source.json
++++ b/v2/internal/bap/testdata/venus-mars-presentation-source.json
+@@ -3029,6 +3029,65 @@
+             "target_class": null,
+             "target_sha256": null,
+             "resource_word": "80fe1b71",
++            "reference_state": "tag_reference_outside_verified_cohort"
++          }
++        }
++      ]
++    },
++    {
++      "catalog": "eye-of-a-gate-lord",
++      "registry": "3854b365",
++      "family": 5,
++      "index": 14,
++      "name": "md_vn07_020_50",
++      "auth_schema": "808029a1",
++      "scene_indices": [
++        0,
++        8,
++        16,
++        24,
++        32,
++        40,
++        48,
++        56,
++        64,
++        72,
++        80,
++        88,
++        96,
++        104,
++        120,
++        128,
++        136,
++        144,
++        160,
++        168,
++        176,
++        184,
++        192,
++        200,
++        208,
++        216,
++        224
++      ],
++      "global_placement": true,
++      "definitions": [
++        {
++          "config_tag": "80fec3f3",
++          "config_sha256": "c884df9aa53207a315d11a64865784b2d1a5069fb402b6adf98f26b1b438ca5c",
++          "sequence": {
++            "component_base": 404,
++            "resource_field_offset": 68,
++            "resource_tag": "80fe1b77",
++            "duration_field_offset": 72,
++            "duration": 1.5720000267028809,
++            "mode_field_offset": 84,
++            "mode": 1,
++            "semantics_evidence": "progress_logs/2026-09-17-sequence-clock-consumer.md",
++            "target_in_verified_cohort": false,
++            "target_class": null,
++            "target_sha256": null,
++            "resource_word": "80fe1b77",
+             "reference_state": "tag_reference_outside_verified_cohort"
+           }
+         }

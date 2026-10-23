@@ -1,0 +1,144 @@
+openjdk version "21.0.3" 2024-04-16 LTS
+OpenJDK Runtime Environment Corretto-21.0.3.9.1 (build 21.0.3+9-LTS)
+OpenJDK 64-Bit Server VM Corretto-21.0.3.9.1 (build 21.0.3+9-LTS, mixed mode)
+Module manifest file error on line 2 of file: /Users/nickgregory/Library/ghidra/ghidra_12.0.4_PUBLIC/Extensions/GhidraMCP/Module.manifest
+	-> Invalid line encountered: GHIDRA_MODULE_NAME=GhidraMCP
+Module manifest file error on line 3 of file: /Users/nickgregory/Library/ghidra/ghidra_12.0.4_PUBLIC/Extensions/GhidraMCP/Module.manifest
+	-> Invalid line encountered: GHIDRA_MODULE_DESC=An HTTP server plugin for Ghidra
+Module manifest file error on line 2 of file: /Users/nickgregory/Library/ghidra/ghidra_12.0.4_PUBLIC/Extensions/GhidraMCP/Module.manifest
+	-> Invalid line encountered: GHIDRA_MODULE_NAME=GhidraMCP
+Module manifest file error on line 3 of file: /Users/nickgregory/Library/ghidra/ghidra_12.0.4_PUBLIC/Extensions/GhidraMCP/Module.manifest
+	-> Invalid line encountered: GHIDRA_MODULE_DESC=An HTTP server plugin for Ghidra
+INFO  Using log config file: jar:file:/opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Framework/Generic/lib/Generic.jar!/generic.log4j.xml (LoggingInitialization)  
+INFO  Using log file: /dev/null (LoggingInitialization)  
+INFO  Loading user preferences: /Users/nickgregory/Library/ghidra/ghidra_12.0.4_PUBLIC/preferences (Preferences)  
+INFO  Searching for classes... (ClassSearcher)  
+INFO  Class search complete (720 ms) (ClassSearcher)  
+INFO  Initializing SSL Context (DefaultSSLContextInitializer)  
+INFO  Initializing Random Number Generator... (SecureRandomFactory)  
+INFO  Random Number Generator initialization complete: NativePRNGNonBlocking (SecureRandomFactory)  
+INFO  Trust manager disabled, cacerts have not been set (DefaultTrustManagerFactory)  
+INFO  Headless startup complete (1272 ms) (AnalyzeHeadless)  
+INFO  Class searcher loaded 59 extension points (18 false positives) (ClassSearcher)  
+INFO  HEADLESS Script Paths:
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/Base/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/SystemEmulation/ghidra_scripts
+    /Users/nickgregory/Library/ghidra/ghidra_12.0.4_PUBLIC/Extensions/Ps3GhidraScripts/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/FileFormats/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/WildcardAssembler/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/BSim/ghidra_scripts
+    /Users/nickgregory/dev/d1/tools
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Processors/8051/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/BytePatterns/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Processors/Atmel/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Debug/Debugger-rmi-trace/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/Jython/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Processors/DATA/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/FunctionID/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/PyGhidra/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/MicrosoftCodeAnalyzer/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/SwiftDemangler/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/PDB/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Processors/JVM/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/Decompiler/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/GnuDemangler/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/VersionTracking/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/DecompilerDependent/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Processors/PIC/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Debug/Debugger/ghidra_scripts (HeadlessAnalyzer)  
+INFO  HEADLESS: execution starts (HeadlessAnalyzer)  
+INFO  Opening existing project: /Users/nickgregory/dev/d1/./destiny (HeadlessAnalyzer)  
+INFO  Opening project: /Users/nickgregory/dev/d1/./destiny (HeadlessProject)  
+INFO  REPORT: Processing read-only project file: /EBOOT.1.24.elf (HeadlessAnalyzer)  
+INFO  REPORT: Execute script: GhidraTraceOpdVtables.java '0x00198fbc'  (HeadlessAnalyzer)  
+INFO  SCRIPT: /Users/nickgregory/dev/d1/tools/GhidraTraceOpdVtables.java (HeadlessAnalyzer)  
+INFO  GhidraTraceOpdVtables.java> code 00198fbc func=.opd.FUN_00198fbc @ 00198fbc (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java>   descriptor 0184e578 (GhidraScript)  
+INFO  REPORT: Execute script: GhidraDecompileFunction.java '0x00198fbc' '0x00198d08'  (HeadlessAnalyzer)  
+INFO  SCRIPT: /Users/nickgregory/dev/d1/tools/GhidraDecompileFunction.java (HeadlessAnalyzer)  
+INFO  GhidraDecompileFunction.java> function .opd.FUN_00198fbc @ 00198fbc (GhidraScript)  
+INFO  GhidraDecompileFunction.java> 
+void _opd_FUN_00198fbc(void)
+
+{
+  ushort uVar1;
+  int iVar2;
+  uint *puVar3;
+  int iVar4;
+  char *pcVar5;
+  int iVar6;
+  int iVar7;
+  int iVar8;
+  uint *puVar9;
+  uint *puVar10;
+  char *pcVar11;
+  uint uVar12;
+  int iVar13;
+  int iVar14;
+  undefined4 local_80;
+  undefined1 local_7c [124];
+  
+  puVar3 = (uint *)FUN_00d989f4();
+  uVar12 = (int)*puVar3 >> 0xd;
+  iVar4 = *DAT_01896d50 + ((uVar12 >> 0x12 | 0x3ff) & uVar12) * 0x40;
+  iVar8 = *(int *)(iVar4 + 0x10) + (*puVar3 & 0x1fff) * *(int *)(iVar4 + 0x30);
+  iVar14 = (iVar8 - (*(uint *)(iVar8 + 8) & *(uint *)(iVar4 + 0x34))) + puVar3[1];
+  pcVar5 = (char *)_opd_FUN_0001290c(local_7c,*(undefined4 *)PTR_DAT_018e90f0);
+  iVar8 = 0;
+  iVar4 = 0;
+  puVar10 = puVar3;
+  pcVar11 = pcVar5;
+  for (iVar13 = 0; iVar13 < *(int *)(iVar14 + 0x4c); iVar13 = iVar13 + 1) {
+    if (*pcVar11 != *(char *)(puVar10 + 0x49)) {
+      iVar2 = *(int *)(iVar14 + 0x50);
+      puVar9 = puVar10 + 0x49;
+      *(char *)(puVar10 + 0x49) = *pcVar11;
+      for (iVar7 = 0; iVar7 < *(int *)(iVar14 + iVar2 + iVar8 + 0x70); iVar7 = iVar7 + 1) {
+        *(undefined1 *)((int)puVar9 + 2) = 0;
+        puVar9 = (uint *)((int)puVar9 + 1);
+      }
+      iVar2 = *(int *)(PTR_DAT_018e90f8 + 4);
+      iVar7 = (int)puVar3 + iVar4 + puVar3[0x46] + 0x128;
+      FUN_000f999c(&local_80,iVar2,0,0xffffffff);
+      FUN_009a746c(iVar7,0,local_80);
+      uVar1 = *(ushort *)(iVar2 + 0x18);
+      uVar12 = uVar1 & 0x78;
+      if ((uVar1 & 0x78) == 0) {
+        uVar12 = *(uint *)(iVar2 + 0x1c);
+        if ((uVar1 & 0x40) == 0x40) {
+          if ((iVar7 == 0) || (iVar6 = FUN_000f8308(iVar2,iVar7), iVar6 == 0)) {
+            uVar12 = uVar12 | (uint)&DAT_005488bf;
+          }
+          else {
+            uVar12 = uVar12 | *(uint *)(iVar6 + 0x1c) & (uint)&DAT_005488bf;
+          }
+        }
+        uVar12 = uVar12 & 0xc08070;
+      }
+      if (uVar12 != 0) {
+        FUN_0010ed4c(iVar2,iVar7,0,0xffffffff,0);
+      }
+    }
+    pcVar11 = pcVar11 + 1;
+    puVar10 = (uint *)((int)puVar10 + 0x1a);
+    iVar8 = iVar8 + 0x1c;
+    iVar4 = iVar4 + 0x31;
+  }
+  if (puVar3[0xe5] != *(uint *)(pcVar5 + 0x18)) {
+    puVar3[0xe6] = 0;
+    puVar3[0xe5] = *(uint *)(pcVar5 + 0x18);
+  }
+  return;
+}
+
+ (GhidraScript)  
+INFO  GhidraDecompileFunction.java> function .opd.FUN_00198d08 @ 00198d08 (GhidraScript)  
+INFO  GhidraDecompileFunction.java> 
+void _opd_FUN_00198d08(void)
+
+{
+  FUN_00d98a14();
+  return;
+}
+
+ (GhidraScript)  

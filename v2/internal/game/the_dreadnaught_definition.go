@@ -12,7 +12,9 @@ func TheDreadnaughtDefinition() Definition {
 		Activity: "the-dreadnaught", Source: AuthoredStrikeScript(theDreadnaughtSource),
 		Commands: []CommandCapability{
 			{Type: "objective.activate", Names: []string{"infiltrate", "cores", "beacon", "tank"}},
-			{Type: "encounter.activate", Names: []string{"infiltrate", "cores", "core-state", "beacon", "tank", "traversal", "presentation/core-1", "presentation/core-2", "presentation/core-3"}},
+			{Type: "encounter.activate", Names: []string{"infiltrate", "cores", "core-state", "beacon", "tank", "traversal", "tank-restore", "goliath-recover", "population-restore", "population-retry", "wave/caves", "wave/hall-intro", "wave/taken-cores", "wave/hull-brawl",
+				"sound/core-destroyed", "sound/beacon-alarm", "music/stopped", "music/arrival", "music/infiltrate", "music/core-1", "music/core-2", "music/core-exit", "music/hull-travel", "music/beacon", "music/tank", "music/ending",
+				"presentation/landing-briefing", "presentation/orb", "presentation/vanished-bridge", "presentation/hall-arrival", "presentation/weapon-shield", "presentation/hull-directions", "presentation/cabal-ship", "presentation/beacon-tank", "presentation/tank-defeated", "presentation/foothold", "presentation/core-1", "presentation/core-2", "presentation/core-3"}},
 			{Type: "cinematic.activate", Names: []string{"dustoff"}},
 			{Type: "activity.stats", Names: []string{"current"}},
 			{Type: "activity.complete", Names: []string{"the-dreadnaught"}},

@@ -11,6 +11,7 @@ const (
 	firstFirewallMission uint32 = 0x869be095
 	firstFirewallCore    uint32 = 0xc2348fd9
 	firstFirewallBunker  uint32 = 0xbc9a36c7
+	firstFirewallAudio   uint32 = 0x1a6154a3
 )
 
 var firstFirewallSelection = DirectorSelection{ActivityHash: 0x3bf1dac0, ActivityType: 0x6b5d0665}
@@ -88,7 +89,7 @@ func firstFirewallSpec() authoredStrikeSpec {
 	for _, wave := range game.FirstFirewallWaveCohorts() {
 		for _, cohort := range wave {
 			spec.ActorCohorts = append(spec.ActorCohorts, authoredStrikeActorCohort{
-				ID: cohort.ID, Scene: "vault", Actors: cohort.Actors, RequireDisabledPeers: true,
+				ID: cohort.ID, Scene: "vault", Actors: cohort.Actors, RequireDisabledPeers: true, RecoverCancelledCheckpoint: true,
 			})
 		}
 	}
@@ -128,7 +129,7 @@ func firstFirewallInitialize(scene packageSceneDefinition) ([]namedSensorInitial
 	life := firstFirewallLifetime(0)
 	life.MapBubble = scene.MapBubble
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
-		Registries: []uint32{storyCommonRegistry, firstFirewallMission, firstFirewallCore, firstFirewallBunker, 0x1a6154a3},
+		Registries: []uint32{storyCommonRegistry, firstFirewallMission, firstFirewallCore, firstFirewallBunker, firstFirewallAudio},
 		Lifetime:   life, EnableTriggers: true,
 	})
 	if err != nil {
@@ -167,6 +168,22 @@ func firstFirewallInitialize(scene packageSceneDefinition) ([]namedSensorInitial
 
 func firstFirewallEffects(command game.Command, state map[string]any) ([]storySensorCommand, error) {
 	if command.Type == "encounter.activate" {
+		switch command.Objective {
+		case "music/rasputin":
+			// All five source choices remain available to their authored local
+			// volume/bubble predicates. These are not formation or wave numbers.
+			// Choices8/16 intentionally reach null bank leaves in the core.
+			return []storySensorCommand{primarySequenceCommand(firstFirewallAudio, "seq_music_rasputin", 0, 1|2|4|8|16)}, nil
+		case "music/stop":
+			// The secondary event owns its20-second Stop_E_O and State reset.
+			return []storySensorCommand{stopSequenceCommand(firstFirewallAudio, "seq_music_rasputin")}, nil
+		case "presentation/lights-restored":
+			return []storySensorCommand{primarySequenceCommand(firstFirewallAudio, "seq_light_event_sound", 0)}, nil
+		case "presentation/outro":
+			// Both events in the installed common outro bank are empty. Retain
+			// the authored dispatch without claiming an audible ending stinger.
+			return []storySensorCommand{primarySequenceCommand(firstFirewallAudio, "seq_music_outro", 0)}, nil
+		}
 		return firstFirewallPopulation(command.Objective, state)
 	}
 	if command.Type != "objective.activate" {

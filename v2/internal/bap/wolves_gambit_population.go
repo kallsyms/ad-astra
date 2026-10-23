@@ -24,7 +24,9 @@ type wolvesGambitOracleDefinition struct {
 }
 
 var wolvesGambitOracles = []wolvesGambitOracleDefinition{
-	{"oracle-ti", "vex_security_ti._destruct", 44}, {"oracle-do", "vex_security_do._destruct", 48},
+	// Low/front then upper/right is inferred from the two recordings and
+	// these installed placements; exact retail callback identities are absent.
+	{"oracle-do", "vex_security_do._destruct", 48}, {"oracle-ti", "vex_security_ti._destruct", 44},
 	{"oracle-fa", "vex_security_fa._destruct", 52}, {"oracle-re", "vex_security_re._destruct", 56},
 	{"oracle-mi", "vex_security_mi._destruct", 60}, {"oracle-so", "vex_security_so._destruct", 64},
 }
@@ -80,6 +82,15 @@ func wolvesGambitFixedActor(actor wolvesGambitActorDefinition, active bool) ([]s
 }
 
 func wolvesGambitPopulation(state map[string]any, reset bool) ([]storySensorCommand, error) {
+	effect := "current"
+	if reset {
+		effect = "oracle-reset"
+	}
+	return wolvesGambitPopulationEffect(state, effect)
+}
+
+func wolvesGambitPopulationEffect(state map[string]any, effect string) ([]storySensorCommand, error) {
+	reset := effect == "oracle-reset"
 	current := wolvesGambitCurrent(state)
 	phase, _ := state["phase"].(string)
 	completed := state["completed"] == true
@@ -118,8 +129,23 @@ func wolvesGambitPopulation(state map[string]any, reset bool) ([]storySensorComm
 			commands = append(commands, batch...)
 		}
 	}
+	deadOracles, _ := state["oracleDead"].(map[string]any)
+	activeOracle := ""
+	if !completed && phase == "oracles" {
+		for _, oracle := range wolvesGambitOracles {
+			if deadOracles[oracle.ID] != true {
+				activeOracle = oracle.ID
+				break
+			}
+		}
+	}
 	for _, oracle := range wolvesGambitOracles {
-		commands = append(commands, wolvesGambitOracle(oracle.Name, !completed && phase == "oracles", reset))
+		active := oracle.ID == activeOracle
+		// Each advance allocates only its newly earned appearance. A failed
+		// round explicitly retires managed objects by advancing even disabled
+		// keys; disabling alone can retain an existing native entity.
+		restart := reset || active && effect == "oracle-advance"
+		commands = append(commands, wolvesGambitOracle(oracle.Name, active, restart))
 	}
 	for _, actor := range wolvesGambitActors {
 		dead := state["captainsCleared"] == true
@@ -130,6 +156,13 @@ func wolvesGambitPopulation(state map[string]any, reset bool) ([]storySensorComm
 		if err != nil {
 			return nil, err
 		}
+		if effect == "finale-restore" && actor.ID != "captain-spear" && !dead && !completed && phase == "finale" {
+			// Ambiguous pair terminal receipts are invalidated by recovery.
+			// Regenerate the whole unearned pair, never fabricate which died.
+			for i := range batch {
+				batch[i].Restart = true
+			}
+		}
 		commands = append(commands, batch...)
 	}
 	return commands, nil
@@ -137,7 +170,8 @@ func wolvesGambitPopulation(state map[string]any, reset bool) ([]storySensorComm
 
 // Cold cohort identity precedes demand. Allocate it through the shared command
 // path once, while quotas are zero and the fixed actors are disabled. Ordinary
-// projections keep that identity; only explicit Oracle resets start a new one.
+// projections keep that identity. Explicit Oracle attempts and scoped unearned
+// actor recovery allocate new lives without replaying earned clears.
 func initializeWolvesGambitColdCohorts(core *selectedAccountCore, scene packageSceneDefinition) error {
 	if scene.MapBubble != 16 {
 		return nil

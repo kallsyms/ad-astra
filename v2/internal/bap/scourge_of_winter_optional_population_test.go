@@ -108,8 +108,12 @@ func TestScourgeOfWinterOptionalLairColdAdmissionPrerequisitesAndRetirement(t *t
 	missionPolicyRecords(t, core, commands)
 	for index, want := range map[int]int16{5: 0, 14: 1} {
 		value, ok := core.MissionAuthority[StorySensorKey{scourgeLair, 1, index}].(SquadSensorState)
-		if !ok || value.DesiredMemberCounts == nil || len(*value.DesiredMemberCounts) != 1 || (*value.DesiredMemberCounts)[0] != want || value.Generation == nil || *value.Generation == 0 {
+		if !ok || value.DesiredMemberCounts == nil || len(*value.DesiredMemberCounts) != 1 || (*value.DesiredMemberCounts)[0] != want {
 			t.Fatal("partial clear did not preserve finite source-owned demand", index, value)
+		}
+		if index == 5 && value.Generation != nil && *value.Generation != 0 ||
+			index == 14 && (value.Generation == nil || *value.Generation == 0) {
+			t.Fatal("cold retired group was allocated or live support omitted", index, value)
 		}
 	}
 	if _, err := core.destinationSensorSnapshot(184, false); err != nil {

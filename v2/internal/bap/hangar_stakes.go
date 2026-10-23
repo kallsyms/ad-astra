@@ -12,9 +12,11 @@ var hangarStakesSelection = DirectorSelection{ActivityHash: 0x0f0a84cb, Activity
 // Hangar Stakes is the installed cinematic requested after Cayde's Stash.
 // Its category and departure admission belong to the shared activity registry.
 // This adapter owns only its declared film and subsequent lifetime publication.
-// Map2/state1 owns the only declared F6 movie. The default spawn, initial load
-// protocol and single-film phase ordinal are reconstructed until normal native
-// admission qualifies them. No City spawn is used.
+// Map2/state1 owns the only declared F6 movie. Initial slice17, the default
+// spawn and single-film ordinals were reconstructed, then qualified by the
+// recorded automatic post-Cayde film/retirement/Orbit lifecycle. See captures/ps3/
+// analysis/20261011-cayde-stash-completed-status-exit-continuation/
+// native-automatic-hangar-and-orbit/independent-review.json. No City spawn is used.
 var hangarStakesFilm = singleFilmCinematic{
 	Catalog: hangarStakesCatalog, Destination: "tower",
 	Scene: "hangar", Film: "hangar", RetiredPrefix: "hangar",

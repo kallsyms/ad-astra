@@ -1,0 +1,18 @@
+import pathlib,tarfile,hashlib,json
+p=pathlib.Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/buried-exclusion-eye-recovery');source=pathlib.Path('/tmp/d1-story-av-20261022/buried-exclusion-eye-recovery/source')
+archive=pathlib.Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/the-wakening/accepted-source-20261022/source.tar.gz');sha=hashlib.sha256(archive.read_bytes()).hexdigest();assert sha=='a853dbf2e65bb9e01e5e95e8286a6b77b919dd1b93fbb1883281f85378340c4a'
+needed={f'v2/internal/bap/{name}' for name in ['rising_tide_monitor.go','rising_tide_presentation.go','rising_tide_population.go','wolves_gambit_population.go','rising_tide_av_test.go']};got={}
+with tarfile.open(archive) as tar:
+ for member in tar:
+  name=member.name.removeprefix('./').removeprefix('source/')
+  if name not in needed:continue
+  assert member.isfile() and name not in got
+  data=tar.extractfile(member).read();(source/name).write_bytes(data);got[name]=hashlib.sha256(data).hexdigest()
+assert set(got)==needed,(got,needed)
+omissions={
+'v2/internal/bap/authored_strike_cohort_checkpoint_test.go':'0619a8013742f0bc822d2de86e805b4315a6426d9eddd8010f1ae7112a90f619',
+'v2/internal/bap/authored_strike_cohort_consumers_test.go':'63156cc6278e968861eeae5a0932761c3e3518dbdc511c960315bd8d7b16d453'}
+for name,want in omissions.items():
+ f=source/name;assert hashlib.sha256(f.read_bytes()).hexdigest()==want;f.unlink()
+(p/'accepted-dependency-overlay.json').write_text(json.dumps(dict(archive=str(archive),archive_sha256=sha,exact_accepted_helper_files=got,root_authorized_scratch_test_omissions=omissions,limits=['All released production helper13 dependencies retained; only two unrelated new shared tests omitted in focused scratch','Accepted Rising AVtest supplies native context helper called by accepted Eye AVtest; unrelated Rising tests not selected','Local/root final tree untouched; root final integration includes omitted shared tests']),indent=2)+'\n')
+print(json.dumps({'files':got,'omitted_shared_tests':list(omissions)}))

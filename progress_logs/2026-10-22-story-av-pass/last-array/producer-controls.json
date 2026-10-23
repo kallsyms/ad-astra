@@ -1,0 +1,47 @@
+{
+  "runs": [
+    {
+      "label": "prior-producer-runtime",
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "./v2/internal/bap",
+        "-run",
+        "^TestLastArrayAVPriorProducerRuntime$",
+        "-count=1",
+        "-v",
+        "-timeout=90s"
+      ],
+      "exit_code": 0,
+      "log_sha256": "1abbf02a579c93c6fcb5f785ab3705f9f69121de0c01d5766061a1314aed2f05",
+      "expected_failure": null,
+      "expected_failure_observed": null
+    },
+    {
+      "label": "constructor-route-removed-control",
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "./v2/internal/bap",
+        "-run",
+        "^TestLastArrayAVFiniteSourceCohortsAndEarnedOutdoorRelease$",
+        "-count=1",
+        "-v",
+        "-timeout=90s"
+      ],
+      "exit_code": 0,
+      "log_sha256": "b0daf0f0ca586d5edeb72fe8d8148a19ac8a0b6fb7518f425698dcf8d3b29864",
+      "expected_failure": "actual writer omitted independent positive source demand",
+      "expected_failure_observed": false
+    }
+  ],
+  "source_restored_exact": true,
+  "restored_hashes": {
+    "v2/internal/bap/last_array.go": "42a2664da2527eebd70f640cf35ff77141d194830c4b2bd2b626acc512687d31",
+    "v2/internal/bap/last_array_population.go": "823bdee51a92bd4ca8733e3cc94af019bcf0f55f34456086b5bcd8a6489dba59",
+    "v2/internal/game/scripts/last_array.js": "1ca567fafde6df80d5177cc4ad9d288b2dea0760693c86ef387bb94b96fa9cc7",
+    "v2/internal/game/last_array_definition.go": "2348fa756117d699b77161c6a679b2969c7403606c55d7dfa2f7d98062142158"
+  }
+}

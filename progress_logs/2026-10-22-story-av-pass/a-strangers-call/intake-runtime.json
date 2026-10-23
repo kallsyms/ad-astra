@@ -1,0 +1,140 @@
+{
+  "limits": [
+    "Production registered script/effects; admitted events are not native gameplay",
+    "Synthetic clocks are not registered to video",
+    "Movie retirement, rewards and audible acceptance remain distinct"
+  ],
+  "presentation_emissions": [
+    {
+      "arguments": null,
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "controller_key": "529d4bdc:5:9",
+      "controller_name": "md_vn01_010_60",
+      "marker": 0,
+      "scene": "coast",
+      "source": "first-console",
+      "step_index": 5,
+      "time_us": 5000000
+    },
+    {
+      "arguments": null,
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "controller_key": "529d4bdc:5:11",
+      "controller_name": "md_vn01_010_80",
+      "marker": 0,
+      "scene": "coast",
+      "source": "second-console",
+      "step_index": 7,
+      "time_us": 7000000
+    },
+    {
+      "arguments": null,
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "controller_key": "529d4bdc:5:18",
+      "controller_name": "md_vn01_020_60",
+      "marker": 0,
+      "scene": "academy",
+      "source": "conflux",
+      "step_index": 13,
+      "time_us": 13000000
+    }
+  ],
+  "runtime_kind": "offline_contract_driver",
+  "steps": [
+    {
+      "id": "ready",
+      "phase": "sensor_1",
+      "wave": 0
+    },
+    {
+      "id": "coast",
+      "phase": "sensor_1",
+      "wave": 0
+    },
+    {
+      "id": "premature-conflux",
+      "phase": "sensor_1",
+      "wave": 0
+    },
+    {
+      "id": "first-console",
+      "phase": "sensor_2",
+      "wave": 0
+    },
+    {
+      "id": "sensor-approach",
+      "phase": "sensor_2",
+      "wave": 0
+    },
+    {
+      "id": "second-console",
+      "phase": "academy",
+      "wave": 0
+    },
+    {
+      "id": "music-approach",
+      "phase": "academy",
+      "wave": 0
+    },
+    {
+      "id": "academy",
+      "phase": "entry_clear",
+      "wave": 0
+    },
+    {
+      "id": "academy-tunnel",
+      "phase": "entry_clear",
+      "wave": 0
+    },
+    {
+      "id": "historical-entry-reports",
+      "phase": "conflux",
+      "wave": 0
+    },
+    {
+      "id": "conflux",
+      "phase": "defense",
+      "wave": 1
+    },
+    {
+      "id": "duplicate-conflux",
+      "phase": "defense",
+      "wave": 1
+    },
+    {
+      "id": "wave-one",
+      "phase": "defense",
+      "wave": 2
+    },
+    {
+      "id": "wave-two-partial",
+      "phase": "defense",
+      "wave": 2
+    },
+    {
+      "id": "wave-two-complete",
+      "phase": "defense",
+      "wave": 3
+    },
+    {
+      "id": "final-wave",
+      "phase": "outro",
+      "wave": 3
+    },
+    {
+      "id": "outro-retired",
+      "phase": "mission_complete",
+      "wave": 3
+    },
+    {
+      "id": "duplicate-retirement",
+      "phase": "mission_complete",
+      "wave": 3
+    },
+    {
+      "id": "results",
+      "phase": "postgame",
+      "wave": 3
+    }
+  ]
+}

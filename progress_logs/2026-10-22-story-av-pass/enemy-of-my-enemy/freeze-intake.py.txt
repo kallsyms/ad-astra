@@ -1,0 +1,87 @@
+"""Freeze the unchanged driver, raw matching evidence and reviewed A/B context."""
+import gzip
+import hashlib
+import json
+from pathlib import Path
+import encounter_audio_evidence as audio
+
+ROOT = Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/enemy-of-my-enemy')
+MEDIA = Path('/mnt/nas/srv/tmp/d1-story-av-20261022/media/enemy-of-my-enemy')
+SOURCE = Path('/tmp/d1-story-av-20261022/enemy-of-my-enemy/source')
+
+def write(name, value):
+    raw = (json.dumps(value, indent=2) + '\n').encode()
+    (ROOT/name).write_bytes(gzip.compress(raw, mtime=0) if name.endswith('.gz') else raw)
+
+bundle = json.loads((ROOT/'qualified-source-audio.json').read_text())
+branch = json.loads((ROOT/'branch-media-map.json').read_text())['controllers'][0]
+by_ref = {r['reference']: r for r in bundle['references']}
+for choice in branch['choices']:
+    for path in choice['paths']:
+        for media in path['media']:
+            row = by_ref.setdefault(media['reference'], dict(reference=media['reference'], sha256=media['wav_sha256'], media_id=media['media_id'], controllers=[]))
+            identity = dict(key='c4a08a41:11:4', registry='c4a08a41', family=11, index=4, name='_music_score_omen',
+                            catalog='enemy-of-my-enemy', descriptor='81276321', bank_tag='8127633d',
+                            media_event_path_verified=True, native_audio_transition='ungraded_family11',
+                            source_branch_mask=choice['mask_bit'], source_branch_keys=path['keys'])
+            if identity not in row['controllers']:
+                row['controllers'].append(identity)
+bundle['references'] = list(by_ref.values())
+reports = {rid: json.loads((ROOT/(rid+'.matches.json')).read_text()) for rid in ['KGFaohW8WN0', 'WGMb4sEawWo']}
+context = {
+    'KGFaohW8WN0': [(0,14,'loading','Normal level30 selection, abbreviated approach; no full loading briefing.'),
+        (15,150,'hull','Hull Breach restriction; Hive/Cabal battle, weakening Cabal.'),
+        (150,195,'reinforcements','Door opens while yellow Centurion and other Cabal remain alive; enter ship.'),
+        (195,340,'hold','Blue ship corridors, Legionaries, Phalanxes and Psions, progressive rooms.'),
+        (340,375,'terminal','Physical terminal scan then directions through ship.'),
+        (380,525,'mausoleum','Cabal versus Taken, Ta’aun approach/transformation and continuing combat.'),
+        (525,650,'statues','First rupture approach, first statue, two further scans.'),
+        (650,710,'contain','Return to rupture then Thrall arrive; destroy Thrall.'),
+        (710,735,'second-entry','Enter Rupture objective and physical approach/repel before Echo.'),
+        (735,885,'echo','Echo and Taken support, qualified visible defeat; no sampled death.'),
+        (885,916,'ending','First-person ending conversation and mission-complete banner.')],
+    'WGMb4sEawWo': [(0,33,'loading','Full transit briefing, normal Taken King version; platform unresolved.'),
+        (34,150,'hull','Same Hive/Cabal weakening battle with different combat speed.'),
+        (150,245,'reinforcements','Door open; yellow Centurion alive and fighting outside/inside doorway.'),
+        (245,465,'hold','Physical corridor travel and progressive blue-room Cabal battle; terminal scan.'),
+        (465,535,'terminal','Terminal directions and travel into Mausoleum.'),
+        (535,685,'mausoleum','Cabal/Taken battle and Ta’aun transformation; inventory camera gaps580–588,632–639.'),
+        (685,885,'statues','First rupture approach, three statue scans; substantially longer travel than A.'),
+        (885,965,'contain','Rupture opens and Thrall arrive; objective later changes to Enter Rupture.'),
+        (965,990,'second-entry','Physical second approach, repulsion conversation, then Echo arrival.'),
+        (990,1125,'echo-retry','Visible Guardian Down1001 and Darkness1006, respawn1011. Later menu/position discontinuity1101–1116 is not independently classified as a second sampled death.'),
+        (1125,1205,'echo','Continued Echo fight and visible defeat.'),
+        (1205,1244,'ending','First-person ending and mission complete; no Results/Orbit coverage.')]}
+events = [dict(id='video:'+rid+':'+name, recording_id=rid, interval_seconds=[start,end],
+               kind='reviewed_video_context', observation=description)
+          for rid, rows in context.items() for start,end,name,description in rows]
+decisions = []
+for rid, report in reports.items():
+    for reference in report['references']:
+        verified = any(c.get('media_event_path_verified') for c in by_ref.get(reference['reference'], {}).get('controllers', []))
+        for index, peak in enumerate(reference['peaks']):
+            if (verified and peak['distinct_reference_landmarks'] >= 8 and peak['supported_half_second_bins'] >= 4
+                    and peak['query_support_seconds'][1]-peak['query_support_seconds'][0] >= 1):
+                decisions.append(dict(recording_id=rid, reference=reference['reference'], peak_index=index, status='supported',
+                    reason='Bank-qualified direct voice path or F11 branch; coherent distributed landmarks in reviewed full recording. Asset identity only; branch/producer/onset not inferred.'))
+reviews = dict(format_version=1, events=events, decisions=decisions, recordings=[
+    dict(id='KGFaohW8WN0', url='https://www.youtube.com/watch?v=KGFaohW8WN0', qualification='Shacknews2015-09-15; ordinary level30; platform unresolved; complete playable mission, abbreviated transit.', visual_review_scope='All185 five-second overview frames viewed, not continuous playback.'),
+    dict(id='WGMb4sEawWo', url='https://www.youtube.com/watch?v=WGMb4sEawWo', qualification='MrjubbleTv2015-09-16; ordinary TakenKing; platform unresolved; full transit and playable mission, visible wipe plus inventory gaps.', visual_review_scope='All249 five-second overview frames viewed, not continuous playback.')],
+    limits=['No sampled frame proves unseen death/kill or exact allocation time.', 'Repeated Echo arrival support is not a unique native callback proof.', 'F11 remains separately ungraded.'])
+ledger = audio.build(bundle, reports, reviews, source_provenance=['source-integrity.json','audio/integrity.json','voice-bank-review.json','f11-bank-verified.json','branch-media-map.json'])
+census = json.load(gzip.open(ROOT/'full-presentation-intake.json.gz','rt'))
+coverage = sorted({r['registry']+':'+str(r['family'])+':'+str(r['index']) for r in census['presentation_controllers']})
+log = (ROOT/'before-runtime.log').read_text()
+assert '--- PASS: TestEnemyOfMyEnemyAVRuntimeDriver ' in log
+before = json.loads(next(line.split('D1_ENEMY_AV_JSON=',1)[1] for line in log.splitlines() if 'D1_ENEMY_AV_JSON=' in line))
+write('reviewed-source-audio.json.gz',bundle)
+write('reviewed-audio-ledger.json.gz',ledger)
+write('reviews.json',reviews)
+write('coverage.json',coverage)
+write('before-runtime.json',before)
+write('before-feedback.json.gz',audio.evaluate(ledger,before,coverage))
+write('before-runtime-receipt.json',dict(driver_sha256=hashlib.sha256((SOURCE/'v2/internal/bap/enemy_of_my_enemy_av_runtime_test.go').read_bytes()).hexdigest(), log_sha256=hashlib.sha256((ROOT/'before-runtime.log').read_bytes()).hexdigest(), baseline='Unchanged intake production with immutable ordered contract driver.'))
+write('raw-audio-matches.json.gz',reports)
+frames = json.loads((MEDIA/'overview-frame-manifest-A.json').read_text()) + json.loads((MEDIA/'overview-frame-manifest.json').read_text())
+write('overview-frame-manifest.json.gz',frames)
+print('Supported observations',len(decisions),'reviewed frames',len(frames))

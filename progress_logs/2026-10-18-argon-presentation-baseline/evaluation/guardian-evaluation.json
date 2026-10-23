@@ -1,0 +1,43 @@
+{
+  "target": "/home/nickgregory/d1-argon-baseline-20261018/guardian-evaluation",
+  "overlay": [
+    {
+      "path": "v2/internal/bap/guardian_combat.go",
+      "sha256": "846088dcec60a494f79403f6ee478e2dc9fbe98311befc43a71f2b37b6ac6176",
+      "size": 1870,
+      "new": false
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "sha256": "00346e6ed77832e15257e9e7cdca2baa62cd67eb3c618847c42aaa723a44e860",
+      "size": 81113,
+      "new": false
+    },
+    {
+      "path": "v2/internal/bap/guardian_scene_commands.go",
+      "sha256": "456949d0325e2520d93ec7736c8fa23bd0cc28733ee04219c37a26f3fe84e2ed",
+      "size": 29232,
+      "new": false
+    }
+  ],
+  "checks": {
+    "build": {
+      "command": "go build ./v2/internal/bap ./v2/internal/game",
+      "exit_code": 0,
+      "seconds": 6.0771307945251465,
+      "log": "guardian-build.log"
+    },
+    "capture-check": {
+      "command": "go test ./v2/internal/bap -run '^TestGuardianWeaponGrantKeepsIdentityAndRetriesPublication$' -count=1",
+      "exit_code": 1,
+      "seconds": 15.903226137161255,
+      "log": "guardian-capture-check.log"
+    },
+    "collision-check": {
+      "command": "go test ./v2/internal/bap -run TestArgonGuardianCollisionProbes -count=1",
+      "exit_code": 0,
+      "seconds": 3.46490478515625,
+      "log": "guardian-collision-check.log"
+    }
+  }
+}

@@ -1,0 +1,42 @@
+import gzip
+import hashlib
+import json
+import os
+import pathlib
+import subprocess
+
+root = pathlib.Path('/tmp/d1-story-av-20261022/black-garden/source')
+base = pathlib.Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/black-garden')
+out = base / 'unique-recovery-control'
+out.mkdir(exist_ok=False)
+path = root / 'v2/internal/game/scripts/black_garden.js'
+original = path.read_bytes()
+sha = lambda data: hashlib.sha256(data).hexdigest()
+old = 'ctx.on("strike.observation.restarted", function() {\n        rememberRetiredRequiredActor();'
+new = 'ctx.on("strike.observation.restarted", function() {'
+text = original.decode()
+assert text.count(old) == 1
+test = 'TestBlackGardenAVUniqueRecoveryRequiresRetiredUnearnedLife'
+env = dict(os.environ, GOMAXPROCS='4', GOCACHE='/home/nickgregory/.cache/go-build',
+           GOTMPDIR='/tmp/d1-story-av-20261022/black-garden/go-tmp')
+receipt = {'test': test, 'candidate_sha256': sha(original)}
+try:
+    path.write_text(text.replace(old, new))
+    receipt['mutant_sha256'] = sha(path.read_bytes())
+    log = out / 'omit-retired-recovery.tests.jsonl'
+    with log.open('w') as stream:
+        result = subprocess.run(['go', 'test', './v2/internal/bap', '-run', '^' + test + '$', '-count=1', '-json'],
+                                cwd=root, env=env, stdout=stream, stderr=subprocess.STDOUT, timeout=240)
+    rows = [json.loads(line) for line in log.read_text().splitlines() if line.startswith('{')]
+    failures = [row['Test'] for row in rows if row.get('Action') == 'fail' and row.get('Test')]
+    receipt.update(exit_code=result.returncode, failures=failures)
+    assert result.returncode != 0
+    for actor in ['cyclops', 'hydra', 'progeny-a', 'progeny-b', 'progeny-c']:
+        assert test + '/' + actor + '/retired=true' in failures, failures
+    assert not any('/retired=false' in name for name in failures)
+    (out / 'omit-retired-recovery.tests.jsonl.gz').write_bytes(gzip.compress(log.read_bytes(), mtime=0))
+finally:
+    path.write_bytes(original)
+    receipt['restored_sha256'] = sha(path.read_bytes())
+    (out / 'receipt.json').write_text(json.dumps(receipt, indent=2) + '\n')
+print(json.dumps(receipt))

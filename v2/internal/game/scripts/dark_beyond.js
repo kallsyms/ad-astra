@@ -13,16 +13,43 @@
         return names.every(function(name) { return ctx.state.clearedActors[name] === true; });
     }
     function currentActors() {
-        if (ctx.state.scene === "accelerator" && !ctx.state.acceleratorComplete) return residents;
+        if (ctx.state.scene === "accelerator" && ctx.state.acceleratorScanned && !ctx.state.acceleratorComplete) return residents;
         if (ctx.state.phase === "temple-hive") return gateHive;
         if (ctx.state.phase === "temple-court") return ["vurok"];
         return [];
     }
-    function beginDefense(number) {
+    function travelVoice(id) {
+        if (!ctx.state.travelCues || ctx.state.travelCues[id]) return;
+        ctx.state.travelCues[id] = true;
+        AuthoredStrikeCommon.presentation(ctx, id);
+    }
+    function music(kind, mask, force) {
+        var field = kind + "MusicMask";
+        if (!force && ctx.state[field] === mask) return;
+        ctx.state[field] = mask;
+        effect("music/" + kind + "/" + (mask || "stop"));
+    }
+    function restoreMusic(force) {
+        if (ctx.state.completed || ctx.state.interrupted) return;
+        if (ctx.state.scene === "accelerator" && ctx.state.acceleratorScanned && !ctx.state.acceleratorComplete)
+            music("accelerator", 2, force);
+        if (ctx.state.scene !== "temple" || !ctx.state.anchorScanned) return;
+        if (ctx.state.wizardCleared) {
+            // An old completed fight does not earn a finite historical ending.
+            if (ctx.state.templeEndingEarned) music("temple", 64, force);
+        } else if (ctx.state.guardianMovieRetired) music("temple", 8, force);
+        else if (ctx.state.templeMusicEarned) music("temple", 2, force);
+    }
+    function beginDefense(number, restoring) {
         ctx.state.phase = "accelerator-defense";
         ctx.state.defenseWave = number;
-        effect("defense-" + number);
+        effect((restoring ? "restore-defense-" : "defense-") + number);
         objective("defend");
+    }
+    function courtObjective() {
+        // Legacy Court journals already presented the Wizard objective and
+        // can be beyond its foyer. Do not require a historical new crossing.
+        objective(ctx.state.wizardApproached === false ? "find-ghost" : "wizard");
     }
     function checkActors() {
         if (ctx.state.phase === "temple-hive" && allActors(gateHive)) {
@@ -30,26 +57,33 @@
             AuthoredStrikeCommon.presentation(ctx, "ghost-detected");
             ctx.state.phase = "temple-court";
             effect("temple-court");
-            objective("wizard");
+            courtObjective();
         } else if (ctx.state.phase === "temple-court" && allActors(["vurok"]) &&
             ctx.state.clearedGroups.sq_court_low_b === true) {
             ctx.state.wizardCleared = true;
+            ctx.state.templeEndingEarned = true;
+            music("temple", 64);
             ctx.state.phase = "collect-ghost";
             effect("final-ghost");
             objective("ghost");
         }
     }
-    function restoreCurrentScene() {
+    function restoreCurrentScene(restoring) {
+        // Old scanned journals predate the explicit presentation field. Existing
+        // defense/completion facts earn that scan; no actor deaths are invented.
+        if (ctx.state.defenseWave > 0 || ctx.state.acceleratorComplete) ctx.state.acceleratorScanned = true;
         if (ctx.state.scene === "accelerator") {
             if (!ctx.state.acceleratorComplete) {
-                if (ctx.state.defenseWave) beginDefense(ctx.state.defenseWave);
+                if (ctx.state.defenseWave) {
+                    effect(restoring ? "restore-accelerator-residents" : "accelerator-residents");
+                    beginDefense(ctx.state.defenseWave, restoring);
+                }
                 else {
-                    // Authored explore -> button -> defend and the retail
-                    // opening admit the scan before resident combat. Fixed
-                    // residents stay active; their individual death credit is
-                    // separate from availability of this real interaction.
+                    // Original535 constructs the room actors disabled. Both
+                    // recordings and guides place their arrival after Ghost.
+                    // The exact later retail allocation callback is unobserved.
                     ctx.state.phase = "scan-accelerator";
-                    effect("accelerator-residents");
+                    effect("accelerator-terminal");
                     objective("scan-accelerator");
                 }
             } else { effect("accelerator-finished"); objective("moonbase"); }
@@ -69,18 +103,19 @@
                 ctx.state.phase = "guardian-cinematic";
             } else if (!ctx.state.hiveCleared) {
                 ctx.state.phase = "temple-hive";
-                effect("temple-hive");
+                effect(restoring ? "restore-temple-hive" : "temple-hive");
                 objective("hive");
             } else if (!ctx.state.wizardCleared) {
                 ctx.state.phase = "temple-court";
-                effect("temple-court");
-                objective("wizard");
+                effect(restoring ? "restore-temple-court" : "temple-court");
+                courtObjective();
             } else {
                 ctx.state.phase = "collect-ghost";
                 effect("final-ghost");
                 objective("ghost");
             }
         }
+        restoreMusic(restoring);
     }
     ctx.on("activity.created", function() {
         AuthoredStrikeCommon.initialize(ctx.state);
@@ -89,10 +124,17 @@
         ctx.state.clearedGroups = {};
         ctx.state.defenseWave = 0;
         ctx.state.acceleratorComplete = false;
+        ctx.state.acceleratorScanned = false;
+        ctx.state.travelCues = {};
+        ctx.state.acceleratorMusicMask = 0;
+        ctx.state.templeMusicMask = 0;
+        ctx.state.templeMusicEarned = false;
+        ctx.state.templeEndingEarned = false;
         ctx.state.anchorScanned = false;
         ctx.state.guardianScanned = false;
         ctx.state.guardianMovieRetired = false;
         ctx.state.hiveCleared = false;
+        ctx.state.wizardApproached = false;
         ctx.state.wizardCleared = false;
     });
     ctx.on("activity.ready", function() {
@@ -104,19 +146,28 @@
         if (ctx.state.completed || event.epoch !== ctx.state.sceneEpoch ||
             event.observationEpoch !== ctx.state.observationEpoch) return;
         if (event.id === ctx.state.scene && !ctx.state.needsRestore) return;
+        var restoring = ctx.state.needsRestore === true;
+        var previous = ctx.state.scene || ctx.state.sceneToRestore;
+        if (previous === "accelerator" && event.id !== "accelerator") music("accelerator", 0);
+        if (previous === "temple" && event.id !== "temple") music("temple", 0);
         if (event.id !== ctx.state.scene) {
             if (ctx.state.needsRestore && event.id === ctx.state.sceneToRestore) ctx.state.scene = event.id;
             else AuthoredStrikeCommon.enterScene(ctx.state, event.id);
         }
         ctx.state.needsRestore = false;
         ctx.state.sceneToRestore = "";
-        restoreCurrentScene();
+        restoreCurrentScene(restoring);
+        if (!restoring && event.id === "anchor" && ctx.state.acceleratorComplete && !ctx.state.anchorScanned)
+            travelVoice("anchor-approach");
     });
     ctx.on("strike.interaction", function(event) {
         if (!AuthoredStrikeCommon.accept(ctx.state, event)) return;
         if (ctx.state.scene === "accelerator" && ctx.state.phase === "scan-accelerator" && event.name === "accelerator-scan") {
+            ctx.state.acceleratorScanned = true;
             AuthoredStrikeCommon.presentation(ctx, "accelerator-scan");
-            beginDefense(1);
+            effect("accelerator-residents");
+            music("accelerator", 2);
+            beginDefense(1, false);
         } else if (ctx.state.scene === "anchor" && ctx.state.phase === "scan-anchor" && event.name === "anchor-scan" && ctx.state.acceleratorComplete) {
             ctx.state.anchorScanned = true;
             AuthoredStrikeCommon.presentation(ctx, "anchor-scan");
@@ -127,6 +178,7 @@
             ctx.state.phase = "guardian-cinematic";
             ctx.emit("cinematic.activate", {id:"dark-beyond-dead-guardian"});
         } else if (ctx.state.scene === "temple" && ctx.state.phase === "collect-ghost" && event.name === "final-ghost" && ctx.state.wizardCleared) {
+            music("temple", 0);
             ctx.state.completed = true;
             ctx.state.phase = "mission_complete";
             effect("cleanup");
@@ -139,7 +191,33 @@
         if (ctx.state.completed || !ctx.state.guardianScanned || ctx.state.guardianMovieRetired ||
             ctx.state.phase !== "guardian-cinematic") return;
         ctx.state.guardianMovieRetired = true;
-        if (ctx.state.scene === "temple") restoreCurrentScene();
+        if (ctx.state.scene === "temple") restoreCurrentScene(false);
+    });
+    ctx.on("strike.trigger", function(event) {
+        if (!AuthoredStrikeCommon.accept(ctx.state, event)) return;
+        if (ctx.state.scene === "temple" && ctx.state.phase === "temple-court" &&
+            ctx.state.hiveCleared && !ctx.state.wizardCleared &&
+            ctx.state.wizardApproached === false && event.name === "wizard-near") {
+            // Source F29:49 owns the earlier Wizard foyer, distinct from the
+            // farther Ghost-room trigger. This changes only presentation.
+            ctx.state.wizardApproached = true;
+            objective("wizard");
+        }
+        if (ctx.state.scene === "accelerator") {
+            if (!ctx.state.acceleratorScanned && !ctx.state.acceleratorComplete) {
+                if (event.name === "accelerator-objective") travelVoice("accelerator-near");
+                if (event.name === "accelerator-enter") travelVoice("equipment-recent");
+            }
+            if (ctx.state.acceleratorComplete && event.name === "accelerator-exit") travelVoice("colony-route");
+        }
+        if (ctx.state.scene !== "temple" || !ctx.state.anchorScanned || ctx.state.guardianScanned) return;
+        if (event.name === "temple-approach") {
+            ctx.state.templeMusicEarned = true;
+            restoreMusic(false);
+            travelVoice("hollow-ground");
+        }
+        if (event.name === "temple-objective") travelVoice("temple-found");
+        if (event.name === "guardian-down") travelVoice("guardian-found");
     });
     ctx.on("strike.squad", function(event) {
         var name = ctx.state.phase === "accelerator-defense" ? defense[ctx.state.defenseWave - 1] :
@@ -147,11 +225,12 @@
         if (!name || event.name !== name || !AuthoredStrikeCommon.observeSquad(ctx, event)) return;
         ctx.state.clearedGroups[name] = true;
         if (ctx.state.phase === "accelerator-defense") {
-            if (ctx.state.defenseWave === 1) beginDefense(2);
+            if (ctx.state.defenseWave === 1) beginDefense(2, false);
             else {
                 ctx.state.acceleratorComplete = true;
                 ctx.state.phase = "reach-anchor";
                 effect("accelerator-finished");
+                travelVoice("sparrow-linked");
                 objective("moonbase");
             }
         } else checkActors();
@@ -186,12 +265,15 @@
         if (!ctx.state.interrupted || ctx.state.completed || event.scene !== MissionCommon.checkpointScene(ctx.state) ||
             event.epoch !== ctx.state.sceneEpoch + 1) return;
         if (!MissionCommon.beginCheckpointRetry(ctx.state, event)) return;
+        music("temple", 0);
         AuthoredStrikeCommon.retry(ctx.state);
+        ctx.state.templeEndingEarned = false;
         ctx.state.hiveCleared = false;
+        ctx.state.wizardApproached = false;
         ctx.state.wizardCleared = false;
         gateHive.concat(["vurok"]).forEach(function(name) { delete ctx.state.clearedActors[name]; });
         delete ctx.state.clearedGroups.sq_court_low_b;
-        restoreCurrentScene();
+        restoreCurrentScene(false);
     });
     ctx.on("player.respawned", function(event) {
         event = event || {};
@@ -200,6 +282,7 @@
         ctx.state.interrupted = false;
         if (event.checkpointCancelled === true) return;
         AuthoredStrikeCommon.restartObservations(ctx.state);
+        restoreMusic(true);
     });
     ctx.on("mission.countdown.elapsed", function() {
         if (!ctx.state.completed || ctx.state.phase === "postgame") return;

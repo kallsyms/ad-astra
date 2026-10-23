@@ -1,0 +1,104 @@
+#!/usr/bin/env python3
+"""Run owned removal/misordering controls, restoring the exact candidate script.
+
+Run after the focused final cohort finishes. Uses the immutable source-qualified
+audio ledger; never changes the evaluator, media, matcher or original driver.
+"""
+import collections
+import copy
+import gzip
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+
+import encounter_audio_evidence as audio
+
+ROOT = Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/cayde-stash')
+SOURCE = Path('/tmp/d1-story-av-20261022/cayde-stash/source')
+SCRIPT = SOURCE / 'v2/internal/game/scripts/cayde_stash.js'
+ENV = dict(os.environ, GOMAXPROCS='4', GOCACHE='/home/nickgregory/.cache/go-build',
+           GOTMPDIR='/tmp/d1-story-av-20261022/cayde-stash/go-tmp')
+NEW_CUES = ['taken-arrival', 'taken-spread', 'vault-entered', 'elevator-ready',
+            'lift-arrived', 'bridge-controls', 'dont-look-down', 'which-way', 'drive-found']
+
+
+def write(name, value):
+    payload = (json.dumps(value, indent=2) + '\n').encode()
+    path = ROOT / name
+    path.write_bytes(gzip.compress(payload, mtime=0) if path.suffix == '.gz' else payload)
+
+
+def runtime(log):
+    text = log.read_text()
+    assert '--- PASS: TestCaydeStashAVRuntimeDriver ' in text
+    return json.loads(next(line.split('D1_CAYDE_STASH_AV_JSON=', 1)[1]
+                           for line in text.splitlines() if 'D1_CAYDE_STASH_AV_JSON=' in line))
+
+
+def run_control(name, packages, pattern, expected):
+    command = ['go', 'test', *packages, '-run', pattern, '-count=1', '-v']
+    with (ROOT / (name + '.log')).open('w') as output:
+        result = subprocess.run(command, cwd=SOURCE, env=ENV, stdout=output, stderr=subprocess.STDOUT)
+    assert result.returncode == expected, (name, result.returncode)
+    return {'command': command, 'exit_code': result.returncode,
+            'log_sha256': hashlib.sha256((ROOT / (name + '.log')).read_bytes()).hexdigest()}
+
+
+candidate = runtime(ROOT / 'focused-candidate-final.log')
+write('after-runtime-final.json', candidate)
+original = SCRIPT.read_bytes()
+driver = SOURCE / 'v2/internal/bap/cayde_stash_av_runtime_test.go'
+driver_sha = hashlib.sha256(driver.read_bytes()).hexdigest()
+baseline_receipt = json.loads((ROOT / 'before-runtime-receipt.json').read_text())
+assert driver_sha == baseline_receipt['driver_sha256']
+controls = {}
+try:
+    removed = original.decode()
+    for cue in NEW_CUES:
+        call = 'common.presentation(ctx, "' + cue + '");'
+        assert removed.count(call) == 1, cue
+        removed = removed.replace(call, '/* removal control: ' + cue + ' */')
+    SCRIPT.write_text(removed)
+    controls['removal'] = run_control('removal-control-runtime', ['./v2/internal/bap'], '^TestCaydeStashAVRuntimeDriver$', 0)
+    removal = runtime(ROOT / 'removal-control-runtime.log')
+    write('removal-control-runtime.json', removal)
+finally:
+    SCRIPT.write_bytes(original)
+try:
+    text = original.decode()
+    boundary = 'ctx.state.phase = "climb";\n        music("climb");'
+    assert text.count(boundary) == 1
+    SCRIPT.write_text(text.replace(boundary, 'ctx.state.phase = "climb";\n        wave("climb-midsection"); music("climb");'))
+    controls['misordering'] = run_control('misordering-control', ['./v2/internal/game'], '^TestCaydeStashAVClimbWavesWaitForTheirOwnSourceInputs$', 1)
+    assert 'scan completion allocated a later source-volume cohort' in (ROOT / 'misordering-control.log').read_text()
+finally:
+    SCRIPT.write_bytes(original)
+assert hashlib.sha256(SCRIPT.read_bytes()).hexdigest() == hashlib.sha256(original).hexdigest()
+
+ledger = audio.read_json(ROOT / 'reviewed-audio-ledger.json.gz')
+coverage = audio.read_json(ROOT / 'coverage.json')
+before = audio.read_json(ROOT / 'before-runtime.json')
+feedback = {}
+for name, trial in [('before', before), ('after', candidate), ('removal-control', removal)]:
+    result = audio.evaluate(ledger, trial, coverage)
+    write(name + '-feedback-final.json.gz', result)
+    statuses = collections.defaultdict(set)
+    for row in result['findings']:
+        if row['audible_asset_identity']['status'] == 'supported':
+            for controller in row['controller_output'].get('candidates', []):
+                statuses[row['controller_output']['status']].add(controller['key'])
+    feedback[name] = {'observation_counts': result['controller_output_counts'],
+                      'unique_controller_keys_by_status': {key: sorted(values) for key, values in statuses.items()}}
+assert feedback['removal-control']['observation_counts'] == feedback['before']['observation_counts']
+write('before-after-control-receipt.json', {
+    'format_version': 1, 'driver_sha256': driver_sha,
+    'candidate_script_sha256': hashlib.sha256(original).hexdigest(),
+    'ledger_sha256': hashlib.sha256((ROOT / 'reviewed-audio-ledger.json.gz').read_bytes()).hexdigest(),
+    'controls': controls, 'feedback': feedback,
+    'limits': ['Contract step clock is not registered to either source recording.',
+               'F11 is ungraded by this F5 evaluator; selected-writer and raw branch tests prove only emitted intent.',
+               'The misordering mutant must fail the independent event/phase invariant.',
+               'Removal control executes the unchanged registered driver with only the nine owned new VO calls removed.']})
+print(json.dumps(feedback))

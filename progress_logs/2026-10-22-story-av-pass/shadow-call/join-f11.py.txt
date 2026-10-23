@@ -1,0 +1,40 @@
+import json,pathlib,xml.etree.ElementTree as ET
+p=pathlib.Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/shadow-call')
+c=json.load(open(p/'f11-source.json'));verified=json.load(open(p/'f11-bank-semantics.json'))
+objects=verified['music_objects'];events=verified['events_and_actions']
+h=lambda value:format(int(value)&0xffffffff,'08x')
+xml=ET.fromstring('<banks>'+(p/'mission-audio/banks/banks.xml').read_text().replace('<?xml version="1.0" encoding="utf-8"?>','')+'</banks>')
+xml_objects={h(n.find('field[@name="ulID"]').get('value')):n for n in xml.findall('.//object') if n.find('field[@name="ulID"]') is not None}
+def reachable(key,seen=None):
+    seen=set() if seen is None else seen
+    if key in seen:return seen
+    seen.add(key)
+    for f in objects.get(key,{}).get('fields',[]):
+        if f['name'] in ['ulChildID','SegmentID'] and int(f['value']):reachable(h(f['value']),seen)
+    return seen
+choices=[]
+for index,(choice,action) in enumerate(zip(c['arrays']['80803180']['rows'],c['arrays']['80803184']['rows'])):
+    paths=[]
+    for t in verified['trees']:
+        if t['object_id'] != '31db32c1':continue
+        for path in t['paths']:
+            if path['keys'][0]!=action['words'][2]:continue
+            ids=reachable(path['audio_node_id']);rows=[];media=set()
+            for key in sorted(ids):
+                if key not in objects:continue
+                obj=objects[key];media|={h(f['value']) for f in obj['fields'] if f['name']=='sourceID'}
+                element=xml_objects[key]
+                clips=[dict((f.get('name'),f.get('value'))for f in n.findall('field'))for n in element.iter()if n.find('field[@name="fPlayAt"]')is not None]
+                row=dict(id=key,type=obj['type'])
+                if clips:row['clips']=clips
+                if obj.get('playlist_items'):row['playlist_items']=[dict((f['name'],f['value'])for f in item)for item in obj['playlist_items']]
+                children=[h(f['value'])for f in obj['fields']if f['name']=='ulChildID']
+                if children:row['children']=children
+                rows.append(row)
+            paths.append(dict(path,media_ids=sorted(media),references=[str(int(m,16))+'.wav' for m in sorted(media)],objects=rows))
+    choices.append(dict(index=index,mask_bit=1<<index,choice_hash=choice['words'][0],predicate_words=choice['words'][1:],descriptor=action['words'][0],switch_group=action['words'][1],switch_value=action['words'][2],paths=paths))
+base=c['layout']['definition']['offset'];blob=bytes.fromhex(c['raw_hex']);word=lambda offset:int.from_bytes(blob[offset:offset+4],'big')
+result=dict(format_version=1,controller=c['key'],config_tag=c['config_tag'],config_sha256=c['config_sha256'],bank_sha256=verified['bank_sha256'],native_state_flags=word(base+0x54),native_state_group=h(word(base+0x58)),native_active_state=h(word(base+0x5c)),native_inactive_state='2ca33bdb',descriptor=c['descriptor'],choices=choices,limits=['Bank branch reachability is not mission activation or native State556e3739 producer proof.','Native Wwise trims and transitions stay client-owned; none are fitted server timers.','Same descriptor choices retain the native handle; complete one-word[0] closes.'])
+(p/'f11-branch-media-map.json').write_text(json.dumps(result,indent=2)+'\n')
+for choice in choices:
+ print(choice['mask_bit'],choice['choice_hash'],[(x['audio_node_id'],x['references'])for x in choice['paths']])

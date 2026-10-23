@@ -1,0 +1,44 @@
+[
+  {
+    "id": "startup-spacing",
+    "candidate_mutation": "AfterPlayingTicks: 25, -> AfterPlayingTicks: 24,",
+    "test": "^TestGardensSpireAVStartupUsesOriginalPlayingClockAndCannotReplay$",
+    "exit_code": 1,
+    "expected_failure": true
+  },
+  {
+    "id": "bridge-count",
+    "candidate_mutation": "{\"sq_bridge_b_a\", 3, 2, []int16{3}} -> {\"sq_bridge_b_a\", 3, 2, []int16{2}}",
+    "test": "^TestGardensSpireAVWarbaseOriginalVolumesStageActualDemand$",
+    "exit_code": 1,
+    "expected_failure": true
+  },
+  {
+    "id": "music-projection",
+    "candidate_mutation": "return append(gardensSpireMusicCommands(snapshot), commands...), nil -> return commands, nil",
+    "test": "^TestGardensSpireAVMusicAgeVoiceOrderAndFullCompletion$",
+    "exit_code": 1,
+    "expected_failure": true
+  },
+  {
+    "id": "local-cue-context",
+    "candidate_mutation": "int16(112 + index) -> int16(111 + index)",
+    "test": "^TestGardensSpireAVWarbaseOriginalVolumesStageActualDemand$",
+    "exit_code": 1,
+    "expected_failure": true
+  },
+  {
+    "id": "legacy-roar-arming",
+    "candidate_mutation": "ctx.state.primusRoarPending === true && observed -> observed",
+    "test": "^TestGardensSpireAVLegacyPrimusCannotInferHistoricalRoar$",
+    "exit_code": 1,
+    "expected_failure": true
+  },
+  {
+    "id": "pending-wipe-retirement",
+    "candidate_mutation": " && event.checkpointWipe !== true -> ",
+    "test": "^TestGardensSpireAVPendingWipeCancellationRetainsAgeAndCommitRestarts$",
+    "exit_code": 1,
+    "expected_failure": true
+  }
+]

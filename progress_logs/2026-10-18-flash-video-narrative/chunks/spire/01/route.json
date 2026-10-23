@@ -1,0 +1,431 @@
+{
+  "mission": "spire",
+  "chunk": 1,
+  "media_read": {
+    "video": true,
+    "audio": false
+  },
+  "atlas_files_read": [
+    "atlas/index.json",
+    "atlas/map-26.json",
+    "atlas/map-26.png",
+    "atlas/map-20.json",
+    "atlas/map-20.png"
+  ],
+  "segments": [
+    {
+      "start_seconds": 90,
+      "end_seconds": 102,
+      "observation_event_ids": [
+        "spire-1-e01",
+        "spire-1-e02",
+        "spire-1-e03",
+        "spire-1-e04",
+        "spire-1-e05"
+      ],
+      "movement": "Player engages Cabal troops from behind sandbag barricades under a bridge, then sprints forward into and through a covered metal canopy walkway supported by vertical cylindrical pillars, exiting into an open sandy courtyard.",
+      "visible_landmarks": [
+        "Metal sandbag barricades",
+        "Overhead bridge structure",
+        "Covered walkway canopy with cylindrical support pillars",
+        "Cylindrical industrial storage silos visible ahead"
+      ],
+      "region_hypothesis": "Scablands, Mars",
+      "map_bubble": 26,
+      "feature_candidates": [
+        {
+          "id": "S307",
+          "relationship": "cross",
+          "reason": "scp_simple_outpost_front._trigger_volume encompasses the front entrance barricades and the covered underpass structure through which the player advances.",
+          "confidence": "high",
+          "alternatives": [
+            "S308",
+            "S310"
+          ]
+        },
+        {
+          "id": "S308",
+          "relationship": "near",
+          "reason": "scp_simple_outpost_left._trigger_volume borders the covered walkway along the left flank.",
+          "confidence": "medium",
+          "alternatives": [
+            "S307"
+          ]
+        },
+        {
+          "id": "S310",
+          "relationship": "approach",
+          "reason": "scp_simple_outpost_back._trigger_volume covers the rear courtyard entered as the player emerges from the underpass.",
+          "confidence": "medium",
+          "alternatives": [
+            "S311"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        -512.91,
+        -301.61,
+        -53.41
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Seconds 90 to 100 represent leading context overlap from chunk 0; core interval begins at 100 seconds.",
+        "Trigger bounding volume defines an interaction envelope, not floor geometry; player XYZ cannot be determined with foot-level precision."
+      ]
+    },
+    {
+      "start_seconds": 102,
+      "end_seconds": 121,
+      "observation_event_ids": [
+        "spire-1-e02",
+        "spire-1-e06",
+        "spire-1-e07",
+        "spire-1-e08",
+        "spire-1-e09",
+        "spire-1-e10"
+      ],
+      "movement": "Player advances into the open sand courtyard in front of massive cylindrical silos, eliminates a Legionary with rifle fire, defeats a jump-jetting Legionary with a melee punch, and moves across sand drifts past black generator crates.",
+      "visible_landmarks": [
+        "Large cylindrical industrial storage silos",
+        "Black industrial generator crates with circular patterns",
+        "Cabal outpost inner courtyard sand drifts",
+        "Rear opening of covered canopy walkway"
+      ],
+      "region_hypothesis": "Scablands, Mars",
+      "map_bubble": 26,
+      "feature_candidates": [
+        {
+          "id": "S310",
+          "relationship": "same_region",
+          "reason": "scp_simple_outpost_back._trigger_volume directly covers the inner courtyard space fronting the storage silos where combat occurs.",
+          "confidence": "high",
+          "alternatives": [
+            "S311"
+          ]
+        },
+        {
+          "id": "S311",
+          "relationship": "same_region",
+          "reason": "scp_simple_outpost_back2._trigger_volume shares the same courtyard bounding footprint as S310.",
+          "confidence": "high",
+          "alternatives": [
+            "S310"
+          ]
+        },
+        {
+          "id": "S541",
+          "relationship": "near",
+          "reason": "patrol_beacons[2] object origin is situated in the central courtyard area.",
+          "confidence": "medium",
+          "alternatives": []
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        -463.51,
+        -307.98,
+        -53.41
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Vertical position within the sandy basin is bounded by the trigger volume (-68.4m to -38.4m) but exact ground elevation is unmeasured."
+      ]
+    },
+    {
+      "start_seconds": 121,
+      "end_seconds": 140,
+      "observation_event_ids": [
+        "spire-1-e02",
+        "spire-1-e11",
+        "spire-1-e12",
+        "spire-1-e13",
+        "spire-1-e14"
+      ],
+      "movement": "Player advances past the black generator crates while eliminating an enemy, moves beneath an elevated walkway with suspended green Cabal banners, loops under the structure, and ascends an inclined metal ramp while melee-striking and shooting an enemy on the ramp.",
+      "visible_landmarks": [
+        "Elevated metal walkway structure with hanging green Cabal banners",
+        "Inclined metal ramp structure",
+        "Black industrial generator crates",
+        "Rocky perimeter cliff walls"
+      ],
+      "region_hypothesis": "Scablands, Mars",
+      "map_bubble": 26,
+      "feature_candidates": [
+        {
+          "id": "S310",
+          "relationship": "near",
+          "reason": "scp_simple_outpost_back._trigger_volume bounds the rear courtyard area extending under and adjacent to the elevated walkway.",
+          "confidence": "medium",
+          "alternatives": [
+            "S311",
+            "S308"
+          ]
+        },
+        {
+          "id": "S311",
+          "relationship": "near",
+          "reason": "scp_simple_outpost_back2._trigger_volume co-located in rear courtyard adjacent to the overpass.",
+          "confidence": "medium",
+          "alternatives": [
+            "S310"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        -463.51,
+        -307.98,
+        -53.41
+      ],
+      "confidence": "medium",
+      "uncertainty": [
+        "The elevated walkway and metal ramp do not have independent authored trigger volumes in map-26.json; location is inferred from adjacency to the courtyard."
+      ]
+    },
+    {
+      "start_seconds": 140,
+      "end_seconds": 163,
+      "observation_event_ids": [
+        "spire-1-e02",
+        "spire-1-e15",
+        "spire-1-e16",
+        "spire-1-e17",
+        "spire-1-e18",
+        "spire-1-e19"
+      ],
+      "movement": "Player steps off the ramp, traverses sand dunes toward a fortified bunker doorway embedded in the red cliff rock, and eliminates a Legionary, a shielded Phalanx, and a Centurion directly outside the entrance.",
+      "visible_landmarks": [
+        "Fortified Cabal bunker doorway embedded in red cliff face",
+        "Sand dunes leading to bunker threshold",
+        "Reddish cliff wall overhang",
+        "Distant digital terminal signpost visible to the right"
+      ],
+      "region_hypothesis": "Scablands, Mars",
+      "map_bubble": 26,
+      "feature_candidates": [
+        {
+          "id": "S310",
+          "relationship": "near",
+          "reason": "scp_simple_outpost_back._trigger_volume borders the rear courtyard section facing the cliffside bunker entrance.",
+          "confidence": "medium",
+          "alternatives": [
+            "S311"
+          ]
+        },
+        {
+          "id": "S311",
+          "relationship": "near",
+          "reason": "scp_simple_outpost_back2._trigger_volume provides co-located coverage for the rear outpost area.",
+          "confidence": "medium",
+          "alternatives": [
+            "S310"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        -463.51,
+        -307.98,
+        -53.41
+      ],
+      "confidence": "medium",
+      "uncertainty": [
+        "The bunker doorway is an architectural feature without a distinct named trigger volume in map-26.json; engagement takes place immediately outside the opening."
+      ]
+    },
+    {
+      "start_seconds": 163,
+      "end_seconds": 171,
+      "observation_event_ids": [
+        "spire-1-e20",
+        "spire-1-e21"
+      ],
+      "movement": "Player turns right away from the bunker doorway, reloads weapon, sprints past an illuminated digital signpost terminal, and enters a rocky canyon passage, bringing up the Ghost Nav Mode overlay near the canyon entrance.",
+      "visible_landmarks": [
+        "Illuminated digital signpost terminal with vertical blue/white display",
+        "Narrow rocky canyon entrance between sandstone walls",
+        "Sand drift path leading out of the outpost"
+      ],
+      "region_hypothesis": "Scablands, Mars",
+      "map_bubble": 26,
+      "feature_candidates": [
+        {
+          "id": "S310",
+          "relationship": "cross",
+          "reason": "Player moves across and exits the northeastern perimeter of scp_simple_outpost_back._trigger_volume toward the canyon pass.",
+          "confidence": "medium",
+          "alternatives": [
+            "S311"
+          ]
+        },
+        {
+          "id": "S311",
+          "relationship": "cross",
+          "reason": "Alternative rear volume boundary exited as player departs the outpost.",
+          "confidence": "medium",
+          "alternatives": [
+            "S310"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        -463.51,
+        -307.98,
+        -53.41
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "The digital terminal signpost lacks a dedicated object origin in map-26.json; HUD Nav Mode explicitly confirms the player is in SCABLANDS."
+      ]
+    },
+    {
+      "start_seconds": 171,
+      "end_seconds": 180,
+      "observation_event_ids": [
+        "spire-1-e22",
+        "spire-1-e23",
+        "spire-1-e24",
+        "spire-1-e25"
+      ],
+      "movement": "Player summons and mounts a Sparrow hoverbike, boosting forward through a winding, reddish rock canyon corridor connecting Scablands to Firebase Rubicon, emerging as the new location banner appears.",
+      "visible_landmarks": [
+        "Winding reddish sandstone canyon corridor",
+        "Natural rock arches and jagged cliff walls",
+        "Sand-covered transit road",
+        "Widening canyon exit opening into Firebase Rubicon"
+      ],
+      "region_hypothesis": "Scablands to Firebase Rubicon transition, Mars",
+      "map_bubble": null,
+      "feature_candidates": [
+        {
+          "id": "S024",
+          "relationship": "approach",
+          "reason": "Player drives toward phase_1_rubicon_goto.pf_objective_goto._nav_point located in Firebase Rubicon.",
+          "confidence": "medium",
+          "alternatives": [
+            "S301"
+          ]
+        },
+        {
+          "id": "S301",
+          "relationship": "approach",
+          "reason": "Approaching the outer boundary of Firebase Rubicon map bubble volume tv_bubble.",
+          "confidence": "low",
+          "alternatives": []
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        367.62,
+        -343.07,
+        30.23
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "The connecting canyon between Scablands and Firebase Rubicon is an open transit corridor without dedicated authored trigger volumes; map_bubble is null during transit until crossing into bubble 20 at approximately 179-180 seconds."
+      ]
+    },
+    {
+      "start_seconds": 180,
+      "end_seconds": 209,
+      "observation_event_ids": [
+        "spire-1-e25",
+        "spire-1-e26",
+        "spire-1-e27",
+        "spire-1-e28",
+        "spire-1-e29",
+        "spire-1-e30",
+        "spire-1-e31",
+        "spire-1-e32",
+        "spire-1-e33",
+        "spire-1-e34",
+        "spire-1-e35",
+        "spire-1-e36"
+      ],
+      "movement": "Player dismounts Sparrow at canyon mouth, advances on foot along a curving desert trail flanked by weathered boulders and scrub, eliminates three Psions along the path, collects item drops, and engages a Legionary and a shielded Phalanx outside a fortified Cabal metal bunker.",
+      "visible_landmarks": [
+        "Curving desert trail flanked by large weathered boulders and scrub",
+        "Fortified metal Cabal bunker structure with exterior blast plates",
+        "Red sand dunes under an amber sky",
+        "Distant Cabal Harvester dropship flying overhead"
+      ],
+      "region_hypothesis": "Firebase Rubicon, Meridian Bay, Mars",
+      "map_bubble": 20,
+      "feature_candidates": [
+        {
+          "id": "S024",
+          "relationship": "approach",
+          "reason": "phase_1_rubicon_goto.pf_objective_goto._nav_point corresponds to the mission objective LOCATE THE SPIRE activated upon entering Firebase Rubicon.",
+          "confidence": "high",
+          "alternatives": [
+            "S303",
+            "S301"
+          ]
+        },
+        {
+          "id": "S303",
+          "relationship": "cross",
+          "reason": "tv_psions volume encompasses the trail zone where Psion combatants are engaged and defeated between 182s and 195s.",
+          "confidence": "high",
+          "alternatives": [
+            "S302",
+            "S041"
+          ]
+        },
+        {
+          "id": "S301",
+          "relationship": "same_region",
+          "reason": "tv_bubble encompasses the entire playable sector of Firebase Rubicon in map bubble 20.",
+          "confidence": "high",
+          "alternatives": []
+        },
+        {
+          "id": "S302",
+          "relationship": "near",
+          "reason": "tv_countdown volume overlaps the trail approaching the bunker structure.",
+          "confidence": "medium",
+          "alternatives": [
+            "S041"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        367.62,
+        -343.07,
+        30.23
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Seconds 200 to 209 represent trailing context overlap past the core boundary (core_end_seconds: 200).",
+        "Trigger volumes provide regional boundaries rather than a continuous walkable navigation mesh; precise player foot coordinates are unmeasured."
+      ]
+    }
+  ],
+  "last_location": {
+    "at_seconds": 209,
+    "region": "Firebase Rubicon, Meridian Bay, Mars",
+    "map_bubble": 20,
+    "feature_ids": [
+      "S303",
+      "S301",
+      "S024"
+    ],
+    "player_xyz_estimate": null,
+    "visible_landmarks": [
+      "Curving desert trail flanked by weathered boulders",
+      "Fortified metal Cabal bunker structure",
+      "Red sand dunes under amber sky"
+    ],
+    "confidence": "high",
+    "basis": "Visual confirmation of player on foot advancing along the desert trail past a fortified Cabal bunker in Firebase Rubicon at 209s (last observed frame; core boundary at 200s), following HUD banner FIREBASE RUBICON / MERIDIAN BAY, MARS at 179s and engagement of enemies within map bubble 20 features (tv_psions S303, tv_bubble S301, and phase_1_rubicon_goto S024)."
+  },
+  "continuity_corrections": [],
+  "unresolved": [
+    "Player foot coordinates XYZ cannot be determined with certainty because package features are authored trigger envelopes and activity points rather than walkable floor meshes.",
+    "The connector canyon between Scablands (map bubble 26) and Firebase Rubicon (map bubble 20) traversed by Sparrow between 171s and 180s has no authored trigger volumes in the atlas, representing an open transition corridor.",
+    "The fortified bunker doorway in Scablands engaged between 143s and 161s lacks a dedicated trigger volume in map-26.json and is positioned at the margin of scp_simple_outpost_back."
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "python_unit_tests": {
+    "command": "python3 -m unittest tools.tests.test_package_tag_blocks tools.tests.test_package_sequence_graph",
+    "passed": 13
+  },
+  "tool_smoke": "Both complete walkthrough audio tracks searched against 23 independently extracted references",
+  "control": "Known-position noisy mixture aligned within 9ms; original arbitrary >30-landmark assertion failed (see control.json)",
+  "runtime": "No RPCS3 or server changes",
+  "compile": "python3 -m py_compile tools/audio_landmark_match.py",
+  "diff": "git diff --check"
+}

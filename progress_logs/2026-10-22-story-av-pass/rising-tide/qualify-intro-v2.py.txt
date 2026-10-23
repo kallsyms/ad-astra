@@ -1,0 +1,35 @@
+from pathlib import Path
+import json,gzip,hashlib,xml.etree.ElementTree as E
+r=Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/rising-tide');o=r/'durable'
+bundle=json.loads(gzip.decompress((o/'mission-audio-bundle-voice-qualified-v1.json.gz').read_bytes()))
+xml=(r/'audio/banks/banks.xml').read_text().replace('<?xml version="1.0" encoding="utf-8"?>','');banks=E.fromstring('<banks>'+xml+'</banks>')
+bank=next(b for b in banks if b.get('filename')=='80d00cbb.bnk');raw=(r/'audio/banks/80d00cbb.bnk').read_bytes();sha=hashlib.sha256(raw).hexdigest();nodes={int(x.find('field[@name="ulID"]').get('value')):x for x in bank.findall('.//list[@name="listLoadedItem"]/object')}
+def field(x,name):return x.find('.//field[@name="'+name+'"]')
+def verify(x,n,w=4):
+ f=field(x,n);a=int(f.get('offset'));v=int(f.get('value'));assert int.from_bytes(raw[a:a+w],'big')==v
+ return dict(field=n,offset=a,value=f'{v:08x}',width=w)
+def node(i,name):
+ x=nodes[i];assert x.get('name')==name;return x
+row=next(d for d in bundle['descriptors'] if d['resource']=='80d00cae');assert row['bank_tag']=='80d00cbb' and row['bank']['sha256']==sha
+primary=node(int(row['event_id'],16),'CAkEvent');assert len(primary.findall('.//field[@name="ulActionID"]'))==1
+play=node(int(field(primary,'ulActionID').get('value')),'CAkActionPlay');assert int(field(play,'ulActionType').get('value'))==0x0403
+playlist=node(int(field(play,'idExt').get('value')),'CAkMusicRanSeqCntr');segments={int(x.get('value')) for x in playlist.findall('.//field[@name="SegmentID"]')};assert segments=={0,278599728}
+assert [int(x.get('value')) for x in playlist.findall('.//field[@name="ulChildID"]')]==[278599728]
+segment=node(278599728,'CAkMusicSegment');assert [int(x.get('value')) for x in segment.findall('.//field[@name="ulChildID"]')]==[954264768]
+track=node(954264768,'CAkMusicTrack');assert {int(x.get('value')) for x in track.findall('.//field[@name="sourceID"]')}=={299542695}
+fields=[verify(primary,'ulActionID'),verify(play,'ulActionType',2),verify(play,'idExt'),verify(playlist,'ulChildID'),verify(segment,'ulChildID'),verify(track,'sourceID')]
+for f in playlist.findall('.//field[@name="SegmentID"]'):
+ a=int(f.get('offset'));v=int(f.get('value'));assert int.from_bytes(raw[a:a+4],'big')==v;fields.append(dict(field='SegmentID',offset=a,value=f'{v:08x}',width=4))
+# Verify all actual node class bytes and identities as well as links.
+for n in [primary,play,playlist,segment,track]:
+ f=n.find('field[@name="eHircType"]');a=int(f.get('offset'));v=int(f.get('value'));assert raw[a]==v
+ fields.extend([dict(field='eHircType',offset=a,value=v,width=1),verify(n,'ulID')])
+secondary=node(int(row['secondary_event_id'],16),'CAkEvent') if row.get('secondary_event_id') else nodes[2942022850]
+assert nodes[int(field(secondary,'ulActionID').get('value'))].get('name')=='CAkActionStop'
+witness=dict(bank='80d00cbb',bank_sha256=sha,descriptor='80d00cae',event=row['event_id'],play_action=f'{int(field(primary,"ulActionID").get("value")):08x}',playlist=f'{int(field(play,"idExt").get("value")):08x}',segment=f'{278599728:08x}',track=f'{954264768:08x}',source_id=f'{299542695:08x}',raw_fields=fields,secondary_negative='Secondary event is Stop; marker255 cannot borrow primary-Play credit.',limits=['One source-qualified potential primary path; not proof native elapsed-age, volume/state eligibility or audible timing.','Actual Play bypasses outer unused Switch; no Switch state claim.'])
+for ref in bundle['references']:
+ if ref['media_id']!=f'{299542695:08x}':continue
+ for c in ref['controllers']:
+  if c['key']=='04e6ac69:5:0' and c['descriptor']=='80d00cae':c.update(media_event_role_unresolved=False,media_event_path_verified=True,native_audio_transition='start',media_event_path_provenance=[witness])
+receipt=dict(format_version=2,source_bundle_sha256=hashlib.sha256((o/'mission-audio-bundle-voice-qualified-v1.json.gz').read_bytes()).hexdigest(),witness=witness,unrelated_media_negative='ffffffff has no reached sourceID',qualification='Exact reached one-child playlist/segment/track and raw sourceID; direct-sound qualification v1 and all observations unchanged.')
+(o/'intro-primary-event-path-v2.json').write_text(json.dumps(receipt,indent=2)+'\n');(o/'mission-audio-bundle-qualified-v2.json.gz').write_bytes(gzip.compress((json.dumps(bundle,indent=2)+'\n').encode(),mtime=0));print('intro path verified',sha)

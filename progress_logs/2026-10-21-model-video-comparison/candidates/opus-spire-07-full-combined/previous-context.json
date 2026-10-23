@@ -1,0 +1,250 @@
+{
+  "evidence_status": "Previous chunk model output, not independently verified ground truth. Re-evaluate inferred map IDs and causal explanations against current imagery.",
+  "last_location": {
+    "time_seconds": 709,
+    "region": "Iron Line gatehouse, Meridian Bay, Mars (inferred)",
+    "map_bubble": 9,
+    "visible_landmarks": [
+      "red girder structure doorway",
+      "grey barricade blocks",
+      "white pylon",
+      "red-glowing rock beyond"
+    ],
+    "player_xyz": null,
+    "uncertainty": [
+      "The opening's relation to the scanned door and to phase 7's route is unknown",
+      "Map 9 is inferred from the gatehouse phase features"
+    ]
+  },
+  "recent_events": [
+    {
+      "id": "e19",
+      "start_seconds": 676,
+      "end_seconds": 683,
+      "kind": "objective",
+      "description": "The objective panel 'OPEN THE GATE' appears at upper left (676\u2013683). A waypoint diamond is on the top bar at 676\u2013677 and over the red round door at 680\u2013683.",
+      "evidence_frames": [
+        676,
+        677,
+        680,
+        681,
+        682,
+        683
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "This may be a redisplay of an objective already active in the previous chunk, not a new objective"
+      ]
+    },
+    {
+      "id": "e20",
+      "start_seconds": 678,
+      "end_seconds": 681,
+      "kind": "interaction",
+      "description": "A pickup notice 'Illyrian Type 0' with a gold item icon shows at right (678\u2013681), shortly after the player passes the green floor object.",
+      "evidence_frames": [
+        678,
+        679,
+        680,
+        681
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "That the pickup is the green object at 672\u2013675 is inferred from timing"
+      ]
+    },
+    {
+      "id": "e21",
+      "start_seconds": 677,
+      "end_seconds": 683,
+      "kind": "movement",
+      "description": "The player crosses a debris-strewn floor with Cabal bodies toward the red girder wall (677\u2013681) and walks up to the red door with its round seal and waypoint (682\u2013683).",
+      "evidence_frames": [
+        677,
+        678,
+        679,
+        680,
+        681,
+        682,
+        683
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e22",
+      "start_seconds": 684,
+      "end_seconds": 685,
+      "kind": "interaction",
+      "description": "A 'Deploy Ghost' prompt shows at the door (684). At 685 its button icon has a progress ring, so the prompt was held.",
+      "evidence_frames": [
+        684,
+        685
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e23",
+      "start_seconds": 686,
+      "end_seconds": 695,
+      "kind": "interaction",
+      "description": "The weapon and ammo HUD hide (686). The Ghost appears in front of the door (687), then floats beside the seal and scans with a blue beam (688\u2013695). The door waypoint stays visible until 695.",
+      "evidence_frames": [
+        686,
+        687,
+        688,
+        689,
+        690,
+        691,
+        692,
+        693,
+        694,
+        695
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e24",
+      "start_seconds": 696,
+      "end_seconds": 700,
+      "kind": "objective",
+      "description": "The Ghost and the door waypoint disappear (696). The top bar loses its diamond icon (697) and fades (699\u2013700). An 'IRON LINE / MERIDIAN BAY, MARS' location banner builds in (697\u2013704), and the objective becomes 'STORM THE KEEP' (698).",
+      "evidence_frames": [
+        696,
+        697,
+        698,
+        699,
+        700
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Whether the top bar is a compass or an encounter progress indicator is unresolved"
+      ]
+    },
+    {
+      "id": "e25",
+      "start_seconds": 699,
+      "end_seconds": 703,
+      "kind": "environment",
+      "description": "The lit pattern on the door's lower panel and round seal changes over 699\u2013703. In the sampled frames the door does not visibly open.",
+      "evidence_frames": [
+        699,
+        700,
+        701,
+        702,
+        703
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "It is not visible whether this door or a different door opened"
+      ]
+    },
+    {
+      "id": "e26",
+      "start_seconds": 704,
+      "end_seconds": 709,
+      "kind": "movement",
+      "description": "The player turns right toward a second round seal on the same wall (704), then moves through the red-lit girder structure (705\u2013707). They reach an opening at 709 looking out on grey barricades, a white pylon and red-glowing rock beyond.",
+      "evidence_frames": [
+        704,
+        705,
+        706,
+        707,
+        708,
+        709
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The route through the structure, and whether this opening is new after the scan, is unknown"
+      ]
+    }
+  ],
+  "recent_movement": [
+    {
+      "start_seconds": 671,
+      "end_seconds": 683,
+      "description": "Crosses the grated platform with the green floor object, then the debris floor with bodies, and walks to the red girder wall and the round-seal door with the waypoint.",
+      "region": "Iron Line gatehouse, at the button door (inferred)",
+      "map_bubble": 9,
+      "feature_ids": [
+        "S022",
+        "S359",
+        "S353"
+      ],
+      "controller_ids": [
+        "33ccb0f0:4:22",
+        "33ccb0f0:32:19"
+      ],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        672,
+        677,
+        680,
+        683
+      ],
+      "uncertainty": [
+        "The door is associated with the S022/S359/S353 cluster (about (41,-91,62\u201364)) because of the Deploy Ghost prompt and the objective, not geometric registration"
+      ]
+    },
+    {
+      "start_seconds": 684,
+      "end_seconds": 704,
+      "description": "Stationary facing the round-seal door while the Ghost scans, then turns right to a second round seal on the same wall.",
+      "region": "Iron Line gatehouse, at the button door (inferred)",
+      "map_bubble": 9,
+      "feature_ids": [
+        "S359",
+        "S358",
+        "S022",
+        "S353"
+      ],
+      "controller_ids": [
+        "33ccb0f0:4:22",
+        "33ccb0f0:4:12"
+      ],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        684,
+        688,
+        695,
+        698,
+        704
+      ],
+      "uncertainty": [
+        "S358 o_m05_ghost (about (42.4,-89.8,63.6)) fits the Ghost appearing; this is a name/role inference",
+        "Whether the second seal at 704 is mc_door_a/b (S354/S355, z about 76) is unregistered"
+      ]
+    },
+    {
+      "start_seconds": 705,
+      "end_seconds": 709,
+      "description": "Moves away from the door through the red girder structure to an opening facing grey barricades, a white pylon and red-lit rock.",
+      "region": "Iron Line gatehouse (inferred)",
+      "map_bubble": 9,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        705,
+        707,
+        709
+      ],
+      "uncertainty": [
+        "The view at 709 may be the same deck seen earlier, not a newly opened area"
+      ]
+    }
+  ],
+  "unresolved": [
+    "Which physical door, if any, opened after the Ghost scan (S353 vs S354/S355/S356/S357)",
+    "Whether the top-centre bar with diamond icon is a compass or an encounter progress indicator; it fades at 697\u2013700",
+    "Whether the Arc super at 651\u2013653 was the player's own",
+    "Whether every ambush enemy died before the Open the Gate step",
+    "Whether the 'Illyrian Type 0' pickup is the green floor object",
+    "Whether a further ambush follows the gate opening; not seen by 709"
+  ]
+}

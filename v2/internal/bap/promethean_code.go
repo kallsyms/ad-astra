@@ -11,6 +11,8 @@ const (
 	prometheanCodeMission uint32 = 0xd60c346f
 	prometheanCodeBunker  uint32 = 0x8c776dc2
 	prometheanCodeMine    uint32 = 0x5e50029c
+	prometheanCodeVault   uint32 = 0xd6312be4
+	prometheanCodeAudio   uint32 = 0x0e629db4
 )
 
 var prometheanCodeSelection = DirectorSelection{ActivityHash: 0xfcc4b6bb, ActivityType: directorActivityTypeStory}
@@ -91,6 +93,20 @@ func prometheanCodeSpec() authoredStrikeSpec {
 				authoredStrikeBinding{ID: "monitor", Registry: prometheanCodeMission, Name: "open_door_mind_a_phase.monitor_ghost_link", Family: 63},
 				authoredStrikeBinding{ID: "codes", Registry: prometheanCodeMission, Name: "open_door_mind_a_phase.get_codes_ghost_link", Family: 63})
 		}
+		if mapID == 17 {
+			for _, encounter := range prometheanCodeInboundEncounters {
+				for _, group := range encounter.Groups {
+					scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: group.Name,
+						Registry: prometheanCodeVault, Name: group.Name, Family: 1})
+				}
+			}
+			for _, name := range []string{"thrall_squad02_trigger", "thrall_squad03_trigger"} {
+				scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: name, Registry: prometheanCodeVault, Name: name, Family: 29})
+			}
+		}
+		if mapID == 5 {
+			scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: "end_music_trigger", Registry: prometheanCodeBunker, Name: "end_music_trigger", Family: 29})
+		}
 		spec.Scenes = append(spec.Scenes, scene)
 	}
 	return spec
@@ -111,7 +127,7 @@ func prometheanCodeInitial(scene packageSceneDefinition) ([]namedSensorInitialSt
 	life := prometheanCodeLifetime(0)
 	life.MapBubble = scene.MapBubble
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
-		Registries: []uint32{storyCommonRegistry, prometheanCodeMission, prometheanCodeBunker, prometheanCodeMine},
+		Registries: []uint32{storyCommonRegistry, prometheanCodeMission, prometheanCodeBunker, prometheanCodeMine, prometheanCodeVault},
 		Lifetime:   life,
 	})
 	if err != nil {
@@ -145,6 +161,11 @@ func prometheanCodeInitial(scene packageSceneDefinition) ([]namedSensorInitialSt
 		return nil, nil, err
 	}
 	commands = append(commands, presentation...)
+	music, err := stoppedMusicInitialCommands(scene, prometheanCodeAudio, "turing_music")
+	if err != nil {
+		return nil, nil, err
+	}
+	commands = append(commands, music...)
 	return annotations, commands, nil
 }
 
@@ -156,6 +177,9 @@ func prometheanCodeEffects(command game.Command, state map[string]any) ([]storyS
 	case "objective.activate":
 		return prometheanCodeObjective(command.Objective, state)
 	case "encounter.activate":
+		if command.Objective == "music" {
+			return prometheanCodeMusic(state)
+		}
 		return prometheanCodePopulation(command.Objective, state)
 	default:
 		return nil, fmt.Errorf("unsupported Promethean Code projection %s/%s", command.Type, command.Objective)

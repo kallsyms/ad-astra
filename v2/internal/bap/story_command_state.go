@@ -1,6 +1,9 @@
 package bap
 
-import "fmt"
+import (
+	"fmt"
+	"reflect"
+)
 
 // An opt-in guard belongs to one immutable source admission/request. The
 // writer checks it under Session.mu; rebasing must retain the original guard.
@@ -12,12 +15,16 @@ type storyPublicationGuard interface {
 // storySensorCommand names an authored controller. Role identifies its current
 // mission service binding; it is not a connection arrival ordinal.
 type storySensorCommand struct {
-	Role                            int
-	Registry                        uint32
-	Name                            string
-	Family                          int
-	State                           missionSensorState
-	Restart                         bool
+	Role     int
+	Registry uint32
+	Name     string
+	Family   int
+	State    missionSensorState
+	Restart  bool
+	// ResumeAllocation retains an existing owned F1/F2 allocation, or creates
+	// a generation when absent (or a new enabled actor after disable). Explicit
+	// resets use Restart instead.
+	ResumeAllocation                bool
 	RetainWorld                     bool // Retain explicitly mission-owned world authority after its whole write succeeds.
 	PlayerTokens                    *[]uint32
 	ActorArguments                  []ActorRouteArgument  // Merge named expression/scalar inputs into an existing actor.
@@ -26,6 +33,65 @@ type storySensorCommand struct {
 	ObjectiveTimerDeadlineUnixMilli int64 // Bind a family32 timer to the final publication clock.
 	SampleObjectTimer               bool  // Bind the explicit object timer to its final publication tick.
 	PublicationGuard                storyPublicationGuard
+}
+
+func (command storySensorCommand) resumeAllocationRestart(published missionSensorState) (bool, error) {
+	if command.Role != 1 || command.Restart || command.RetainWorld || command.PlayerTokens != nil ||
+		command.ActorArguments != nil || command.DeviceTargets != nil || command.SampleObjectTimer ||
+		command.ObjectTimerDeadlineUnixMilli != 0 || command.ObjectiveTimerDeadlineUnixMilli != 0 {
+		return false, fmt.Errorf("allocation resume requires exclusive primary F1/F2 state")
+	}
+	switch next := command.State.(type) {
+	case SquadSensorState:
+		if command.Family != 1 {
+			return false, fmt.Errorf("squad allocation resume requires family1")
+		}
+		if next.Generation != nil || next.SpawnSeed != nil {
+			return false, fmt.Errorf("allocation resume cannot override squad generation or seed")
+		}
+		// A zero-demand parent can still own a separately enabled fixed actor.
+		// The mission excludes cleared/retirement commands from this policy.
+		previous, exists := published.(SquadSensorState)
+		return !exists || previous.Generation == nil || *previous.Generation == 0, nil
+	case ActorSensorState:
+		if command.Family != 2 || !next.Enabled {
+			return false, fmt.Errorf("actor allocation resume requires enabled family2")
+		}
+		if next.Generation != nil {
+			return false, fmt.Errorf("allocation resume cannot override actor generation")
+		}
+		previous, exists := published.(ActorSensorState)
+		return !exists || !previous.Enabled || previous.Generation == nil || *previous.Generation == 0, nil
+	default:
+		return false, fmt.Errorf("allocation resume requires squad or actor authority")
+	}
+}
+
+// A restored, published actor must not replay its initial command vector just
+// because another effect reconstructs the allocation. Ordinary explicit command
+// updates still advance their revision. Sparse vectors remain updates: absent
+// slots are not proof that a complete retained vector is identical.
+func (command storySensorCommand) retainResumedActorCommands(published missionSensorState) storySensorCommand {
+	if !command.ResumeAllocation || command.Restart {
+		return command
+	}
+	next, ok := command.State.(ActorSensorState)
+	previous, exists := published.(ActorSensorState)
+	if !ok || !exists || !previous.Enabled || previous.Generation == nil || *previous.Generation == 0 ||
+		next.Commands == nil || previous.Commands == nil || next.Commands.StartingCursor != previous.Commands.StartingCursor ||
+		len(next.Commands.Entries) != len(previous.Commands.Entries) {
+		return command
+	}
+	for index, entry := range next.Commands.Entries {
+		if entry == nil || previous.Commands.Entries[index] == nil {
+			return command
+		}
+	}
+	if reflect.DeepEqual(next.Commands.Entries, previous.Commands.Entries) {
+		next.Commands = nil
+		command.State = next
+	}
+	return command
 }
 
 func (command storySensorCommand) sensorKey(catalog string) (StorySensorKey, error) {

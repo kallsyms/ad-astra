@@ -1,0 +1,76 @@
+{
+  "format_version": 1,
+  "catalog": "undying-mind",
+  "ordinary_node": 303,
+  "source_mode": "best_effort_music_trigger_reconstruction",
+  "commands": {
+    "before": [
+      "go",
+      "test",
+      "-json",
+      "./v2/internal/game",
+      "./v2/internal/bap",
+      "-run",
+      "TestUndyingMindMusic|TestUndyingMindAudioFullRuntime",
+      "-count=1",
+      "-v"
+    ],
+    "final": [
+      "go",
+      "test",
+      "-json",
+      "./v2/internal/game",
+      "./v2/internal/bap",
+      "-run",
+      "TestUndyingMind|TestUndying|TestOrdinaryStrikeArrivals",
+      "-count=1",
+      "-v"
+    ],
+    "audio": [
+      "python3",
+      "tools/encounter_audio_evidence.py",
+      "evaluate",
+      "--ledger",
+      "progress_logs/2026-10-22-audio-rollout/strikes/undying-mind/audio-ledger.json.gz",
+      "--candidate",
+      "progress_logs/2026-10-22-music-trigger-pass/undying-mind/runtime-complete.json",
+      "--coverage",
+      "progress_logs/2026-10-22-audio-rollout/strikes/undying-mind/trusted-playing-controller-coverage.json",
+      "--out",
+      "progress_logs/2026-10-22-music-trigger-pass/undying-mind/feedback-complete.json.gz"
+    ]
+  },
+  "tests": {
+    "before": {
+      "pass": 2,
+      "expected_fail": 2
+    },
+    "final": {
+      "pass": 32
+    }
+  },
+  "audio_feedback": {
+    "before": {
+      "compatible_controller_emitted": 2,
+      "missing_compatible_controller_output": 10,
+      "not_scored_identity_unresolved": 336
+    },
+    "after": {
+      "compatible_controller_emitted": 12,
+      "not_scored_identity_unresolved": 336
+    }
+  },
+  "runtime_kind": "offline_contract_driver",
+  "proven_music_bits": [
+    2
+  ],
+  "ending_argument_bit": null,
+  "native_stop_delay_ms": 20000,
+  "limits": [
+    "Legacy compatible count is controller presence, not audible accuracy or native timing.",
+    "Exact retail callbacks inferred from events rather than recovered; no clock registration.",
+    "Secondary pre-TTK source qualifies shared waveform/event order only.",
+    "Release secondary switch path and conditional ending media known; State/native dispatch/audible timing remain qualified.",
+    "No server timer, invented bits, VO/gameplay/difficulty changes."
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "path": "v2/internal/bap/echo_chamber_second_pass_test.go",
+  "before_sha256": "54f17c2881c78ba61dfeea7554e3038f0f4d15bb9d8412872d47e5a4c1cfe23f",
+  "after_sha256": "6a52d41e869a72339e7bd3fc82960ad0ada4971e56681e37f8d9bcb8aafaecf1",
+  "change": "t.Fatal(fmt.Sprintf(\"music recovery changed earned boss progression: %v\", state)) \u2192 t.Fatalf(\"music recovery changed earned boss progression: %v\", state)",
+  "root_review": "Root explicitly approved only line87; fmt import remains used elsewhere.",
+  "equivalence": "Failure-message formatting only; test condition, fatal result, arguments, successful path and every production byte unchanged.",
+  "validation_plan": "Per root: focused TestEchoSecondPass cohort plus full pinned staticcheck on final successor; do not repeat full Go/build. Full Go/build on exact immediate predecessor retained separately."
+}

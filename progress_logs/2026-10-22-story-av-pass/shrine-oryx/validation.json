@@ -1,0 +1,115 @@
+{
+  "status": "ready_for_parent_review_offline",
+  "activity": 179,
+  "variant": "ordinary",
+  "source_manifest": "source-hashes.json",
+  "source_manifest_sha256": "bbd77a7f3f336934a7ffe2a2119f27e3755a4f2a69d07e4df04e91a64ba99cde",
+  "source_paths": 41,
+  "remote_source_comparison": "source-comparison.json",
+  "tests": {
+    "cases": 207,
+    "top_level": 50,
+    "packages": {
+      "bap": 170,
+      "game": 37
+    },
+    "all_pass": true,
+    "results": "test-results.json.gz",
+    "command": "go test ./v2/internal/bap ./v2/internal/game -run \"ShrineOryx|EarthMoonPresentation\" -count=1 -timeout 180s -json",
+    "quality": [
+      "gofmt -l on all Shrine Go files clean",
+      "Scoped git diff --check clean",
+      "All report JSON parses",
+      "38 tested source comparisons exact",
+      "Existing72 source-fixture rows preserved byte-identically; five appended rows independently checked"
+    ],
+    "prior_green": {
+      "final-focused-pre-shared-projection.log": 207
+    },
+    "argument_error": "final-focused-coupled-argument-error.log rejected malformed -timeout180s flag; corrected -timeout 180s run passes207. It is not acceptance."
+  },
+  "independent_audio": {
+    "ledger": "audio-ledger.json.gz",
+    "ledger_sha256": "277981e727da57d0497beb729e181156822facdc525e4ed74ff350c7bfadd728",
+    "coverage": "covered-controllers.json",
+    "coverage_sha256": "232beb406422c608e5ac7ae08e611f767e973bf35b36c2444fb7a46cf814275a",
+    "coverage_count": 15,
+    "observations": 296,
+    "reviewed_positive": 13,
+    "weak_unscored": 283,
+    "same22steps": true,
+    "before": {
+      "missing_compatible_controller_output": 7,
+      "not_scored_identity_unresolved": 283,
+      "compatible_controller_emitted": 6
+    },
+    "after": {
+      "compatible_controller_emitted": 13,
+      "not_scored_identity_unresolved": 283
+    },
+    "removal": {
+      "missing_compatible_controller_output": 1,
+      "not_scored_identity_unresolved": 283,
+      "compatible_controller_emitted": 12
+    },
+    "timing": "Unregistered; no audible timing grade"
+  },
+  "controls": {
+    "receipt": "controls.json",
+    "source_restored_exact": true,
+    "removal": "RemoveBaronNear gives12compatible/1missing; final13/0",
+    "premature_music": "Actual chamber assertion fails when forcing4 before clear",
+    "cold_resume": "Actual encoded missing allocation remains generation0 when ResumeAllocation removed",
+    "dependency_scope": "Three isolated mutants rerun after coupled story_projection/public_mission_authority overlay; exact original bytes restored."
+  },
+  "groups": {
+    "1": {
+      "total": 133,
+      "categories": {
+        "used": 34,
+        "unused": 35,
+        "unresolved": 2,
+        "outside_normal_scope": 62
+      },
+      "normal_scope_categories": {
+        "used": 34,
+        "unused": 35,
+        "unresolved": 2
+      }
+    },
+    "2": {
+      "total": 16,
+      "categories": {
+        "used": 5,
+        "unresolved": 2,
+        "outside_normal_scope": 9
+      },
+      "normal_scope_categories": {
+        "used": 5,
+        "unresolved": 2
+      }
+    }
+  },
+  "shared_insertion": "insertion-receipt.json",
+  "extra_tracked_fixtures_beyond_minimal_Go_tree": [
+    "captures/rpcs3/analysis/20261007-crota-review/crota-terminal-kill-feedback.jsonl"
+  ],
+  "resource_policy": {
+    "source": "/tmp/d1-story-av-20261022/shrine-oryx/source",
+    "assets": "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/shrine-oryx",
+    "media": "/mnt/nas/srv/tmp/d1-story-av-20261022/media/shrine-oryx",
+    "GOCACHE": "/home/nickgregory/.cache/go-build",
+    "GOTMPDIR": "/tmp/d1-story-av-20261022/shrine-oryx/go-tmp",
+    "bulk_local_download_or_build": false
+  },
+  "remaining_limits": [
+    "VO5 skiff/invasion has a source controller but no qualified positive match or recovered dropship/performance producer. Generic travel would lose its specific cause.",
+    "Source dropship squads/pilots and F40 Sardok intro performance have identities, but exact deployment/AI-task callbacks are unjoined. No duplicate pilot or guessed animation producer.",
+    "Music intro, mask2, mask8 and VO9 have unresolved/weak fingerprint identity. Existing behavior retained; unmatched audio does not prove absence. Mask8 not invented.",
+    "Mode2 native eligibility and elapsed seek can shorten spatial VO. Baron hall anchor may precede exact source tunnel; full playback timing remains unproven.",
+    "Native Wwise State556e3739 producer and original per-group activation/counts remain unrecovered. Static publication and source branch compatibility are not audible acceptance.",
+    "Both videos are ordinary-qualified with platform/build/difficulty limits; pre-TTK B corroborates choreography/music, not identical installed Ghost voice or all1.24 gameplay revisions.",
+    "No native/server clock registration, no fitted timers, no new RPCS3/console trial. Prior Oct13 acceptance covers its original implementation only."
+  ],
+  "no_rpcs3_commit_push": true
+}

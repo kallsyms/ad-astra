@@ -1,0 +1,147 @@
+{
+  "format_version": 1,
+  "focused": {
+    "path": "final-verified-tests.jsonl",
+    "sha256": "f668351ae097c25bd5edd81c8893dcc77b2b3a9a370b21569d0cc50693c41f4b",
+    "passed": 157,
+    "top_level": 32,
+    "failures": []
+  },
+  "quest": {
+    "path": "quest-tests.jsonl",
+    "sha256": "082d9ce7a0124a92cac7ac606d94d928999fca394c24c8eba8f87c038d151f37",
+    "passed": 2,
+    "top_level": 1,
+    "failures": []
+  },
+  "intake": {
+    "path": "intake-tests.jsonl",
+    "sha256": "4e3c32ee6e0de006aed96d46a280a722613b91e9ed73cbb3129af17fa82706bd",
+    "passed": 60,
+    "top_level": 17,
+    "failures": []
+  },
+  "legacy_before": {
+    "path": "legacy-partial-pair-before-fix-tests.jsonl",
+    "sha256": "7391896c101f4e8b507e5b3ea199b5aa114327fb9a2b0946dd0b60677ff27f7c",
+    "passed": 0,
+    "top_level": 0,
+    "failures": [
+      "TestRegicideAVLegacyEarnedTaaunDeathStillReleasesBaxx",
+      null
+    ]
+  },
+  "controls": [
+    {
+      "control": "simultaneous-baxx",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestRegicideAV(ExportWithoutPresentationAssertions|SourceRouteDialogueAndStagedNativeBaxx)$",
+        "-count=1",
+        "-json"
+      ],
+      "returncode": 1,
+      "expected_failure": [
+        "TestRegicideAVSourceRouteDialogueAndStagedNativeBaxx"
+      ],
+      "full_gameplay_route_passed": true,
+      "mutated_file": "v2/internal/bap/regicide_population.go",
+      "mutated_sha256": "44b4042dc22c73f9a407178af0dff2e18e98c4118fc998a7883af71cea5ba67f",
+      "output": "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/regicide/final-control-simultaneous-baxx"
+    },
+    {
+      "control": "missing-attention",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestRegicideAV(ExportWithoutPresentationAssertions|AsylumAttentionPrecedesAnyDoorCohortClear)$",
+        "-count=1",
+        "-json"
+      ],
+      "returncode": 1,
+      "expected_failure": [
+        "TestRegicideAVAsylumAttentionPrecedesAnyDoorCohortClear"
+      ],
+      "full_gameplay_route_passed": true,
+      "mutated_file": "v2/internal/game/scripts/regicide.js",
+      "mutated_sha256": "2ce224f24b7f870f704b559ff0ce189bb173f5a072c0833e24ea2cf99f79303c",
+      "output": "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/regicide/final-control-missing-attention"
+    },
+    {
+      "control": "late-attention",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestRegicideAV(ExportWithoutPresentationAssertions|AsylumAttentionPrecedesAnyDoorCohortClear)$",
+        "-count=1",
+        "-json"
+      ],
+      "returncode": 1,
+      "expected_failure": [
+        "TestRegicideAVAsylumAttentionPrecedesAnyDoorCohortClear"
+      ],
+      "full_gameplay_route_passed": true,
+      "mutated_file": "v2/internal/game/scripts/regicide.js",
+      "mutated_sha256": "f5697270db50046edbcd522ff5baef34f3eada27b3144771be965b166aa5c32d",
+      "output": "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/regicide/final-control-late-attention"
+    },
+    {
+      "control": "missing-late-music",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestRegicideAV(ExportWithoutPresentationAssertions|LowQuarterMusicRequiresPositiveDamageAndKeepsGameplayGate)$",
+        "-count=1",
+        "-json"
+      ],
+      "returncode": 1,
+      "expected_failure": [
+        "TestRegicideAVLowQuarterMusicRequiresPositiveDamageAndKeepsGameplayGate"
+      ],
+      "full_gameplay_route_passed": true,
+      "mutated_file": "v2/internal/game/scripts/regicide.js",
+      "mutated_sha256": "ef7cd11263672fcbe1f280eea5cccf13f3dfaccbdd2bc64711b8cd72f2f89088",
+      "output": "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/regicide/final-control-missing-late-music"
+    },
+    {
+      "restored_source_hashes": {
+        "v2/internal/game/scripts/regicide.js": "e0ae709c862052f7b856fd6c597f40c1fa05972f87eb5ecf94433a26a4a82236",
+        "v2/internal/bap/regicide_population.go": "4940b93e0d0806c05fbdc109149878e2e25db58930b7fc461645d993ec72f4bf"
+      },
+      "byte_exact_restored": true
+    }
+  ],
+  "source_snapshot": "Byte-exact final source after four harmful controls and migration fix;157focused cases/32top-level.",
+  "runtime_scope": "Actual registered JS/adapters/projector/selected writer; C06 schema continuation and source-rebound native C12, actual selected portal/movie lifecycle; offline only.",
+  "local_remote_owned_and_shared_hashes_equal": true,
+  "current_dependency_variances": 6,
+  "format_validation": "format-validation.json",
+  "hypotheses_validation": "hypotheses-schema-validation.json.gz",
+  "source_receipt": "source-receipt.json",
+  "limits": [
+    "Offline only; final integration/CI owned by root.",
+    "No native audible acceptance or retail timing claim.",
+    "Manual contradictory foreign-selection mutation is an unsupported fixture state, not an actual passing negative."
+  ],
+  "tested_source_receipt_remote_sha256": "278dd0fe6e1ddfd92ce059cf06309bbc2de642e7d4f016ee4252e4e250a3f4ea",
+  "source_receipt_sha256": "bf1668b0f82a4394bea35224104bc9da58628aa814ddfa9468a1f5989ac31f5c",
+  "audio_feedback": {
+    "before": "before-audio-feedback.json.gz",
+    "final": "final-verified-feedback.json.gz",
+    "supported_observations": 55,
+    "compatible_f5_before": 1,
+    "compatible_f5_after": 20,
+    "missing_f5_before": 21,
+    "missing_f5_after": 2,
+    "f11_unknown_before_and_after": 33
+  }
+}

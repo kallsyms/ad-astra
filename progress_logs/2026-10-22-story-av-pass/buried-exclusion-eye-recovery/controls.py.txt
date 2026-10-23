@@ -1,0 +1,15 @@
+import pathlib,subprocess,json,os,hashlib
+p=pathlib.Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/buried-exclusion-eye-recovery');source=pathlib.Path('/tmp/d1-story-av-20261022/buried-exclusion-eye-recovery/source');env=dict(os.environ,GOMAXPROCS='4',GOCACHE='/home/nickgregory/.cache/go-build',GOTMPDIR='/tmp/d1-story-av-20261022/buried-exclusion-eye-recovery/go-tmp');receipt=[]
+for stem,actor,kind in [('buried_city','major','buried-city'),('exclusion_zone','bracus','exclusion-zone'),('eye_gate_lord','zydron','eye-of-a-gate-lord')]:
+ path=source/f'v2/internal/game/scripts/{stem}.js';original=path.read_text();old=f'ctx.state.{actor}RecoveryPending = true;';assert original.count(old)==1
+ mutant=original.replace(old,f'ctx.state.{actor}RecoveryPending = false; // counterfactual removal')
+ try:
+  path.write_text(mutant)
+  cmd=['go','test','-json','./v2/internal/bap','-run',f'^TestBuriedExclusionEyeRequiredActorRecoveryNativeObserver/{kind}/','-count=1']
+  with open(p/(kind+'-removal-control.tests.jsonl'),'w') as log:result=subprocess.run(cmd,cwd=source,env=env,stdout=log,stderr=subprocess.STDOUT)
+  rows=[json.loads(l) for l in open(p/(kind+'-removal-control.tests.jsonl')) if l.startswith('{')]
+  failed=[r['Test'] for r in rows if r.get('Action')=='fail' and r.get('Test')];passed=[r['Test'] for r in rows if r.get('Action')=='pass' and r.get('Test')]
+  assert result.returncode!=0 and any(s.endswith('retired=true') for s in failed) and any(s.endswith('retired=false') for s in passed)
+  receipt.append(dict(kind=kind,command=cmd,candidate_script_sha256=hashlib.sha256(original.encode()).hexdigest(),control_script_sha256=hashlib.sha256(mutant.encode()).hexdigest(),expected_failures=failed,retained_live_controls=passed));print(kind,'detected',flush=True)
+ finally:path.write_text(original)
+(p/'removal-controls.json').write_text(json.dumps(dict(controls=receipt,limits=['Counterfactual missing recovery intent reproduces unavailable retired life while live native terminal control remains positive','No source capture or audio oracle changed']),indent=2)+'\n')

@@ -31,8 +31,8 @@ func swordCrotaIntro(t *testing.T) (*game.Instance, func(string, map[string]any)
 	send("strike.scene.ready", map[string]any{"id": "gatehouse"})
 	worldsGraveDestroy(send, "overlook-knight", false)
 	worldsGraveDestroy(send, "wizard", true)
-	swordCrotaQuota(send, "sq_chainroom_wave0_melee3", 1, 1, []int{1, 1}, []int{1, 1})
-	swordCrotaQuota(send, "sq_chainroom_wave0_support2", 1, 1, []int{1, 1}, []int{1, 1})
+	swordCrotaQuota(send, "sq_chainroom_melee1", 1, 1, []int{1, 1}, []int{1, 1})
+	swordCrotaQuota(send, "sq_chainroom_support1", 1, 1, []int{1}, []int{1})
 	if run.Snapshot().State["phase"] != "claim-sword" {
 		t.Fatal("intro did not earn relic availability")
 	}
@@ -111,20 +111,38 @@ func TestSwordCrotaClaimRejectsDeadForeignMissingAndStaleAttachments(t *testing.
 	}
 }
 
-func TestSwordCrotaClaimOnceThenThreeDistinctPrinceDeathsAnyOrder(t *testing.T) {
-	for _, order := range [][]string{{"prince-1", "prince-2", "prince-3"}, {"prince-3", "prince-1", "prince-2"}} {
+func swordCrotaPractice(send func(string, map[string]any)) {
+	swordCrotaQuota(send, "sq_chainroom_wave0_melee3", 1, 1, []int{1, 1}, []int{1, 1})
+	swordCrotaQuota(send, "sq_chainroom_wave0_support2", 1, 1, []int{1, 1}, []int{1, 1})
+}
+
+// The independent20261022 AV source fixture records the two guide contracts,
+// qualified source footage and numbered native wave identities. The old
+// AnyOrder case asserted our all-at-once policy, not a retail observation.
+func TestSwordCrotaClaimPracticeThenEarnedPrinceTerminals(t *testing.T) {
+	for _, attemptFuture := range []bool{false, true} {
 		run, send := swordCrotaIntro(t)
 		worldsGraveDestroy(send, "prince-1", false)
 		if run.Snapshot().State["completed"] == true {
 			t.Fatal("Prince report before claim completed activity")
 		}
 		swordCrotaHeld(send, nil)
-		if run.Snapshot().State["phase"] != "princes" {
+		if run.Snapshot().State["phase"] != "practice" {
 			t.Fatal("qualified selected parent did not claim relic")
 		}
 		swordCrotaHeld(send, map[string]any{"sequence": 2})
 		swordCrotaHeld(send, map[string]any{"sequence": 3, "hasParent": false, "parentIsSelectedCharacter": false})
-		for i, actor := range order {
+		if attemptFuture {
+			worldsGraveDestroy(send, "prince-3", false)
+		}
+		if run.Snapshot().State["princeStage"] != float64(0) {
+			t.Fatal("unearned terminal skipped practice")
+		}
+		swordCrotaPractice(send)
+		for i, actor := range []string{"prince-1", "prince-2", "prince-3"} {
+			if attemptFuture && i < 2 {
+				worldsGraveDestroy(send, "prince-3", false)
+			}
 			worldsGraveDestroy(send, actor, i == 1)
 			if i < 2 && run.Snapshot().State["completed"] == true {
 				t.Fatal("fewer than three distinct deaths completed activity")
@@ -151,10 +169,11 @@ func TestSwordCrotaClaimOnceThenThreeDistinctPrinceDeathsAnyOrder(t *testing.T) 
 func TestSwordCrotaResumeRetainsClaimAndClearsOnlyTransientObservationProof(t *testing.T) {
 	run, send := swordCrotaIntro(t)
 	swordCrotaHeld(send, nil)
-	worldsGraveDestroy(send, "prince-2", false)
+	swordCrotaPractice(send)
+	worldsGraveDestroy(send, "prince-1", false)
 	send("strike.observation.restarted", nil)
 	state := run.Snapshot().State
-	if state["scene"] != "" || state["swordClaimed"] != true || state["clearedActors"].(map[string]any)["prince-2"] != true {
+	if state["scene"] != "" || state["swordClaimed"] != true || state["clearedActors"].(map[string]any)["prince-1"] != true || state["princeStage"] != float64(2) {
 		t.Fatal("Resume lost earned claim/death or kept admitted scene")
 	}
 	swordCrotaHeld(send, nil)
@@ -162,7 +181,7 @@ func TestSwordCrotaResumeRetainsClaimAndClearsOnlyTransientObservationProof(t *t
 	if run.Snapshot().State["phase"] != "princes" {
 		t.Fatal("fresh same-scene admission did not restore Princes")
 	}
-	worldsGraveDestroy(send, "prince-1", false)
+	worldsGraveDestroy(send, "prince-2", false)
 	worldsGraveDestroy(send, "prince-3", false)
 	if run.Snapshot().State["completed"] != true {
 		t.Fatal("remaining actual deaths after Resume did not complete")

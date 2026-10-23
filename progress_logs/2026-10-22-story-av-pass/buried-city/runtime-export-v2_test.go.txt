@@ -1,0 +1,65 @@
+package bap
+
+// Export-only driver v2 (source33 overlook + later Atrium-entry cue8), run in the isolated exact tree with go test -json -v.
+// Semantic inputs are declared contracts. No retail195 full-input replay or
+// video/native clock registration is implied. Output uses real registered
+// mission VM/projector and successfully serialized selected writes.
+import (
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"testing"
+	"testing/synctest"
+	"time"
+)
+
+func TestBuriedCityAVExport(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		a := newBuriedCityAVTrial(t)
+		var stages []map[string]any
+		record := func(label string) {
+			a.trial.Refresh(t, 1)
+			a.admit()
+			state := a.trial.activity.game.Snapshot().State
+			stages = append(stages, map[string]any{"label": label, "phase": state["phase"], "reconReached": state["reconReached"], "room1Cleared": state["room1Cleared"], "scene": state["scene"], "driver_seconds": time.Since(a.trial.origin).Seconds()})
+		}
+		record("landing")
+		a.office()
+		record("office")
+		a.clear("office")
+		a.send("strike.trigger", map[string]any{"name": "atrium-exit"})
+		a.scene("penthouse", 136)
+		a.send("strike.trigger", map[string]any{"name": "overwatch"})
+		record("occupied_approach_before_recon")
+		a.send("strike.trigger", map[string]any{"name": "recon"})
+		a.clear("room-1")
+		a.send("strike.trigger", map[string]any{"name": "room-2"})
+		a.clear("room-2")
+		a.send("strike.trigger", map[string]any{"name": "room-3"})
+		record("room3_first_cohort")
+		a.clear("wave-1")
+		a.clear("wave-2")
+		a.send("strike.trigger", map[string]any{"name": "major-entry"})
+		record("major_cohort")
+		a.clear("wave-3")
+		a.killMajor()
+		record("machine_available")
+		a.send("strike.interaction", map[string]any{"name": "machine"})
+		record("machine_scanned")
+		a.send("mission.countdown.elapsed", nil)
+		var emissions []map[string]any
+		for _, row := range a.trial.Observations() {
+			emissions = append(emissions, map[string]any{"controller_key": fmt.Sprintf("%08x:%d:%d", row.Key.Key, row.Key.Variant, row.Key.Index), "marker": row.State.Marker, "arguments": row.State.Arguments, "start_tick": row.State.StartTick, "driver_seconds": row.At.Seconds(), "refresh": row.Refresh, "runtime_role": row.Role, "source": "registered mission VM/projector selected writer"})
+		}
+		var population []map[string]any
+		for _, row := range a.trial.PopulationObservations() {
+			population = append(population, map[string]any{"controller_key": fmt.Sprintf("%08x:%d:%d", row.Key.Key, row.Key.Variant, row.Key.Index), "header": row.Header, "driver_seconds": row.At.Seconds(), "refresh": row.Refresh, "bits": row.Record.Bits, "hex": hex.EncodeToString(row.Record.Data)})
+		}
+		result := map[string]any{"format_version": 2, "driver_version": "source-volume-v2", "runtime_kind": "registered_mission_vm_projector_selected_writer_offline", "presentation_emissions": emissions, "population_emissions": population, "stages": stages, "snapshot": a.trial.activity.game.Snapshot().State, "clock": "synthetic driver seconds; unregistered to video/retail packet clocks", "limits": []string{"Semantic traversal/interaction/terminal events are declared admitted contracts, not reconstructed physics or original195 client packets.", "Completion/results commands are drained separately from projection; prior serving/reward acceptance is separate.", "Emitted binding does not establish native media event-role acceptance or audible playback."}}
+		encoded, err := json.Marshal(result)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Log("BURIED_CITY_AV_RUNTIME " + string(encoded))
+	})
+}

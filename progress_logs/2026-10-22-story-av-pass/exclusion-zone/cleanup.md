@@ -1,0 +1,1 @@
+Exclusion accepted offline. The exact source scratch was archived on NAS and every one of4,000regular members read back and hashed. All46tested source dependency hashes match the restoration manifest. Only owned source/, go-tmp/ and the built server binary were removed. See cleanup-receipt.json and cleanup-archive-receipt.json.gz. Frozen prior receipts remain unchanged.

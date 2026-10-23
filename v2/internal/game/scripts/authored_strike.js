@@ -11,6 +11,8 @@ var AuthoredStrikeCommon = {
         state.objects = {};
         state.carryRevisions = {};
         state.carryRecoveryRequests = {};
+        state.actorCohortRecoveryRequests = {};
+        state.actorAvailability = {};
         state.presentationCues = {};
         state.interrupted = false;
         state.completed = false;
@@ -35,6 +37,8 @@ var AuthoredStrikeCommon = {
         state.actors = {};
         state.objects = {};
         state.carryRecoveryRequests = {};
+        state.actorCohortRecoveryRequests = {};
+        state.actorAvailability = {};
         state.interrupted = false;
     },
     restartObservations: function(state) {
@@ -43,6 +47,8 @@ var AuthoredStrikeCommon = {
         state.observationEpoch++;
         state.objects = {};
         state.carryRecoveryRequests = {};
+        state.actorCohortRecoveryRequests = {};
+        state.actorAvailability = {};
         Object.keys(state.squads).forEach(function(name) {
             var squad = state.squads[name];
             squad.sequence = 0;
@@ -66,6 +72,56 @@ var AuthoredStrikeCommon = {
             delete actor.killTerminalSequence;
             actor.boundWitness = false;
         });
+    },
+    // Only the adapter's opted-in, committed and successfully published F2
+    // observations enter here. A pending checkpoint may hold active actors,
+    // kills and objectives while this separate availability record stays live.
+    recordActorAvailability: function(state, event) {
+        if (state.completed || event.scene !== state.scene || event.epoch !== state.sceneEpoch ||
+            event.observationEpoch !== state.observationEpoch || typeof event.name !== "string" || !event.name ||
+            !Number.isInteger(event.sequence) || event.sequence <= 0 ||
+            !Number.isInteger(event.generation) || event.generation <= 0 || event.generation > 2147483647 ||
+            event.generation !== event.authorityGeneration || typeof event.retired !== "boolean" ||
+            event.bodyVitality !== undefined && (!Number.isInteger(event.bodyVitality) || event.bodyVitality < 0 || event.bodyVitality > 15)) return;
+        var observations = state.actorAvailability || (state.actorAvailability = {});
+        var previous = observations[event.name];
+        if (previous && (event.generation < previous.generation ||
+            event.generation === previous.generation && event.sequence <= previous.sequence)) return;
+        var observation = previous && previous.generation === event.generation ? previous : {};
+        observation.generation = event.generation;
+        observation.sequence = event.sequence;
+        observation.retired = event.retired;
+        observation.scene = event.scene;
+        observation.epoch = event.epoch;
+        observation.observationEpoch = event.observationEpoch;
+        if (event.bodyVitality !== undefined) observation.bodyVitality = event.bodyVitality;
+        observations[event.name] = observation;
+    },
+    // An issued request suppresses only its exact life. A separately published
+    // new generation can become unavailable during a hold before active actor
+    // bookkeeping acknowledges it; that newer life must not inherit the guard.
+    unavailableActorRecovery: function(state, name, pending, legacyQualified) {
+        var proof = (state.actorAvailability || {})[name];
+        // Retained journals can predate passive collection. The owner may
+        // supply only its existing independently qualified retirement receipt;
+        // an ordinary retired actor is never enough. A newer passive living
+        // observation always wins over the old receipt.
+        if (!proof && legacyQualified) {
+            var actor = (state.actors || {})[name];
+            if (actor && Number.isInteger(actor.generation) && actor.generation > 0 && actor.generation < 2147483647 &&
+                actor.generation === actor.authorityGeneration && actor.retired === true && actor.bodyVitality === 0 &&
+                legacyQualified.generation === actor.generation && legacyQualified.sequence === actor.sequence &&
+                legacyQualified.epoch === state.sceneEpoch &&
+                (legacyQualified.observationEpoch === undefined || legacyQualified.observationEpoch === state.observationEpoch)) {
+                proof = {generation:actor.generation, sequence:actor.sequence, retired:true, bodyVitality:0,
+                    scene:state.scene, epoch:state.sceneEpoch, observationEpoch:state.observationEpoch};
+            }
+        }
+        if (!proof || proof.scene !== state.scene || proof.epoch !== state.sceneEpoch ||
+            proof.observationEpoch !== state.observationEpoch || !proof.retired || proof.bodyVitality !== 0) return null;
+        if (pending && pending.issued && pending.epoch === proof.epoch && pending.generation === proof.generation &&
+            (!pending.name || pending.name === name) && (!pending.scene || pending.scene === proof.scene)) return null;
+        return proof;
     },
     nextCarryRevision: function(state, name) {
         if (!state.carryRevisions) state.carryRevisions = {};
@@ -130,6 +186,39 @@ var AuthoredStrikeCommon = {
         };
         ctx.emit("encounter.activate", {id:"strike.carry.recover"});
         return true;
+    },
+    pendingCohortCheckpoint: function(state) {
+        var target = state.checkpointTarget;
+        return state.interrupted === true && state.completed !== true && state.checkpointRequired !== true &&
+            typeof state.phase === "string" && state.phase.length > 0 &&
+            target && target.scene === state.scene && target.phase === state.phase &&
+            target.epoch === state.sceneEpoch && Number.isInteger(target.index) && target.index >= 0;
+    },
+    recordCohortRecovery: function(state,event) {
+        if (!this.pendingCohortCheckpoint(state) || event.qualified !== true ||
+            typeof event.id !== "string" || !event.id || event.scene !== state.scene ||
+            event.epoch !== state.sceneEpoch || event.observationEpoch !== state.observationEpoch ||
+            !Number.isInteger(event.authorityGeneration) || event.authorityGeneration <= 0 || event.authorityGeneration >= 2147483647 ||
+            typeof event.resourceJoin !== "string" || !/^[0-9a-f]{16}$/.test(event.resourceJoin) || event.resourceJoin === "0000000000000000" ||
+            typeof event.character !== "string" || !/^[0-9a-f]{16}$/.test(event.character) || event.character === "0000000000000000") return;
+        var requests = state.actorCohortRecoveryRequests || (state.actorCohortRecoveryRequests = {});
+        requests[event.id] = {scene:event.scene, epoch:event.epoch, observationEpoch:event.observationEpoch,
+            authorityGeneration:event.authorityGeneration, resourceJoin:event.resourceJoin, character:event.character, requested:false};
+    },
+    recoverCancelledCohorts: function(ctx,event) {
+        var state = ctx.state;
+        if (event.checkpointCancelled !== true || !this.pendingCohortCheckpoint(state) ||
+            event.scene !== state.scene || event.epoch !== state.sceneEpoch) return;
+        var due = false;
+        Object.keys(state.actorCohortRecoveryRequests || {}).forEach(function(id) {
+            var request = state.actorCohortRecoveryRequests[id];
+            if (!request.requested && request.scene === state.scene && request.epoch === state.sceneEpoch &&
+                request.observationEpoch === state.observationEpoch) {
+                request.requested = true;
+                due = true;
+            }
+        });
+        if (due) ctx.emit("encounter.activate", {id:"strike.cohort.recover"});
     },
     observeSquad: function(ctx, event) {
         var state = ctx.state;

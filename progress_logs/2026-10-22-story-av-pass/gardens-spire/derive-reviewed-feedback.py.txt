@@ -1,0 +1,50 @@
+"""Archive-only normalization of actual selected-writer exports, from repo root.
+
+This transforms observations; it executes no mission policy and assigns no
+recording time, onset, media action role, or causal predicate.
+"""
+import gzip
+import hashlib
+import json
+from pathlib import Path
+
+ROOT = Path("progress_logs/2026-10-22-story-av-pass/gardens-spire")
+
+
+def write_gzip(path, value):
+    data = (json.dumps(value, indent=2) + "\n").encode()
+    with path.open("wb") as output:
+        with gzip.GzipFile(fileobj=output, mode="wb", mtime=0) as stream:
+            stream.write(data)
+
+
+for phase, filename in (
+    ("before", "reviewed-final-full-route-before.jsonl.gz"),
+    ("after", "reviewed-final-tests-and-export.jsonl.gz"),
+):
+    source = ROOT / "validation" / filename
+    with gzip.open(source, "rt") as stream:
+        output = "".join(json.loads(line).get("Output", "") for line in stream)
+    payload = output.split("SPIRE_FULL_ROUTE_JSON ", 1)[1].splitlines()[0]
+    report = json.loads(payload)
+    write_gzip(ROOT / f"reviewed-final-full-route-{phase}.json.gz", report)
+    normalized = {key: report[key] for key in ("runtime_kind", "clock_kind", "input_limit")}
+    normalized["provenance"] = {
+        "raw_test_log": str(source),
+        "raw_test_log_sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
+        "normalization": str(Path(__file__)),
+    }
+    normalized["presentation_emissions"] = []
+    for row in report["observations"]:
+        key, state = row["Key"], row["State"]
+        normalized["presentation_emissions"].append({
+            "controller_key": f"{key['key']:08x}:{key['variant']}:{key['index']}",
+            "marker": state["Marker"],
+            "arguments": state["Arguments"] or [],
+            "controller_source": state["Source"],
+            "source": "actual selected writer non-refresh publication",
+            "driver_elapsed_nanoseconds": row["At"],
+            "native_header": row["Header"],
+            "native_start_tick": state["StartTick"],
+        })
+    write_gzip(ROOT / f"reviewed-final-runtime-{phase}.json.gz", normalized)

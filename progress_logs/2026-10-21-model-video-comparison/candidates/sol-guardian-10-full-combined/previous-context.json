@@ -1,0 +1,330 @@
+{
+  "evidence_status": "Previous chunk model output, not independently verified ground truth. Re-evaluate inferred map IDs and causal explanations against current imagery.",
+  "last_location": {
+    "time_seconds": 1009,
+    "region": null,
+    "map_bubble": null,
+    "visible_landmarks": [],
+    "player_xyz": null,
+    "uncertainty": [
+      "The final frame shows black loading with a geometric emblem and no visible world location.",
+      "The last clear geographic view is at 996: the Guardian near the foot of broad Tower plaza stairs, with planters, red banners, an arched upper structure and other figures. That view fades at 997.",
+      "Tower naming is supported by subtitles at 991\u2013993, but no native mission-map registration is supplied.",
+      "The final loading stage does not establish that the preceding cinematic position persists as the active player location."
+    ]
+  },
+  "recent_events": [
+    {
+      "id": "e22",
+      "start_seconds": 976,
+      "end_seconds": 980,
+      "kind": "dialogue_subtitle",
+      "description": "A readable subtitle welcomes the Guardian to Earth's last safe City and describes it as the remaining place protected by the Traveler.",
+      "evidence_frames": [
+        976,
+        977,
+        978,
+        979,
+        980
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "No audio is supplied, and the subtitle does not explicitly label its speaker."
+      ]
+    },
+    {
+      "id": "e23",
+      "start_seconds": 976,
+      "end_seconds": 981,
+      "kind": "cinematic",
+      "description": "The camera advances and arcs around the standing Guardian while the floating companion remains nearby. The city panorama and sphere slide across the background; the first subtitle is absent by 981.",
+      "evidence_frames": [
+        976,
+        977,
+        978,
+        979,
+        980,
+        981
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Changing framing is primarily camera movement and does not establish a walking route."
+      ]
+    },
+    {
+      "id": "e24",
+      "start_seconds": 982,
+      "end_seconds": 987,
+      "kind": "dialogue_subtitle",
+      "description": "A second readable subtitle describes the City's centuries of construction and uncertainty about how long it will endure.",
+      "evidence_frames": [
+        982,
+        983,
+        984,
+        985,
+        986,
+        987
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The displayed line does not establish an audible performance or a proximity trigger."
+      ]
+    },
+    {
+      "id": "e25",
+      "start_seconds": 982,
+      "end_seconds": 990,
+      "kind": "cinematic",
+      "description": "The camera continues around the Guardian into a closer side and frontal view. The angular floating companion becomes clearly visible and passes across the Guardian's front. Broad stairs, planted stone structures, red banners and elevated buildings replace much of the skyline in the background.",
+      "evidence_frames": [
+        982,
+        983,
+        984,
+        985,
+        986,
+        987,
+        988,
+        989,
+        990
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The Guardian makes small orientation changes, but substantial translation across the terrace is not established.",
+        "The companion's motion does not identify a supplied activity-point controller."
+      ]
+    },
+    {
+      "id": "e26",
+      "start_seconds": 991,
+      "end_seconds": 993,
+      "kind": "dialogue_subtitle",
+      "description": "A third readable subtitle identifies the Tower as the Guardians' home.",
+      "evidence_frames": [
+        991,
+        992,
+        993
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "This supports the scene's Tower designation, not a native mission-map ID."
+      ]
+    },
+    {
+      "id": "e27",
+      "start_seconds": 991,
+      "end_seconds": 996,
+      "kind": "cinematic",
+      "description": "The Guardian turns toward the broad stairs as the camera settles behind and to the side. Several upright figures are visible near the upper steps and arched structure; a thin red-and-dark mechanical figure stands at the right. The companion floats ahead near a low structure. The Guardian remains near the foot of the stairs.",
+      "evidence_frames": [
+        991,
+        992,
+        993,
+        994,
+        995,
+        996
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Figures entering the camera view are not proven spawns.",
+        "Their factions, interaction roles and controller identities are not established.",
+        "No stair ascent, interaction prompt or player-controlled movement is shown."
+      ]
+    },
+    {
+      "id": "e28",
+      "start_seconds": 997,
+      "end_seconds": 998,
+      "kind": "cinematic",
+      "description": "The terrace-and-stairs shot darkens at 997 and is black by 998.",
+      "evidence_frames": [
+        997,
+        998
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "A normal cinematic ending, a queued destination handoff and an input-driven skip are not distinguishable from these frames alone."
+      ]
+    },
+    {
+      "id": "e29",
+      "start_seconds": 999,
+      "end_seconds": 1009,
+      "kind": "loading",
+      "description": "The geometric loading emblem returns over black and continues changing through the last supplied frame. No playable scene or HUD returns.",
+      "evidence_frames": [
+        999,
+        1000,
+        1001,
+        1002,
+        1003,
+        1004,
+        1005,
+        1006,
+        1007,
+        1008,
+        1009
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The next location, control handoff and destination readiness remain unseen."
+      ]
+    }
+  ],
+  "recent_movement": [
+    {
+      "start_seconds": 982,
+      "end_seconds": 990,
+      "description": "The camera continues around the Guardian, bringing the stairs and plaza buildings into view. The companion moves across the character's front. The Guardian remains in approximately the same terrace area.",
+      "region": "Tower terrace beside the broad plaza stairs, cinematic",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        982,
+        983,
+        984,
+        985,
+        986,
+        987,
+        988,
+        989,
+        990
+      ],
+      "uncertainty": [
+        "The camera orbit prevents exact comparison of character displacement.",
+        "No authored mission feature can be matched to the stairs, planters or companion path."
+      ]
+    },
+    {
+      "start_seconds": 991,
+      "end_seconds": 997,
+      "description": "The Guardian faces toward the broad stairs and upper arched structure, remaining near their foot while the companion floats ahead. Other figures occupy the upper steps and right edge. No ascent is shown before the fade.",
+      "region": "Tower terrace at the foot of the plaza stairs, cinematic",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        991,
+        992,
+        993,
+        994,
+        995,
+        996,
+        997
+      ],
+      "uncertainty": [
+        "The Tower designation comes from the displayed subtitle.",
+        "The mission atlas supplies no registration for this terrace or its figures."
+      ]
+    },
+    {
+      "start_seconds": 998,
+      "end_seconds": 1009,
+      "description": "Black frames and loading hide the Guardian and destination. The preceding terrace location cannot be assumed to persist as an active playable position.",
+      "region": null,
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        998,
+        999,
+        1000,
+        1001,
+        1002,
+        1003,
+        1004,
+        1005,
+        1006,
+        1007,
+        1008,
+        1009
+      ],
+      "uncertainty": [
+        "The next visible or playable location is outside coverage."
+      ]
+    }
+  ],
+  "unresolved": [
+    {
+      "issue": "The inspected mission outro controller is not bound to the post-results City/Tower footage.",
+      "source": "geometry/encounter-graph.json",
+      "controller_id": "992bb471:6:29",
+      "key": "992bb471",
+      "family": 6,
+      "family_name": "cinematic",
+      "index": 29,
+      "name": "cosmo_m0_phase04_outro.pf_105_cto._cinematic",
+      "placement_map": -1,
+      "scope": {
+        "state_hash": "439d9d22",
+        "map_bubble": 13,
+        "state_index": 1
+      },
+      "phase_hash": "439d9d22",
+      "object": "80cb8701",
+      "placed_tag": "80cb8702",
+      "config_tag": "80cb8704",
+      "definition_sha256": "5cd28c7f38cebe38e16260a59097ce57b48cbe649354f60214fdc048021c3124",
+      "details": "The supplied definition identifies a cinematic component and native name but exposes no tag-reference candidate or timestamped track binding these shots. The previous context associated this controller with the earlier mission outro. Neither that association nor the name proves responsibility for the later flight or Tower arrival. Placement map -1 remains unresolved; its map-13 state scope cannot localize the Tower."
+    },
+    {
+      "issue": "Mission ship origins cannot be transferred to the arriving cinematic craft.",
+      "sources": [
+        "geometry/map-13.json",
+        "geometry/map-13.png",
+        "geometry/map-13-iso.png"
+      ],
+      "records": [
+        {
+          "feature_id": "G137",
+          "name": "o_ship",
+          "map_bubble": 13,
+          "source_key": "062dd95d:4:2",
+          "source_tag": "80cb86b8",
+          "controller_family": 4,
+          "controller_index": 2,
+          "template": "80cb8c7b"
+        },
+        {
+          "feature_id": "G138",
+          "name": "o_ship_wires",
+          "map_bubble": 13,
+          "source_key": "062dd95d:4:3",
+          "source_tag": "80cb86b9",
+          "controller_family": 4,
+          "controller_index": 3,
+          "template": "80cb8c7e"
+        }
+      ],
+      "phase_hash": "811c9dc5",
+      "scope": {
+        "state_hash": "194d9275",
+        "map_bubble": 13,
+        "state_index": 0
+      },
+      "details": "These are authored mission ship-area origins. The rendered views provide no camera registration or matching City/Tower terrace geometry. Their coordinates do not identify the cinematic craft, transport endpoint or Guardian position."
+    },
+    {
+      "issue": "Arrival transport versus gameplay creation",
+      "details": "The beam-like effect at 969 and crouched Guardian at 970 strongly support a staged arrival. The one-second samples cannot distinguish a gameplay transport operation from cinematic actor placement and visibility changes."
+    },
+    {
+      "issue": "Subtitle and companion dispatch",
+      "details": "Three subtitle segments visibly play at 976\u2013980, 982\u2013987 and 991\u2013993. Their proximity to companion and camera movements supports coordination but does not prove a speaker identity, sensor entry or particular sequence-controller binding. Native playback may have been armed earlier."
+    },
+    {
+      "issue": "Earlier prerequisites remain unverified",
+      "details": "The continuity file describes earlier hangar and departure events outside this interval. Those may explain the results and destination transition, but the present frames do not independently establish their completion conditions, enemy lifecycle state or causal predicates."
+    },
+    {
+      "issue": "Playable destination handoff remains unseen",
+      "details": "The Tower presentation ends in loading. No gameplay HUD, movement input response, destination objective or interaction establishes the next active state before coverage ends."
+    }
+  ]
+}

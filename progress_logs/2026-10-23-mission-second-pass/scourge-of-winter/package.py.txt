@@ -1,0 +1,97 @@
+"""Pin only the owned delta and preserve complete focused writer evidence."""
+from collections import Counter, defaultdict
+import difflib
+import gzip
+import hashlib
+import json
+from pathlib import Path
+import tarfile
+
+assets = Path('/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/assets/scourge-of-winter')
+source = Path('/tmp/d1-mission-second-pass-20261023/scourge-of-winter/source')
+baseline = Path('/tmp/d1-strike-second-pass-20261022/integration-final/source')
+prior = Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/scourge-of-winter')
+owned = ['notes/scourge-of-winter.md', 'v2/internal/bap/scourge_of_winter_av_runtime_test.go',
+         'v2/internal/bap/scourge_of_winter_second_pass_test.go',
+         'v2/internal/bap/testdata/scourge-of-winter-draksis-native.json']
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+events = [json.loads(line) for line in (assets / 'final.tests.jsonl').open()]
+narrow_path = assets / 'final-demand-wording.tests.jsonl'
+narrow_events = [json.loads(line) for line in narrow_path.open()] if narrow_path.exists() else []
+for marker, name in [('D1_AUDIO_RUNTIME_JSON=', 'runtime.json'),
+                     ('SCOURGE_SECOND_NATIVE_WRITER_JSON=', 'native-writer.json')]:
+    outputs = defaultdict(str)
+    selected = narrow_events if narrow_events and marker.startswith('SCOURGE_') else events
+    for event in selected:
+        if event.get('Action') == 'output' and 'Test' in event:
+            outputs[event['Test']] += event.get('Output', '')
+    matches = [line.split(marker, 1)[1] for output in outputs.values()
+               for line in output.splitlines() if marker in line]
+    assert len(matches) == 1, (marker, len(matches))
+    (assets / name).write_text(json.dumps(json.loads(matches[0]), indent=2) + '\n')
+
+pins = {name: {'intake_sha256': sha(baseline / name) if (baseline / name).exists() else None,
+               'final_sha256': sha(source / name)} for name in owned}
+(assets / 'source-pins.json').write_text(json.dumps(pins, indent=2) + '\n')
+patch = ''
+for name in owned:
+    old = (baseline / name).read_text().splitlines(keepends=True) if (baseline / name).exists() else []
+    patch += ''.join(difflib.unified_diff(old, (source / name).read_text().splitlines(keepends=True),
+                                        fromfile='a/' + name if old else '/dev/null', tofile='b/' + name))
+(assets / 'changes.patch').write_text(patch)
+left = {str(p.relative_to(baseline)): sha(p) for p in baseline.rglob('*') if p.is_file()}
+right = {str(p.relative_to(source)): sha(p) for p in source.rglob('*') if p.is_file()}
+changed = sorted(name for name in set(left) | set(right) if left.get(name) != right.get(name))
+assert changed == sorted(owned), changed
+with tarfile.open(assets / 'tested-delta.tar.gz', 'w:gz') as archive:
+    for name in owned:
+        archive.add(source / name, arcname=name, recursive=False)
+with tarfile.open(assets / 'tested-delta.tar.gz') as archive:
+    assert sorted(archive.getnames()) == sorted(owned)
+    for member in archive.getmembers():
+        assert hashlib.sha256(archive.extractfile(member).read()).hexdigest() == right[member.name]
+overlay = dict(left)
+overlay.update({name: pins[name]['final_sha256'] for name in owned})
+assert overlay == right
+(assets / 'overlay-proof.json').write_text(json.dumps({
+    'baseline': str(baseline), 'tested_source': str(source), 'baseline_files': len(left),
+    'tested_files': len(right), 'only_differences': changed, 'overlay_matches_tested_source': True,
+    'bundle': 'tested-delta.tar.gz', 'bundle_sha256': sha(assets / 'tested-delta.tar.gz'),
+    'bundle_members_verified': True, 'production_files_unchanged': True}, indent=2) + '\n')
+
+runtime = json.loads((assets / 'runtime.json').read_text())
+previous = json.loads((assets / 'prior-accepted-runtime.json').read_text())
+writer = json.loads((assets / 'native-writer.json').read_text())
+counts = Counter(event['Action'] for event in events if 'Test' in event)
+assert counts['fail'] == 0 and counts['pass'] == counts['run']
+validation = {'format_version': 1, 'host': 'a3950x', 'status': 'passed_offline',
+    'environment': {'GOMAXPROCS': '2', 'GOTMPDIR': str(source.parent / 'go-tmp'),
+                    'GOCACHE': '/home/nickgregory/.cache/go-build'},
+    'focused_command': 'go test ./v2/internal/bap ./v2/internal/game -run "Test(Scourge|VenusMarsRetail|VenusMarsPresentation|RetailPresentationOriginalOracle|StoryResumeAllocation|StoryPublishedAuthority|StoryPublishedObject|MissionQuestPublishesRetirement|AuthoredStrikePrimaryTriggerSerial|AuthoredStrikePrimaryTriggerLegacy|AuthoredStrikeTrigger)" -count=1 -json',
+    'passing_named_cases': counts['pass'], 'top_level_tests': sum(event['Action'] == 'pass' and '/' not in event['Test'] for event in events if 'Test' in event),
+    'plain_build': {'command': 'go build -o ../d1-v2-server ./v2/cmd/d1-v2-server', 'exit_code': 0},
+    'normal_runtime_equals_prior_accepted': runtime == previous,
+    'complete_writer': {'sequences': len(writer['sequences']), 'populations': len(writer['populations'])},
+    'controls': ['omit terminal', 'omit retired getter', 'omit generation seed'],
+    'setup_corrections': ['Original sparse actor deltas require original generation1 seed frame5027; do not weaken generation proof.',
+                          'Captured membership epoch0 is declared through existing harness options before publication.'],
+    'limits': ['No new RPCS3/native acceptance, retail server-output parity or audible timing proof.',
+               'Production policy is immutable intake; new original-input controls corroborate existing behavior.']}
+if narrow_events:
+    narrow_counts = Counter(event['Action'] for event in narrow_events if 'Test' in event)
+    assert narrow_counts['fail'] == 0 and narrow_counts['pass'] == narrow_counts['run']
+    validation['full_suite_stage'] = 'Before name/comment qualification revision; assertions and production unchanged.'
+    validation['full_suite_source_pins'] = 'source-pins-before-demand-wording.json'
+    validation['plain_build']['stage'] = 'Before name/comment qualification revision.'
+    validation['final_narrow_revision'] = {
+        'command': 'go test ./v2/internal/bap -run TestScourgeOfWinterSecondPassOriginalDraksisPairWithDemandedSupport -count=1 -json',
+        'passing_named_cases': narrow_counts['pass'], 'name_and_comment_only': True,
+        'revision_receipt': 'demand-wording-revision.json', 'log': narrow_path.name + '.gz'}
+(assets / 'validation.json').write_text(json.dumps(validation, indent=2) + '\n')
+for path in assets.glob('*.tests.jsonl'):
+    (assets / (path.name + '.gz')).write_bytes(gzip.compress(path.read_bytes(), mtime=0))
+(assets / 'native-writer.json.gz').write_bytes(gzip.compress((assets / 'native-writer.json').read_bytes(), mtime=0))
+print(json.dumps(validation, indent=2))

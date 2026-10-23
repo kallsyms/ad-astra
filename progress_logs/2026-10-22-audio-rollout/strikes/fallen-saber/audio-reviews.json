@@ -1,0 +1,85 @@
+{
+  "recordings": [
+    {
+      "id": "A",
+      "url": "https://www.youtube.com/watch?v=M9zwPTjPjtg",
+      "version": "2015 TTK source; exact installed patch and console unverified",
+      "source_clock": "original untrimmed media sample zero; no game-clock registration"
+    },
+    {
+      "id": "B",
+      "url": "https://www.youtube.com/watch?v=B-twAd6IgXw",
+      "version": "2015 TTK Xbox One title; exact patch/platform independently unverified",
+      "source_clock": "original untrimmed media sample zero; no game-clock registration"
+    }
+  ],
+  "events": [
+    {
+      "id": "video:A:boss-entry",
+      "recording_id": "A",
+      "interval_seconds": [
+        970,
+        990
+      ],
+      "observation": "Servitor fight precedes Destroy S.A.B.E.R. objective and visible named boss; source has subtitles disabled. First-view time is not actor creation.",
+      "source_context": "context-boss-a.json"
+    },
+    {
+      "id": "video:B:boss-entry",
+      "recording_id": "B",
+      "interval_seconds": [
+        620,
+        655
+      ],
+      "observation": "Draw Out Attackers and visible servitors precede Destroy S.A.B.E.R. objective; large named Shank then visible.",
+      "source_context": "context-boss-b.json"
+    },
+    {
+      "id": "video:B:boss-ghost-subtitle",
+      "recording_id": "B",
+      "interval_seconds": [
+        648,
+        652
+      ],
+      "observation": "Ghost subtitle at650 identifies the modified Shank instruction; fingerprint supports the independently joined primary media.",
+      "source_context": "context-boss-b.json"
+    }
+  ],
+  "decisions": [
+    {
+      "recording_id": "A",
+      "reference": "780527962.wav",
+      "peak_index": 0,
+      "status": "supported",
+      "reason": "Distributed 22-landmark support over3.74s in boss-entry context; exact same media independently supported in B. Identity only; no controller-timing or primary-event-path proof."
+    },
+    {
+      "recording_id": "B",
+      "reference": "780527962.wav",
+      "peak_index": 0,
+      "status": "supported",
+      "reason": "Distributed 8-landmark support over3.74s between servitors and boss objective; exact waveform independently supported by stronger A match. No onset/activation inference."
+    },
+    {
+      "recording_id": "B",
+      "reference": "192537653.wav",
+      "peak_index": 0,
+      "status": "supported",
+      "reason": "16landmarks across3.09s agree with visible Ghost subtitle at650 and unique installed controller/action join; primary versus secondary event reachability remains unresolved."
+    },
+    {
+      "recording_id": "A",
+      "reference": "101105820.wav",
+      "peak_index": 0,
+      "status": "supported",
+      "reason": "42landmarks span10.75s at initial insertion, corroborated by same waveform in B and installed arrival content. Existing producer preserved."
+    },
+    {
+      "recording_id": "B",
+      "reference": "101105820.wav",
+      "peak_index": 0,
+      "status": "supported",
+      "reason": "26landmarks span10.05s at initial insertion; independent A media corroboration. Existing producer preserved."
+    }
+  ]
+}

@@ -1,0 +1,418 @@
+{
+  "counts": {
+    "matched_counts": 6
+  },
+  "ordering": {
+    "preserved": 12
+  },
+  "recorded_actions": {
+    "observations": [
+      {
+        "events": [
+          2805
+        ],
+        "frame": 57976,
+        "input": "c24:f57976:o214860",
+        "kind": "interaction",
+        "name": "gate",
+        "owner": "200000000ef35ec8",
+        "phase": "ambush-3",
+        "position": [
+          41.09283,
+          -91.14633,
+          63.279034
+        ],
+        "serial": 401204392,
+        "status": "candidate_controller_disabled",
+        "target": "5b54c09c",
+        "time_us": 1785481939638457
+      }
+    ],
+    "totals": {
+      "candidate_controller_disabled": 1
+    },
+    "scope": "Original captured interactions checked against candidate controller admission; changed state is not full physical execution."
+  },
+  "phase": "gate",
+  "requests": [
+    {
+      "name": "sq_wave_2_a",
+      "status": "matched_counts",
+      "timing_status": "imposed_cutoff",
+      "request_time_delta_ms": null
+    },
+    {
+      "name": "sq_wave_2_b",
+      "status": "matched_counts",
+      "timing_status": "imposed_cutoff",
+      "request_time_delta_ms": null
+    },
+    {
+      "name": "sq_wave_3_a",
+      "status": "matched_counts",
+      "timing_status": "observed_change",
+      "request_time_delta_ms": -3947.094
+    },
+    {
+      "name": "sq_wave_3_b",
+      "status": "matched_counts",
+      "timing_status": "observed_change",
+      "request_time_delta_ms": -3947.094
+    },
+    {
+      "name": "sq_miniboss",
+      "status": "matched_counts",
+      "timing_status": "observed_change",
+      "request_time_delta_ms": -24478.997
+    },
+    {
+      "name": "sq_miniboss_backup",
+      "status": "matched_counts",
+      "timing_status": "observed_change",
+      "request_time_delta_ms": -24478.997
+    }
+  ],
+  "controls": {
+    "checks": [
+      {
+        "id": "duplicate",
+        "passed": true
+      },
+      {
+        "id": "reopen",
+        "passed": true
+      },
+      {
+        "id": "clock-shift",
+        "passed": true
+      },
+      {
+        "id": "recorded_action_admitted",
+        "passed": false,
+        "basis": "The candidate must admit the actual owned recorded action and react; this does not establish physical execution."
+      },
+      {
+        "id": "without-action",
+        "passed": false,
+        "violations": [
+          "sq_miniboss",
+          "sq_miniboss_backup"
+        ],
+        "basis": "Declared post-interaction dependency; not proof every such squad is action-gated in retail."
+      },
+      {
+        "id": "early-action",
+        "passed": false,
+        "violations": [
+          "sq_miniboss",
+          "sq_miniboss_backup"
+        ],
+        "basis": "Declared post-interaction dependency; not proof every such squad is action-gated in retail."
+      },
+      {
+        "id": "late-action",
+        "passed": false,
+        "basis": "Moving only the interaction must move its declared dependent release; raw payloads are unchanged."
+      }
+    ],
+    "all_declared_checks_pass": false,
+    "limits": [
+      "Early/late action streams are explicit counterfactuals, not physically validated alternative playthroughs.",
+      "VM reopen retains the admitted core; it is not a transport reconnect, scene reset or checkpoint wipe.",
+      "Dependent names are declared hypotheses; passing these controls does not prove their retail causality."
+    ],
+    "quota_probe_plan": {}
+  },
+  "transitions": [
+    {
+      "previous_requests": [
+        "sq_wave_2_a",
+        "sq_wave_2_b"
+      ],
+      "next_requests": [
+        "sq_wave_3_a",
+        "sq_wave_3_b"
+      ],
+      "saturation_evidence": [
+        "e025",
+        "e023"
+      ],
+      "full_quota_time_us": 1785481847512339,
+      "next_request_time_us": 1785481851459433,
+      "residual_seconds": 3.947094,
+      "intervening": []
+    },
+    {
+      "previous_requests": [
+        "sq_wave_3_a",
+        "sq_wave_3_b"
+      ],
+      "next_requests": [
+        "sq_miniboss",
+        "sq_miniboss_backup"
+      ],
+      "saturation_evidence": [
+        "e051",
+        "e042"
+      ],
+      "full_quota_time_us": 1785481921386549,
+      "next_request_time_us": 1785481945865546,
+      "residual_seconds": 24.478997,
+      "intervening": [
+        "e053",
+        "e054",
+        "e055",
+        "e056",
+        "e057",
+        "e058",
+        "e059",
+        "e060"
+      ]
+    }
+  ],
+  "unverified": [
+    "retail activation predicate",
+    "actual actor births and deaths",
+    "timer semantics",
+    "audible VO/music onset",
+    "physical reachability",
+    "transport/checkpoint recovery",
+    "whole-mission completion"
+  ],
+  "presentation": {
+    "totals": {
+      "missing_change": 6
+    },
+    "findings": [
+      {
+        "key": "3d68033c:5:20",
+        "name": "seq_d_o2_s065",
+        "occurrence": 0,
+        "status": "missing_change",
+        "expected": {
+          "id": "c24:f57932:o241787:r1",
+          "frame": 57932,
+          "time_us": 1785481926061452,
+          "epoch": 0,
+          "key": "3d68033c:5:20",
+          "family": 5,
+          "name": "seq_d_o2_s065",
+          "state": {
+            "start_tick": 4684,
+            "marker": 0,
+            "arguments": [],
+            "source": {
+              "registry": "811c9dc5",
+              "family": -1,
+              "index": -1
+            }
+          },
+          "observation": "authority_change",
+          "record": {
+            "key": "3d68033c",
+            "variant": 5,
+            "index": 20,
+            "bits": 99,
+            "sha256": "ecea5fd66614e8fa2fe3ab5c7c133014266d78ce1254c588f01124c8b3b41653",
+            "payload_hex": "e0000493000811c9dc500fffe0"
+          }
+        },
+        "candidate": null,
+        "source_status": "unmeasured",
+        "timing_status": "observed_change",
+        "request_time_delta_ms": null
+      },
+      {
+        "key": "3d68033c:5:21",
+        "name": "seq_d_o2_s07",
+        "occurrence": 0,
+        "status": "missing_change",
+        "expected": {
+          "id": "c24:f57986:o250634:r0",
+          "frame": 57986,
+          "time_us": 1785481941364105,
+          "epoch": 0,
+          "key": "3d68033c:5:21",
+          "family": 5,
+          "name": "seq_d_o2_s07",
+          "state": {
+            "start_tick": 4835,
+            "marker": 0,
+            "arguments": [],
+            "source": {
+              "registry": "811c9dc5",
+              "family": -1,
+              "index": -1
+            }
+          },
+          "observation": "authority_change",
+          "record": {
+            "key": "3d68033c",
+            "variant": 5,
+            "index": 21,
+            "bits": 99,
+            "sha256": "e6da46150932b771320fdd997174ad771c315e5e3c1f2445bb72efbd2b2157f8",
+            "payload_hex": "e00004b8c00811c9dc500fffe0"
+          }
+        },
+        "candidate": null,
+        "source_status": "unmeasured",
+        "timing_status": "observed_change",
+        "request_time_delta_ms": null
+      },
+      {
+        "key": "3d68033c:5:23",
+        "name": "seq_d_o3_s01",
+        "occurrence": 0,
+        "status": "missing_change",
+        "expected": {
+          "id": "c24:f58027:o258467:r1",
+          "frame": 58027,
+          "time_us": 1785481947555021,
+          "epoch": 0,
+          "key": "3d68033c:5:23",
+          "family": 5,
+          "name": "seq_d_o3_s01",
+          "state": {
+            "start_tick": 4897,
+            "marker": 0,
+            "arguments": [],
+            "source": {
+              "registry": "811c9dc5",
+              "family": -1,
+              "index": -1
+            }
+          },
+          "observation": "authority_change",
+          "record": {
+            "key": "3d68033c",
+            "variant": 5,
+            "index": 23,
+            "bits": 99,
+            "sha256": "cbe8617468c73015475c342c98721395a3e2b65a90d094e58abac8c045d45a83",
+            "payload_hex": "e00004c8400811c9dc500fffe0"
+          }
+        },
+        "candidate": null,
+        "source_status": "unmeasured",
+        "timing_status": "observed_change",
+        "request_time_delta_ms": null
+      },
+      {
+        "key": "db9e22b4:5:42",
+        "name": "seq_alarm",
+        "occurrence": 0,
+        "status": "missing_change",
+        "expected": {
+          "id": "c24:f57920:o241228:r0",
+          "frame": 57920,
+          "time_us": 1785481922768772,
+          "epoch": 0,
+          "key": "db9e22b4:5:42",
+          "family": 5,
+          "name": "seq_alarm",
+          "state": {
+            "start_tick": -1,
+            "marker": 255,
+            "arguments": [],
+            "source": {
+              "registry": "811c9dc5",
+              "family": -1,
+              "index": -1
+            }
+          },
+          "observation": "authority_change",
+          "record": {
+            "key": "db9e22b4",
+            "variant": 5,
+            "index": 42,
+            "bits": 99,
+            "sha256": "a30764ef0ed4d353ca8eeac1a52842c50a9b83eeda447a8aac4d6e8918bd89e7",
+            "payload_hex": "dfffffffffc811c9dc500fffe0"
+          }
+        },
+        "candidate": null,
+        "source_status": "unmeasured",
+        "timing_status": "observed_change",
+        "request_time_delta_ms": null
+      },
+      {
+        "key": "db9e22b4:5:44",
+        "name": "seq_wave_announce2",
+        "occurrence": 0,
+        "status": "missing_change",
+        "expected": {
+          "id": "c24:f57203:o198124:r4",
+          "frame": 57203,
+          "time_us": 1785481789764565,
+          "epoch": 0,
+          "key": "db9e22b4:5:44",
+          "family": 5,
+          "name": "seq_wave_announce2",
+          "state": {
+            "start_tick": 3319,
+            "marker": 0,
+            "arguments": [],
+            "source": {
+              "registry": "db9e22b4",
+              "family": 44,
+              "index": 94
+            }
+          },
+          "observation": "authority_change",
+          "record": {
+            "key": "db9e22b4",
+            "variant": 5,
+            "index": 44,
+            "bits": 99,
+            "sha256": "c15f84241fd1121e0c8dc3cf68613d0925723974fb52674c44197aa9c58ca328",
+            "payload_hex": "e000033dc00db9e22b45b00bc0"
+          }
+        },
+        "candidate": null,
+        "source_status": "unmeasured",
+        "timing_status": "observed_change",
+        "request_time_delta_ms": null
+      },
+      {
+        "key": "db9e22b4:5:45",
+        "name": "seq_wave_announce3",
+        "occurrence": 0,
+        "status": "missing_change",
+        "expected": {
+          "id": "c24:f57541:o218723:r2",
+          "frame": 57541,
+          "time_us": 1785481851459433,
+          "epoch": 0,
+          "key": "db9e22b4:5:45",
+          "family": 5,
+          "name": "seq_wave_announce3",
+          "state": {
+            "start_tick": 3939,
+            "marker": 0,
+            "arguments": [],
+            "source": {
+              "registry": "db9e22b4",
+              "family": 44,
+              "index": 95
+            }
+          },
+          "observation": "authority_change",
+          "record": {
+            "key": "db9e22b4",
+            "variant": 5,
+            "index": 45,
+            "bits": 99,
+            "sha256": "68197ca2d2323d7d5314cfe574ff0d7c6bdaced5b8c760a1e11d30ead715b806",
+            "payload_hex": "e00003d8c00db9e22b45b00be0"
+          }
+        },
+        "candidate": null,
+        "source_status": "unmeasured",
+        "timing_status": "observed_change",
+        "request_time_delta_ms": null
+      }
+    ],
+    "scope": "F5 marker/argument changes with a separate context-reference comparison; native tick age, context-source semantics, audio content and audible onset are ungraded."
+  }
+}

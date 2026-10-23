@@ -1,0 +1,236 @@
+[
+  {
+    "name": "intake-new-oracle",
+    "command": [
+      "go",
+      "test",
+      "-json",
+      "-count=1",
+      "-timeout=180s",
+      "./v2/internal/bap",
+      "-run",
+      "TestSunlessCell(SecondPass|F11FullMissionRuntime)"
+    ],
+    "exit_code": 1,
+    "seconds": 40.011141538619995
+  },
+  {
+    "name": "candidate",
+    "command": [
+      "go",
+      "test",
+      "-json",
+      "-count=1",
+      "-timeout=180s",
+      "./v2/internal/bap",
+      "-run",
+      "TestSunless|TestSunlessCellF11FullMissionRuntime"
+    ],
+    "exit_code": 1,
+    "seconds": 39.630786657333374
+  },
+  {
+    "name": "candidate-checkpoint-expectation",
+    "command": [
+      "go",
+      "test",
+      "-json",
+      "-count=1",
+      "-timeout=180s",
+      "./v2/internal/bap",
+      "-run",
+      "TestSunless"
+    ],
+    "exit_code": 0,
+    "seconds": 38.56757092475891
+  },
+  {
+    "name": "exact-intake-production-control",
+    "command": [
+      "go",
+      "test",
+      "-json",
+      "-count=1",
+      "-timeout=180s",
+      "./v2/internal/bap",
+      "-run",
+      "TestSunlessCell(SecondPass|F11FullMissionRuntime|AudioRuntimeDriver)"
+    ],
+    "exit_code": 1,
+    "seconds": 37.0584716796875
+  },
+  {
+    "name": "missing-committed-stop-control",
+    "command": [
+      "go",
+      "test",
+      "-json",
+      "-count=1",
+      "-timeout=180s",
+      "./v2/internal/bap",
+      "-run",
+      "TestSunlessCellSecondPass"
+    ],
+    "exit_code": 1,
+    "seconds": 38.539337396621704
+  },
+  {
+    "name": "final-restored-tests",
+    "command": [
+      "go",
+      "test",
+      "-json",
+      "-count=1",
+      "-timeout=180s",
+      "./v2/internal/bap",
+      "-run",
+      "TestSunless"
+    ],
+    "exit_code": 0,
+    "seconds": 38.54608154296875
+  },
+  {
+    "name": "production-build",
+    "command": [
+      "go",
+      "build",
+      "-o",
+      "/mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/sunless-cell/d1-v2-server-final",
+      "./v2/cmd/d1-v2-server"
+    ],
+    "exit_code": 0,
+    "seconds": 14.109163284301758
+  },
+  {
+    "name": "native-recovery-intake-counterexample",
+    "command": [
+      "go",
+      "test",
+      "-json",
+      "-count=1",
+      "-timeout=180s",
+      "./v2/internal/bap",
+      "-run",
+      "TestSunlessCellRecoveryOriginalDarkbladeGettersThroughResume"
+    ],
+    "exit_code": 1,
+    "seconds": 37.45780038833618
+  },
+  {
+    "name": "native-recovery-candidate",
+    "command": [
+      "go",
+      "test",
+      "-json",
+      "-count=1",
+      "-timeout=180s",
+      "./v2/internal/bap",
+      "-run",
+      "TestSunlessCellRecoveryOriginalDarkbladeGettersThroughResume"
+    ],
+    "exit_code": 0,
+    "seconds": 39.0106565952301
+  },
+  {
+    "name": "native-recovery-c03-candidate",
+    "command": [
+      "go",
+      "test",
+      "-json",
+      "-count=1",
+      "-timeout=180s",
+      "./v2/internal/bap",
+      "-run",
+      "TestSunlessCellRecovery"
+    ],
+    "exit_code": 0,
+    "seconds": 36.9415864944458
+  },
+  {
+    "name": "native-recovery-final-focused",
+    "command": [
+      "go",
+      "test",
+      "-json",
+      "-count=1",
+      "-timeout=180s",
+      "./v2/internal/bap",
+      "-run",
+      "TestSunlessCellRecovery"
+    ],
+    "exit_code": 0,
+    "seconds": 38.19436740875244
+  },
+  {
+    "name": "native-recovery-adapter-removal-control",
+    "command": [
+      "go",
+      "test",
+      "-json",
+      "-count=1",
+      "-timeout=180s",
+      "./v2/internal/bap",
+      "-run",
+      "TestSunlessCellRecovery"
+    ],
+    "exit_code": 1,
+    "seconds": 37.37456679344177
+  },
+  {
+    "name": "native-recovery-old-c03-order-control",
+    "command": [
+      "go",
+      "test",
+      "-json",
+      "-count=1",
+      "-timeout=180s",
+      "./v2/internal/bap",
+      "-run",
+      "TestSunlessCellRecoveryWaitsForActualTwiceC03StartedAndEarnsRewards"
+    ],
+    "exit_code": 1,
+    "seconds": 36.89724326133728
+  },
+  {
+    "name": "native-recovery-missing-proof-control",
+    "command": [
+      "go",
+      "test",
+      "-json",
+      "-count=1",
+      "-timeout=180s",
+      "./v2/internal/bap",
+      "-run",
+      "TestSunlessCellRecoveryRequiresPublishedNativeRetirementProof"
+    ],
+    "exit_code": 1,
+    "seconds": 39.20608949661255
+  },
+  {
+    "name": "recovery-final-restored-tests",
+    "command": [
+      "go",
+      "test",
+      "-json",
+      "-count=1",
+      "-timeout=180s",
+      "./v2/internal/bap",
+      "-run",
+      "TestSunless|TestAuthoredStrike.*Darkblade"
+    ],
+    "exit_code": 0,
+    "seconds": 5.692299842834473
+  },
+  {
+    "name": "recovery-final-production-build",
+    "command": [
+      "go",
+      "build",
+      "-o",
+      "/mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/sunless-cell/d1-v2-server-recovery-final",
+      "./v2/cmd/d1-v2-server"
+    ],
+    "exit_code": 0,
+    "seconds": 14.52593183517456
+  }
+]

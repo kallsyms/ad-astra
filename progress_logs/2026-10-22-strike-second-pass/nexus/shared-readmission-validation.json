@@ -1,0 +1,45 @@
+{
+  "status": "Final39 checks, old-order negative and restored-candidate plain production build complete",
+  "shared_file": "v2/internal/bap/story_generation.go",
+  "sha256": "2decb8258bc311424cefb428c64b3aeb948fecb0b6e3bc686f5cf88b206925b8",
+  "intake_sha256": "771b58c852139f44ddc1f9ac02297c1004823445e8083409d5501a1724d3d590",
+  "change": "Generalize existing retained-primary pre-admission block from active-film replacements to all primary Story.PlayerReadmission. Same helper, unchanged cold path/readiness/whole-write F12/per-manager ack identities.",
+  "positive": {
+    "log": "final-checks.log.gz",
+    "top_level_passes": 39,
+    "cinematic_readmission_passes": 5,
+    "mission_player_sequence_passes": 6,
+    "nexus_passes": 20,
+    "ordinary_strike_registration_subtests": 14
+  },
+  "old_order_control": {
+    "log": "old-readmission-order-control.log",
+    "returncode": 1,
+    "expected": "Actual Nexus C03 player Started remains unacknowledged while recovery waits; no direct helper or field seeding."
+  },
+  "native_validation": false,
+  "production_build": {
+    "command": [
+      "go",
+      "build",
+      "-o",
+      "/mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/nexus/d1-v2-server-final",
+      "./v2/cmd/d1-v2-server"
+    ],
+    "returncode": 0,
+    "log": "production-build-final.log",
+    "restored_shared_sha256": "2decb8258bc311424cefb428c64b3aeb948fecb0b6e3bc686f5cf88b206925b8"
+  },
+  "controls_receipt": "controls-receipt.json",
+  "additional_existing_regressions": {
+    "status": "PASS",
+    "host": "a3950x",
+    "worker": "strike_shadow",
+    "source_root": "/tmp/d1-strike-second-pass-20261022/shadow-thief/source",
+    "shared_source": "v2/internal/bap/story_generation.go",
+    "shared_sha256": "2decb8258bc311424cefb428c64b3aeb948fecb0b6e3bc686f5cf88b206925b8",
+    "log": "shared-final-regressions.log",
+    "log_sha256": "85c49e796d5de7cd07e677811edf5587ca11c6bc16104ffa3aeb824fe59b2166",
+    "source": "Root verified and released this exact successor; cross-lane existing regression receipt, not a second native observation."
+  }
+}

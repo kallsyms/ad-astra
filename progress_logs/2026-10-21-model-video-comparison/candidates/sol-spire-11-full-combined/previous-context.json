@@ -1,0 +1,243 @@
+{
+  "evidence_status": "Previous chunk model output, not independently verified ground truth. Re-evaluate inferred map IDs and causal explanations against current imagery.",
+  "last_location": {
+    "time_seconds": 1109,
+    "region": "The Legion\u2019s Keep",
+    "map_bubble": 28,
+    "visible_landmarks": [
+      "Short white console with a large circular lens directly ahead",
+      "Tall white pillar behind the console",
+      "Pale steps and nearby circular machinery railing",
+      "Ribbed ramp to the left",
+      "Deploy Ghost prompt over the console"
+    ],
+    "player_xyz": null,
+    "uncertainty": [
+      "Map 28 is a supported candidate localization from the persistent landmark arrangement and supplied authored cluster, without a registered player pose.",
+      "The post-boss stage suggests button_c, but the overlapping console placements remain visually indistinguishable.",
+      "No Ghost deployment, eye acquisition, or subsequent objective completion is shown."
+    ]
+  },
+  "recent_events": [
+    {
+      "id": "e30",
+      "start_seconds": 1092,
+      "end_seconds": 1092,
+      "kind": "environment",
+      "description": "A location-style banner beginning with 'The Legion's' appears across the lower-left view during the particle effects.",
+      "evidence_frames": [
+        1092
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Effects obscure the remainder of the banner.",
+        "Banner timing does not establish a native map boundary crossing."
+      ]
+    },
+    {
+      "id": "e31",
+      "start_seconds": 1092,
+      "end_seconds": 1094,
+      "kind": "combat",
+      "description": "The player fires additional sidearm shots and reloads while turning away from the disintegrating figure. Another armored actor is visible to the right, and a damage-direction indicator remains present.",
+      "evidence_frames": [
+        1092,
+        1093,
+        1094
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The target of every sidearm shot is not clear.",
+        "Continuing combat prevents treating the boss defeat as a demonstrated arena-wide clear."
+      ]
+    },
+    {
+      "id": "e32",
+      "start_seconds": 1095,
+      "end_seconds": 1095,
+      "kind": "objective",
+      "description": "The HUD now displays 'Claim the Eye.' A Network Keys item notice appears on the right as the player moves across the arena platform.",
+      "evidence_frames": [
+        1095
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The notice does not show a physical key pickup or prove that the eye has already been claimed."
+      ]
+    },
+    {
+      "id": "e33",
+      "start_seconds": 1096,
+      "end_seconds": 1097,
+      "kind": "objective",
+      "description": "An Encrypted Engram notice appears above the Network Keys notice. The player continues around the raised machinery, with an objective diamond visible ahead.",
+      "evidence_frames": [
+        1096,
+        1097
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The item notices do not identify their precise award or pickup conditions."
+      ]
+    },
+    {
+      "id": "e34",
+      "start_seconds": 1098,
+      "end_seconds": 1101,
+      "kind": "movement",
+      "description": "The player rounds the machinery and descends toward bodies and ground pickups beside paired blue wall panels. A weapon switch and rifle reload occur, ending with 24 rifle rounds displayed.",
+      "evidence_frames": [
+        1098,
+        1099,
+        1100,
+        1101
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The reload animation temporarily occludes the route and some pickups."
+      ]
+    },
+    {
+      "id": "e35",
+      "start_seconds": 1102,
+      "end_seconds": 1104,
+      "kind": "movement",
+      "description": "A Cydonia-AR3 item notice appears. The player runs toward and over a white ground pickup beside a body; ammunition counters increase afterward.",
+      "evidence_frames": [
+        1102,
+        1103,
+        1104
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The movement and counter increase support an ammunition pickup, but do not prove that the Cydonia-AR3 notice came from that particular ground object."
+      ]
+    },
+    {
+      "id": "e36",
+      "start_seconds": 1105,
+      "end_seconds": 1107,
+      "kind": "movement",
+      "description": "The player runs uphill past a pale metal barrier and turns toward the white circular console. The objective diamond is positioned over that area.",
+      "evidence_frames": [
+        1105,
+        1106,
+        1107
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The exact route relative to authored volume boundaries is unregistered."
+      ]
+    },
+    {
+      "id": "e37",
+      "start_seconds": 1108,
+      "end_seconds": 1109,
+      "kind": "interaction",
+      "description": "The player approaches the shorter console until its circular face fills the foreground. A 'Deploy Ghost' prompt is visible. The final supplied frame still shows the prompt and held rifle, with no deployment or activation demonstrated.",
+      "evidence_frames": [
+        1108,
+        1109
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "A prompt establishes an available interaction, not a completed interaction.",
+        "Any subsequent activation is outside the supplied samples."
+      ]
+    }
+  ],
+  "recent_movement": [
+    {
+      "start_seconds": 1102,
+      "end_seconds": 1104,
+      "description": "Run across the lower dusty ground toward a body and white pickup, pass over its location, and turn onto the adjacent incline.",
+      "region": "The Legion\u2019s Keep",
+      "map_bubble": 28,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        1102,
+        1103,
+        1104
+      ],
+      "uncertainty": [
+        "The pickup and incline have no verified authored feature identifiers."
+      ]
+    },
+    {
+      "start_seconds": 1105,
+      "end_seconds": 1107,
+      "description": "Climb past the pale barrier toward the objective diamond and white console, returning to the landmark cluster seen at the beginning.",
+      "region": "The Legion\u2019s Keep",
+      "map_bubble": 28,
+      "feature_ids": [
+        "S023",
+        "S362",
+        "S367"
+      ],
+      "controller_ids": [
+        "33ccb0f0:32:40",
+        "33ccb0f0:4:43",
+        "f305afe6:4:46"
+      ],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        1105,
+        1106,
+        1107
+      ],
+      "uncertainty": [
+        "The post-boss objective makes button_c a plausible stage association, but does not prove that variant is active."
+      ]
+    },
+    {
+      "start_seconds": 1108,
+      "end_seconds": 1109,
+      "description": "Approach the shorter circular console beside the pale steps, with the taller pillar behind it. End directly facing the console's circular lens and Deploy Ghost prompt. The authored button_b and button_c origins are nearly coincident at this location.",
+      "region": "The Legion\u2019s Keep",
+      "map_bubble": 28,
+      "feature_ids": [
+        "S019",
+        "S023",
+        "S360",
+        "S361",
+        "S362",
+        "S367"
+      ],
+      "controller_ids": [
+        "33ccb0f0:4:32",
+        "33ccb0f0:4:36",
+        "33ccb0f0:4:43",
+        "33ccb0f0:32:40",
+        "f305afe6:4:46"
+      ],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        1108,
+        1109
+      ],
+      "uncertainty": [
+        "Appearance and position cannot distinguish button_b from button_c.",
+        "Neither the prompt nor proximity proves device-group acceptance or interaction completion."
+      ]
+    }
+  ],
+  "unresolved": [
+    "Map-28 object provenance: S363=f305afe6:4:42/source-config 80d007e1/placement 80d006e6/o_laser; S364=f305afe6:4:43/80d007e2/80d006e7/vex_pillar; S365=f305afe6:4:44/80d007e3/80d006e8/garden_key; S366=f305afe6:4:45/80d007f2/80d006e9/o_cable; S367=f305afe6:4:46/80d007f3/80d006ea/o_minotaur_eye. These are object family 4, phase 811c9dc5, scope state 162aa800/map 28/state index 0. Their names and arrangement support candidates, not verified mesh ownership.",
+    "S364 has authored origin [-4.773347854614258,114.08808135986328,122.65443420410156]; S365 is above it at [-3.281341552734375,113.76285552978516,137.91256713867188]. These are object origins, never player coordinates.",
+    "Console provenance: S360=33ccb0f0:4:32/source-config 80d007c4/placement 80d006a6; S361=33ccb0f0:4:36/80d007c5/80d006a7; S362=33ccb0f0:4:43/80d007c6/80d006a8. All are object family 4, phase 5cd3a17b, scope state 162aa800/map 28/state index 0. S361 and S362 both bind dg_m05_eyeconsole and use template 80d13844 at nearly coincident origins.",
+    "Objective-point provenance: S019=33ccb0f0:44:68 and S023=33ccb0f0:44:80, source 80d0bb84, map 28, share [-33.9607048034668,114.9898910522461,121.85638427734375] despite representing button_b and button_c stages. S021=33ccb0f0:44:75 from the same source is the kill-boss activity point at [37.9208984375,143.71868896484375,120.46705627441406]. None registers an observed actor position.",
+    "Player-objective family 32 candidates are 33ccb0f0:32:33/button_b/config 80d0bb55/placement 80d0bafc, :32:37/kill_boss/80d0bb58/80d0baff, and :32:40/button_c/80d0bb5b/80d0bb02. Their placement map is -1, phase 5cd3a17b. The inspected map-28 scope is state 162aa800/state index 0/object 80d006a3; duplicated scope records elsewhere must not be treated as player relocation.",
+    "Boss provenance: squad family 1 f305afe6:1:25 has config 80d007d7, placement 80d006d9, and referenced squad definition 80d007bc. Actor family 2 f305afe6:2:26 has config 80d00719 and placement 80d006da, with a reference to that squad. Both are map 28, phase 811c9dc5, scope state 162aa800/state index 0. The named retail boss is a plausible match, but no runtime actor identifier is supplied.",
+    "Other boss squad candidates share that map, phase, and scope: f305afe6:1:27/intro/config 80d007d8/placement 80d006db/definition 80d007bd; :1:28/reinforce/80d007d9/80d006dc/80d007be; :1:29/wave_a/80d007da/80d006dd/80d007bf; :1:30/wave_b/80d007db/80d006de/80d007c0. Referenced squad definitions are absent from the supplied decoded definitions, leaving actor membership and wave conditions unresolved.",
+    "S012 is tv_boss, volume family 58 f305afe6:58:108/source 80d0070c, linked to player_trigger family 29 f305afe6:29:51/config 80d00730/placement 80d006ef. It is map 28, phase 811c9dc5, scope state 162aa800/state index 0. Its authored bounds near the console do not prove current entry or acceptance.",
+    "Prior uncertainty remains about the preboss and ascent prerequisites. S014=f305afe6:58:110/source 80d0070c links to f305afe6:29:50, while S032=33ccb0f0:58:63/source 80d0bb85 links to 33ccb0f0:29:51 in phase 11242320. The two family-29/index-51 controllers have different keys and are not interchangeable. Later progression does not prove which earlier gate was accepted.",
+    "The boss encounter may have been armed before visible arrival. The interval cannot distinguish environmental completion, earlier proximity acceptance, a timer, or a combined mission predicate as its producer.",
+    "The visible boss defeat and subsequent Claim the Eye objective do not establish arena-wide enemy clearance. Other actors and incoming damage remain visible around the transition.",
+    "The Deploy Ghost prompt at 1108\u20131109 leaves the return interaction unfinished in the available evidence. Whether proximity, current objective state, earlier prerequisites, or a device-group state enables it is unresolved."
+  ]
+}

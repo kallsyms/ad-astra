@@ -1,0 +1,29 @@
+--- a/notes/fixed-actor-combat-identity.md
++++ b/notes/fixed-actor-combat-identity.md
+@@ -66,6 +66,26 @@
+ For a direct family 1 controller, the getter reads that controller's definition
+ identity; do not apply a global member interpretation to quest reports.
+ 
++The C12 context vector exposed as `Context.Unknown20` is a victim-derived
++location. Native lethal publisher `00464164` passes the victim unit to
++`00284f30`, which resolves a transform and stores its returned vector. If that
++lookup fails or the publisher rejects its distance, `0013ca68` supplies the
++same victim's spatial/parent transform. Instruction `00464324` stores the
++chosen vector at source context `+2a0`; both C12 builder families copy it to
++report context `+20`. The exact selected bone/pivot and a universal position
++tolerance remain unnamed.
++
++This location does not identify a spawn, allocation or authority generation.
++Shadow Call's ascent `sq_taken_wizard01` and final-room
++`sq_taken_wizard04/05` share the same Taken template and combatant identity;
++all three controller definitions have sentinel `811c9dc5` at `+34`. Their
++distinct authored placements cannot supply a missing wire identity. A room
++position test cannot establish that a surviving ascent Wizard belongs to the
++final cohort, and consumed placement quota cannot replace a qualified death.
++The [bounded native location audit](../progress_logs/2026-10-23-mission-second-pass/shadow-call/native-location-contract.json)
++retains canonical ELF SHA, raw code spans, read-only Ghidra provenance and
++limits. It adds no shared decoder rename or admission rule.
++
+ Independent fixtures:
+ 
+ - [Core joins and byte spans](../captures/ps3/analysis/20261008-strike-inventory/cyclops-combatant-identity.json)

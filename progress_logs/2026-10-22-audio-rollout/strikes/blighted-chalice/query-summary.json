@@ -1,0 +1,59 @@
+{
+  "format_version": 1,
+  "queries": [
+    {
+      "command": [
+        "python3",
+        "tools/encounter_audio_evidence.py",
+        "query",
+        "--ledger",
+        "progress_logs/2026-10-22-audio-rollout/strikes/blighted-chalice/audio-ledger.json.gz",
+        "--controller",
+        "mix_kng_030_010_30"
+      ],
+      "observations": 43,
+      "supported_ids": [
+        "audio:gRMuv8Ikcfw:739860320.wav:0",
+        "audio:wxIokoKtOTI:660787308.wav:0",
+        "audio:wxIokoKtOTI:739860320.wav:0"
+      ],
+      "event_ids": [
+        "video:primary:arrival",
+        "video:primary:runes",
+        "video:primary:husk-waves",
+        "video:primary:hunt",
+        "video:primary:shrine-speech",
+        "video:primary:blight-warning",
+        "video:primary:malok",
+        "video:primary:complete",
+        "video:secondary:route",
+        "video:secondary:hunt",
+        "video:secondary:shrine",
+        "video:secondary:warning",
+        "video:secondary:quest-ending"
+      ]
+    },
+    {
+      "command": [
+        "python3",
+        "tools/encounter_audio_evidence.py",
+        "query",
+        "--ledger",
+        "progress_logs/2026-10-22-audio-rollout/strikes/blighted-chalice/audio-ledger.json.gz",
+        "--recording",
+        "wxIokoKtOTI",
+        "--start",
+        "550",
+        "--end",
+        "575"
+      ],
+      "observations": 4,
+      "supported_ids": [
+        "audio:wxIokoKtOTI:210569112.wav:0"
+      ],
+      "event_ids": [
+        "video:primary:blight-warning"
+      ]
+    }
+  ]
+}

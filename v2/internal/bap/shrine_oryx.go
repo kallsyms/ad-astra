@@ -2,6 +2,7 @@ package bap
 
 import (
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/game"
@@ -95,8 +96,26 @@ func shrineOryxSpec() authoredStrikeSpec {
 				authoredStrikeBinding{ID: "sardok", Registry: shrineOryxReactor, Name: "sq_boss__knight_ultra", Family: 2, CombatantHash: 0x56f0f92a},
 				authoredStrikeBinding{ID: "core", Registry: shrineOryxReactor, Name: "sp_specops_reactor.o_reactor_core", Family: 4})
 			for _, name := range []string{"sq_chamber_trooper_a", "sq_chamber_trooper_b",
-				"sq_minions_a_trooper_a", "sq_minions_a_thrall_a", "sq_minions_b_trooper_a", "sq_minions_c_trooper_a"} {
+				"sq_minions_a_trooper_a", "sq_minions_a_thrall_a", "sq_minions_b_trooper_a", "sq_minions_b_wizard_a", "sq_minions_c_trooper_a", "sq_minions_c_knight_a"} {
 				scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: name, Registry: shrineOryxReactor, Name: name, Family: 1})
+			}
+		}
+		for _, route := range shrineOryxRoutes {
+			if route.MapBubble == index {
+				scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: route.ID, Registry: route.Registry, Name: route.Name, Family: 29})
+			}
+		}
+		for _, stage := range shrineOryxApproachOrder {
+			encounter := shrineOryxApproaches[stage]
+			if encounter.MapBubble != index {
+				continue
+			}
+			for _, group := range encounter.Groups {
+				scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: group.Name, Registry: encounter.Registry, Name: group.Name, Family: 1})
+			}
+			if actorID := shrineOryxApproachActors[stage]; actorID != "" {
+				actor := shrineOryxFixedActors[actorID]
+				scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: actorID, Registry: actor.Registry, Name: actor.Actor, Family: 2, CombatantHash: shrineOryxApproachCombatants[actorID]})
 			}
 		}
 		spec.Scenes = append(spec.Scenes, scene)
@@ -131,6 +150,15 @@ func shrineOryxInitial(scene packageSceneDefinition) ([]namedSensorInitialState,
 	})
 	if err != nil {
 		return nil, nil, err
+	}
+	// Initialize the selected constructor in place; later duplicate entries
+	// cannot override an earlier disabled baseline.
+	for i := range commands {
+		for _, route := range shrineOryxRoutes {
+			if commands[i].Family == 29 && commands[i].Registry == route.Registry && commands[i].Name == route.Name {
+				commands[i].State = TriggerInitialState{Enabled: true}
+			}
+		}
 	}
 	for _, sensor := range scene.Sensors {
 		if sensor.Variant == 4 && sensor.Name == "o_door" &&
@@ -230,6 +258,37 @@ func shrineOryxEffects(command game.Command, snapshot map[string]any) ([]storySe
 	if command.Type != "encounter.activate" {
 		return nil, fmt.Errorf("unsupported Shrine of Oryx command %s", command.Type)
 	}
+	if strings.HasPrefix(command.Objective, "recover-actor/") {
+		return shrineOryxRecoverActorCommands(strings.TrimPrefix(command.Objective, "recover-actor/"), snapshot)
+	}
+	if commands, handled := shrineOryxMusicCommands(command.Objective, snapshot); handled {
+		return commands, nil
+	}
+	restoring := strings.HasPrefix(command.Objective, "restore-")
+	if restoring {
+		command.Objective = strings.TrimPrefix(command.Objective, "restore-")
+	}
+	if strings.HasPrefix(command.Objective, "routes-") {
+		return shrineOryxRouteCommands(strings.TrimPrefix(command.Objective, "routes-")), nil
+	}
+	if _, exists := shrineOryxApproaches[command.Objective]; exists {
+		scene, err := shrineOryxApproachScene(command.Objective)
+		if err != nil {
+			return nil, err
+		}
+		earned, _ := snapshot["approachStages"].(map[string]any)
+		if snapshot["scene"] != scene || snapshot["completed"] == true || snapshot["interrupted"] == true || earned[command.Objective] != true {
+			return nil, nil
+		}
+		commands, err := shrineOryxApproachCommands(command.Objective, snapshot, false)
+		if restoring {
+			shrineOryxResumeCommands(commands)
+		}
+		return commands, err
+	}
+	if command.Objective == "checkpoint-reset" || command.Objective == "cleanup" {
+		return shrineOryxRetirePopulations(snapshot, command.Objective == "checkpoint-reset")
+	}
 	var commands []storySensorCommand
 	switch command.Objective {
 	case "baron", "baron-retired":
@@ -281,11 +340,19 @@ func shrineOryxEffects(command game.Command, snapshot map[string]any) ([]storySe
 				if err != nil {
 					return nil, err
 				}
+				if command.Objective == "core" {
+					for i := range minions {
+						minions[i].Restart = false
+					}
+				}
 				commands = append(commands, minions...)
 			}
 		}
 	default:
 		return nil, fmt.Errorf("unknown Shrine of Oryx encounter %q", command.Objective)
+	}
+	if restoring {
+		shrineOryxResumeCommands(commands)
 	}
 	return append(commands, shrineOryxEarnedDoors(snapshot)...), nil
 }

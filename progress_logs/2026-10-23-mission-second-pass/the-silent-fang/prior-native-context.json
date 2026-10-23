@@ -1,0 +1,81 @@
+{
+  "historical_evidence": "captures/rpcs3/analysis/20261013-silent-fang-native-completion/independent-quota-ending-correlation.json",
+  "sha256": "64c69eda5548ae7b885f9ee773f9b3519b070e96fa17b5aa47e1862f90464d22",
+  "original_native_quota_rows": [
+    {
+      "name": "enc_fa_drop_c._squad[2]",
+      "sensor": "bd3354e6:1:30",
+      "generation": 1,
+      "sequence": 64,
+      "consumed": [
+        1
+      ],
+      "authority_frame": 9576,
+      "authority_prefix_consumed_bits": 181,
+      "authority_declared_bits": 182,
+      "native_terminal_frame": 12681,
+      "native_time": 1791926267.2343304,
+      "event_revision": 1973,
+      "handler_time_gap_seconds": 0.0016696453094482422
+    },
+    {
+      "name": "enc_fa_drop_c._squad[0]",
+      "sensor": "bd3354e6:1:28",
+      "generation": 1,
+      "sequence": 66,
+      "consumed": [
+        1,
+        1
+      ],
+      "authority_frame": 9576,
+      "authority_prefix_consumed_bits": 197,
+      "authority_declared_bits": 198,
+      "native_terminal_frame": 12802,
+      "native_time": 1791926355.702103,
+      "event_revision": 1980,
+      "handler_time_gap_seconds": 0.0008971691131591797
+    },
+    {
+      "name": "enc_fa_drop_c._squad[1]",
+      "sensor": "bd3354e6:1:29",
+      "generation": 1,
+      "sequence": 14,
+      "consumed": [
+        1
+      ],
+      "authority_frame": 9576,
+      "authority_prefix_consumed_bits": 181,
+      "authority_declared_bits": 182,
+      "native_terminal_frame": 12830,
+      "native_time": 1791926371.9157438,
+      "event_revision": 1985,
+      "handler_time_gap_seconds": 0.002256155014038086
+    }
+  ],
+  "source_assisted_fang": {
+    "owner": 1123778950,
+    "before": [
+      0.36309558153152466,
+      0.9277679920196533,
+      1.0,
+      0.36309558153152466,
+      0.9277679920196533,
+      1.0
+    ],
+    "after": [
+      0.009999999776482582,
+      0.9277679920196533,
+      1.0,
+      0.009999999776482582,
+      0.9277679920196533,
+      1.0
+    ],
+    "write_time": 1791926255.1366224,
+    "real_kill_frame": 12678
+  },
+  "limits": [
+    "This is prior custom-server implementation behavior from October13, not retail footage or a new native run.",
+    "The final Fang quota clears at frame12681 before required support frames12802/12830. This establishes the historical policy execution, not the retail necessity of those quotas.",
+    "Neither sampled retail ending supplies a positive live support survivor at completion; no new last-Fang-only gate follows."
+  ]
+}

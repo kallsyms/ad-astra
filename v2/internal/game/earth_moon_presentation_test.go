@@ -16,7 +16,10 @@ func earthMoonCueCount(run *game.Instance, cue string) int {
 	return count
 }
 
-func TestEarthMoonPresentationLandingRequiresOpeningAndStartingScene(t *testing.T) {
+func TestEarthMoonPresentationLastArrayDoesNotDuplicateGoOwnedLanding(t *testing.T) {
+	// The BAP startup producer owns Playing and the landing cue 25 ticks later.
+	// TestLastArrayAVOriginalPlayingBatchAndLandingAreSeparatedBy25Ticks checks
+	// that actual-writer positive against independent original capture anchors.
 	for _, sceneFirst := range []bool{false, true} {
 		for _, scene := range []string{"mothyards", "array"} {
 			run, send := authoredMissionTrial(t, game.LastArrayDefinition())
@@ -28,12 +31,10 @@ func TestEarthMoonPresentationLandingRequiresOpeningAndStartingScene(t *testing.
 				send("strike.scene.ready", map[string]any{"id": scene})
 			}
 			send("activity.ready", nil)
-			want := 0
-			if scene == "mothyards" && !sceneFirst {
-				want = 1
-			}
-			if earthMoonCueCount(run, "landing") != want {
-				t.Fatal("landing cue bypassed opening order or played at a later insertion", sceneFirst, scene)
+			for _, cue := range []string{"startup-landing", "landing"} {
+				if earthMoonCueCount(run, cue) != 0 {
+					t.Fatal("script duplicated Go-owned startup presentation", sceneFirst, scene, cue)
+				}
 			}
 		}
 	}
@@ -81,6 +82,10 @@ func TestEarthMoonPresentationWorldsGraveWaitsForBothKeyFacts(t *testing.T) {
 		t.Fatal("earned key did not start exactly one remark")
 	}
 	send("strike.scene.ready", map[string]any{"id": "grave"})
+	if earthMoonCueCount(run, "grave") != 0 {
+		t.Fatal("bubble admission spoke before the authored objective volume")
+	}
+	send("strike.trigger", map[string]any{"name": "grave-objective"})
 	send("strike.interaction", map[string]any{"name": "console", "epoch": -1})
 	if earthMoonCueCount(run, "deploy") != 0 {
 		t.Fatal("stale deployment started the defense warning")

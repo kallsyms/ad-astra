@@ -1,0 +1,60 @@
+{
+  "format_version": 1,
+  "status": "PASS offline; parent integration pending",
+  "source": "a3950x:/tmp/d1-story-av-20261022/the-wakening/source",
+  "source_hashes": "source-hashes.json",
+  "command": [
+    "go",
+    "test",
+    "./v2/internal/bap",
+    "./v2/internal/game",
+    "-run",
+    "Wakening|AuthoredCohort|AuthoredActorCohort|AuthoredGateObject|AuthoredStrikeCommonCapabilities|EyeGateLord|EyeOfAGateLord|RisingTide|FirstFirewall|WolvesGambit|StoryResumeAllocation|StoryResumeActor",
+    "-count=1",
+    "-timeout",
+    "240s",
+    "-json"
+  ],
+  "environment": {
+    "GOMAXPROCS": "4",
+    "GOCACHE": "/home/nickgregory/.cache/go-build",
+    "GOTMPDIR": "/tmp/d1-story-av-20261022/the-wakening/go-tmp"
+  },
+  "results": {
+    "named_passes": 591,
+    "top_level": 196,
+    "failures": 0,
+    "crossconsumer_scenarios": 12,
+    "transient_ready_or_unrelated_write": 2,
+    "frozen_counterfactual_controls": 3
+  },
+  "log_sha256": "5eea3ad294e89bcf52b2a0d442bc8562792ed24cfdd421b236d4966d798eedb5",
+  "accepted_fixture_overlay": {
+    "path": "v2/internal/bap/venus_mars_story_respawn_test.go",
+    "sha256": "4f7e07c6cac688f64dbc9a2ecf75a8af2d921bd35c19a0173d5846ffe2c5653f",
+    "originating_receipts": [
+      "progress_logs/2026-10-22-story-av-pass/rising-tide/shared-test-scope.json",
+      "progress_logs/2026-10-22-story-av-pass/wolves-gambit/shared-lease-scope-receipt.json"
+    ]
+  },
+  "default_semantics": "No opt-in retains old interruption invalidation; explicit classified modern target only. Forced/committed reset, stale/newcore, mismatched epoch/generation/selection are separate controls.",
+  "limits": [
+    "Offline actual registered/native-shaped input and selected writer; no new console or emulator gameplay/audible acceptance.",
+    "Source actor identity remains ambiguous; recovery never assigns an individual death.",
+    "Common recovery tests use Wakening actual runtime fixture and accepted crossconsumer helpers; include listed owned helper/test files in integration."
+  ],
+  "source_files": 13,
+  "exact_current_shared_source_match": true,
+  "counterfactuals": {
+    "count": 3,
+    "intentional_failures": 3,
+    "receipt": "controls.json",
+    "assertions": [
+      "unready outbox cannot be consumed",
+      "default declaration cannot preserve interrupted proof",
+      "repeated proven retired getter cannot trigger refight"
+    ]
+  },
+  "extra_test_fixtures": "../the-wakening/extra-test-fixtures.json",
+  "source_stable": true
+}

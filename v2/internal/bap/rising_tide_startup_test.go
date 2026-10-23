@@ -66,12 +66,15 @@ func TestRisingTideActualOuterAdmissionWaitsForCurrentLoadAndStarted(t *testing.
 	player := core.primaryPlayerSensorKey()
 	advance(startupPlayerSensorRequest(t, join, player, 18, 1, true, false))
 	assertUnearned()
-	if core.Story == nil || core.Story.Started || activity.game.Snapshot().State["scene"] == "barrens" {
+	if core.Story == nil || core.Story.Started || activity.game.Snapshot().State["scene"] == "barrens" || activity.game.Snapshot().State["arrivalPresented"] != false {
 		t.Fatal("Ready-only admitted the actual Barrens gameplay scene")
 	}
 	advance(startupPlayerSensorRequest(t, join, player, 18, 2, true, true))
 	assertUnearned()
 	snapshot := activity.game.Snapshot()
+	if snapshot.State["arrivalPresented"] != true {
+		t.Fatal("actual first Playing did not earn one-shot arrival presentation")
+	}
 	if !core.Published || !core.ClientSceneInitialized || !core.Story.Started || snapshot.State["scene"] != "barrens" ||
 		snapshot.State["phase"] != "travel" || len(snapshot.Pending) != 0 {
 		t.Fatal("actual Started did not publish only the initial travel objective", snapshot)

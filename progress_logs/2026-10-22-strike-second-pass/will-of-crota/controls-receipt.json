@@ -1,0 +1,111 @@
+{
+  "controls": [
+    {
+      "label": "modern-stop-old-policy-control",
+      "path": "v2/internal/bap/will_of_crota.go",
+      "mutation_sha256": "553f4ef1f267176d2d68cb19a1def1585261a98b524f3a4831ecbd732b80e22b",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestWillSecondPassModernProposalAndQueuedProjectionRetainMusic$",
+        "-count=1",
+        "-v"
+      ],
+      "returncode": 1,
+      "expected_returncode": 1,
+      "log": "modern-stop-old-policy-control.log"
+    },
+    {
+      "label": "actor-recovery-omission-control",
+      "path": "v2/internal/game/scripts/will_of_crota.js",
+      "mutation_sha256": "d59e3354724df8afa8941538b1f59f62c6180d023c9c2e776aed3a7f3fe772bd",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestWillSecondPassRequiredFinalActorObserverTwins$",
+        "-count=1",
+        "-v"
+      ],
+      "returncode": 1,
+      "expected_returncode": 1,
+      "log": "actor-recovery-omission-control.log"
+    },
+    {
+      "label": "published-ack-guard-control",
+      "path": "v2/internal/bap/will_of_crota_recovery.go",
+      "mutation_sha256": "c7ee6aaff2b5d0096acbba3eb7733613707131213dc0547c187e638b170cf70f",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestWillSecondPassFinalRecoveryFrozenAndPublishedProof$",
+        "-count=1",
+        "-v"
+      ],
+      "returncode": 1,
+      "expected_returncode": 1,
+      "log": "published-ack-guard-control.log"
+    },
+    {
+      "label": "retry-stop-omission-control",
+      "path": "v2/internal/game/scripts/will_of_crota.js",
+      "mutation_sha256": "607a8d56ba95eba6e78214e129751f15756f2410d63e6349355e7ea5f82cb54e",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestWillSecondPassModernSameCueRetryStartsNewOccurrence$",
+        "-count=1",
+        "-v"
+      ],
+      "returncode": 1,
+      "expected_returncode": 1,
+      "log": "retry-stop-omission-control.log"
+    },
+    {
+      "label": "warning-omission-control",
+      "path": "v2/internal/game/scripts/will_of_crota.js",
+      "mutation_sha256": "17fb81508d7b426ce8b1446201ec1c03a7ce1669cc17ce4d3415ce97289988e4",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestWillSecondPassOutdoorWarningEarnedOnceWriter$|^TestWillAudioFullScriptSourceEvidence$",
+        "-count=1",
+        "-v"
+      ],
+      "returncode": 1,
+      "expected_returncode": 1,
+      "log": "warning-omission-control.log"
+    },
+    {
+      "label": "warning-misorder-control",
+      "path": "v2/internal/game/scripts/will_of_crota.js",
+      "mutation_sha256": "130bcbbae3547a5bd8238e2ac4c319e9162d9a67a5fbd53f2c4bf7876a5503ad",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestWillSecondPassOutdoorWarningEarnedOnceWriter$",
+        "-count=1",
+        "-v"
+      ],
+      "returncode": 1,
+      "expected_returncode": 1,
+      "log": "warning-misorder-control.log"
+    }
+  ],
+  "restored_candidate_hashes": {
+    "v2/internal/bap/will_of_crota.go": "eb62156e9abfff832b900b2359f329918a427dd9179b21981be85f6e25b6139c",
+    "v2/internal/bap/will_of_crota_recovery.go": "83ef8591a254764dbac0061870f5acafe37a8c5d33419a05f9f96bd4b41c29ea",
+    "v2/internal/game/scripts/will_of_crota.js": "20b2fce0db532872855294081a6076c47bf34881908209fa946e8ef69ef0d2d8"
+  }
+}

@@ -1,0 +1,260 @@
+{
+  "evidence_status": "Previous chunk model output, not independently verified ground truth. Re-evaluate inferred map IDs and causal explanations against current imagery.",
+  "last_location": {
+    "time_seconds": 809,
+    "region": "Hangar beside the suspended jumpship (cinematic)",
+    "map_bubble": null,
+    "visible_landmarks": [
+      "The Ghost scanning the ship's engine nacelle",
+      "The jumpship's hull",
+      "The hangar interior (from 797\u2013806: white round machine, cables, lights)"
+    ],
+    "player_xyz": null,
+    "uncertainty": [
+      "A cinematic camera is not a player pose.",
+      "Map 13 is likely given G137 o_ship, but bubble state is not observed."
+    ]
+  },
+  "recent_events": [
+    {
+      "id": "e24",
+      "start_seconds": 769,
+      "end_seconds": 772,
+      "kind": "combat",
+      "description": "The player rounds the white machine prop and kills a labelled Dreg at close range (771\u2013772, hit numbers around 22).",
+      "evidence_frames": [
+        769,
+        770,
+        771,
+        772
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "This is the last labelled enemy seen. It does not prove all Fallen were dead."
+      ]
+    },
+    {
+      "id": "e25",
+      "start_seconds": 773,
+      "end_seconds": 780,
+      "kind": "waiting",
+      "description": "Quiet period: no enemy labels or fire. Fallen bodies lie in the lit grassy patch under the ship. The player walks along the floor past a yellow cargo-lift frame and turns to look up at the suspended jumpship.",
+      "evidence_frames": [
+        773,
+        774,
+        775,
+        776,
+        777,
+        778,
+        779,
+        780
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "A Dreg was still being fired upon at 775\u2013776 (labelled at 775). The final kill is around 776."
+      ]
+    },
+    {
+      "id": "e26",
+      "start_seconds": 781,
+      "end_seconds": 783,
+      "kind": "dialogue_subtitle",
+      "description": "The Ghost speaker icon appears while the player faces the jumpship. The subtitle paraphrases as: the Ghost will see whether it can get them out.",
+      "evidence_frames": [
+        781,
+        782,
+        783
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The text matches catalog sequence seq_d_o5_30 (3c2f5ed5:5:32, resource 80cb917f, 2.527 s)."
+      ]
+    },
+    {
+      "id": "e27",
+      "start_seconds": 784,
+      "end_seconds": 789,
+      "kind": "loading",
+      "description": "Black screen with a white animated hexagonal loading glyph at the lower right. There is no HUD.",
+      "evidence_frames": [
+        784,
+        785,
+        786,
+        787,
+        788,
+        789
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Could be a cinematic stream-in rather than a level load."
+      ]
+    },
+    {
+      "id": "e28",
+      "start_seconds": 790,
+      "end_seconds": 794,
+      "kind": "cinematic",
+      "description": "A letterboxed cutscene fades in. The Guardian walks toward the camera across a cracked hangar floor, with the Ghost floating beside them.",
+      "evidence_frames": [
+        790,
+        791,
+        792,
+        793,
+        794
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e29",
+      "start_seconds": 795,
+      "end_seconds": 803,
+      "kind": "dialogue_subtitle",
+      "description": "Cinematic subtitle, paraphrased: the ship has sat here for centuries without jumping, and the Fallen have not fully stripped it. Shots: close on the Guardian (795\u2013796), a wide shot of the suspended ship with the Guardian below beside the round machine (797\u2013799), and an overhead view where the Ghost flies to the ship and scans it with a blue beam (800\u2013803).",
+      "evidence_frames": [
+        795,
+        796,
+        797,
+        798,
+        799,
+        800,
+        801,
+        802,
+        803
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "This line was not found in the supplied sequence-metadata text, so its native binding is unknown."
+      ]
+    },
+    {
+      "id": "e30",
+      "start_seconds": 804,
+      "end_seconds": 806,
+      "kind": "dialogue_subtitle",
+      "description": "Over-shoulder shot of the Guardian looking at the ship while the Ghost scans its hull. The subtitle asks whether it will fly.",
+      "evidence_frames": [
+        804,
+        805,
+        806
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The speaker is presumably the Guardian. This is inferred from shot framing only."
+      ]
+    },
+    {
+      "id": "e31",
+      "start_seconds": 807,
+      "end_seconds": 809,
+      "kind": "dialogue_subtitle",
+      "description": "Close-up of the Ghost scanning the ship's engine area. The subtitle says the Ghost can make it work. The subtitle is fading at 809.",
+      "evidence_frames": [
+        807,
+        808,
+        809
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The cinematic continues past this chunk."
+      ]
+    }
+  ],
+  "recent_movement": [
+    {
+      "start_seconds": 746,
+      "end_seconds": 772,
+      "description": "The player circles the hangar floor beneath the ship: around the red tank, past the white rounded machine and wooden/red crates, through a shuttered side doorway and back, and finishes near the white machine and the lit grassy patch.",
+      "region": "Hangar floor under the jumpship",
+      "map_bubble": 13,
+      "feature_ids": [
+        "G062",
+        "G047",
+        "G045",
+        "G044"
+      ],
+      "controller_ids": [
+        "062dd95d:29:18",
+        "062dd95d:29:16",
+        "062dd95d:29:15"
+      ],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        746,
+        748,
+        751,
+        755,
+        757,
+        762,
+        766,
+        769,
+        771
+      ],
+      "uncertainty": [
+        "G062 tv_obj_m0_m04b (X 47\u2013122, Y -603..-522) has no controller record in the supplied data.",
+        "Association with the pt_fallen_backup and pt_grenade_reinforce volumes is by name and region only."
+      ]
+    },
+    {
+      "start_seconds": 773,
+      "end_seconds": 783,
+      "description": "With combat over, the player walks past bodies and the yellow cargo-lift frame toward the ship's underside, then looks up at the jumpship.",
+      "region": "Beneath the suspended jumpship",
+      "map_bubble": 13,
+      "feature_ids": [
+        "G137",
+        "G139",
+        "G054",
+        "G052"
+      ],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        773,
+        777,
+        779,
+        781,
+        783
+      ],
+      "uncertainty": [
+        "G139 obj_placement_m0_m05._object (74.7,-571.5,6.5) and G054 obj_m0_m04a nav point (78.8,-565.4,10.6) lie at the ship. No player position is registered."
+      ]
+    },
+    {
+      "start_seconds": 784,
+      "end_seconds": 809,
+      "description": "Loading screen, then a cutscene in the hangar. Camera shots are authored, so player movement is not under player control.",
+      "region": "Hangar (cinematic)",
+      "map_bubble": null,
+      "feature_ids": [
+        "G137"
+      ],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        784,
+        790,
+        797,
+        800,
+        804,
+        807
+      ],
+      "uncertainty": [
+        "Cinematic camera and character placement are not the player's gameplay position."
+      ]
+    }
+  ],
+  "unresolved": [
+    "Which native objective displays 'FIND THE SHIP' (obj_m0_goto_hangar vs obj_m0_m04a).",
+    "Whether 'CLEAR OUT THE FALLEN' corresponds to obj_m0_m04b and what its completion condition is.",
+    "The exact moment of the Devil Captain's death.",
+    "Whether the Shanks and later Vandals were reinforcements or pre-placed.",
+    "What triggers the cutscene at 784: the objective clear, a timer, or player proximity to the ship.",
+    "Whether the Dock 13 banner reflects a map-bubble change from 12 to 13.",
+    "What triggered seq_d_o5_10 at about 702.",
+    "The source of the arc-lightning effects at 723 and 768."
+  ]
+}

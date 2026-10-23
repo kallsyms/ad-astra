@@ -53,6 +53,25 @@ type aKellRisingEncounterPlan struct {
 // These finite quantities and group ordering are reconstructed. They are not
 // candidate-array lengths, personal kill counts or recovered retail timing.
 var aKellRisingEncounters = []aKellRisingEncounterPlan{
+	// Optional Coves cohorts reuse the normal source categories and AI rows.
+	// One actor per group is reconstruction, not a count inferred from Hard video.
+	{"coves-tunnel", missionEncounter{1, aKellRisingCoves, "main_objective", []missionEncounterGroup{
+		{"tunnel_dreg_squads[0]", 1, 0, []int16{1}},
+		{"tunnel_dreg_squads[1]", 1, 0, []int16{1}},
+	}}},
+	{"pool-support", missionEncounter{1, aKellRisingCoves, "main_objective", []missionEncounterGroup{
+		{"pool_wave1_dreg_squads[0]", 3, 2, []int16{1}},
+		{"pool_wave1_dreg_squads[1]", 3, 2, []int16{1}},
+		{"pool_wave1_dreg_squads[2]", 3, 2, []int16{1}},
+		{"pool_wave1_dreg_squads[3]", 3, 2, []int16{1}},
+	}}},
+	{"pool-after-walker", missionEncounter{1, aKellRisingCoves, "main_objective", []missionEncounterGroup{
+		{"pool_wave3_vandal_squads[0]", 5, 4, []int16{1}},
+		{"pool_wave3_vandal_squads[1]", 5, 4, []int16{1}},
+		{"pool_wave3_vandal_squads[2]", 5, 4, []int16{1}},
+		{"pool_wave3_captain_squads[0]", 5, 4, []int16{1}},
+		{"pool_wave3_captain_squads[1]", 5, 4, []int16{1}},
+	}}},
 	{"deck", missionEncounter{1, aKellRisingCoves, "main_objective", []missionEncounterGroup{
 		{"deck_servitor_major_squads[0]", 8, 6, []int16{1}},
 		{"deck_shank_shock_turret_squads[0]", 9, 7, []int16{1}},
@@ -86,7 +105,7 @@ var aKellRisingEncounters = []aKellRisingEncounterPlan{
 	}}},
 }
 
-func aKellRisingCohort(id string, snapshot map[string]any) ([]storySensorCommand, error) {
+func aKellRisingCohort(id string, snapshot map[string]any, retain ...bool) ([]storySensorCommand, error) {
 	var selected *missionEncounter
 	for i := range aKellRisingEncounters {
 		if aKellRisingEncounters[i].ID == id {
@@ -104,6 +123,16 @@ func aKellRisingCohort(id string, snapshot map[string]any) ([]storySensorCommand
 		batch, err := missionEncounterCommands("a-kell-rising", one, cleared[group.Name] == true)
 		if err != nil {
 			return nil, err
+		}
+		for index := range batch {
+			if cleared[group.Name] == true {
+				batch[index].Restart = false
+			} else if len(retain) > 0 && retain[0] && batch[index].Family == 1 {
+				// Whole-group clears are durable; same-life cumulative consumed
+				// counts remain meaningful for surviving native allocations.
+				batch[index].Restart = false
+				batch[index].ResumeAllocation = true
+			}
 		}
 		commands = append(commands, batch...)
 	}

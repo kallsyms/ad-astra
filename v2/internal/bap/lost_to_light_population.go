@@ -116,10 +116,13 @@ func lostToLightPopulation(state map[string]any, finished bool) ([]storySensorCo
 				return nil, err
 			}
 			// Reprojecting another deposit in the same phase preserves the
-			// cohort's allocation/consumption. Scene/phase/observer changes may
+			// cohort's allocation/consumption. Scene/phase changes may
 			// start one new occurrence; there is no ambient refill policy.
 			for i := range batch {
 				batch[i].Restart = reset || finished
+			}
+			if !reset && !finished {
+				lostToLightRetainPopulation(batch, false)
 			}
 			commands = append(commands, batch...)
 		}
@@ -136,6 +139,9 @@ func lostToLightPopulation(state map[string]any, finished bool) ([]storySensorCo
 		batch, err := lostToLightBaxx(finished || phase != "weaken", reset || finished)
 		if err != nil {
 			return nil, err
+		}
+		if !reset && !finished {
+			lostToLightRetainPopulation(batch, phase == "weaken")
 		}
 		commands = append(commands, batch...)
 		crystal := lostToLightCrystal(!finished && phase == "crystal")
@@ -164,6 +170,16 @@ func lostToLightPopulation(state map[string]any, finished bool) ([]storySensorCo
 		commands = append(commands,
 			storySensorCommand{Role: 1, Registry: lostLightChamber, Name: "invulnerable_filter", Family: 33, State: filter},
 			storySensorCommand{Role: 1, Registry: lostLightChamber, Name: "invulnerable_hop_on", Family: 24, State: holder})
+	}
+	if mapBubble == 11 {
+		commands = append(commands, lostToLightScan(state))
+		for _, name := range []string{"ambient_first_ambush_trigger", "ambient_second_ambush_trigger"} {
+			commands = append(commands, storySensorCommand{Role: 1, Registry: lostLightGrave, Name: name, Family: 29,
+				State: TriggerInitialState{Enabled: !finished && state["crystalCollected"] != true && phase == "travel"}})
+		}
+	} else if mapBubble == 3 {
+		commands = append(commands, storySensorCommand{Role: 1, Registry: lostLightTemple, Name: "ambush_e_trigger", Family: 29,
+			State: TriggerInitialState{Enabled: !finished && phase == "exit"}})
 	}
 	// The relic barriers belong to the return escape. Keep the ordinary
 	// inbound path open before the crystal is collected; source endpoint

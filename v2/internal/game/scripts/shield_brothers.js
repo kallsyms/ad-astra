@@ -2,6 +2,37 @@
     function present(id) { if (!shotgunQuest) MissionCommon.presentation(ctx, id); }
     var common = AuthoredStrikeCommon;
     var shotgunQuest = !!(variant && variant.shotgunQuest);
+    var musicEnabled = !shotgunQuest && typeof ShieldBrothersDirectorMusic === "boolean" && ShieldBrothersDirectorMusic;
+    function music(stage, restore) {
+        if (!musicEnabled || !restore && ctx.state.musicStage === stage) return;
+        ctx.state.musicStage = stage;
+        encounter("music/" + (restore ? "restore-" : "") + stage);
+    }
+    function sceneMusic(restore) {
+        var stage = "silent";
+        if (ctx.state.completed) {
+            // Retain only an ending earned by this version. An old completed
+            // checkpoint must not gain a new historical completion passage.
+            if (ctx.state.musicStage === "complete") stage = "complete";
+        } else if (ctx.state.scene === "hold") {
+            if (!ctx.state.tankComplete) stage = ctx.state.tankMusicArmed ? "tank" : "hold";
+            else if (ctx.state.musicStage === "tank-defeated") stage = "tank-defeated";
+        } else if (ctx.state.scene === "deck" && ctx.state.tankComplete) {
+            // The authored finite tank ending may finish while travelling.
+            if (ctx.state.musicStage === "tank-defeated") stage = "tank-defeated";
+        } else if (ctx.state.scene === "narthex" && ctx.state.tankComplete) {
+            if (ctx.state.phase === "arena" || ctx.state.phase === "scan") stage = "arena";
+            else if (ctx.state.phase === "melee" || ctx.state.phase === "intermission_1") stage = "melee";
+            else if (ctx.state.phase === "mortar" || ctx.state.phase === "intermission_2") stage = "mortar";
+            else if (ctx.state.phase === "joint") stage = "joint";
+        } else if (ctx.state.scene === "mausoleum" && ctx.state.phase === "approach" &&
+            (ctx.state.presentationArrivalPending || ctx.state.musicStage === "intro")) {
+            // The existing first-admission guard prevents a region loop or an
+            // old already-arrived checkpoint from gaining a fresh intro.
+            stage = "intro";
+        }
+        music(stage, restore);
+    }
     var cohorts = {
         arena: ["sq_psions01", "sq_phalanx01", "sq_legionary01"],
         intermission_1: ["sq_enforcers_lite01", "sq_legionary02"],
@@ -13,9 +44,15 @@
         if (ctx.state.scene === "narthex") ctx.state.arenaPhase = phase;
         ctx.emit("objective.activate", {id: id});
     }
+    function tankObjective() {
+        // Legacy snapshots already published Destroy the Tank. Fresh ordinary
+        // arrivals retain Find the Siege Team until the authored reveal volume.
+        objective("tank", !shotgunQuest && ctx.state.tankRevealed === false ? "hold" : "tank");
+    }
     function restoreCompletedHold() {
         objective("travel", "deck");
         encounter("hold_open");
+        sceneMusic(false);
     }
     function startArena() {
         ctx.state.arenaStarted = true;
@@ -27,12 +64,14 @@
         encounter("arena_reset");
         objective("arena", "arena");
         encounter("arena_initial");
+        sceneMusic(false);
     }
     function finish() {
         if (ctx.state.phase !== "joint" || !ctx.state.brotherDeaths.melee ||
             !ctx.state.brotherDeaths.mortar) return;
         ctx.state.completed = true;
         ctx.state.phase = "mission_complete";
+        music("complete", false);
         encounter("finished");
         ctx.emit("strike.quest.credit", {id:"shield.complete"});
         present("complete");
@@ -40,6 +79,7 @@
     }
     function startJoint() {
         objective("joint", "brothers");
+        sceneMusic(false);
         // Retain actors and their native damage components across both
         // retreats. Joint admission changes their AI and safeguard holders.
         encounter("joint");
@@ -95,6 +135,8 @@
         common.initialize(ctx.state);
         ctx.state.ready = true;
         ctx.state.tankComplete = false;
+        if (!shotgunQuest) ctx.state.tankRevealed = false;
+        if (musicEnabled) ctx.state.tankMusicArmed = false;
         ctx.state.brotherDeaths = {};
         ctx.state.presentationArrivalPending = true;
         objective("approach", "approach");
@@ -119,8 +161,7 @@
             if (ctx.state.tankComplete) {
                 restoreCompletedHold();
             } else {
-                present("tank");
-                objective("tank", "tank");
+                tankObjective();
                 encounter("hold_approach");
                 encounter("tank");
                 encounter("tank_adds");
@@ -132,9 +173,31 @@
             if (ctx.state.arenaStarted) resumeArena();
             else startArena();
         }
+        sceneMusic(false);
         if (ctx.state.presentationArrivalPending) {
             present("arrival");
             delete ctx.state.presentationArrivalPending;
+        }
+    });
+    ctx.on("strike.trigger", function(event) {
+        if (!common.accept(ctx.state, event)) return;
+        if (ctx.state.scene === "hold" && ctx.state.phase === "tank" && !ctx.state.tankComplete) {
+            if (event.name === "hold-entry") present("tracking");
+            else if (event.name === "tank-reveal") {
+                if (!shotgunQuest && ctx.state.tankRevealed === false) {
+                    ctx.state.tankRevealed = true;
+                    tankObjective();
+                }
+                if (musicEnabled) ctx.state.tankMusicArmed = true;
+                sceneMusic(false);
+                present("tank");
+            }
+        } else if (ctx.state.scene === "deck" && ctx.state.phase === "travel" && ctx.state.tankComplete) {
+            if (event.name === "bridge-entry") present("bridge");
+            else if (event.name === "core-approach") present("core-approach");
+        } else if (ctx.state.scene === "narthex" && ctx.state.tankComplete &&
+            (ctx.state.phase === "arena" || ctx.state.phase === "scan") && event.name === "core-entry") {
+            present("munitions");
         }
     });
     ctx.on("strike.object", function(event) {
@@ -144,6 +207,7 @@
         present("scan");
         objective("melee", "brothers");
         encounter("melee");
+        sceneMusic(false);
     });
     ctx.on("strike.squad", function(event) {
         var required = cohorts[ctx.state.phase];
@@ -155,6 +219,7 @@
             encounter("scan_arm");
         } else if (ctx.state.phase === "intermission_1") {
             objective("mortar", "brothers");
+            sceneMusic(false);
             encounter("mortar");
         } else {
             startJoint();
@@ -166,6 +231,7 @@
             common.observeActor(ctx.state, event);
             if (common.actorDead(ctx.state, "tank")) {
                 ctx.state.tankComplete = true;
+                music("tank-defeated", false);
                 present("tank-clear");
                 restoreCompletedHold();
             }
@@ -185,6 +251,7 @@
             common.observeKill(ctx.state, event);
             if (common.actorDead(ctx.state, "tank")) {
                 ctx.state.tankComplete = true;
+                music("tank-defeated", false);
                 present("tank-clear");
                 restoreCompletedHold();
             }
@@ -198,7 +265,10 @@
         if (ctx.state.phase === event.name && common.actorDead(ctx.state, event.name)) retreat(event.name);
     });
     ctx.on("strike.observation.restarted", function() {
-        if (ctx.state.ready) common.restartObservations(ctx.state);
+        if (ctx.state.ready) {
+            common.restartObservations(ctx.state);
+            sceneMusic(true);
+        }
     });
     ctx.on("strike.checkpoint.retry", function(event) {
         // The shared owned-death/reload handshake carries scene and next scene
@@ -208,13 +278,28 @@
         if (!MissionCommon.beginCheckpointRetry(ctx.state, event)) return;
         common.retry(ctx.state);
         ctx.state.sceneEpoch = event.epoch;
+        // A committed retry retires this attempt's music. The authored tank
+        // checkpoint restores its earned phase; arena retry requires a new
+        // resident clearance and scan. Cancellation retains current selection.
+        if (musicEnabled) {
+            ctx.state.tankMusicArmed = false;
+            music("silent", false);
+        }
         if (ctx.state.scene === "hold") {
             if (ctx.state.tankComplete) restoreCompletedHold();
             else {
-                present("tank");
-                objective("tank", "tank");
+                // Hold retry inserts at the authored tank phase. The player
+                // need not cross a reveal volume behind that checkpoint again.
+                if (!shotgunQuest) ctx.state.tankRevealed = true;
+                tankObjective();
                 encounter("tank");
                 encounter("tank_adds");
+                if (musicEnabled) {
+                    // The committed checkpoint inserts at the earned tank
+                    // phase, so it also restores that encounter selection.
+                    ctx.state.tankMusicArmed = true;
+                    sceneMusic(false);
+                }
             }
         } else if (ctx.state.scene === "deck" && ctx.state.tankComplete) {
             objective("travel", "arena");

@@ -27,6 +27,14 @@ completion across earned trials, not an uninterrupted retail replay. See
 and [independent acceptance](../captures/rpcs3/analysis/20261010-will-completion/review.json).
 Earlier failed or partial trials below remain evidence of their own boundaries.
 
+The [second offline pass](../progress_logs/2026-10-22-strike-second-pass/will-of-crota/README.md)
+adds the source `63a7c9c8:F5:9` / `md_010_60` Fallen warning at the earned outdoor
+objective and initial wave. Two retained recordings support this context; a
+nearby outdoor-entry callback remains an alternative. Mode1 and its map9 F55
+prerequisite stay native. The new trigger is once per activity and does not
+repeat on retained observation or committed checkpoint retry. This is an offline
+presentation improvement, not a new audible or full-gameplay acceptance.
+
 `cosmo_portal_2` (`80cb8120`, direct node300) uses common registry `4786c0e0`,
 scenario registry `7edbc161`, Terrestrial Complex registry `5485bb38` in map9,
 and Jovian Complex registry `74d68dd5` in map10. Its eight authored phases are

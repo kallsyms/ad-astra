@@ -1,0 +1,80 @@
+{
+  "format_version": 1,
+  "activity": "winters-run",
+  "ordinary_node": 307,
+  "host": "a3950x",
+  "source_root": "/tmp/d1-music-trigger-20261022-winters-run/source",
+  "intake_seed": "/tmp/d1-strike-audio-integration-20261022",
+  "commands": {
+    "final": "go test ./v2/internal/bap ./v2/internal/game -run \"TestWintersRun|TestStrikeSequence|TestOrdinaryStrikePresentation|TestOrdinaryStrikeLegacy\" -count=1 -json",
+    "old_script_control": "Temporarily replace only winters_run.js with the pinned intake copy under try/finally; go test ./v2/internal/bap ./v2/internal/game -run \"TestWintersRunAudioFullRuntime|TestWintersRunMusicIntroUsesFreshAdmissionOnce|TestWintersRunMusicRequiresGhostAndFinalDefenseClear|TestWintersRunMusicStartsAtEarnedReleaseAndEndsAtTerminal|TestWintersRunRequiresGhostDefenseAndActualAksorDeath\" -count=1 -json",
+    "feedback": "python3 tools/encounter_audio_evidence.py evaluate --ledger <prior immutable audio-ledger.json.gz> --candidate runtime-playing-{before,after}.json --coverage <prior immutable trusted-playing-controller-coverage.json> --out feedback-playing-{before,after}.json.gz"
+  },
+  "final_result": {
+    "exit_code": 0,
+    "top_level_tests": 27,
+    "tests_and_subcases": 56,
+    "log": "final-tests.jsonl.gz"
+  },
+  "old_script_control": {
+    "exit_code": 1,
+    "gameplay_and_full_vo_pass": true,
+    "failed_music_checks": [
+      "intro0",
+      "earned_defense1",
+      "earned_release2"
+    ],
+    "log": "old-script-control-complete.jsonl.gz",
+    "baseline_script_sha256": "4394bcadeb4d87f7908584ec681dc48d8d9a3358467d0db7f241bd72a9d7954f"
+  },
+  "audio_comparison": {
+    "trusted_playing_cohort_unchanged": true,
+    "before": {
+      "controller_present": 13,
+      "missing_controller": 6,
+      "identity_unscored": 570,
+      "outside_playing_coverage": 1
+    },
+    "after": {
+      "controller_present": 16,
+      "missing_controller": 3,
+      "identity_unscored": 570,
+      "outside_playing_coverage": 1
+    },
+    "limits": [
+      "Full runtime and the new intro0 output are preserved. The score projection uses the same prior trusted playing scope on both runs so no unobserved startup edge is added to the denominator.",
+      "Native argument selection, State/eligibility, source trigger attribution and exact audio/video timing remain distinct from compatible controller output.",
+      "Original start-role ledger evidence is not converted into stop-role proof."
+    ],
+    "remaining_missing": [
+      {
+        "controller": "989f44bc:5:8",
+        "recording": "FJrs0Cdxd1M",
+        "kind": "pre_existing_approach_VO"
+      },
+      {
+        "controller": "989f44bc:5:16",
+        "recording": "FJrs0Cdxd1M",
+        "kind": "pre_existing_postkill_VO"
+      },
+      {
+        "controller": "989f44bc:5:16",
+        "recording": "NoE3sRwYuIg",
+        "kind": "pre_existing_postkill_VO"
+      }
+    ]
+  },
+  "static_checks": [
+    "gofmt owned Go files: clean",
+    "git diff --check owned files/report: clean"
+  ],
+  "source_receipt": "source-receipt.json",
+  "tested_snapshot_receipt": "tested-source-receipt.json",
+  "runtime_final_equal_to_graded_after": true,
+  "writer_final_equal_to_earlier_after": true,
+  "limits": [
+    "Actual registered mission/adapter/selected writer on explicitly synthetic admitted events, not reconstructed original retail inputs.",
+    "The selected music transport fixture skips reward service transactions; the registered script reaches Results, and existing gameplay/reward tests remain separate.",
+    "No RPCS3, native audio-engine acceptance, commit or push."
+  ]
+}

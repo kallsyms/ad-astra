@@ -30,10 +30,14 @@ func fallenSaberDefinition(sleeperQuest bool) Definition {
 		source = "(function(ctx) { (" + source + ")(ctx, {sleeperQuest:true}); })"
 	}
 	source = fmt.Sprintf("var FallenSaberDownloadDurationMillis = %d;\n", FallenSaberDownloadDurationMillis) + source
+	encounters := []string{"presentation/arrival", "presentation/warsat-access", "presentation/boss-intro", "presentation/complete", "warsat_retry", "warsat_wave_1", "warsat_wave_2", "warsat_wave_3", "bunker_defense", "arc_hall", "arena_guards", "saber", "boss_phase_1", "boss_phase_2"}
+	if !sleeperQuest {
+		encounters = append(encounters, "music-state")
+	}
 	definition := Definition{Activity: "fallen-saber", Source: AuthoredStrikeScript(source), Commands: []CommandCapability{
 		{Type: "objective.activate", Names: []string{"approach", "warsat_deploy", "warsat", "shore_scan", "reach_bunker", "bunker", "coolant", "carry", "arena", "saber"}},
 		{Type: "objective.complete", Names: []string{"warsat", "shore_scan", "bunker", "coolant", "carry", "saber"}},
-		{Type: "encounter.activate", Names: []string{"presentation/arrival", "presentation/warsat-access", "presentation/complete", "warsat_retry", "warsat_wave_1", "warsat_wave_2", "warsat_wave_3", "bunker_defense", "arc_hall", "arena_guards", "saber", "boss_phase_1", "boss_phase_2"}},
+		{Type: "encounter.activate", Names: encounters},
 		{Type: "activity.stats", Names: []string{"current"}},
 		{Type: "strike.quest.credit", Names: []string{"saber.complete"}},
 		{Type: "activity.complete", Names: []string{"fallen-saber"}},

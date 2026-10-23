@@ -109,9 +109,17 @@ func buriedCityCohortCommands(id string, snapshot map[string]any) ([]storySensor
 					MemberNameHash: actor.Member, State: ActorSensorState{Enabled: actors[actor.ID] != true}}}
 			}
 		}
-		batch, err := missionSquadCommands(scene, definition, counts, true)
+		batch, err := missionSquadCommands(scene, definition, counts, false)
 		if err != nil {
 			return nil, err
+		}
+		for index := range batch {
+			switch state := batch[index].State.(type) {
+			case SquadSensorState:
+				batch[index].ResumeAllocation = cleared[group.Name] != true
+			case ActorSensorState:
+				batch[index].ResumeAllocation = state.Enabled
+			}
 		}
 		commands = append(commands, batch...)
 	}
@@ -128,12 +136,19 @@ func buriedCityMajor(enabled bool) ([]storySensorCommand, error) {
 	if err != nil {
 		return nil, err
 	}
-	return missionSquadCommands(scene, missionSquadDefinition{
+	commands, err := missionSquadCommands(scene, missionSquadDefinition{
 		Registry: actor.Registry, Name: actor.Squad, Objective: "obj_penthouse_m03_room3",
 		Selector: actor.Selector, Attachment: actor.Attachment, Members: members,
 		FixedActors: []missionFixedActorDefinition{{Name: actor.Name, SquadIndex: actor.SquadIndex,
 			MemberNameHash: actor.Member, State: ActorSensorState{Enabled: enabled}}},
-	}, []int16{0}, true)
+	}, []int16{0}, false)
+	if err != nil {
+		return nil, err
+	}
+	for index := range commands {
+		commands[index].ResumeAllocation = commands[index].Family == 1 || enabled
+	}
+	return commands, nil
 }
 
 func buriedCitySceneMap(snapshot map[string]any) int32 {
@@ -155,6 +170,8 @@ func buriedCityTriggerEnabled(id string, snapshot map[string]any) bool {
 	switch id {
 	case "city":
 		return snapshot["cityReached"] != true && snapshot["feedScanned"] != true
+	case "downtown-overlook":
+		return snapshot["cityReached"] == true && snapshot["signalLocated"] != true && snapshot["downtownOverlookReached"] != true && snapshot["feedScanned"] != true
 	case "signal":
 		return snapshot["cityReached"] == true && snapshot["signalLocated"] != true && snapshot["feedScanned"] != true
 	case "atrium-entry":
@@ -237,6 +254,25 @@ func buriedCityPhysicalCommands(mapBubble int32, snapshot map[string]any, cold b
 }
 
 func buriedCityPopulation(id string, snapshot map[string]any) ([]storySensorCommand, error) {
+	if id == "recover-major" {
+		cleared, _ := snapshot["clearedActors"].(map[string]any)
+		if snapshot["scene"] != "penthouse" || snapshot["phase"] != "wave-3" || snapshot["majorEntered"] != true ||
+			snapshot["completed"] == true || cleared["major"] == true {
+			return nil, nil
+		}
+		commands, err := buriedCityMajor(true)
+		if err != nil {
+			return nil, err
+		}
+		for _, command := range commands {
+			if command.Family == 2 {
+				command.Restart, command.ResumeAllocation = true, false
+				return []storySensorCommand{command}, nil
+			}
+		}
+		return nil, fmt.Errorf("buried city recovery lost its exact fixed actor")
+	}
+
 	mapBubble := buriedCitySceneMap(snapshot)
 	interactionID := ""
 	if id == "feed" && mapBubble == 6 || id == "machine" && mapBubble == 17 {

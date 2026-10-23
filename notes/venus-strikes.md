@@ -350,6 +350,22 @@ same directory.
 
 ## Echo Chamber implementation and current limit
 
+The [second offline pass](../progress_logs/2026-10-22-strike-second-pass/echo-chamber/README.md)
+preserves the F11 handle and finite intro history during a classified cancellable
+checkpoint proposal, including queued refreshes. The existing checkpoint target
+provides the classification. Committed native Reset owns cold zero and retry
+retires the intro; historical targetless interruption keeps its stop/restore
+policy. Actual typed death/respawn input and selected writes exercise this
+distinction, without establishing audible playback.
+
+Three source-backed narration controllers now use earned events:
+`de6a20d5:F5:2` after the second southern deposit, F5:6 after the northern deposit,
+and F5:7 on earned tracker entrance before the initial Harpies are cleared.
+Both retained2015 recordings support the order. Finer barrier/exit/entrance-volume
+callbacks and exact recorded version/difficulty remain unverified. Native
+alternatives and action delays are unchanged. The complete scoped family census
+supplies no new ordinary population activation predicate.
+
 Physical device wire order depends on the sensor family. Nexus and both
 Winter adapters move object devices with family-4 channel 2. Sunless Cell,
 Shield Brothers and Echo Chamber move named device controllers with family-22

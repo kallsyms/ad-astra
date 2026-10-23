@@ -1,0 +1,11 @@
+--- a/v2/internal/bap/echo_chamber_second_pass_test.go
++++ b/v2/internal/bap/echo_chamber_second_pass_test.go
+@@ -84,7 +84,7 @@
+ 	trial.expect(4)
+ 	state := trial.trial.activity.game.Snapshot().State
+ 	if state["completed"] == true || state["phase"] != "boss" {
+-		t.Fatal(fmt.Sprintf("music recovery changed earned boss progression: %v", state))
++		t.Fatalf("music recovery changed earned boss progression: %v", state)
+ 	}
+ }
+ 

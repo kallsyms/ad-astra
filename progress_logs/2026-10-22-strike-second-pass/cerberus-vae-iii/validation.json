@@ -1,0 +1,252 @@
+{
+  "format_version": 1,
+  "date": "2026-10-23",
+  "scope": "Ordinary Director302 Cerberus Vae III offline second pass; no RPCS3/commit/push",
+  "host": "a3950x",
+  "scratch": "/tmp/d1-strike-second-pass-20261022/cerberus-vae-iii/source",
+  "frozen_base": "/tmp/d1-story-av-20261022/integration-final/source",
+  "environment": {
+    "GOMAXPROCS": "2",
+    "GOTMPDIR": "/tmp/d1-strike-second-pass-20261022/cerberus-vae-iii/go-tmp",
+    "GOCACHE": "/home/nickgregory/.cache/go-build"
+  },
+  "final_source": {
+    "changed": [
+      "v2/internal/game/scripts/cerberus_vae_iii.js",
+      "v2/internal/bap/cerberus_vae_iii.go",
+      "v2/internal/bap/cerberus_music_trigger_test.go",
+      "v2/internal/bap/cerberus_music_checkpoint_test.go"
+    ],
+    "sha256": {
+      "v2/internal/game/scripts/cerberus_vae_iii.js": "db59f389150f649adf8e5520634f243e2eaeb208afb03c83d69377de29a53a72",
+      "v2/internal/bap/cerberus_vae_iii.go": "e8ce6855ff0c7f18087974d39436d96db197cf25ddad3b88059bc2d3bc748c7f",
+      "v2/internal/bap/cerberus_music_trigger_test.go": "c69f776dcaa0ba82141e6e3bd17a1b0c840221d60e6db526841ec9250f3994e2",
+      "v2/internal/bap/cerberus_music_checkpoint_test.go": "61b4784be8a7e8e6062d8b111a246bf9eaea36ce5fa24a54e5f6b092ee25e41d"
+    }
+  },
+  "commands": [
+    {
+      "label": "Final exact candidate cohort",
+      "argv": [
+        "go",
+        "test",
+        "./v2/internal/game",
+        "./v2/internal/bap",
+        "-run",
+        "^Test(Cerberus|OrdinaryStrikePresentationSourceAndColdRegistration)",
+        "-count=1",
+        "-timeout",
+        "90s",
+        "-json"
+      ],
+      "artifact_environment": {
+        "D1_CERBERUS_CHECKPOINT_MUSIC_RUNTIME": "/mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/cerberus-vae-iii/final-cancelled-writer.json",
+        "D1_CERBERUS_PENDING_MUSIC_RUNTIME_DIR": "/mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/cerberus-vae-iii/final-pending-writers"
+      },
+      "output": "final-tests.jsonl.gz",
+      "result": {
+        "sha256": "f756c1be7dcf0db8064ddbeba59655663df9cbf70d56ba1385c40045cd0f6f22",
+        "top_level_tests": 25,
+        "tests_and_subtests": 108,
+        "failures": [],
+        "packages": [
+          {
+            "Time": "2026-10-23T07:01:39.033941989Z",
+            "Action": "pass",
+            "Package": "github.com/kallsyms/ad-astra/v2/internal/game",
+            "Elapsed": 0.241
+          },
+          {
+            "Time": "2026-10-23T07:02:15.488289925Z",
+            "Action": "pass",
+            "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+            "Elapsed": 2.352
+          }
+        ]
+      }
+    },
+    {
+      "label": "Final exact-test old-script removal control",
+      "argv": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestCerberusMusic(CancelledCheckpointRetainsPublishedOccurrence|CommittedCheckpointRetiresOnlyAfterRetry|PendingCheckpointKeepsQueuedAndFrozenStartThroughReopen)$",
+        "-count=1",
+        "-timeout",
+        "90s",
+        "-json"
+      ],
+      "production_override": "Only v2/internal/game/scripts/cerberus_vae_iii.js restored to frozen intake; final tests and Go comment kept. Candidate script restored before production build.",
+      "artifact_environment": {
+        "D1_CERBERUS_CHECKPOINT_MUSIC_RUNTIME": "/mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/cerberus-vae-iii/final-control-cancelled-writer.json",
+        "D1_CERBERUS_PENDING_MUSIC_RUNTIME_DIR": "/mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/cerberus-vae-iii/final-control-pending-writers"
+      },
+      "source_hashes": "final-control-source.sha256",
+      "output": "final-removal-control.jsonl.gz",
+      "result": {
+        "sha256": "afd9298ca2fe0e28d0dd870b89350071ee7751f5f1c3e449e19e09c247775785",
+        "top_level_tests": 3,
+        "tests_and_subtests": 5,
+        "failures": [
+          "TestCerberusMusicCancelledCheckpointRetainsPublishedOccurrence",
+          "TestCerberusMusicCommittedCheckpointRetiresOnlyAfterRetry",
+          "TestCerberusMusicPendingCheckpointKeepsQueuedAndFrozenStartThroughReopen/queued",
+          "TestCerberusMusicPendingCheckpointKeepsQueuedAndFrozenStartThroughReopen/partial-write",
+          "TestCerberusMusicPendingCheckpointKeepsQueuedAndFrozenStartThroughReopen",
+          "github.com/kallsyms/ad-astra/v2/internal/bap"
+        ],
+        "packages": [
+          {
+            "Time": "2026-10-23T07:04:44.030464298Z",
+            "Action": "fail",
+            "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+            "Elapsed": 1.808
+          }
+        ]
+      }
+    },
+    {
+      "label": "Plain production build after final script restoration",
+      "argv": [
+        "go",
+        "build",
+        "-o",
+        "/tmp/d1-strike-second-pass-20261022/cerberus-vae-iii/d1-v2-server",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "exit_code": 0,
+      "output": "production-build-final.log",
+      "binary": {
+        "path": "/tmp/d1-strike-second-pass-20261022/cerberus-vae-iii/d1-v2-server",
+        "sha256": "41c5602e9b24521c5719fd83b6d58f57bc0f480c750298d7b99d508cd58f9711"
+      }
+    }
+  ],
+  "all_run_results": "test-summary.json",
+  "baseline_and_intermediate_runs": {
+    "intake": "20 production top-level tests /101 including subtests. No new policy tests or report driver counted.",
+    "old-policy-controls": "Initial cancellation/committed failures discriminated early stop; queued cases had invalid fixture clock reset10000->500 and are not accepted as proof.",
+    "old-policy-controls-2": "Canonical F12 clock retained; five top-level/seven with subtests includes the unchanged prior runtime driver. Modern-hold positives fail for marker255; legacy immediate respawn and normal driver pass.",
+    "candidate-tests": "25 top-level/108 all pass, before final frozen-age and replacement authority assertion strengthening.",
+    "final-tests": "Final production code and final tests.25 top-level includes24 production tests plus remote-only report driver.108 with subtests; zero failures."
+  },
+  "driver": {
+    "source": "progress_logs/2026-10-22-music-trigger-pass/cerberus-vae-iii/full-mission-runtime_test.go.txt",
+    "archive_path": "v2/internal/bap/cerberus_second_pass_driver_test.go",
+    "sha256": "cbdae352acba1f8aa3f8088c612b2e2c2364aea3518747f6b20d104cfaf34be4",
+    "production_tree_added": false,
+    "intake_output_run": "old-policy-controls-2",
+    "final_output_run": "final-tests",
+    "byte_identical_runtime": true,
+    "runtime_sha256": "5cffc08add2f54c93aaea285c700224723308b6870a0a35ffc65021ac1416d87",
+    "steps": 31,
+    "checks": 7,
+    "clock_kind": "synthetic_contract_step_not_retail_time"
+  },
+  "writer_artifacts": {
+    "candidate": [
+      "final-cancelled-writer.json",
+      "final-pending-writers/queued.json",
+      "final-pending-writers/partial-write.json"
+    ],
+    "counterfactual": [
+      "final-control-cancelled-writer.json",
+      "final-control-pending-writers/queued.json",
+      "final-control-pending-writers/partial-write.json"
+    ],
+    "content": "Complete actual decoded presentation/population observations and final script state. Counterfactuals stop at first failed assertion."
+  },
+  "proof_boundaries": [
+    "C1 actual native-shaped F1 quota and F12 serving ingress; server checkpoint-target qualification supplied as an explicit premise, not retailC12 replay.",
+    "Queue isolation uses declared earned quota event before projection; actual projector/writer failure, persisted VM reopen and registered adapterResume remain real.",
+    "Partial writer fixture rejects the selected write with io.ErrClosedPipe; it does not simulate an unknown byte boundary inside a packet.",
+    "Primary replacement compares all retained F1/F2 authority and exact music state/age, normalizing only constructorReset.",
+    "Existing terminal/reward-intent driver proves once-only script intent; no new inventory/native reward acceptance."
+  ],
+  "oracle_integrity": {
+    "intake_evidence_hashes_rechecked": true,
+    "unchanged_owned_sources_rechecked": true,
+    "trusted_voice_coverage_sha256": "a9f885c6ef782f37e5384ca0b0d244484b836bd57eee71a34372fed80221d852",
+    "ledger_or_coverage_changes": false
+  },
+  "feedback": {
+    "feedback-intake-music": {
+      "controller_output_counts": {
+        "not_scored_identity_unresolved": 162,
+        "compatible_controller_emitted": 3
+      },
+      "timing_status": "No video-to-capture or video-to-driver clock registration supplied; no timing score computed."
+    },
+    "feedback-final-music": {
+      "controller_output_counts": {
+        "not_scored_identity_unresolved": 162,
+        "compatible_controller_emitted": 3
+      },
+      "timing_status": "No video-to-capture or video-to-driver clock registration supplied; no timing score computed."
+    },
+    "feedback-final-voice": {
+      "controller_output_counts": {
+        "not_scored_identity_unresolved": 66,
+        "compatible_controller_emitted": 2,
+        "missing_compatible_controller_output": 1
+      },
+      "timing_status": "No video-to-capture or video-to-driver clock registration supplied; no timing score computed."
+    }
+  },
+  "changes_versus_corroboration": {
+    "runtime_correction": "Retain cue1 during modern proposed checkpoint; preserve legacy immediate interruption and committed retry release.",
+    "comment_correction": "Shared predicate/highest eligible semantics; allowed mask12 retained.",
+    "corroboration": "Population authority retention, full scoped source families and ordinary flow.",
+    "rejected_additions": "No unqualified F2/transports, arbitrary reinforcement schedule, health mask transition, concurrent Ghost/Zavala or fitted delay."
+  },
+  "source_snapshot": {
+    "format_version": 1,
+    "created_utc": "2026-10-23T07:10:30Z",
+    "archive": "/mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/cerberus-vae-iii/final-tested-source.tgz",
+    "archive_bytes": 29802865,
+    "archive_sha256": "a9e7c46d22eda2628431956a46deb5dbc7fa39ea491707eaae120cb2561dfdf7",
+    "manifest_sha256": "bc34aaf6d13d64cc1a9f08b24261cb08ae61fb3abe11c470480528f4b88dcac9",
+    "verified_files": 3797,
+    "verification": "Read every archived member and compared its SHA-256 and size with exact tested source manifest; no scratch removed.",
+    "source_changes": [
+      {
+        "path": "v2/internal/bap/cerberus_music_checkpoint_test.go",
+        "kind": "added",
+        "sha256": "61b4784be8a7e8e6062d8b111a246bf9eaea36ce5fa24a54e5f6b092ee25e41d"
+      },
+      {
+        "path": "v2/internal/bap/cerberus_music_trigger_test.go",
+        "kind": "modified",
+        "sha256": "c69f776dcaa0ba82141e6e3bd17a1b0c840221d60e6db526841ec9250f3994e2"
+      },
+      {
+        "path": "v2/internal/bap/cerberus_second_pass_driver_test.go",
+        "kind": "added",
+        "sha256": "cbdae352acba1f8aa3f8088c612b2e2c2364aea3518747f6b20d104cfaf34be4"
+      },
+      {
+        "path": "v2/internal/bap/cerberus_vae_iii.go",
+        "kind": "modified",
+        "sha256": "e8ce6855ff0c7f18087974d39436d96db197cf25ddad3b88059bc2d3bc748c7f"
+      },
+      {
+        "path": "v2/internal/game/scripts/cerberus_vae_iii.js",
+        "kind": "modified",
+        "sha256": "db59f389150f649adf8e5520634f243e2eaeb208afb03c83d69377de29a53a72"
+      }
+    ],
+    "source_deletions": [],
+    "plain_build_binary": {
+      "path": "/tmp/d1-strike-second-pass-20261022/cerberus-vae-iii/d1-v2-server",
+      "sha256": "41c5602e9b24521c5719fd83b6d58f57bc0f480c750298d7b99d508cd58f9711"
+    }
+  },
+  "limits": [
+    "No native retail Cerberus F5 playback, audible selection or video/driver clock registration.",
+    "Two source recordings are PS3-era, exact1.24 parity unproved.",
+    "EndingGhost producer/queue and exact optional actor/transport lifetimes remain unresolved.",
+    "Focused offline checks only; root owns full coherent integration."
+  ]
+}

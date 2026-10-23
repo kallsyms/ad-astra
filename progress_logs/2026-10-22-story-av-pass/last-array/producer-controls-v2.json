@@ -1,0 +1,52 @@
+{
+  "runs": [
+    {
+      "label": "prior-producer-runtime",
+      "reused_immutable": true,
+      "log_sha256": "1abbf02a579c93c6fcb5f785ab3705f9f69121de0c01d5766061a1314aed2f05"
+    },
+    {
+      "label": "constructor-route-removed-control-v2",
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "./v2/internal/bap",
+        "-run",
+        "^TestLastArrayAVFiniteSourceCohortsAndEarnedOutdoorRelease$",
+        "-count=1",
+        "-v",
+        "-timeout=90s"
+      ],
+      "exit_code": 1,
+      "log_sha256": "4c95d7d182cedc0ac7274c1dddffcd25275c123d7932ded0eb33900058ab3b1b",
+      "expected_failure": "private admission omitted constructor corridor cohort",
+      "expected_failure_observed": true
+    },
+    {
+      "label": "post-tap-rearm-removed-control-v2",
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "./v2/internal/bap",
+        "-run",
+        "^TestLastArrayAVFiniteSourceCohortsAndEarnedOutdoorRelease$",
+        "-count=1",
+        "-v",
+        "-timeout=90s"
+      ],
+      "exit_code": 1,
+      "log_sha256": "1c2aea7455eaa0588e3004c5719234e63acdf4baa0db4b26b40a4e3c326f2ce9",
+      "expected_failure": "pre-tap monitor occurrence borrowed later eligibility",
+      "expected_failure_observed": true
+    }
+  ],
+  "source_restored_exact": true,
+  "restored_hashes": {
+    "v2/internal/bap/last_array.go": "42a2664da2527eebd70f640cf35ff77141d194830c4b2bd2b626acc512687d31",
+    "v2/internal/bap/last_array_population.go": "823bdee51a92bd4ca8733e3cc94af019bcf0f55f34456086b5bcd8a6489dba59",
+    "v2/internal/game/scripts/last_array.js": "1ca567fafde6df80d5177cc4ad9d288b2dea0760693c86ef387bb94b96fa9cc7",
+    "v2/internal/game/last_array_definition.go": "2348fa756117d699b77161c6a679b2969c7403606c55d7dfa2f7d98062142158"
+  }
+}

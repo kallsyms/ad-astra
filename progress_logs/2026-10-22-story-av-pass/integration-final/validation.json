@@ -1,0 +1,71 @@
+{
+  "scope": "Offline final coherent story pass; no new RPCS3, PostgreSQL or inventory browser run; no commit/push",
+  "checks": [
+    {
+      "name": "go-tests",
+      "command": [
+        "go",
+        "test",
+        "./...",
+        "-count=1",
+        "-json"
+      ],
+      "exit_code": 0,
+      "seconds": 421.6748332977295,
+      "log_sha256": "0892e9b1c3c0d8e9aeabef86a0a8e438d671433d4a98ea82d733cc6a6c159182"
+    },
+    {
+      "name": "build",
+      "command": [
+        "go",
+        "build",
+        "-o",
+        "/tmp/d1-story-av-20261022/integration-final/d1-v2-server",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "exit_code": 0,
+      "seconds": 1.836082935333252,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "staticcheck",
+      "command": [
+        "go",
+        "run",
+        "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+        "./..."
+      ],
+      "exit_code": 0,
+      "seconds": 53.702783823013306,
+      "log_sha256": "793a3e0c17c4233450a49601ab74d5dbc47a6d940eb7777d480e1337cb29dd60"
+    }
+  ],
+  "go_results": {
+    "package_skip": 10,
+    "test_pass": 10874,
+    "top_level_pass": 3467,
+    "package_pass": 31,
+    "test_skip": 2,
+    "top_level_skip": 2
+  },
+  "skipped_tests": [
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/accountservice",
+      "test": "TestInventoryBrowserFixture"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/db",
+      "test": "TestIndependentAccountsCanWriteConcurrently"
+    }
+  ],
+  "tested_source_count": 3795,
+  "current_code_testdata_count": 2574,
+  "current_code_testdata_matches_tested": true,
+  "source_unchanged_during_run": true,
+  "gofmt": {
+    "files": 1957,
+    "exit_code": 0,
+    "unformatted": [],
+    "stderr": ""
+  }
+}

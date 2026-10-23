@@ -1,0 +1,30 @@
+{
+  "status": "pass",
+  "command": "GOMAXPROCS=4 GOCACHE=/home/nickgregory/.cache/go-build GOTMPDIR=/tmp/d1-story-av-20261022/heroes-return/go-tmp go test ./v2/internal/bap -run '^Test(HeroReturn|MissionCinematic|NativeCinematicResult)' -count=1 -json",
+  "top_level": 14,
+  "test_cases": 18,
+  "passes": [
+    "TestHeroReturnDeclaredSourceCoverage",
+    "TestHeroReturnInstalledCinematicSource",
+    "TestHeroReturnClientRequestedResource",
+    "TestHeroReturnColdStatesAndTerminalShape",
+    "TestHeroReturnNormalAdmissionAndOwnedRetirement",
+    "TestHeroReturnFailedRetirementWriteRetainsWholeReceipt",
+    "TestNativeCinematicResultWaitsForWholeWriteAndRetriesOriginalQuestDecision",
+    "TestNativeCinematicResultReplacementReframesOnlyTransport/same_world",
+    "TestNativeCinematicResultReplacementReframesOnlyTransport/other_character",
+    "TestNativeCinematicResultReplacementReframesOnlyTransport/other_world",
+    "TestNativeCinematicResultReplacementReframesOnlyTransport/missing_occurrence",
+    "TestNativeCinematicResultReplacementReframesOnlyTransport",
+    "TestMissionCinematicLoadMovieAndRetirement",
+    "TestMissionCinematicFailedLoadAndReturnReset",
+    "TestMissionCinematicCurrentBeforeLoadCommitResetsPlayer",
+    "TestMissionCinematicRetirementAfterFailedActivationPrefix",
+    "TestMissionCinematicUnresolvedDefinitionChangesNoAuthority",
+    "TestMissionCinematicRejectsForeignSceneAndFreshReplacement"
+  ],
+  "failures": [],
+  "jsonl_sha256": "fb0296f06de1ff3a4ea96717a0cbd2a458913c48aa3231e1ef2e8e59f6614a34",
+  "jsonl_bytes": 47151,
+  "gzip_sha256": "2ff2e2a6903496436b9478436380ef8b82ad75778c2deaeb3109cf5d72b26e12"
+}

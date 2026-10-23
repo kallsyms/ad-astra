@@ -1,0 +1,225 @@
+{
+  "evidence_status": "Previous chunk model output, not independently verified ground truth. Re-evaluate inferred map IDs and causal explanations against current imagery.",
+  "last_location": {
+    "time_seconds": 1109,
+    "region": "Tower Plaza, The Last City, Earth (HUD banner at 1086\u20131092)",
+    "map_bubble": null,
+    "visible_landmarks": [
+      "Domed entrance under the central white spire with flanking side stairs",
+      "Waypoint diamond at the entrance",
+      "Blue-and-white pillar kiosk and crate at right with a character tagged 'Duffy'",
+      "Upper paved courtyard above the central wide stairs"
+    ],
+    "player_xyz": null,
+    "uncertainty": [
+      "Not part of the mission atlas, so no bubble or XYZ applies.",
+      "The player has not yet visibly entered the Hall of Guardians."
+    ]
+  },
+  "recent_events": [
+    {
+      "id": "e07",
+      "start_seconds": 1037,
+      "end_seconds": 1084,
+      "kind": "loading",
+      "description": "The quest notice is gone. The black screen with the animated hex glyph continues for about 48 more seconds.",
+      "evidence_frames": [
+        1037,
+        1045,
+        1055,
+        1065,
+        1075,
+        1084
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The long duration may reflect matchmaking or a social-space instance join rather than asset loading alone."
+      ]
+    },
+    {
+      "id": "e08",
+      "start_seconds": 1085,
+      "end_seconds": 1085,
+      "kind": "environment",
+      "description": "The view fades in on the Tower plaza through a bright white haze, which looks like a spawn or transmat effect. Behind the haze are the round plaza inlay, wide stairs and the domed doorway of the spired structure. A small red waypoint marker sits on the stairs.",
+      "evidence_frames": [
+        1085
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "Calling the haze a transmat-in effect is an inference from how it looks."
+      ]
+    },
+    {
+      "id": "e09",
+      "start_seconds": 1086,
+      "end_seconds": 1087,
+      "kind": "objective",
+      "description": "Gameplay begins in third person. The Guardian now wears grey armor with a red scarf and carries a rifle on their back. A region banner reads 'TOWER PLAZA', and at 1087 'THE LAST CITY, EARTH'. A green diamond waypoint floats over the top of the stairs, and the HUD bottom shows '2' with a bar.",
+      "evidence_frames": [
+        1086,
+        1087
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The armor differs from the tan suit in the cinematic, so the cinematic used a scripted or default appearance.",
+        "The green diamond is probably the 'Speak to Zavala' waypoint. Nothing on screen labels it."
+      ]
+    },
+    {
+      "id": "e10",
+      "start_seconds": 1088,
+      "end_seconds": 1092,
+      "kind": "movement",
+      "description": "The player turns the camera left and walks past the planters and lawn to the railing on the plaza's left side. From there they see the city, the Traveler sphere and a parked jumpship at the railing. The waypoint stays at screen edge, and the 'TOWER PLAZA' banner stays up.",
+      "evidence_frames": [
+        1088,
+        1089,
+        1090,
+        1091,
+        1092
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Whether the jumpship is the player's own landed ship or decoration is not established."
+      ]
+    },
+    {
+      "id": "e11",
+      "start_seconds": 1093,
+      "end_seconds": 1096,
+      "kind": "movement",
+      "description": "The player turns back and walks across the circular plaza toward the wide central stairs. The region banner has gone. Name tags appear above figures at the top of the stairs, which suggests other players or NPCs.",
+      "evidence_frames": [
+        1093,
+        1094,
+        1095,
+        1096
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The tags are too small to read at this resolution."
+      ]
+    },
+    {
+      "id": "e12",
+      "start_seconds": 1097,
+      "end_seconds": 1100,
+      "kind": "movement",
+      "description": "The player climbs the wide stairs to an upper paved courtyard. A kiosk with a screen is on the left and a blue-and-white pillar kiosk on the right. Several characters are gathered there, and the waypoint is ahead toward the domed entrance.",
+      "evidence_frames": [
+        1097,
+        1098,
+        1099,
+        1100
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e13",
+      "start_seconds": 1101,
+      "end_seconds": 1105,
+      "kind": "movement",
+      "description": "The player crosses the courtyard toward the domed entrance under the central spire, passing the pillar kiosk on the right. Name tags are partly legible, for example '...Verbo' near the kiosk, and the characters there look like other players. A small flying object crosses at 1103.",
+      "evidence_frames": [
+        1101,
+        1102,
+        1103,
+        1104,
+        1105
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The tags are only partly readable, and player names are not needed for trigger reconstruction."
+      ]
+    },
+    {
+      "id": "e14",
+      "start_seconds": 1106,
+      "end_seconds": 1109,
+      "kind": "movement",
+      "description": "The player keeps walking straight toward the domed entrance and its flanking stairs. A character tagged 'Duffy' stands by a crate at right. The waypoint diamond sits at the entrance, which is consistent with the Hall of Guardians lying beyond it. The clip ends mid-walk.",
+      "evidence_frames": [
+        1106,
+        1107,
+        1108,
+        1109
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "That the domed entrance leads to the Hall of Guardians is inferred from the waypoint direction and the objective text."
+      ]
+    }
+  ],
+  "recent_movement": [
+    {
+      "start_seconds": 1085,
+      "end_seconds": 1087,
+      "description": "Spawn-in on the lower circular plaza, facing the central wide stairs and the domed entrance.",
+      "region": "Tower Plaza, The Last City, Earth (HUD banner)",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        1085,
+        1086,
+        1087
+      ],
+      "uncertainty": [
+        "The region is set by the HUD banner. No map bubble applies."
+      ]
+    },
+    {
+      "start_seconds": 1088,
+      "end_seconds": 1092,
+      "description": "Short detour left across the lawn to the outer railing overlooking the city and Traveler, next to a parked jumpship.",
+      "region": "Tower Plaza",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        1088,
+        1090,
+        1091,
+        1092
+      ],
+      "uncertainty": [
+        "Distances cannot be measured from the frames."
+      ]
+    },
+    {
+      "start_seconds": 1093,
+      "end_seconds": 1109,
+      "description": "The player returns over the circular plaza, climbs the central stairs (1097\u20131099) and walks across the upper courtyard past the vendor kiosks toward the domed entrance under the spire, following the waypoint.",
+      "region": "Tower Plaza",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        1093,
+        1096,
+        1098,
+        1100,
+        1104,
+        1109
+      ],
+      "uncertainty": [
+        "The player is still outdoors at the end of the clip and has not visibly entered the hall."
+      ]
+    }
+  ],
+  "unresolved": [
+    "Whether the 'A Titan Rises' step advance is tied to guardian mission completion (for example the tv_mission01_complete or tv_mission02_complete records in map -1) or to first Tower arrival. Those records were not inspected for linkage, and the timing does not discriminate.",
+    "What makes up the roughly 86-second black load (998\u20131084): destination load, matchmaking or instance join.",
+    "Whether the armor change between the cinematic (tan suit) and gameplay (grey armor) reflects a scripted cinematic appearance or an equipment change during loading.",
+    "What triggers the Tower arrival cinematic, carried forward from the previous chunk.",
+    "Whether the next step (speaking to Zavala) happens. Outside this interval."
+  ]
+}

@@ -1,0 +1,152 @@
+{
+  "format_version": 1,
+  "activity_index": 179,
+  "kind": "shrine-oryx",
+  "selection": "dd37b123/648999f4",
+  "status": "offline_complete_pending_root_review",
+  "production_unchanged": true,
+  "change_classification": "New content-boundary regression and current documentation evidence qualification only.",
+  "working_directory": "a3950x:/tmp/d1-mission-second-pass-20261023/shrine-oryx/source",
+  "commands": [
+    {
+      "name": "baseline",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestShrineOryxSecondPass|^TestShrineOryxAVRuntimeLedger$",
+        "-count=1",
+        "-v"
+      ],
+      "returncode": 0,
+      "log": "baseline.log.gz",
+      "result": "PASS: existing production passes new native ending boundary and frozen runtime checks.",
+      "environment": {
+        "GOMAXPROCS": "2",
+        "GOCACHE": "/home/nickgregory/.cache/go-build",
+        "GOTMPDIR": "/tmp/d1-mission-second-pass-20261023/shrine-oryx/go-tmp"
+      }
+    },
+    {
+      "name": "control-wrong-ending",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestShrineOryxSecondPass|^TestShrineOryxAVRuntimeLedger$",
+        "-count=1",
+        "-v"
+      ],
+      "returncode": 1,
+      "log": "control-wrong-ending.log.gz",
+      "result": "Expected FAIL: four event-relative early ending assertions; frozen runtime driver still PASS.",
+      "environment": {
+        "GOMAXPROCS": "2",
+        "GOCACHE": "/home/nickgregory/.cache/go-build",
+        "GOTMPDIR": "/tmp/d1-mission-second-pass-20261023/shrine-oryx/go-tmp"
+      }
+    },
+    {
+      "name": "final-focused",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "./v2/internal/game",
+        "./v2/internal/db",
+        "./v2/internal/investment",
+        "-run",
+        "ShrineOryx|EarthMoonPresentation|EarthMoonRespawnRestriction|TestAllStoryMissionPoliciesAtCompletionBoundary/shrine-oryx|TestMainStoryCreditsMatchIndependentExistingQuestObjectives/shrine-oryx",
+        "-count=1",
+        "-v"
+      ],
+      "returncode": 0,
+      "log": "final-focused.log.gz",
+      "result": "PASS: 218 cases / 54 top-level, zero failures.",
+      "environment": {
+        "GOMAXPROCS": "2",
+        "GOCACHE": "/home/nickgregory/.cache/go-build",
+        "GOTMPDIR": "/tmp/d1-mission-second-pass-20261023/shrine-oryx/go-tmp"
+      }
+    },
+    {
+      "name": "plain-build",
+      "command": [
+        "go",
+        "build",
+        "-o",
+        "/tmp/d1-mission-second-pass-20261023/shrine-oryx/d1-v2-server",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "returncode": 0,
+      "log": "plain-build.log.gz",
+      "result": "PASS on exact restored source.",
+      "environment": {
+        "GOMAXPROCS": "2",
+        "GOCACHE": "/home/nickgregory/.cache/go-build",
+        "GOTMPDIR": "/tmp/d1-mission-second-pass-20261023/shrine-oryx/go-tmp"
+      }
+    }
+  ],
+  "control_manifest": "control-wrong-ending.json",
+  "control_restored_exact": true,
+  "source_proof": "final-source-pins.json",
+  "patch": "changes.patch",
+  "bundle": "changed-files.tar.gz",
+  "docs_lease": "Exact notes/shrine-oryx-populations.md, solely qualify predeployment music evidence and preserve historical native scope; separate docs.patch/docs-pins.json.",
+  "fixed_oracles": {
+    "progress_logs/2026-10-22-story-av-pass/shrine-oryx/audio-ledger.json.gz": "277981e727da57d0497beb729e181156822facdc525e4ed74ff350c7bfadd728",
+    "progress_logs/2026-10-22-story-av-pass/shrine-oryx/covered-controllers.json": "232beb406422c608e5ac7ae08e611f767e973bf35b36c2444fb7a46cf814275a",
+    "progress_logs/2026-10-22-story-av-pass/shrine-oryx/after.json": "afa22e642a7b8fdc3d665eec886121e2886211d3b1928974434ecc39a619f351",
+    "progress_logs/2026-10-22-story-av-pass/shrine-oryx/reviews.json": "14ecb32e1464a1fc330b05fc9b0be2c1019c966c22ff0a78f973391c5c6ae27e",
+    "v2/internal/bap/testdata/shrine-oryx-core-terminal.json": "2fec8e00f5f05f4621a549380364e728f7bec48e94d95cfc372422be93cd67f4",
+    "v2/internal/bap/shrine_oryx_av_test.go": "a9974ffa33f9ecb5b229fe933f4aef68858f8df263cd0a3f7c4ae5d67ab021de",
+    "v2/internal/bap/shrine_oryx_core_terminal_test.go": "2475a0285e912e1d63162d2b8731ab42209c8fa70ef47a8410a4c9d3f00f78fe",
+    "tools/encounter_audio_evidence.py": "cc2e126026e467c734e9ad88a1173d8c3fa167d27af9647626f8e1bba9e7c323"
+  },
+  "frozen_runtime": {
+    "prior_current_baseline_final_exactly_equal": true,
+    "steps_each": 22,
+    "F5_emissions_each": 347,
+    "comparison": "runtime-comparison.json",
+    "baseline": "baseline-ledger.json",
+    "final": "final-ledger.json",
+    "wrong_ending_steps_identical": true,
+    "positive_compatible_all_trials": 13,
+    "missing_all_trials": 0,
+    "weak_all_trials": 283,
+    "control_limit": "Aggregate compatibility still passes when ending14/outro2 move to Sardok death. New successful-writer event assertions catch the misorder.",
+    "clock_limit": "Reference-zero offsets and positive landmark intervals are distinct; no native/server/video registration or fitted timer."
+  },
+  "new_test": "v2/internal/bap/shrine_oryx_second_pass_test.go",
+  "writer_output": "ending-writer-comparison.json",
+  "native_oracle": {
+    "fixture": "v2/internal/bap/testdata/shrine-oryx-core-terminal.json",
+    "fixture_sha256": "2fec8e00f5f05f4621a549380364e728f7bec48e94d95cfc372422be93cd67f4",
+    "classification": "Original accepted October13 custom-server native core birth/terminal/removal; complete typed inputs retained. Rebase only selected-player keys as existing immutable helper specifies.",
+    "Sardok": "Independent Crota native terminal framing rebound counterfactually to source Shrine identities; not new retail Shrine capture.",
+    "prefix": "Existing typed travel/chamber/Ghost decoder-boundary premises, actual native startup."
+  },
+  "content_findings": [
+    "Corrected overstated predeployment music evidence; accepted best-effort producer preserved.",
+    "Boss death and later core terminal/removal own separate presentation/completion boundaries.",
+    "VO5 separately visible in pre-TTK B, but source transport/callback join remains unresolved.",
+    "F40 bound Sardok source reference confirmed without inventing task/status/argument or acknowledgement."
+  ],
+  "preserved": [
+    "All source catalogs and F1/F2 quotas/actors/optional support ownership",
+    "All source F5/F6/F11/F40 producers and music choices/age/secondary ending",
+    "Frigoris/chamber/Ghost/Sardok/core order and original native input oracles",
+    "Checkpoint/reentry, legacy recovery, rewards and quest policies"
+  ],
+  "limits": [
+    "No new production improvement or full retail parity claim.",
+    "No RPCS3, native rendering/audible timing or exact retail population acceptance.",
+    "Exact predeployment music eligibility/State, VO5/transport and F40 task producers remain unresolved.",
+    "No F1 array absence assertion or consumption-as-death/refill policy inference.",
+    "Root owns full integration checks and pinned staticcheck; no commit/push."
+  ],
+  "teardown": "All Go commands finished and build lane released. No emulator/server/assist started; owned source/temp/binary retained pending root acceptance."
+}

@@ -18,7 +18,7 @@ func ShadowCallDefinition() Definition {
 		Activity: "shadow-call", Source: AuthoredStrikeScript(fmt.Sprintf("var ShadowCallDurationMillis = %d;\n", ShadowCallDuration.Milliseconds()) + shadowCallSource),
 		Commands: []CommandCapability{
 			{Type: "objective.activate", Names: []string{"race", "failed", "complete"}},
-			{Type: "encounter.activate", Names: []string{"current", "finished"}},
+			{Type: "encounter.activate", Names: []string{"current", "finished", "music/0", "music/1", "music/2", "music/4"}},
 			{Type: "activity.stats", Names: []string{"current"}},
 			{Type: "activity.complete", Names: []string{"shadow-call"}},
 			{Type: "activity.results", Names: []string{"shadow-call"}},

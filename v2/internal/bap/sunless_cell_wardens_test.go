@@ -134,7 +134,7 @@ func TestSunlessSwordCompletionPreservesOnlyPendingEligibleNativeQuota(t *testin
 	if err != nil {
 		t.Fatal(err)
 	}
-	binding, generation, found := authoredStrikeQuestCombatant(scenes[24], core.MissionAuthority, 0x8f65f880)
+	binding, generation, found := authoredStrikeQuestCombatant(scenes[24], core.MissionAuthority, nil, 0x8f65f880)
 	if !found || binding.ID != "sq_blademaster0" || binding.RequireDeathWitness {
 		t.Fatal("terminal Warden incident lost unique current squad admission")
 	}

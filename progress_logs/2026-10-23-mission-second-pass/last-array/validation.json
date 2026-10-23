@@ -1,0 +1,174 @@
+{
+  "scope": "The Last Array169 second combined content pass",
+  "source_pins": "source-pins.json",
+  "build_environment": {
+    "GOMAXPROCS": "2",
+    "GOCACHE": "/home/nickgregory/.cache/go-build",
+    "GOTMPDIR": "/tmp/d1-mission-second-pass-20261023/last-array/go-tmp"
+  },
+  "run": {
+    "test_command": [
+      "go",
+      "test",
+      "-json",
+      "./v2/internal/bap",
+      "./v2/internal/game",
+      "-run",
+      "^TestLastArray|^TestLegacyLastArray|^TestEarthMoonRetail.*LastArray|^TestEarthMoonCheckpoint|^TestEarthMoonJulyLastArray|^TestStoryResume",
+      "-count=1",
+      "-v",
+      "-timeout=120s"
+    ],
+    "test_exit": 0,
+    "test_elapsed_seconds": 41.07871341705322,
+    "build_command": [
+      "go",
+      "build",
+      "-o",
+      "/tmp/d1-mission-second-pass-20261023/last-array/d1-v2-server",
+      "./v2/cmd/d1-v2-server"
+    ],
+    "build_exit": 0,
+    "build_elapsed_seconds": 0.303236722946167
+  },
+  "final_passed_cases": 92,
+  "final_top_level": 43,
+  "intake_passed_cases_including_report_exporter": 90,
+  "intake_behavior_cases": 89,
+  "controls": {
+    "controls": [
+      {
+        "control": "old-policy",
+        "command": [
+          "go",
+          "test",
+          "-json",
+          "./v2/internal/bap",
+          "-run",
+          "^TestLastArrayAVDefenseClearWritesOriginalMusicEndingBeforeReturn$/successful-writer$",
+          "-count=1",
+          "-v",
+          "-timeout=120s"
+        ],
+        "exit_code": 1,
+        "expected_failure": "retail controller transition count",
+        "expected_failure_observed": true,
+        "elapsed_seconds": 37.49860882759094,
+        "log_sha256": "aa1cdc8b58b9853d9ee2c13ad973c0175a0328bbabc41e2a03e9006684393764",
+        "mutant_source_hashes": {
+          "v2/internal/bap/last_array.go": "f812045996f1141ca03179c7a455f91378dee0c0f805970c67f043818f0771e9",
+          "v2/internal/bap/last_array_presentation.go": "f5a3ca086514e6b8c95bd734e23019195bbda9be908e2d54c5be73b7fb596ce7",
+          "v2/internal/game/scripts/last_array.js": "96291dbf4b1e68f9264d67a1b02556156efb88ddec6a83e4c60108baebd72779"
+        }
+      },
+      {
+        "control": "stop-before-active63",
+        "command": [
+          "go",
+          "test",
+          "-json",
+          "./v2/internal/bap",
+          "-run",
+          "^TestLastArrayAVDefenseClearWritesOriginalMusicEndingBeforeReturn$/successful-writer$",
+          "-count=1",
+          "-v",
+          "-timeout=120s"
+        ],
+        "exit_code": 1,
+        "expected_failure": "real script differs from retail anchor",
+        "expected_failure_observed": true,
+        "elapsed_seconds": 38.6382315158844,
+        "log_sha256": "826024063f276d8c28ec0bba4c1dd2ee01432cb897b88bd14196ebd0e17d0468",
+        "mutant_source_hashes": {
+          "v2/internal/bap/last_array.go": "f571ec6463e6d17f47c7cd0782efeb96b1b059dfa151af872fc5cb508df147f2",
+          "v2/internal/bap/last_array_presentation.go": "d98084a88e15940a2bbb8f5ed47f414d4a465e5aaca0328d5ef14049bdd843c7",
+          "v2/internal/game/scripts/last_array.js": "33ef123d20ad09c9ad70f55531880f7620c27a7392f623cfcbd68db338da9148"
+        }
+      },
+      {
+        "control": "finish-refresh-rearm",
+        "command": [
+          "go",
+          "test",
+          "-json",
+          "./v2/internal/bap",
+          "-run",
+          "^TestLastArrayAVDefenseClearWritesOriginalMusicEndingBeforeReturn$/successful-writer$",
+          "-count=1",
+          "-v",
+          "-timeout=120s"
+        ],
+        "exit_code": 1,
+        "expected_failure": "retained finish resurrected the music",
+        "expected_failure_observed": true,
+        "elapsed_seconds": 38.31583642959595,
+        "log_sha256": "3cf42401c2bbd405f412f0ab97aed7dc8c2667a75eb3b56033fbe86ccc281607",
+        "mutant_source_hashes": {
+          "v2/internal/bap/last_array.go": "f571ec6463e6d17f47c7cd0782efeb96b1b059dfa151af872fc5cb508df147f2",
+          "v2/internal/bap/last_array_presentation.go": "f5a3ca086514e6b8c95bd734e23019195bbda9be908e2d54c5be73b7fb596ce7",
+          "v2/internal/game/scripts/last_array.js": "b8f7cf48f46da3fac44c3ae38a477578a32f11b5a5d53093eacb58e51fa65ac4"
+        }
+      }
+    ],
+    "restored_exact": true,
+    "restored_source_hashes": {
+      "v2/internal/bap/last_array.go": "f571ec6463e6d17f47c7cd0782efeb96b1b059dfa151af872fc5cb508df147f2",
+      "v2/internal/bap/last_array_presentation.go": "d98084a88e15940a2bbb8f5ed47f414d4a465e5aaca0328d5ef14049bdd843c7",
+      "v2/internal/game/scripts/last_array.js": "b8f7cf48f46da3fac44c3ae38a477578a32f11b5a5d53093eacb58e51fa65ac4"
+    }
+  },
+  "frozen_audio_before_after": {
+    "not_scored_identity_unresolved": 959,
+    "possible_binding_emitted_unresolved_action_role": 8
+  },
+  "source_manifest": "b256eb048e97eb1690524e418d00b4aba56a5cec27da929d4d68de01d94d6235",
+  "gofmt_clean": true,
+  "diff_check_expected_exit": 1,
+  "diff_check_no_diagnostics": true,
+  "oracle_pins": {
+    "v2/internal/bap/testdata/retail-presentation/last-array-av-runtime.json": "e759ffb39f737f1de9f9dea5a88d94c3aac21b20dc371a890e5ace2608929fd8",
+    "v2/internal/bap/testdata/last-array-av-source.json": "c06cc63d0b26c67bd1653ca62b29cfab7dcb05e706db90b12ea571fec3458f8e",
+    "v2/internal/bap/testdata/last-array-av-fixed-source.json": "553cfdad4a4f6cbd382725bb2dc1e8f93a37a07635c1e375ac937d8a1088072f",
+    "tools/encounter_audio_evidence.py": "cc2e126026e467c734e9ad88a1173d8c3fa167d27af9647626f8e1bba9e7c323"
+  },
+  "reused_oracle_pins": {
+    "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/last-array/audio-ledger-reviewed.json.gz": "9a8915c60ee35ba351171c068c7957f78583b7143eedd37524f35676ee93569f",
+    "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/last-array/trusted-audio-coverage.json": "b25206652c5bec09da3309b6bdc3889f4602591f608683245229c3123b7da910",
+    "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/last-array/fixed-source-contract.json": "697f25a13c15a6bd625df5aba9f3a855f478028d400203427c0ed0c245b20cc4",
+    "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/last-array/music-cue1.xml": "948461415b513f2a9b1be2684df48fb7f547d63b847e0d7b30db8a010ddd9a16"
+  },
+  "capture_sha256": "b765d8e7d40af5b03039808da617b5117d952712ee64072533152b86b7727b4b",
+  "historical_correction": "Full capture positively supplies174 private field10 reports, including80 positive reports. Prior absence claim is false; canonical serving-generation probes remain distinct. No population policy changed.",
+  "not_run": [
+    "RPCS3",
+    "new Ghidra session",
+    "full Go/staticcheck/CI",
+    "commit/push"
+  ],
+  "final_new_test_run": {
+    "command": [
+      "go",
+      "test",
+      "-json",
+      "./v2/internal/bap",
+      "-run",
+      "^TestLastArrayAVDefenseClearWritesOriginalMusicEndingBeforeReturn$",
+      "-count=1",
+      "-v",
+      "-timeout=120s"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 37.95223379135132,
+    "scope": "Only informational test log limit string changed after the92-case full focused pass and unchanged production build."
+  },
+  "full_suite_predecessor_only_difference": "The new test informational limit string says captured11-tick delay instead of captured interval. Production and assertions are identical.",
+  "full_suite_predecessor_manifest_sha256": "48eb7b97aa8d7454c0bbee857755f54a641b1e9caed233854b882d0b037198a2",
+  "final_new_test_manifest_sha256": "b256eb048e97eb1690524e418d00b4aba56a5cec27da929d4d68de01d94d6235",
+  "production_matches_full_suite_build_and_controls": true,
+  "local_patch_check": {
+    "command": "git apply --check progress_logs/2026-10-23-mission-second-pass/last-array/source.patch",
+    "exit_code": 0,
+    "scope": "Read-only check before root applied the five-file patch."
+  },
+  "local_bundle_and_applied_source_pins_verified": true
+}

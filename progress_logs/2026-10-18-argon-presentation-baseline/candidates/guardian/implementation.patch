@@ -1,0 +1,246 @@
+--- a/v2/internal/bap/guardian_combat.go
++++ b/v2/internal/bap/guardian_combat.go
+@@ -42,9 +42,11 @@
+ 	{0xfc0e45a3, 29, 118}: "corridor-second-enemies",
+ 	{0xfc0e45a3, 29, 111}: "corridor-third-enemies",
+ 	{0xfc0e45a3, 29, 112}: "corridor-fourth-enemies",
++	{0xfc0e45a3, 29, 113}: "bridge-approach",
+ 	{0xfc0e45a3, 29, 104}: "tripmine-approach",
+ 	{0xfc0e45a3, 29, 115}: "tripmine-encounter",
+ 	{0xfc0e45a3, 29, 116}: "tripmine-reinforcements",
++	{0x3c2f5ed5, 29, 55}:  "drone-end",
+ 	{0xfc0e45a3, 29, 106}: "breach-exit-enemies",
+ 	{0xfc0e45a3, 29, 119}: "breach-exit",
+ 	{0x992bb471, 29, 38}:  "divide-objective",
+--- a/v2/internal/bap/guardian_effect_commands.go
++++ b/v2/internal/bap/guardian_effect_commands.go
+@@ -1,6 +1,7 @@
+ package bap
+ 
+ import "fmt"
++
+ func guardianEffectCommands(effect string) ([]storySensorCommand, error) {
+ 	switch effect {
+ 	case "outside":
+@@ -22,6 +23,11 @@
+ 		for i := 1; i <= 22; i++ {
+ 			commands = append(commands, storySensorCommand{Registry: 0xecf574b5, Name: fmt.Sprintf("pigeon_%d", i), Family: 4, State: ObjectInitialState{Enabled: true}})
+ 		}
++		commands = append(commands,
++			primarySequenceCommand(0x3c2f5ed5, "seq_d_o1_10", 0),
++			primarySequenceCommand(0x3c2f5ed5, "seq_drone_1", 0),
++			primarySequenceCommand(0x3c2f5ed5, "seq_m_cue1", 0, 0x00000001),
++		)
+ 		return commands, nil
+ 	case "ready":
+ 		return []storySensorCommand{
+@@ -98,6 +104,9 @@
+ 						Target: SensorReference{Registry: 0x992bb471,
+ 							Family: 44,
+ 							Index:  65}})}},
++			primarySequenceCommand(0x3c2f5ed5, "seq_d_o2_10", 0),
++			primarySequenceCommand(0x3c2f5ed5, "seq_drone_2", 0),
++			primarySequenceCommand(0x3c2f5ed5, "seq_m_cue1", 0, 0x00000003),
+ 		}, nil
+ 	case "enemy-introduction":
+ 		return []storySensorCommand{
+@@ -287,6 +296,9 @@
+ 				Family: 40,
+ 				State: PerformanceSensorState{Arguments: resourcePointer([]PerformanceArgument{{Unknown00: EmptyDefinitionHash,
+ 					Unknown04: 0xc9b0910d}})}},
++			primarySequenceCommand(0x3c2f5ed5, "seq_d_o2_20", 0),
++			primarySequenceCommand(0x3c2f5ed5, "seq_d_o2_30", 0),
++			primarySequenceCommand(0x3c2f5ed5, "seq_drone_3", 0),
+ 		}, nil
+ 	case "encounter-object-response":
+ 		return []storySensorCommand{
+@@ -367,6 +379,8 @@
+ 				Family: 40,
+ 				State: PerformanceSensorState{Arguments: resourcePointer([]PerformanceArgument{{Unknown00: EmptyDefinitionHash,
+ 					Unknown04: 0x100e2b1d}})}},
++			stopSequenceCommand(0x3c2f5ed5, "seq_d_o2_30"),
++			primarySequenceCommand(0x3c2f5ed5, "seq_d_o2_40", 0),
+ 		}, nil
+ 	case "ghost-scene-1":
+ 		return []storySensorCommand{
+@@ -423,6 +437,7 @@
+ 						Channel2Revision:          0,
+ 						Channel2ImmediateRevision: 0,
+ 						Channel2Target:            0.0}}}}},
++			primarySequenceCommand(0x3c2f5ed5, "seq_d_o2_50", 0),
+ 		}, nil
+ 	case "ghost-response":
+ 		return []storySensorCommand{
+@@ -452,6 +467,7 @@
+ 						Family: 44,
+ 						Index:  66}}},
+ 			{Registry: 0xfc0e45a3, Name: "ho_ghostlight", Family: 24, State: HolderSensorState{Unknown00: false, Unknown04: 0, Filter: nullSensorReference()}},
++			primarySequenceCommand(0x3c2f5ed5, "seq_m_cue1", 0, 0x00000007),
+ 		}, nil
+ 	case "lights-1":
+ 		return []storySensorCommand{
+@@ -535,6 +551,7 @@
+ 				Family: 40,
+ 				State: PerformanceSensorState{Arguments: resourcePointer([]PerformanceArgument{{Unknown00: EmptyDefinitionHash,
+ 					Unknown04: 0xc9b0910d}})}},
++			primarySequenceCommand(0x3c2f5ed5, "seq_d_o2_70", 0),
+ 		}, nil
+ 	case "weapon-scene-1":
+ 		return []storySensorCommand{
+@@ -644,6 +661,7 @@
+ 						Unknown04: 0x7a3e66d9},
+ 					{Unknown00: EmptyDefinitionHash,
+ 						Unknown04: 0x5429fb79}})}},
++			primarySequenceCommand(0x3c2f5ed5, "seq_d_o2_80", 0),
+ 		}, nil
+ 	case "weapon-acquired":
+ 		return []storySensorCommand{
+@@ -747,6 +765,8 @@
+ 						Target: SensorReference{Registry: 0x992bb471,
+ 							Family: 44,
+ 							Index:  88}})}},
++			primarySequenceCommand(0x3c2f5ed5, "seq_d_o2_90", 0),
++			primarySequenceCommand(0x3c2f5ed5, "seq_m_cue1", 0, 0x0000000f),
+ 		}, nil
+ 	case "corridor-entry":
+ 		return []storySensorCommand{
+@@ -763,6 +783,7 @@
+ 		}, nil
+ 	case "corridor-approach":
+ 		return []storySensorCommand{
++			primarySequenceCommand(0x3c2f5ed5, "seq_d_o2_95", 0),
+ 		}, nil
+ 	case "corridor-first-enemies":
+ 		return []storySensorCommand{
+@@ -935,6 +956,20 @@
+ 						Entries: []*ActorCommand{&ActorCommand{Key: ActorHashCommand{Unknown00: 0x4ecfa2f9},
+ 							Value: ActorEmptyValue{Schema: 0x808007b3}}}}},
+ 				Restart: true},
++			primarySequenceCommand(0x3c2f5ed5, "seq_m_cue1", 0, 0x0000001f),
++			primarySequenceCommand(0x3c2f5ed5, "seq_d_o3_30", 0),
++			primarySequenceCommand(0x3c2f5ed5, "seq_d_o3_40", 0),
++			primarySequenceCommand(0x3c2f5ed5, "seq_d_o3_50", 0),
++		}, nil
++	case "bridge-approach":
++		return []storySensorCommand{
++			primarySequenceCommand(0x3c2f5ed5, "seq_d_o3_10", 0),
++		}, nil
++	case "drone-end":
++		return []storySensorCommand{
++			stopSequenceCommand(0x3c2f5ed5, "seq_drone_1"),
++			stopSequenceCommand(0x3c2f5ed5, "seq_drone_2"),
++			stopSequenceCommand(0x3c2f5ed5, "seq_drone_3"),
+ 		}, nil
+ 	case "tripmine-approach":
+ 		return []storySensorCommand{
+@@ -1306,9 +1341,15 @@
+ 						Entries: []*ActorCommand{&ActorCommand{Key: ActorHashCommand{Unknown00: 0x4ecfa2f9},
+ 							Value: ActorEmptyValue{Schema: 0x808007b3}}}}},
+ 				Restart: true},
++			primarySequenceCommand(0x3c2f5ed5, "seq_m_cue1", 0, 0x0000003f),
+ 		}, nil
+ 	case "breach-exit":
+ 		return []storySensorCommand{
++			primarySequenceCommand(0x3c2f5ed5, "seq_d_o3_20", 0),
++			stopSequenceCommand(0x3c2f5ed5, "seq_d_o3_30"),
++			stopSequenceCommand(0x3c2f5ed5, "seq_d_o3_40"),
++			stopSequenceCommand(0x3c2f5ed5, "seq_d_o3_50"),
++			primarySequenceCommand(0x3c2f5ed5, "seq_m_cue1", SequenceStoppedMarker, 0x0000003f),
+ 		}, nil
+ 	case "divide-objective":
+ 		return []storySensorCommand{
+@@ -1338,6 +1379,7 @@
+ 					Source:             nullSensorReference(),
+ 					Unknown4E4:         EmptyDefinitionHash,
+ 					Unknown4E8:         []uint32{}}},
++			primarySequenceCommand(0x3c2f5ed5, "seq_d_o4_30", 0),
+ 		}, nil
+ 	case "divide-introduction":
+ 		return []storySensorCommand{
+@@ -1354,6 +1396,7 @@
+ 					Unknown9C: []uint64{},
+ 					UnknownD0: 0}},
+ 			{Registry: 0x9243dffb, Name: "o_ketch_gantry", Family: 4, State: ObjectInitialState{Enabled: false, Source: nil, Arguments: []ObjectInitialArgument{}}},
++			primarySequenceCommand(0x3c2f5ed5, "seq_d_o4_40", 0),
+ 		}, nil
+ 	case "divide-entry":
+ 		return []storySensorCommand{
+@@ -1835,6 +1878,8 @@
+ 								0.0,
+ 								0.0,
+ 								0.0}}}}}},
++			primarySequenceCommand(0x3c2f5ed5, "seq_d_o4_45", 0),
++			primarySequenceCommand(0x3c2f5ed5, "seq_m_cue2", 0, 0x00000003),
+ 		}, nil
+ 	case "divide-reinforcements":
+ 		return []storySensorCommand{
+@@ -1919,6 +1964,8 @@
+ 						Target: SensorReference{Registry: 0x992bb471,
+ 							Family: 44,
+ 							Index:  60}})}},
++			primarySequenceCommand(0x3c2f5ed5, "seq_d_o5_10", 0),
++			primarySequenceCommand(0x3c2f5ed5, "seq_m_cue2", 0, 0x00000003),
+ 		}, nil
+ 	case "dock-entry":
+ 		return []storySensorCommand{
+@@ -2007,6 +2054,8 @@
+ 						Target: SensorReference{Registry: 0x992bb471,
+ 							Family: 44,
+ 							Index:  52}})}},
++			primarySequenceCommand(0x3c2f5ed5, "seq_d_o5_20", 0),
++			primarySequenceCommand(0x3c2f5ed5, "seq_m_cue2", 0, 0x00000007),
+ 		}, nil
+ 	case "dock-reinforcements":
+ 		return []storySensorCommand{
+@@ -2050,6 +2099,9 @@
+ 					Source:             nullSensorReference(),
+ 					Unknown4E4:         EmptyDefinitionHash,
+ 					Unknown4E8:         []uint32{}}},
++			primarySequenceCommand(0x3c2f5ed5, "seq_d_o5_30", 0),
++			primarySequenceCommand(0x3c2f5ed5, "seq_m_cue2", SequenceStoppedMarker, 0x00000007),
++			primarySequenceCommand(0x3c2f5ed5, "seq_m_ascent", 0),
+ 		}, nil
+ 	case "ship-cinematic":
+ 		return []storySensorCommand{
+--- a/v2/internal/bap/guardian_scene_commands.go
++++ b/v2/internal/bap/guardian_scene_commands.go
+@@ -1,4 +1,5 @@
+ package bap
++
+ func guardianPhaseEntryCommands(life ActivityLifetimeState) []storySensorCommand {
+ 	if life.Phase != ActivityLifetimeCinematic || life.PhaseHash != authoredPhaseHash("cosmo_m0_phase00_highway_intro") {
+ 		return nil
+@@ -155,6 +156,33 @@
+ 						Reference: nil,
+ 						Field2:    0,
+ 						Field3:    false}}}}},
++			primarySequenceCommand(0x3c2f5ed5, "seq_m_cue1", SequenceStoppedMarker, 0),
++			primarySequenceCommand(0x3c2f5ed5, "seq_m_cue2", SequenceStoppedMarker, 0),
++			stopSequenceCommand(0x3c2f5ed5, "seq_m_ascent"),
++			stopSequenceCommand(0x3c2f5ed5, "seq_d_o1_10"),
++			stopSequenceCommand(0x3c2f5ed5, "seq_d_o2_10"),
++			stopSequenceCommand(0x3c2f5ed5, "seq_d_o2_20"),
++			stopSequenceCommand(0x3c2f5ed5, "seq_d_o2_30"),
++			stopSequenceCommand(0x3c2f5ed5, "seq_d_o2_40"),
++			stopSequenceCommand(0x3c2f5ed5, "seq_d_o2_50"),
++			stopSequenceCommand(0x3c2f5ed5, "seq_d_o2_70"),
++			stopSequenceCommand(0x3c2f5ed5, "seq_d_o2_80"),
++			stopSequenceCommand(0x3c2f5ed5, "seq_d_o2_90"),
++			stopSequenceCommand(0x3c2f5ed5, "seq_d_o2_95"),
++			stopSequenceCommand(0x3c2f5ed5, "seq_d_o3_10"),
++			stopSequenceCommand(0x3c2f5ed5, "seq_d_o3_20"),
++			stopSequenceCommand(0x3c2f5ed5, "seq_d_o3_30"),
++			stopSequenceCommand(0x3c2f5ed5, "seq_d_o3_40"),
++			stopSequenceCommand(0x3c2f5ed5, "seq_d_o3_50"),
++			stopSequenceCommand(0x3c2f5ed5, "seq_d_o4_30"),
++			stopSequenceCommand(0x3c2f5ed5, "seq_d_o4_40"),
++			stopSequenceCommand(0x3c2f5ed5, "seq_d_o4_45"),
++			stopSequenceCommand(0x3c2f5ed5, "seq_d_o5_10"),
++			stopSequenceCommand(0x3c2f5ed5, "seq_d_o5_20"),
++			stopSequenceCommand(0x3c2f5ed5, "seq_d_o5_30"),
++			stopSequenceCommand(0x3c2f5ed5, "seq_drone_1"),
++			stopSequenceCommand(0x3c2f5ed5, "seq_drone_2"),
++			stopSequenceCommand(0x3c2f5ed5, "seq_drone_3"),
+ 		}
+ 	case 24:
+ 		return []storySensorCommand{

@@ -1,0 +1,17 @@
+{
+  "format_version": 1,
+  "before_sha256": "664c32290536bdce5d42aa94943a04d3e47181c5e250e155fada2d3ab3939eab",
+  "scope": "Move existing finite finished presentation to Sardok death; keep core completion and every audio identity. Test misorder without changing independent oracle.",
+  "mutated_sha256": "9866c80b7c54bb6595cd329343c9144c25bf6c40ded6efd5fa82508a10ba7118",
+  "command": [
+    "go",
+    "test",
+    "./v2/internal/bap",
+    "-run",
+    "^TestShrineOryxSecondPass|^TestShrineOryxAVRuntimeLedger$",
+    "-count=1",
+    "-v"
+  ],
+  "returncode": 1,
+  "restored_exact": true
+}

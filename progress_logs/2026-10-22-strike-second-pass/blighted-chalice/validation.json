@@ -1,0 +1,68 @@
+{
+  "format_version": 1,
+  "host": "a3950x",
+  "source": "/tmp/d1-strike-second-pass-20261022/blighted-chalice/source",
+  "frozen_base": "/tmp/d1-story-av-20261022/integration-final/source",
+  "environment": {
+    "GOMAXPROCS": "2",
+    "GOTMPDIR": "/tmp/d1-strike-second-pass-20261022/blighted-chalice/go-tmp",
+    "GOCACHE": "/home/nickgregory/.cache/go-build"
+  },
+  "checks": [
+    {
+      "name": "frozen-intake",
+      "command": "go test ./v2/internal/bap -run ^TestBlightedChaliceSecondPass -count=1 -v",
+      "result": "expected failures: modern proposal published complete [0] replacing earned [2]/[8]; no-target legacy accepted interruption passed",
+      "log": "intake-focused.log.gz",
+      "source": "Frozen production + new second-pass tests; archived unchanged audio driver present but not selected."
+    },
+    {
+      "name": "candidate-focused",
+      "command": "go test ./v2/internal/game ./v2/internal/bap -run \"TestBlightedChalice|TestMusicSensor|TestStoppedMusic|TestOrdinaryStrikeArrivals\" -count=1 -v",
+      "result": "pass",
+      "top_level_pass": 35,
+      "including_subtests_pass": 96,
+      "log": "candidate-focused.log.gz",
+      "standalone_driver": "Reused unchanged full-mission-runtime_test.go.txt SHA2562eb102b1903396ce77e800de78c3558a18059323180f859f3d24b175297f1e0d;14checks/17F5+F11effects, five speech controllers. Removed only this owned temporary copy after exact hash check before final suite/build."
+    },
+    {
+      "name": "isolated-controls",
+      "command": "python3 run-controls.py",
+      "result": "all three expected invariant failures; exact candidate bytes restored in finally after each",
+      "details": "controls.json"
+    },
+    {
+      "name": "final-restored-permanent-focused",
+      "command": "go test ./v2/internal/game ./v2/internal/bap -run \"TestBlightedChalice|TestMusicSensor|TestStoppedMusic|TestOrdinaryStrikeArrivals\" -count=1 -v",
+      "result": "pass",
+      "top_level_pass": 34,
+      "including_subtests_pass": 95,
+      "log": "final-restored-focused.log.gz"
+    },
+    {
+      "name": "plain-production-build",
+      "command": "go build -o /mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/blighted-chalice/d1-v2-server ./v2/cmd/d1-v2-server",
+      "result": "pass",
+      "log": "production-build.log.gz"
+    },
+    {
+      "name": "frozen-audio-feedback",
+      "command": "python3 tools/encounter_audio_evidence.py evaluate --ledger progress_logs/2026-10-22-music-trigger-pass/blighted-chalice/audio-ledger.json.gz --candidate progress_logs/2026-10-22-strike-second-pass/blighted-chalice/runtime-candidate.json.gz --coverage progress_logs/2026-10-22-music-trigger-pass/blighted-chalice/trusted-controller-coverage.json --out progress_logs/2026-10-22-strike-second-pass/blighted-chalice/feedback-candidate.json.gz",
+      "result": "unchanged12compatible speech/4unknown-runtime-semanticsF11/264unscored; no timing score",
+      "log": "feedback-candidate.json.gz"
+    },
+    {
+      "name": "format-source-links",
+      "command": "gofmt changed Go files; git diff --check on four owned files/report; source pins and report-link review",
+      "result": "pass"
+    }
+  ],
+  "existing_fixture_warnings": "Nonfatal typed-resource foreign-key and app-sequence persistence warnings remain in full writer traversal; completion assertions still reach postgame and reward items2 once.",
+  "actual_runtime": "runtime-modern-writer.json.gz contains complete F11/F5 observations, including two VM-reopen/actual adapter Resume cycles; no F11 age/native handleID is fabricated.",
+  "limits": [
+    "No RPCS3, Ghidra, gameplay memory, commit or push.",
+    "Decoder-boundary qualified checkpoint/health/deposit premises, not original retail checkpoint packets.",
+    "No exact callback/audibility, full repeated serving C03 or native audio-handle expiry proof.",
+    "Doorway burst ownership/count/route and ordinary336 producer equivalence remain unresolved."
+  ]
+}

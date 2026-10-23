@@ -1,0 +1,15 @@
+from pathlib import Path
+import hashlib,json
+import package_sensor_catalog as p
+r=Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/the-silent-fang')
+g=json.load(open(r/'encounter-graph-final.json'));groups=[]
+for c in g['controllers']:
+ if c['key']=='bf1d6e1a'and c['variant']==1 and c['name']in['sq_intro_bridge','sq_bridge_fb','sq_bridge_snipe_a','sq_bridge_snipe_b']:
+  v=g['definitions'][c['config_tag']];groups.append(dict(key=c['key'],index=c['index'],family=1,name=c['name'],config_tag=c['config_tag'],config_sha256=v['sha256'],source=c))
+voices=[]
+for c in json.load(open(r/'mission-bundle-qualified.json'))['controllers']:
+ de=c['source_definitions'][0];b=next((r/'source-tags').glob(de['config_tag']+'_*')).read_bytes();base=de['descriptor_offset']
+ refs=[dict(offset=x,registry=f'{p.word(b,x):08x}',packed=f'{p.word(b,x+4):08x}')for x in p.array(b,base+76,0x808004b1,8)]
+ voices.append(dict(key=c['key'],name=c['name'],config_tag=de['config_tag'],config_sha256=hashlib.sha256(b).hexdigest(),mode=de['sequence_definition']['mode'],duration=de['sequence_definition']['duration'],prerequisites=refs,raw_root_7c_hex=b[base+124:base+132].hex()))
+value=dict(provenance='Independently extracted normal217 scenario80cb80cf; no script table used. Four optional group minima are reconstruction, not source counts.',optional_groups=groups,sequences=voices,volumes=g['definitions']['80cc0dc8']['volumes'],family_census=json.load(open(r/'complete-family-census.json')),music_bank_sources={x:json.load(open(r/(x+'-semantics.json')))['bank_sha256']for x in['80cc0de9','80cc0deb','80ac2625']})
+encoded=(json.dumps(value,indent=2)+'\n').encode();assert encoded==(r/'av-source.json').read_bytes();print(hashlib.sha256(encoded).hexdigest())

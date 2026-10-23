@@ -1,0 +1,80 @@
+{
+  "controller": "83f52850:5:1",
+  "config_tag": "80d0be19",
+  "config_sha256": "e9eaaecb78d8e398136ce4cf18da32e609b3b1173dae1a03c414df69d23f841e",
+  "sequence_resource": "80d08299",
+  "selection": "highest_eligible_allowed_bit",
+  "current_allowed_mask": 12,
+  "choices": [
+    {
+      "choice_index": 0,
+      "allowed_bit": 1,
+      "switch_value": "4c66e1f7",
+      "container_id": "00000000",
+      "media_ids": [],
+      "predicate_reference": {
+        "key": "83f52850",
+        "packed": "37000022",
+        "family": 55,
+        "unknown_08": 0,
+        "index": 34
+      }
+    },
+    {
+      "choice_index": 1,
+      "allowed_bit": 2,
+      "switch_value": "419c2c76",
+      "container_id": "02f2bf3d",
+      "media_ids": [
+        "0f3f6cf3",
+        "1a250498",
+        "30e9fa24",
+        "3a05a29e"
+      ],
+      "predicate_reference": {
+        "key": "83f52850",
+        "packed": "3a000025",
+        "family": 58,
+        "unknown_08": 0,
+        "index": 37
+      }
+    },
+    {
+      "choice_index": 2,
+      "allowed_bit": 4,
+      "switch_value": "bed9fdf0",
+      "container_id": "2a9f42ff",
+      "media_ids": [
+        "1418a32b",
+        "158f040a",
+        "1e33b085"
+      ],
+      "predicate_reference": {
+        "key": "83f52850",
+        "packed": "3a000025",
+        "family": 58,
+        "unknown_08": 0,
+        "index": 37
+      }
+    },
+    {
+      "choice_index": 3,
+      "allowed_bit": 8,
+      "switch_value": "bed9fdf1",
+      "container_id": "273a7ee8",
+      "media_ids": [
+        "02791efe",
+        "15c7f8ba"
+      ],
+      "predicate_reference": {
+        "key": "83f52850",
+        "packed": "3a000025",
+        "family": 58,
+        "unknown_08": 0,
+        "index": 37
+      }
+    }
+  ],
+  "new_interpretation": "Bits4 and8 share exactly the same outer predicate reference. Under the recovered highest-eligible-allowed-bit rule, both being eligible selects8. Mask12 cannot by itself reproduce a mixture or transition between both playlists. Retaining the existing mask is not a new selection claim; identifying a distinct eligible event remains unresolved.",
+  "decision": "No speculative4\u21928 health schedule and no forced mask edit; current mask12 retained with its effective priority limit explicit."
+}

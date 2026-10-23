@@ -1,0 +1,131 @@
+{
+  "recording": "6UILgSn6qFQ",
+  "source": "/mnt/nas/srv/tmp/d1-story-av-20261022/media/speaker/reference-a.webm",
+  "sha256": "53183195be0a92a0019eb233b4c7f548e873dfa45837a08500ce31b18e293853",
+  "windows": [
+    {
+      "label": "opening",
+      "seconds": [
+        0,
+        45
+      ],
+      "frames": 45,
+      "sample_interval": 1,
+      "contacts": [
+        {
+          "path": "/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/media/speaker/opening-1.jpg",
+          "sha256": "97a79dc59fbfaa49f394bd13db33e66973e94a7c90a39006ade6d93a2ec58ab2"
+        },
+        {
+          "path": "/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/media/speaker/opening-2.jpg",
+          "sha256": "fdcf1085ed5c8878c18ce24b05f27d92538026057dfc777fedf1ea4063e09796"
+        },
+        {
+          "path": "/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/media/speaker/opening-3.jpg",
+          "sha256": "6d2f9022384695e236834383b6cf833efe1c52fd42b1c2fda74010ccf9092ef3"
+        }
+      ],
+      "command": [
+        "/tmp/d1-audio-matching-20261021/python-libs/imageio_ffmpeg/binaries/ffmpeg-linux-x86_64-v7.0.2",
+        "-nostdin",
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-ss",
+        "0",
+        "-i",
+        "/mnt/nas/srv/tmp/d1-story-av-20261022/media/speaker/reference-a.webm",
+        "-t",
+        "45",
+        "-vf",
+        "fps=1,scale=800:-1",
+        "-q:v",
+        "3",
+        "/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/media/speaker/opening/%04d.jpg"
+      ]
+    },
+    {
+      "label": "ending",
+      "seconds": [
+        175,
+        207
+      ],
+      "frames": 32,
+      "sample_interval": 1,
+      "contacts": [
+        {
+          "path": "/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/media/speaker/ending-1.jpg",
+          "sha256": "b5092e1084961ef384de7e2bf0b800d5ac78cb81c746cd9c08d99ebb00e90e62"
+        },
+        {
+          "path": "/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/media/speaker/ending-2.jpg",
+          "sha256": "b15fa86fc79ce769d872ed6b3c849e9c09682ec3beb33bf6295b2161c78e01ec"
+        }
+      ],
+      "command": [
+        "/tmp/d1-audio-matching-20261021/python-libs/imageio_ffmpeg/binaries/ffmpeg-linux-x86_64-v7.0.2",
+        "-nostdin",
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-ss",
+        "175",
+        "-i",
+        "/mnt/nas/srv/tmp/d1-story-av-20261022/media/speaker/reference-a.webm",
+        "-t",
+        "32",
+        "-vf",
+        "fps=1,scale=800:-1",
+        "-q:v",
+        "3",
+        "/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/media/speaker/ending/%04d.jpg"
+      ]
+    }
+  ],
+  "continuous_watch_claimed": false,
+  "clock": "Recording sample bins, not exact activation, native clock or natural film-duration measurement.",
+  "total_frames_reviewed": 77,
+  "total_contact_pages_reviewed": 5,
+  "all_contact_pages_viewed": true,
+  "visual_findings": [
+    {
+      "seconds": [
+        2,
+        5
+      ],
+      "observation": "Director names THE SPEAKER and shows Level2; character level4 is separate."
+    },
+    {
+      "seconds": [
+        5,
+        19
+      ],
+      "observation": "Launch countdown then ship travel."
+    },
+    {
+      "seconds": [
+        19,
+        34
+      ],
+      "observation": "Black/loading samples; first visible Tower establishing shot34."
+    },
+    {
+      "seconds": [
+        175,
+        198
+      ],
+      "observation": "Speaker ending, final Ghost subtitle181-184, Tower views184-197."
+    },
+    {
+      "seconds": [
+        198,
+        207
+      ],
+      "observation": "Earth/cloud transition198-204, black205-206; recording then ends without responsive Orbit/Director UI."
+    }
+  ],
+  "limits": [
+    "Sampled visuals do not identify native F6 activation or retirement ticks, natural film duration, acoustic identity, or whether the Earth transition is internal to the film.",
+    "The same full film/transcript pair was reused; no second independent performance or soundtrack decode is claimed."
+  ]
+}

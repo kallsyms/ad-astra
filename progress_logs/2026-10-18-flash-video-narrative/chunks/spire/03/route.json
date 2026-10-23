@@ -1,0 +1,491 @@
+{
+  "mission": "spire",
+  "chunk": 3,
+  "media_read": {
+    "video": true,
+    "audio": false
+  },
+  "atlas_files_read": [
+    "atlas/index.json",
+    "atlas/map-14.json",
+    "atlas/map-14.png",
+    "atlas/map-6.json",
+    "atlas/map-6.png"
+  ],
+  "segments": [
+    {
+      "start_seconds": 290,
+      "end_seconds": 299,
+      "observation_event_ids": [
+        "spire-03-e01",
+        "spire-03-e02",
+        "spire-03-e03",
+        "spire-03-e04",
+        "spire-03-e05"
+      ],
+      "movement": "Player runs forward along an elevated metal walkway bordered by red sandstone canyon walls, veering right to take position behind a low metal barricade while engaging and eliminating two advancing Psions with precision pulse rifle bursts.",
+      "visible_landmarks": [
+        "Elevated metal grated walkway",
+        "Cabal metal barrier and barricades",
+        "Red sandstone canyon rock walls",
+        "Pulse rifle kill Grimoire notification"
+      ],
+      "region_hypothesis": "Firebase Rubicon, Meridian Bay, Mars",
+      "map_bubble": 14,
+      "feature_candidates": [
+        {
+          "id": "S167",
+          "relationship": "approach",
+          "reason": "Exterior perimeter trigger volume (sp_simple_garage_ext) covering the elevated canyon walkway and defensive barricades in Firebase Rubicon.",
+          "confidence": "medium",
+          "alternatives": [
+            "S175",
+            "S181"
+          ]
+        },
+        {
+          "id": "S175",
+          "relationship": "near",
+          "reason": "Exterior landing zone volume (sp_dropship_lz_east) overlapping the canyon approach walkway.",
+          "confidence": "low",
+          "alternatives": [
+            "S167"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        292.08,
+        -109.91,
+        42.88
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Exact player position along the walkway is unresolved within the broad trigger volume."
+      ]
+    },
+    {
+      "start_seconds": 299,
+      "end_seconds": 314,
+      "observation_event_ids": [
+        "spire-03-e01",
+        "spire-03-e06",
+        "spire-03-e07",
+        "spire-03-e08",
+        "spire-03-e09"
+      ],
+      "movement": "Player reloads pulse rifle and advances past modular cargo crates to an overlook above a lower dirt gully; aims down and fires bursts at lower Cabal hostiles (Psions and Legionaries) before throwing an arc grenade onto the metal bridge ramp below.",
+      "visible_landmarks": [
+        "Modular Cabal cargo containers",
+        "Elevated gully overlook ledge",
+        "Lower metal bridge ramp structure",
+        "Lower dirt path in the canyon gully"
+      ],
+      "region_hypothesis": "Firebase Rubicon, Meridian Bay, Mars",
+      "map_bubble": 14,
+      "feature_candidates": [
+        {
+          "id": "S167",
+          "relationship": "same_region",
+          "reason": "Player remains on the elevated platform area overlooking the gully within sp_simple_garage_ext.",
+          "confidence": "medium",
+          "alternatives": [
+            "S171"
+          ]
+        },
+        {
+          "id": "S171",
+          "relationship": "near",
+          "reason": "Encounter volume (tv_strike2_mesa_garage) encompassing the gully and platform structures.",
+          "confidence": "low",
+          "alternatives": [
+            "S167"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        224.81,
+        -177.38,
+        43.83
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Vertical separation between player on the upper walkway ledge and hostiles on the lower bridge ramp."
+      ]
+    },
+    {
+      "start_seconds": 314,
+      "end_seconds": 328,
+      "observation_event_ids": [
+        "spire-03-e01",
+        "spire-03-e10",
+        "spire-03-e11",
+        "spire-03-e12",
+        "spire-03-e13"
+      ],
+      "movement": "Player moves down the dirt slope to the foot of the ascending metal ramp, eliminates an approaching Phalanx on the right, fires past the shield of a defending Phalanx at the crest of the ramp, and ascends the ramp toward the upper platform.",
+      "visible_landmarks": [
+        "Dirt path at the foot of the ramp",
+        "Ascending ribbed metal ramp with barricades",
+        "Rock cliff wall",
+        "Dark circular tunnel entrance opening visible above"
+      ],
+      "region_hypothesis": "Firebase Rubicon, Meridian Bay, Mars",
+      "map_bubble": 14,
+      "feature_candidates": [
+        {
+          "id": "S167",
+          "relationship": "cross",
+          "reason": "Ascending the metal ramp traverses the boundary of the exterior platform area (sp_simple_garage_ext).",
+          "confidence": "medium",
+          "alternatives": [
+            "S173"
+          ]
+        },
+        {
+          "id": "S173",
+          "relationship": "approach",
+          "reason": "Player ascends directly toward the tunnel front trigger volume (sp_simple_tunnel_front).",
+          "confidence": "medium",
+          "alternatives": [
+            "S167"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        159.81,
+        -86.67,
+        37.45
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Exact point along the ramp incline where trigger boundary transition occurs."
+      ]
+    },
+    {
+      "start_seconds": 328,
+      "end_seconds": 348,
+      "observation_event_ids": [
+        "spire-03-e01",
+        "spire-03-e14",
+        "spire-03-e15",
+        "spire-03-e16",
+        "spire-03-e17"
+      ],
+      "movement": "Player crests the ramp onto the upper metal platform outside the tunnel entrance, fires into the tunnel mouth at a Phalanx, turns right to engage Psions near explosive fuel canisters, and trades heavy fire with a newly arrived Colossus before retreating toward cover.",
+      "visible_landmarks": [
+        "Circular tunnel entrance portal",
+        "Upper metal grated platform floor",
+        "Cylindrical Cabal fuel canisters",
+        "Vertical metal partition wall",
+        "Rock overhang above platform"
+      ],
+      "region_hypothesis": "Firebase Rubicon, Meridian Bay, Mars",
+      "map_bubble": 14,
+      "feature_candidates": [
+        {
+          "id": "S173",
+          "relationship": "near",
+          "reason": "Engagement occurs on the upper platform immediately outside the tunnel portal covered by sp_simple_tunnel_front.",
+          "confidence": "high",
+          "alternatives": [
+            "S167",
+            "S172"
+          ]
+        },
+        {
+          "id": "S172",
+          "relationship": "near",
+          "reason": "Trigger volume (sp_simple_garage_psions) associated with platform Psion encounters near the fuel canisters.",
+          "confidence": "low",
+          "alternatives": [
+            "S173"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        159.81,
+        -86.67,
+        37.45
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Intense screen shake and red flash during critical health temporarily obscure exact positioning on the platform."
+      ]
+    },
+    {
+      "start_seconds": 348,
+      "end_seconds": 356,
+      "observation_event_ids": [
+        "spire-03-e01",
+        "spire-03-e18"
+      ],
+      "movement": "Player crouches in stationary hard cover behind a vertical metal partition wall on the platform, waiting while shields and health regenerate to full capacity.",
+      "visible_landmarks": [
+        "Vertical metal partition cover wall",
+        "Metal platform grating",
+        "Circular tunnel portal to the left"
+      ],
+      "region_hypothesis": "Firebase Rubicon, Meridian Bay, Mars",
+      "map_bubble": 14,
+      "feature_candidates": [
+        {
+          "id": "S173",
+          "relationship": "near",
+          "reason": "Cover position is located on the platform immediately outside the tunnel mouth inside sp_simple_tunnel_front.",
+          "confidence": "high",
+          "alternatives": [
+            "S167"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        159.81,
+        -86.67,
+        37.45
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Stationary player coordinates behind cover cannot be pinpointed within the broad volume."
+      ]
+    },
+    {
+      "start_seconds": 356,
+      "end_seconds": 364,
+      "observation_event_ids": [
+        "spire-03-e01",
+        "spire-03-e19",
+        "spire-03-e20",
+        "spire-03-e21"
+      ],
+      "movement": "Player steps out from behind cover, eliminates the Colossus with pulse rifle bursts, and walks forward across the platform past the fallen Colossus directly toward and into the large circular tunnel opening as combat music subsides.",
+      "visible_landmarks": [
+        "Fallen Colossus corpse",
+        "Upper metal platform edge",
+        "Large circular conduit entrance opening",
+        "Carved rock archway"
+      ],
+      "region_hypothesis": "Firebase Rubicon, Meridian Bay, Mars",
+      "map_bubble": 14,
+      "feature_candidates": [
+        {
+          "id": "S173",
+          "relationship": "cross",
+          "reason": "Player crosses the circular tunnel threshold contained in sp_simple_tunnel_front.",
+          "confidence": "high",
+          "alternatives": [
+            "S174"
+          ]
+        },
+        {
+          "id": "S174",
+          "relationship": "approach",
+          "reason": "Player heads into the conduit toward the rear tunnel volume (sp_simple_tunnel_rear).",
+          "confidence": "medium",
+          "alternatives": [
+            "S173"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        159.81,
+        -86.67,
+        37.45
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Exact second of crossing the physical portal threshold vs trigger volume boundary."
+      ]
+    },
+    {
+      "start_seconds": 364,
+      "end_seconds": 381,
+      "observation_event_ids": [
+        "spire-03-e22",
+        "spire-03-e23"
+      ],
+      "movement": "Player jogs continuously through a winding underground conduit tunnel with curved ribbed metal walls, orange/red vertical light fixtures, bulkhead arches, storage crates, and an illuminated computer console, without encountering hostiles.",
+      "visible_landmarks": [
+        "Curved cylindrical metal tunnel walls",
+        "Orange vertical light fixtures",
+        "Illuminated computer console and terminal",
+        "Modular Cabal storage crates",
+        "Circular bulkhead frames"
+      ],
+      "region_hypothesis": "Firebase Rubicon conduit to Rubicon Wastes transit tunnel, Meridian Bay, Mars",
+      "map_bubble": 14,
+      "feature_candidates": [
+        {
+          "id": "S174",
+          "relationship": "cross",
+          "reason": "Interior tunnel travel passes through the rear tunnel volume (sp_simple_tunnel_rear) towards the mountain pass exit.",
+          "confidence": "medium",
+          "alternatives": [
+            "S173"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        124.18,
+        -53.49,
+        33.96
+      ],
+      "confidence": "medium",
+      "uncertainty": [
+        "Internal conduit winding geometry is largely unrepresented by trigger volumes between S174 and the Rubicon Wastes exit.",
+        "Map bubble handoff from bubble 14 to bubble 6 occurs along this subterranean passage."
+      ]
+    },
+    {
+      "start_seconds": 381,
+      "end_seconds": 392,
+      "observation_event_ids": [
+        "spire-03-e24",
+        "spire-03-e25",
+        "spire-03-e26",
+        "spire-03-e27",
+        "spire-03-e28",
+        "spire-03-e29"
+      ],
+      "movement": "Player emerges from the tunnel exit portal onto an open cliff overlook as the RUBICON WASTES location banner appears and Ghost assigns the ASSAULT THE TOWER objective; player turns right and runs downhill along a red dirt path beside thick black power cables leading toward the base of the tower.",
+      "visible_landmarks": [
+        "Conduit exit portal",
+        "Desert canyon cliff overlook",
+        "Gnarled dead tree",
+        "Distant fortified perimeter wall",
+        "Massive Cabal observation tower rising above",
+        "Thick black power cables running along the dirt path"
+      ],
+      "region_hypothesis": "Rubicon Wastes, Meridian Bay, Mars",
+      "map_bubble": 6,
+      "feature_candidates": [
+        {
+          "id": "S086",
+          "relationship": "approach",
+          "reason": "Downhill dirt path leads toward the encounter path volume (pf_encounter_simple_path) at the tower base.",
+          "confidence": "medium",
+          "alternatives": [
+            "S080",
+            "S084"
+          ]
+        },
+        {
+          "id": "S080",
+          "relationship": "approach",
+          "reason": "Objective waypoint targets the observation tower overhead (pf_encounter_simple_tower_anchor).",
+          "confidence": "medium",
+          "alternatives": [
+            "S086"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        628.1,
+        -989.68,
+        -91.05
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Transition point between the tunnel exit portal and map bubble 6 trigger coverage."
+      ]
+    },
+    {
+      "start_seconds": 392,
+      "end_seconds": 410,
+      "observation_event_ids": [
+        "spire-03-e30",
+        "spire-03-e31",
+        "spire-03-e32",
+        "spire-03-e33",
+        "spire-03-e34",
+        "spire-03-e35",
+        "spire-03-e36",
+        "spire-03-e37"
+      ],
+      "movement": "Player approaches the fortified bunker structure at the base of the observation tower, eliminates Cabal hostiles outside the barricades alongside nearby allied players, rounds the corner of the bunker where an allied death occurs, and opens fire on two Phalanxes emerging from a rocky alcove as the clip terminates.",
+      "visible_landmarks": [
+        "Cabal observation tower base structure",
+        "Dark metal bunker fortifications and barricades",
+        "Dirt canyon path rounding the bunker corner",
+        "Rocky canyon wall and alcove",
+        "Allied player revive waypoint",
+        "Massive tower structure rising overhead"
+      ],
+      "region_hypothesis": "Rubicon Wastes, Meridian Bay, Mars",
+      "map_bubble": 6,
+      "feature_candidates": [
+        {
+          "id": "S087",
+          "relationship": "near",
+          "reason": "Combat engagement takes place immediately outside the dark fortified bunker base of the tower covered by pf_encounter_dropship_bunker.",
+          "confidence": "high",
+          "alternatives": [
+            "S086",
+            "S080"
+          ]
+        },
+        {
+          "id": "S086",
+          "relationship": "cross",
+          "reason": "Player moves along the dirt perimeter path (pf_encounter_simple_path) rounding the bunker structure.",
+          "confidence": "high",
+          "alternatives": [
+            "S087"
+          ]
+        },
+        {
+          "id": "S080",
+          "relationship": "near",
+          "reason": "Base structures lie directly under the tower anchor volume (pf_encounter_simple_tower_anchor).",
+          "confidence": "medium",
+          "alternatives": [
+            "S081"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        647.69,
+        -925.72,
+        -86.97
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Clip ends during an active firefight against oncoming Phalanxes rounding the bunker corner."
+      ]
+    }
+  ],
+  "last_location": {
+    "at_seconds": 410,
+    "region": "Rubicon Wastes, Meridian Bay, Mars",
+    "map_bubble": 6,
+    "feature_ids": [
+      "S087",
+      "S086",
+      "S080"
+    ],
+    "player_xyz_estimate": null,
+    "visible_landmarks": [
+      "Dark fortified bunker structure at the base of the Cabal observation tower",
+      "Dirt canyon path rounding the bunker corner",
+      "Rocky canyon wall and alcove where Phalanxes emerge",
+      "Massive Cabal observation tower rising directly overhead"
+    ],
+    "confidence": "high",
+    "basis": "Visual confirmation at clip termination (410s) of player on foot along the dirt path rounding the fortified bunker base of the Cabal observation tower in Rubicon Wastes, actively firing at two oncoming Phalanxes emerging from the rocky crevice, within map bubble 6 coverage (pf_encounter_dropship_bunker S087, pf_encounter_simple_path S086)."
+  },
+  "continuity_corrections": [
+    "At 309s, previous-location estimated the player was already on the edge of the upper metal platform firing into the dark rock archway and tunnel entrance (sp_simple_tunnel_front S173). In this clip at 309s (video 00:19), the player is actually still on the upper canyon walkway/overlook near cargo crates engaging enemies down in the lower gully; the descent to the foot of the ramp (314s) and subsequent ascent to the upper platform outside S173 does not occur until 324-328s (video 00:34-00:38)."
+  ],
+  "unresolved": [
+    "The subterranean conduit tunnel (364-381s) linking Firebase Rubicon and Rubicon Wastes lacks detailed internal walkable geometry in the atlas; only the rear entrance volume (S174) is catalogued before emerging into map bubble 6.",
+    "Exact boundary handoff between map bubble 14 and map bubble 6 occurs inside or at the exit of the underground transit conduit, but exact boundary coordinates are unmapped in package trigger volumes."
+  ]
+}

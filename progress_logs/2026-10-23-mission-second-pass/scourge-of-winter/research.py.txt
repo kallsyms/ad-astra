@@ -1,0 +1,85 @@
+"""Bounded reuse of verified Scourge assets; no mission source mutation."""
+import gzip
+import hashlib
+import json
+from pathlib import Path
+import struct
+import subprocess
+
+from PIL import Image, ImageDraw
+
+prior = Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/scourge-of-winter')
+assets = Path('/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/assets/scourge-of-winter')
+media = Path('/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/media/scourge-of-winter')
+assets.mkdir(parents=True, exist_ok=True)
+media.mkdir(parents=True, exist_ok=True)
+bundle = json.loads(gzip.decompress((prior / 'narrative-bundle.json.gz').read_bytes()))
+graph = json.loads((prior / 'encounter.json').read_text())
+names = {(c['key'], c['variant'], c['index']): c['name'] for c in graph['controllers']}
+rows = []
+for controller in bundle['controllers']:
+    definitions = {s['config_tag']: s for s in controller['source_definitions']}
+    for tag, definition in definitions.items():
+        path = next((prior / 'source-evidence/tags').glob(tag + '_*'))
+        raw = path.read_bytes()
+        digest = hashlib.sha256(raw).hexdigest()
+        assert digest == definition['config_sha256'], (tag, digest)
+        base = definition['descriptor_offset']
+        count = struct.unpack_from('>I', raw, base + 76)[0]
+        relative = struct.unpack_from('>I', raw, base + 80)[0]
+        assert count < 20, (tag, count)
+        start = base + 80 + relative
+        predicates = []
+        for index in range(count):
+            offset = start + 16 + index * 8
+            registry = raw[offset:offset + 4].hex()
+            family = raw[offset + 4]
+            ordinal = struct.unpack_from('>H', raw, offset + 6)[0]
+            predicates.append({'offset': offset, 'raw': raw[offset:offset + 8].hex(),
+                               'sensor': f'{registry}:{family}:{ordinal}',
+                               'name': names.get((registry, family, ordinal))})
+        rows.append({'key': controller['key'], 'name': controller['name'],
+                     'config_tag': tag, 'sha256': digest, 'component_base': base,
+                     'mode': raw[base + 84], 'count': count, 'relative': relative,
+                     'array_start': start, 'predicates': predicates})
+(assets / 'native-prerequisites.json').write_text(json.dumps({'rows': rows,
+    'limits': ['Source predicates are client eligibility, not proof of the server callback.',
+               'Existing F5 duration/mode/alternate media semantics remain unchanged.']}, indent=2) + '\n')
+
+ffmpeg = '/tmp/d1-audio-matching-20261021/python-libs/imageio_ffmpeg/binaries/ffmpeg-linux-x86_64-v7.0.2'
+original = Path('/mnt/nas/srv/tmp/d1-story-av-20261022/media/scourge-of-winter')
+windows = [
+    ('solo-dock-entry', '15jBJSpDDE4.video.f134.mp4', 380, 100, 2),
+    ('solo-interior-boss', '15jBJSpDDE4.video.f134.mp4', 480, 120, 2),
+    ('coop-interior', 'zuq3oQ0om5Q.video.f243.webm', 660, 60, 2),
+    ('coop-boss', 'zuq3oQ0om5Q.video.f243.webm', 772, 40, 1),
+]
+receipts = []
+for label, source_name, start, duration, interval in windows:
+    folder = media / label
+    folder.mkdir(exist_ok=True)
+    command = [ffmpeg, '-nostdin', '-hide_banner', '-loglevel', 'error', '-ss', str(start),
+               '-i', str(original / source_name), '-t', str(duration), '-vf',
+               f'fps=1/{interval},scale=640:-1', '-q:v', '3', str(folder / '%04d.jpg')]
+    subprocess.run(command, check=True)
+    images = sorted(folder.glob('*.jpg'))
+    pages = []
+    for first in range(0, len(images), 20):
+        sheet = Image.new('RGB', (1600, 1250), 'black')
+        draw = ImageDraw.Draw(sheet)
+        for cell, path in enumerate(images[first:first + 20]):
+            x, y = (cell % 4) * 400, (cell // 4) * 250
+            frame = Image.open(path).resize((400, 225))
+            sheet.paste(frame, (x, y))
+            sample = start + (first + cell) * interval
+            draw.text((x + 5, y + 228), f'{label} {sample:06.1f}s (+/-{interval}s bin)', fill='white')
+        target = media / f'{label}-{first // 20 + 1}.jpg'
+        sheet.save(target, quality=85)
+        pages.append(str(target))
+    receipts.append({'label': label, 'source': str(original / source_name),
+                     'source_sha256': hashlib.sha256((original / source_name).read_bytes()).hexdigest(),
+                     'interval_seconds': [start, start + duration], 'sample_interval': interval,
+                     'frames': len(images), 'contact_sheets': pages, 'command': command})
+(assets / 'dense-contexts.json').write_text(json.dumps({'windows': receipts,
+    'clock': 'recording sample seconds; samples are bins, not exact callback onsets'}, indent=2) + '\n')
+print(json.dumps({'source_definitions': len(rows), 'frames': sum(r['frames'] for r in receipts)}))

@@ -1,0 +1,42 @@
+{
+  "controls": [
+    {
+      "id": "deferred-c03-control-v3",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "TestShadowSecondPassRecoveryWaitsForActualTwiceC03Started",
+        "-count=1",
+        "-timeout=90s",
+        "-json"
+      ],
+      "returncode": 1,
+      "source_sha256": "97e943c1f0b9c782f43d1f55683174752671c349a4d3a2acc96ef3e7001e96e6",
+      "semantic_failure_observed": true,
+      "expected_reason": "Started replacement did not renew one unavailable Walker",
+      "log_sha256": "536014e65f59d21a62a5c7624b9c19f43f889c358b02ed0163ce094efa03029a"
+    },
+    {
+      "id": "recovery-removal-control-v3",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "TestShadowSecondPassUnpairedNativeWalkerRetirementRecovery",
+        "-count=1",
+        "-timeout=90s",
+        "-json"
+      ],
+      "returncode": 1,
+      "source_sha256": "98c933017fa15782c89fe6865f47df3cb17a6d629d13d14368e68f3cdce883d2",
+      "semantic_failure_observed": true,
+      "expected_reason": "original unavailable life was neither refightable nor safely unearned",
+      "log_sha256": "b7f450fd20b3a41d641f12ee6664d1695d659190d2b0c98bc8c48ecfc4348c68"
+    }
+  ],
+  "restored_sha256": "6f06a5ea42815766b409d65ada9a4299db44b5090bb50a08012fb39138f3fd3a",
+  "final_sha256": "6f06a5ea42815766b409d65ada9a4299db44b5090bb50a08012fb39138f3fd3a"
+}

@@ -12,8 +12,13 @@
     function objective(phase, id) {
         ctx.state.phase = phase;
         ctx.emit("objective.activate", {id:id});
+        music();
     }
     function encounter(id) { ctx.emit("encounter.activate", {id:id}); }
+    // Music is current earned state, not once-only narrative delivery. The
+    // projector selects source-backed allowed sets; native banks own their
+    // introductions, transitions and stop tails.
+    function music() { encounter("music"); }
     function allClear(names) {
         return names.every(function(name) { return ctx.state.squads[name] && ctx.state.squads[name].cleared; });
     }
@@ -35,6 +40,7 @@
     }
     function summon() {
         if (ctx.state.phase !== "summon" || !ctx.state.summonOccupied) return;
+        present("summon");
         objective("aksor", "aksor");
         encounter("aksor");
     }
@@ -42,6 +48,7 @@
         if (ctx.state.phase !== "aksor" || !common.actorDead(ctx.state, "aksor")) return;
         ctx.state.completed = true;
         ctx.state.phase = "mission_complete";
+        music();
         encounter("finished");
         present("complete");
         ctx.emit("activity.complete", {id:"winters-run"});
@@ -52,6 +59,11 @@
         ctx.state.ready = true;
         ctx.state.dockComplete = false;
         ctx.state.presentationArrivalPending = true;
+        // Both recordings begin in playable Headlands with the finite intro
+        // already underway. First fresh scene admission is an inferred startup
+        // anchor; its native asset owns the duration. Older ready snapshots do
+        // not acquire a new intro or replay it on reconnection.
+        ctx.state.musicIntroPending = true;
         objective("approach", "approach");
     });
     ctx.on("strike.scene.ready", function(event) {
@@ -70,7 +82,21 @@
         else if (event.id === "ash_coves" && ctx.state.dockComplete && !ctx.state.ashVisited) {
             ctx.state.ashVisited = true;
             encounter("ash_coves");
+            // The recorded line occurs in the post-defense tunnel. Its exact
+            // retail volume remains unresolved; use the first earned scene
+            // admission and do not invent prior narration for older snapshots.
+            if (ctx.state.phase === "travel" && ctx.state.presentationCommsPending) {
+                present("comms");
+                delete ctx.state.presentationCommsPending;
+            }
         } else if (event.id === "arena" && ctx.state.dockComplete) startArena();
+        // Even backtracking without a new objective must retire the music of
+        // the departed room. Retained authority keeps an unchanged cue's age.
+        music();
+        if (ctx.state.musicIntroPending) {
+            encounter("music_intro");
+            delete ctx.state.musicIntroPending;
+        }
         if (ctx.state.presentationArrivalPending) {
             present("arrival");
             delete ctx.state.presentationArrivalPending;
@@ -92,6 +118,7 @@
         }
         if (!common.observeSquad(ctx, event)) return;
         if (ctx.state.phase === "dock_clear" && allClear(dockClear)) {
+            present("breach");
             objective("terminal", "terminal");
             encounter("terminal");
         } else if (ctx.state.phase === "defense" && allClear(waves[ctx.state.wave - 1])) {
@@ -100,6 +127,7 @@
                 encounter("wave_" + ctx.state.wave);
             } else {
                 ctx.state.dockComplete = true;
+                ctx.state.presentationCommsPending = true;
                 present("open");
                 restoreCompletedDock();
             }
@@ -142,12 +170,18 @@
         finish();
     });
     ctx.on("strike.observation.restarted", function() {
-        if (ctx.state.ready) common.restartObservations(ctx.state);
+        if (ctx.state.ready) {
+            common.restartObservations(ctx.state);
+            music();
+        }
     });
     ctx.on("strike.checkpoint.retry", function(event) {
         if (!ctx.state.ready || ctx.state.completed || !ctx.state.interrupted ||
             event.scene !== MissionCommon.checkpointScene(ctx.state) || event.epoch !== ctx.state.sceneEpoch + 1) return;
         if (!MissionCommon.beginCheckpointRetry(ctx.state, event)) return;
+        // Pending wipes can be cancelled. Retire the native occurrence only
+        // once retry commits, including the finite approach intro.
+        encounter("music_stop");
         common.retry(ctx.state);
         ctx.state.sceneEpoch = event.epoch;
         if (ctx.state.scene === "dock") {
@@ -169,7 +203,10 @@
         if (MissionCommon.isCheckpointWipe(event) &&
             (MissionCommon.checkpointScene(ctx.state, event) === "dock" || MissionCommon.checkpointScene(ctx.state, event) === "arena" || event.checkpointWipe === true &&
                 (MissionCommon.checkpointScene(ctx.state, event) === "winters_lair" && ctx.state.phase === "approach" ||
-                    MissionCommon.checkpointScene(ctx.state, event) === "ash_coves" && ctx.state.dockComplete && ctx.state.phase === "travel"))) MissionCommon.interruptCheckpoint(ctx.state, event);
+                    MissionCommon.checkpointScene(ctx.state, event) === "ash_coves" && ctx.state.dockComplete && ctx.state.phase === "travel"))) {
+            if (MissionCommon.interruptCheckpoint(ctx.state, event) &&
+                (event.checkpointWipe !== true || !ctx.state.checkpointTarget)) encounter("music_stop");
+        }
         if (MissionCommon.accountCombat(ctx.state, event, MissionCommon.strikeCombat))
             MissionCommon.emitCombat(ctx, event, MissionCommon.strikeCombat);
     });
@@ -178,6 +215,7 @@
             if (event.scene === MissionCommon.checkpointScene(ctx.state) && event.epoch === ctx.state.sceneEpoch) {
                 MissionCommon.finishCheckpointCancellation(ctx.state, event);
                 ctx.state.interrupted = false;
+                music();
             }
             return;
         }
@@ -185,6 +223,7 @@
             MissionCommon.finishCheckpointCancellation(ctx.state, event);
             ctx.state.interrupted = false;
             common.restartObservations(ctx.state);
+            music();
         }
     });
     ctx.on("mission.countdown.elapsed", function() {

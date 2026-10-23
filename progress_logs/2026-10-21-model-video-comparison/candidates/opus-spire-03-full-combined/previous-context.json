@@ -1,0 +1,254 @@
+{
+  "evidence_status": "Previous chunk model output, not independently verified ground truth. Re-evaluate inferred map IDs and causal explanations against current imagery.",
+  "last_location": {
+    "time_seconds": 309,
+    "region": "Firebase Rubicon, Meridian Bay (HUD earlier); possibly at its edge",
+    "map_bubble": null,
+    "visible_landmarks": [
+      "large rock arch",
+      "raised Cabal platform with pylons and an enemy on it",
+      "beige crate dispenser",
+      "sandy floor"
+    ],
+    "player_xyz": null,
+    "uncertainty": [
+      "Whether the player is still in bubble 20 or past it is unresolved"
+    ]
+  },
+  "recent_events": [
+    {
+      "id": "e26",
+      "start_seconds": 277,
+      "end_seconds": 289,
+      "kind": "environment",
+      "description": "A pickup notice 'Maverick Mk. 32' shows at right from 277 to 282. A bottom banner reading 'GRIMOIRE PROGRESS \u2013 Meridian Bay \u2013 Kills Rank II' with a counter of 1875/2500 shows from 277 to about 288, fading at 289.",
+      "evidence_frames": [
+        277,
+        278,
+        279,
+        280,
+        281,
+        282,
+        289
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The notices show progression feedback, not a mission-script event"
+      ]
+    },
+    {
+      "id": "e27",
+      "start_seconds": 277,
+      "end_seconds": 283,
+      "kind": "combat",
+      "description": "The player fights a Phalanx up close behind a barricade (tag at 278\u2013279), with its shield visible at 279\u2013280. Damage numbers in the 185 range show at 281, and 155 at 282 with sparks. A purple ammo-like crate is in the foreground at 282, and there is a melee or arm motion at 283.",
+      "evidence_frames": [
+        277,
+        278,
+        279,
+        280,
+        281,
+        282,
+        283
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "It is not shown whether the Phalanx died"
+      ]
+    },
+    {
+      "id": "e28",
+      "start_seconds": 284,
+      "end_seconds": 288,
+      "kind": "combat",
+      "description": "Across the base the player can see Cabal modules and two Cabal on rocks at upper right (284). They aim down sights at a Legionary in a rock alcove beside crates, with 185 damage at 286\u2013287. The target breaks up in blue particles at 288.",
+      "evidence_frames": [
+        284,
+        285,
+        286,
+        287,
+        288
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Whether the two Cabal at 284 were dealt with is not shown"
+      ]
+    },
+    {
+      "id": "e29",
+      "start_seconds": 290,
+      "end_seconds": 293,
+      "kind": "environment",
+      "description": "A banner reading 'GRIMOIRE PROGRESS \u2013 Pulse Rifles \u2013 Kills Rank I' shows from 290 to 293. The player crosses a grated metal floor of a Cabal structure toward a rock arch.",
+      "evidence_frames": [
+        290,
+        291,
+        292,
+        293
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "This banner suggests the primary weapon is a pulse rifle, which also fits the 3-round ammo steps"
+      ]
+    },
+    {
+      "id": "e30",
+      "start_seconds": 294,
+      "end_seconds": 298,
+      "kind": "combat",
+      "description": "The player fires bursts at a target under the rock arch, with a bright impact flash at 295. They move past a module (296) and aim at a level-16 enemy tagged roughly 'Psion' near a signpost (297), with damage 87/259 at 298.",
+      "evidence_frames": [
+        294,
+        295,
+        296,
+        297,
+        298
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The 297 tag is read as 'Psion' from a blurred image"
+      ]
+    },
+    {
+      "id": "e31",
+      "start_seconds": 299,
+      "end_seconds": 302,
+      "kind": "movement",
+      "description": "After a melee or arm motion (299), the player moves past beige Cabal storage modules with circular cylinder racks (300\u2013302). A body lies on the sand at 302.",
+      "evidence_frames": [
+        299,
+        300,
+        301,
+        302
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e32",
+      "start_seconds": 303,
+      "end_seconds": 306,
+      "kind": "combat",
+      "description": "The player fires at a level-16 enemy under a rock overhang. Muzzle flash and a damage number show at 303, the fight continues in shadow at 304, and arm or melee motions follow at 305\u2013306 near a beige crate dispenser.",
+      "evidence_frames": [
+        303,
+        304,
+        305,
+        306
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The enemy type and whether it died are not established"
+      ]
+    },
+    {
+      "id": "e33",
+      "start_seconds": 307,
+      "end_seconds": 309,
+      "kind": "combat",
+      "description": "Under a large rock arch the player looks toward a raised Cabal platform with pylons and a Cabal figure on it (307\u2013308). At 309 they aim down sights and hit an enemy on or near that platform, with damage numbers visible.",
+      "evidence_frames": [
+        307,
+        308,
+        309
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The interval ends mid-engagement. The outcome falls after 309"
+      ]
+    }
+  ],
+  "recent_movement": [
+    {
+      "start_seconds": 246,
+      "end_seconds": 269,
+      "description": "The player works along large pipelines and rock outcrops and engages a line of Cabal barricades and modules from cover. They move up a dune slope under a rock overhang to shoot a Cabal on a raised platform, then fall back to a rock and metal-panel corner for a close fight with the secondary.",
+      "region": "Firebase Rubicon (HUD)",
+      "map_bubble": 20,
+      "feature_ids": [
+        "S301"
+      ],
+      "controller_ids": [
+        "21709520:58:55",
+        "21709520:1:5",
+        "21709520:1:6",
+        "21709520:1:7"
+      ],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        246,
+        248,
+        251,
+        252,
+        256,
+        257,
+        266,
+        267
+      ],
+      "uncertainty": [
+        "The squad controllers sq_defensive_wall_mid/flank/under (21709520:1:5\u20137) are listed only because their names resemble the visible barricade line. Which squads were deployed is not established"
+      ]
+    },
+    {
+      "start_seconds": 270,
+      "end_seconds": 293,
+      "description": "Into the Cabal supply area behind the barricade line (crate dispensers, canisters, orange-trimmed boxes, metal panels). The player fights a Phalanx and a Legionary there, then crosses a grated metal floor toward a rock arch.",
+      "region": "Firebase Rubicon (HUD)",
+      "map_bubble": 20,
+      "feature_ids": [
+        "S301"
+      ],
+      "controller_ids": [
+        "21709520:58:55",
+        "21709520:1:8",
+        "21709520:1:9"
+      ],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        270,
+        272,
+        276,
+        280,
+        284,
+        288,
+        291,
+        292
+      ],
+      "uncertainty": [
+        "The courtyard squads (21709520:1:8, 1:9) are a name-only hint. It is not shown that this area is the 'courtyard'"
+      ]
+    },
+    {
+      "start_seconds": 294,
+      "end_seconds": 309,
+      "description": "Under rock arches past Cabal storage modules with cylinder racks, fighting a Psion and other enemies. The player ends facing a raised Cabal platform with pylons under a large rock arch.",
+      "region": "Firebase Rubicon (HUD), or possibly past it",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        297,
+        300,
+        302,
+        303,
+        307,
+        308,
+        309
+      ],
+      "uncertainty": [
+        "The player may still be in bubble 20 or moving north toward the S042 (tv_seq_d_o1_s05, map -1) or S043 (tv_seq_d_o1_s06, map 14) areas. No new region notice or subtitle tells which"
+      ]
+    }
+  ],
+  "unresolved": [
+    "What the top-centre white bar is",
+    "Whether the Phalanx and barricade groups were fully cleared",
+    "The source of the 275 white-out",
+    "Whether the S041/S042 sequences fired",
+    "Whether the craft at 196 is a flyover or dropship"
+  ]
+}

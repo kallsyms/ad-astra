@@ -1,0 +1,30 @@
+--- a/v2/internal/game/gardens_spire_test.go
++++ b/v2/internal/game/gardens_spire_test.go
+@@ -2,6 +2,7 @@
+ 
+ import (
+ 	"reflect"
++	"strings"
+ 	"testing"
+ 
+ 	"github.com/kallsyms/ad-astra/v2/internal/game"
+@@ -146,8 +147,17 @@
+ 	before := run.Snapshot()
+ 	send("strike.trigger", map[string]any{"name": "ascend"})
+ 	after := run.Snapshot()
+-	if after.State["ascended"] != true || after.State["prebossCleared"] == true || after.State["phase"] != "preboss" ||
+-		len(after.Pending) != len(before.Pending)+1 || after.Pending[len(after.Pending)-1].Objective != "refresh" {
++	gameplayCommands := 0
++	for _, command := range after.Pending[len(before.Pending):] {
++		if command.Type == "encounter.activate" && strings.HasPrefix(command.Objective, "presentation/") {
++			continue
++		}
++		gameplayCommands++
++		if command.Type != "encounter.activate" || command.Objective != "refresh" {
++			t.Fatal("ascent changed non-presentation commands", command)
++		}
++	}
++	if after.State["ascended"] != true || after.State["prebossCleared"] == true || after.State["phase"] != "preboss" || gameplayCommands != 1 {
+ 		t.Fatal("early actual ascent restarted or skipped the active combat", after)
+ 	}
+ 	spireClear(send, "preboss")

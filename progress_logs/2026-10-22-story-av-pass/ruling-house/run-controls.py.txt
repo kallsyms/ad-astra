@@ -1,0 +1,119 @@
+"""Owned isolated source experiments; restores exact candidate bytes each time."""
+import gzip
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+
+work = Path('/tmp/d1-story-av-20261022/ruling-house')
+source = work / 'source'
+env = os.environ.copy()
+env.update(GOMAXPROCS='4', GOCACHE='/home/nickgregory/.cache/go-build', GOTMPDIR=str(work / 'go-tmp'))
+
+def digest(blob):
+    return hashlib.sha256(blob).hexdigest()
+
+def run(label, expression):
+    output = subprocess.run(['go', 'test', '-json', './v2/internal/bap', '-run', expression, '-count=1'],
+                            cwd=source, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    (work / (label + '.jsonl.gz')).write_bytes(gzip.compress(output.stdout, mtime=0))
+    rows = []
+    for line in output.stdout.splitlines():
+        try:
+            rows.append(json.loads(line))
+        except ValueError:
+            pass
+    return output, rows
+
+controls = [
+    ('disable_lunchroom_controller', 'v2/internal/bap/ruling_house_presentation.go',
+     'func rulingHouseAVTriggerEnabled(id string, snapshot map[string]any) bool {',
+     'func rulingHouseAVTriggerEnabled(id string, snapshot map[string]any) bool {\n if id == "lunchroom" { return false }',
+     '^TestRulingHouseAVWholeRouteNativeStagesQuotasAndSelectedWriter$'),
+    ('early_lunchroom_population', 'v2/internal/bap/ruling_house_presentation.go',
+     'case "sq_fallen_lunchroom01":\n\t\tstage = "lunchroom"',
+     'case "sq_fallen_lunchroom01":\n\t\tstage = ""',
+     '^TestRulingHouseAVWholeRouteNativeStagesQuotasAndSelectedWriter$'),
+    ('restart_observer_survivor', 'v2/internal/bap/ruling_house_population.go',
+     'batch[index].ResumeAllocation = true', 'batch[index].Restart = true',
+     '^TestRulingHouseAVObserverReopenAndReplacementRetainSurvivors$'),
+    ('stop_pending_wipe', 'v2/internal/game/scripts/ruling_house.js',
+     ' && event.checkpointWipe !== true)', ')',
+     '^TestRulingHouseAVPendingCancelCommittedRetryAndClearRetention$'),
+    ('omit_retry_generation', 'v2/internal/bap/ruling_house_population.go',
+     'batch[index].Restart = true', 'batch[index].Restart = false',
+     '^TestRulingHouseAVPendingCancelCommittedRetryAndClearRetention$'),
+    ('wrong_arena_choice', 'v2/internal/bap/ruling_house_presentation.go',
+     'mask = 4', 'mask = 2', '^TestRulingHouseAVWholeRouteNativeStagesQuotasAndSelectedWriter$'),
+    ('prepared_monitor_is_not_written', 'v2/internal/bap/ruling_house_monitor.go',
+     'activity.publishedStrikeCaptureAuthority(session, core, record.Sensor)', 'core.MissionAuthority[record.Sensor]',
+     '^TestRulingHouseAVExitMonitorUsesWholeWriteDuringUnrelatedPendingOutput$'),
+]
+results = []
+for label, name, old, new, expression in controls:
+    path = source / name
+    original = path.read_bytes()
+    text = original.decode()
+    assert text.count(old) == 1, (label, text.count(old))
+    changed = text.replace(old, new).encode()
+    try:
+        path.write_bytes(changed)
+        cached = work / (label + '.jsonl.gz')
+        if cached.exists() and label != 'prepared_monitor_is_not_written':
+            body = gzip.decompress(cached.read_bytes())
+            output = subprocess.CompletedProcess([], 1, body)
+            rows = [json.loads(line) for line in body.splitlines() if line.startswith(b'{')]
+        else:
+            output, rows = run(label, expression)
+        failed = [row['Test'] for row in rows if row.get('Action') == 'fail' and 'Test' in row]
+        assert output.returncode != 0 and failed and b'build failed' not in output.stdout, label
+        messages = [row['Output'].strip() for row in rows if row.get('Action') == 'output' and '.go:' in row.get('Output', '')]
+        results.append({'id': label, 'path': name, 'original_sha256': digest(original), 'mutant_sha256': digest(changed),
+                        'test_expression': expression, 'failed_tests': failed, 'assertions': messages,
+                        'rejected': True, 'restored_exactly': True,
+                        'control_test_cohort': 'control-tested-ruling_house_av_test.go.txt' if label != 'prepared_monitor_is_not_written' else 'final owned AV test'})
+        print(json.dumps({'control': label, 'rejected': failed}), flush=True)
+    finally:
+        path.write_bytes(original)
+    assert digest(path.read_bytes()) == digest(original)
+
+(work / 'mutation-controls.json').write_text(json.dumps(results, indent=2) + '\n')
+
+# Run the identical immutable full-route export against original owned intake.
+intake = json.loads(gzip.decompress((work / 'intake-source-text.json.gz').read_bytes()))
+paths = ['v2/internal/game/scripts/ruling_house.js', 'v2/internal/game/ruling_house_definition.go',
+         'v2/internal/bap/ruling_house.go', 'v2/internal/bap/ruling_house_population.go']
+candidate = {name: (source / name).read_bytes() for name in paths}
+try:
+    for name in paths:
+        (source / name).write_text(intake[name])
+    output, rows = run('runtime-before', '^TestRulingHouseAVExport$')
+    assert output.returncode == 0, 'intake export failed'
+finally:
+    for name, data in candidate.items():
+        (source / name).write_bytes(data)
+
+output, rows = run('runtime-after-final', '^TestRulingHouseAVExport$')
+assert output.returncode == 0, 'candidate export failed'
+
+path = source / 'v2/internal/game/scripts/ruling_house.js'
+original = path.read_bytes()
+old = 'if (event.name === "refinery-faction") common.presentation(ctx, "refinery_mid_dialog");'
+assert original.decode().count(old) == 1
+try:
+    path.write_text(original.decode().replace(old, '// Controlled removal of only the refinery-mid voice producer.'))
+    output, rows = run('runtime-control-missing-refinery-mid', '^TestRulingHouseAVExport$')
+    assert output.returncode == 0, 'voice removal must still reach postgame'
+finally:
+    path.write_bytes(original)
+
+for label in ['runtime-before', 'runtime-after-final', 'runtime-control-missing-refinery-mid']:
+    data = gzip.decompress((work / (label + '.jsonl.gz')).read_bytes()).decode()
+    rows = [json.loads(line) for line in data.splitlines() if line.startswith('{')]
+    text = ''.join(row.get('Output', '') for row in rows if row.get('Test') == 'TestRulingHouseAVExport')
+    runtime, _ = json.JSONDecoder().raw_decode(text.split('RULING_HOUSE_AV_RUNTIME ', 1)[1])
+    assert runtime['snapshot']['phase'] == 'postgame'
+    (work / (label + '.json.gz')).write_bytes(gzip.compress((json.dumps(runtime, indent=2) + '\n').encode(), mtime=0))
+    print(json.dumps({'runtime': label, 'presentation_emissions': len(runtime['presentation_emissions']),
+                      'population_emissions': len(runtime['population_emissions']), 'postgame': True}), flush=True)

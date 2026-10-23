@@ -1,0 +1,27 @@
+{
+  "decision": "Retain current conservative all-wave1-clear production policy; record a positively observed retail overlap that remains unreconstructed.",
+  "hardware": {
+    "ordinary_capture": "20260616-161919 primary connection13",
+    "terminal": {"frame": 59162, "timestamp_seconds": 1781654501.587083},
+    "wave1_first_demand": {"frame": 59206, "timestamp_seconds": 1781654510.728862},
+    "group31_clear": {"frame": 59471, "timestamp_seconds": 1781654548.336114},
+    "group30_clear": {"frame": 59534, "timestamp_seconds": 1781654555.043189},
+    "ai_row8_subordinate0_value1": {"frame": 59589, "meaning": "Unresolved subordinate enum; native producer associates it with authored policy/firing-area state, not a named wave-start enum."},
+    "wave2_first_demand": {"frame": 59594, "timestamp_seconds": 1781654562.023456},
+    "group32_clear": {"frame": 59661, "timestamp_seconds": 1781654569.124659},
+    "timing_constraints": ["Wave2 starts6.980267s after group30clear and13.687342s after group31clear.", "Wave2 starts7.101203s before group32clear, falsifying full-wave1-clear as retail's admission condition.", "Wave2 starts60.436373s after terminal; this single interval is not a sourced deadline."]
+  },
+  "competing_hypotheses": [
+    {"candidate": "Both first wave1 groups30/31 clear, while32 remains", "support": "Both clears precede next demand and explain an overlap without relaxing final all-cohort completion.", "limit": "Neither clear is immediate; no source edge/threshold joins those two groups to next task. Both videos cannot uniquely identify off-camera group32, so this selection is not independently supported in both recordings."},
+    {"candidate": "Matched-member or consumed-quota threshold", "support": "Group32 reference-matched count reaches0 at59581 before allocation.", "limit": "Matched count already oscillates0 to4; it is not a kill count. No independently observed consumed-quota threshold or authored threshold edge recovered. Zero alone is not a safe full-clear witness."},
+    {"candidate": "Native/server task deadline", "support": "First next-wave allocation is about60s after terminal; source has named F36 wave task resources.", "limit": "No private F17 controller or serialized deadline; F36 has no sensed schema and raw configs do not recover server task predicates. No timer fitted from one capture or recordings."},
+    {"candidate": "AI policy/firing-area subordinate change59589", "support": "Closest positive owned report before59594 allocation; same row later changes2 then3, latter with32clear.", "limit": "Native001991e8/00198e0c join the copied state to authored firing-area subarrays. Row8 selector6 referencesF42:90/91/92. Value1's enum, relation toF36 selectors and original producer callback are unresolved; cannot invent wave-start semantics."},
+    {"candidate": "Fresh player trigger/volume", "support": "Player movement is visible during defense.", "limit": "Private sourceF28:49/50/51 andF29:52/53 bind infiltration/guard volumes before terminal. No qualified positive defense-volume report/edge establishes59594; do not reuse earlier guard contact arbitrarily."}
+  ],
+  "recording_context": [
+    {"recording": "video-b/PBo5GQoritU", "reviewed_interval_seconds": [1174,1454], "observations": "Initial Dreg/Shank combat, later Captains about1262 onward, further small enemies and Servitor family about1390–1430. Simultaneous visible families support pressure progression, but camera cannot identify every member or unique source wave01c."},
+    {"recording": "video-c/CFj_60g_uOo", "reviewed_interval_seconds": [1833,2000], "observations": "Independent co-op defense after terminal, continued small-enemy pressure with later heavier enemies beforeTap. Teammate activity and personal death earlier prevent treating personal camera silence as an all-group clear."}
+  ],
+  "source_and_native_evidence": ["wave-overlap-source.json.gz", "original-overlap-export-v3.jsonl.gz", "ai-native-contract.json", "ai-native-sense-producer.log", "source-integrity-complete.json.gz"],
+  "remaining_limit": "A concrete callback/enum or a second independently identifiable group-clear trace could justify a best-effort overlap producer. Current evidence distinguishes retail overlap from current policy but does not choose one safe causal rule. No production wave change made."
+}

@@ -22,6 +22,16 @@ var lastArraySelection = DirectorSelection{ActivityHash: 0xb9fccac7, ActivityTyp
 func lastArrayDefinition() activityDefinition {
 	spec := lastArraySpec()
 	adapter := spec.adapter()
+	adapter.Input = lastArrayMonitorInput(adapter.Input)
+	adapter.StartupPresentation = &missionStartupPresentationPolicy{AfterPlayingTicks: 25,
+		// Original11949 prearms these local-predicate sequences at one Playing
+		// tick; landing11999 has its own activation exactly25 ticks later.
+		InitialCommands: []storySensorCommand{
+			primarySequenceCommand(lastArrayPresentation, "seq_m_intro", 0),
+			primarySequenceCommand(lastArrayPresentation, "seq_d_o1_s02", 0),
+			primarySequenceCommand(lastArrayPresentation, "seq_d_o1_s04", 0),
+		},
+		Commands: []storySensorCommand{primarySequenceCommand(lastArrayPresentation, "seq_d_o1_s01", 0)}}
 	adapter.Startup = &destinationStartupDefinition{
 		ObjectiveRegistry: lastArrayMission, ObjectiveName: "cosmo_m4_phase00_array.obj_m4_o1a._player_objective",
 		Playable:           WorldLoadReference{Unknown00: 1, Index: 56, Hash: 0xae62b01b},
@@ -64,7 +74,9 @@ var lastArrayInteractions = []lastArrayInteraction{
 func lastArraySpec() authoredStrikeSpec {
 	player := authoredStrikeBinding{ID: "player", Registry: storyCommonRegistry, Name: "players[0]", Family: 12}
 	array := authoredStrikeScene{ID: "array", Index: 72, Bindings: []authoredStrikeBinding{player}}
-	lunar := authoredStrikeScene{ID: "lunar_upper", Index: 64, Bindings: []authoredStrikeBinding{player}}
+	lunar := authoredStrikeScene{ID: "lunar_upper", Index: 64, Bindings: []authoredStrikeBinding{player,
+		{ID: "skywatch-route", Registry: lastArrayPresentation, Name: "pt_d_o1_s03_start", Family: 29},
+	}}
 	for _, encounter := range lastArrayLunarEncounters {
 		for _, group := range encounter.Groups {
 			lunar.Bindings = append(lunar.Bindings, authoredStrikeBinding{ID: group.Name, Registry: lastArrayUpper,
@@ -87,6 +99,18 @@ func lastArraySpec() authoredStrikeSpec {
 			}
 		}
 	}
+	for _, stage := range []string{"corridor", "corridor-ambush", "outdoor"} {
+		for _, group := range lastArrayRouteEncounters[stage].Groups {
+			array.Bindings = append(array.Bindings, authoredStrikeBinding{ID: group.Name, Registry: lastArrayRoom,
+				Name: group.Name, Family: 1})
+		}
+	}
+	for _, actor := range lastArrayFixedActors {
+		array.Bindings = append(array.Bindings, authoredStrikeBinding{ID: actor.ID, Registry: lastArrayRoom, Name: actor.Name, Family: 2,
+			CombatantHash: actor.Combatant, RequireDeathWitness: true})
+	}
+	array.Bindings = append(array.Bindings, authoredStrikeBinding{ID: "assault-pressure", Registry: lastArrayRoom,
+		Name: "sq_hive_assault_thrall[0]", Family: 1})
 	return authoredStrikeSpec{
 		Catalog: "last-array", Definition: game.LastArrayDefinition, ResultsPhaseIndex: 4,
 		Scenes: []authoredStrikeScene{
@@ -186,6 +210,10 @@ func lastArrayInitialize(scene packageSceneDefinition) ([]namedSensorInitialStat
 		commands = append(commands, door)
 	}
 	if scene.MapBubble == 9 && scene.StateIndex == 0 {
+		for _, binding := range lastArrayMonitors {
+			commands = append(commands, storySensorCommand{Role: 1, Registry: binding.Registry,
+				Name: binding.Name, Family: 28, State: PlayerMonitorState{Filter: nullSensorReference()}})
+		}
 		// Allocate the placed wrapper once, without a motion argument. The
 		// earned station phase can then request its passage target without
 		// replacing arguments or resetting revisions on repeated projection.
@@ -199,6 +227,49 @@ func lastArrayInitialize(scene packageSceneDefinition) ([]namedSensorInitialStat
 }
 
 func lastArrayEffects(command game.Command, state map[string]any) ([]storySensorCommand, error) {
+	if command.Type == "encounter.activate" {
+		switch command.Objective {
+		case "fixed-actors":
+			return lastArrayFixedActorCommands(state)
+		case "monitors":
+			return lastArrayMonitorCommands(state)
+		case "music-state", "music-stop":
+			return lastArrayMusicCommands(state, command.Objective == "music-stop"), nil
+		case "presentation/station":
+			// Original17713 prearms this complete source-owned batch. The
+			// native asset predicates retain spatial eligibility; these are
+			// not four simultaneous audible starts or a speech queue claim.
+			return []storySensorCommand{
+				primarySequenceCommand(lastArrayPresentation, "seq_m_cue1", 0, 7),
+				primarySequenceCommand(lastArrayPresentation, "seq_d_o2_s01", 0),
+				primarySequenceCommand(lastArrayPresentation, "seq_d_o2_s014", 0),
+				primarySequenceCommand(lastArrayPresentation, "seq_d_o2_s016", 0),
+			}, nil
+		case "presentation/assault":
+			return []storySensorCommand{primarySequenceCommand(lastArrayPresentation, "seq_m_cue1", 0, 31)}, nil
+		case "presentation/skywatch-route":
+			return []storySensorCommand{primarySequenceCommand(lastArrayPresentation, "seq_d_o1_s03", 0)}, nil
+		case "presentation/defense-clear":
+			// Original19920 admits mask63 before19927 requests the native
+			// ending. Publish that earned transition before the next outbox
+			// command stops it; later finish restoration stays stopped.
+			var commands []storySensorCommand
+			if state["arrayMusicEarned"] == true {
+				commands = append(commands, primarySequenceCommand(lastArrayPresentation, "seq_m_cue1", 0, lastArrayMusicMask(state)))
+			}
+			return append(commands, primarySequenceCommand(lastArrayPresentation, "seq_d_o3_s04", 0)), nil
+		case "presentation/finished":
+			commands, _ := earthMoonPresentationCommands("last-array", command)
+			// The original localized Rasputin sound uses this source point;
+			// unlike the narration, it is a non-speech audio event.
+			rasputin := primarySequenceCommand(lastArrayPresentation, "seq_cosmo4_rasputin", 0)
+			sequence := rasputin.State.(SequenceSensorState)
+			sequence.Source = SensorReference{lastArrayPresentation, 44, 32}
+			rasputin.State = sequence
+			commands = append(commands, rasputin)
+			return append(lastArrayMusicCommands(state, true), commands...), nil
+		}
+	}
 	if command.Type == "encounter.activate" && command.Objective == "presentation/deploy" {
 		// July26 original terminal interaction18648 precedes this exact batch
 		// at18653. An argument update keeps the live cue's activation clock;

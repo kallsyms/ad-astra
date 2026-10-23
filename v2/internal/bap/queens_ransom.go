@@ -3,6 +3,7 @@ package bap
 import (
 	"fmt"
 	"math"
+	"strings"
 	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/game"
@@ -100,7 +101,13 @@ func queensRansomSpec() authoredStrikeSpec {
 					Registry: queensRansomMission, Name: trigger.Name, Family: 29})
 			}
 		}
-		for _, encounter := range queensRansomEncounters {
+		for _, trigger := range queensRansomAVTriggers {
+			if trigger.Map == m {
+				scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: trigger.ID,
+					Registry: trigger.Registry, Name: trigger.Name, Family: 29})
+			}
+		}
+		for _, encounter := range append(append([]queensRansomEncounter{}, queensRansomEncounters...), queensRansomOptionalEncounters...) {
 			if encounter.MapBubble != m {
 				continue
 			}
@@ -140,6 +147,11 @@ func queensRansomInitial(scene packageSceneDefinition) ([]namedSensorInitialStat
 	if err != nil {
 		return nil, nil, err
 	}
+	music, err := stoppedSequenceInitialCommands(scene, queensRansomMission, "music_intro", "music_cue1")
+	if err != nil {
+		return nil, nil, err
+	}
+	commands = append(commands, music...)
 	annotations = append(annotations, queensRansomTimedBlockInitial(scene)...)
 	for _, sensor := range scene.Sensors {
 		key, err := sensor.sensorKey()
@@ -247,6 +259,9 @@ func queensRansomCapture(snapshot map[string]any) ([]storySensorCommand, error) 
 }
 
 func queensRansomEffects(command game.Command, snapshot map[string]any) ([]storySensorCommand, error) {
+	if commands, handled := queensRansomMusicCommands(command); handled {
+		return commands, nil
+	}
 	if commands, handled, err := venusMarsPresentationCommands(0x532e5a33, command); handled {
 		return commands, err
 	}
@@ -273,13 +288,18 @@ func queensRansomEffects(command game.Command, snapshot map[string]any) ([]story
 	if command.Type != "encounter.activate" {
 		return nil, nil
 	}
+	retry := strings.HasPrefix(command.Objective, "retry/")
+	command.Objective = strings.TrimPrefix(command.Objective, "retry/")
 	switch command.Objective {
+	case "av/refresh", "av/retry":
+		commands, err := queensRansomOptionalPopulation(snapshot, command.Objective == "av/retry")
+		return append(commands, queensRansomAVTriggerCommands(snapshot)...), err
 	case "approach":
 		return queensRansomTriggerCommands("lower"), nil
 	case "lower-clear":
-		return queensRansomPopulation(command.Objective, snapshot)
+		return queensRansomPopulationAttempt(command.Objective, snapshot, retry)
 	case "upper-clear", "servitors":
-		commands, err := queensRansomPopulation(command.Objective, snapshot)
+		commands, err := queensRansomPopulationAttempt(command.Objective, snapshot, retry)
 		return append(commands, queensRansomTimedBlockCommands(snapshot)...), err
 	case "lift":
 		return []storySensorCommand{queensRansomLift(true), queensRansomDevice(queensRansomLower, "o_gravlift_shield_controller", 0)}, nil

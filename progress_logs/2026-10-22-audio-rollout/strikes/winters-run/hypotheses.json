@@ -1,0 +1,191 @@
+{
+  "format_version": 1,
+  "hypotheses": [
+    {
+      "id": "winter-breach",
+      "claim": "Supported cleared-dock narration is absent in the baseline. Use the earned initial four-cohort clear that enables the Ghost terminal.",
+      "status": "supported",
+      "evidence_ids": [
+        "audio:FJrs0Cdxd1M:268326370.wav:0",
+        "audio:NoE3sRwYuIg:268326370.wav:0",
+        "video:NoE3sRwYuIg:breach"
+      ],
+      "controller_candidates": [
+        "989f44bc:5:9"
+      ],
+      "alternatives": [
+        "A narrower player volume or post-clear monitor could supply the retail producer."
+      ],
+      "discriminator": "Original retail incident order or recovered source event-to-pattern link would distinguish the exact producer from the existing earned mechanical boundary.",
+      "candidate_change": "Add durable breach intent after initial dock clear, before terminal deployment.",
+      "timing": {
+        "recording_id": null,
+        "endpoint_event_ids": [],
+        "interval_seconds": null,
+        "meaning": "unknown"
+      }
+    },
+    {
+      "id": "winter-comms",
+      "claim": "Post-defense tunnel comms narration is supported in two modern recordings and absent in baseline. First earned Ash Coves admission is the bounded reconstruction.",
+      "status": "supported",
+      "evidence_ids": [
+        "audio:FJrs0Cdxd1M:318003401.wav:0",
+        "audio:NoE3sRwYuIg:318003401.wav:0",
+        "video:NoE3sRwYuIg:comms"
+      ],
+      "controller_candidates": [
+        "989f44bc:5:12"
+      ],
+      "alternatives": [
+        "A tunnel volume could arm the line before the visible Ash Coves banner."
+      ],
+      "discriminator": "Recover its original volume or native input bracket; scene admission cannot establish exact retail timing.",
+      "candidate_change": "Set pending only at new defense completion, consume once on first admitted Ash Coves while still in travel; older history and late backtracking remain silent.",
+      "timing": {
+        "recording_id": null,
+        "endpoint_event_ids": [],
+        "interval_seconds": null,
+        "meaning": "unknown"
+      }
+    },
+    {
+      "id": "winter-summon",
+      "claim": "Short warning is supported near ordinary cell release. Existing summon gate requires both arena cohorts and owned pt_summon_boss occupancy.",
+      "status": "supported",
+      "evidence_ids": [
+        "audio:FJrs0Cdxd1M:28161644.wav:0",
+        "audio:NoE3sRwYuIg:28161644.wav:0",
+        "video:NoE3sRwYuIg:summon"
+      ],
+      "controller_candidates": [
+        "989f44bc:5:15"
+      ],
+      "alternatives": [
+        "Native line scheduling may be offset from the mechanical release; primary camera is hidden by inventory."
+      ],
+      "discriminator": "Owned enabled F29:55 must pass actual adapter/writer only after required cohorts, with early occupancy remembered and duplicate delivery silent. A retail input/audio bracket is still needed for exact order.",
+      "candidate_change": "Add durable summon intent only when the existing release gate actually enters Aksor phase; leave alternative descriptor selection native.",
+      "timing": {
+        "recording_id": null,
+        "endpoint_event_ids": [],
+        "interval_seconds": null,
+        "meaning": "unknown"
+      }
+    },
+    {
+      "id": "winter-approach",
+      "claim": "Approach VO identity is positive but original spatial producer is unresolved.",
+      "status": "unresolved",
+      "evidence_ids": [
+        "audio:FJrs0Cdxd1M:112282522.wav:0",
+        "video:FJrs0Cdxd1M:approach"
+      ],
+      "controller_candidates": [
+        "989f44bc:5:8"
+      ],
+      "alternatives": [
+        "A late Winter\u2019s Lair volume or pre-Cinders producer can explain the observed interval."
+      ],
+      "discriminator": "Resolve the original volume/input instead of moving the cue to a later admitted scene.",
+      "candidate_change": null,
+      "timing": {
+        "recording_id": null,
+        "endpoint_event_ids": [],
+        "interval_seconds": null,
+        "meaning": "unknown"
+      }
+    },
+    {
+      "id": "winter-ending-queue",
+      "claim": "Postkill Ghost content is supported, while safe sequencing with existing ending is unresolved.",
+      "status": "unresolved",
+      "evidence_ids": [
+        "audio:FJrs0Cdxd1M:51330237.wav:0",
+        "audio:NoE3sRwYuIg:51330237.wav:0",
+        "video:NoE3sRwYuIg:ending"
+      ],
+      "controller_candidates": [
+        "989f44bc:5:16",
+        "989f44bc:5:17"
+      ],
+      "alternatives": [
+        "Native priority, deferral budget or separate performance can own the observed sequence."
+      ],
+      "discriminator": "A qualified native queue/policy or source-authored transition must establish order before another server producer is added.",
+      "candidate_change": null,
+      "timing": {
+        "recording_id": null,
+        "endpoint_event_ids": [],
+        "interval_seconds": null,
+        "meaning": "unknown"
+      }
+    },
+    {
+      "id": "winter-music",
+      "claim": "Music media and allowed source branches are known; native State and phase/event producers remain unresolved.",
+      "status": "unresolved",
+      "evidence_ids": [
+        "audio:Dvv-2Jwe37o:2758654.wav:0",
+        "audio:Dvv-2Jwe37o:3285995.wav:0",
+        "audio:NoE3sRwYuIg:2758654.wav:0"
+      ],
+      "controller_candidates": [
+        "989f44bc:5:1",
+        "989f44bc:5:2"
+      ],
+      "alternatives": [
+        "Retained/queued playback and shared stems can outlive a controller update."
+      ],
+      "discriminator": "Join authored F55 references and native State to independently qualified mission events before assigning masks.",
+      "candidate_change": null,
+      "timing": {
+        "recording_id": null,
+        "endpoint_event_ids": [],
+        "interval_seconds": null,
+        "meaning": "unknown"
+      }
+    }
+  ],
+  "runs": [
+    {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestWintersRunAudioFullRuntime$",
+        "-count=1",
+        "-v"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "progress_logs/2026-10-22-audio-rollout/strikes/winters-run/feedback-before.json.gz",
+      "result": "Actual registered baseline script/projector emitted five existing narration cues before production edits. Same declared playing coverage and independently reviewed positives used for both trials."
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/game",
+        "./v2/internal/bap",
+        "-run",
+        "Winters|OrdinaryStrikePresentationSourceAndColdRegistration",
+        "-count=1",
+        "-v"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "progress_logs/2026-10-22-audio-rollout/strikes/winters-run/feedback-after.json.gz",
+      "result": "Final ordinary+Taken/checkpoint/lifecycle checks pass; actual script/projector emits eight cues, real incident/writer accepts only owned enabled summon. Logged final runtime is identical to graded after output."
+    }
+  ],
+  "remaining_gaps": [
+    "Approach F5:8 is positively matched during cave ascent before the Cinders banner. The exact spatial/event producer is unresolved; it was not relocated to a later dock admission just for controller credit.",
+    "Postkill Ghost F5:16 is supported in two modern recordings. Existing F5:17 ending remains; simultaneous activation, queue priority/deferral budget and native order are unproved, so no stacked line or arbitrary delay was added.",
+    "Music cue1/cue2 have verified Wwise89 trees and authored choice tables. Native F55:25/26 predicates, State eligibility and event-to-phase scheduling remain unjoined; no masks are guessed.",
+    "Breach and summon use existing earned mechanical gates supported by source context; comms uses disclosed first earned Ash Coves admission. Exact retail trigger volumes and native activation times remain unresolved.",
+    "Primary summon camera is obscured by inventory. Independent TTK secondary brackets the closed cell/release objective and subsequent opening, but does not recover an engine clock.",
+    "Intro/loading/native outro ownership is outside the Ready-through-Results server contract. One positively matched intro observation stays outside coverage; it is not treated as a missing playing cue.",
+    "Pre-TTK secondary Dvv-2Jwe37o corroborates matched shared music only; older Ghost voice, waves and encounter revisions cannot remove newer installed cues.",
+    "Weak or unmatched Vex-entry/Pike and other candidates remain preserved/unresolved. Fingerprint absence is not cue absence. Subtitles, native audible playback and exact retail timing were not accepted offline."
+  ]
+}

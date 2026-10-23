@@ -1,0 +1,64 @@
+{
+  "format_version": 1,
+  "hypotheses": [
+    {
+      "id": "spire-wake-publication-order",
+      "claim": "Owned wake must publish state-derived retained-age music mask3 before the independent one-shot Eye voice intent.",
+      "status": "supported",
+      "evidence_ids": [
+        "s0:c24:f59857:i1138:o343387:r2",
+        "s0:c24:f59866:i1141:o344514:r0",
+        "runs/before/build.log",
+        "runs/after/build.log",
+        "runs/after/receipt.json"
+      ],
+      "controller_candidates": [
+        "3d68033c:5:1 seq_music_warbase",
+        "3d68033c:5:30 seq_d_o3_s08"
+      ],
+      "alternatives": [
+        "Voice-first ordering is contradicted by the original-capture selected-writer regression."
+      ],
+      "discriminator": "TestVenusMarsRetailSpireWakeRetainsMusicAgeBeforeVoice fails before and passes after the two-call reorder; all 21 driver checks and 3 restoration controls pass after.",
+      "candidate_change": "v2/internal/game/scripts/gardens_spire.js:157-159: retain wakeScanned assignment, move choose(\"primus\", \"primus\", \"primus\") before common.presentation(ctx, eyeScanCue). State-derived projector remains at v2/internal/bap/gardens_spire.go:334-343.",
+      "timing": {
+        "recording_id": null,
+        "endpoint_event_ids": [
+          "s0:c24:f59857:i1138:o343387:r2",
+          "s0:c24:f59866:i1141:o344514:r0"
+        ],
+        "interval_seconds": null,
+        "meaning": "unknown"
+      }
+    }
+  ],
+  "runs": [
+    {
+      "command": [
+        "python3",
+        "evaluate_candidate.py",
+        "--out",
+        "runs/before"
+      ],
+      "runtime_kind": "original_input_replay",
+      "feedback_path": "runs/before/build.log",
+      "result": "Broker exited 1. Driver and restoration test suites passed; original selected-writer regression failed at venus_mars_retail_presentation_test.go:276: controller index30/StartTick10251/arguments[] appeared at retail music anchor f59857 instead of retained-age mask3. No before receipt was produced."
+    },
+    {
+      "command": [
+        "python3",
+        "evaluate_candidate.py",
+        "--out",
+        "runs/after"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "runs/after/receipt.json",
+      "result": "Broker exited 0: 24/24 checks, no failures (21 driver + 3 restoration). runs/after/build.log separately confirms TestVenusMarsRetailSpireWakeRetainsMusicAgeBeforeVoice PASS through the original selected writer."
+    }
+  ],
+  "remaining_gaps": [
+    "Bounded original-input selected-writer replay and offline contract checks do not establish whole-mission retail parity or audible playback.",
+    "Native music eligibility, playlist continuity, cold-client playback age and the earlier mask1 producer remain unresolved.",
+    "The distinct captured voice activation/clock remains independently handled; the observed packet interval is not a server timer or an inferred delay."
+  ]
+}

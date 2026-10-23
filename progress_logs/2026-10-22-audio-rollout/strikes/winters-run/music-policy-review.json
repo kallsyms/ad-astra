@@ -1,0 +1,164 @@
+{
+  "format_version": 1,
+  "controllers": [
+    {
+      "catalog": "winters-run",
+      "key": "989f44bc",
+      "index": 1,
+      "name": "venus_portal2_music_cue1",
+      "resource": "80fe62b0",
+      "config_tag": "80fec5e5",
+      "config_sha256": "1b579cc81761c19652522ef52b9212b71e9e1a56436945740431b4a6b73883d0",
+      "descriptor_offset": 404,
+      "parameters": [
+        {
+          "index": 0,
+          "offset": 528,
+          "name_hash": "a26a34dd",
+          "choices": [
+            {
+              "index": 0,
+              "mask_bit": 1,
+              "offset": 560,
+              "value_hash": "4c66e1f7",
+              "predicate_reference": {
+                "key": "989f44bc",
+                "packed": "37000019",
+                "family": 55,
+                "unknown_08": 0,
+                "index": 25
+              }
+            },
+            {
+              "index": 1,
+              "mask_bit": 2,
+              "offset": 572,
+              "value_hash": "419c2c76",
+              "predicate_reference": {
+                "key": "989f44bc",
+                "packed": "37000019",
+                "family": 55,
+                "unknown_08": 0,
+                "index": 25
+              }
+            },
+            {
+              "index": 2,
+              "mask_bit": 4,
+              "offset": 584,
+              "value_hash": "bed9fdf0",
+              "predicate_reference": {
+                "key": "989f44bc",
+                "packed": "37000019",
+                "family": 55,
+                "unknown_08": 0,
+                "index": 25
+              }
+            },
+            {
+              "index": 3,
+              "mask_bit": 8,
+              "offset": 596,
+              "value_hash": "bed9fdf1",
+              "predicate_reference": {
+                "key": "989f44bc",
+                "packed": "37000019",
+                "family": 55,
+                "unknown_08": 0,
+                "index": 25
+              }
+            },
+            {
+              "index": 4,
+              "mask_bit": 16,
+              "offset": 608,
+              "value_hash": "2f056c5d",
+              "predicate_reference": {
+                "key": "989f44bc",
+                "packed": "37000019",
+                "family": 55,
+                "unknown_08": 0,
+                "index": 25
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "catalog": "winters-run",
+      "key": "989f44bc",
+      "index": 2,
+      "name": "venus_portal2_music_cue2",
+      "resource": "80fe62b1",
+      "config_tag": "80fec5e6",
+      "config_sha256": "4136ea034d4a0f26bbfdf3c1d08db9cf56caadf4d01f9a357da9d3eccb7948f8",
+      "descriptor_offset": 404,
+      "parameters": [
+        {
+          "index": 0,
+          "offset": 528,
+          "name_hash": "a26a34dd",
+          "choices": [
+            {
+              "index": 0,
+              "mask_bit": 1,
+              "offset": 560,
+              "value_hash": "4c66e1f7",
+              "predicate_reference": {
+                "key": "989f44bc",
+                "packed": "3700001a",
+                "family": 55,
+                "unknown_08": 0,
+                "index": 26
+              }
+            },
+            {
+              "index": 1,
+              "mask_bit": 2,
+              "offset": 572,
+              "value_hash": "419c2c76",
+              "predicate_reference": {
+                "key": "989f44bc",
+                "packed": "3700001a",
+                "family": 55,
+                "unknown_08": 0,
+                "index": 26
+              }
+            },
+            {
+              "index": 2,
+              "mask_bit": 4,
+              "offset": 584,
+              "value_hash": "bed9fdf0",
+              "predicate_reference": {
+                "key": "989f44bc",
+                "packed": "3700001a",
+                "family": 55,
+                "unknown_08": 0,
+                "index": 26
+              }
+            },
+            {
+              "index": 3,
+              "mask_bit": 8,
+              "offset": 596,
+              "value_hash": "2f056c5d",
+              "predicate_reference": {
+                "key": "989f44bc",
+                "packed": "3700001a",
+                "family": 55,
+                "unknown_08": 0,
+                "index": 26
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "verified_banks": "music-verified.json.gz",
+  "retained_authority_test": "TestWintersRunAudioRefreshPreservesRetainedMusicAuthority",
+  "decision": "Unresolved producer/native eligibility/State and schedule. No new argument masks, guessed ordinal phases or timers. Retained StartTick, marker and arguments survive forced scene initialization.",
+  "native_queue_limit": "Priority, deferral and budget behavior do not prove that simultaneous postkill Ghost and ending lines are serialized. Existing F5:17 ending is preserved; new F5:16 remains held."
+}

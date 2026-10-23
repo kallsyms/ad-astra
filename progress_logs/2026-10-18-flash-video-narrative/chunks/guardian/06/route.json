@@ -1,0 +1,629 @@
+{
+  "mission": "guardian",
+  "chunk": 6,
+  "media_read": {
+    "video": true,
+    "audio": false
+  },
+  "atlas_files_read": [
+    "atlas/index.json",
+    "atlas/map-12.json",
+    "atlas/map-12.png",
+    "atlas/map-13.json",
+    "atlas/map-13.png",
+    "atlas/map-3.json"
+  ],
+  "segments": [
+    {
+      "start_seconds": 590,
+      "end_seconds": 596,
+      "observation_event_ids": [
+        "guardian-06-e01",
+        "guardian-06-e02",
+        "guardian-06-e03"
+      ],
+      "movement": "Player moves forward through a flooded drainage tunnel toward a large spinning ventilation fan blade, turns right into an illuminated corrugated side pipe, and exits out into the snowy courtyard.",
+      "visible_landmarks": [
+        "flooded drainage tunnel with standing water",
+        "large spinning circular ventilation fan blade",
+        "illuminated corrugated metal side pipe",
+        "circular drainage tunnel exit portal",
+        "snowy ground outside tunnel mouth"
+      ],
+      "region_hypothesis": "Drainage tunnel portal exit transitioning from the Breach into The Divide, Old Russia, Earth",
+      "map_bubble": 12,
+      "feature_candidates": [
+        {
+          "id": "G072",
+          "relationship": "cross",
+          "reason": "Authored trigger volume cosmo_m0_phase01b_breach.obj_goto_graveyard._trigger_volume situated directly across the drainage tunnel portal opening into the Divide/graveyard",
+          "confidence": "high",
+          "alternatives": [
+            "G103"
+          ]
+        },
+        {
+          "id": "G103",
+          "relationship": "cross",
+          "reason": "Authored volume tv_graveyard_reveal positioned precisely at the tunnel exit threshold into the snowy yard",
+          "confidence": "high",
+          "alternatives": [
+            "G096"
+          ]
+        },
+        {
+          "id": "G058",
+          "relationship": "approach",
+          "reason": "Authored activity navigation point cosmo_m0_phase01b_breach.obj_goto_graveyard._nav_point marking the transition from Breach to graveyard",
+          "confidence": "medium",
+          "alternatives": []
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        347.4300842285156,
+        -646.2922973632812,
+        9.204427719116211
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Sub-meter player path within the curved drainage pipe cannot be reconstructed from volume boundaries alone.",
+        "Map bubble transition boundary between interior Breach (bubble 3) and exterior Divide (bubble 12) occurs within this segment."
+      ]
+    },
+    {
+      "start_seconds": 596,
+      "end_seconds": 610,
+      "observation_event_ids": [
+        "guardian-06-e03",
+        "guardian-06-e04",
+        "guardian-06-e05",
+        "guardian-06-e06",
+        "guardian-06-e07",
+        "guardian-06-e08"
+      ],
+      "movement": "Player steps out of the drainage tunnel portal into the open snowy yard, walking forward and looking upward and left toward a tall launch gantry tower as a violet warp rift expands and a Fallen dropship arrives overhead.",
+      "visible_landmarks": [
+        "open snowfield of The Divide",
+        "circular drainage tunnel exit portal behind player",
+        "tall rocket launch gantry tower with three stacked spherical pods",
+        "violet warp energy rift expanding in the sky",
+        "arriving Fallen dropship with glowing arc thrusters",
+        "industrial building with rusted canopy to the right"
+      ],
+      "region_hypothesis": "The Divide, open snowy yard outside drainage tunnel portal, Old Russia, Earth",
+      "map_bubble": 12,
+      "feature_candidates": [
+        {
+          "id": "G031",
+          "relationship": "near",
+          "reason": "Authored volume tv_ketch_dropship encompassing the initial entry sector and dropship arrival airspace above the yard",
+          "confidence": "high",
+          "alternatives": [
+            "G029",
+            "G030"
+          ]
+        },
+        {
+          "id": "G097",
+          "relationship": "same_region",
+          "reason": "Authored audio volume tv_audio_graveyard1 covering the entry yard sector",
+          "confidence": "high",
+          "alternatives": []
+        },
+        {
+          "id": "G132",
+          "relationship": "near",
+          "reason": "Authored object origin o_ketch_gantry representing the prominent launch gantry tower visible ahead",
+          "confidence": "medium",
+          "alternatives": []
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        183.75,
+        -586.0,
+        4.449999809265137
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Player movement speed varies as view angle tilts upward to track the aerial sky distortion and ship arrival.",
+        "Exact altitude of dropship traversal cannot be measured from ground perspective."
+      ]
+    },
+    {
+      "start_seconds": 610,
+      "end_seconds": 624,
+      "observation_event_ids": [
+        "guardian-06-e08",
+        "guardian-06-e09",
+        "guardian-06-e10"
+      ],
+      "movement": "Player traverses forward northwest across the open snowy yard, passing beneath elevated signage and heading towards elevated highway overpass pillars and central courtyard roadblocks.",
+      "visible_landmarks": [
+        "snow-covered courtyard expanse",
+        "rusted Cyrillic sign 'ДОБРО ПОЖАЛОВАТЬ' on building structure to the right",
+        "elevated roadway / overpass concrete pillars ahead",
+        "concrete perimeter barriers and low roadblock walls",
+        "rocket launch gantry tower to the right"
+      ],
+      "region_hypothesis": "The Divide, central snowy yard advancing toward elevated roadway pillars, Old Russia, Earth",
+      "map_bubble": 12,
+      "feature_candidates": [
+        {
+          "id": "G032",
+          "relationship": "cross",
+          "reason": "Authored volume tv_drop_1 covering the broad central courtyard where initial enemy drops occur",
+          "confidence": "high",
+          "alternatives": [
+            "G031"
+          ]
+        },
+        {
+          "id": "G134",
+          "relationship": "near",
+          "reason": "Authored object origin o_signal_flare situated near the central courtyard path",
+          "confidence": "medium",
+          "alternatives": []
+        },
+        {
+          "id": "G098",
+          "relationship": "same_region",
+          "reason": "Authored volume tv_pub_event spanning the central rocket yard expanse",
+          "confidence": "medium",
+          "alternatives": []
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        206.63584899902344,
+        -622.498046875,
+        2.5
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Exact crossing coordinates across the wide open snowfield are approximate.",
+        "Ground path weaves around slight terrain depressions and snow banks."
+      ]
+    },
+    {
+      "start_seconds": 624,
+      "end_seconds": 638,
+      "observation_event_ids": [
+        "guardian-06-e08",
+        "guardian-06-e11",
+        "guardian-06-e12",
+        "guardian-06-e13"
+      ],
+      "movement": "Player sprints forward through the yard as the dropship roars low overhead, slides behind a low concrete roadblock, and aims auto rifle down sights to engage advancing Fallen infantry, eliminating a Vandal.",
+      "visible_landmarks": [
+        "low concrete roadblock / jersey barrier used as primary cover",
+        "blue shipping container and rusted truck cab to the left",
+        "overpass concrete pillars overhead",
+        "Fallen dropship flying low directly above",
+        "destroyed tank hull / rusted machinery in yard ahead"
+      ],
+      "region_hypothesis": "The Divide, central courtyard roadblock cover position, Old Russia, Earth",
+      "map_bubble": 12,
+      "feature_candidates": [
+        {
+          "id": "G032",
+          "relationship": "cross",
+          "reason": "Authored volume tv_drop_1 covering the active engagement zone for the first enemy drop wave",
+          "confidence": "high",
+          "alternatives": [
+            "G033"
+          ]
+        },
+        {
+          "id": "G034",
+          "relationship": "near",
+          "reason": "Authored volume tv_drop_2_ambush covering the ambush approach sector adjacent to the concrete barrier",
+          "confidence": "medium",
+          "alternatives": [
+            "G039"
+          ]
+        },
+        {
+          "id": "G134",
+          "relationship": "near",
+          "reason": "Authored object origin o_signal_flare in immediate vicinity of central engagement",
+          "confidence": "medium",
+          "alternatives": []
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        206.63584899902344,
+        -622.498046875,
+        2.5
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Player crouches and peeks over concrete roadblock, altering eye height during firefight."
+      ]
+    },
+    {
+      "start_seconds": 638,
+      "end_seconds": 649,
+      "observation_event_ids": [
+        "guardian-06-e08",
+        "guardian-06-e14"
+      ],
+      "movement": "Player fires from cover to eliminate a Dreg, sustains heavy incoming fire that breaks personal shields, turns around and retreats westward behind two blue-striped shipping containers to break line of sight and regenerate shields.",
+      "visible_landmarks": [
+        "two blue-striped shipping containers parked on flatbed trailer",
+        "snowy alcove against concrete perimeter wall",
+        "low concrete barrier previously occupied",
+        "distant overpass pillars"
+      ],
+      "region_hypothesis": "The Divide, fallback cover alcove behind shipping containers, Old Russia, Earth",
+      "map_bubble": 12,
+      "feature_candidates": [
+        {
+          "id": "G039",
+          "relationship": "cross",
+          "reason": "Authored volume tv_primary_fallback_1 specifically designed to encompass the player fallback and recovery cover positions in the yard",
+          "confidence": "high",
+          "alternatives": [
+            "G040"
+          ]
+        },
+        {
+          "id": "G040",
+          "relationship": "near",
+          "reason": "Authored volume tv_primary_fallback_2 adjacent secondary fallback cover zone",
+          "confidence": "medium",
+          "alternatives": []
+        },
+        {
+          "id": "G033",
+          "relationship": "same_region",
+          "reason": "Authored volume tv_drop_2 surrounding the engagement zone",
+          "confidence": "medium",
+          "alternatives": []
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": null,
+      "confidence": "high",
+      "uncertainty": [
+        "Player position is tight against the blue shipping container wall; precise stance coordinates inside fallback volume are unmeasured."
+      ]
+    },
+    {
+      "start_seconds": 649,
+      "end_seconds": 660,
+      "observation_event_ids": [
+        "guardian-06-e15",
+        "guardian-06-e16"
+      ],
+      "movement": "Player emerges from behind the shipping containers, shoots down an elevated Vandal up the snowy embankment, swaps to shotgun while loading four shells, and advances uphill toward two large rusty pipeline conduits.",
+      "visible_landmarks": [
+        "snowy uphill embankment slope",
+        "two large cylindrical rusty pipeline conduits arching down into the ground/wall",
+        "high concrete retaining wall with upper industrial walkway",
+        "destroyed tank hull to the right",
+        "blue shipping containers behind player"
+      ],
+      "region_hypothesis": "The Divide, snowy embankment ascending toward large pipeline conduits, Old Russia, Earth",
+      "map_bubble": 12,
+      "feature_candidates": [
+        {
+          "id": "G033",
+          "relationship": "cross",
+          "reason": "Authored volume tv_drop_2 covering the western embankment slope and pipeline approach",
+          "confidence": "high",
+          "alternatives": [
+            "G039"
+          ]
+        },
+        {
+          "id": "G035",
+          "relationship": "approach",
+          "reason": "Authored volume tv_bunker_ambush positioned on the elevated ground near the pipeline junction",
+          "confidence": "medium",
+          "alternatives": [
+            "G099"
+          ]
+        },
+        {
+          "id": "G099",
+          "relationship": "approach",
+          "reason": "Authored volume tv_keep_moving guiding player progression up the slope corridor",
+          "confidence": "medium",
+          "alternatives": []
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": null,
+      "confidence": "high",
+      "uncertainty": [
+        "Vertical gain occurs continuously along the snowy slope, transitioning from lower yard floor to upper pipeline terrace."
+      ]
+    },
+    {
+      "start_seconds": 660,
+      "end_seconds": 671,
+      "observation_event_ids": [
+        "guardian-06-e17"
+      ],
+      "movement": "Player reaches the slope crest and engages multiple charging Dregs at point-blank range with shotgun blasts and a melee strike past the large rusty pipes, then ducks left behind a metal cargo container as shotgun ammo is exhausted.",
+      "visible_landmarks": [
+        "large rusty pipeline conduits overhead and to the right",
+        "olive-drab metal cargo container / dumpster used for cover",
+        "upper snowy pathway leading toward garage entrance",
+        "high concrete wall flanking pathway",
+        "overturned industrial cart / wreckage in snow"
+      ],
+      "region_hypothesis": "The Divide, upper snowy terrace adjacent to large pipeline conduits and cargo containers, Old Russia, Earth",
+      "map_bubble": 12,
+      "feature_candidates": [
+        {
+          "id": "G035",
+          "relationship": "cross",
+          "reason": "Authored volume tv_bunker_ambush situated at the elevated pipeline junction and ambush choke point",
+          "confidence": "high",
+          "alternatives": [
+            "G099"
+          ]
+        },
+        {
+          "id": "G099",
+          "relationship": "cross",
+          "reason": "Authored volume tv_keep_moving covering the movement corridor between the pipes and facility approach",
+          "confidence": "high",
+          "alternatives": []
+        },
+        {
+          "id": "G059",
+          "relationship": "approach",
+          "reason": "Authored volume cosmo_m0_phase02_graveyard.tv_obj_backup_adv ahead along the path to the entrance",
+          "confidence": "medium",
+          "alternatives": [
+            "G051"
+          ]
+        },
+        {
+          "id": "G051",
+          "relationship": "approach",
+          "reason": "Authored activity point cosmo_m0_phase02_graveyard.obj_m0_m04._nav_point marking the path toward the facility entrance",
+          "confidence": "medium",
+          "alternatives": []
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        141.325439453125,
+        -609.031494140625,
+        4.110774993896484
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Close-quarters evasive movement during melee combat produces rapid lateral shifts around the cargo container corner."
+      ]
+    },
+    {
+      "start_seconds": 671,
+      "end_seconds": 686,
+      "observation_event_ids": [
+        "guardian-06-e18",
+        "guardian-06-e19",
+        "guardian-06-e20"
+      ],
+      "movement": "Player swaps back to auto rifle behind the container to kill two flanking Dregs at point-blank range, then advances along the snowy alley towards the facility garage entrance while systematically destroying two Shanks and killing three Dregs.",
+      "visible_landmarks": [
+        "olive-drab metal cargo container corner",
+        "wide rectangular garage doorway with illuminated overhead sign",
+        "overhead exterior halogen light above garage entrance",
+        "parked utility truck inside garage opening",
+        "snowy alleyway flanked by concrete walls"
+      ],
+      "region_hypothesis": "The Divide, snowy approach alleyway outside facility garage entrance, Old Russia, Earth",
+      "map_bubble": 12,
+      "feature_candidates": [
+        {
+          "id": "G036",
+          "relationship": "cross",
+          "reason": "Authored volume tv_exit_shanks covering the alleyway outside the garage where Shanks deploy and engage",
+          "confidence": "high",
+          "alternatives": [
+            "G037"
+          ]
+        },
+        {
+          "id": "G059",
+          "relationship": "cross",
+          "reason": "Authored volume cosmo_m0_phase02_graveyard.tv_obj_backup_adv covering the direct advance toward the entrance",
+          "confidence": "high",
+          "alternatives": []
+        },
+        {
+          "id": "G133",
+          "relationship": "approach",
+          "reason": "Authored object origin o_graveyard_gating_nux placed directly at the garage entrance threshold",
+          "confidence": "high",
+          "alternatives": [
+            "G051"
+          ]
+        },
+        {
+          "id": "G051",
+          "relationship": "near",
+          "reason": "Authored activity navigation point cosmo_m0_phase02_graveyard.obj_m0_m04._nav_point located at the entrance gateway",
+          "confidence": "medium",
+          "alternatives": []
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        141.27963256835938,
+        -609.0372314453125,
+        3.9877967834472656
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Player stutters forward step-by-step between rifle bursts while clearing hostile targets in the entrance threshold."
+      ]
+    },
+    {
+      "start_seconds": 686,
+      "end_seconds": 695,
+      "observation_event_ids": [
+        "guardian-06-e21",
+        "guardian-06-e22"
+      ],
+      "movement": "Player crosses the exterior threshold into the dark garage structure, eliminates a Dreg behind a parked vehicle with rifle fire, melees an ambushing Dreg with a punch, and turns toward an interior metal staircase as a level-up banner triggers.",
+      "visible_landmarks": [
+        "garage entrance threshold",
+        "parked yellow/rusted truck inside garage bay",
+        "dark interior concrete garage walls",
+        "metal storage locker / cabinet",
+        "open metal-grated industrial staircase ascending upward"
+      ],
+      "region_hypothesis": "Cosmodrome facility garage interior and lower stairwell, transition from The Divide to Hangar complex, Old Russia, Earth",
+      "map_bubble": 12,
+      "feature_candidates": [
+        {
+          "id": "G133",
+          "relationship": "cross",
+          "reason": "Authored object origin o_graveyard_gating_nux positioned precisely at the gateway boundary into the garage",
+          "confidence": "high",
+          "alternatives": [
+            "G051"
+          ]
+        },
+        {
+          "id": "G136",
+          "relationship": "approach",
+          "reason": "Authored object origin o_hangar_gating_exit positioned inside the facility threshold in map bubble 13",
+          "confidence": "medium",
+          "alternatives": [
+            "G062"
+          ]
+        },
+        {
+          "id": "G062",
+          "relationship": "cross",
+          "reason": "Authored volume cosmo_m0_phase03_hangar.tv_obj_m0_m04b overlapping the interior garage and lower transition space",
+          "confidence": "medium",
+          "alternatives": [
+            "G047"
+          ]
+        },
+        {
+          "id": "G047",
+          "relationship": "near",
+          "reason": "Authored volume tv_fallen_backup covering interior garage and stair approach",
+          "confidence": "low",
+          "alternatives": []
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        89.27301788330078,
+        -600.8385620117188,
+        7.243398666381836
+      ],
+      "confidence": "medium",
+      "uncertainty": [
+        "Map bubble boundary between 12 and 13 is crossed at or immediately after entering the garage portal.",
+        "Dark interior lighting and rapid melee turn reduce visual orientation landmarks momentarily."
+      ]
+    },
+    {
+      "start_seconds": 695,
+      "end_seconds": 709,
+      "observation_event_ids": [
+        "guardian-06-e23",
+        "guardian-06-e24",
+        "guardian-06-e25"
+      ],
+      "movement": "Player ascends the metal-grated industrial staircase, turns right down an upper interior hallway, and walks through a doorway into an illuminated room with yellow-orange walls, ceiling rubble, and twin tripod work lights as HUD updates objective to 'FIND THE SHIP'.",
+      "visible_landmarks": [
+        "metal-grated industrial staircase and upper landing",
+        "upper hallway corridor and interior doorway",
+        "yellow-orange painted walls in staging room",
+        "collapsed ceiling plaster debris on floor",
+        "twin halogen portable work lights mounted on tripod",
+        "HUD diamond waypoint marker indicating 'FIND THE SHIP' through adjacent doorway"
+      ],
+      "region_hypothesis": "Cosmodrome facility upper staging room adjacent to jumpship hangar, Old Russia, Earth",
+      "map_bubble": 13,
+      "feature_candidates": [
+        {
+          "id": "G054",
+          "relationship": "near",
+          "reason": "Authored activity navigation point cosmo_m0_phase03_hangar.obj_m0_m04a._nav_point precisely matching the active HUD waypoint position for 'FIND THE SHIP' in this room",
+          "confidence": "high",
+          "alternatives": [
+            "G065"
+          ]
+        },
+        {
+          "id": "G065",
+          "relationship": "cross",
+          "reason": "Authored trigger volume cosmo_m0_phase03_hangar.obj_m0_m04a._trigger_volume encompassing the staging room leading into the hangar",
+          "confidence": "high",
+          "alternatives": [
+            "G101"
+          ]
+        },
+        {
+          "id": "G101",
+          "relationship": "approach",
+          "reason": "Authored volume tv_hangar2 covering the portal from the staging room into the jumpship hangar",
+          "confidence": "medium",
+          "alternatives": [
+            "G045"
+          ]
+        },
+        {
+          "id": "G137",
+          "relationship": "near",
+          "reason": "Authored object origin o_ship representing the jumpship located in the immediately adjacent hangar bay",
+          "confidence": "medium",
+          "alternatives": []
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        78.81121826171875,
+        -565.4265747070312,
+        10.62789535522461
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Staircase climb involves approximately 5 to 6 meters of vertical ascent from garage floor to staging room floor.",
+        "Final player resting coordinates inside the orange room are approximate relative to the doorway threshold and work lights."
+      ]
+    }
+  ],
+  "last_location": {
+    "at_seconds": 709,
+    "region": "Cosmodrome facility upper staging room adjacent to jumpship hangar, Old Russia, Earth",
+    "map_bubble": 13,
+    "feature_ids": [
+      "G054",
+      "G065",
+      "G101",
+      "G137",
+      "G045"
+    ],
+    "player_xyz_estimate": null,
+    "visible_landmarks": [
+      "yellow-orange painted facility walls",
+      "collapsed ceiling plaster debris on floor",
+      "twin halogen portable work lights on tripod",
+      "interior doorway leading into jumpship hangar bay",
+      "HUD diamond waypoint marker for 'FIND THE SHIP'"
+    ],
+    "confidence": "high",
+    "basis": "Player entered the upper staging room of the hangar facility via the interior stairwell at 700-709s, verified by the 'FIND THE SHIP' objective waypoint aligning with authored nav point G054 and trigger volume G065 in map bubble 13."
+  },
+  "continuity_corrections": [],
+  "unresolved": [
+    "Exact metric player coordinates (XYZ) throughout the outdoor expanse and interior rooms are unmeasured because player feet coordinates cannot be directly derived from volume footprints without walkable floor geometry.",
+    "Exact boundary threshold between map bubble 12 and map bubble 13 occurs inside the garage / lower stairwell transition (695-700s) where authored volumes from both bubbles overlap."
+  ]
+}

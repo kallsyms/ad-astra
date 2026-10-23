@@ -1,0 +1,71 @@
+import gzip
+import hashlib
+import json
+import pathlib
+import shutil
+import subprocess
+
+root = pathlib.Path('/tmp/d1-story-av-20261022/black-garden/source')
+base = pathlib.Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/black-garden')
+out = base / 'handoff'
+out.mkdir(exist_ok=True)
+sha = lambda data: hashlib.sha256(data).hexdigest()
+
+def write(name, value):
+    (out / name).write_text(json.dumps(value, indent=2) + '\n')
+
+for version in [5, 6, 7]:
+    name = f'final-v{version}'
+    data = (base / (name + '.tests.jsonl')).read_bytes()
+    rows = [json.loads(line) for line in data.splitlines() if line.startswith(b'{')]
+    passed = [dict(package=row['Package'], test=row['Test']) for row in rows
+              if row.get('Action') == 'pass' and row.get('Test')]
+    failed = [row for row in rows if row.get('Action') == 'fail']
+    assert not failed, failed
+    write(name + '-test-summary.json', dict(named_passes=len(passed), passed=passed, failed=failed))
+    (out / (name + '.tests.jsonl.gz')).write_bytes(gzip.compress(data, mtime=0))
+    if version == 7:
+        text = ''.join(row.get('Output', '') for row in rows if row.get('Test') == 'TestBlackGardenAVRuntimeDriver')
+        runtime = json.loads(text.split('D1_AUDIO_RUNTIME_JSON=', 1)[1].split('\n', 1)[0])
+        write('after-v7.json', runtime)
+
+subprocess.run(['python3', str(base / 'tools/encounter_audio_evidence.py'), 'evaluate',
+                '--ledger', str(base / 'audio-ledger-with-context.json.gz'),
+                '--candidate', str(out / 'after-v7.json'), '--coverage', str(base / 'coverage.json'),
+                '--out', str(out / 'after-v7-evaluation.json.gz')], check=True)
+
+for name in ['controls-v2', 'narrative-refresh-control', 'unique-recovery-control']:
+    target = out / name
+    target.mkdir(exist_ok=True)
+    for path in (base / name).iterdir():
+        if path.suffix == '.json' or path.suffix == '.gz':
+            shutil.copy2(path, target / path.name)
+
+selected = [
+    'v2/internal/game/scripts/black_garden.js', 'v2/internal/game/black_garden_definition.go',
+    'v2/internal/game/black_garden_test.go', 'v2/internal/bap/black_garden.go',
+    'v2/internal/bap/black_garden_population.go', 'v2/internal/bap/black_garden_presentation.go',
+    'v2/internal/bap/black_garden_av_test.go', 'v2/internal/bap/black_garden_av_runtime_test.go',
+    'v2/internal/bap/black_garden_av_source_test.go', 'v2/internal/bap/black_garden_av_recovery_test.go',
+    'v2/internal/bap/black_garden_input_test.go', 'v2/internal/bap/black_garden_portal_activation_test.go',
+    'v2/internal/bap/black_garden_startup_test.go', 'v2/internal/bap/black_garden_test.go',
+    'v2/internal/bap/testdata/black-garden-av-source.json',
+    'v2/internal/bap/testdata/black-garden-gate-activation-native.json',
+    'v2/internal/bap/testdata/black-garden-portal-contact-contract.json',
+    'v2/internal/bap/testdata/black-garden-source-contract.json',
+    'v2/internal/bap/venus_mars_presentation.go', 'v2/internal/bap/testdata/venus-mars-presentation-source.json',
+    'v2/internal/bap/authored_strike_input.go', 'v2/internal/bap/authored_strike_capture.go',
+    'v2/internal/bap/mission_interaction_participant.go', 'v2/internal/bap/retail_presentation_harness_test.go',
+    'v2/internal/bap/story_command_state.go', 'v2/internal/bap/story_projection.go',
+    'v2/internal/bap/story_delivery.go', 'v2/internal/bap/story_resume_allocation_test.go',
+    'v2/internal/bap/public_mission_authority.go', 'v2/internal/bap/public_mission_ambient_takeover_test.go',
+    'v2/internal/bap/checkpoint_object_lifetime.go', 'v2/internal/game/scripts/authored_strike.js',
+    'v2/internal/game/scripts/mission_common.js', 'v2/internal/bap/a_kell_rising_actor_input_test.go',
+    'v2/internal/bap/authored_strike_trigger_admission_test.go',
+]
+write('tested-source-hashes.json', {name: sha((root / name).read_bytes()) for name in selected})
+tree = {str(path.relative_to(root)): sha(path.read_bytes()) for path in sorted(root.rglob('*')) if path.is_file()}
+(out / 'tested-tree-hashes.json.gz').write_bytes(gzip.compress((json.dumps(tree, indent=2) + '\n').encode(), mtime=0))
+write('tested-tree-receipt.json', dict(source=str(root), files=len(tree),
+                                    manifest_sha256=sha((out / 'tested-tree-hashes.json.gz').read_bytes())))
+print(json.dumps(dict(named_passes=len(passed), tested_source_files=len(selected), tested_tree_files=len(tree))))

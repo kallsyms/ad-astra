@@ -1,0 +1,114 @@
+{
+  "gameplay_checks": {
+    "completion_once": true,
+    "results": true,
+    "results_once": true
+  },
+  "limits": [
+    "Actual registered script, source trigger adapters, projector and selected writer. Cohort and boss terminals are declared admitted decoder-boundary contracts.",
+    "Synthetic clocks are not registered to video; no audible playback or quest transaction score."
+  ],
+  "presentation_emissions": [
+    {
+      "arguments": [
+        31
+      ],
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "controller_key": "1a6154a3:5:0",
+      "header": 10004,
+      "marker": 0,
+      "scene": "bunker",
+      "source": "earned-bunker-entry",
+      "start_tick": 10003,
+      "time_us": 2000000
+    },
+    {
+      "arguments": [
+        31
+      ],
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "controller_key": "1a6154a3:5:0",
+      "header": 10018,
+      "marker": 255,
+      "scene": "vault",
+      "source": "qualified-kandorak-terminal",
+      "start_tick": -1,
+      "time_us": 9000000
+    },
+    {
+      "arguments": null,
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "controller_key": "1a6154a3:5:2",
+      "header": 10020,
+      "marker": 0,
+      "scene": "vault",
+      "source": "qualified-kandorak-terminal",
+      "start_tick": 10019,
+      "time_us": 9000000
+    },
+    {
+      "arguments": null,
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "controller_key": "1a6154a3:5:1",
+      "header": 10021,
+      "marker": 0,
+      "scene": "vault",
+      "source": "qualified-kandorak-terminal",
+      "start_tick": 10020,
+      "time_us": 9000000
+    }
+  ],
+  "runtime_kind": "offline_contract_driver",
+  "steps": [
+    {
+      "id": "bunker-admission",
+      "phase": "approach",
+      "wave": 0
+    },
+    {
+      "id": "earned-bunker-entry",
+      "phase": "console",
+      "wave": 0
+    },
+    {
+      "id": "vault-admission",
+      "phase": "console",
+      "wave": 0
+    },
+    {
+      "id": "earned-console",
+      "phase": "waves",
+      "wave": 0
+    },
+    {
+      "id": "qualified-formation-1",
+      "phase": "waves",
+      "wave": 1
+    },
+    {
+      "id": "qualified-formation-2",
+      "phase": "waves",
+      "wave": 2
+    },
+    {
+      "id": "qualified-formation-3",
+      "phase": "waves",
+      "wave": 3
+    },
+    {
+      "id": "qualified-formation-4",
+      "phase": "boss",
+      "wave": 4
+    },
+    {
+      "id": "qualified-kandorak-terminal",
+      "phase": "mission_complete",
+      "wave": 4
+    },
+    {
+      "id": "results",
+      "phase": "postgame",
+      "wave": 4
+    }
+  ]
+}

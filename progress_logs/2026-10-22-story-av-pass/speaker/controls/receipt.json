@@ -1,0 +1,27 @@
+{
+  "controls": [
+    {
+      "id": "result-before-playback-removed",
+      "test": "TestSpeakerAVActualWriterFrozenResultAndActivation/result",
+      "semantic_failure": true,
+      "expected_diagnostic": "operation finished before selected publication",
+      "exit_code": 1,
+      "restored": true,
+      "source_sha256": "95787a30e846db0b945dd52da7a00ccbdfaee6f3bfc967633addc911c394ae59",
+      "mutated_sha256": "435adb1c9fe5f49beb35acb3a5ba5d71e6e5cd9a86d89b2dc4c41705b609ff6b",
+      "log_sha256": "a3c91fa8b750c86fac172f2ba2ba266360b918c6868bab2d1c6500166598e656"
+    },
+    {
+      "id": "f6-playing-write-removed",
+      "test": "TestSpeakerAVActualWriterFrozenResultAndActivation/activation",
+      "semantic_failure": true,
+      "expected_diagnostic": "operation finished before selected publication",
+      "exit_code": 1,
+      "restored": true,
+      "source_sha256": "95787a30e846db0b945dd52da7a00ccbdfaee6f3bfc967633addc911c394ae59",
+      "mutated_sha256": "5608344b97a3e8f13cd2cde7400bd810e9047a858463cc92911a7a0b41d43018",
+      "log_sha256": "61ee90e448139f6df781f45a1d7d326c67b151f2f0f478cd38db42d1671634fb"
+    }
+  ],
+  "scope": "Only isolated scratch shared-code mutations; local and released shared production files unchanged."
+}

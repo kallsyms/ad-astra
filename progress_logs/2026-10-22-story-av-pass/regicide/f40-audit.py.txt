@@ -1,0 +1,17 @@
+from pathlib import Path
+import json,struct,hashlib
+r=Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/regicide');g=json.load(open(r/'encounter-graph-final.json'));d=g['definitions'];rows=[]
+for c in g['controllers']:
+ if c['variant']!=40:continue
+ config=d[c['config_tag']];p=r/'source-tags'/config['filename'];raw=p.read_bytes();base=config['root_offset'];key,packed=struct.unpack_from('>II',raw,base+0x44);target=f'{key:08x}:{packed>>24}:{packed&0xffff}';bound=[x for x in g['controllers']if f"{x['key']}:{x['variant']}:{x['index']}"==target];parent_keys={v['target']for x in bound for v in x.get('sensor_reference_candidates',[])if v['target'].split(':')[1]=='1'};squads=[x for x in g['controllers']if f"{x['key']}:{x['variant']}:{x['index']}"in parent_keys or f"{x['key']}:{x['variant']}:{x['index']}"==target];ais=[]
+ for s in squads:
+  sd=d.get(s.get('squad_definition'),{})
+  for template in {t for m in sd.get('members',[])for tier in m['alternatives']for t in tier}:
+   entity=d.get(template,{})
+   for component in entity.get('components',[]):
+    comp=d.get(component,{})
+    if 'ai_definition'not in comp:continue
+    ai=comp['ai_definition'];interface=d.get(ai['interface'],{});ais.append(dict(entity=template,entity_sha256=entity.get('sha256'),component=component,component_sha256=comp['sha256'],interface=ai['interface'],interface_sha256=interface.get('sha256'),compiled_ai=ai['compiled_ai'],compiled_ai_sha256=d.get(ai['compiled_ai'],{}).get('sha256'),interface_contract=interface.get('ai_interface',{})))
+ rows.append(dict(controller=f"{c['key']}:40:{c['index']}",name=c['name'],scopes=c['scopes'],config=c['config_tag'],config_sha256=config['sha256'],initial_state=config['component_layout']['initial_state'],binding_offset=base+0x44,bound_resource=target,source_ai=ais,unresolved='No qualified task+state/status+generation producer or acknowledgement for this activity. Allocation and source categoryafb11a12 are not a safe task choice.'))
+(r/'performance-cinematic-audit.json').write_text(json.dumps(dict(format_version=1,performance_controllers=rows,movie=dict(controller='0e42addb:6:35',name='phase_topknot_cri_outro.pf_190_swd._cinematic',scene=105,config='8127188c',producer='Current reconstructed qualified Oryx terminal+newerretirement',completion='Actual sameowner/sensor movie retirement; Ended/Ready alone cannotcomplete'),limits=['Local Oryx death performance precedes the separate Eris F6 film in recordings. Existing immediate F6 request is preserved, not claimed retail callback timing.','No duplicate F5 ending or soundtrack re-decode; F6 movie owns its internal audio.','The source AI interface helps identify competing task producers but hashes do not identify their human-readable semantics or mission trigger.']),indent=2)+'\n')
+print(len(rows),'F40 source owners')

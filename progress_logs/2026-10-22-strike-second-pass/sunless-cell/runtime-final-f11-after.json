@@ -1,0 +1,233 @@
+{
+  "checks": [
+    "both Runes earned defense",
+    "four defense groups earned travel",
+    "route earned Crypts",
+    "pit descent earned Darkblade",
+    "qualified boss terminal earned completion",
+    "countdown earned Results"
+  ],
+  "limits": [
+    "Admitted contract events, not retail replay or native gameplay",
+    "Production effects, not audible playback",
+    "Step clock has no registration to source video",
+    "Speech, exact audible playlist selection and native playback outside music-only trusted coverage"
+  ],
+  "presentation_emissions": [
+    {
+      "arguments": [
+        1
+      ],
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "controller_key": "822c64ec:11:16",
+      "controller_name": "ms_pandora",
+      "scene": "mausoleum",
+      "source": "enter-mausoleum",
+      "step_index": 3,
+      "time_us": 3000000
+    },
+    {
+      "arguments": [
+        0
+      ],
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "controller_key": "822c64ec:11:16",
+      "controller_name": "ms_pandora",
+      "scene": "asylum",
+      "source": "enter-asylum",
+      "step_index": 9,
+      "time_us": 9000000
+    },
+    {
+      "arguments": [
+        4
+      ],
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "controller_key": "822c64ec:11:16",
+      "controller_name": "ms_pandora",
+      "scene": "asylum",
+      "source": "second-battery",
+      "step_index": 12,
+      "time_us": 12000000
+    },
+    {
+      "arguments": [
+        16
+      ],
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "controller_key": "822c64ec:11:16",
+      "controller_name": "ms_pandora",
+      "scene": "asylum",
+      "source": "defense-three",
+      "step_index": 18,
+      "time_us": 18000000
+    },
+    {
+      "arguments": [
+        0
+      ],
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "controller_key": "822c64ec:11:16",
+      "controller_name": "ms_pandora",
+      "scene": "asylum",
+      "source": "defense-four",
+      "step_index": 21,
+      "time_us": 21000000
+    },
+    {
+      "arguments": [
+        4
+      ],
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "controller_key": "822c64ec:11:16",
+      "controller_name": "ms_pandora",
+      "scene": "crypts",
+      "source": "enter-crypts",
+      "step_index": 22,
+      "time_us": 22000000
+    },
+    {
+      "arguments": [
+        128
+      ],
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "controller_key": "822c64ec:11:16",
+      "controller_name": "ms_pandora",
+      "scene": "crypts",
+      "source": "descended-owned",
+      "step_index": 28,
+      "time_us": 28000000
+    },
+    {
+      "arguments": [
+        512
+      ],
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "controller_key": "822c64ec:11:16",
+      "controller_name": "ms_pandora",
+      "scene": "crypts",
+      "source": "darkblade-terminal",
+      "step_index": 32,
+      "time_us": 32000000
+    }
+  ],
+  "runtime_kind": "offline_contract_driver",
+  "schema_version": 1,
+  "steps": [
+    {
+      "id": "ready",
+      "phase": "approach",
+      "scene": ""
+    },
+    {
+      "id": "enter-mausoleum",
+      "phase": "approach",
+      "scene": "mausoleum"
+    },
+    {
+      "id": "crypts-before-route",
+      "phase": "approach",
+      "scene": "mausoleum"
+    },
+    {
+      "id": "enter-founts",
+      "phase": "founts",
+      "scene": "founts"
+    },
+    {
+      "id": "founts-wizards",
+      "phase": "approach",
+      "scene": "founts"
+    },
+    {
+      "id": "enter-asylum",
+      "phase": "runes",
+      "scene": "asylum"
+    },
+    {
+      "id": "first-battery",
+      "phase": "runes",
+      "scene": "asylum"
+    },
+    {
+      "id": "duplicate-battery",
+      "phase": "runes",
+      "scene": "asylum"
+    },
+    {
+      "id": "second-battery",
+      "phase": "defense",
+      "scene": "asylum"
+    },
+    {
+      "id": "defense-one",
+      "phase": "defense",
+      "scene": "asylum"
+    },
+    {
+      "id": "defense-two",
+      "phase": "defense",
+      "scene": "asylum"
+    },
+    {
+      "id": "defense-three",
+      "phase": "defense",
+      "scene": "asylum"
+    },
+    {
+      "id": "defense-four",
+      "phase": "travel",
+      "scene": "asylum"
+    },
+    {
+      "id": "enter-crypts",
+      "phase": "cell_intro",
+      "scene": "crypts"
+    },
+    {
+      "id": "crypts-old-epoch",
+      "phase": "cell_intro",
+      "scene": "crypts"
+    },
+    {
+      "id": "crypts-owned-entry",
+      "phase": "cell_intro",
+      "scene": "crypts"
+    },
+    {
+      "id": "crypts-duplicate-entry",
+      "phase": "cell_intro",
+      "scene": "crypts"
+    },
+    {
+      "id": "bridge-owned",
+      "phase": "cell_intro",
+      "scene": "crypts"
+    },
+    {
+      "id": "bridge-duplicate",
+      "phase": "cell_intro",
+      "scene": "crypts"
+    },
+    {
+      "id": "descended-owned",
+      "phase": "darkblade",
+      "scene": "crypts"
+    },
+    {
+      "id": "darkblade-low-health",
+      "phase": "darkblade",
+      "scene": "crypts"
+    },
+    {
+      "id": "darkblade-terminal",
+      "phase": "mission_complete",
+      "scene": "crypts"
+    },
+    {
+      "id": "results",
+      "phase": "postgame",
+      "scene": "crypts"
+    }
+  ]
+}

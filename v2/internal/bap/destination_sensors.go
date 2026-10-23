@@ -236,6 +236,8 @@ func (core *selectedAccountCore) buildDestinationSensorSnapshot(index int32, res
 		var err error
 		if passenger, ok := state.(PassengerSensorState); ok {
 			record, err = passenger.recordWithInitialSense(resetSensor(key), resetSensor(key))
+		} else if squad, ok := state.(SquadSensorState); ok && resetSensor(key) && core.needsPassengerSquadInitializer(key, squad, index) {
+			record, err = squad.recordWithPassengerInitializer(resetSensor(key), true)
 		} else if monitor, ok := state.(PlayerMonitorState); ok && resetSensor(key) {
 			record, err = monitor.recordWithInitialSense(true, core.initialPublicMonitorSense(index, key))
 		} else if experience, ok := state.(NewUserExperienceState); ok && initializeClient {
@@ -405,6 +407,9 @@ func (s *Session) destinationCoreSensorFeedback(req SelectedAccountRequest) ([]S
 	if core.Senses == nil {
 		core.Senses = map[StorySensorKey]StorySenseRecord{}
 	}
+	// This whole batch is authored and owned before a carrier acknowledgment
+	// can qualify any sparse passenger identity, independent of record order.
+	s.qualifyPassengerSquadBatch(core, update, simulated, authored)
 	core.freshSquadSenseGenerations = nil
 	core.freshActorSenseGenerations = nil
 	core.freshObjectSenses = nil
@@ -452,6 +457,9 @@ func (s *Session) destinationCoreSensorFeedback(req SelectedAccountRequest) ([]S
 				changedAuthority[record.Sensor] = index
 			}
 			core.observePublicMonitor(s, index, record)
+			if key, changed := core.observePublicMonitorAmbush(s, index, record); changed {
+				changedAuthority[key] = index
+			}
 			core.observePublicCollectible(s, index, record)
 		}
 	}

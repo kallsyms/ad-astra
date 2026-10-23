@@ -1,0 +1,40 @@
+{
+  "env": {
+    "GOMAXPROCS": "2",
+    "GOCACHE": "/home/nickgregory/.cache/go-build",
+    "GOTMPDIR": "/tmp/d1-mission-second-pass-20261023/dread-patrol/go-tmp",
+    "D1_DREAD_AV_EXPORT_DIR": "/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/assets/dread-patrol/final-runtime",
+    "D1_DREAD_SECOND_EXPORT_DIR": "/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/assets/dread-patrol/final-scout"
+  },
+  "checks": [
+    {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "./v2/internal/game",
+        "-run",
+        "TestDreadPatrol|TestAuthoredStrikePrimaryTrigger|TestMusic|TestObjectiveDeadlineSamplesLatePublication",
+        "-count=1",
+        "-json"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 8.491,
+      "log": "final-focused-tests.log",
+      "sha256": "1d50d9a95cf9120466918e73a705cd2b6e3b87aaaf6dbab04274ef82bccba08e"
+    },
+    {
+      "command": [
+        "go",
+        "build",
+        "-o",
+        "/tmp/d1-mission-second-pass-20261023/dread-patrol/d1-v2-server",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 13.472,
+      "log": "final-build.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

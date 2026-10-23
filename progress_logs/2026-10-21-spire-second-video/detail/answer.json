@@ -1,0 +1,57 @@
+{
+  "object_identity_track": [
+    {
+      "source_times": "498.00\u2013500.75",
+      "matched_landmarks": "White equipment housing with orange inserts, adjacent banks of cylindrical fittings, tall white spire, and orange containers at its base.",
+      "identity": "Foreground equipment and the spire provide continuity as the viewpoint rises and moves around them. Their panels are not the circular door."
+    },
+    {
+      "source_times": "500.50\u2013503.75",
+      "matched_landmarks": "Paired horizontal pipes, central vertical pipe, raised curved combat-platform edge, front curved barricade, and smaller upright dark panel with a pale beveled border.",
+      "identity": "The small apparent recess remains attached visually to an upright cover panel on the combat platform. Approaching reveals its finite top and side edges and its position beside the curved barricade. It is not the large circular door subsequently seen behind the Centurion."
+    },
+    {
+      "source_times": "498.75\u2013500.75; 505.50\u2013509.25",
+      "matched_landmarks": "Large circular rim within red surrounding architecture, raised rounded platform beneath it, and the white spire nearby in the earlier views.",
+      "identity": "These landmarks support tracking the large circular doorway separately from the smaller cover. The later view exposes a broad gray circular face with a central hub and radial mechanical details."
+    },
+    {
+      "source_times": "501.00\u2013504.75",
+      "matched_landmarks": "Large pipes above and behind the combat platform; red architectural framing toward the left edge.",
+      "identity": "The pipes are background infrastructure, and the platform is the fighting surface. Red framing or a dark rectangular region does not independently establish a rectangular mission gate or its state. No rectangular mission gate can be confidently assigned a state transition here."
+    }
+  ],
+  "actual_door_state_observations": [
+    {
+      "timestamps": "498.75\u2013500.75",
+      "visibility_occlusion": "The circular doorway area is oblique, dark, and partly obstructed by equipment and the spire. Some rim or face detail is visible, but no unequivocal open passage is established.",
+      "living_actors": "No actor is clearly shown traversing this circular doorway."
+    },
+    {
+      "timestamps": "501.00\u2013503.75",
+      "visibility_occlusion": "Attention shifts to the pipe-backed combat platform. The small dark feature is cover; the true circular doorway is largely outside the useful view or obstructed.",
+      "living_actors": "Armored enemies and purple-glowing smaller enemies occupy the platform around the cover. Their presence does not establish occupation of a doorway."
+    },
+    {
+      "timestamps": "504.00\u2013506.25",
+      "visibility_occlusion": "The airborne attack, electrical effects, nearby actors, and camera movement interrupt clear inspection. Portions of the circular structure reappear at the left.",
+      "living_actors": "Combat continues, but these frames do not expose a door movement."
+    },
+    {
+      "timestamps": "506.50\u2013509.25",
+      "visibility_occlusion": "A solid circular door face is clearly recognizable behind the combatants, especially around 507.00\u2013508.50. Effects intermittently obscure it; no opening or closing motion is visible.",
+      "living_actors": "A labeled Centurion is visibly alive in front of the solid door, with a nonempty health bar. It remains alive, though wounded, through approximately 509.25."
+    }
+  ],
+  "crossing_evidence": {
+    "answer": "no",
+    "explicit_support": "No supplied frame sequence visibly tracks an enemy from one side of an identified door plane to the other. Enemies move, jump, and descend around platform cover, but those movements do not demonstrate passage through the circular doorway.",
+    "limit": "This means no crossing is established by these sampled views; obscured or unsampled action cannot be excluded."
+  },
+  "verdict_on_prior_hypothesis": {
+    "assessment": "Unsupported; its proposed object match is contradicted by the visible geometry.",
+    "independent_reasons": "The supplied suspicion is supported: the 501\u2013503 dark feature has the bounded silhouette and platform placement of upright cover beneath the pipes. The later solid door is much larger, circular, mechanically detailed, and set within red architecture elsewhere. Darkness in the earlier feature cannot supply an open state for that door.",
+    "causal_limit": "The sequence establishes neither open-to-closed motion nor closing while enemies remain alive."
+  },
+  "safe_replacement_claim": "At nominal source times approximately 507\u2013509 seconds, a living Centurion fights in front of a visibly solid circular door. The supplied sequence does not establish that door previously being open, changing state, or admitting an enemy. Times use the supplied source clock, with \u00b1one source-frame tolerance."
+}

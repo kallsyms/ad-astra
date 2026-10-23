@@ -1,0 +1,70 @@
+{
+  "kind": "will-of-crota",
+  "results": [
+    {
+      "label": "candidate-checks",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "./v2/internal/game",
+        "-run",
+        "Will|AuthoredStrikePassiveActorAvailability|OrdinaryStrikePresentationSourceAndColdRegistration|AuthoredStrikeCheckpointScenesMatchAdapter|MissionCinematicReadmission|MissionPlayer",
+        "-count=1",
+        "-v"
+      ],
+      "returncode": 0,
+      "expected_returncode": 0,
+      "log": "candidate-checks.log"
+    },
+    {
+      "label": "old-issued-guard-control",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestWillPassiveAvailabilityFirstHeldGetterAndNewPublishedLife$",
+        "-count=1",
+        "-v"
+      ],
+      "returncode": 1,
+      "expected_returncode": 1,
+      "log": "old-issued-guard-control.log"
+    },
+    {
+      "label": "production-build",
+      "command": [
+        "go",
+        "build",
+        "-o",
+        "/mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/will-of-crota/passive-integration/d1-v2-server",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "returncode": 0,
+      "expected_returncode": 0,
+      "log": "production-build.log"
+    }
+  ],
+  "old_issued_guard_sha256": "c4729d7813a698b6ff40833d221cf4dcd6e9f7eedc45142c7e6ce93f73804430",
+  "restored_candidate": true,
+  "owned_source_pins": {
+    "v2/internal/bap/will_of_crota.go": {
+      "sha256": "4f2eb25403f0eef0ea5629863cfde40d4b9e54cf1c507f6aa6377a1a0141d34d",
+      "bytes": 14837
+    },
+    "v2/internal/bap/will_of_crota_recovery.go": {
+      "sha256": "0de927389cc2e3aac7399189e60c12c6f27a36fe7e213464fd6d1d550b38d1af",
+      "bytes": 5813
+    },
+    "v2/internal/game/scripts/will_of_crota.js": {
+      "sha256": "de13f32711ee1fd6ebfe5d759800ebcd47a48395edebcb659fa2be91f6c37932",
+      "bytes": 13084
+    },
+    "v2/internal/bap/will_of_crota_passive_availability_test.go": {
+      "sha256": "353b706ea5c77041f5f663abf2f1d915c4f1053ffc1a9539a9b2e968a5468947",
+      "bytes": 6303
+    }
+  },
+  "production_binary_sha256": "c06f8afa903f68377d7fcde8df07e47191bc107e80964349a4638e245fc25e2f"
+}

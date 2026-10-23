@@ -1,0 +1,74 @@
+import gzip
+import hashlib
+import json
+from pathlib import Path
+import struct
+
+old=Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/enemy-of-my-enemy')
+out=Path('/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/assets/enemy-of-my-enemy')
+graph_path=Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/enemy-of-my-enemy/source-encounter-graph-current.json')
+raw=Path('/home/nickgregory/d1-population-rollout-shared-20261017/verified-source')
+sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+graph=json.loads(graph_path.read_text())
+groups=json.load(gzip.open(old/'group-inventory-final.json.gz','rt'))
+assert sha(graph_path)==groups['graph_sha256']
+verified={}
+def verify(tag,expected=None):
+    p=next(raw.glob(tag+'_*'))
+    expected=expected or graph['definitions'][tag]['sha256']
+    assert sha(p)==expected
+    verified[tag]=dict(path=str(p),sha256=expected)
+    return p
+
+producers=[];performance=[]
+for c in graph['controllers']:
+    if c['key']in('c4a08a41','14d44d70','1c988963','66bd8c9f')and c['variant']in(28,29):
+        verify(c['config_tag']);producers.append(c)
+    if c['key']=='14d44d70'and (c['variant']==40 or c['variant']==2 and c['index']in(37,40)):
+        verify(c['config_tag']);performance.append(c)
+support=[]
+for c in groups['groups']:
+    if c['registry']=='14d44d70'and c['family']==1 and 52<=c['index']<=77:
+        verify(c['config_tag']);verify(c['squad_definition'],c['squad_sha256']);support.append(c)
+bundle=json.load(gzip.open(old/'reviewed-source-audio.json.gz','rt'))
+voices=[]
+for c in bundle['controllers']:
+    if c['registry']!='9368148a'or c['index']not in(8,9,10,13,14,15,16,17):continue
+    src=c['source_definitions'][0];blob=verify(src['config_tag'],src['config_sha256']).read_bytes();base=src['descriptor_offset']
+    word=lambda o:struct.unpack_from('>I',blob,o)[0]
+    assert word(base+0x44)==int(src['sequence_definition']['resource_tag'],16)
+    n=word(base+0x4c);header=base+0x50+struct.unpack_from('>i',blob,base+0x50)[0];prereqs=[]
+    for i in range(n):
+        assert word(header-4)==0x80800184 and word(header+4)==0x808004b1
+        o=header+16+8*i;packed=word(o+4);prereqs.append(dict(key=f'{word(o):08x}:{packed>>24}:{packed&0xffff}',offset=o,raw_hex=blob[o:o+8].hex()))
+    actions=[]
+    for co in c['components']:
+        if 'events'not in co:continue
+        for kind in('triggers','one_shots'):
+            for e in co['events'].get(kind,[]):
+                actions.append(dict(kind=kind,name_hash=e['name_hash'],delay=e['delay_seconds'],duration=e['duration_seconds'],audio_fields=e.get('audio_subtitle_fields',[])))
+    voices.append(dict(controller=c['key'],name=c['name'],source=src,prerequisites=prereqs,actions=actions))
+ledger=json.load(gzip.open(old/'reviewed-audio-ledger.json.gz','rt'))
+binding=ledger['source_bindings']['631615169.wav'];controller=binding['controllers'][0]
+assert controller['key']=='9368148a:5:16'and controller['media_event_path_verified']and controller['native_audio_transition']=='start'
+chain=controller['media_event_path_provenance'];bank=next((old/'audio/tags').glob(chain['bank_tag']+'_*'))
+assert sha(bank)==chain['bank_sha256'];b=bank.read_bytes()
+literal=[(1296,1069976009),(1304,887393382),(1273,887393382),(1279,877482254),(1287,1069976009),(430,877482254),(442,631615169),(446,631615169)]
+for offset,value in literal:assert struct.unpack_from('>I',b,offset)[0]==value
+payload=binding['payload'];payload_path=old/'audio/tags'/payload['filename'];assert sha(payload_path)==payload['sha256']
+wave=next((old/'audio').rglob('631615169.wav'));assert sha(wave)==binding['sha256']
+proof=dict(evidence_id='EM2-SOURCE-RECHECK',graph=dict(path=str(graph_path),sha256=sha(graph_path),controllers=len(graph['controllers']),definitions=len(graph['definitions'])),
+    complete_group_counts=groups['counts'],reused_action_export=dict(path=str(old/'reviewed-source-audio.json.gz'),sha256=sha(old/'reviewed-source-audio.json.gz'),scope='Prior audited F5 component/action metadata reused; this recheck hashes raw controller configs, source group configs/definitions, and independently reads the final16 raw bank/media chain.'),raw_verified_payloads=verified,all_scoped_f28_f29=producers,performance_actor_candidates=performance,ordinary_tier_support_candidates=support,selected_voice_controllers=voices,
+    final16_direct_primary_path=dict(controller=controller,bank_path=str(bank),bank_sha256=sha(bank),literal_big_endian_words=[dict(offset=o,value=v)for o,v in literal],payload_path=str(payload_path),payload_sha256=sha(payload_path),wave_path=str(wave),wave_sha256=sha(wave)),
+    limits=['Existing installed extraction and compressed-block qualification reused; no new extraction, native RE session or fingerprints.',
+    'Both15 and16 are source mode0 with zero prerequisites; no prerequisite automatically serializes or substitutes either response.',
+    'Ordinary third-scan16 is supported by the resolved source line, direct bank path, both retained raw peaks and the new dense B subtitle scene; the separate15 actions remain unqualified in those windows.',
+    'This selects the observed ordinary final-scan response; it does not recover a universal native random/alternate owner or assert15 can never occur elsewhere.',
+    'F40 binds the separate Ta’aun40, not Echo37; no current qualified performance-stage observation or transformation producer has been recovered.',
+    'Retained brawl survivors, normal support, explicit tier and anti-camping alternatives remain separate; no extra finite count or refill interval is inferred.'])
+volumes_path=old/'authored-volumes.json'
+volumes=json.loads(volumes_path.read_text())
+retreat=next(v for source in volumes['sources']for v in source['volumes']if v['key']=='14d44d70:58:233')
+proof['competing_retreat_anchor']=dict(controller='14d44d70:29:97',volume=retreat,geometry_source_sha256=sha(volumes_path),early_brawl8_duration_seconds=12.142000198364258,pre_taken9_duration_seconds=2.2790000438690186,limits='The broad retreat volume supplies no qualified performance-stage identity or minimum12.142-second separation from earlier bubble-context wall8. Both voice wrappers have zero prerequisites; binding9 here cannot assume an independent speech queue. Native Ta’aun task/state remains a competing owner.')
+(out/'source-recheck.json').write_text(json.dumps(proof,indent=2)+'\n')
+print('verified',len(verified),'raw payloads;',len(producers),'input producers;',len(support),'support candidates')

@@ -1,0 +1,254 @@
+{
+  "evidence_status": "Previous chunk model output, not independently verified ground truth. Re-evaluate inferred map IDs and causal explanations against current imagery.",
+  "last_location": {
+    "time_seconds": 109,
+    "region": "Scablands Cabal outpost (HUD region at 80\u201385)",
+    "map_bubble": 20,
+    "visible_landmarks": [
+      "large cylindrical tower",
+      "crate walls",
+      "elevated walkway seen at 94\u2013101",
+      "heavily armored Cabal near the tower base"
+    ],
+    "player_xyz": null,
+    "uncertainty": [
+      "Bubble 20 is inferred from the phase_1_rubicon_goto nav point S024 and is not registered"
+    ]
+  },
+  "recent_events": [
+    {
+      "id": "e16",
+      "start_seconds": 79,
+      "end_seconds": 84,
+      "kind": "environment",
+      "description": "Region notice 'SCABLANDS \u2014 MERIDIAN BAY, MARS' fades in at 79 and is clear at 80\u201384. A Cabal base comes into view, with large cylindrical towers, smoke plumes and low bunkers.",
+      "evidence_frames": [
+        79,
+        80,
+        81,
+        82,
+        83
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e17",
+      "start_seconds": 84,
+      "end_seconds": 84,
+      "kind": "enemy_appearance",
+      "description": "A large armored Cabal infantry unit, probably a Legionary, is right next to the sparrow on the right as the player reaches the base's outer berm.",
+      "evidence_frames": [
+        84
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "first time in view, not proof of a spawn",
+        "unit type inferred from silhouette"
+      ]
+    },
+    {
+      "id": "e18",
+      "start_seconds": 85,
+      "end_seconds": 85,
+      "kind": "interaction",
+      "description": "The player is back on foot in first person (weapon HUD visible, ammo 24), crouched behind a rock berm facing the base. The 'SCABLANDS' text is fading.",
+      "evidence_frames": [
+        85
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The video doesn't show whether the player dismounted or was knocked off the sparrow"
+      ]
+    },
+    {
+      "id": "e19",
+      "start_seconds": 86,
+      "end_seconds": 93,
+      "kind": "combat",
+      "description": "Firefight at the outer outpost, among dome-capped pods and metal barricade blocks with bullet holes. The player fires at enemies behind the barricades (ammo 24\u219222\u219218 at 89\u201390). An enemy health bar and name tag appear at 89\u201390. A '+36' popup at 91 suggests a kill reward. At 92\u201393 the player's arms fill the screen, probably a melee or reload. From 89 a white bar sits at top center of the HUD.",
+      "evidence_frames": [
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        93
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "what the '+36' was for is inferred",
+        "the top-center bar is unidentified: could be an encounter or progress bar, or a boss or shield meter"
+      ]
+    },
+    {
+      "id": "e20",
+      "start_seconds": 94,
+      "end_seconds": 97,
+      "kind": "combat",
+      "description": "Under an elevated walkway, a Cabal unit holding a yellow riot shield, probably a Phalanx, is engaged (94). The player fires point blank (95), and at 96 the enemy bursts into blue/white debris, likely a death. At 97 the player's arms fill the screen again, possibly a melee.",
+      "evidence_frames": [
+        94,
+        95,
+        96,
+        97
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "death inferred from the burst; one kill doesn't show the squad was cleared"
+      ]
+    },
+    {
+      "id": "e21",
+      "start_seconds": 98,
+      "end_seconds": 101,
+      "kind": "interaction",
+      "description": "An 'Encrypted Engram' pickup notification shows at right, with '+57' at 100\u2013101. The player is near the support pillars under the walkway.",
+      "evidence_frames": [
+        98,
+        99,
+        100,
+        101
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "probably a drop from the earlier kills; the source isn't shown"
+      ]
+    },
+    {
+      "id": "e22",
+      "start_seconds": 102,
+      "end_seconds": 103,
+      "kind": "movement",
+      "description": "The player moves out from under the walkway toward a large cylindrical tower and crate walls. Muzzle flash or enemy fire is visible ahead at 103.",
+      "evidence_frames": [
+        102,
+        103
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e23",
+      "start_seconds": 104,
+      "end_seconds": 109,
+      "kind": "combat",
+      "description": "Sustained firing at enemies at the base of the cylindrical tower (ammo 18\u219213\u21928, then reloaded to 24 by 109). Enemy name tags with red health bars show at 104\u2013108. At 108 the arms fill the screen (melee or reload) with a Cabal close by. At 109 a heavily armored Cabal stands near the tower base. The top-center white bar is still there.",
+      "evidence_frames": [
+        104,
+        105,
+        106,
+        107,
+        108,
+        109
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "name tags are too blurred to read the rank reliably",
+        "outcome of this engagement is past the interval"
+      ]
+    }
+  ],
+  "recent_movement": [
+    {
+      "start_seconds": 47,
+      "end_seconds": 78,
+      "description": "Sparrow traversal across dunes and through sandstone canyons, generally following the white waypoint diamond. The HUD still reads 'THE BARRENS' at 61. The route passes wreck debris and rock arches.",
+      "region": "The Barrens",
+      "map_bubble": 18,
+      "feature_ids": [
+        "S039",
+        "S040"
+      ],
+      "controller_ids": [
+        "3d68033c:58:42",
+        "3d68033c:58:43",
+        "33ccb0f0:44:83"
+      ],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        48,
+        52,
+        56,
+        61,
+        64,
+        66,
+        70,
+        74,
+        78
+      ],
+      "uncertainty": [
+        "The direction of travel isn't registered. A path from the Barrens bubble toward the map-20 'rubicon' nav point S024 (367.6,-343.1,30.2) would plausibly cross the map -1 dialogue volumes S039 tv_seq_d_o1_s02 or S040 tv_seq_d_o1_s03. No subtitle was visible here, so crossing them is unconfirmed.",
+        "Map -1 scope is unresolved."
+      ]
+    },
+    {
+      "start_seconds": 79,
+      "end_seconds": 85,
+      "description": "The player crests the last dunes; the 'SCABLANDS' notice appears and the Cabal base with cylindrical towers is ahead. The player reaches a rock berm on the base's edge and ends up on foot at 85.",
+      "region": "Scablands, Meridian Bay (HUD)",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        79,
+        80,
+        81,
+        83,
+        84,
+        85
+      ],
+      "uncertainty": [
+        "The bubble 18\u219220 transition is not established. The region text change marks a zone boundary, but no authored boundary is identified."
+      ]
+    },
+    {
+      "start_seconds": 86,
+      "end_seconds": 109,
+      "description": "Inside the outer Cabal outpost: dome pods and barricade blocks (86\u201393), then under an elevated walkway with support pillars (94\u2013101), then pushing toward the base of a large cylindrical tower (102\u2013109).",
+      "region": "Scablands Cabal outpost",
+      "map_bubble": 20,
+      "feature_ids": [
+        "S301",
+        "S024",
+        "S302",
+        "S303",
+        "S041"
+      ],
+      "controller_ids": [
+        "21709520:58:55",
+        "33ccb0f0:44:83",
+        "21709520:55:114"
+      ],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        86,
+        88,
+        94,
+        98,
+        99,
+        103,
+        106,
+        109
+      ],
+      "uncertainty": [
+        "Bubble 20 ('rubicon': tv_bubble S301, objective nav point S024) is the likeliest destination for the first goto objective, but this is inference from names and adjacency, not registered.",
+        "There is no evidence placing the player inside S302 tv_countdown, S303 tv_psions or S041 tv_seq_d_o1_s04."
+      ]
+    }
+  ],
+  "unresolved": [
+    "identity of the top-center white HUD bar from 89 on",
+    "exact time and place of the Barrens\u2192Scablands boundary",
+    "whether the S039/S040 dialogue volumes were crossed",
+    "enemy ranks behind the blurred name tags",
+    "whether the arm-filled frames at 92, 97 and 108 are melee or reload",
+    "whether 'Breach the Warbase' maps exactly to phase_1_rubicon_goto"
+  ]
+}

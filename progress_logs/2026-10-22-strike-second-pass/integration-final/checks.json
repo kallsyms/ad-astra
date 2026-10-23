@@ -1,0 +1,29 @@
+[
+  {
+    "name": "focused-go-tests",
+    "command": [
+      "go",
+      "test",
+      "./v2/internal/bap",
+      "-run",
+      "^TestEchoSecondPass",
+      "-count=1",
+      "-json"
+    ],
+    "exit_code": 0,
+    "seconds": 38.55164074897766,
+    "log_sha256": "9795409f6b4c2ab0702b27cb36f569acea5a85f4ab450a8e5752205bf9a904ec"
+  },
+  {
+    "name": "staticcheck",
+    "command": [
+      "go",
+      "run",
+      "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+      "./..."
+    ],
+    "exit_code": 0,
+    "seconds": 68.1353611946106,
+    "log_sha256": "793a3e0c17c4233450a49601ab74d5dbc47a6d940eb7777d480e1337cb29dd60"
+  }
+]

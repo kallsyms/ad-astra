@@ -1,0 +1,45 @@
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import time
+
+root = Path('/tmp/d1-mission-second-pass-20261023/enemy-of-my-enemy')
+source = root / 'source'
+out = Path('/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/assets/enemy-of-my-enemy')
+binding = source / 'v2/internal/bap/enemy_of_my_enemy_presentation.go'
+script = source / 'v2/internal/game/scripts/enemy_of_my_enemy.js'
+original = binding.read_bytes()
+env = os.environ | {'GOMAXPROCS': '2', 'GOCACHE': '/home/nickgregory/.cache/go-build',
+                    'GOTMPDIR': str(root / 'go-tmp'), 'D1_TEST_POSTGRES': ''}
+checks = []
+
+def run(label, command, expected):
+    start = time.time()
+    with (out / (label + '.log')).open('wb') as stream:
+        result = subprocess.run(command, cwd=source, env=env, stdout=stream, stderr=subprocess.STDOUT)
+    checks.append(dict(label=label, command=command, exit_code=result.returncode,
+        expected_exit=expected, elapsed_seconds=round(time.time()-start, 3),
+        log_sha256=hashlib.sha256((out/(label+'.log')).read_bytes()).hexdigest(),
+        binding_sha256=hashlib.sha256(binding.read_bytes()).hexdigest(),
+        production_script_sha256=hashlib.sha256(script.read_bytes()).hexdigest()))
+    (out/'check-receipt.json').write_text(json.dumps(checks,indent=2)+'\n')
+    print(label, result.returncode, flush=True)
+    if result.returncode != expected:
+        raise RuntimeError(f'{label}: expected exit{expected}, got{result.returncode}')
+
+focused = ['go','test','./v2/internal/bap','./v2/internal/game','-run','EnemyOfMyEnemy','-count=1','-v']
+run('focused-candidate', focused, 0)
+try:
+    flag = b'name, earned = "_seq_scan_statue_final_complete"'
+    assert original.count(flag) == 1
+    binding.write_bytes(original.replace(flag,b'name, earned = "_seq_scan_statue_3"'))
+    run('wrong-cue15-control', ['go','test','./v2/internal/bap','-run',
+        '^TestEnemyOfMyEnemySecondPass','-count=1','-v'], 1)
+finally:
+    binding.write_bytes(original)
+assert binding.read_bytes() == original
+run('focused-final', focused, 0)
+run('production-build', ['go','build','-o',str(root/'d1-v2-server'),'./v2/cmd/d1-v2-server'], 0)
+print('binary_sha256',hashlib.sha256((root/'d1-v2-server').read_bytes()).hexdigest(),flush=True)

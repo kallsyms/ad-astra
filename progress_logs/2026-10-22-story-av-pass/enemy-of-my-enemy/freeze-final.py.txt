@@ -1,0 +1,148 @@
+"""Freeze source classification and independent runtime/audio dimensions."""
+import collections
+import gzip
+import hashlib
+import json
+from pathlib import Path
+
+ROOT = Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/enemy-of-my-enemy')
+MEDIA = Path('/mnt/nas/srv/tmp/d1-story-av-20261022/media/enemy-of-my-enemy')
+SOURCE = Path('/tmp/d1-story-av-20261022/enemy-of-my-enemy/source')
+OLD = Path('/home/nickgregory/d1-enemy-my-enemy-static-20261012-dread/tags-final')
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+def load(name):
+    path = ROOT / name
+    return json.load(gzip.open(path, 'rt') if name.endswith('.gz') else path.open())
+
+def write(name, value):
+    body = (json.dumps(value, indent=2) + '\n').encode()
+    (ROOT / name).write_bytes(gzip.compress(body, mtime=0) if name.endswith('.gz') else body)
+
+graph = load('source-encounter-graph-current.json')
+controllers = {}
+for row in graph['controllers']:
+    key = f"{row['key']}:{row['variant']}:{row['index']}"
+    controllers.setdefault(key, row)
+
+used = {'66bd8c9f:1:2', '66bd8c9f:1:5', '66bd8c9f:1:6',
+        '66bd8c9f:1:7', '66bd8c9f:1:8', '66bd8c9f:1:19', '66bd8c9f:1:20', '66bd8c9f:1:21',
+        '1c988963:1:2', '1c988963:1:4', '1c988963:1:5', '1c988963:1:6', '1c988963:1:8', '1c988963:1:10',
+        '14d44d70:1:36', '14d44d70:2:37', '14d44d70:1:41', '14d44d70:1:42', '14d44d70:1:43', '14d44d70:1:44',
+        '14d44d70:1:52', '14d44d70:1:53', '14d44d70:1:54', '14d44d70:1:64', '14d44d70:1:65'}
+rows = []
+selected = []
+for key, source in sorted(controllers.items()):
+    if source['variant'] not in (1, 2):
+        continue
+    row = dict(key=key, name=source['name'], registry=source['key'], family=source['variant'], index=source['index'],
+               scopes=source.get('scopes'), object=source['object'], config_tag=source['config_tag'], placed_tag=source.get('placed_tag'))
+    if key in used:
+        category, reason = 'used', 'Finite owned route population, or the fixed Echo and zero-demand parent; counts/routes remain reconstruction.'
+    elif source['key'] not in {'66bd8c9f', '1c988963', '14d44d70'}:
+        category, reason = 'unused_outside_owned_route', 'Installed additional scene/prefab context; neither selected footage nor mission causes place this group on the Hull/Hold/Mausoleum route.'
+    elif '_t2' in source['name']:
+        category, reason = 'unresolved_tier_alternative', 'Explicit authored tier alternative, not proved to be normal251 or dynamic252-only; not merged into ordinary demand.'
+    elif 'dropship' in source['name'] or source['name'] == 'sq_cabal_drop_troops':
+        category, reason = 'native_transport_candidate', 'Dropship/pilot/passenger relationship is separate from ground quota. No guessed transport arrival or launch timer.'
+    elif 'ambient' in source['name']:
+        category, reason = 'ambient_candidate', 'Authored ambient group; exact automatic or mission activation unresolved, not another required cohort.'
+    elif key in {'14d44d70:1:39', '14d44d70:2:40'}:
+        category, reason = 'unresolved_native_performance', 'Ta’aun fixed actor/parent, bound by F40 boss_performance. Task/state and transformation admission unresolved; no synthetic performance or kill prerequisite.'
+    else:
+        category, reason = 'unresolved_route_alternative', 'Additional authored ground/support/anti-camping policy; recording does not uniquely identify cohort, finite count or event. Not allocated by elapsed video time.'
+    row.update(category=category, reason=reason)
+    if source.get('squad_definition'):
+        definition = graph['definitions'][source['squad_definition']]
+        row.update(squad_definition=source['squad_definition'], squad_sha256=definition['sha256'], member_categories=definition.get('members', []))
+        if key in used:
+            selected.append(dict(controller=source, definition=definition))
+    rows.append(row)
+assert len(rows) == 243 and len(used) == 25
+write('group-inventory-final.json.gz', dict(format_version=1, graph_sha256=sha(ROOT/'source-encounter-graph-current.json'),
+      counts=dict(collections.Counter(r['category'] for r in rows)), groups=rows,
+      limits=['Catalogue occurrence is not activation proof.', 'Tier labels do not establish Director variant eligibility.']))
+write('mission-squad-spatial-final.json.gz', dict(format_version=1, rows=selected,
+      limits=['Source placements and named regional/corridor matches; no new floor coordinate or collision prerequisite.',
+              'Member alternatives and placement tiers are not simultaneous demand counts.']))
+
+# Preserve policy identity separately from inferred finite counts/assignment.
+policy_names = {'_objective_cabal', '_objective_hive', '_obj_cabal', '_obj_cabal_rocksteady_transformation',
+                '_obj_hive_rocksteady_transformation', '_obj_portal_thrall', '_obj_boss_fodder', '_obj_echo_boss'}
+policies = [r for r in controllers.values() if r['variant'] == 3 and r['name'] in policy_names]
+write('route-ai-source-final.json.gz', dict(format_version=1, rows=policies,
+      limits=['Selected policy/attachment pairs and finite demand are reconstructed from valid source rows; plaintext hash names remain candidates.']))
+
+inventory = load('full-presentation-intake.json.gz')
+implemented = {0,1,2,4,6,7,8,11,12,13,14,15,17,18,19,21,22,23}
+gaps = {
+    3: 'Door motion uses existing physical F22. Separate SFX controller overlaps that native owner; no exact event/component exclusion established.',
+    5: 'Optional turbine interaction is not the required terminal. Neither reviewed route proves this separate physical interaction; terminal scan is not a substitute.',
+    9: 'Positive pre-Taken speech belongs around Ta’aun battle. F40 binds the separate Ta’aun actor; its transformation/performance task admission is unresolved. Wall-view cue8 is earlier and independent.',
+    10: 'Positive transformed-Ta’aun speech follows visible transformation. Neither current Echo nor elapsed wall time proves that transformation; no simultaneous 9/10 dispatch or fabricated F40 task.',
+    16: 'Third statue already owns15; separate final-complete sequence16 has no qualified positive unique occurrence or proven order against15. No independent queue FIFO is established.',
+    20: 'Reminder is conditional/repeated context competing with19 and21. No repeat eligibility or source timer is established; no arbitrary reminder interval.',
+    24: 'Positive late ending speech conflicts with cue23 independent native19.838s window. Existing30s Results hook was tested and rejected: gameplay publication clock already stopped. No completion delay, guard relaxation or fabricated FIFO.',
+    25: 'Legacy F5 ending music would compete with the installed F11 owner. Ending uses explicit F11 mask128, and native secondary Stop delay remains client-owned.'}
+presentation = []
+for original in inventory['presentation_controllers']:
+    row = dict(original)
+    key = f"{row['registry']}:{row['family']}:{row['index']}"
+    source = controllers.get(key)
+    if source:
+        row['source'] = {k:source.get(k) for k in ['object','placed_tag','config_tag','descriptor_offset','bound_resource']}
+    if row['family'] == 11:
+        row.update(classification='implemented_source_owned_music', basis='Exact config/descriptor/bank; complete one-word masks1..128 and explicit0. All null predicates; State flag254 is classification, not eligibility.')
+    elif row['family'] == 40:
+        row.update(classification='unresolved_native_performance', basis='Bound14d44d70:2:40 Ta’aun, not Echo; see raw fixture. No duplicate script task invented.')
+    elif row['registry'] == '9368148a':
+        row.update(classification='implemented_earned_sequence' if row['index'] in implemented else 'documented_gap',
+                   basis='Current earned event and stopped constructor; native internal delays retained.' if row['index'] in implemented else gaps[row['index']])
+    elif row['registry'] == 'c4a08a41':
+        path = next((ROOT/'source-tags').glob(source['config_tag']+'_*'), None) or next(OLD.glob(source['config_tag']+'_*'))
+        blob = path.read_bytes(); offset = source['descriptor_offset']+0x44
+        assert blob[offset:offset+4] == bytes.fromhex('ffffffff')
+        row.update(classification='empty_objective_sequence_slot', basis='Direct source sequence pointerFFFFFFFF; no playable audio sequence at this objective wrapper.',
+                   pointer_proof=dict(config_sha256=sha(path),offset=offset,raw_hex=blob[offset:offset+12].hex()))
+    else:
+        row.update(classification='unresolved_native_rupture_effect', basis='Resident rupture push/denial sequence distinct from narrative21. Source object/physics ownership remains; not co-dispatched as extra VO.')
+    presentation.append(row)
+assert len(presentation) == 60
+write('presentation-family-inventory-final.json.gz', dict(format_version=1, counts=dict(collections.Counter(r['classification'] for r in presentation)),
+      all_family_unique_controller_counts=inventory['all_family_unique_controller_counts'], controllers=presentation))
+
+import sys
+sys.path.insert(0, str(SOURCE/'tools'))
+import encounter_audio_evidence as audio
+ledger = load('reviewed-audio-ledger.json.gz'); coverage = load('coverage.json')
+log = (ROOT/'focused-final.log').read_text()
+assert '\nFAIL\n' not in log and '--- PASS: TestEnemyOfMyEnemyAVActualWriterFullEarnedRoute' in log
+writer = json.loads(next(line.split('D1_ENEMY_WRITER_JSON=',1)[1] for line in log.splitlines() if 'D1_ENEMY_WRITER_JSON=' in line))
+write('actual-writer-runtime.json.gz', writer)
+write('actual-writer-feedback.json.gz', audio.evaluate(ledger, writer, coverage))
+summary = {}
+for label, name in [('before','before-runtime-v2-feedback.json.gz'),('after','after-runtime-v2-feedback.json.gz'),
+                    ('removal','new-voice-removal-v2-feedback.json.gz'),('actual_writer','actual-writer-feedback.json.gz')]:
+    feedback = load(name); by = collections.defaultdict(set)
+    for finding in feedback['findings']:
+        if finding['audible_asset_identity']['status'] == 'supported':
+            by[finding['controller_output']['status']].update(c['key'] for c in finding['controller_output']['candidates'])
+    summary[label] = dict(observation_counts=feedback['controller_output_counts'], unique_controller_keys_by_status={k:sorted(v) for k,v in by.items()})
+write('controller-identity-summary.json', summary)
+passes = [line.split('--- PASS: ',1)[1].split(' (',1)[0] for line in log.splitlines() if '--- PASS: ' in line]
+write('focused-validation.json', dict(command=['go','test','./v2/internal/game','./v2/internal/bap','-run',
+      'EnemyOfMyEnemy|ComingWarAV|CaydeStashAV|TheDreadnaughtAV|TTKPresentation|MusicSensor|MissionMusic|StoryResumeAllocation','-count=1','-v'],
+      environment=dict(GOMAXPROCS=4,GOCACHE='/home/nickgregory/.cache/go-build',GOTMPDIR='/tmp/d1-story-av-20261022/enemy-of-my-enemy/go-tmp'),
+      passed_cases=len(passes), top_level_tests=sum('/' not in name for name in passes), passed_names=passes, log_sha256=sha(ROOT/'focused-final.log'),
+      limits=['Offline registered runtime/projector/selected writer; no RPCS3 or audible/native client acceptance claim.']))
+write('media-receipt.json', dict(files=[dict(name=p.name,size=p.stat().st_size,sha256=sha(p)) for p in sorted(MEDIA.iterdir()) if p.is_file()],
+      recordings=load('reviews.json')['recordings'], failed_format_attempt='acquisition-video.log', successful_ipv4_acquisition='acquisition-video-v2.log'))
+banks=load('audio/bank-summary.json')
+assert len(banks)==50 and not any(row.get('parser_anomalies') for row in banks)
+write('audio-qualification-receipt.json', dict(banks=50,stream_tags=58,decoded_stream_tags=58,unique_wav_files=len(list((ROOT/'audio/wav').glob('*.wav'))),
+      matched_references=len(load('KGFaohW8WN0.matches.json')['references']), direct_voice_paths=len(load('voice-bank-review.json')),
+      bank_parser_anomalies=0, supported_observations=26, media_event_roles='Only independently verified Event→ActionPlay→Sound/sourceID paths grade F5 start compatibility.',
+      timing='No activation/onset/quantization or recording-to-driver clock registration.', f11='Separately ungraded, same descriptor continuity and unresolved separate State556e3739.'))
+print('groups',len(rows),'presentation',len(presentation),'tests',len(passes),'summary',json.dumps(summary))

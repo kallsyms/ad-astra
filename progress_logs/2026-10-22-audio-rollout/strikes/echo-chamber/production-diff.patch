@@ -1,0 +1,12 @@
+diff --git a/v2/internal/game/scripts/echo_chamber.js b/v2/internal/game/scripts/echo_chamber.js
+index 13b07302..afab6eab 100644
+--- a/v2/internal/game/scripts/echo_chamber.js
++++ b/v2/internal/game/scripts/echo_chamber.js
+@@ -217,6 +217,7 @@
+             ctx.state.arenaCleared = true;
+             objective("initial_charge", "disrupt");
+             encounter("initial_charge");
++            present("capacitor");
+         }
+     });
+     ctx.on("strike.object", function(event) {

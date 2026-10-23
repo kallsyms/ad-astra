@@ -1,0 +1,348 @@
+{
+  "format_version": 1,
+  "activity_index": 171,
+  "activity_hash": "dd37b124",
+  "variant": "ordinary mainDirector only",
+  "status": "ready_for_parent_review_offline",
+  "actual_runtime": {
+    "kind": "registered_script_projector_selected_writer",
+    "frozen_driver": "runtime-driver.go.txt",
+    "before": "before.json",
+    "after": "after-clean.json",
+    "ten_step_ids_and_input_indices_identical": true,
+    "steps": [
+      {
+        "id": "before-accelerator-scan",
+        "step_index": 4
+      },
+      {
+        "id": "defense-one",
+        "step_index": 5
+      },
+      {
+        "id": "defense-two",
+        "step_index": 6
+      },
+      {
+        "id": "accelerator-complete",
+        "step_index": 8
+      },
+      {
+        "id": "anchor-complete",
+        "step_index": 10
+      },
+      {
+        "id": "before-guardian",
+        "step_index": 14
+      },
+      {
+        "id": "earned-hive",
+        "step_index": 15
+      },
+      {
+        "id": "earned-wizard",
+        "step_index": 36
+      },
+      {
+        "id": "wizard-cleared",
+        "step_index": 41
+      },
+      {
+        "id": "completed",
+        "step_index": 42
+      }
+    ],
+    "ledger": "audio-ledger-v2.json.gz",
+    "ledger_sha256": "0c1de8f09be68d28d290847cd174e4615348fff1de65a1a8a032007f90a77693",
+    "reviews_sha256": "800447c3326e3a39ab9bf928d52469d012df3504c26e748e57792de6d8b979b5",
+    "coverage": "covered-controllers.json",
+    "coverage_sha256": "bada03cf5e00ad687b365b037ecb2c64c14cbbd085a36917e22a25016d1d95cb",
+    "before_counts": {
+      "not_scored_identity_unresolved": 316,
+      "compatible_controller_emitted": 6,
+      "missing_compatible_controller_output": 8,
+      "possible_binding_emitted_unresolved_action_role": 5,
+      "unknown_runtime_coverage": 4
+    },
+    "after_counts": {
+      "not_scored_identity_unresolved": 316,
+      "compatible_controller_emitted": 14,
+      "possible_binding_emitted_unresolved_action_role": 5,
+      "unknown_runtime_coverage": 4
+    },
+    "graded_scope": "Reviewed identity plus declared compatible controller publication only; no source/server clock mapping or native audible/timing acceptance. Music/action identities remain unresolved separately.",
+    "qualification_revision": "qualification-v2.json, made before production edits: omitted required start role added only to proven Event\u2192Play\u2192Sound paths; original preliminary ledger/output retained."
+  },
+  "acceptance_tests": [
+    {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "./v2/internal/game",
+        "-run",
+        "DarkBeyond|EarthMoonPresentation|EarthMoonRespawnRestriction",
+        "-count=1",
+        "-v"
+      ],
+      "result": "PASS",
+      "cases": 141,
+      "top_level": 34,
+      "log": "final-clean.log.gz"
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "TestEarthMoonRetailStartupSeparatesLandingPresentation/dark-beyond|TestEarthMoonRespawnRestriction",
+        "-count=1",
+        "-v"
+      ],
+      "result": "PASS",
+      "cases": 2,
+      "top_level": 1,
+      "log": "final-startup.log.gz"
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "TestEarthMoonRestrictionBoundariesHaveActualRecovery/dark-beyond",
+        "-count=1",
+        "-v"
+      ],
+      "result": "PASS",
+      "cases": 2,
+      "top_level": 1,
+      "log": "final-darkness.log.gz"
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/db",
+        "./v2/internal/investment",
+        "-run",
+        "TestMainStory.*|TestAllStoryMissionPoliciesAtCompletionBoundary",
+        "-count=1",
+        "-v"
+      ],
+      "result": "PASS",
+      "cases": 58,
+      "top_level": 4,
+      "log": "final-rewards.log.gz"
+    }
+  ],
+  "supplemental_harness_run": {
+    "hash": "c120cbe6d35adc1bc6aee9506496e52867be3ce5484944f42ee3e73115edd7fd",
+    "purpose": "Root additive F1/F2 successful-writer population recorder under separate lease; finished before restoring f19 scratch; supplementary, not acceptance substitution.",
+    "command": [
+      "go",
+      "test",
+      "./v2/internal/bap",
+      "./v2/internal/game",
+      "-run",
+      "DarkBeyond|EarthMoonPresentation|EarthMoonRetailStartupSeparatesLandingPresentation/dark-beyond|EarthMoonRestrictionBoundariesHaveActualRecovery/dark-beyond",
+      "-count=1",
+      "-v"
+    ],
+    "cases": 145,
+    "log": "final-coherent.log.gz",
+    "result": "PASS"
+  },
+  "environment": {
+    "host": "a3950x",
+    "source": "/tmp/d1-story-av-20261022/dark-beyond/source",
+    "immutable_seed": "/tmp/d1-story-av-seed-20261022",
+    "GOMAXPROCS": 4,
+    "GOCACHE": "/home/nickgregory/.cache/go-build",
+    "GOTMPDIR": "/tmp/d1-story-av-20261022/dark-beyond/go-tmp",
+    "bulk_assets": "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/dark-beyond",
+    "bulk_media": "/mnt/nas/srv/tmp/d1-story-av-20261022/media/dark-beyond"
+  },
+  "controls": {
+    "controls": [
+      {
+        "control": "voice-removal",
+        "source_path": "v2/internal/game/scripts/dark_beyond.js",
+        "before_sha256": "1edbf3141c2856d92b44e3b0e3384e0fc853d44007342f43945b02c731eb8375",
+        "mutated_sha256": "6562a7db77a2ae526e7c38c0db2e649b3dde01091b5c8f031e24c28a1aa818ca",
+        "old": "if (event.name === \"accelerator-enter\") travelVoice(\"equipment-recent\");",
+        "new": "if (event.name === \"accelerator-enter\") { /* deliberate removal control */ }",
+        "command": [
+          "go",
+          "test",
+          "./v2/internal/bap",
+          "-run",
+          "^TestDarkBeyondAVRuntimeLedger$",
+          "-count=1",
+          "-v"
+        ],
+        "exit_code": 0,
+        "expected_exit": "0",
+        "expectation_met": true
+      },
+      {
+        "control": "spawn-before-scan",
+        "source_path": "v2/internal/game/scripts/dark_beyond.js",
+        "before_sha256": "1edbf3141c2856d92b44e3b0e3384e0fc853d44007342f43945b02c731eb8375",
+        "mutated_sha256": "cebc8cfac10f2d73c65bc6740d37866818718502665b0280f92e56a8dd127ea5",
+        "old": "effect(\"accelerator-terminal\");",
+        "new": "effect(\"accelerator-residents\"); effect(\"accelerator-terminal\");",
+        "command": [
+          "go",
+          "test",
+          "./v2/internal/bap",
+          "-run",
+          "^TestDarkBeyondAVWriterScanResumeAndLegacyAllocation$",
+          "-count=1",
+          "-v"
+        ],
+        "exit_code": 1,
+        "expected_exit": "nonzero",
+        "expectation_met": true
+      },
+      {
+        "control": "premature-ending",
+        "source_path": "v2/internal/game/scripts/dark_beyond.js",
+        "before_sha256": "1edbf3141c2856d92b44e3b0e3384e0fc853d44007342f43945b02c731eb8375",
+        "mutated_sha256": "e183eee4f442d96fa1b414ba3dce4f097bcff650620bc6a59b9950c35e6fc39b",
+        "old": "else if (ctx.state.guardianMovieRetired) music(\"temple\", 8, force);",
+        "new": "else if (ctx.state.guardianMovieRetired) music(\"temple\", 64, force);",
+        "command": [
+          "go",
+          "test",
+          "./v2/internal/bap",
+          "-run",
+          "^TestDarkBeyondAVWriterMovieMusicAndEarnedEnding$",
+          "-count=1",
+          "-v"
+        ],
+        "exit_code": 1,
+        "expected_exit": "nonzero",
+        "expectation_met": true
+      }
+    ],
+    "restored_sha256": "1edbf3141c2856d92b44e3b0e3384e0fc853d44007342f43945b02c731eb8375"
+  },
+  "covered_boundaries": [
+    "Original535 cold disabled/gen0 fixed actors and zero-demand parents; no prescan terminal earning; actual scan first allocation; future/duplicate scan fenced.",
+    "Source-owned F29 actual collector rejects unpublished/prepared/foreignselection/foreignowner/staleload/pendingload/Readyonly/foreignmap, then accepts current published once.",
+    "Actual native-layout four interactions through primary Accelerator, public AnchorRole2, Guardian film, final Ghost; early/wrongrole/duplicate negatives.",
+    "Actual original custom-server7actor F2/C12 terminal lifecycle through destinationCore+activity.input; NPCdestruction separate from personal kills, duplicates retain Wizard generation.",
+    "Actual retained Resume+persisted VM reopen+freshStarted: partialsurvivor actor generation and F1generation/seed retained; coldlegacy scanned initializesmissingauthority, realclearedactors preserved.",
+    "Existing intro9\u21928 and delayed25tick landing capture regression unchanged; real Guardian25\u219224 retirement/load/return, no movie VO duplicate.",
+    "Music1\u21922 and Temple2\u21928\u219264 retain actual writer StartTick; pendingwipe/cancel no stop, committedretry native stop/fresh8 and newactor generations, earnedmovie retained.",
+    "Currentearned ending restores; legacycollect/completed doesnot gain64, finalGhost/completedResume stays stopped.",
+    "Original finite waves/sourceplacement/privacy/gates/checkpoint/darkness; native4interaction fullcompletion + reward/ownedquest policy tests."
+  ],
+  "exact_source": {
+    "manifest": "final-source-hashes.json",
+    "owned_and_dependency_files": 24,
+    "notes_additional": true,
+    "tested_comparison": "tested-tree-comparison.json",
+    "all_accepted_files_match": true,
+    "shared_harness_variance": "Local harness c120cbe6 adds F1/F2 successful-writer records under separate root lease. Acceptance uses released f19; supplemental complete run with c120 preserved separately. Root final coherent integration owns release.",
+    "shared_leases": [
+      "earth_moon_presentation.go Dark only8rows",
+      "testdata/earth-moon-presentation-source.json Dark only8rows",
+      "notes/the-dark-beyond.md current model only"
+    ],
+    "source_rows": "source-row-verification.json"
+  },
+  "extra_seed_fixture": {
+    "path": "captures/ps3/traffic/20260616-172247/decrypted/decrypted_bap.jsonl",
+    "copy_from": "director-246-minimal.jsonl",
+    "bytes": 538,
+    "content": "Original exact190byte Director frame246 payload plus safe framing; no outer/nonces/unrelated rows.",
+    "receipt": "director-fixture-prerequisite.json",
+    "sha256": "8ec8f6cce1a239ea34955cb8ce7b64082640e051ad6af0e528072688cdd35cfa"
+  },
+  "failed_iterations": [
+    {
+      "id": "intake-tests",
+      "result": "Only missing original Director fixture dependency; exact538B original payload installed, intact intake then passes."
+    },
+    {
+      "id": "intake-runtime-v1",
+      "result": "Exporter fixture catalogue typo; corrected to moon before production and froze intakev2."
+    },
+    {
+      "id": "candidate1",
+      "result": "Old test expected prescan8actors; independent original535 proves disabled/gen0. Corrected test premise, kept postscan survivor coverage."
+    },
+    {
+      "id": "candidate3",
+      "result": "Exporter reused Resume eventID, so idempotent dispatch prevented second observation restart. Unique serial fixed fixture."
+    },
+    {
+      "id": "candidate4",
+      "result": "Exporter asserted active-scene admission for completed state; registered completed handler intentionally ignores scene. Completion noending negative retained."
+    },
+    {
+      "id": "research-constructor",
+      "result": "Owned temporary exploratory test removed from final source; permanent independent original535 assertion retained. Earlier142case run includes temporary test and is not final acceptance."
+    },
+    {
+      "id": "closure-source-receipt-first-attempt",
+      "result": "Python helper import path missing; rerun with existing seed tools PYTHONPATH succeeded, no test acceptance affected."
+    }
+  ],
+  "remaining_gaps": [
+    "Exact native callbacks for postscan fixed enable, added VO and mask changes remain unrecovered; event anchors are bounded best-effort inference.",
+    "Four Accelerator residents share native identity tuples/Empty parents; no invented individual death prerequisite or source census.",
+    "Dynamic[3,1],[3,1,1,1],Court[3,1] counts/order remain prior explicit reconstruction, not guide/candidate counts.",
+    "F5:18 optional Pike acquisition cannot use generic travel;F5:22 camp warning conflicts with public/camp state;29/32 Ghost-room alternatives lack discriminating callback.",
+    "F5:40/41/42 exact shared local wave sequence/event has supplemental B identity candidate but no generic/drop1/drop2 discrimination; room state/true-false start remain source inventoried.",
+    "NativeF55 eligibility predicates and shared Wwise State/film ownership unresolved; fight8/16/32 share media, Accelerator2/8 share media; no inferred32 timer.",
+    "No registered source-to-runtime clock, audible/native AV acceptance, uninterrupted retail traversal or new emulator run; coarse/dense review is sampled."
+  ],
+  "no_RPCS3": true,
+  "no_commit_push": true,
+  "evidence": {
+    "recordings": "recordings.json",
+    "reviewed_frames": "reviewed-frames.json.gz",
+    "timeline": "timeline.json",
+    "hypotheses": "hypotheses.json",
+    "all_family_inventory": "presentation-family-inventory.json.gz",
+    "all_scoped_groups": "group-inventory.json.gz",
+    "qualified_source_volumes": "qualified-volumes.json.gz",
+    "source_controller_integrity": "controller-integrity.json.gz",
+    "source_context_integrity": "context-integrity.json.gz",
+    "source_audio_preparation": "asset-preparation.json.gz",
+    "local_sound_supplement": "local-sound-supplement.json",
+    "all_raw_narrative_matches": [
+      "a1IPWFLIGGg.matches.json.gz",
+      "iMWozy7LdXE.matches.json.gz"
+    ],
+    "all_raw_local_sound_matches": [
+      "a1IPWFLIGGg.local-matches.json.gz",
+      "iMWozy7LdXE.local-matches.json.gz"
+    ],
+    "tool_provenance": "tool-provenance.json"
+  },
+  "lint": {
+    "owned_go_gofmt": "PASS",
+    "scoped_git_diff_check": "PASS",
+    "all_report_json_and_gzip_parse": "PASS",
+    "hypothesis_required_fields_and_feedback_links": "PASS",
+    "eight_source_rows_fresh_byte_verification": "PASS",
+    "source_file_hash_comparison": "24accepted dependencies/owned files exact, plus notes hash; local harness authorized variance separately pinned"
+  },
+  "control_voice_evaluation": {
+    "path": "control-voice-removal-evaluation.json.gz",
+    "counts": {
+      "not_scored_identity_unresolved": 316,
+      "compatible_controller_emitted": 13,
+      "possible_binding_emitted_unresolved_action_role": 5,
+      "unknown_runtime_coverage": 4,
+      "missing_compatible_controller_output": 1
+    },
+    "reason": "Same frozen source-reviewed ledger and coverage; removal of room line has13compatible/1missing."
+  },
+  "final_notes_sha256": "773b833ff53361ac1314df8fe85fd514255a9ba87e1afed593f097b908291577"
+}

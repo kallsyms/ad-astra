@@ -1,0 +1,21 @@
+{
+  "controls": [
+    {
+      "name": "restart-on-narrative-refresh",
+      "source": "v2/internal/bap/black_garden_population.go",
+      "test": "TestBlackGardenAVSpireRequiresOwnPublishedTriggerAfterAScan",
+      "exit_code": 1,
+      "expected_exit": 1,
+      "candidate_sha256": "62cef249aead79685edacb42aa4c4a5db03f90d4aba062fb47ef29b68bbfae4e",
+      "mutant_sha256": "011830bea14bb729dfc285d8b87ed15f5d9d700c02a502da758e87637f08c533",
+      "failures": [
+        "TestBlackGardenAVSpireRequiresOwnPublishedTriggerAfterAScan"
+      ]
+    }
+  ],
+  "restored": {
+    "v2/internal/game/scripts/black_garden.js": "103d96f43eaf7172312f3aa72611944e66079d63e2d3f2d446e2b2d6f78d46a3",
+    "v2/internal/bap/black_garden_population.go": "62cef249aead79685edacb42aa4c4a5db03f90d4aba062fb47ef29b68bbfae4e",
+    "v2/internal/bap/black_garden_presentation.go": "665d0455f1813b54c889f964006f0be1c132fcab3b5f481b33c53e41f69cc4b0"
+  }
+}

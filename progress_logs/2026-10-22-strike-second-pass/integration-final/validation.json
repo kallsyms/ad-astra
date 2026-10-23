@@ -1,0 +1,195 @@
+{
+  "scope": "Offline final coherent14strike second pass plus accepted shared passiveproof and all5consumer successors over immutable story integration-final. No RPCS3/commit/push.",
+  "validation_boundary": "Complete Go suite and production build passed on exact immediate predecessor. Final source differs only by root-reviewed equivalent Echo test failure-message formatting; final source passed affected Echo tests and full pinned staticcheck. No production byte changed.",
+  "full_go_build": {
+    "source_manifest": "attempt2/tested-source-manifest.json.gz",
+    "checks": [
+      {
+        "name": "go-tests",
+        "command": [
+          "go",
+          "test",
+          "./...",
+          "-count=1",
+          "-json"
+        ],
+        "exit_code": 0,
+        "seconds": 410.4990921020508,
+        "log_sha256": "5e760dc9459646dc14165a39cef253d099dded1bf7431c9777030988e140b6bb"
+      },
+      {
+        "name": "build",
+        "command": [
+          "go",
+          "build",
+          "-o",
+          "/mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/integration-final/d1-v2-server",
+          "./v2/cmd/d1-v2-server"
+        ],
+        "exit_code": 0,
+        "seconds": 2.660536289215088,
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "go_results": {
+      "test_pass": 11063,
+      "top_level_pass": 3552,
+      "package_pass": 31,
+      "package_skip": 10,
+      "test_skip": 2,
+      "top_level_skip": 2
+    },
+    "skipped_tests": [
+      {
+        "package": "github.com/kallsyms/ad-astra/v2/internal/accountservice",
+        "test": "TestInventoryBrowserFixture",
+        "output": "=== RUN   TestInventoryBrowserFixture\n    inventory_browser_test.go:29: headless browser fixture is opt-in\n--- SKIP: TestInventoryBrowserFixture (0.00s)\n"
+      },
+      {
+        "package": "github.com/kallsyms/ad-astra/v2/internal/db",
+        "test": "TestIndependentAccountsCanWriteConcurrently",
+        "output": "=== RUN   TestIndependentAccountsCanWriteConcurrently\n    concurrency_test.go:24: SQLite intentionally has a single writer\n--- SKIP: TestIndependentAccountsCanWriteConcurrently (0.02s)\n"
+      }
+    ]
+  },
+  "final_exact_source": {
+    "source_manifest": "tested-source-manifest.json.gz",
+    "checks": [
+      {
+        "name": "focused-go-tests",
+        "command": [
+          "go",
+          "test",
+          "./v2/internal/bap",
+          "-run",
+          "^TestEchoSecondPass",
+          "-count=1",
+          "-json"
+        ],
+        "exit_code": 0,
+        "seconds": 38.55164074897766,
+        "log_sha256": "9795409f6b4c2ab0702b27cb36f569acea5a85f4ab450a8e5752205bf9a904ec"
+      },
+      {
+        "name": "staticcheck",
+        "command": [
+          "go",
+          "run",
+          "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+          "./..."
+        ],
+        "exit_code": 0,
+        "seconds": 68.1353611946106,
+        "log_sha256": "793a3e0c17c4233450a49601ab74d5dbc47a6d940eb7777d480e1337cb29dd60"
+      }
+    ],
+    "focused_results": {
+      "test_pass": 13,
+      "top_level_pass": 7,
+      "package_pass": 1
+    },
+    "source_files": 3820,
+    "before_after_identical": true,
+    "differences_from_full_go_build": [
+      "v2/internal/bap/echo_chamber_second_pass_test.go"
+    ],
+    "production_differences_from_full_go_build": []
+  },
+  "source_freeze": {
+    "immutable_baseline_files": 3795,
+    "local_overlay_files": 2599,
+    "baseline_modified": 61,
+    "new_files": 27,
+    "omitted_generated_cache": [
+      "v2/internal/accountservice/downloads/__pycache__/rpcn_link_ticket.cpython-312.pyc",
+      "v2/internal/accountservice/downloads/__pycache__/rpcn_link_ticket.cpython-314.pyc"
+    ],
+    "all88delta_hashes_pinned": true
+  },
+  "gofmt": {
+    "files": 1984,
+    "exit_code": 0,
+    "unformatted": [],
+    "stderr": "",
+    "scope": "all tracked Go plus accepted new Go in integration overlay",
+    "historical_exclusion": {
+      "path": "captures/rpcs3/analysis/20261011-siege-warmind-normal-composition/premature-trigger-constructor.go",
+      "sha256": "a56fb6d8403fc63b81c3cb9203a5a113bfe0dd77ad188421f13f3e78621d05d7",
+      "reason": "Untracked archived experiment absent from baseline/final source; root explicitly directed preserving bytes/provenance."
+    },
+    "overlay_manifest_sha256": "5507059865e72e6c755bb87e2f96e563317eff77da29de0ecd6285030b2eaec0"
+  },
+  "diff_check": {
+    "command": [
+      "git",
+      "diff",
+      "--check"
+    ],
+    "exit_code": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "current_review_source_stability": {
+    "files_checked": 2599,
+    "changed": [],
+    "missing": [],
+    "final_overlay_manifest_sha256": "5507059865e72e6c755bb87e2f96e563317eff77da29de0ecd6285030b2eaec0",
+    "historical_capture_bytes_preserved": true,
+    "scope": "all copied code/testdata; unchanged dependency applicability pinned separately"
+  },
+  "applicability": {
+    "files_checked": 1136,
+    "changed": [],
+    "missing": [],
+    "new_files": [],
+    "selection": [
+      "tools/",
+      "v2/internal/db/",
+      "v2/internal/accountservice/",
+      "go.mod",
+      "go.sum",
+      ".github/workflows/ci.yml"
+    ],
+    "workflow_baseline": "Preparation independently pins CI because it is absent from minimal Go snapshot",
+    "decision": "Matches preparation: no new Python/UI/PostgreSQL execution applicable; inherited explicit gaps remain."
+  },
+  "python_applicability": {
+    "files_checked": 1175,
+    "changed": [],
+    "missing": [],
+    "inherited_result": "655run/641pass/14skip; not a new run",
+    "manifest": "progress_logs/2026-10-22-story-av-pass/integration-final-python/source-manifest-after.json.gz",
+    "parser": "manifest files[] records with path/bytes/sha256"
+  },
+  "archive": {
+    "source": "/tmp/d1-strike-second-pass-20261022/integration-final/source",
+    "source_files": 3820,
+    "archive": "/mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/integration-final/final-tested-source.tar.gz",
+    "archive_sha256": "ff4b810f8d9978183fce6617582687a38e31adc1bd4c468824f666f2621a27f6",
+    "archive_bytes": 28695631,
+    "archive_content_verification": "Every archived regular file read and hashed against exact final manifest",
+    "actual_restore": "/tmp/d1-strike-second-pass-20261022/integration-final/go-tmp/archive-restoration",
+    "restored_files_verified": 3820,
+    "source_before_after_identical": true,
+    "final_manifest": "/mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/integration-final/source-manifest-after.json.gz",
+    "final_manifest_sha256": "979f2759afb135dbbf17fad4b09ab890c6a978f0b10d4c5768f11d4161e94e9e",
+    "binary": "/mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/integration-final/d1-v2-server",
+    "binary_sha256": "a6eb6d894e958bf89fbdf578235cc5d91ed1ce4fabf49b89b752880d3693c104",
+    "validation_boundary": "Full Go/build passed on immediate predecessor; only equivalent Echo failure-message formatting differs. Final focused Echo and full pinned staticcheck passed; every production byte unchanged.",
+    "focused_counts": {
+      "test_pass": 13,
+      "top_level_pass": 7,
+      "package_pass": 1
+    }
+  },
+  "history": [
+    "attempt1 preserved failed fullsuite and exact failed source archive; root reviewed missing ordinary committed-stop test expectation.",
+    "attempt2 preserved fullGo/build pass and S1038 lint failure plus exact tested source archive; root reviewed one-line Fatalf correction."
+  ],
+  "inherited_limits": [
+    "No new PostgreSQL run: default Go skipped independent concurrent PostgreSQL writers.",
+    "No inventory browser run: fixture opt-in skipped, source/requirements unchanged.",
+    "Prior Python655run/641pass/14skip is inherited via1175unchanged source/dependency pins, not a new test run.",
+    "Offline code/capture checks do not establish new native gameplay/audio acceptance or exact retail callback/population parity."
+  ]
+}

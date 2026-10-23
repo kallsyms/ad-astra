@@ -1,0 +1,103 @@
+import collections,gzip,hashlib,json,pathlib,xml.etree.ElementTree as ET
+base=pathlib.Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/scourge-of-winter')
+media=pathlib.Path('/mnt/nas/srv/tmp/d1-story-av-20261022/media/scourge-of-winter')
+source=pathlib.Path('/tmp/d1-story-av-20261022/scourge-of-winter/source')
+sha=lambda b:hashlib.sha256(b).hexdigest()
+def write(name,value):
+ data=(json.dumps(value,indent=2)+'\n').encode()
+ (base/name).write_bytes(gzip.compress(data,mtime=0) if name.endswith('.gz') else data)
+catalog=json.loads((base/'source-catalog.json').read_text())
+graph=json.loads((base/'encounter.json').read_text())
+slots={(s['key'],s['variant'],s['index']):s for o in catalog['objects'] for s in o['slots']}
+used={
+ '993ee7f8':{'sq_den_bottom01','sq_den_bottom02','sq_den_bottom03','sq_major_vandals_rifle','sq_major_vandals_blade','sq_den_ledge01','sq_ledge_sniper01','sq_major_vandals_rifle__vandal_rifle','sq_major_vandals_blade__vandal_blades01','sq_major_vandals_blade__vandal_blades02'},
+ '3a9ab084':{'sq_den_entrance','sq_dock01','sq_dock_anchor','sq_bridge01','sq_bridge02','sq_bay01','sq_bay_captain','sq_bay_vandals'},
+ '74ad1531':{'sq_equipment01','sq_hall_dregs','sq_hall_vandals','sq_control_anchor','sq_control_servitor','sq_throne_front','sq_throne_back','sq_throne_captain','sq_captain_dreg01','sq_captain_shanks01','sq_throne_captain__captain'}}
+fixture=json.loads((source/'v2/internal/bap/testdata/scourge-of-winter-source-contract.json').read_text())
+squads={(s['key'],s['name']):s for s in fixture['squads']}
+rows=[]
+for (key,family,index),s in sorted(slots.items()):
+ if family not in [1,2]:continue
+ row=dict(key=f'{key}:{family}:{index}',name=s['name'],category='unresolved',ordinary_activation_enabled=False)
+ if key in used:
+  selected=s['name'] in used[key]
+  row.update(category='used' if selected else 'unresolved',ordinary_activation_enabled=selected,
+   reason=('Finite accepted ordinary cohort; source categories/AI routes exact, count and schedule reconstruction.' if selected else
+    'Additional local alternative, route or reinforcement candidate. A/B show mixed/hidden enemies and co-op differences; placement/tier alternatives do not identify a separate ordinary wave or required clear. Retained registered, no new demand.'))
+  if s['name']=='sq_skiff' or s['name']=='sq_skiff__pilot':
+   row['reason']='Source ship/pilot ownership retained by existing door/ship path. No new independently spawned pilot enemy or ship combat gate inferred.'
+  sq=squads.get((key,s['name']))
+  if sq:row['source']=dict(definition_tag=sq['definition_tag'],definition_sha256=sq['definition_sha256'],categories=sq['members'])
+ else:
+  row['reason']='Selected-catalog dependency outside the three private mission combat registries; shared/public/other activity activation unresolved. No mission wave or quota borrowed from registration alone.'
+ rows.append(row)
+write('group-inventory.json.gz',dict(format_version=1,ordinary_node=188,heroic_node=189,source_catalog_sha256=sha((base/'source-catalog.json').read_bytes()),
+ raw_family_counts=catalog['summary']['families'],distinct_family_counts=dict(sorted(collections.Counter(str(k[1]) for k in slots).items(),key=lambda p:int(p[0]))),
+ presentation_families={str(f):sum(k[1]==f for k in slots) for f in [5,6,11,40]},
+ population_category_counts=dict(collections.Counter(r['category'] for r in rows)),rows=rows,
+ limits=['Registration is not activation. Normal/heroic and tier/template alternatives remain separate; no all-groups enable.',
+ 'All351F1/51F2 identities inventoried; ordinary combat selection is confined to three private registries.',
+ 'No wave count changed by this pass. Source AI rows were already typed/source based; no raw biased scanner row was copied or blanket decremented.']))
+# Compact owned primary/secondary action joins. Preserve field offsets/types.
+bundle=json.loads((base/'narrative-bundle-full-text.json').read_text())
+banks=[]
+for index,tag in enumerate(['80fe1894','80fe1896','81656ce2']):
+ verified=json.loads((base/(tag+'-verified.json')).read_text())
+ descriptors=[d for d in bundle['descriptors'] if d['bank_tag']==tag]
+ nodes=verified['events_and_actions']
+ events=[]
+ for d in descriptors:
+  for role,eventid in [('primary',d['event_id']),('secondary',d.get('secondary_event_id'))]:
+   if not eventid:continue
+   event=nodes.get(eventid)
+   if event is None:continue
+   actions=[]
+   for f in event['fields']:
+    if f['name']=='ulActionID':
+     key=f"{int(f['value']):08x}";node=nodes[key]
+     actions.append(dict(id=key,type=node['type'],fields=[f for f in node['fields'] if f['name'] in ['idExt','ulSwitchGroupID','ulSwitchStateID','ulStateGroupID','ulTargetStateID','pID','pValue']]))
+   events.append(dict(descriptor=d['resource'],role=role,event=eventid,actions=actions))
+ banks.append(dict(controller=f'9ed3bc2b:5:{index}',bank_tag=tag,bank_sha256=verified['bank_sha256'],events=events,
+   controller_choice_joins=verified['controller_choice_joins'],limits=verified['limits']))
+ (base/(tag+'-verified.json.gz')).write_bytes(gzip.compress((base/(tag+'-verified.json')).read_bytes(),mtime=0))
+write('music-event-paths.json',dict(banks=banks,limits=['Direct source descriptor/bank joins only. Necessary game-sync conditions are not proof of the native callback or audible timing.',
+ 'Intro secondary has70s native delay and5s transition; dock/Ketch secondary Stop20s. No host timer.',
+ 'Cue1 endingSwitch has no explicit bank path, so no new start-mask16 policy. Cue2 ending is owned by secondary event.']))
+# Independent XML path witnesses: explicit action-owned idExt and non-Play exclusion.
+xml='\n'.join(l for l in (base/'prepared/banks/banks.xml').read_text().splitlines() if not l.startswith('<?xml'))
+root=ET.fromstring('<banks>'+xml+'</banks>')
+witness=[]
+for bank in root:
+ if bank.get('filename') not in ['80fe8187.bnk','80fe1896.bnk']:continue
+ nodes={int(n.find('field[@name="ulID"]').get('value')):n for n in bank.findall('.//list[@name="listLoadedItem"]/object') if n.find('field[@name="ulID"]') is not None}
+ for ident,node in nodes.items():
+  if node.get('name') not in ['CAkActionPlay','CAkActionStop']:continue
+  target=node.find('./object[@name="ActionInitialValues"]/field[@name="idExt"]')
+  if target is None:continue
+  targetnode=nodes.get(int(target.get('value')))
+  witness.append(dict(bank=bank.get('filename'),action=f'{ident:08x}',type=node.get('name'),
+   action_target_xpath='./object[@name="ActionInitialValues"]/field[@name="idExt"]',target=f"{int(target.get('value')):08x}",
+   target_type=targetnode.get('name') if targetnode is not None else None,
+   qualifies_direct_voice=node.get('name')=='CAkActionPlay' and targetnode is not None and targetnode.get('name')=='CAkSound',
+   exact_xml=ET.tostring(node,encoding='unicode')))
+write('independent-event-path-witness.json',dict(xml_sha256=sha((base/'prepared/banks/banks.xml').read_bytes()),witnesses=witness,
+ rule='Only CAkActionPlay own ActionInitialValues/idExt followed by CAkSound sourceID qualifies a direct voice. Stop/SetState/other actions never borrow another action target.'))
+recordings=[]
+for sid,qualifier in [('zuq3oQ0om5Q','2014 PS4 NormalLevel12 UI, co-op2 visible/3Results rows, commentary and older voice mix.'),('15jBJSpDDE4','2016 ordinary Level12 enemies, solo Level40/+215 TTK UI; hardware/exact build unproven.')]:
+ metadata=json.loads((media/(sid+'.metadata.json')).read_text())
+ files=[];seen=set()
+ for pattern in [sid+'.metadata.json',sid+'.video.*',sid+'.audio.*',sid+'.query.wav']:
+  for p in media.glob(pattern):
+   if p.suffix=='.log' or p.resolve() in seen:continue
+   seen.add(p.resolve());files.append(dict(path=str(p),bytes=p.stat().st_size,sha256=sha(p.read_bytes())))
+ recordings.append(dict(id=sid,url='https://www.youtube.com/watch?v='+sid,title=metadata['title'],upload_date=metadata.get('upload_date'),duration=metadata.get('duration'),qualifier=qualifier,files=files))
+samples=[]
+for name in ['sample-receipt.json','dense-sample-receipt.json']:
+ receipt=json.loads((media/name).read_text());count=0
+ for window in receipt:
+  for sample in window['samples']:
+   p=pathlib.Path(sample['frame']);assert sha(p.read_bytes())==sample['sha256'];count+=1
+ samples.append(dict(path=str(media/name),sha256=sha((media/name).read_bytes()),windows=len(receipt),samples=count,review='All contact pages manually viewed; dense boundaries reviewed separately. Not every individual frame of the recording.'))
+write('recordings.json',dict(recordings=recordings,sampled_review=samples,limits=['Source times are recording clocks, not server activation times.',
+ 'B ends during completion countdown, A includes Results. A deaths/revivals do not prove full checkpoint wipe.']))
+print(json.dumps(dict(population_rows=len(rows),used=sum(r['category']=='used' for r in rows),sample_receipts=samples,event_witnesses=len(witness))))

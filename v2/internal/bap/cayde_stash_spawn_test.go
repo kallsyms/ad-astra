@@ -176,8 +176,13 @@ func TestCaydeStashSpawnOverrideWaitsForActualSpireAdmission(t *testing.T) {
 	}
 	count := len(projected)
 	admit(168) // The authored connection passes through Devil's Lair first.
-	if len(projected) != count || runtime.Snapshot().State["scene"] != "blast" {
-		t.Fatal("intermediate Lair admission applied destination scene effects")
+	if runtime.Snapshot().State["scene"] != "lair" || runtime.Snapshot().State["phase"] != "spire" {
+		t.Fatal("intermediate Lair admission changed the earned route phase")
+	}
+	for _, command := range projected[count:] {
+		if command.Registry == caydeStashBall || command.Registry == caydeStashMission || command.Family == 16 {
+			t.Fatal("intermediate Lair admission applied destination Spire effects", command)
+		}
 	}
 	admit(8)
 	life = lastLifetime()

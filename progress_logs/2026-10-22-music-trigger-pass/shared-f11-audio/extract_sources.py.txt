@@ -1,0 +1,32 @@
+import hashlib,json,os,pathlib,shutil,subprocess,sys
+p=pathlib.Path('/tmp/d1-shared-f11-audio-20261022');sys.path.insert(0,str(p/'tools'));import package_sensor_catalog as package
+from verify_package_tag_blocks import verify
+packages=pathlib.Path('/home/nickgregory/d1-nexus-population-20261016/packages');manifest_path=pathlib.Path('/home/nickgregory/d1-destination-core-20260926/manifest-package-report.json');manifest=json.load(open(manifest_path));assert {f.name for f in packages.glob('*.pkg')}=={r['filename'] for r in manifest['registrations']}
+extractor=p/'extractor';extractor.mkdir(exist_ok=True);origin=pathlib.Path('/tmp/d1-audio-rollout-20261022/strikes-all/extractor')
+for name in ['tag_meta','liblinoodle3.so','oo2core_3_win64.dll']:
+ if not (extractor/name).exists():shutil.copy2(origin/name,extractor/name)
+tagsdir=p/'tags';tagsdir.mkdir(exist_ok=True);receipts=[]
+def extract(index,requested):
+ tags=package.load_tags(tagsdir);requested=sorted(set(requested)-set(tags));assert requested
+ words=[f'{t:08x}' for t in requested];receipt=verify(packages,words);assert not receipt['issues'];receipt.update(round=index,requested_tags=words);receipts.append(receipt)
+ with (p/f'extract-{index}.log').open('w') as log:
+  subprocess.run([str(extractor/'tag_meta'),str(packages),'-v','d1_ttk','-p','ps3','--extract-dir',str(tagsdir),*['0x'+t for t in words]],cwd=extractor,env=dict(os.environ,LD_LIBRARY_PATH=str(extractor)),stdout=log,stderr=log,check=True)
+ assert set(requested)<=set(package.load_tags(tagsdir));print(index,len(words),receipt['blocks'],flush=True)
+objects=['80cc1f5f','80cc2636','80cc2d9e','81276473','812767f8','81276a45','81276a47','81276b02','812773f5','8127776d'];selected={int(x,16) for x in objects};extract(0,selected);tags=package.load_tags(tagsdir)
+placed={int(t,16) for tag in selected for row in package.parse_object(tags[tag][1])['placements'] for t in row['placed_tags']};extract(1,placed);tags=package.load_tags(tagsdir)
+configs=set()
+for tag in placed:
+ cls,blob,_=tags[tag]
+ if cls==package.INDIRECT_CLASS and len(blob)==48 and package.word(blob,0)==48:
+  target=package.word(blob,12)
+  if target!=package.ABSENT:configs.add(target)
+ elif cls==package.CONFIG_CLASS:configs.add(tag)
+extract(2,configs);tags=package.load_tags(tagsdir);catalog=package.build_catalog(tags,selected);wanted={'43d0e587','822c64ec','d1edbe7a'};bindings=[]
+for obj in catalog['objects']:
+ names={(r['key'],r['variant'],r['index']):r['name'] for r in obj['slots']}
+ for placement in obj['placements']:
+  for b in placement['bindings']:
+   if b['key'] in wanted and b['variant']==11:
+    bindings.append(dict(object_tag=obj['tag'],object_sha256=obj['sha256'],placement_map=placement['map_bubble'],placement_phase_hash=placement['phase_hash'],placement_phase_names=placement['phase_names'],name=names[b['key'],b['variant'],b['index']],**b))
+    print('binding',obj['tag'],b['key'],b['index'],b['config_tag'],flush=True)
+(p/'mission-bindings.json').write_text(json.dumps(bindings,indent=2)+'\n');(p/'integrity.json').write_text(json.dumps({'manifest_sha256':manifest['manifest_sha256'],'manifest_report_sha256':hashlib.sha256(manifest_path.read_bytes()).hexdigest(),'extractor_sha256':hashlib.sha256((extractor/'tag_meta').read_bytes()).hexdigest(),'rounds':receipts},indent=2)+'\n')

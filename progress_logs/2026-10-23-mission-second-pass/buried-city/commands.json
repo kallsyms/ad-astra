@@ -1,0 +1,54 @@
+[
+  {
+    "host": "a3950x",
+    "cwd": "/tmp/d1-mission-second-pass-20261023/buried-city/source",
+    "command": "GOMAXPROCS=2 GOCACHE=/home/nickgregory/.cache/go-build GOTMPDIR=/tmp/d1-mission-second-pass-20261023/buried-city/go-tmp go test ./v2/internal/game ./v2/internal/bap -run \"TestBuriedCity|TestBuriedExclusionEye\" -count=1 -json",
+    "exit_code": 0,
+    "result": "88 passing named cases/subcases,31 top-level tests,whole route postgame",
+    "output": "focused-tests.jsonl.gz"
+  },
+  {
+    "host": "a3950x",
+    "command": "GOMAXPROCS=2 GOCACHE=/home/nickgregory/.cache/go-build GOTMPDIR=/tmp/d1-mission-second-pass-20261023/buried-city/go-tmp go build -o /tmp/d1-mission-second-pass-20261023/buried-city/d1-v2-server ./v2/cmd/d1-v2-server",
+    "exit_code": 0,
+    "output": "no stdout/stderr"
+  },
+  {
+    "host": "a3950x",
+    "command": "python3 tools/package_sensor_catalog.py --tags /home/nickgregory/d1-population-rollout-shared-20261017/verified-source --scenario 80d00031 --output /mnt/nas/srv/tmp/d1-mission-second-pass-20261023/assets/buried-city/complete-sensor-catalog.json",
+    "exit_code": 0,
+    "result": "65objects,4177slots,2084descriptors,0missingtags;398uniqueF5,noF6/F11/F22/F40"
+  },
+  {
+    "host": "a3950x",
+    "command": "python3 tools/package_encounter_graph.py --tags /home/nickgregory/d1-population-rollout-shared-20261017/verified-source --tags /home/nickgregory/d1-buried-city195-static-20261012-mars/source-evidence/tags-verified --catalog /mnt/nas/srv/tmp/d1-mission-second-pass-20261023/assets/buried-city/complete-sensor-catalog.json --root 80d005d2 --depth 3 --output /mnt/nas/srv/tmp/d1-mission-second-pass-20261023/assets/buried-city/machine-graph.json",
+    "exit_code": 0,
+    "result": "Relevant bounded controller/entity/component/event/expression joins retained in machine-source-contract.json.gz; other graph unresolveds remain outside the bounded machine closure."
+  },
+  {
+    "host": "local",
+    "command": "/opt/homebrew/Cellar/ghidra/12.0.4/libexec/support/analyzeHeadless . destiny -readOnly -noanalysis -process EBOOT.1.24.elf -max-cpu 2 -log /dev/null -scriptlog /dev/null -scriptPath .d1/research/20261023-buried-native -postScript BuriedDispatch.java 0x00454904 0x00454a28",
+    "exit_code": 0,
+    "result": "Program c0961b92\u2026; read-only normalization explicitly discarded; full raw range/decompilation retained in dispatch35-handler.log.gz"
+  },
+  {
+    "host": "local",
+    "command": "python3 tools/package_native_types.py --elf .d1/ps3-capture-update/ca/EBOOT.ps3capture.elf --schema 80802b6b --schema 80800757 --output .d1/research/20261023-buried-native/action-types.json",
+    "exit_code": 0,
+    "result": "5 selected ancestor types;14621 verified index entries"
+  },
+  {
+    "host": "local",
+    "command": "uv run --with capstone python tools/disasm_ppc_elf.py .d1/ps3-capture-update/ca/EBOOT.ps3capture.elf 0x004510ac 0x004510c4",
+    "exit_code": 0,
+    "result": "kind35 registration call and OPD binding recorded in dispatch35-contract.json"
+  },
+  {
+    "host": "local",
+    "command": "encounter_audio_evidence.evaluate(unchanged prior audio-ledger-voice-qualified-v2.json.gz,current actual writer runtime,unchanged trusted-controller-coverage.json)",
+    "result": "Feedback substantively equal:6 compatible primary,3 missing primary,3 possible unresolved music bindings"
+  },
+  {
+    "research_history": "MCP reported no running instance; reused established root destiny/EBOOT.1.24.elf read-only headless project. GUID/descriptor reference searches yielded no useful direct handler. Existing event registry plus raw li-kind/call scan identified the dispatch35 registration instead. No new import or analysis."
+  }
+]

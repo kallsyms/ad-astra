@@ -1,0 +1,112 @@
+{
+  "reference": {
+    "timeline": [
+      {
+        "id": "c24:f56734:o164244:r116",
+        "frame": 56734,
+        "time_us": 1785481734663157,
+        "epoch": 0,
+        "key": "db9e22b4:1:16",
+        "family": 1,
+        "name": "sq_wave_3_b",
+        "state": {
+          "counts": [
+            0,
+            0,
+            0
+          ],
+          "generation": 0
+        },
+        "observation": "first_observed_state",
+        "record": {
+          "key": "db9e22b4",
+          "variant": 1,
+          "index": 16,
+          "bits": 922,
+          "sha256": "e770ca66d1e6c4c83b91afcdd4b6da013ea5af6a47347ef747bba8aacceb93c5",
+          "payload_hex": "fb73c456812001b02393b8a01fffe2700010001000154c000000040000000302393b8b811c9dc500ffff811c9dc500ffff0000000300000001020800000004e04727716e000000020000000200000002040400000002487fffffffffffffffffffffffffffffffffffffffffffffffc000000000"
+        }
+      },
+      {
+        "id": "c24:f57541:o218723:r1",
+        "frame": 57541,
+        "time_us": 1785481851459433,
+        "epoch": 0,
+        "key": "db9e22b4:1:16",
+        "family": 1,
+        "name": "sq_wave_3_b",
+        "state": {
+          "counts": [
+            1,
+            1,
+            2
+          ],
+          "generation": 1
+        },
+        "observation": "authority_change",
+        "record": {
+          "key": "db9e22b4",
+          "variant": 1,
+          "index": 16,
+          "bits": 150,
+          "sha256": "1e659cd88664a3643605dd5f3891ce453890cb6d814eff0c2ff8b47fbe37798a",
+          "payload_hex": "44e00060006000900000003000ffb3404a9890"
+        }
+      }
+    ]
+  },
+  "evidence": [
+    {
+      "family": 1,
+      "frame": 57543,
+      "input": "c24:f57543:o181840",
+      "key": "db9e22b4:1:16",
+      "name": "sq_wave_3_b",
+      "record_index": 1,
+      "sequence": 3,
+      "state": {
+        "Generation": 1,
+        "ReferenceMatchedMemberCount": null,
+        "AlertState": 0,
+        "ConsumedByTemplate": null
+      },
+      "time_us": 1785481851815766
+    },
+    {
+      "family": 1,
+      "frame": 57749,
+      "input": "c24:f57749:o202949",
+      "key": "db9e22b4:1:16",
+      "name": "sq_wave_3_b",
+      "record_index": 2,
+      "sequence": 72,
+      "state": {
+        "Generation": null,
+        "ReferenceMatchedMemberCount": 0,
+        "AlertState": 3,
+        "ConsumedByTemplate": [
+          1,
+          1,
+          2
+        ]
+      },
+      "time_us": 1785481891623893
+    },
+    {
+      "family": 1,
+      "frame": 57749,
+      "input": "c24:f57749:o203108",
+      "key": "db9e22b4:1:16",
+      "name": "sq_wave_3_b",
+      "record_index": 1,
+      "sequence": 73,
+      "state": {
+        "Generation": null,
+        "ReferenceMatchedMemberCount": null,
+        "AlertState": 1,
+        "ConsumedByTemplate": null
+      },
+      "time_us": 1785481891623893
+    }
+  ]
+}

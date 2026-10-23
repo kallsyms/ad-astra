@@ -174,6 +174,10 @@ func TestAuthoredStrikeWorldTriggerCapturedAdmissionOrder(t *testing.T) {
 
 func TestAuthoredStrikeTriggerDefaultStillUsesPrimary(t *testing.T) {
 	a, primary, world, scenes, body, _ := authoredTriggerReportTestContext(t, true)
+	player := primary.selectedCore.Senses[primary.selectedCore.primaryPlayerSensorKey()]
+	primary.restorationWire().active = true
+	primary.restorationWire().sensorEpoch = player.LoadEpoch
+	primary.selectedCore.Load.Epoch = player.LoadEpoch
 	key := StorySensorKey{0xead551eb, 29, 21}
 	binding := scenes[0].bindings[key]
 	binding.ReportRole = 0

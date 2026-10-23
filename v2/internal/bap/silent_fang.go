@@ -2,6 +2,7 @@ package bap
 
 import (
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/game"
@@ -204,6 +205,19 @@ func silentFangSceneMap(snapshot map[string]any) int32 {
 }
 
 func silentFangEffects(command game.Command, snapshot map[string]any) ([]storySensorCommand, error) {
+	if command.Type == "encounter.activate" && command.Objective == "music/highway-stop" {
+		// Secondary event chooses the authored ending and owns its45s Stop.
+		return []storySensorCommand{stopSequenceCommand(silentFangMission, "music_cue1")}, nil
+	}
+	if command.Type == "encounter.activate" && command.Objective == "music/highway" {
+		highway := snapshot["scene"] == "highway" || snapshot["scene"] == "" &&
+			snapshot["needsRestore"] == true && snapshot["sceneToRestore"] == "highway"
+		if !highway || snapshot["highwayReached"] != true || snapshot["musicMode"] != "highway" ||
+			snapshot["completed"] == true || snapshot["interrupted"] == true {
+			return nil, fmt.Errorf("unearned Silent Fang highway music")
+		}
+		return []storySensorCommand{primarySequenceCommand(silentFangMission, "music_cue1", 0)}, nil
+	}
 	if commands, handled, err := venusMarsPresentationCommands(0xa1506a45, command); handled {
 		return commands, err
 	}
@@ -213,16 +227,18 @@ func silentFangEffects(command game.Command, snapshot map[string]any) ([]storySe
 	if command.Type != "encounter.activate" {
 		return nil, nil
 	}
-	switch command.Objective {
+	id := strings.TrimSuffix(command.Objective, "-restore")
+	retained := id != command.Objective
+	switch id {
 	case "travel", "finished":
 		return silentFangTriggers(false, false), nil
 	case "highway-approach":
 		return silentFangTriggers(false, true), nil
 	case "breach":
-		commands, err := silentFangPopulation("breach", snapshot)
-		return append(commands, silentFangTriggers(true, false)...), err
+		commands, err := silentFangPopulation("breach", snapshot, retained)
+		return append(commands, silentFangTriggers(snapshot["breachReached"] != true, false)...), err
 	case "captain", "wave-1", "wave-2", "wave-3":
-		commands, err := silentFangPopulation(command.Objective, snapshot)
+		commands, err := silentFangPopulation(id, snapshot, retained)
 		return append(commands, silentFangTriggers(false, false)...), err
 	default:
 		return nil, fmt.Errorf("unknown Silent Fang effect %q", command.Objective)

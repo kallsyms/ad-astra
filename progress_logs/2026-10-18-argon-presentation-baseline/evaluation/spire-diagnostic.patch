@@ -1,0 +1,21 @@
+--- a/v2/internal/game/scripts/gardens_spire.js
++++ b/v2/internal/game/scripts/gardens_spire.js
+@@ -87,7 +87,6 @@
+     ctx.on("activity.ready", function() {
+         if (ctx.state.phase === "loading") {
+             choose("rubicon", "travel", "rubicon");
+-            common.presentation(ctx, "seq_d_o1_s01");
+         }
+     });
+     ctx.on("strike.scene.ready", function(event) {
+--- a/v2/internal/game/gardens_spire_definition.go
++++ b/v2/internal/game/gardens_spire_definition.go
+@@ -13,7 +13,7 @@
+ 		Activity: "gardens-spire", Source: AuthoredStrikeScript(gardensSpireSource),
+ 		Commands: []CommandCapability{
+ 			{Type: "objective.activate", Names: []string{"rubicon", "mesa", "tower", "gatehouse", "wall", "ambush", "gate", "warbase", "preboss", "ascend", "wake", "primus", "claim"}},
+-			{Type: "encounter.activate", Names: []string{"presentation/seq_d_o1_s08", "presentation/seq_d_o3_s08", "travel", "refresh", "rubicon", "mesa", "tower", "gatehouse", "wall", "ambush-1", "ambush-2", "ambush-3", "gate", "exit", "warbase", "bridge", "preboss", "ascend", "wake", "primus", "boss-wave-a", "boss-wave-b", "claim", "finished"}},
++			{Type: "encounter.activate", Names: []string{"presentation/seq_alarm_mesa", "presentation/seq_d_o1_s03", "presentation/seq_d_o1_s06", "presentation/seq_d_o1_s09", "presentation/seq_d_o2_s01", "presentation/seq_d_o2_s02", "presentation/seq_d_o2_s065", "presentation/seq_d_o3_s01", "presentation/seq_d_o3_s03", "presentation/seq_d_o3_s04", "presentation/seq_d_o3_s06", "presentation/seq_d_o3_s07", "presentation/seq_d_o3_s12", "presentation/seq_music_ascent", "presentation/seq_d_o1_s08", "presentation/seq_d_o3_s08", "travel", "refresh", "rubicon", "mesa", "tower", "gatehouse", "wall", "ambush-1", "ambush-2", "ambush-3", "gate", "exit", "warbase", "bridge", "preboss", "ascend", "wake", "primus", "boss-wave-a", "boss-wave-b", "claim", "finished"}},
+ 			{Type: "activity.stats", Names: []string{"current"}},
+ 			{Type: "activity.complete", Names: []string{"gardens-spire"}},
+ 			{Type: "activity.results", Names: []string{"gardens-spire"}},

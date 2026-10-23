@@ -14,19 +14,21 @@
     function cleared(id) {
         return groups[id].every(function(name) { return ctx.state.clearedGroups[name] === true; });
     }
-    function choose(phase, encounter, target, force) {
+    function choose(phase, encounter, target, force, allocationRetry) {
         if (!force && ctx.state.phase === phase) {
             // Newly earned occupancy updates the remaining triggers. It
             // must not restart the cohort that is still being fought.
             effect("refresh");
+            objective(target);
             return;
         }
         ctx.state.phase = phase;
-        effect(encounter);
+        effect(allocationRetry && groups[encounter] ? "retry/" + encounter : encounter);
         objective(target);
+        effect("music");
     }
-    function restoreScene(force) {
-        function project(phase, encounter, target) { choose(phase, encounter, target, force); }
+    function restoreScene(force, allocationRetry) {
+        function project(phase, encounter, target) { choose(phase, encounter, target, force, allocationRetry); }
         if (ctx.state.scene === "hollows" && !ctx.state.feedScanned) {
             if (!ctx.state.cityReached) project("reach-city", "city", "city");
             else if (!ctx.state.signalLocated) project("signal", "signal", "signal");
@@ -38,8 +40,10 @@
             else project("reach-overwatch", "travel", "overwatch");
         } else if (ctx.state.scene === "penthouse" && ctx.state.feedScanned && ctx.state.officeCleared && ctx.state.atriumTraversed) {
             if (!ctx.state.penthouseReached) project("reach-overwatch", "overwatch", "overwatch");
+            // Occupants guard the approach before the broad room2/3 recon
+            // volume. The later traversal must not be needed to spawn them.
+            else if (!ctx.state.room1Cleared) project("room-1", "room-1", ctx.state.reconReached ? "cabal" : "recon");
             else if (!ctx.state.reconReached) project("recon", "recon", "recon");
-            else if (!ctx.state.room1Cleared) project("room-1", "room-1", "cabal");
             else if (!ctx.state.room2Entered) project("reach-room-2", "travel", "cabal");
             else if (!ctx.state.room2Cleared) project("room-2", "room-2", "cabal");
             else if (!ctx.state.room3Entered) project("reach-room-3", "travel", "cabal");
@@ -47,18 +51,41 @@
             else if (!ctx.state.clearedWaves["2"]) project("wave-2", "wave-2", "cabal");
             else if (!ctx.state.majorEntered) project("await-major", "await-major", "cabal");
             else if (!ctx.state.clearedWaves["3"] || ctx.state.clearedActors.major !== true) project("wave-3", "wave-3", "cabal");
-            else project("machine", "machine", "machine");
+            else {
+                common.presentation(ctx, "seq_d_penthouse_travel_s01");
+                project("machine", "machine", "machine");
+            }
         } else {
             // A future preload cannot manufacture a passage or expose a scan.
             var target = !ctx.state.feedScanned ? "city" : !ctx.state.officeCleared || !ctx.state.atriumTraversed ? "skyscraper" : "overwatch";
             project("travel", "travel", target);
         }
+        recoverRetiredRequiredActor();
+    }
+    function rememberRetiredRequiredActor() {
+        if (ctx.state.completed || ctx.state.scene !== "penthouse" || ctx.state.phase !== "wave-3" ||
+            !(ctx.state.majorEntered) || ctx.state.clearedActors.major === true) return;
+        var actor = ctx.state.actors && ctx.state.actors.major;
+        // restartObservations removes generation/vitality, but a stale retired
+        // boolean may remain. Only an explicit current lifetime can request it.
+        if (actor && Number.isInteger(actor.generation) && actor.generation > 0 &&
+            actor.generation === actor.authorityGeneration && actor.retired === true && actor.bodyVitality === 0)
+            ctx.state.majorRecoveryPending = true;
+    }
+    function recoverRetiredRequiredActor() {
+        if (ctx.state.majorRecoveryPending !== true || ctx.state.completed || ctx.state.scene !== "penthouse" ||
+            ctx.state.phase !== "wave-3" || !(ctx.state.majorEntered) || ctx.state.clearedActors.major === true) return;
+        // The durable command owns intent after this transaction commits.
+        // Failed scheduling/writes retain its same immutable publication plan.
+        effect("recover-major");
+        delete ctx.state.majorRecoveryPending;
     }
     ctx.on("activity.created", function() {
         common.initialize(ctx.state);
         ctx.state.phase = "loading";
         ctx.state.cityReached = false;
         ctx.state.signalLocated = false;
+        ctx.state.downtownOverlookReached = false;
         ctx.state.feedScanned = false;
         ctx.state.atriumEntered = false;
         ctx.state.officeCleared = false;
@@ -74,6 +101,7 @@
         ctx.state.clearedGroups = {};
         ctx.state.clearedActors = {};
         ctx.state.clearedWaves = {};
+        ctx.state.musicIntroRetired = false;
     });
     ctx.on("activity.ready", function() {
         if (ctx.state.phase !== "loading") return;
@@ -83,9 +111,15 @@
         if (ctx.state.completed || event.epoch !== ctx.state.sceneEpoch || event.observationEpoch !== ctx.state.observationEpoch) return;
         if (event.id === ctx.state.scene && !ctx.state.needsRestore) return;
         if (ctx.state.needsRestore && event.id === ctx.state.sceneToRestore) ctx.state.scene = event.id;
-        else common.enterScene(ctx.state, event.id);
+        else { rememberRetiredRequiredActor(); common.enterScene(ctx.state, event.id); }
         ctx.state.needsRestore = false;
         ctx.state.sceneToRestore = "";
+        if (event.id === "barrens" && !ctx.state.feedScanned) {
+            common.presentation(ctx, "seq_m_intro_s01");
+            common.presentation(ctx, "seq_d_plains_lz_s01");
+        } else if (event.id === "hollows" && !ctx.state.feedScanned) {
+            common.presentation(ctx, "seq_d_downtown_travel_s01");
+        }
         restoreScene(true);
     });
     ctx.on("strike.trigger", function(event) {
@@ -95,23 +129,32 @@
             if (event.name === "city" && ctx.state.phase === "reach-city" && !ctx.state.cityReached) {
                 ctx.state.cityReached = true;
                 changed = true;
+            } else if (event.name === "downtown-overlook" && ctx.state.phase === "signal" && ctx.state.cityReached && !ctx.state.downtownOverlookReached) {
+                ctx.state.downtownOverlookReached = true;
+                common.presentation(ctx, "seq_d_downtown_travel_s02");
+                changed = true;
             } else if (event.name === "signal" && ctx.state.phase === "signal" && ctx.state.cityReached && !ctx.state.signalLocated) {
                 ctx.state.signalLocated = true;
+                common.presentation(ctx, "seq_d_downtown_obj_s01");
                 changed = true;
             }
         } else if (ctx.state.scene === "atrium" && ctx.state.feedScanned) {
             if (event.name === "atrium-entry" && ctx.state.phase === "enter-atrium" && !ctx.state.atriumEntered) {
                 ctx.state.atriumEntered = true;
+                common.presentation(ctx, "seq_d_downtown_to_atrium_s01");
                 changed = true;
             } else if (event.name === "atrium-exit" && ctx.state.phase === "atrium" && ctx.state.officeCleared && !ctx.state.atriumTraversed) {
                 ctx.state.atriumTraversed = true;
+                common.presentation(ctx, "seq_d_atrium_to_penthouse_s01");
+                common.presentation(ctx, "seq_d_atrium_to_penthouse_sfx01");
                 changed = true;
             }
         } else if (ctx.state.scene === "penthouse" && ctx.state.atriumTraversed) {
             if (event.name === "overwatch" && ctx.state.phase === "reach-overwatch" && !ctx.state.penthouseReached) {
                 ctx.state.penthouseReached = true;
+                ctx.state.musicIntroRetired = true;
                 changed = true;
-            } else if (event.name === "recon" && ctx.state.phase === "recon" && ctx.state.penthouseReached && !ctx.state.reconReached) {
+            } else if (event.name === "recon" && ["recon", "room-1"].indexOf(ctx.state.phase) >= 0 && ctx.state.penthouseReached && !ctx.state.reconReached) {
                 ctx.state.reconReached = true;
                 changed = true;
             } else if (ctx.state.reconReached && ["room-1", "reach-room-2", "room-2", "reach-room-3", "wave-1", "wave-2", "await-major", "wave-3"].indexOf(ctx.state.phase) >= 0) {
@@ -130,7 +173,10 @@
                 }
             }
         }
-        if (changed) restoreScene();
+        if (changed) {
+            restoreScene();
+            effect("music");
+        }
     });
     ctx.on("strike.interaction", function(event) {
         if (!common.accept(ctx.state, event)) return;
@@ -178,6 +224,7 @@
     ctx.on("strike.actor", function(event) { actor(event, false); });
     ctx.on("strike.actor.killed", function(event) { actor(event, true); });
     ctx.on("strike.observation.restarted", function() {
+        rememberRetiredRequiredActor();
         common.restartObservations(ctx.state);
         ctx.state.needsRestore = true;
         ctx.state.sceneToRestore = ctx.state.scene;
@@ -189,20 +236,33 @@
         // Preserve the original phase scope when replaying unstamped journals.
         var legacyPhase = ["office", "atrium", "room-1", "room-2", "wave-1", "wave-2", "wave-3", "await-major"].indexOf(ctx.state.phase) >= 0;
         if (MissionCommon.isCheckpointWipe(event) && (event.checkpointWipe !== undefined || legacyPhase) &&
-            ["enter-atrium", "office", "atrium", "reach-overwatch", "recon", "room-1", "reach-room-2", "room-2", "reach-room-3", "wave-1", "wave-2", "wave-3", "await-major", "machine"].indexOf(ctx.state.phase) >= 0) MissionCommon.interruptCheckpoint(ctx.state, event);
+            ["enter-atrium", "office", "atrium", "reach-overwatch", "recon", "room-1", "reach-room-2", "room-2", "reach-room-3", "wave-1", "wave-2", "wave-3", "await-major", "machine"].indexOf(ctx.state.phase) >= 0 && MissionCommon.interruptCheckpoint(ctx.state, event)) {
+            if (event.checkpointWipe !== true) {
+                ctx.state.musicIntroRetired = true;
+                effect("music-stop");
+            }
+        }
     });
     ctx.on("strike.checkpoint.retry", function(event) {
         if (!ctx.state.interrupted || ctx.state.completed || event.scene !== MissionCommon.checkpointScene(ctx.state) || event.epoch !== ctx.state.sceneEpoch + 1) return;
         if (!MissionCommon.beginCheckpointRetry(ctx.state, event)) return;
+        ctx.state.musicIntroRetired = true;
+        effect("music-stop");
+        delete ctx.state.majorRecoveryPending;
         common.retry(ctx.state);
-        restoreScene(true);
+        restoreScene(true, true);
     });
     ctx.on("player.respawned", function(event) {
         if (!ctx.state.interrupted || event.scene !== MissionCommon.checkpointScene(ctx.state) || event.epoch !== ctx.state.sceneEpoch) return;
         MissionCommon.finishCheckpointCancellation(ctx.state, event);
         ctx.state.interrupted = false;
-        if (event.checkpointCancelled === true) return;
+        if (event.checkpointCancelled === true) {
+            effect("music");
+            return;
+        }
+        rememberRetiredRequiredActor();
         common.restartObservations(ctx.state);
+        recoverRetiredRequiredActor();
     });
     ctx.on("mission.countdown.elapsed", function() {
         if (!ctx.state.completed || ctx.state.phase === "postgame") return;

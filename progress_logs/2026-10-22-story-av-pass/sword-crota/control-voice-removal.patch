@@ -1,0 +1,11 @@
+--- a/v2/internal/game/scripts/sword_crota.js
++++ b/v2/internal/game/scripts/sword_crota.js
+@@ -173,7 +173,7 @@
+     ctx.on("strike.trigger", function(event) {
+         if (!common.accept(ctx.state, event)) return;
+         if (ctx.state.scene === "hellmouth" && ctx.state.phase === "banuk" && event.name === "henge")
+-            common.presentation(ctx, "ritual");
++            void 0; // removal control: omit ritual publication
+         if (ctx.state.scene === "gatehouse" && ctx.state.phase === "clear-gatehouse" && event.name === "overlook-exit")
+             common.presentation(ctx, "sword-close");
+     });

@@ -1,0 +1,26 @@
+{
+  "command": [
+    "go",
+    "test",
+    "./v2/internal/game",
+    "./v2/internal/bap",
+    "-run",
+    "TheDreadnaught|TTKPresentation|CaydeStashAV|ComingWarAV",
+    "-count=1",
+    "-v"
+  ],
+  "environment": {
+    "GOMAXPROCS": "4",
+    "GOCACHE": "/home/nickgregory/.cache/go-build",
+    "GOTMPDIR": "/tmp/d1-story-av-20261022/the-dreadnaught/go-tmp"
+  },
+  "exit_code": 0,
+  "top_level_tests": 53,
+  "tests_including_subcases": 163,
+  "log_sha256": "5b012370bdde2d604783075774ce56e2442eaa391901ff07e0dd7e1c1a29d038",
+  "source_manifest_sha256": "ffcb8342a7c5258a9c9bbd41891a734a73b4fc656d4857dea3d2393bb4a1e765",
+  "packages": [
+    "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/game\t0.453s",
+    "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/bap\t5.465s"
+  ]
+}

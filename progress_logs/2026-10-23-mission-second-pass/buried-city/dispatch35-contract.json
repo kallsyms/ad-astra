@@ -1,0 +1,56 @@
+{
+  "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "registration": {
+    "kind": 35,
+    "li_kind_address": "004510b0",
+    "register_call_address": "004510c0",
+    "registry_copier": "001ee294",
+    "registry_base": "01a21330",
+    "OPD": "01858490",
+    "handler": "00454904",
+    "handler_end_exclusive": "00454a28",
+    "disassembly": "section= va=0x10230 range=0x4510ac:0x4510c4\n0x004510ac: 3c800186  lis r4, 0x186\n0x004510b0: 38600023  li r3, 0x23\n0x004510b4: 30a48490  addic r5, r4, -0x7b70\n0x004510b8: 63e40000  ori r4, r31, 0\n0x004510bc: 90a10090  stw r5, 0x90(r1)\n0x004510c0: 4bd9d1d5  bl 0x1ee294\n"
+  },
+  "source": {
+    "cage_entity": "80d00ad2",
+    "event_component": "80aaf178",
+    "range_getter_name": "02410496",
+    "range": [
+      1,
+      1
+    ],
+    "one_shot_index": 1,
+    "action_schema": "80802b6b",
+    "action_flags_1d_1e_1f": "000100",
+    "native_audio_descriptor": "80aaadf1"
+  },
+  "handler_interpretation": {
+    "reads": [
+      "action+1d",
+      "action+1e",
+      "action+1f"
+    ],
+    "local_entity_lifecycle_calls": [
+      "00431da8",
+      "00212eb0",
+      "0013f4b8",
+      "00141538"
+    ],
+    "direct_C12_or_F5_completion_publisher_observed": false,
+    "supporting_existing_contracts": [
+      "captures/ps3/analysis/20261007-encounter-workflow/squad-quota-semantics.json",
+      "captures/ps3/analysis/20261007-encounter-workflow/actor-enable-allocation.json"
+    ],
+    "limits": [
+      "Local removal can affect the general F4 live-entity getter; this does not assign a distinct mission speech stage.",
+      "Bottom and top cages have identical template/no placement overrides; both currently enable at machine scan.",
+      "Source audio_descriptor identifies local event ownership; no new waveform/bank-action qualification was performed."
+    ]
+  },
+  "Ghidra": {
+    "command": "/opt/homebrew/Cellar/ghidra/12.0.4/libexec/support/analyzeHeadless . destiny -readOnly -noanalysis -process EBOOT.1.24.elf -max-cpu 2 -log /dev/null -scriptlog /dev/null -scriptPath .d1/research/20261023-buried-native -postScript BuriedDispatch.java 0x00454904 0x00454a28",
+    "project_changes": "explicitly discarded",
+    "lease": "released"
+  }
+}

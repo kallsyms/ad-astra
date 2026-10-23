@@ -2,8 +2,9 @@ package bap
 
 import "fmt"
 
-// Source selectors/AI rows are distinct. Their assignments and finite counts
-// reconstruct ordinary197; candidate tiers are alternatives, never quotas.
+// Counts are original ordinary197 demand where retained in the AV fixture.
+// Candidate tiers are alternatives, never quotas. Unobserved authored variants
+// stay in the catalog; they are not all mandatory ordinary combat.
 var gardensSpireCohorts = map[string]missionEncounter{
 	"ambush-1": {9, gardensSpireGatehouse, "obj_gatehouse_m05", []missionEncounterGroup{
 		{"sq_wave_1_a", 2, 0, []int16{0, 0, 0, 0}},
@@ -11,53 +12,58 @@ var gardensSpireCohorts = map[string]missionEncounter{
 	}},
 	"ambush-2": {9, gardensSpireGatehouse, "obj_gatehouse_m05", []missionEncounterGroup{
 		{"sq_wave_2_a", 5, 2, []int16{2, 2}},
-		{"sq_wave_2_b", 6, 3, []int16{1, 2}},
+		{"sq_wave_2_b", 6, 3, []int16{1, 3}},
 	}},
 	"ambush-3": {9, gardensSpireGatehouse, "obj_gatehouse_m05", []missionEncounterGroup{
 		{"sq_wave_3_a", 8, 4, []int16{2, 2}},
-		{"sq_wave_3_b", 9, 5, []int16{1, 2, 2}},
+		{"sq_wave_3_b", 9, 5, []int16{1, 1, 2}},
+	}},
+	// The original owned gate action precedes these requests. They cannot be
+	// prerequisites for enabling that action, and do not gate later travel.
+	"post-gate": {9, gardensSpireGatehouse, "obj_gatehouse_m05", []missionEncounterGroup{
 		{"sq_miniboss", 11, 6, []int16{1}},
 		{"sq_miniboss_backup", 10, 7, []int16{1, 1}},
-		{"sq_miniboss_backup2", 10, 7, []int16{1, 1, 1}},
 	}},
 	"exit": {9, gardensSpireGatehouse, "obj_gatehouse_m05", []missionEncounterGroup{
 		{"sq_exit_a", 12, 8, []int16{2, 1}},
 		{"sq_exit_b", 13, 9, []int16{2}},
 	}},
 	"bridge": {28, gardensSpireWarbase, "obj_warbase_ch3", []missionEncounterGroup{
-		{"sq_start", 1, 0, []int16{2, 2}},
+		// Retail enables A then B later. The intervening cause is unresolved;
+		// retain both non-gating fixed cohorts at the close volume rather than
+		// inventing a timer or assigning ambiguous same-name kill terminals.
 		{"sq_bridge_a_a", 2, 1, []int16{0, 0, 0, 0}},
 		{"sq_bridge_a_b", 2, 1, []int16{0, 0, 0, 0}},
-		{"sq_bridge_b_a", 3, 2, []int16{1}},
-		{"sq_bridge_b_b", 3, 2, []int16{1}},
-		{"sq_bridge_b_c", 3, 2, []int16{1, 1, 1, 1}},
-		{"sq_lastline", 4, 3, []int16{2, 1}},
+		{"sq_bridge_b_a", 3, 2, []int16{3}},
+		{"sq_lastline", 4, 3, []int16{2, 2}},
+	}},
+	"bridge-top": {28, gardensSpireWarbase, "obj_warbase_ch3", []missionEncounterGroup{
 		{"sq_lastline_top_a", 5, 4, []int16{1}},
-		{"sq_lastline_top_b", 5, 4, []int16{1}},
-		{"sq_lastline_sniper", 6, 5, []int16{1}},
+	}},
+	"bridge-second": {28, gardensSpireWarbase, "obj_warbase_ch3", []missionEncounterGroup{
+		{"sq_bridge_b_b", 3, 2, []int16{3}},
 	}},
 	"preboss": {28, gardensSpireWarbase, "obj_warbase_ch3", []missionEncounterGroup{
-		{"sq_preboss1", 6, 5, []int16{1}},
+		{"sq_preboss1", 6, 5, []int16{3}},
 		{"sq_preboss2", 7, 6, []int16{1, 1, 2}},
-		{"sq_preboss3", 7, 6, []int16{2, 1}},
-		{"sq_preboss4", 7, 6, []int16{2, 1}},
-		{"sq_preboss5", 9, 7, []int16{2, 1}},
-		{"sq_preboss6", 9, 7, []int16{2, 1}},
+		{"sq_bridge_b_c", 3, 2, []int16{1, 1, 1, 1}},
 	}},
 	"primus": {28, gardensSpireWarbase, "obj_warbase_ch3", []missionEncounterGroup{
 		{"sq_boss", 10, 8, []int16{0}},
 		{"sq_boss_intro", 11, 9, []int16{2, 2}},
-		{"sq_boss_reinforce", 11, 9, []int16{2}},
 	}},
 	"boss-wave-a": {28, gardensSpireWarbase, "obj_warbase_ch3", []missionEncounterGroup{
-		{"sq_boss_wave_a", 12, 10, []int16{2, 2}},
+		{"sq_boss_wave_a", 12, 10, []int16{3, 1}},
 	}},
 	"boss-wave-b": {28, gardensSpireWarbase, "obj_warbase_ch3", []missionEncounterGroup{
-		{"sq_boss_wave_b", 12, 10, []int16{2, 1}},
+		{"sq_boss_wave_b", 12, 10, []int16{3, 1}},
+	}},
+	"boss-reinforce": {28, gardensSpireWarbase, "obj_warbase_ch3", []missionEncounterGroup{
+		{"sq_boss_reinforce", 11, 9, []int16{2}},
 	}},
 }
 
-var gardensSpireCohortOrder = []string{"ambush-1", "ambush-2", "ambush-3", "exit", "bridge", "preboss", "primus", "boss-wave-a", "boss-wave-b"}
+var gardensSpireCohortOrder = []string{"ambush-1", "ambush-2", "ambush-3", "post-gate", "exit", "bridge", "bridge-top", "bridge-second", "preboss", "primus", "boss-wave-a", "boss-wave-b", "boss-reinforce"}
 
 type gardensSpireFixedActor struct {
 	ID, Name, Squad  string
@@ -154,6 +160,9 @@ func gardensSpireTriggerEnabled(id string, snapshot map[string]any) bool {
 		return snapshot["gateScanned"] == true && snapshot["warbaseReached"] != true
 	case "ascend":
 		return snapshot["warbaseReached"] == true && snapshot["ascended"] != true
+	case "bridge-close", "bridge-spawn", "bridge-second", "preboss":
+		flag := map[string]string{"bridge-close": "bridgeCloseReached", "bridge-spawn": "bridgeSpawnReached", "bridge-second": "bridgeSecondReached", "preboss": "prebossReached"}[id]
+		return snapshot["warbaseReached"] == true && snapshot["wakeScanned"] != true && snapshot[flag] != true
 	default:
 		return false
 	}
@@ -248,15 +257,39 @@ func gardensSpirePopulation(id string, snapshot map[string]any) ([]storySensorCo
 				Name: interaction.Name, Family: 4, DeviceTargets: []DeviceChannelTarget{{Channel: objectDeviceMotionChannel, Target: 1}}})
 		}
 	}
-	if _, ok := gardensSpireCohorts[id]; ok {
+	if mapBubble == 28 {
+		// A true replacement core needs all earned cohorts, while common squad
+		// projection preserves generations and observed consumption on refresh.
+		for _, issued := range []struct{ ID, Flag string }{
+			{"bridge", "bridgeCloseReached"}, {"bridge-top", "bridgeSpawnReached"},
+			{"bridge-second", "bridgeSecondReached"}, {"preboss", "prebossReached"},
+			{"primus", "wakeScanned"}, {"boss-wave-a", "bossWaveA"},
+			{"boss-wave-b", "bossWaveB"}, {"boss-reinforce", "bossReinforced"},
+		} {
+			if snapshot[issued.Flag] != true {
+				continue
+			}
+			batch, err := gardensSpireCohortCommands(issued.ID, snapshot)
+			if err != nil {
+				return nil, err
+			}
+			commands = append(commands, batch...)
+		}
+		if _, ok := gardensSpireCohorts[id]; ok {
+			return commands, nil
+		}
+	} else if _, ok := gardensSpireCohorts[id]; ok {
 		batch, err := gardensSpireCohortCommands(id, snapshot)
 		if err != nil {
 			return nil, err
 		}
 		return append(commands, batch...), nil
 	}
-	if id == "gate" && snapshot["gateScanned"] == true {
-		batch, err := gardensSpireCohortCommands("exit", snapshot)
+	if mapBubble == 9 && snapshot["gateScanned"] == true {
+		// Restore the issued optional cohort independently of travel. Existing
+		// authority retains its generation/consumption; complete observed groups
+		// project zero demand, including on replacement cores.
+		batch, err := gardensSpireCohortCommands("post-gate", snapshot)
 		if err != nil {
 			return nil, err
 		}

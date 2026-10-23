@@ -83,6 +83,39 @@ The source-only fixture exercises authenticated C03 construction, Current48,
 Ready6-only, Started, and all thirteen cold scene constructors. Future approach
 volumes and combat populations stay disabled before admission.
 
+The [October22 combined AV pass](../progress_logs/2026-10-22-story-av-pass/the-wakening/README.md)
+stages the existing optional Temple bowl/tube/floor groups at their installed
+player volumes, retains live F1/F2 allocation and complete actor-command vectors
+on Resume, and preserves partial required Shrieker clears. Optional survivors do
+not gate onward travel or completion. Lost partial four-Waker proof refights the
+whole indistinguishable group; unique Ogre/Soul refight only when an unpaired
+terminal/current retired witness is being discarded. The
+[shared pending-checkpoint policy](../progress_logs/2026-10-22-story-av-pass/shared-cohort-checkpoint/README.md)
+preserves healthy partial proof through cancellation, renewing only declared F2
+members when owned feedback proves a new unavailable member; parents/supports
+and retained music survive. These are offline registered-runtime/writer checks,
+not new native gameplay acceptance.
+
+Source-qualified additions cover fresh ordinary arrival, Temple approach, the
+selection-dialogue/deck volumes and the nonspoken first roar. Travel6 and ritual8
+remain identified gaps: the accepted Temple→Grave corridor is already outside8's
+required source volume at admission, so that late trigger is rejected. Native
+mode2 retains original playback age while waiting, making late coarming unsafe.
+Music launch1→2 and selection1→2→4 use earned route/Ogre/whole-Waker boundaries
+as explicit best effort. Source4 reaches a distinct normal arrangement, while8
+has no reached path. Exact music callback/global State remains unresolved and
+no music waveform positive is claimed. No new delay, wave ordinal, ending speech
+queue, poison cadence or historical finite speech on late admission is inferred.
+
+The [second offline review](../progress_logs/2026-10-23-mission-second-pass/the-wakening/README.md)
+rechecks nearby narrative reporters: F29:23/24 reference F58:36/37, whose bounds
+are disjoint from ritual 8's required F58:38. Their names do not establish an
+alternate trigger for that missing line. Fresh recording context also shows two
+other named Guardians in source A and a companion in source B; both recordings
+therefore carry multiplayer limits for enemy-count and off-camera-kill inference.
+Earlier recording qualifications remain historical, and these source/viewing
+findings do not extend the accepted native gameplay scope.
+
 The ordinary sequence follows the [Gamer Guides walkthrough](https://www.gamerguides.com/destiny/guide/dlc-the-dark-below/missions/the-wakening)
 and [CheatCC walkthrough](https://www.cheatcc.com/guides/destiny-guide-walkthrough/expansion-i-the-dark-below-26/story-03-the-wakening/):
 Temple arrival, the three World's Grave Shriekers, Chamber approach and Hallowed

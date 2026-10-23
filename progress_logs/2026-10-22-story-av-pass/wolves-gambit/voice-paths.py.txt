@@ -1,0 +1,33 @@
+# Reuses Archive's independently checked nested Event -> Play -> Sound export.
+import pathlib,json,hashlib,xml.etree.ElementTree as ET
+r=pathlib.Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/wolves-gambit');bundle=json.load(open(r/'mission-bundle-final.json'));xml=r/'mission-audio/banks/banks.xml'
+roots=ET.fromstring('<banks>'+xml.read_text().replace('<?xml version="1.0" encoding="utf-8"?>','')+'</banks>');indices={}
+for bank in roots:
+ nodes={}
+ for node in bank.findall('.//list[@name="listLoadedItem"]/object'):
+  ident=node.find('field[@name="ulID"]')
+  if ident is not None:nodes[int(ident.get('value'))]=node
+ indices[bank.get('filename').removesuffix('.bnk')]=nodes
+paths=[]
+for d in bundle['descriptors']:
+ nodes=indices.get(d['bank_tag'],{});event=nodes.get(int(d.get('event_id',d.get('identifier','0')),16))
+ if event is None or event.get('name')!='CAkEvent':continue
+ for field in event.iter('field'):
+  if field.get('name')!='ulActionID':continue
+  action=nodes.get(int(field.get('value')))
+  if action is None or action.get('name')!='CAkActionPlay':continue
+  target=action.find('.//field[@name="idExt"]');sound=nodes.get(int(target.get('value')))if target is not None else None
+  if sound is None or sound.get('name')!='CAkSound':continue
+  for source in sound.iter('field'):
+   if source.get('name')!='sourceID':continue
+   paths.append(dict(bank=d['bank_tag'],bank_sha256=d['bank']['sha256'],descriptor=d['resource'],event=d.get('event_id',d.get('identifier')),play_action=f"{int(action.find('field[@name=\"ulID\"]').get('value')):08x}",sound=f"{int(target.get('value')):08x}",source_id=f"{int(source.get('value')):08x}"))
+for reference in bundle['references']:
+ for controller in reference['controllers']:
+  if ':11:'in controller['key']:continue
+  found=[x for x in paths if x['descriptor']==controller['descriptor']and int(x['source_id'],16)==int(reference['media_id'],16)]
+  if found:controller.update(media_event_role_unresolved=False,media_event_path_verified=True,native_audio_transition='start',media_event_path_provenance=found)
+# Retain a bank-local non-Play action as a negative; music is not direct voice.
+negative=next((bank,key)for bank,nodes in indices.items()for key,node in nodes.items()if node.get('name')=='CAkActionSetSwitch')
+assert not any(x['bank']==negative[0]and x['play_action']==f'{negative[1]:08x}'for x in paths)
+(r/'voice-primary-event-paths.json').write_text(json.dumps(dict(xml_sha256=hashlib.sha256(xml.read_bytes()).hexdigest(),paths=paths,non_play_negative=[negative[0],f'{negative[1]:08x}'],source='Reused Archive/Dread bank-local nested Event -> ActionPlay -> CAkSound -> sourceID traversal. Descriptor membership alone stays unresolved.'),indent=2)+'\n')
+(r/'mission-bundle-qualified.json').write_text(json.dumps(bundle,indent=2)+'\n');print('Qualified direct voice paths',len(paths))

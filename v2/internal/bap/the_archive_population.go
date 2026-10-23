@@ -1,6 +1,9 @@
 package bap
 
-import "fmt"
+import (
+	"fmt"
+	"strings"
+)
 
 type theArchiveFixedActor struct {
 	ID, Squad, Name   string
@@ -69,9 +72,31 @@ var theArchiveCohorts = map[string]missionEncounter{
 		{"sq_wave4_f5", 6, 4, []int16{1}},
 		{"sq_wave4_f6", 5, 5, []int16{1}},
 	}},
+	// Both recordings show these interruption attackers while the repair
+	// objective is active. The same source groups survive into the following
+	// defense; this changes their admission, not their reconstructed quantities.
+	"repair-1": {26, theArchiveVault, "obj_vault_m05", []missionEncounterGroup{
+		{"sq_int1_f1", 6, 4, []int16{1}},
+		{"sq_int1_f2", 5, 5, []int16{1}},
+		{"sq_int1_f3", 8, 6, []int16{1}},
+		{"sq_int1_f4", 9, 7, []int16{1}},
+		{"sq_int1_f5", 7, 8, []int16{1}},
+	}},
+	"repair-2": {26, theArchiveVault, "obj_vault_m05", []missionEncounterGroup{
+		{"sq_int2_f1", 5, 5, []int16{1}},
+		{"sq_int2_f2", 8, 6, []int16{1}},
+		{"sq_int2_f3", 9, 7, []int16{1}},
+		{"sq_int2_f4", 7, 8, []int16{1}},
+		{"sq_int2_f5", 11, 9, []int16{0, 0}},
+		{"sq_int2_f6", 10, 10, []int16{1}},
+	}},
 }
 
 func theArchiveCohortCommands(id string, snapshot map[string]any) ([]storySensorCommand, error) {
+	return theArchiveCohortCommandsWithPolicy(id, snapshot, false, false)
+}
+
+func theArchiveCohortCommandsWithPolicy(id string, snapshot map[string]any, resume, restart bool) ([]storySensorCommand, error) {
 	cohort, ok := theArchiveCohorts[id]
 	if !ok {
 		return nil, fmt.Errorf("unknown Archive cohort %q", id)
@@ -93,8 +118,10 @@ func theArchiveCohortCommands(id string, snapshot map[string]any) ([]storySensor
 			counts = make([]int16, len(counts))
 		}
 		definition := missionSquadDefinition{Registry: cohort.Registry, Name: group.Name, Objective: cohort.Objective, Selector: group.Selector, Attachment: group.Attachment, Members: members}
+		activeFixedActor := false
 		for _, actor := range theArchiveFixedActors {
 			if actor.Map == cohort.MapBubble && actor.Squad == group.Name {
+				activeFixedActor = activeFixedActor || clearedActors[actor.ID] != true
 				definition.FixedActors = append(definition.FixedActors, missionFixedActorDefinition{Name: actor.Name, SquadIndex: int(actor.SquadIndex), MemberNameHash: actor.Member, State: ActorSensorState{Enabled: clearedActors[actor.ID] != true}})
 			}
 		}
@@ -102,12 +129,39 @@ func theArchiveCohortCommands(id string, snapshot map[string]any) ([]storySensor
 		if err != nil {
 			return nil, err
 		}
+		carriedInterruption := id == "defense-2" && strings.HasPrefix(group.Name, "sq_int1_") ||
+			id == "defense-3" && strings.HasPrefix(group.Name, "sq_int2_")
+		retain := !restart && (resume || carriedInterruption)
+		for index := range batch {
+			switch state := batch[index].State.(type) {
+			case SquadSensorState:
+				if clearedGroups[group.Name] == true && !activeFixedActor {
+					batch[index].Restart = false
+				} else if retain {
+					batch[index].Restart = false
+					batch[index].ResumeAllocation = true
+				}
+			case ActorSensorState:
+				if !state.Enabled {
+					batch[index].Restart = false
+				} else if retain {
+					batch[index].Restart = false
+					batch[index].ResumeAllocation = true
+				}
+			}
+		}
 		commands = append(commands, batch...)
 	}
 	return commands, nil
 }
 
 func theArchivePopulation(id string, snapshot map[string]any) ([]storySensorCommand, error) {
+	if actor, recovery := strings.CutPrefix(id, "recover-actor/"); recovery {
+		return theArchiveRecoverActorCommands(actor, snapshot)
+	}
+	resume := strings.HasPrefix(id, "resume/")
+	restart := strings.HasPrefix(id, "restart/")
+	id = strings.TrimPrefix(strings.TrimPrefix(id, "resume/"), "restart/")
 	mapBubble := int32(-1)
 	if snapshot["scene"] == "hall" {
 		mapBubble = 0
@@ -126,7 +180,7 @@ func theArchivePopulation(id string, snapshot map[string]any) ([]storySensorComm
 		commands = append(commands, theArchiveDoor(1))
 	}
 	if _, ok := theArchiveCohorts[id]; ok {
-		batch, err := theArchiveCohortCommands(id, snapshot)
+		batch, err := theArchiveCohortCommandsWithPolicy(id, snapshot, resume, restart)
 		if err != nil {
 			return nil, err
 		}
@@ -138,4 +192,27 @@ func theArchivePopulation(id string, snapshot map[string]any) ([]storySensorComm
 	default:
 		return nil, fmt.Errorf("unknown Archive encounter %q", id)
 	}
+}
+
+func theArchiveRecoverActorCommands(id string, snapshot map[string]any) ([]storySensorCommand, error) {
+	cleared, _ := snapshot["clearedActors"].(map[string]any)
+	for _, actor := range theArchiveFixedActors {
+		if actor.ID != id {
+			continue
+		}
+		allowed := actor.Map == 0 && snapshot["scene"] == "hall" && snapshot["phase"] == "clear-hall"
+		if actor.Map == 26 && snapshot["scene"] == "vault" {
+			wave, _ := snapshot["defenseWave"].(float64)
+			allowed = actor.ID == "vault-servitor" && snapshot["phase"] == "defend" && wave == 4 ||
+				actor.ID != "vault-servitor" && (snapshot["phase"] == "repair-2" || snapshot["phase"] == "defend" && wave == 3)
+		}
+		if !allowed || cleared[id] == true || snapshot["completed"] == true {
+			return nil, fmt.Errorf("unearned Archive actor recovery %q", id)
+		}
+		// F2 owns this unique fixed member's native lifetime. Its independent
+		// parent routing and surviving dynamic members retain their authority.
+		return []storySensorCommand{{Role: 1, Registry: actor.Registry, Name: actor.Name, Family: 2,
+			Restart: true, State: ActorSensorState{Enabled: true}}}, nil
+	}
+	return nil, fmt.Errorf("unknown Archive actor recovery %q", id)
 }

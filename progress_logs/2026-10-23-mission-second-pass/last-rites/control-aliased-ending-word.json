@@ -1,0 +1,20 @@
+{
+  "format_version": 1,
+  "file": "v2/internal/bap/last_rites_music.go",
+  "scope": "Keep earned music/16 predicate but publish complete word32, testing the distinction despite a shared descriptor/bank.",
+  "before_sha256": "5db373af07da696fb5352282d30c242a97fb99149a32974edcb0d422f16d9741",
+  "mutated_sha256": "5b79ad879ba3b25604ee72211a4d43314d91b104c7d9366c558815161ddead89",
+  "name": "control-aliased-ending-word",
+  "command": [
+    "go",
+    "test",
+    "./v2/internal/bap",
+    "-run",
+    "^TestLastRitesAVActualC03InputsWriterAndResults$",
+    "-count=1",
+    "-v"
+  ],
+  "returncode": 1,
+  "intended_failure_observed": true,
+  "restored_exact": true
+}

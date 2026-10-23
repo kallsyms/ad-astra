@@ -1,0 +1,37 @@
+{
+  "source": "guardian/static/sequence-metadata.json from the isolated package export",
+  "source_sha256": "e13d3051ecc5c2a538b2ee3d96b80f696222cc75a61a1f15e655efea095ce83c",
+  "records": [
+    {
+      "sequence": "80cb916f",
+      "component": 1,
+      "event_group": "one_shots",
+      "event_index": 1,
+      "delay_seconds": [
+        10.399999618530273,
+        10.399999618530273
+      ],
+      "audio_resource": "80cb91d4",
+      "subtitle_hash": "b5ea7d52",
+      "subtitle_text_sha256": "b7f52a96869852723bf0fcfbdf1a6bc584d714aee7bdef4a650968e5f9f47e76"
+    },
+    {
+      "sequence": "80cb9170",
+      "component": 1,
+      "event_group": "one_shots",
+      "event_index": 0,
+      "delay_seconds": [
+        0.0,
+        0.0
+      ],
+      "audio_resource": "80cb91d4",
+      "subtitle_hash": "b5ea7d52",
+      "subtitle_text_sha256": "b7f52a96869852723bf0fcfbdf1a6bc584d714aee7bdef4a650968e5f9f47e76"
+    }
+  ],
+  "finding": "Two exported sequence paths reference the same audio/subtitle asset. The experiment does not establish which executed in the video or whether both native paths are eligible.",
+  "video_observation_window_seconds": [
+    436,
+    437
+  ]
+}

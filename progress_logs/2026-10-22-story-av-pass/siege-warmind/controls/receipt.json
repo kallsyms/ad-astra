@@ -1,0 +1,43 @@
+{
+  "controls": [
+    {
+      "id": "hive-vo-removed",
+      "path": "v2/internal/game/scripts/siege_of_the_warmind.js",
+      "test": "TestSiegeAVFullRegisteredFlowActualWriter",
+      "returncode": 1,
+      "expected_diagnostic": "full earned writer flow omitted an independently sourced controller",
+      "semantic_failure_observed": true,
+      "restored": true,
+      "source_sha256": "e182366bca58a50e7d431835462da78af9d72524b7c3529ee25f1b14b71bc838",
+      "mutated_sha256": "0724efd49585fcacf40f0370d16619533292f63e83779b1131d07648bd4c4136",
+      "log_sha256": "4605200afa5b03f6863dde55cce9746a73fb2c19fe3ca9278c2cab5dc4b597f6"
+    },
+    {
+      "id": "cohort-resume-removed",
+      "path": "v2/internal/bap/siege_of_the_warmind_population.go",
+      "test": "TestSiegeAVObserverRetainsPublishedLivingCohort",
+      "returncode": 1,
+      "expected_diagnostic": "ordinary observer replacement recreated a surviving cohort",
+      "semantic_failure_observed": true,
+      "restored": true,
+      "source_sha256": "cdb4c13cce85c8174e407b25dfbbfa463e634cd45797b3c9b87107d06551a095",
+      "mutated_sha256": "cb9282ec8fb42a986cd0a64928db402409f19b9353b2b164aaa5ba443f98c71a",
+      "log_sha256": "44139e360dc272de1502a1f7799b2f7adbd1644562e3dcab9a19cdbbe04117da"
+    },
+    {
+      "id": "console-music-change-removed",
+      "path": "v2/internal/game/scripts/siege_of_the_warmind.js",
+      "test": "TestSiegeAVConsoleMusicRetainsAgeAndFrozenFailedWrite",
+      "returncode": 1,
+      "expected_diagnostic": "actual writer has another retained score selection",
+      "semantic_failure_observed": true,
+      "restored": true,
+      "source_sha256": "e182366bca58a50e7d431835462da78af9d72524b7c3529ee25f1b14b71bc838",
+      "mutated_sha256": "a8d41d9c2b66cbe5d5a847062743e981d23bfab6656c565c64bf1c988423f863",
+      "log_sha256": "47c1f53fff5e7da8dbb1685e534199f92a52139b55239f079b7e38475f4e9d89"
+    }
+  ],
+  "limits": [
+    "Controls enforce the declared source-supported reconstruction; they do not recover the exact retail callback."
+  ]
+}

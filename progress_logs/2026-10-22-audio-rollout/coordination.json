@@ -1,0 +1,142 @@
+{
+  "task": "Integrate sound feedback; controlled full-mission repair canary; autonomous improvement of all14strikes",
+  "created_utc": "2026-10-22T05:56:54.065281+00:00",
+  "base_revision": "d93b5ec744ffb6f552d15bb2ca24fda57c712979",
+  "scope": {
+    "models": "gpt-6.1-sol; xhigh coordination workers, prior launcher high for controlled CLI evals",
+    "validation": "offline real-script/capture/package/video/audio; no RPCS3 requested",
+    "hosts": [
+      "a3950x",
+      "a7950x",
+      "epyc2"
+    ],
+    "active_bulk_host": "a3950x",
+    "commit_push": false,
+    "oracle_policy": "Capture-backed behavior takes precedence; audible timing != controller activation; unresolved identities preserved"
+  },
+  "workers": [
+    {
+      "name": "audio_feedback_harness",
+      "ownership": "audio evidence ledger + suite feedback + tests",
+      "status": "complete; per-strike reports and focused validation retained",
+      "strike": "shadow-thief"
+    },
+    {
+      "name": "audio_canary",
+      "ownership": "isolated full-Spire model repair experiment and eval",
+      "status": "complete; per-strike reports and focused validation retained",
+      "strike": "will-of-crota"
+    },
+    {
+      "name": "audio_assets",
+      "ownership": "shared full-mission/strike audio extraction and bank/subtitle joins",
+      "status": "complete; per-strike reports and focused validation retained",
+      "strike": "sunless-cell"
+    },
+    {
+      "name": "strike_audio_inventory",
+      "ownership": "completed all14sourceinventory; exclusive nexus repair next",
+      "status": "complete; per-strike reports and focused validation retained",
+      "strike": "undying-mind"
+    },
+    {
+      "name": "music_bank_semantics",
+      "ownership": "completed BE89 bank semantics; exclusive cerberus-vae-iii production repair next",
+      "status": "complete; per-strike reports and focused validation retained",
+      "strike": "blighted-chalice"
+    },
+    {
+      "name": "audio_rollout_review",
+      "ownership": "independent evidence/evaluator/canary safety and correctness review",
+      "status": "complete; per-strike reports and focused validation retained",
+      "strike": "devils-lair"
+    }
+  ],
+  "rollout_gate": "released: final actual Sol candidate24/24 full-script/projector; captured selected-writer ordering;545input6/6squad11/11controls;28bundle corpus smoke and34focused tests",
+  "known_limits": [
+    "Local disk about300MiB; keep bulk extraction/builds remote",
+    "Original Iron Line replay covers a bounded mission section; full traversal uses explicitly reconstructed premises",
+    "Recovered music mappings still depend on independently unresolved State and native eligibility",
+    "No full-game audio matching accuracy benchmark; bank membership alone does not establish start/stop event role"
+  ],
+  "milestones": [
+    "Full Garden mission audio bundle enumerated:46controllers25descriptors41stream candidates; extraction ongoing",
+    "Warbase music parser gap traced to BE child packing heuristic; independent validation pending",
+    "14strike queue confirmed; full source videos/audio staging underway; partial/older variants qualified",
+    "All14strike payload extraction complete:1451verifiedtags1348blocks404banks651/651streamsdecoded; BEfixparsed404banks without skipped XML regions (not universal semantics proof)",
+    "Initial paired SolCLI trial: both6/7presentation repairs,14/14gameplaychecks; no extra executable improvement attributable to audio in first round; actualfeedback roundnext",
+    "Review rule: retain production cues without positive contradictory evidence; unmatched audio is not removal evidence",
+    "All14 primary recording scans and compact source-qualified bundles ready locally; candidate peaks require contextual review",
+    "Harness review closed missing WAV hash, scoped controller identity and start/release media false-credit paths;28tests pass",
+    "Actual Sol feedback iteration20/21to21/21 checks; one-shot music restoration defect caught, final correction in progress",
+    "Final Solcanary broker24/24 including nonvacuous prewake and earned music restoration without duplicateVO; final original regressions underway",
+    "released: final actual Sol candidate24/24 full-script/projector; captured selected-writer ordering;545input6/6squad11/11controls;28bundle corpus smoke and34focused tests",
+    "All14strikes reviewed;11production repairs,18newVOcontrollerbindings,3documentedno-change outcomes; root final validation in progress"
+  ],
+  "strike_queue": {
+    "cerberus-vae-iii": "completed: source/runtime/audio review; no supported production change",
+    "nexus": "completed: 2 VO additions",
+    "devils-lair": "completed: music masks2/4 and ordered alarm/music cleanup with departure fallback",
+    "summoning-pits": "completed: 2 VO additions and 2 trigger corrections",
+    "fallen-saber": "completed: 1 VO addition",
+    "shield-brothers": "completed: 4 VO additions and tank trigger correction",
+    "blighted-chalice": "completed: 2 ordinary-only VO additions with legacy/reentry guards",
+    "dust-palace": "completed: source/runtime/audio review; no supported production change",
+    "echo-chamber": "completed: existing capacitor normal-path producer repaired",
+    "shadow-thief": "completed: 2 VO additions",
+    "sunless-cell": "completed: 2 VO additions",
+    "undying-mind": "completed: source/runtime/audio review; no supported production change",
+    "will-of-crota": "completed: existing boss cue moved to first reveal",
+    "winters-run": "completed: 3 VO additions"
+  },
+  "shared_integration": {
+    "ordinary_cue_bindings": 71,
+    "baseline": 53,
+    "added": {
+      "nexus": [
+        "dig-site",
+        "overlook"
+      ],
+      "summoning-pits": [
+        "landing",
+        "closer"
+      ],
+      "fallen-saber": [
+        "boss-intro"
+      ],
+      "shield-brothers": [
+        "tracking",
+        "bridge",
+        "core-approach",
+        "munitions"
+      ],
+      "winters-run": [
+        "breach",
+        "comms",
+        "summon"
+      ],
+      "shadow-thief": [
+        "lift-field",
+        "challenge"
+      ],
+      "sunless-cell": [
+        "crypts-entry",
+        "crypts-banter"
+      ],
+      "blighted-chalice": [
+        "hunt",
+        "blight-warning"
+      ]
+    },
+    "status": "Complete: 71 bindings, exact source hash match, full Go and staticcheck pass; Python 650 checks with14 optional skips",
+    "test_policy": "Pits arrival is now trigger-driven; dedicated checks replace generic scene-arrival table row"
+  },
+  "completion": {
+    "status": "completed",
+    "reviewed": 14,
+    "production_changed": 11,
+    "new_narrative_bindings": 18,
+    "validation": "integration/validation.json",
+    "synthesis": "synthesis.md"
+  }
+}

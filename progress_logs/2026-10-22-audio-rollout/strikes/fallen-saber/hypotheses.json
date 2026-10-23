@@ -1,0 +1,149 @@
+{
+  "format_version": 1,
+  "hypotheses": [
+    {
+      "id": "saber-boss-intro-identity",
+      "claim": "Two source media and independent visible context identify the installed boss-intro F5 controller.",
+      "status": "supported",
+      "evidence_ids": [
+        "audio:A:780527962.wav:0",
+        "audio:B:780527962.wav:0",
+        "audio:B:192537653.wav:0",
+        "video:B:boss-ghost-subtitle"
+      ],
+      "controller_candidates": [
+        "43d0e587:5:38"
+      ],
+      "alternatives": [
+        "Descriptor primary/secondary event reachability is unresolved; audio membership alone cannot prove it."
+      ],
+      "discriminator": "Trace the Wwise event action paths/native activation or capture original F5 authority.",
+      "candidate_change": "Add ordinary boss-intro once after existing earned guard release."
+    },
+    {
+      "id": "saber-boss-release-policy",
+      "claim": "The existing earned guard-pair transition is a source-supported reconstruction for boss-intro publication.",
+      "status": "supported",
+      "evidence_ids": [
+        "video:A:boss-entry",
+        "video:B:boss-entry",
+        "fixture:fallen-saber-binding",
+        "runtime:guard-prerequisites"
+      ],
+      "controller_candidates": [
+        "43d0e587:5:38"
+      ],
+      "alternatives": [
+        "An earlier controller could be armed before boss release.",
+        "A distinct native phase/device prerequisite could own activation."
+      ],
+      "discriminator": "Join original F5 authority with guard demand/terminal and boss release on one native clock.",
+      "candidate_change": "Publish after boss demand, reject partial/stale/zero-demand guards, keep narrative once-only across reopen/retry.",
+      "timing": {
+        "recording_id": null,
+        "endpoint_event_ids": [
+          "video:A:boss-entry",
+          "video:B:boss-entry"
+        ],
+        "interval_seconds": null,
+        "meaning": "unknown"
+      }
+    },
+    {
+      "id": "saber-internal-delay",
+      "claim": "The authored second speech-action delay remains client-owned; observed support is not a server timer.",
+      "status": "supported",
+      "evidence_ids": [
+        "fixture:80cc2e90-actions",
+        "audio:B:192537653.wav:0"
+      ],
+      "controller_candidates": [
+        "43d0e587:5:38"
+      ],
+      "alternatives": [
+        "Native queue/eligibility deferral can lengthen the observed gap."
+      ],
+      "discriminator": "Native event submission/playback clock trace with speech priority/queue state.",
+      "candidate_change": null
+    },
+    {
+      "id": "saber-other-route-producers",
+      "claim": "Incoming Warsat aliases, progress/coolant/arc alternatives and outro selection remain unresolved.",
+      "status": "unresolved",
+      "evidence_ids": [
+        "controller-review.json",
+        "audio-ledger.json.gz"
+      ],
+      "controller_candidates": [
+        "43d0e587:5:6",
+        "43d0e587:5:8",
+        "43d0e587:5:11",
+        "43d0e587:5:17",
+        "43d0e587:5:32",
+        "43d0e587:5:40"
+      ],
+      "alternatives": [
+        "Nested sequence alternatives, native-owned actions and earlier phase activation can explain observed media."
+      ],
+      "discriminator": "Recover selector/producer wiring and original activation inputs before adding another server producer.",
+      "candidate_change": "Preserve all existing three cues and music; no guessed timers or deletions."
+    }
+  ],
+  "runs": [
+    {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "./v2/internal/bap",
+        "-run",
+        "TestFallenSaberAudio",
+        "-count=1",
+        "-v"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "audio-before-receipt.json",
+      "result": "Expected original-source negative: missing earned intro; full script still reaches Results and projects three existing narrative controllers."
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "./v2/internal/game",
+        "./v2/internal/bap",
+        "-run",
+        "TestFallenSaber|TestOrdinaryStrikeArrivals",
+        "-count=1",
+        "-v"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "audio-final-receipt.json",
+      "result": "126 tests/subcases passed; four narrative controllers on registered full script path and production projection."
+    },
+    {
+      "command": [
+        "python3",
+        "tools/encounter_audio_evidence.py",
+        "evaluate",
+        "--ledger",
+        "audio-ledger.json.gz",
+        "--candidate",
+        "runtime-after.json",
+        "--coverage",
+        "trusted-controller-coverage.json",
+        "--out",
+        "feedback-final.json"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "audio-feedback-final.json.gz",
+      "result": "Five possible emitted bindings with unresolved event roles; no timing, primary-event-path or audible-playback score."
+    }
+  ],
+  "remaining_gaps": [
+    "No independent original retail F5 boundary for this strike.",
+    "Release predicate is source-qualified reconstruction, not recovered native activation logic.",
+    "Actor physics, actual spoken playback, subtitle onset, native queue eligibility and cold-client playback continuity remain unvalidated.",
+    "Other route/mixed/alternative/music producers remain unresolved; see full45-controller review."
+  ]
+}

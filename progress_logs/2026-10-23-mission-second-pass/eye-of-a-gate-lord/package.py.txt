@@ -1,0 +1,84 @@
+from collections import Counter, defaultdict
+import difflib
+import gzip
+import hashlib
+import json
+from pathlib import Path
+import tarfile
+
+assets = Path('/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/assets/eye-of-a-gate-lord')
+source = Path('/tmp/d1-mission-second-pass-20261023/eye-of-a-gate-lord/source')
+baseline = Path('/tmp/d1-strike-second-pass-20261022/integration-final/source')
+owned = ['notes/eye-of-a-gate-lord.md', 'v2/internal/game/scripts/eye_gate_lord.js',
+         'v2/internal/game/eye_gate_lord_definition.go', 'v2/internal/bap/eye_gate_lord_second_pass_test.go',
+         'v2/internal/bap/venus_mars_presentation.go', 'v2/internal/bap/testdata/venus-mars-presentation-source.json']
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+events = [json.loads(line) for line in (assets / 'final.tests.jsonl').open()]
+outputs = defaultdict(str)
+for event in events:
+    if event.get('Action') == 'output' and 'Test' in event:
+        outputs[event['Test']] += event.get('Output', '')
+markers = [('D1_AUDIO_RUNTIME_JSON=', 'runtime.json', 1),
+           ('EYE_SECOND_RETAIL_GAP_JSON=', 'original-retail-gap.json', 1),
+           ('EYE_SECOND_GATE_PROGRESS_WRITER_JSON=', 'native-writers.json', 2)]
+for marker, name, expected in markers:
+    matches = [json.loads(line.split(marker, 1)[1]) for output in outputs.values()
+               for line in output.splitlines() if marker in line]
+    assert len(matches) == expected, (marker, len(matches))
+    result = matches[0] if expected == 1 else matches
+    (assets / name).write_text(json.dumps(result, indent=2) + '\n')
+
+pins = {name: {'intake_sha256': sha(baseline / name) if (baseline / name).exists() else None,
+               'final_sha256': sha(source / name)} for name in owned}
+(assets / 'source-pins.json').write_text(json.dumps(pins, indent=2) + '\n')
+left = {str(p.relative_to(baseline)): sha(p) for p in baseline.rglob('*') if p.is_file()}
+right = {str(p.relative_to(source)): sha(p) for p in source.rglob('*') if p.is_file()}
+changed = sorted(name for name in set(left) | set(right) if left.get(name) != right.get(name))
+assert changed == sorted(owned), changed
+patch = ''
+for name in owned:
+    old = (baseline / name).read_text().splitlines(keepends=True) if (baseline / name).exists() else []
+    patch += ''.join(difflib.unified_diff(old, (source / name).read_text().splitlines(keepends=True),
+                                        fromfile='a/' + name if old else '/dev/null', tofile='b/' + name))
+(assets / 'changes.patch').write_text(patch)
+with tarfile.open(assets / 'tested-delta.tar.gz', 'w:gz') as archive:
+    for name in owned:
+        archive.add(source / name, arcname=name, recursive=False)
+with tarfile.open(assets / 'tested-delta.tar.gz') as archive:
+    assert sorted(archive.getnames()) == sorted(owned)
+    for member in archive.getmembers():
+        assert hashlib.sha256(archive.extractfile(member).read()).hexdigest() == right[member.name]
+overlay = dict(left)
+overlay.update({name: pins[name]['final_sha256'] for name in owned})
+assert overlay == right
+(assets / 'overlay-proof.json').write_text(json.dumps({'baseline': str(baseline), 'tested_source': str(source),
+    'baseline_files': len(left), 'tested_files': len(right), 'only_differences': changed,
+    'overlay_matches_tested_source': True, 'bundle_members_verified': True,
+    'bundle': 'tested-delta.tar.gz', 'bundle_sha256': sha(assets / 'tested-delta.tar.gz')}, indent=2) + '\n')
+counts = Counter(event['Action'] for event in events if 'Test' in event)
+assert counts['fail'] == 0 and counts['pass'] == counts['run']
+runtime = json.loads((assets / 'runtime.json').read_text())
+writers = json.loads((assets / 'native-writers.json').read_text())
+validation = {'format_version': 1, 'status': 'passed_offline', 'host': 'a3950x',
+    'environment': {'GOMAXPROCS': '2', 'GOTMPDIR': str(source.parent / 'go-tmp'),
+                    'GOCACHE': '/home/nickgregory/.cache/go-build'},
+    'focused_command': 'go test ./v2/internal/bap ./v2/internal/game -run "Test(EyeGateLord|AuthoredGateObject|AuthoredStrikeActorCohort|VenusMarsRetail|VenusMarsPresentation|RetailPresentationOriginalOracle|PublicPopulationMissionGenerationSurvivesNativeTerminal|StoryResumeAllocation|StoryPublishedAuthority|StoryPublishedObject|BuriedExclusionEyeRequiredActorRecovery)" -count=1 -json',
+    'passing_named_cases': counts['pass'],
+    'top_level_tests': sum(event['Action'] == 'pass' and '/' not in event['Test'] for event in events if 'Test' in event),
+    'plain_build': {'command': 'go build -o ../d1-v2-server ./v2/cmd/d1-v2-server', 'exit_code': 0},
+    'old_normal_driver_exactly_equals_prior_accepted': runtime == json.loads((assets / 'prior-accepted-runtime.json').read_text()),
+    'complete_writer_counts': [{'label': row['label'], 'sequences': len(row['sequences']),
+                               'populations': len(row['populations'])} for row in writers],
+    'controls': 'controls.json',
+    'fixture_correction': 'The failed-writer test must use the actual prefixed projection delivery ID; no production guard changed.',
+    'limits': ['Original October native object inputs are from a custom server, not retail output.',
+               'July retail scan output ordering does not establish an unobserved callback.',
+               'No new RPCS3 acceptance, audible identity upgrade or native timing claim.']}
+(assets / 'validation.json').write_text(json.dumps(validation, indent=2) + '\n')
+for path in assets.glob('*.tests.jsonl'):
+    (assets / (path.name + '.gz')).write_bytes(gzip.compress(path.read_bytes(), mtime=0))
+(assets / 'native-writers.json.gz').write_bytes(gzip.compress((assets / 'native-writers.json').read_bytes(), mtime=0))
+print(json.dumps(validation, indent=2))

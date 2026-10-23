@@ -12,7 +12,14 @@ func CaydeStashDefinition() Definition {
 		Activity: "cayde-stash", Source: AuthoredStrikeScript(caydeStashSource),
 		Commands: []CommandCapability{
 			{Type: "objective.activate", Names: []string{"approach", "spire", "elevator", "bridge", "scan", "climb", "boss", "cache"}},
-			{Type: "encounter.activate", Names: []string{"elevator", "lift", "scan", "bridge", "climb", "boss", "cache", "presentation/lift-started", "presentation/bridge-powered", "presentation/echo-defeated"}},
+			{Type: "encounter.activate", Names: []string{
+				"elevator", "elevator-restore", "lift", "scan", "bridge", "climb", "boss", "boss-restore", "echo-recover", "cache", "population-restore",
+				"wave/blast-entry", "wave/lair-entry", "wave/lair-psions", "wave/climb-ambush", "wave/climb-midsection", "wave/climb-ring", "wave/climb-taken-ring", "wave/climb-lift",
+				"presentation/lift-started", "presentation/bridge-powered", "presentation/echo-defeated",
+				"presentation/taken-arrival", "presentation/taken-spread", "presentation/vault-entered", "presentation/elevator-ready",
+				"presentation/lift-arrived", "presentation/bridge-controls", "presentation/dont-look-down", "presentation/which-way", "presentation/drive-found",
+				"music/stopped", "music/approach", "music/travel", "music/lower", "music/top", "music/climb", "music/boss", "music/ending",
+			}},
 			{Type: "activity.stats", Names: []string{"current"}},
 			{Type: "activity.complete", Names: []string{"cayde-stash"}},
 			{Type: "strike.quest.credit", Names: []string{"cayde-stash.complete"}},

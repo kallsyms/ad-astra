@@ -1,0 +1,171 @@
+{
+  "environment": {
+    "GOMAXPROCS": 4,
+    "GOCACHE": "/home/nickgregory/.cache/go-build",
+    "GOTMPDIR": "/tmp/d1-story-av-20261022/cayde-dread-unique-actor/go-tmp"
+  },
+  "final_command": [
+    "go",
+    "test",
+    "-json",
+    "./v2/internal/bap",
+    "./v2/internal/game",
+    "-run",
+    "CaydeStash|Dreadnaught",
+    "-count=1"
+  ],
+  "final": "final-owned-tests-v9.jsonl.gz",
+  "runs": [
+    {
+      "log": "boundary-tests-v5.jsonl",
+      "sha256": "5fe64f6b6da633ed6f44d61213d21b8a7ae06b2b863e2c80837471b4fd5c2b7d",
+      "pass_cases": 12,
+      "pass_top_level": 2,
+      "failed": [
+        "TestCaydeStashUniqueActorResetBoundaries/departure-return",
+        "TestCaydeStashUniqueActorResetBoundaries",
+        "TestTheDreadnaughtUniqueActorResetBoundaries/departure-return",
+        "TestTheDreadnaughtUniqueActorResetBoundaries"
+      ],
+      "package_results": [
+        {
+          "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+          "action": "fail"
+        }
+      ]
+    },
+    {
+      "log": "candidate-repro-v4.jsonl",
+      "sha256": "b8c7363dbb640fb1a5c4a756639a02919d5c336f22fd577992f109a81067fd12",
+      "pass_cases": 6,
+      "pass_top_level": 2,
+      "failed": [],
+      "package_results": [
+        {
+          "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+          "action": "pass"
+        }
+      ]
+    },
+    {
+      "log": "final-owned-tests-v9.jsonl",
+      "sha256": "8070b558384a0b3ab493ac06e15b909f7d1bc8d24d8bd7e8c377e8ebe208206b",
+      "pass_cases": 181,
+      "pass_top_level": 82,
+      "failed": [],
+      "package_results": [
+        {
+          "package": "github.com/kallsyms/ad-astra/v2/internal/game",
+          "action": "pass"
+        },
+        {
+          "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+          "action": "pass"
+        }
+      ]
+    },
+    {
+      "log": "frozen-tests-v6.jsonl",
+      "sha256": "7d1e811b46092e2f3e401c0a188af10c8a965f1c543303e0e031ad0fcdb1c195",
+      "pass_cases": 18,
+      "pass_top_level": 6,
+      "failed": [],
+      "package_results": [
+        {
+          "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+          "action": "pass"
+        }
+      ]
+    },
+    {
+      "log": "full-owned-tests-v7.jsonl",
+      "sha256": "7b730343505ec36d443efd02bb5e63610df01d3888fcf4b158c1dc1c68f26b2b",
+      "pass_cases": 166,
+      "pass_top_level": 75,
+      "failed": [],
+      "package_results": [
+        {
+          "package": "github.com/kallsyms/ad-astra/v2/internal/game",
+          "action": "pass"
+        },
+        {
+          "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+          "action": "pass"
+        }
+      ]
+    },
+    {
+      "log": "full-owned-tests-v8.jsonl",
+      "sha256": "ef4e351b0c46611be978ca02c898751a56f31908fd7d24e74f1e44a27a284a66",
+      "pass_cases": 181,
+      "pass_top_level": 82,
+      "failed": [],
+      "package_results": [
+        {
+          "package": "github.com/kallsyms/ad-astra/v2/internal/game",
+          "action": "pass"
+        },
+        {
+          "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+          "action": "pass"
+        }
+      ]
+    },
+    {
+      "log": "intake-repro-v1.jsonl",
+      "sha256": "a174e8fdac02bba4bfc8cc2d945decc682c0e403c589e27c22c08ca6cb8c1bc1",
+      "pass_cases": 0,
+      "pass_top_level": 0,
+      "failed": [],
+      "package_results": [
+        {
+          "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+          "action": "fail"
+        }
+      ]
+    },
+    {
+      "log": "intake-repro-v2.jsonl",
+      "sha256": "928059edf34509caaec3050bd4174362ea2df84c6b88f4b89a2752d56e0abe42",
+      "pass_cases": 0,
+      "pass_top_level": 0,
+      "failed": [
+        "TestCaydeStashUniqueActorObserverRecovery/retired=false",
+        "TestCaydeStashUniqueActorObserverRecovery/retired=true",
+        "TestCaydeStashUniqueActorObserverRecovery",
+        "TestTheDreadnaughtUniqueActorObserverRecovery/retired=false",
+        "TestTheDreadnaughtUniqueActorObserverRecovery/retired=true",
+        "TestTheDreadnaughtUniqueActorObserverRecovery"
+      ],
+      "package_results": [
+        {
+          "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+          "action": "fail"
+        }
+      ]
+    },
+    {
+      "log": "intake-repro-v3.jsonl",
+      "sha256": "fc4290855aa04078dfaf2167a9df850256248e0996506174bfcf3b81ca1f405e",
+      "pass_cases": 2,
+      "pass_top_level": 0,
+      "failed": [
+        "TestCaydeStashUniqueActorObserverRecovery/retired=true",
+        "TestCaydeStashUniqueActorObserverRecovery",
+        "TestTheDreadnaughtUniqueActorObserverRecovery/retired=true",
+        "TestTheDreadnaughtUniqueActorObserverRecovery"
+      ],
+      "package_results": [
+        {
+          "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+          "action": "fail"
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "Generated native inputs and earned cutoffs, not new native gameplay",
+    "OriginalC12context owner matched by fixture DB character identity, never weakenedproductionguard",
+    "No newAVledger/scorer changes"
+  ]
+}

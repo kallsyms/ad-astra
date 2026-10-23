@@ -1,0 +1,82 @@
+{
+  "format_version": 1,
+  "runs": [
+    {
+      "name": "baseline",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestChamberNightSecondPass|^TestChamberNightAVRuntimeLedger$",
+        "-count=1",
+        "-v"
+      ],
+      "returncode": 1,
+      "expected_returncode": 1,
+      "production_hashes": {
+        "v2/internal/bap/chamber_night.go": "67deec9e2442e18be1427b705d040238d781d3f10b1a96c0a6a21d2b0dd51337",
+        "v2/internal/game/chamber_night_definition.go": "af1ade5152637594e7f18e1112887b3fee76fb031d832f487f939a3bba7bb115",
+        "v2/internal/game/scripts/chamber_night.js": "4d9d769f3132829e139df0b34fd0a6bd23beac205a2c63a86673030c182af1ab"
+      }
+    },
+    {
+      "name": "candidate",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestChamberNightSecondPass|^TestChamberNightAVRuntimeLedger$",
+        "-count=1",
+        "-v"
+      ],
+      "returncode": 0,
+      "expected_returncode": 0,
+      "production_hashes": {
+        "v2/internal/bap/chamber_night.go": "0fe65c88729f861f25f46f49d73ef98fbbf0db55edeb76cad766a3499fc7d0e1",
+        "v2/internal/game/chamber_night_definition.go": "11c63915764db29a235bd2b7271bc26a721b2a9d2aee45db14085eb536684021",
+        "v2/internal/game/scripts/chamber_night.js": "5431e0493379a17188aa405ecbbba7ed2ce64e2fbd7a77bc2bdee3d8018fbbf2"
+      }
+    },
+    {
+      "name": "control-omit-progress",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestChamberNightSecondPass",
+        "-count=1",
+        "-v"
+      ],
+      "returncode": 1,
+      "expected_returncode": 1,
+      "production_hashes": {
+        "v2/internal/bap/chamber_night.go": "0fe65c88729f861f25f46f49d73ef98fbbf0db55edeb76cad766a3499fc7d0e1",
+        "v2/internal/game/chamber_night_definition.go": "11c63915764db29a235bd2b7271bc26a721b2a9d2aee45db14085eb536684021",
+        "v2/internal/game/scripts/chamber_night.js": "97ffe1d49da2038e81eb9636a1b44df1bf107bc32f093b87aead28509f152881"
+      }
+    },
+    {
+      "name": "control-reactivate",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestChamberNightSecondPass",
+        "-count=1",
+        "-v"
+      ],
+      "returncode": 1,
+      "expected_returncode": 1,
+      "production_hashes": {
+        "v2/internal/bap/chamber_night.go": "8908059f197b39950a68622e2aba79be5f350a87286f239a84d3066a190e6460",
+        "v2/internal/game/chamber_night_definition.go": "11c63915764db29a235bd2b7271bc26a721b2a9d2aee45db14085eb536684021",
+        "v2/internal/game/scripts/chamber_night.js": "5431e0493379a17188aa405ecbbba7ed2ce64e2fbd7a77bc2bdee3d8018fbbf2"
+      }
+    }
+  ],
+  "restored_exact": true
+}

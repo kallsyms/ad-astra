@@ -1,0 +1,961 @@
+{
+  "events": [
+    {
+      "id": "e01",
+      "start_seconds": 390,
+      "end_seconds": 392,
+      "kind": "dialogue_subtitle",
+      "description": "The player is in a red-rock canyon looking at a large tower/fortress with a dark armored base. Objective tracker reads 'ASSAULT THE TOWER'. A yellow subtitle (paraphrased) says the observation tower overhead should have a way to locate the Spire. The Ghost HUD glyph is shown at upper right at 390.",
+      "evidence_frames": [
+        390,
+        391,
+        392
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Subtitle may have started before 390; it isn't readable after 390."
+      ]
+    },
+    {
+      "id": "e02",
+      "start_seconds": 392,
+      "end_seconds": 397,
+      "kind": "movement",
+      "description": "The player moves out of the canyon toward the dark base of the tower. Fireteam proximity notices appear: 'SuperStiles64 is near' (392-397) and 'ArtNinja JL is near' (396 onward).",
+      "evidence_frames": [
+        392,
+        393,
+        395,
+        396,
+        397
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e03",
+      "start_seconds": 393,
+      "end_seconds": 401,
+      "kind": "combat",
+      "description": "The player aims down sights at Cabal infantry near the base of the dark wall and fires. Red enemy bars and damage numbers (259) are visible, and ammo drops from 24 to 15. A level-16 progress bar appears at bottom from 399.",
+      "evidence_frames": [
+        393,
+        394,
+        398,
+        399,
+        400,
+        401
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Enemy names are too small to read reliably at 393-398.",
+        "Whether these enemies spawned here or were already placed isn't observable."
+      ]
+    },
+    {
+      "id": "e04",
+      "start_seconds": 402,
+      "end_seconds": 407,
+      "kind": "death",
+      "description": "A 'Revive!' marker appears at left, and a kill-feed notice reads that fireteam member casechase15 died (legible 405-407). A large Cabal-like figure is very close at 402. A dark Cabal crate/structure stands nearby.",
+      "evidence_frames": [
+        402,
+        403,
+        405,
+        406,
+        407
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The name in the 'died' notice at 402-403 is blurred, so it's unclear whether it's the same death.",
+        "The killer isn't shown."
+      ]
+    },
+    {
+      "id": "e05",
+      "start_seconds": 402,
+      "end_seconds": 403,
+      "kind": "combat",
+      "description": "Ammo rises from 15 to 24 (reload). A close Cabal silhouette is visible at 402.",
+      "evidence_frames": [
+        402,
+        403
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The figure at 402 might be a fireteam member rather than an enemy."
+      ]
+    },
+    {
+      "id": "e06",
+      "start_seconds": 408,
+      "end_seconds": 413,
+      "kind": "combat",
+      "description": "Facing a rock-wall alcove, the player fights two green-shielded Cabal labeled 'Phalanx'. Shield-bash and explosion flashes are visible. Ammo drops from 24 to 0.",
+      "evidence_frames": [
+        408,
+        409,
+        410,
+        411,
+        412,
+        413
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "It isn't shown whether both Phalanxes died."
+      ]
+    },
+    {
+      "id": "e07",
+      "start_seconds": 414,
+      "end_seconds": 415,
+      "kind": "combat",
+      "description": "With an empty magazine (0), the player is right next to a large dark Cabal with back tubes. Damage numbers of 185 are shown, suggesting point-blank fire or a melee hit.",
+      "evidence_frames": [
+        414,
+        415
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The enemy type isn't labeled."
+      ]
+    },
+    {
+      "id": "e08",
+      "start_seconds": 416,
+      "end_seconds": 416,
+      "kind": "enemy_appearance",
+      "description": "The player is on an inclined metal ramp leading to the tower facade. A jetpacking Cabal is airborne at upper right, and another Cabal stands on the structure ahead.",
+      "evidence_frames": [
+        416
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "First appearance in view isn't proof of a spawn or drop-in at this moment."
+      ]
+    },
+    {
+      "id": "e09",
+      "start_seconds": 417,
+      "end_seconds": 427,
+      "kind": "combat",
+      "description": "There is heavy fighting at the base of the tower facade (lit yellow windows). Named targets include a Colossus (421) and a Legionary (422, 424). Kill-feed notices say casechase15 generated Orbs of Light (418-426), which shows they are back in play after their death.",
+      "evidence_frames": [
+        417,
+        418,
+        419,
+        420,
+        421,
+        422,
+        423,
+        424,
+        425,
+        426,
+        427
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "How casechase15 came back (revive or respawn) isn't shown."
+      ]
+    },
+    {
+      "id": "e10",
+      "start_seconds": 418,
+      "end_seconds": 500,
+      "kind": "objective",
+      "description": "An unlabeled white horizontal bar appears at top center at 418 and stays on screen through the sparrow ride and the tunnel. At 502 a diamond icon is added to its left end.",
+      "evidence_frames": [
+        417,
+        418,
+        450,
+        474,
+        491,
+        500,
+        502
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The bar's meaning is unknown (objective progress, encounter meter, or boss/vehicle health). It isn't visible at 417."
+      ]
+    },
+    {
+      "id": "e11",
+      "start_seconds": 428,
+      "end_seconds": 434,
+      "kind": "combat",
+      "description": "The player switches to a sidearm/hand-cannon-type secondary and fights a Colossus on the elevated platforms next to the tower. Another Cabal stands on the left ledge at 429 and 431.",
+      "evidence_frames": [
+        428,
+        429,
+        430,
+        431,
+        432,
+        433,
+        434
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e12",
+      "start_seconds": 435,
+      "end_seconds": 439,
+      "kind": "combat",
+      "description": "On the upper ramp near a doorway frame overlooking the dunes, a Cabal body or dropped weapon lies on the ramp (435). The player switches back to the auto/scout weapon and engages a Cabal outside the doorway (436-439, damage 185).",
+      "evidence_frames": [
+        435,
+        436,
+        437,
+        438,
+        439
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Whether the final enemies in the area died isn't shown."
+      ]
+    },
+    {
+      "id": "e13",
+      "start_seconds": 440,
+      "end_seconds": 443,
+      "kind": "movement",
+      "description": "The player enters the tower interior. A melee or close hand animation is visible at 440. A terminal console is marked by a waypoint diamond, and fireteam nameplates are visible.",
+      "evidence_frames": [
+        440,
+        441,
+        442,
+        443
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e14",
+      "start_seconds": 443,
+      "end_seconds": 444,
+      "kind": "dialogue_subtitle",
+      "description": "Subtitle (paraphrased): suggests trying that terminal. A button prompt sits near the terminal, and the Ghost glyph shows at upper right.",
+      "evidence_frames": [
+        443,
+        444
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e15",
+      "start_seconds": 445,
+      "end_seconds": 447,
+      "kind": "interaction",
+      "description": "A 'Deploy Ghost' hold prompt appears and its ring fills (445-446). At 447 the Ghost materializes at the terminal and the HUD is reduced.",
+      "evidence_frames": [
+        445,
+        446,
+        447
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The input itself isn't visible, but the filling ring and the deployed Ghost show the interaction completed."
+      ]
+    },
+    {
+      "id": "e16",
+      "start_seconds": 448,
+      "end_seconds": 452,
+      "kind": "cinematic",
+      "description": "The Ghost hovers and scans in front of the terminal while the player keeps control (weapon visible).",
+      "evidence_frames": [
+        448,
+        449,
+        450,
+        451,
+        452
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e17",
+      "start_seconds": 453,
+      "end_seconds": 457,
+      "kind": "dialogue_subtitle",
+      "description": "Subtitle (paraphrased): Ghost searches, then reports the target is beyond another defense line. The Ghost glyph is shown.",
+      "evidence_frames": [
+        453,
+        454,
+        455,
+        456,
+        457
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e18",
+      "start_seconds": 460,
+      "end_seconds": 464,
+      "kind": "dialogue_subtitle",
+      "description": "Subtitle (paraphrased): if the enemy didn't already know they were coming, they do now.",
+      "evidence_frames": [
+        460,
+        461,
+        462,
+        463,
+        464
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The line implies an alarm, but no alarm visual is observed."
+      ]
+    },
+    {
+      "id": "e19",
+      "start_seconds": 463,
+      "end_seconds": 468,
+      "kind": "objective",
+      "description": "The objective changes to 'CROSS THE FIELD'. At 468 its details expand to say: survive the heavily defended Rubicon Wastes and press deeper into the Warbase.",
+      "evidence_frames": [
+        463,
+        464,
+        465,
+        468
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The objective may have updated between 462 and 463."
+      ]
+    },
+    {
+      "id": "e20",
+      "start_seconds": 469,
+      "end_seconds": 469,
+      "kind": "menu",
+      "description": "The Ghost nav-mode menu opens, showing 'RUBICON WASTES', 'SUMMON VEHICLE' and 'GO TO ORBIT'.",
+      "evidence_frames": [
+        469
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e21",
+      "start_seconds": 470,
+      "end_seconds": 470,
+      "kind": "interaction",
+      "description": "The player is on a sparrow in third person, so a vehicle was summoned.",
+      "evidence_frames": [
+        470
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The selection isn't seen; it's inferred from the menu followed by riding."
+      ]
+    },
+    {
+      "id": "e22",
+      "start_seconds": 470,
+      "end_seconds": 482,
+      "kind": "movement",
+      "description": "Sparrow ride across sandy terrain past Cabal structures with emblems and lit windows (474-476). A Cabal figure appears at left (478) and a projectile or flash at right (479). Banners with Cabal emblems appear at 481-482.",
+      "evidence_frames": [
+        470,
+        472,
+        473,
+        474,
+        475,
+        476,
+        477,
+        478,
+        479,
+        480,
+        481,
+        482
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "No engagement by the player is visible."
+      ]
+    },
+    {
+      "id": "e23",
+      "start_seconds": 472,
+      "end_seconds": 472,
+      "kind": "enemy_appearance",
+      "description": "A purple/blue humanoid figure is ahead in the haze.",
+      "evidence_frames": [
+        472
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "It could be a fireteam member or an enemy."
+      ]
+    },
+    {
+      "id": "e24",
+      "start_seconds": 483,
+      "end_seconds": 491,
+      "kind": "movement",
+      "description": "The sparrow enters a dark cave or tunnel, then a lined metal tunnel with a large circular sealed door ahead. A fireteam nameplate is visible at 487.",
+      "evidence_frames": [
+        483,
+        484,
+        485,
+        486,
+        487,
+        488,
+        489,
+        490,
+        491
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e25",
+      "start_seconds": 492,
+      "end_seconds": 493,
+      "kind": "interaction",
+      "description": "The player dismounts. A 'Ride Sparrow' prompt is shown at 493, with first-person view restored.",
+      "evidence_frames": [
+        492,
+        493
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e26",
+      "start_seconds": 493,
+      "end_seconds": 496,
+      "kind": "environment",
+      "description": "A 'SUPER CHARGED' notice is displayed.",
+      "evidence_frames": [
+        493,
+        494,
+        495,
+        496
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "This is a player-ability notice, not a mission trigger."
+      ]
+    },
+    {
+      "id": "e27",
+      "start_seconds": 499,
+      "end_seconds": 499,
+      "kind": "environment",
+      "description": "Global notice: 'Taken forces are corrupting the area.'",
+      "evidence_frames": [
+        499
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The notice doesn't classify any visible actors; it may be unrelated to mission scripting."
+      ]
+    },
+    {
+      "id": "e28",
+      "start_seconds": 501,
+      "end_seconds": 509,
+      "kind": "environment",
+      "description": "A location banner reads 'IRON LINE, MERIDIAN BAY, MARS' (501-508).",
+      "evidence_frames": [
+        501,
+        502,
+        503,
+        504,
+        508
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e29",
+      "start_seconds": 502,
+      "end_seconds": 505,
+      "kind": "environment",
+      "description": "A 'Respawning Restricted' notice appears (diamond glyph at 502, then skull glyph 503-505).",
+      "evidence_frames": [
+        502,
+        503,
+        504,
+        505
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e30",
+      "start_seconds": 505,
+      "end_seconds": 509,
+      "kind": "objective",
+      "description": "The objective changes to 'OPEN THE GATE'. A subtitle (paraphrased) says it looks like the enemy just invited them in (504-508). The view turns to a dark cave passage with a waypoint diamond (506-509).",
+      "evidence_frames": [
+        504,
+        505,
+        506,
+        507,
+        508,
+        509
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "No gate opening is clearly seen. The blue lit ring at 504-505 may be world geometry or part of the HUD animation."
+      ]
+    }
+  ],
+  "movement": [
+    {
+      "start_seconds": 390,
+      "end_seconds": 397,
+      "description": "Through a red-rock canyon toward the dark armored base of a tall tower structure.",
+      "region": null,
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        390,
+        392,
+        395,
+        397
+      ],
+      "uncertainty": []
+    },
+    {
+      "start_seconds": 398,
+      "end_seconds": 415,
+      "description": "Along the base of the dark wall, past a Cabal crate, to a rock-wall alcove where the Phalanx fight happens.",
+      "region": null,
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        398,
+        402,
+        403,
+        405,
+        408,
+        414
+      ],
+      "uncertainty": [
+        "The order of turns isn't clear."
+      ]
+    },
+    {
+      "start_seconds": 416,
+      "end_seconds": 439,
+      "description": "Up an inclined metal ramp and onto platforms against the tower facade (lit windows), reaching an upper doorway that looks out over the dunes.",
+      "region": null,
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        416,
+        423,
+        428,
+        434,
+        435,
+        438
+      ],
+      "uncertainty": []
+    },
+    {
+      "start_seconds": 440,
+      "end_seconds": 456,
+      "description": "Inside the tower room at the terminal.",
+      "region": null,
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        441,
+        444,
+        447,
+        452,
+        456
+      ],
+      "uncertainty": []
+    },
+    {
+      "start_seconds": 457,
+      "end_seconds": 468,
+      "description": "Out of the tower through slotted metal exits onto a walkway facing a large far wall, then down onto the dunes.",
+      "region": null,
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        457,
+        459,
+        462,
+        464,
+        466,
+        468
+      ],
+      "uncertainty": []
+    },
+    {
+      "start_seconds": 469,
+      "end_seconds": 482,
+      "description": "Sparrow ride across the sandy field labeled 'Rubicon Wastes' in nav mode, past Cabal installations and banners.",
+      "region": null,
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        469,
+        474,
+        476,
+        481
+      ],
+      "uncertainty": [
+        "'Rubicon Wastes' is a HUD label; its map identity is unresolved."
+      ]
+    },
+    {
+      "start_seconds": 483,
+      "end_seconds": 500,
+      "description": "Into a cave, then a metal tunnel with a circular door. The player dismounts and walks the tunnel deck.",
+      "region": null,
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        483,
+        485,
+        489,
+        492,
+        499
+      ],
+      "uncertainty": []
+    },
+    {
+      "start_seconds": 501,
+      "end_seconds": 509,
+      "description": "In the area labeled 'Iron Line' (crates, then a dark cave passage with a waypoint).",
+      "region": null,
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        501,
+        502,
+        506,
+        509
+      ],
+      "uncertainty": [
+        "The exact entry point isn't known."
+      ]
+    }
+  ],
+  "causal_hypotheses": [
+    {
+      "effect_event_ids": [
+        "e15",
+        "e16",
+        "e17"
+      ],
+      "candidate_cause": "Interacting with the terminal ('Deploy Ghost') starts the Ghost scan and the follow-up dialogue.",
+      "cause_event_ids": [
+        "e13",
+        "e14"
+      ],
+      "evidence_frames": [
+        445,
+        447,
+        453
+      ],
+      "feature_ids": [],
+      "controller_ids": [],
+      "support": "observation_only",
+      "confidence": "high",
+      "alternatives": [],
+      "needed_to_discriminate": "The interaction controller definition."
+    },
+    {
+      "effect_event_ids": [
+        "e18",
+        "e19"
+      ],
+      "candidate_cause": "Finishing the terminal scan advances the objective from 'Assault the Tower' to 'Cross the Field', and an alarm line plays.",
+      "cause_event_ids": [
+        "e16",
+        "e17"
+      ],
+      "evidence_frames": [
+        455,
+        461,
+        463
+      ],
+      "feature_ids": [],
+      "controller_ids": [],
+      "support": "observation_only",
+      "confidence": "medium",
+      "alternatives": [
+        "A timed sequence after the interaction.",
+        "Leaving the tower room triggers it."
+      ],
+      "needed_to_discriminate": "Objective transition timing versus player position."
+    },
+    {
+      "effect_event_ids": [
+        "e14"
+      ],
+      "candidate_cause": "Clearing the tower defenders or entering the room triggers the terminal hint dialogue.",
+      "cause_event_ids": [
+        "e12"
+      ],
+      "evidence_frames": [
+        439,
+        443
+      ],
+      "feature_ids": [],
+      "controller_ids": [],
+      "support": "unresolved",
+      "confidence": "low",
+      "alternatives": [
+        "A proximity volume.",
+        "Combat completion."
+      ],
+      "needed_to_discriminate": "Room trigger volumes and enemy-group completion events."
+    },
+    {
+      "effect_event_ids": [
+        "e10"
+      ],
+      "candidate_cause": "Reaching the tower ramp or facade starts an encounter/progress bar.",
+      "cause_event_ids": [
+        "e08"
+      ],
+      "evidence_frames": [
+        417,
+        418
+      ],
+      "feature_ids": [],
+      "controller_ids": [],
+      "support": "unresolved",
+      "confidence": "low",
+      "alternatives": [
+        "A boss or vehicle health bar.",
+        "An activity-wide meter."
+      ],
+      "needed_to_discriminate": "A readable bar label, or the bar's definition."
+    },
+    {
+      "effect_event_ids": [
+        "e28",
+        "e29",
+        "e30"
+      ],
+      "candidate_cause": "Entering the Iron Line area triggers the location banner, the darkness zone and the 'Open the Gate' objective.",
+      "cause_event_ids": [
+        "e24",
+        "e25"
+      ],
+      "evidence_frames": [
+        501,
+        502,
+        505
+      ],
+      "feature_ids": [],
+      "controller_ids": [],
+      "support": "observation_only",
+      "confidence": "medium",
+      "alternatives": [
+        "Separate volumes for each.",
+        "The objective follows 'Cross the Field' completion at the tunnel."
+      ],
+      "needed_to_discriminate": "Volume boundaries and objective-step triggers."
+    },
+    {
+      "effect_event_ids": [
+        "e30"
+      ],
+      "candidate_cause": "The 'invited us in' subtitle reflects an enemy-opened gate or door event.",
+      "cause_event_ids": [],
+      "evidence_frames": [
+        504,
+        506
+      ],
+      "feature_ids": [],
+      "controller_ids": [],
+      "support": "unresolved",
+      "confidence": "low",
+      "alternatives": [
+        "Dialogue on area entry with no door event."
+      ],
+      "needed_to_discriminate": "A door animation or controller state."
+    }
+  ],
+  "coverage": {
+    "frames_inspected": [
+      390,
+      391,
+      392,
+      393,
+      394,
+      395,
+      396,
+      397,
+      398,
+      399,
+      400,
+      401,
+      402,
+      403,
+      404,
+      405,
+      406,
+      407,
+      408,
+      409,
+      410,
+      411,
+      412,
+      413,
+      414,
+      415,
+      416,
+      417,
+      418,
+      419,
+      420,
+      421,
+      422,
+      423,
+      424,
+      425,
+      426,
+      427,
+      428,
+      429,
+      430,
+      431,
+      432,
+      433,
+      434,
+      435,
+      436,
+      437,
+      438,
+      439,
+      440,
+      441,
+      442,
+      443,
+      444,
+      445,
+      446,
+      447,
+      448,
+      449,
+      450,
+      451,
+      452,
+      453,
+      454,
+      455,
+      456,
+      457,
+      458,
+      459,
+      460,
+      461,
+      462,
+      463,
+      464,
+      465,
+      466,
+      467,
+      468,
+      469,
+      470,
+      471,
+      472,
+      473,
+      474,
+      475,
+      476,
+      477,
+      478,
+      479,
+      480,
+      481,
+      482,
+      483,
+      484,
+      485,
+      486,
+      487,
+      488,
+      489,
+      490,
+      491,
+      492,
+      493,
+      494,
+      495,
+      496,
+      497,
+      498,
+      499,
+      500,
+      501,
+      502,
+      503,
+      504,
+      505,
+      506,
+      507,
+      508,
+      509
+    ],
+    "unseen_intervals": [
+      "Sub-second gaps between 1 fps samples",
+      "510 onward (no frame supplied)"
+    ],
+    "audio_available": false,
+    "limitations": [
+      "Low resolution: many enemy names and notices can't be read.",
+      "Frames are 1 fps.",
+      "No geometry was used at this stage."
+    ]
+  },
+  "last_location": {
+    "time_seconds": 509,
+    "region": null,
+    "map_bubble": null,
+    "visible_landmarks": [
+      "Dark cave passage",
+      "Waypoint diamond",
+      "'Iron Line' banner"
+    ],
+    "player_xyz": null,
+    "uncertainty": [
+      "The map identity is unresolved."
+    ]
+  },
+  "unresolved": [
+    "What the top-center bar means",
+    "Whether a gate actually opened",
+    "How casechase15 came back",
+    "Whether all the enemy groups died"
+  ]
+}

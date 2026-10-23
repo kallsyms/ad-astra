@@ -1,0 +1,40 @@
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import time
+
+root = Path('/tmp/d1-mission-second-pass-20261023/hangar-stakes')
+out = Path('/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/assets/hangar-stakes')
+env = os.environ | {'GOMAXPROCS': '2', 'GOCACHE': '/home/nickgregory/.cache/go-build',
+                    'GOTMPDIR': str(root / 'go-tmp'), 'D1_TEST_POSTGRES': ''}
+checks = []
+commands = [
+    ('frozen-intake', ['go', 'test', '-json', './v2/internal/bap', '-run',
+       'TestHangarStakesNormalAdmissionAndOwnedRetirement|TestHangarStakesFailedRetirementWriteRetainsWholeReceipt|TestMissionCinematicReadmissionThroughRepeatedC03',
+       '-count=1', '-v', '-timeout=120s']),
+    ('focused-final', ['go', 'test', '-json', './v2/internal/bap', './v2/internal/game', '-run',
+       'Test(HangarStakes|MissionCinematic|NativeCinematicResult|ScriptedDestinationCaptured)',
+       '-count=1', '-v', '-timeout=120s']),
+    ('production-build', ['go', 'build', '-o', str(root / 'd1-v2-server'), './v2/cmd/d1-v2-server']),
+]
+for label, command in commands:
+    start = time.time()
+    path = out / (label + '.log')
+    with path.open('wb') as stream:
+        result = subprocess.run(command, cwd=root / 'source', env=env,
+                                stdout=stream, stderr=subprocess.STDOUT)
+    row = {'label': label, 'command': command, 'exit_code': result.returncode,
+           'elapsed_seconds': round(time.time() - start, 3),
+           'log_sha256': hashlib.sha256(path.read_bytes()).hexdigest()}
+    if label != 'production-build':
+        events = [json.loads(line) for line in path.read_text().splitlines() if line.startswith('{')]
+        row['passed_tests'] = [e['Test'] for e in events if e['Action'] == 'pass' and 'Test' in e]
+        row['failed_tests'] = [e.get('Test', 'PACKAGE') for e in events if e['Action'] == 'fail']
+    checks.append(row)
+    (out / 'check-receipt.json').write_text(json.dumps(checks, indent=2) + '\n')
+    print(label, result.returncode, flush=True)
+    if result.returncode:
+        raise RuntimeError(label)
+print('binary_sha256', hashlib.sha256((root / 'd1-v2-server').read_bytes()).hexdigest(), flush=True)

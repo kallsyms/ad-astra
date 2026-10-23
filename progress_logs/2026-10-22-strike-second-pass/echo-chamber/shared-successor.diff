@@ -1,0 +1,345 @@
+--- a/v2/internal/bap/strike_presentation.go
++++ b/v2/internal/bap/strike_presentation.go
+@@ -39,6 +39,9 @@
+ 	"echo-chamber": {
+ 		"arrival":       {0xde6a20d5, "vns_trk_010_020_seq"},
+ 		"arc-source":    {0xde6a20d5, "vns_trk_020_010_seq"},
++		"organic-vex":   {0xde6a20d5, "vns_trk_030_010_seq"},
++		"ascent":        {0xde6a20d5, "vns_trk_050_010_seq"},
++		"bridge":        {0xde6a20d5, "vns_trk_060_010_seq"},
+ 		"capacitor":     {0xde6a20d5, "vns_trk_060_015_seq"},
+ 		"first-deposit": {0xde6a20d5, "vns_trk_060_020_seq"},
+ 		"complete":      {0xde6a20d5, "vns_trk_win_seq"},
+--- a/v2/internal/bap/testdata/strike-presentation-source.json
++++ b/v2/internal/bap/testdata/strike-presentation-source.json
+@@ -1094,6 +1094,319 @@
+     },
+     {
+       "catalog": "echo-chamber",
++      "cue": "organic-vex",
++      "registry": "de6a20d5",
++      "family": 5,
++      "index": 2,
++      "name": "vns_trk_030_010_seq",
++      "authority_schema": "808029a1",
++      "config_tag": "80feb050",
++      "config_sha256": "ae4aa2f04cb4f0145cff3c335fb0a0d5ffa85ec2832045288e601cd1440e0f69",
++      "component_offset": 404,
++      "sequence_resource": "80feb05d",
++      "duration_seconds": 8.843999862670898,
++      "mode": 0,
++      "source_scene_indices": [
++        0,
++        8,
++        16,
++        24,
++        32,
++        40,
++        48,
++        56,
++        64,
++        72,
++        80,
++        88,
++        96,
++        104,
++        120,
++        128,
++        136,
++        144,
++        160,
++        168,
++        176,
++        184,
++        192,
++        200,
++        208,
++        216,
++        224
++      ],
++      "events": [
++        {
++          "index": 0,
++          "offset": 1460,
++          "schema": "808007aa",
++          "delay_seconds": [
++            2.0,
++            2.0
++          ],
++          "duration_seconds": [
++            8.843999862670898,
++            8.843999862670898
++          ],
++          "component": "80feb068",
++          "audio": [
++            {
++              "role": "primary",
++              "audio_resource": "80feb07a",
++              "string_bank": "80feb08f",
++              "string_hash": "0f9ff3d6",
++              "text_sha256": "bbb70a76bd122d41581c7d720a3d4121d5c08000e0b1c7e76e532ad952830e9a"
++            }
++          ]
++        },
++        {
++          "index": 1,
++          "offset": 1524,
++          "schema": "808007aa",
++          "delay_seconds": [
++            0.0,
++            0.0
++          ],
++          "duration_seconds": [
++            4.993000030517578,
++            4.993000030517578
++          ],
++          "component": "80feb068",
++          "audio": [
++            {
++              "role": "primary",
++              "audio_resource": "80feb07b",
++              "string_bank": "80feb08f",
++              "string_hash": "fc874a65",
++              "text_sha256": "6e5503c82a3d6d77c321c53de1a971150355ee41ded0c3bdcda7b51be9ff8089"
++            },
++            {
++              "role": "alternate",
++              "audio_resource": "80feb07c",
++              "string_bank": "80feb08f",
++              "string_hash": "40bb0f86",
++              "text_sha256": "6e5503c82a3d6d77c321c53de1a971150355ee41ded0c3bdcda7b51be9ff8089"
++            }
++          ]
++        },
++        {
++          "index": 2,
++          "offset": 1588,
++          "schema": "808007aa",
++          "delay_seconds": [
++            0.0,
++            0.0
++          ],
++          "duration_seconds": [
++            6.26200008392334,
++            6.26200008392334
++          ],
++          "component": "80feb068",
++          "audio": [
++            {
++              "role": "primary",
++              "audio_resource": "80feb07d",
++              "string_bank": "80feb08f",
++              "string_hash": "d190c058",
++              "text_sha256": "53b80c9a386fd5a3b21948ead9750a3615b978e405b8489007da4246b5fbccf8"
++            }
++          ]
++        },
++        {
++          "index": 3,
++          "offset": 1652,
++          "schema": "808007aa",
++          "delay_seconds": [
++            0.0,
++            0.0
++          ],
++          "duration_seconds": [
++            5.366000175476074,
++            5.366000175476074
++          ],
++          "component": "80feb068",
++          "audio": [
++            {
++              "role": "primary",
++              "audio_resource": "80feb07e",
++              "string_bank": "80feb08f",
++              "string_hash": "03fe7074",
++              "text_sha256": "3746e909bae7b10542682a58656122720b62295c46f1bc2a586d8ad3a8a910cb"
++            }
++          ]
++        }
++      ]
++    },
++    {
++      "catalog": "echo-chamber",
++      "cue": "ascent",
++      "registry": "de6a20d5",
++      "family": 5,
++      "index": 6,
++      "name": "vns_trk_050_010_seq",
++      "authority_schema": "808029a1",
++      "config_tag": "80feb054",
++      "config_sha256": "2cc4b1a1fd2b41b6ce1909754d9996e1fa5bc5bb74edd7439fdcdd9eb049c94e",
++      "component_offset": 404,
++      "sequence_resource": "80feb061",
++      "duration_seconds": 8.16100025177002,
++      "mode": 0,
++      "source_scene_indices": [
++        0,
++        8,
++        16,
++        24,
++        32,
++        40,
++        48,
++        56,
++        64,
++        72,
++        80,
++        88,
++        96,
++        104,
++        120,
++        128,
++        136,
++        144,
++        160,
++        168,
++        176,
++        184,
++        192,
++        200,
++        208,
++        216,
++        224
++      ],
++      "events": [
++        {
++          "index": 0,
++          "offset": 1340,
++          "schema": "808007aa",
++          "delay_seconds": [
++            2.0,
++            2.0
++          ],
++          "duration_seconds": [
++            8.16100025177002,
++            8.16100025177002
++          ],
++          "component": "80feb06c",
++          "audio": [
++            {
++              "role": "primary",
++              "audio_resource": "80feb083",
++              "string_bank": "80feb08f",
++              "string_hash": "9da0ca88",
++              "text_sha256": "49bb327a1f5bd22de4c1694d93775ede9bc238098d14f929c54c32e41d2bf742"
++            },
++            {
++              "role": "alternate",
++              "audio_resource": "80fed264",
++              "string_bank": "80feb08f",
++              "string_hash": "3b882ba3",
++              "text_sha256": "49bb327a1f5bd22de4c1694d93775ede9bc238098d14f929c54c32e41d2bf742"
++            }
++          ]
++        },
++        {
++          "index": 1,
++          "offset": 1404,
++          "schema": "808007aa",
++          "delay_seconds": [
++            0.0,
++            0.0
++          ],
++          "duration_seconds": [
++            7.564000129699707,
++            7.564000129699707
++          ],
++          "component": "80feb06c",
++          "audio": [
++            {
++              "role": "primary",
++              "audio_resource": "80feb084",
++              "string_bank": "80feb08f",
++              "string_hash": "f9416b21",
++              "text_sha256": "913c77b8fbe651b1cbdc136e275a0e9aa7ea5202e6bbd16ed58e848e93e021e0"
++            }
++          ]
++        }
++      ]
++    },
++    {
++      "catalog": "echo-chamber",
++      "cue": "bridge",
++      "registry": "de6a20d5",
++      "family": 5,
++      "index": 7,
++      "name": "vns_trk_060_010_seq",
++      "authority_schema": "808029a1",
++      "config_tag": "80feb055",
++      "config_sha256": "915ce67c5b201d855d6f8f3a5f23f177216d30d924711b0745ce25fcdbf1f842",
++      "component_offset": 404,
++      "sequence_resource": "80feb062",
++      "duration_seconds": 4.206999778747559,
++      "mode": 0,
++      "source_scene_indices": [
++        0,
++        8,
++        16,
++        24,
++        32,
++        40,
++        48,
++        56,
++        64,
++        72,
++        80,
++        88,
++        96,
++        104,
++        120,
++        128,
++        136,
++        144,
++        160,
++        168,
++        176,
++        184,
++        192,
++        200,
++        208,
++        216,
++        224
++      ],
++      "events": [
++        {
++          "index": 0,
++          "offset": 1144,
++          "schema": "808007aa",
++          "delay_seconds": [
++            0.0,
++            0.0
++          ],
++          "duration_seconds": [
++            4.206999778747559,
++            4.206999778747559
++          ],
++          "component": "80feb06d",
++          "audio": [
++            {
++              "role": "primary",
++              "audio_resource": "80feb085",
++              "string_bank": "80feb08f",
++              "string_hash": "615807c3",
++              "text_sha256": "9d17b1951b787c3ef4a7d12ff52fe59a9798a7bff929de2298189b967dada858"
++            }
++          ]
++        }
++      ]
++    },
++    {
++      "catalog": "echo-chamber",
+       "cue": "capacitor",
+       "registry": "de6a20d5",
+       "family": 5,
+--- a/v2/internal/bap/strike_presentation_test.go
++++ b/v2/internal/bap/strike_presentation_test.go
+@@ -142,7 +142,7 @@
+ 			}
+ 		})
+ 	}
+-	if len(seen) != 14 || len(source.Bindings) != 72 {
++	if len(seen) != 14 || len(source.Bindings) != 75 {
+ 		t.Fatal("ordinary strike source cohort changed", len(seen), len(source.Bindings))
+ 	}
+ 	for _, variant := range []string{"dust-palace-taken", "cerberus-vae-iii-taken", "undying-mind-taken", "winters-run-taken"} {

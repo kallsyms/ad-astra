@@ -1,0 +1,40 @@
+[
+  {
+    "command": [
+      "go",
+      "test",
+      "./...",
+      "-count=1",
+      "-json"
+    ],
+    "exit_code": 0,
+    "log_sha256": "84ee86d5f82aadb52f8ef86c904bba91e5dee1189344de86dd54422724e4a60d",
+    "name": "go-tests",
+    "seconds": 473.42021752242
+  },
+  {
+    "command": [
+      "go",
+      "build",
+      "-o",
+      "/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/assets/integration-final/d1-v2-server",
+      "./v2/cmd/d1-v2-server"
+    ],
+    "exit_code": 0,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "name": "build",
+    "seconds": 2.75393330398947
+  },
+  {
+    "command": [
+      "go",
+      "run",
+      "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+      "./..."
+    ],
+    "exit_code": 1,
+    "log_sha256": "85c574505352d681054511b59346fe8b3f7176afddc86cd37fed47e31837e12e",
+    "name": "staticcheck",
+    "seconds": 136.0559358727187
+  }
+]

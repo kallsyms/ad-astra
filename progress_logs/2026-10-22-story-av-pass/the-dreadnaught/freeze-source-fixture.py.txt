@@ -1,0 +1,48 @@
+#!/usr/bin/env python3
+"""Export only independently installed source spans used by this AV policy."""
+import hashlib
+import json
+from pathlib import Path
+
+ROOT=Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/the-dreadnaught')
+SOURCE=Path('/tmp/d1-story-av-20261022/the-dreadnaught/source')
+OLD=Path('/home/nickgregory/d1-touchdown-static-20261011-dread')
+graph=json.loads((OLD/'encounter.json').read_text())
+select={'368a1501':{61,65,68,70,74,75,76,81,84},'9405a5b0':{24},'9e7d3c02':{89}}
+triggers=[]
+tags={'8127111d','8127115f','8127111e','81270226','8127038e','81270578'}
+for controller in graph['controllers']:
+    if controller['variant']!=29 or controller['index'] not in select.get(controller['key'],set()):continue
+    path=next((OLD/'tags').glob(controller['config_tag']+'_*'))
+    blob=path.read_bytes();offset=controller['descriptor_offset']+0x6c
+    targets=[r for r in controller['sensor_reference_candidates'] if r['target'].split(':')[1]=='58']
+    assert len(targets)==1 and targets[0]['offset']==offset
+    triggers.append(dict(registry=controller['key'],index=controller['index'],name=controller['name'],config_tag=controller['config_tag'],
+                         sha256=hashlib.sha256(blob).hexdigest(),raw_hex=blob.hex(),volume_reference_offset=offset,
+                         volume_registry=blob[offset:offset+4].hex(),volume_packed=blob[offset+4:offset+8].hex(),scopes=controller['scopes']))
+    tags.add(controller['config_tag'])
+# All group members/placements and configured policy routes actually selected.
+for registry,names in {'9405a5b0':{'cave1_h1_squad','cave2_h1_squad','cave3_h1_squad'},
+                       '9e7d3c02':{'intro_minion1_squad','breech_minion1_squad','passage_minion1_squad','wall_minion1_squad'},
+                       '0c6ea3a4':{'goliath_squad','cabal_w1s1_squad','cabal_w1s2_squad','hive_w1s1_squad','hive_w1s2_squad'}}.items():
+    for controller in graph['controllers']:
+        if controller['key']==registry and controller['variant']==1 and controller['name'] in names:
+            tags.add(controller['config_tag'])
+            data=next((OLD/'tags').glob(controller['config_tag']+'_*')).read_bytes()
+            target=data[controller['descriptor_offset']+0x44:controller['descriptor_offset']+0x48].hex()
+            if graph['definitions'].get(target,{}).get('class_id')=='808012d9':tags.add(target)
+for row in json.loads((ROOT/'shared-map-entries.json').read_text())['fixture_rows']:tags.add(row['config']);tags.add(row['sequence'])
+raw=next((ROOT/'source-tags').glob('8127111d_*')).read_bytes()
+fixture=dict(format_version=1,music=json.loads((ROOT/'f11-controller-proposal.json').read_text()),raw_music_config_hex=raw.hex(),triggers=triggers,
+             source_graph_sha256=hashlib.sha256((OLD/'encounter.json').read_bytes()).hexdigest(),
+             limits=['Raw source identity/geometry; trigger-to-VO/count policy is reconstruction, not recovered mission callback.'])
+sounds=[]
+for registry,index in [('9e7d3c02',61),('0c6ea3a4',40)]:
+    c=next(c for c in graph['controllers'] if c['key']==registry and c['variant']==5 and c['index']==index)
+    path=next((OLD/'tags').glob(c['config_tag']+'_*'));blob=path.read_bytes();offset=c['descriptor_offset']+0x44
+    sounds.append(dict(registry=registry,index=index,name=c['name'],config_tag=c['config_tag'],raw_hex=blob.hex(),sha256=hashlib.sha256(blob).hexdigest(),sequence_field_offset=offset,sequence_resource=blob[offset:offset+4].hex()))
+    tags.add(c['config_tag']);tags.add(blob[offset:offset+4].hex())
+fixture['environmental_sounds']=sounds
+(SOURCE/'v2/internal/bap/testdata/the-dreadnaught-av-source.json').write_text(json.dumps(fixture,indent=2)+'\n')
+(ROOT/'source-final-request.json').write_text(json.dumps(sorted(tags),indent=2)+'\n')
+print('Triggers',len(triggers),'source tags',len(tags))

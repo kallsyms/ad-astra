@@ -91,7 +91,7 @@ func TestOfflineExplorationColdShieldBossesCannotProduceQuestKills(t *testing.T)
 		t.Fatal(err)
 	}
 	for _, combatant := range []uint32{shieldMeleeCombatant, shieldMortarCombatant} {
-		if _, _, admitted := authoredStrikeQuestCombatant(scenes[80], core.MissionAuthority, combatant); admitted {
+		if _, _, admitted := authoredStrikeQuestCombatant(scenes[80], core.MissionAuthority, nil, combatant); admitted {
 			t.Fatal("cold disabled brother became a quest kill producer", combatant)
 		}
 	}
@@ -111,11 +111,11 @@ func TestOfflineExplorationColdShieldBossesCannotProduceQuestKills(t *testing.T)
 			t.Fatal(err)
 		}
 	}
-	actor, generation, admitted := authoredStrikeQuestCombatant(scenes[80], core.MissionAuthority, shieldMeleeCombatant)
+	actor, generation, admitted := authoredStrikeQuestCombatant(scenes[80], core.MissionAuthority, nil, shieldMeleeCombatant)
 	if !admitted || actor.ID != "melee" || generation == 0 {
 		t.Fatal("positive current boss producer control was ineffective", actor, generation, admitted)
 	}
-	if _, _, admitted := authoredStrikeQuestCombatant(scenes[80], core.MissionAuthority, shieldMortarCombatant); admitted {
+	if _, _, admitted := authoredStrikeQuestCombatant(scenes[80], core.MissionAuthority, nil, shieldMortarCombatant); admitted {
 		t.Fatal("unstarted other brother borrowed the first brother's allocation")
 	}
 }

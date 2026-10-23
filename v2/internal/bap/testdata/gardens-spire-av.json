@@ -1,0 +1,4962 @@
+{
+  "format_version": 1,
+  "source_provenance": [
+    "progress_logs/2026-10-22-audio-rollout/assets/gardens-spire-mission.json.gz",
+    "progress_logs/2026-10-21-encounter-workbench/retail.json",
+    "progress_logs/2026-10-22-story-av-pass/gardens-spire/retail-narrative-anchors.json.gz",
+    "progress_logs/2026-10-22-story-av-pass/gardens-spire/warbase-output-reference.json.gz",
+    "progress_logs/2026-10-22-story-av-pass/gardens-spire/warbase-input-reference.json.gz",
+    "progress_logs/2026-10-22-story-av-pass/gardens-spire/local-sequence-reference.json.gz"
+  ],
+  "clock_limit": "Frame/capture time is original output evidence; never current runtime or video time.",
+  "controllers": [
+    {
+      "key": "3d68033c:5:0",
+      "name": "seq_music_intro",
+      "registry": "3d68033c",
+      "index": 0,
+      "sequence_resource": "80d00a65",
+      "components": [
+        {
+          "index": 0,
+          "resource": "80aad783",
+          "layout": {
+            "initial_state": {
+              "offset": 60,
+              "schema": "8080080f"
+            },
+            "runtime": {
+              "offset": 80,
+              "schema": "80800660"
+            },
+            "definition": {
+              "offset": 148,
+              "schema": "80800617"
+            },
+            "interfaces": [
+              {
+                "offset": 80,
+                "schema": "80800660",
+                "unknown_08": 1
+              }
+            ]
+          },
+          "payload_unresolved": true
+        },
+        {
+          "index": 1,
+          "resource": "80d00a8a",
+          "layout": {
+            "initial_state": {
+              "offset": 60,
+              "schema": "8080043f"
+            },
+            "runtime": {
+              "offset": 80,
+              "schema": "8080079a"
+            },
+            "definition": {
+              "offset": 880,
+              "schema": "80800610"
+            },
+            "interfaces": [
+              {
+                "offset": 80,
+                "schema": "8080079a",
+                "unknown_08": 65539
+              }
+            ]
+          },
+          "events": {
+            "triggers": [
+              {
+                "index": 0,
+                "offset": 1292,
+                "schema": "808003ab",
+                "name_hash": "811c9dc5",
+                "dispatch_kind": 3,
+                "delay_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "duration_seconds": [
+                  2.0,
+                  2.0
+                ],
+                "unknown_04": "ff00ffff",
+                "flags_08": "00000000",
+                "unknown_1d": "000000",
+                "children": [
+                  {
+                    "group": "triggers",
+                    "index": 1,
+                    "unknown_01": 0
+                  }
+                ]
+              },
+              {
+                "index": 1,
+                "offset": 1368,
+                "schema": "80800765",
+                "name_hash": "811c9dc5",
+                "dispatch_kind": 4,
+                "delay_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "duration_seconds": [
+                  2.0,
+                  2.0
+                ],
+                "unknown_04": "00000000",
+                "flags_08": "00000000",
+                "unknown_1d": "000000",
+                "children": [
+                  {
+                    "group": "one_shots",
+                    "index": 0,
+                    "unknown_01": 0
+                  }
+                ]
+              }
+            ],
+            "sustained": [],
+            "one_shots": [
+              {
+                "index": 0,
+                "offset": 1480,
+                "schema": "80801f00",
+                "name_hash": "811c9dc5",
+                "dispatch_kind": 2,
+                "delay_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "duration_seconds": [
+                  2.0,
+                  2.0
+                ],
+                "unknown_04": "00000001",
+                "flags_08": "00000000",
+                "unknown_1d": "000000",
+                "audio_resource": "80d00aae",
+                "payload_unresolved": true,
+                "audio_descriptor": {
+                  "resource": "80d00aae",
+                  "identifier": "db807045",
+                  "unknown_08": "916d01e7",
+                  "payload_reference_words_unresolved": [
+                    {
+                      "offset": 28,
+                      "word": "80d08b37"
+                    },
+                    {
+                      "offset": 32,
+                      "word": "80d00ac5"
+                    }
+                  ],
+                  "payload_array_words_unresolved": [
+                    "80ad2031"
+                  ]
+                }
+              }
+            ],
+            "inputs": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "3d68033c:5:1",
+      "name": "seq_music_warbase",
+      "registry": "3d68033c",
+      "index": 1,
+      "sequence_resource": "80d00a66",
+      "components": [
+        {
+          "index": 0,
+          "resource": "80aad783",
+          "layout": {
+            "initial_state": {
+              "offset": 60,
+              "schema": "8080080f"
+            },
+            "runtime": {
+              "offset": 80,
+              "schema": "80800660"
+            },
+            "definition": {
+              "offset": 148,
+              "schema": "80800617"
+            },
+            "interfaces": [
+              {
+                "offset": 80,
+                "schema": "80800660",
+                "unknown_08": 1
+              }
+            ]
+          },
+          "payload_unresolved": true
+        },
+        {
+          "index": 1,
+          "resource": "80d00a8b",
+          "layout": {
+            "initial_state": {
+              "offset": 60,
+              "schema": "8080043f"
+            },
+            "runtime": {
+              "offset": 80,
+              "schema": "8080079a"
+            },
+            "definition": {
+              "offset": 864,
+              "schema": "80800610"
+            },
+            "interfaces": [
+              {
+                "offset": 80,
+                "schema": "8080079a",
+                "unknown_08": 65539
+              }
+            ]
+          },
+          "events": {
+            "triggers": [
+              {
+                "index": 0,
+                "offset": 1272,
+                "schema": "80800691",
+                "name_hash": "811c9dc5",
+                "dispatch_kind": 1,
+                "delay_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "duration_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "unknown_04": "ff00ffff",
+                "flags_08": "00000000",
+                "unknown_1d": "000000",
+                "children": [
+                  {
+                    "group": "one_shots",
+                    "index": 0,
+                    "unknown_01": 0
+                  }
+                ]
+              }
+            ],
+            "sustained": [],
+            "one_shots": [
+              {
+                "index": 0,
+                "offset": 1384,
+                "schema": "80801f00",
+                "name_hash": "811c9dc5",
+                "dispatch_kind": 2,
+                "delay_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "duration_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "unknown_04": "00000000",
+                "flags_08": "08000000",
+                "unknown_1d": "000000",
+                "audio_resource": "80d00aaf",
+                "payload_unresolved": true,
+                "audio_descriptor": {
+                  "resource": "80d00aaf",
+                  "identifier": "14177eb1",
+                  "unknown_08": "72f2182b",
+                  "payload_reference_words_unresolved": [
+                    {
+                      "offset": 28,
+                      "word": "80d00ac6"
+                    },
+                    {
+                      "offset": 32,
+                      "word": "80d00ac7"
+                    }
+                  ],
+                  "payload_array_words_unresolved": [
+                    "80d00ac8",
+                    "80d019e7",
+                    "80d019e8",
+                    "80d019e9"
+                  ]
+                }
+              }
+            ],
+            "inputs": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "3d68033c:5:2",
+      "name": "seq_music_ascent",
+      "registry": "3d68033c",
+      "index": 2,
+      "sequence_resource": "80d08bfc",
+      "components": [
+        {
+          "index": 0,
+          "resource": "80aad783",
+          "layout": {
+            "initial_state": {
+              "offset": 60,
+              "schema": "8080080f"
+            },
+            "runtime": {
+              "offset": 80,
+              "schema": "80800660"
+            },
+            "definition": {
+              "offset": 148,
+              "schema": "80800617"
+            },
+            "interfaces": [
+              {
+                "offset": 80,
+                "schema": "80800660",
+                "unknown_08": 1
+              }
+            ]
+          },
+          "payload_unresolved": true
+        },
+        {
+          "index": 1,
+          "resource": "80d08bfd",
+          "layout": {
+            "initial_state": {
+              "offset": 60,
+              "schema": "8080043f"
+            },
+            "runtime": {
+              "offset": 80,
+              "schema": "8080079a"
+            },
+            "definition": {
+              "offset": 864,
+              "schema": "80800610"
+            },
+            "interfaces": [
+              {
+                "offset": 80,
+                "schema": "8080079a",
+                "unknown_08": 65539
+              }
+            ]
+          },
+          "events": {
+            "triggers": [
+              {
+                "index": 0,
+                "offset": 1272,
+                "schema": "80800691",
+                "name_hash": "811c9dc5",
+                "dispatch_kind": 1,
+                "delay_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "duration_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "unknown_04": "ff00ffff",
+                "flags_08": "00000000",
+                "unknown_1d": "000000",
+                "children": [
+                  {
+                    "group": "one_shots",
+                    "index": 0,
+                    "unknown_01": 0
+                  }
+                ]
+              }
+            ],
+            "sustained": [],
+            "one_shots": [
+              {
+                "index": 0,
+                "offset": 1384,
+                "schema": "80801f00",
+                "name_hash": "811c9dc5",
+                "dispatch_kind": 2,
+                "delay_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "duration_seconds": [
+                  30.0,
+                  30.0
+                ],
+                "unknown_04": "00000000",
+                "flags_08": "00000000",
+                "unknown_1d": "000000",
+                "audio_resource": "80ac2a1f",
+                "payload_unresolved": true,
+                "audio_descriptor": {
+                  "resource": "80ac2a1f",
+                  "identifier": "d9ead7e2",
+                  "unknown_08": "cddc75da",
+                  "payload_reference_words_unresolved": [
+                    {
+                      "offset": 28,
+                      "word": "80ac2926"
+                    },
+                    {
+                      "offset": 32,
+                      "word": "80ac2625"
+                    }
+                  ],
+                  "payload_array_words_unresolved": []
+                }
+              }
+            ],
+            "inputs": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "3d68033c:5:4",
+      "name": "seq_d_o1_s01",
+      "registry": "3d68033c",
+      "index": 4,
+      "sequence_resource": "80d00a67",
+      "components": [
+        {
+          "index": 0,
+          "resource": "80aad783",
+          "layout": {
+            "initial_state": {
+              "offset": 60,
+              "schema": "8080080f"
+            },
+            "runtime": {
+              "offset": 80,
+              "schema": "80800660"
+            },
+            "definition": {
+              "offset": 148,
+              "schema": "80800617"
+            },
+            "interfaces": [
+              {
+                "offset": 80,
+                "schema": "80800660",
+                "unknown_08": 1
+              }
+            ]
+          },
+          "payload_unresolved": true
+        },
+        {
+          "index": 1,
+          "resource": "80d00a8c",
+          "layout": {
+            "initial_state": {
+              "offset": 60,
+              "schema": "8080043f"
+            },
+            "runtime": {
+              "offset": 80,
+              "schema": "8080079a"
+            },
+            "definition": {
+              "offset": 632,
+              "schema": "80800610"
+            },
+            "interfaces": [
+              {
+                "offset": 80,
+                "schema": "8080079a",
+                "unknown_08": 65539
+              }
+            ]
+          },
+          "events": {
+            "triggers": [
+              {
+                "index": 0,
+                "offset": 1032,
+                "schema": "808007b0",
+                "name_hash": "811c9dc5",
+                "dispatch_kind": 0,
+                "delay_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "duration_seconds": [
+                  2.7320001125335693,
+                  2.7320001125335693
+                ],
+                "unknown_04": "ff00ffff",
+                "flags_08": "00000000",
+                "unknown_1d": "000000",
+                "children": [
+                  {
+                    "group": "one_shots",
+                    "index": 0,
+                    "unknown_01": 0
+                  }
+                ]
+              }
+            ],
+            "sustained": [],
+            "one_shots": [
+              {
+                "index": 0,
+                "offset": 1144,
+                "schema": "808007aa",
+                "name_hash": "3496e829",
+                "dispatch_kind": 5,
+                "delay_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "duration_seconds": [
+                  2.7320001125335693,
+                  2.7320001125335693
+                ],
+                "unknown_04": "00000000",
+                "flags_08": "00000000",
+                "unknown_1d": "000000",
+                "unknown_20": "efcd14be",
+                "audio_subtitle_fields": [
+                  {
+                    "role": "primary",
+                    "offset": 1180,
+                    "audio_resource": "80d00ab0",
+                    "string_bank": "80d00ac9",
+                    "string_hash": "3496e829",
+                    "audio_descriptor": {
+                      "resource": "80d00ab0",
+                      "identifier": "3496e829",
+                      "unknown_08": "811c9dc5",
+                      "payload_reference_words_unresolved": [
+                        {
+                          "offset": 28,
+                          "word": "80d0609a"
+                        },
+                        {
+                          "offset": 32,
+                          "word": "80d0609b"
+                        }
+                      ],
+                      "payload_array_words_unresolved": [
+                        "80d0609d"
+                      ]
+                    },
+                    "subtitle": {
+                      "bank": "80d00ac9",
+                      "language": "english",
+                      "language_resource": "80d08c44",
+                      "hash": "3496e829",
+                      "resolved": true,
+                      "text_sha256": "3216616fe6815eff33a128a3133c5fd6f6ff35a0506634c47155ae389a21cc36",
+                      "character_count": 51
+                    }
+                  },
+                  {
+                    "role": "alternate",
+                    "offset": 1192,
+                    "audio_resource": "ffffffff",
+                    "string_bank": "ffffffff",
+                    "string_hash": "811c9dc5",
+                    "audio_descriptor": null,
+                    "subtitle": null
+                  }
+                ],
+                "selection_policy_unresolved": true
+              }
+            ],
+            "inputs": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "3d68033c:5:6",
+      "name": "seq_d_o1_s03",
+      "registry": "3d68033c",
+      "index": 6,
+      "sequence_resource": "80d00a69",
+      "components": [
+        {
+          "index": 0,
+          "resource": "80aad783",
+          "layout": {
+            "initial_state": {
+              "offset": 60,
+              "schema": "8080080f"
+            },
+            "runtime": {
+              "offset": 80,
+              "schema": "80800660"
+            },
+            "definition": {
+              "offset": 148,
+              "schema": "80800617"
+            },
+            "interfaces": [
+              {
+                "offset": 80,
+                "schema": "80800660",
+                "unknown_08": 1
+              }
+            ]
+          },
+          "payload_unresolved": true
+        },
+        {
+          "index": 1,
+          "resource": "80d00a8e",
+          "layout": {
+            "initial_state": {
+              "offset": 60,
+              "schema": "8080043f"
+            },
+            "runtime": {
+              "offset": 80,
+              "schema": "8080079a"
+            },
+            "definition": {
+              "offset": 632,
+              "schema": "80800610"
+            },
+            "interfaces": [
+              {
+                "offset": 80,
+                "schema": "8080079a",
+                "unknown_08": 65539
+              }
+            ]
+          },
+          "events": {
+            "triggers": [
+              {
+                "index": 0,
+                "offset": 1032,
+                "schema": "808007b0",
+                "name_hash": "811c9dc5",
+                "dispatch_kind": 0,
+                "delay_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "duration_seconds": [
+                  3.9029998779296875,
+                  3.9029998779296875
+                ],
+                "unknown_04": "ff00ffff",
+                "flags_08": "00000000",
+                "unknown_1d": "000000",
+                "children": [
+                  {
+                    "group": "one_shots",
+                    "index": 0,
+                    "unknown_01": 0
+                  }
+                ]
+              }
+            ],
+            "sustained": [],
+            "one_shots": [
+              {
+                "index": 0,
+                "offset": 1144,
+                "schema": "808007aa",
+                "name_hash": "e9fc67f5",
+                "dispatch_kind": 5,
+                "delay_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "duration_seconds": [
+                  3.9030001163482666,
+                  3.9030001163482666
+                ],
+                "unknown_04": "00000000",
+                "flags_08": "00000000",
+                "unknown_1d": "000000",
+                "unknown_20": "efcd14be",
+                "audio_subtitle_fields": [
+                  {
+                    "role": "primary",
+                    "offset": 1180,
+                    "audio_resource": "80d00ab2",
+                    "string_bank": "80d00ac9",
+                    "string_hash": "e9fc67f5",
+                    "audio_descriptor": {
+                      "resource": "80d00ab2",
+                      "identifier": "e9fc67f5",
+                      "unknown_08": "811c9dc5",
+                      "payload_reference_words_unresolved": [
+                        {
+                          "offset": 28,
+                          "word": "80d060a2"
+                        },
+                        {
+                          "offset": 32,
+                          "word": "80d060a3"
+                        }
+                      ],
+                      "payload_array_words_unresolved": [
+                        "80d060a5"
+                      ]
+                    },
+                    "subtitle": {
+                      "bank": "80d00ac9",
+                      "language": "english",
+                      "language_resource": "80d08c44",
+                      "hash": "e9fc67f5",
+                      "resolved": true,
+                      "text_sha256": "4d86a245899abd01c4ab639177385b5c95503d043b98485320a3428ccba389d8",
+                      "character_count": 83
+                    }
+                  },
+                  {
+                    "role": "alternate",
+                    "offset": 1192,
+                    "audio_resource": "ffffffff",
+                    "string_bank": "ffffffff",
+                    "string_hash": "811c9dc5",
+                    "audio_descriptor": null,
+                    "subtitle": null
+                  }
+                ],
+                "selection_policy_unresolved": true
+              }
+            ],
+            "inputs": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "3d68033c:5:9",
+      "name": "seq_d_o1_s06",
+      "registry": "3d68033c",
+      "index": 9,
+      "sequence_resource": "80d00a6c",
+      "components": [
+        {
+          "index": 0,
+          "resource": "80aad783",
+          "layout": {
+            "initial_state": {
+              "offset": 60,
+              "schema": "8080080f"
+            },
+            "runtime": {
+              "offset": 80,
+              "schema": "80800660"
+            },
+            "definition": {
+              "offset": 148,
+              "schema": "80800617"
+            },
+            "interfaces": [
+              {
+                "offset": 80,
+                "schema": "80800660",
+                "unknown_08": 1
+              }
+            ]
+          },
+          "payload_unresolved": true
+        },
+        {
+          "index": 1,
+          "resource": "80d00a91",
+          "layout": {
+            "initial_state": {
+              "offset": 60,
+              "schema": "8080043f"
+            },
+            "runtime": {
+              "offset": 80,
+              "schema": "8080079a"
+            },
+            "definition": {
+              "offset": 632,
+              "schema": "80800610"
+            },
+            "interfaces": [
+              {
+                "offset": 80,
+                "schema": "8080079a",
+                "unknown_08": 65539
+              }
+            ]
+          },
+          "events": {
+            "triggers": [
+              {
+                "index": 0,
+                "offset": 1032,
+                "schema": "808007b0",
+                "name_hash": "811c9dc5",
+                "dispatch_kind": 0,
+                "delay_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "duration_seconds": [
+                  3.994999885559082,
+                  3.994999885559082
+                ],
+                "unknown_04": "ff00ffff",
+                "flags_08": "00000000",
+                "unknown_1d": "000000",
+                "children": [
+                  {
+                    "group": "one_shots",
+                    "index": 0,
+                    "unknown_01": 0
+                  }
+                ]
+              }
+            ],
+            "sustained": [],
+            "one_shots": [
+              {
+                "index": 0,
+                "offset": 1144,
+                "schema": "808007aa",
+                "name_hash": "a243f47e",
+                "dispatch_kind": 5,
+                "delay_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "duration_seconds": [
+                  3.994999885559082,
+                  3.994999885559082
+                ],
+                "unknown_04": "00000000",
+                "flags_08": "00000000",
+                "unknown_1d": "000000",
+                "unknown_20": "efcd14be",
+                "audio_subtitle_fields": [
+                  {
+                    "role": "primary",
+                    "offset": 1180,
+                    "audio_resource": "80d00ab3",
+                    "string_bank": "80d00ac9",
+                    "string_hash": "a243f47e",
+                    "audio_descriptor": {
+                      "resource": "80d00ab3",
+                      "identifier": "a243f47e",
+                      "unknown_08": "811c9dc5",
+                      "payload_reference_words_unresolved": [
+                        {
+                          "offset": 28,
+                          "word": "80d060a6"
+                        },
+                        {
+                          "offset": 32,
+                          "word": "80d060a7"
+                        }
+                      ],
+                      "payload_array_words_unresolved": [
+                        "80d060a9"
+                      ]
+                    },
+                    "subtitle": {
+                      "bank": "80d00ac9",
+                      "language": "english",
+                      "language_resource": "80d08c44",
+                      "hash": "a243f47e",
+                      "resolved": true,
+                      "text_sha256": "e8826fc5f68fd82f1cac07463748dec9deff8b9db1c12dc0d44cf649791c5d94",
+                      "character_count": 85
+                    }
+                  },
+                  {
+                    "role": "alternate",
+                    "offset": 1192,
+                    "audio_resource": "ffffffff",
+                    "string_bank": "ffffffff",
+                    "string_hash": "811c9dc5",
+                    "audio_descriptor": null,
+                    "subtitle": null
+                  }
+                ],
+                "selection_policy_unresolved": true
+              }
+            ],
+            "inputs": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "3d68033c:5:10",
+      "name": "seq_d_o1_s07",
+      "registry": "3d68033c",
+      "index": 10,
+      "sequence_resource": "80d00a6d",
+      "components": [
+        {
+          "index": 0,
+          "resource": "80aad783",
+          "layout": {
+            "initial_state": {
+              "offset": 60,
+              "schema": "8080080f"
+            },
+            "runtime": {
+              "offset": 80,
+              "schema": "80800660"
+            },
+            "definition": {
+              "offset": 148,
+              "schema": "80800617"
+            },
+            "interfaces": [
+              {
+                "offset": 80,
+                "schema": "80800660",
+                "unknown_08": 1
+              }
+            ]
+          },
+          "payload_unresolved": true
+        },
+        {
+          "index": 1,
+          "resource": "80d00a92",
+          "layout": {
+            "initial_state": {
+              "offset": 60,
+              "schema": "8080043f"
+            },
+            "runtime": {
+              "offset": 80,
+              "schema": "8080079a"
+            },
+            "definition": {
+              "offset": 632,
+              "schema": "80800610"
+            },
+            "interfaces": [
+              {
+                "offset": 80,
+                "schema": "8080079a",
+                "unknown_08": 65539
+              }
+            ]
+          },
+          "events": {
+            "triggers": [
+              {
+                "index": 0,
+                "offset": 1032,
+                "schema": "808007b0",
+                "name_hash": "811c9dc5",
+                "dispatch_kind": 0,
+                "delay_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "duration_seconds": [
+                  0.9509999752044678,
+                  0.9509999752044678
+                ],
+                "unknown_04": "ff00ffff",
+                "flags_08": "00000000",
+                "unknown_1d": "000000",
+                "children": [
+                  {
+                    "group": "one_shots",
+                    "index": 0,
+                    "unknown_01": 0
+                  }
+                ]
+              }
+            ],
+            "sustained": [],
+            "one_shots": [
+              {
+                "index": 0,
+                "offset": 1144,
+                "schema": "808007aa",
+                "name_hash": "8ab38b61",
+                "dispatch_kind": 5,
+                "delay_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "duration_seconds": [
+                  0.9509999752044678,
+                  0.9509999752044678
+                ],
+                "unknown_04": "00000000",
+                "flags_08": "00000000",
+                "unknown_1d": "000000",
+                "unknown_20": "efcd14be",
+                "audio_subtitle_fields": [
+                  {
+                    "role": "primary",
+                    "offset": 1180,
+                    "audio_resource": "80d00ab4",
+                    "string_bank": "80d00ac9",
+                    "string_hash": "8ab38b61",
+                    "audio_descriptor": {
+                      "resource": "80d00ab4",
+                      "identifier": "8ab38b61",
+                      "unknown_08": "811c9dc5",
+                      "payload_reference_words_unresolved": [
+                        {
+                          "offset": 28,
+                          "word": "80d060aa"
+                        },
+                        {
+                          "offset": 32,
+                          "word": "80d060ab"
+                        }
+                      ],
+                      "payload_array_words_unresolved": [
+                        "80d060ad"
+                      ]
+                    },
+                    "subtitle": {
+                      "bank": "80d00ac9",
+                      "language": "english",
+                      "language_resource": "80d08c44",
+                      "hash": "8ab38b61",
+                      "resolved": true,
+                      "text_sha256": "39f23045f11182d1a8df51b0c6136a35ae038940331f940f4c402e311fdc1657",
+                      "character_count": 24
+                    }
+                  },
+                  {
+                    "role": "alternate",
+                    "offset": 1192,
+                    "audio_resource": "ffffffff",
+                    "string_bank": "ffffffff",
+                    "string_hash": "811c9dc5",
+                    "audio_descriptor": null,
+                    "subtitle": null
+                  }
+                ],
+                "selection_policy_unresolved": true
+              }
+            ],
+            "inputs": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "3d68033c:5:11",
+      "name": "seq_d_o1_s08",
+      "registry": "3d68033c",
+      "index": 11,
+      "sequence_resource": "80d00a6e",
+      "components": [
+        {
+          "index": 0,
+          "resource": "80aad783",
+          "layout": {
+            "initial_state": {
+              "offset": 60,
+              "schema": "8080080f"
+            },
+            "runtime": {
+              "offset": 80,
+              "schema": "80800660"
+            },
+            "definition": {
+              "offset": 148,
+              "schema": "80800617"
+            },
+            "interfaces": [
+              {
+                "offset": 80,
+                "schema": "80800660",
+                "unknown_08": 1
+              }
+            ]
+          },
+          "payload_unresolved": true
+        },
+        {
+          "index": 1,
+          "resource": "80d00a93",
+          "layout": {
+            "initial_state": {
+              "offset": 60,
+              "schema": "8080043f"
+            },
+            "runtime": {
+              "offset": 80,
+              "schema": "8080079a"
+            },
+            "definition": {
+              "offset": 632,
+              "schema": "80800610"
+            },
+            "interfaces": [
+              {
+                "offset": 80,
+                "schema": "8080079a",
+                "unknown_08": 65539
+              }
+            ]
+          },
+          "events": {
+            "triggers": [
+              {
+                "index": 0,
+                "offset": 1032,
+                "schema": "808007b0",
+                "name_hash": "811c9dc5",
+                "dispatch_kind": 0,
+                "delay_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "duration_seconds": [
+                  4.796999931335449,
+                  4.796999931335449
+                ],
+                "unknown_04": "ff00ffff",
+                "flags_08": "00000000",
+                "unknown_1d": "000000",
+                "children": [
+                  {
+                    "group": "one_shots",
+                    "index": 0,
+                    "unknown_01": 0
+                  }
+                ]
+              }
+            ],
+            "sustained": [],
+            "one_shots": [
+              {
+                "index": 0,
+                "offset": 1144,
+                "schema": "808007aa",
+                "name_hash": "67a170df",
+                "dispatch_kind": 5,
+                "delay_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "duration_seconds": [
+                  4.796999931335449,
+                  4.796999931335449
+                ],
+                "unknown_04": "00000000",
+                "flags_08": "00000000",
+                "unknown_1d": "000000",
+                "unknown_20": "efcd14be",
+                "audio_subtitle_fields": [
+                  {
+                    "role": "primary",
+                    "offset": 1180,
+                    "audio_resource": "80d00ab5",
+                    "string_bank": "80d00ac9",
+                    "string_hash": "67a170df",
+                    "audio_descriptor": {
+                      "resource": "80d00ab5",
+                      "identifier": "67a170df",
+                      "unknown_08": "811c9dc5",
+                      "payload_reference_words_unresolved": [
+                        {
+                          "offset": 28,
+                          "word": "80d060ae"
+                        },
+                        {
+                          "offset": 32,
+                          "word": "80d060af"
+                        }
+                      ],
+                      "payload_array_words_unresolved": [
+                        "80d060b1"
+                      ]
+                    },
+                    "subtitle": {
+                      "bank": "80d00ac9",
+                      "language": "english",
+                      "language_resource": "80d08c44",
+                      "hash": "67a170df",
+                      "resolved": true,
+                      "text_sha256": "5a47c897f963cb65df74210fc677b8187a875f1eff564f211d95e6df52a68d9a",
+                      "character_count": 83
+                    }
+                  },
+                  {
+                    "role": "alternate",
+                    "offset": 1192,
+                    "audio_resource": "ffffffff",
+                    "string_bank": "ffffffff",
+                    "string_hash": "811c9dc5",
+                    "audio_descriptor": null,
+                    "subtitle": null
+                  }
+                ],
+                "selection_policy_unresolved": true
+              }
+            ],
+            "inputs": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "3d68033c:5:13",
+      "name": "seq_d_o2_s01",
+      "registry": "3d68033c",
+      "index": 13,
+      "sequence_resource": "80d00a70",
+      "components": [
+        {
+          "index": 0,
+          "resource": "80aad783",
+          "layout": {
+            "initial_state": {
+              "offset": 60,
+              "schema": "8080080f"
+            },
+            "runtime": {
+              "offset": 80,
+              "schema": "80800660"
+            },
+            "definition": {
+              "offset": 148,
+              "schema": "80800617"
+            },
+            "interfaces": [
+              {
+                "offset": 80,
+                "schema": "80800660",
+                "unknown_08": 1
+              }
+            ]
+          },
+          "payload_unresolved": true
+        },
+        {
+          "index": 1,
+          "resource": "80d00a95",
+          "layout": {
+            "initial_state": {
+              "offset": 60,
+              "schema": "8080043f"
+            },
+            "runtime": {
+              "offset": 80,
+              "schema": "8080079a"
+            },
+            "definition": {
+              "offset": 632,
+              "schema": "80800610"
+            },
+            "interfaces": [
+              {
+                "offset": 80,
+                "schema": "8080079a",
+                "unknown_08": 65539
+              }
+            ]
+          },
+          "events": {
+            "triggers": [
+              {
+                "index": 0,
+                "offset": 1032,
+                "schema": "808007b0",
+                "name_hash": "811c9dc5",
+                "dispatch_kind": 0,
+                "delay_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "duration_seconds": [
+                  3.388000011444092,
+                  3.388000011444092
+                ],
+                "unknown_04": "ff00ffff",
+                "flags_08": "00000000",
+                "unknown_1d": "000000",
+                "children": [
+                  {
+                    "group": "one_shots",
+                    "index": 0,
+                    "unknown_01": 0
+                  }
+                ]
+              }
+            ],
+            "sustained": [],
+            "one_shots": [
+              {
+                "index": 0,
+                "offset": 1144,
+                "schema": "808007aa",
+                "name_hash": "383995a5",
+                "dispatch_kind": 5,
+                "delay_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "duration_seconds": [
+                  3.388000011444092,
+                  3.388000011444092
+                ],
+                "unknown_04": "00000000",
+                "flags_08": "00000000",
+                "unknown_1d": "000000",
+                "unknown_20": "efcd14be",
+                "audio_subtitle_fields": [
+                  {
+                    "role": "primary",
+                    "offset": 1180,
+                    "audio_resource": "80d00ab7",
+                    "string_bank": "80d00ac9",
+                    "string_hash": "383995a5",
+                    "audio_descriptor": {
+                      "resource": "80d00ab7",
+                      "identifier": "383995a5",
+                      "unknown_08": "811c9dc5",
+                      "payload_reference_words_unresolved": [
+                        {
+                          "offset": 28,
+                          "word": "80d060b6"
+                        },
+                        {
+                          "offset": 32,
+                          "word": "80d060b7"
+                        }
+                      ],
+                      "payload_array_words_unresolved": [
+                        "80d060b9"
+                      ]
+                    },
+                    "subtitle": {
+                      "bank": "80d00ac9",
+                      "language": "english",
+                      "language_resource": "80d08c44",
+                      "hash": "383995a5",
+                      "resolved": true,
+                      "text_sha256": "53b2d2c64f67251680305c2febe8c4e711528cf9286081bb2df7d775d3dfd620",
+                      "character_count": 36
+                    }
+                  },
+                  {
+                    "role": "alternate",
+                    "offset": 1192,
+                    "audio_resource": "ffffffff",
+                    "string_bank": "ffffffff",
+                    "string_hash": "811c9dc5",
+                    "audio_descriptor": null,
+                    "subtitle": null
+                  }
+                ],
+                "selection_policy_unresolved": true
+              }
+            ],
+            "inputs": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "3d68033c:5:14",
+      "name": "seq_d_o2_s02",
+      "registry": "3d68033c",
+      "index": 14,
+      "sequence_resource": "80d00a71",
+      "components": [
+        {
+          "index": 0,
+          "resource": "80aad783",
+          "layout": {
+            "initial_state": {
+              "offset": 60,
+              "schema": "8080080f"
+            },
+            "runtime": {
+              "offset": 80,
+              "schema": "80800660"
+            },
+            "definition": {
+              "offset": 148,
+              "schema": "80800617"
+            },
+            "interfaces": [
+              {
+                "offset": 80,
+                "schema": "80800660",
+                "unknown_08": 1
+              }
+            ]
+          },
+          "payload_unresolved": true
+        },
+        {
+          "index": 1,
+          "resource": "80d00a96",
+          "layout": {
+            "initial_state": {
+              "offset": 60,
+              "schema": "8080043f"
+            },
+            "runtime": {
+              "offset": 80,
+              "schema": "8080079a"
+            },
+            "definition": {
+              "offset": 632,
+              "schema": "80800610"
+            },
+            "interfaces": [
+              {
+                "offset": 80,
+                "schema": "8080079a",
+                "unknown_08": 65539
+              }
+            ]
+          },
+          "events": {
+            "triggers": [
+              {
+                "index": 0,
+                "offset": 1032,
+                "schema": "808007b0",
+                "name_hash": "811c9dc5",
+                "dispatch_kind": 0,
+                "delay_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "duration_seconds": [
+                  1.2979999780654907,
+                  1.2979999780654907
+                ],
+                "unknown_04": "ff00ffff",
+                "flags_08": "00000000",
+                "unknown_1d": "000000",
+                "children": [
+                  {
+                    "group": "one_shots",
+                    "index": 0,
+                    "unknown_01": 0
+                  }
+                ]
+              }
+            ],
+            "sustained": [],
+            "one_shots": [
+              {
+                "index": 0,
+                "offset": 1144,
+                "schema": "808007aa",
+                "name_hash": "d85b9363",
+                "dispatch_kind": 5,
+                "delay_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "duration_seconds": [
+                  1.2979999780654907,
+                  1.2979999780654907
+                ],
+                "unknown_04": "00000000",
+                "flags_08": "00000000",
+                "unknown_1d": "000000",
+                "unknown_20": "efcd14be",
+                "audio_subtitle_fields": [
+                  {
+                    "role": "primary",
+                    "offset": 1180,
+                    "audio_resource": "80d00ab8",
+                    "string_bank": "80d00ac9",
+                    "string_hash": "d85b9363",
+                    "audio_descriptor": {
+                      "resource": "80d00ab8",
+                      "identifier": "d85b9363",
+                      "unknown_08": "811c9dc5",
+                      "payload_reference_words_unresolved": [
+                        {
+                          "offset": 28,
+                          "word": "80d060ba"
+                        },
+                        {
+                          "offset": 32,
+                          "word": "80d060bb"
+                        }
+                      ],
+                      "payload_array_words_unresolved": [
+                        "80d060bd"
+                      ]
+                    },
+                    "subtitle": {
+                      "bank": "80d00ac9",
+                      "language": "english",
+                      "language_resource": "80d08c44",
+                      "hash": "d85b9363",
+                      "resolved": true,
+                      "text_sha256": "9f05f1dd7d7447bb4e672288e767ae0ab7580baac5c19d12fe34f22f180ee44c",
+                      "character_count": 18
+                    }
+                  },
+                  {
+                    "role": "alternate",
+                    "offset": 1192,
+                    "audio_resource": "ffffffff",
+                    "string_bank": "ffffffff",
+                    "string_hash": "811c9dc5",
+                    "audio_descriptor": null,
+                    "subtitle": null
+                  }
+                ],
+                "selection_policy_unresolved": true
+              }
+            ],
+            "inputs": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "3d68033c:5:20",
+      "name": "seq_d_o2_s065",
+      "registry": "3d68033c",
+      "index": 20,
+      "sequence_resource": "80d00a77",
+      "components": [
+        {
+          "index": 0,
+          "resource": "80aad783",
+          "layout": {
+            "initial_state": {
+              "offset": 60,
+              "schema": "8080080f"
+            },
+            "runtime": {
+              "offset": 80,
+              "schema": "80800660"
+            },
+            "definition": {
+              "offset": 148,
+              "schema": "80800617"
+            },
+            "interfaces": [
+              {
+                "offset": 80,
+                "schema": "80800660",
+                "unknown_08": 1
+              }
+            ]
+          },
+          "payload_unresolved": true
+        },
+        {
+          "index": 1,
+          "resource": "80d00a9c",
+          "layout": {
+            "initial_state": {
+              "offset": 60,
+              "schema": "8080043f"
+            },
+            "runtime": {
+              "offset": 80,
+              "schema": "8080079a"
+            },
+            "definition": {
+              "offset": 632,
+              "schema": "80800610"
+            },
+            "interfaces": [
+              {
+                "offset": 80,
+                "schema": "8080079a",
+                "unknown_08": 65539
+              }
+            ]
+          },
+          "events": {
+            "triggers": [
+              {
+                "index": 0,
+                "offset": 1032,
+                "schema": "808007b0",
+                "name_hash": "811c9dc5",
+                "dispatch_kind": 0,
+                "delay_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "duration_seconds": [
+                  1.5509999990463257,
+                  1.5509999990463257
+                ],
+                "unknown_04": "ff00ffff",
+                "flags_08": "00000000",
+                "unknown_1d": "000000",
+                "children": [
+                  {
+                    "group": "one_shots",
+                    "index": 0,
+                    "unknown_01": 0
+                  }
+                ]
+              }
+            ],
+            "sustained": [],
+            "one_shots": [
+              {
+                "index": 0,
+                "offset": 1144,
+                "schema": "808007aa",
+                "name_hash": "708e0904",
+                "dispatch_kind": 5,
+                "delay_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "duration_seconds": [
+                  3.7130000591278076,
+                  3.7130000591278076
+                ],
+                "unknown_04": "00000000",
+                "flags_08": "00000000",
+                "unknown_1d": "000000",
+                "unknown_20": "efcd14be",
+                "audio_subtitle_fields": [
+                  {
+                    "role": "primary",
+                    "offset": 1180,
+                    "audio_resource": "80d00abc",
+                    "string_bank": "80d00ac9",
+                    "string_hash": "708e0904",
+                    "audio_descriptor": {
+                      "resource": "80d00abc",
+                      "identifier": "708e0904",
+                      "unknown_08": "811c9dc5",
+                      "payload_reference_words_unresolved": [
+                        {
+                          "offset": 28,
+                          "word": "80d060ca"
+                        },
+                        {
+                          "offset": 32,
+                          "word": "80d060cb"
+                        }
+                      ],
+                      "payload_array_words_unresolved": [
+                        "80d060cd"
+                      ]
+                    },
+                    "subtitle": {
+                      "bank": "80d00ac9",
+                      "language": "english",
+                      "language_resource": "80d08c44",
+                      "hash": "708e0904",
+                      "resolved": true,
+                      "text_sha256": "f2b98c65ac7c3f42c7ecccd20b8e5c92baa5cc07e1a7b61e596dfa063dcbfe6a",
+                      "character_count": 51
+                    }
+                  },
+                  {
+                    "role": "alternate",
+                    "offset": 1192,
+                    "audio_resource": "ffffffff",
+                    "string_bank": "ffffffff",
+                    "string_hash": "811c9dc5",
+                    "audio_descriptor": null,
+                    "subtitle": null
+                  }
+                ],
+                "selection_policy_unresolved": true
+              }
+            ],
+            "inputs": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "3d68033c:5:23",
+      "name": "seq_d_o3_s01",
+      "registry": "3d68033c",
+      "index": 23,
+      "sequence_resource": "80d00a7a",
+      "components": [
+        {
+          "index": 0,
+          "resource": "80aad783",
+          "layout": {
+            "initial_state": {
+              "offset": 60,
+              "schema": "8080080f"
+            },
+            "runtime": {
+              "offset": 80,
+              "schema": "80800660"
+            },
+            "definition": {
+              "offset": 148,
+              "schema": "80800617"
+            },
+            "interfaces": [
+              {
+                "offset": 80,
+                "schema": "80800660",
+                "unknown_08": 1
+              }
+            ]
+          },
+          "payload_unresolved": true
+        },
+        {
+          "index": 1,
+          "resource": "80d00a9f",
+          "layout": {
+            "initial_state": {
+              "offset": 60,
+              "schema": "8080043f"
+            },
+            "runtime": {
+              "offset": 80,
+              "schema": "8080079a"
+            },
+            "definition": {
+              "offset": 632,
+              "schema": "80800610"
+            },
+            "interfaces": [
+              {
+                "offset": 80,
+                "schema": "8080079a",
+                "unknown_08": 65539
+              }
+            ]
+          },
+          "events": {
+            "triggers": [
+              {
+                "index": 0,
+                "offset": 1032,
+                "schema": "808007b0",
+                "name_hash": "811c9dc5",
+                "dispatch_kind": 0,
+                "delay_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "duration_seconds": [
+                  1.031000018119812,
+                  1.031000018119812
+                ],
+                "unknown_04": "ff00ffff",
+                "flags_08": "00000000",
+                "unknown_1d": "000000",
+                "children": [
+                  {
+                    "group": "one_shots",
+                    "index": 0,
+                    "unknown_01": 0
+                  }
+                ]
+              }
+            ],
+            "sustained": [],
+            "one_shots": [
+              {
+                "index": 0,
+                "offset": 1144,
+                "schema": "808007aa",
+                "name_hash": "e6cde74b",
+                "dispatch_kind": 5,
+                "delay_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "duration_seconds": [
+                  1.031000018119812,
+                  1.031000018119812
+                ],
+                "unknown_04": "00000000",
+                "flags_08": "00000000",
+                "unknown_1d": "000000",
+                "unknown_20": "efcd14be",
+                "audio_subtitle_fields": [
+                  {
+                    "role": "primary",
+                    "offset": 1180,
+                    "audio_resource": "80d00abd",
+                    "string_bank": "80d00ac9",
+                    "string_hash": "e6cde74b",
+                    "audio_descriptor": {
+                      "resource": "80d00abd",
+                      "identifier": "e6cde74b",
+                      "unknown_08": "811c9dc5",
+                      "payload_reference_words_unresolved": [
+                        {
+                          "offset": 28,
+                          "word": "80d060ce"
+                        },
+                        {
+                          "offset": 32,
+                          "word": "80d060cf"
+                        }
+                      ],
+                      "payload_array_words_unresolved": [
+                        "80d060d1"
+                      ]
+                    },
+                    "subtitle": {
+                      "bank": "80d00ac9",
+                      "language": "english",
+                      "language_resource": "80d08c44",
+                      "hash": "e6cde74b",
+                      "resolved": true,
+                      "text_sha256": "9b8de355af0ba19482779cb6821ef6d740910799b6f90e35dca426801a6669c7",
+                      "character_count": 20
+                    }
+                  },
+                  {
+                    "role": "alternate",
+                    "offset": 1192,
+                    "audio_resource": "ffffffff",
+                    "string_bank": "ffffffff",
+                    "string_hash": "811c9dc5",
+                    "audio_descriptor": null,
+                    "subtitle": null
+                  }
+                ],
+                "selection_policy_unresolved": true
+              }
+            ],
+            "inputs": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "3d68033c:5:25",
+      "name": "seq_d_o3_s03",
+      "registry": "3d68033c",
+      "index": 25,
+      "sequence_resource": "80d00a7c",
+      "components": [
+        {
+          "index": 0,
+          "resource": "80aad783",
+          "layout": {
+            "initial_state": {
+              "offset": 60,
+              "schema": "8080080f"
+            },
+            "runtime": {
+              "offset": 80,
+              "schema": "80800660"
+            },
+            "definition": {
+              "offset": 148,
+              "schema": "80800617"
+            },
+            "interfaces": [
+              {
+                "offset": 80,
+                "schema": "80800660",
+                "unknown_08": 1
+              }
+            ]
+          },
+          "payload_unresolved": true
+        },
+        {
+          "index": 1,
+          "resource": "80d00aa1",
+          "layout": {
+            "initial_state": {
+              "offset": 60,
+              "schema": "8080043f"
+            },
+            "runtime": {
+              "offset": 80,
+              "schema": "8080079a"
+            },
+            "definition": {
+              "offset": 632,
+              "schema": "80800610"
+            },
+            "interfaces": [
+              {
+                "offset": 80,
+                "schema": "8080079a",
+                "unknown_08": 65539
+              }
+            ]
+          },
+          "events": {
+            "triggers": [
+              {
+                "index": 0,
+                "offset": 1032,
+                "schema": "808007b0",
+                "name_hash": "811c9dc5",
+                "dispatch_kind": 0,
+                "delay_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "duration_seconds": [
+                  1.4950000047683716,
+                  1.4950000047683716
+                ],
+                "unknown_04": "ff00ffff",
+                "flags_08": "00000000",
+                "unknown_1d": "000000",
+                "children": [
+                  {
+                    "group": "one_shots",
+                    "index": 0,
+                    "unknown_01": 0
+                  }
+                ]
+              }
+            ],
+            "sustained": [],
+            "one_shots": [
+              {
+                "index": 0,
+                "offset": 1144,
+                "schema": "808007aa",
+                "name_hash": "c5c79034",
+                "dispatch_kind": 5,
+                "delay_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "duration_seconds": [
+                  1.4950000047683716,
+                  1.4950000047683716
+                ],
+                "unknown_04": "00000000",
+                "flags_08": "00000000",
+                "unknown_1d": "000000",
+                "unknown_20": "efcd14be",
+                "audio_subtitle_fields": [
+                  {
+                    "role": "primary",
+                    "offset": 1180,
+                    "audio_resource": "80d00abe",
+                    "string_bank": "80d00ac9",
+                    "string_hash": "c5c79034",
+                    "audio_descriptor": {
+                      "resource": "80d00abe",
+                      "identifier": "c5c79034",
+                      "unknown_08": "811c9dc5",
+                      "payload_reference_words_unresolved": [
+                        {
+                          "offset": 28,
+                          "word": "80d060d2"
+                        },
+                        {
+                          "offset": 32,
+                          "word": "80d060d3"
+                        }
+                      ],
+                      "payload_array_words_unresolved": [
+                        "80d060d5"
+                      ]
+                    },
+                    "subtitle": {
+                      "bank": "80d00ac9",
+                      "language": "english",
+                      "language_resource": "80d08c44",
+                      "hash": "c5c79034",
+                      "resolved": true,
+                      "text_sha256": "ed25538747cd07cc9d0027364f6d847724c49c8113c1346c7bddfd68225b94b5",
+                      "character_count": 29
+                    }
+                  },
+                  {
+                    "role": "alternate",
+                    "offset": 1192,
+                    "audio_resource": "ffffffff",
+                    "string_bank": "ffffffff",
+                    "string_hash": "811c9dc5",
+                    "audio_descriptor": null,
+                    "subtitle": null
+                  }
+                ],
+                "selection_policy_unresolved": true
+              }
+            ],
+            "inputs": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "3d68033c:5:26",
+      "name": "seq_d_o3_s04",
+      "registry": "3d68033c",
+      "index": 26,
+      "sequence_resource": "80d00a7d",
+      "components": [
+        {
+          "index": 0,
+          "resource": "80aad783",
+          "layout": {
+            "initial_state": {
+              "offset": 60,
+              "schema": "8080080f"
+            },
+            "runtime": {
+              "offset": 80,
+              "schema": "80800660"
+            },
+            "definition": {
+              "offset": 148,
+              "schema": "80800617"
+            },
+            "interfaces": [
+              {
+                "offset": 80,
+                "schema": "80800660",
+                "unknown_08": 1
+              }
+            ]
+          },
+          "payload_unresolved": true
+        },
+        {
+          "index": 1,
+          "resource": "80d00aa2",
+          "layout": {
+            "initial_state": {
+              "offset": 60,
+              "schema": "8080043f"
+            },
+            "runtime": {
+              "offset": 80,
+              "schema": "8080079a"
+            },
+            "definition": {
+              "offset": 632,
+              "schema": "80800610"
+            },
+            "interfaces": [
+              {
+                "offset": 80,
+                "schema": "8080079a",
+                "unknown_08": 65539
+              }
+            ]
+          },
+          "events": {
+            "triggers": [
+              {
+                "index": 0,
+                "offset": 1032,
+                "schema": "808007b0",
+                "name_hash": "811c9dc5",
+                "dispatch_kind": 0,
+                "delay_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "duration_seconds": [
+                  1.4930000305175781,
+                  1.4930000305175781
+                ],
+                "unknown_04": "ff00ffff",
+                "flags_08": "00000000",
+                "unknown_1d": "000000",
+                "children": [
+                  {
+                    "group": "one_shots",
+                    "index": 0,
+                    "unknown_01": 0
+                  }
+                ]
+              }
+            ],
+            "sustained": [],
+            "one_shots": [
+              {
+                "index": 0,
+                "offset": 1144,
+                "schema": "808007aa",
+                "name_hash": "8c334d27",
+                "dispatch_kind": 5,
+                "delay_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "duration_seconds": [
+                  1.4930000305175781,
+                  1.4930000305175781
+                ],
+                "unknown_04": "00000000",
+                "flags_08": "00000000",
+                "unknown_1d": "000000",
+                "unknown_20": "efcd14be",
+                "audio_subtitle_fields": [
+                  {
+                    "role": "primary",
+                    "offset": 1180,
+                    "audio_resource": "80d00abf",
+                    "string_bank": "80d00ac9",
+                    "string_hash": "8c334d27",
+                    "audio_descriptor": {
+                      "resource": "80d00abf",
+                      "identifier": "8c334d27",
+                      "unknown_08": "811c9dc5",
+                      "payload_reference_words_unresolved": [
+                        {
+                          "offset": 28,
+                          "word": "80d060d6"
+                        },
+                        {
+                          "offset": 32,
+                          "word": "80d060d7"
+                        }
+                      ],
+                      "payload_array_words_unresolved": [
+                        "80d060d9"
+                      ]
+                    },
+                    "subtitle": {
+                      "bank": "80d00ac9",
+                      "language": "english",
+                      "language_resource": "80d08c44",
+                      "hash": "8c334d27",
+                      "resolved": true,
+                      "text_sha256": "137b246eee5b1ccb2aeeffbf9bced0efeb44dc7cbf6d592f1d4fc2c61f23bfab",
+                      "character_count": 34
+                    }
+                  },
+                  {
+                    "role": "alternate",
+                    "offset": 1192,
+                    "audio_resource": "ffffffff",
+                    "string_bank": "ffffffff",
+                    "string_hash": "811c9dc5",
+                    "audio_descriptor": null,
+                    "subtitle": null
+                  }
+                ],
+                "selection_policy_unresolved": true
+              }
+            ],
+            "inputs": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "3d68033c:5:28",
+      "name": "seq_d_o3_s06",
+      "registry": "3d68033c",
+      "index": 28,
+      "sequence_resource": "80d00a7f",
+      "components": [
+        {
+          "index": 0,
+          "resource": "80aad783",
+          "layout": {
+            "initial_state": {
+              "offset": 60,
+              "schema": "8080080f"
+            },
+            "runtime": {
+              "offset": 80,
+              "schema": "80800660"
+            },
+            "definition": {
+              "offset": 148,
+              "schema": "80800617"
+            },
+            "interfaces": [
+              {
+                "offset": 80,
+                "schema": "80800660",
+                "unknown_08": 1
+              }
+            ]
+          },
+          "payload_unresolved": true
+        },
+        {
+          "index": 1,
+          "resource": "80d00aa4",
+          "layout": {
+            "initial_state": {
+              "offset": 60,
+              "schema": "8080043f"
+            },
+            "runtime": {
+              "offset": 80,
+              "schema": "8080079a"
+            },
+            "definition": {
+              "offset": 632,
+              "schema": "80800610"
+            },
+            "interfaces": [
+              {
+                "offset": 80,
+                "schema": "8080079a",
+                "unknown_08": 65539
+              }
+            ]
+          },
+          "events": {
+            "triggers": [
+              {
+                "index": 0,
+                "offset": 1032,
+                "schema": "808007b0",
+                "name_hash": "811c9dc5",
+                "dispatch_kind": 0,
+                "delay_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "duration_seconds": [
+                  2.5859999656677246,
+                  2.5859999656677246
+                ],
+                "unknown_04": "ff00ffff",
+                "flags_08": "00000000",
+                "unknown_1d": "000000",
+                "children": [
+                  {
+                    "group": "one_shots",
+                    "index": 0,
+                    "unknown_01": 0
+                  }
+                ]
+              }
+            ],
+            "sustained": [],
+            "one_shots": [
+              {
+                "index": 0,
+                "offset": 1144,
+                "schema": "808007aa",
+                "name_hash": "14eeffed",
+                "dispatch_kind": 5,
+                "delay_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "duration_seconds": [
+                  2.5859999656677246,
+                  2.5859999656677246
+                ],
+                "unknown_04": "00000000",
+                "flags_08": "00000000",
+                "unknown_1d": "000000",
+                "unknown_20": "efcd14be",
+                "audio_subtitle_fields": [
+                  {
+                    "role": "primary",
+                    "offset": 1180,
+                    "audio_resource": "80d00ac0",
+                    "string_bank": "80d00ac9",
+                    "string_hash": "14eeffed",
+                    "audio_descriptor": {
+                      "resource": "80d00ac0",
+                      "identifier": "14eeffed",
+                      "unknown_08": "811c9dc5",
+                      "payload_reference_words_unresolved": [
+                        {
+                          "offset": 28,
+                          "word": "80d060da"
+                        },
+                        {
+                          "offset": 32,
+                          "word": "80d060db"
+                        }
+                      ],
+                      "payload_array_words_unresolved": [
+                        "80d060dd"
+                      ]
+                    },
+                    "subtitle": {
+                      "bank": "80d00ac9",
+                      "language": "english",
+                      "language_resource": "80d08c44",
+                      "hash": "14eeffed",
+                      "resolved": true,
+                      "text_sha256": "bb99fcb6b408057eaa60c8c982913e1a496460db69c17111a416305f20d06d21",
+                      "character_count": 40
+                    }
+                  },
+                  {
+                    "role": "alternate",
+                    "offset": 1192,
+                    "audio_resource": "ffffffff",
+                    "string_bank": "ffffffff",
+                    "string_hash": "811c9dc5",
+                    "audio_descriptor": null,
+                    "subtitle": null
+                  }
+                ],
+                "selection_policy_unresolved": true
+              }
+            ],
+            "inputs": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "3d68033c:5:29",
+      "name": "seq_d_o3_s07",
+      "registry": "3d68033c",
+      "index": 29,
+      "sequence_resource": "80d00a80",
+      "components": [
+        {
+          "index": 0,
+          "resource": "80aad783",
+          "layout": {
+            "initial_state": {
+              "offset": 60,
+              "schema": "8080080f"
+            },
+            "runtime": {
+              "offset": 80,
+              "schema": "80800660"
+            },
+            "definition": {
+              "offset": 148,
+              "schema": "80800617"
+            },
+            "interfaces": [
+              {
+                "offset": 80,
+                "schema": "80800660",
+                "unknown_08": 1
+              }
+            ]
+          },
+          "payload_unresolved": true
+        },
+        {
+          "index": 1,
+          "resource": "80d00aa5",
+          "layout": {
+            "initial_state": {
+              "offset": 60,
+              "schema": "8080043f"
+            },
+            "runtime": {
+              "offset": 80,
+              "schema": "8080079a"
+            },
+            "definition": {
+              "offset": 632,
+              "schema": "80800610"
+            },
+            "interfaces": [
+              {
+                "offset": 80,
+                "schema": "8080079a",
+                "unknown_08": 65539
+              }
+            ]
+          },
+          "events": {
+            "triggers": [
+              {
+                "index": 0,
+                "offset": 1032,
+                "schema": "808007b0",
+                "name_hash": "811c9dc5",
+                "dispatch_kind": 0,
+                "delay_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "duration_seconds": [
+                  3.3559999465942383,
+                  3.3559999465942383
+                ],
+                "unknown_04": "ff00ffff",
+                "flags_08": "00000000",
+                "unknown_1d": "000000",
+                "children": [
+                  {
+                    "group": "one_shots",
+                    "index": 0,
+                    "unknown_01": 0
+                  }
+                ]
+              }
+            ],
+            "sustained": [],
+            "one_shots": [
+              {
+                "index": 0,
+                "offset": 1144,
+                "schema": "808007aa",
+                "name_hash": "a03795e0",
+                "dispatch_kind": 5,
+                "delay_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "duration_seconds": [
+                  3.3559999465942383,
+                  3.3559999465942383
+                ],
+                "unknown_04": "00000000",
+                "flags_08": "00000000",
+                "unknown_1d": "000000",
+                "unknown_20": "efcd14be",
+                "audio_subtitle_fields": [
+                  {
+                    "role": "primary",
+                    "offset": 1180,
+                    "audio_resource": "80d00ac1",
+                    "string_bank": "80d00ac9",
+                    "string_hash": "a03795e0",
+                    "audio_descriptor": {
+                      "resource": "80d00ac1",
+                      "identifier": "a03795e0",
+                      "unknown_08": "811c9dc5",
+                      "payload_reference_words_unresolved": [
+                        {
+                          "offset": 28,
+                          "word": "80d060de"
+                        },
+                        {
+                          "offset": 32,
+                          "word": "80d060df"
+                        }
+                      ],
+                      "payload_array_words_unresolved": [
+                        "80d060e1"
+                      ]
+                    },
+                    "subtitle": {
+                      "bank": "80d00ac9",
+                      "language": "english",
+                      "language_resource": "80d08c44",
+                      "hash": "a03795e0",
+                      "resolved": true,
+                      "text_sha256": "5043c5873f524b2312e73933557eb9839acee24b4ed4e825c175775591e23605",
+                      "character_count": 44
+                    }
+                  },
+                  {
+                    "role": "alternate",
+                    "offset": 1192,
+                    "audio_resource": "ffffffff",
+                    "string_bank": "ffffffff",
+                    "string_hash": "811c9dc5",
+                    "audio_descriptor": null,
+                    "subtitle": null
+                  }
+                ],
+                "selection_policy_unresolved": true
+              }
+            ],
+            "inputs": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "3d68033c:5:30",
+      "name": "seq_d_o3_s08",
+      "registry": "3d68033c",
+      "index": 30,
+      "sequence_resource": "80d00a81",
+      "components": [
+        {
+          "index": 0,
+          "resource": "80aad783",
+          "layout": {
+            "initial_state": {
+              "offset": 60,
+              "schema": "8080080f"
+            },
+            "runtime": {
+              "offset": 80,
+              "schema": "80800660"
+            },
+            "definition": {
+              "offset": 148,
+              "schema": "80800617"
+            },
+            "interfaces": [
+              {
+                "offset": 80,
+                "schema": "80800660",
+                "unknown_08": 1
+              }
+            ]
+          },
+          "payload_unresolved": true
+        },
+        {
+          "index": 1,
+          "resource": "80d00aa6",
+          "layout": {
+            "initial_state": {
+              "offset": 60,
+              "schema": "8080043f"
+            },
+            "runtime": {
+              "offset": 80,
+              "schema": "8080079a"
+            },
+            "definition": {
+              "offset": 632,
+              "schema": "80800610"
+            },
+            "interfaces": [
+              {
+                "offset": 80,
+                "schema": "8080079a",
+                "unknown_08": 65539
+              }
+            ]
+          },
+          "events": {
+            "triggers": [
+              {
+                "index": 0,
+                "offset": 1032,
+                "schema": "808007b0",
+                "name_hash": "811c9dc5",
+                "dispatch_kind": 0,
+                "delay_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "duration_seconds": [
+                  2.940999984741211,
+                  2.940999984741211
+                ],
+                "unknown_04": "ff00ffff",
+                "flags_08": "00000000",
+                "unknown_1d": "000000",
+                "children": [
+                  {
+                    "group": "one_shots",
+                    "index": 0,
+                    "unknown_01": 0
+                  }
+                ]
+              }
+            ],
+            "sustained": [],
+            "one_shots": [
+              {
+                "index": 0,
+                "offset": 1144,
+                "schema": "808007aa",
+                "name_hash": "8b6e9ad3",
+                "dispatch_kind": 5,
+                "delay_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "duration_seconds": [
+                  2.940999984741211,
+                  2.940999984741211
+                ],
+                "unknown_04": "00000000",
+                "flags_08": "00000000",
+                "unknown_1d": "000000",
+                "unknown_20": "efcd14be",
+                "audio_subtitle_fields": [
+                  {
+                    "role": "primary",
+                    "offset": 1180,
+                    "audio_resource": "80d00ac2",
+                    "string_bank": "80d00ac9",
+                    "string_hash": "8b6e9ad3",
+                    "audio_descriptor": {
+                      "resource": "80d00ac2",
+                      "identifier": "8b6e9ad3",
+                      "unknown_08": "811c9dc5",
+                      "payload_reference_words_unresolved": [
+                        {
+                          "offset": 28,
+                          "word": "80d060e2"
+                        },
+                        {
+                          "offset": 32,
+                          "word": "80d060e3"
+                        }
+                      ],
+                      "payload_array_words_unresolved": [
+                        "80d060e5"
+                      ]
+                    },
+                    "subtitle": {
+                      "bank": "80d00ac9",
+                      "language": "english",
+                      "language_resource": "80d08c44",
+                      "hash": "8b6e9ad3",
+                      "resolved": true,
+                      "text_sha256": "90f71c183629cfd6f2a309a31666b358b44f62147619963b057e712fb87b60dd",
+                      "character_count": 38
+                    }
+                  },
+                  {
+                    "role": "alternate",
+                    "offset": 1192,
+                    "audio_resource": "ffffffff",
+                    "string_bank": "ffffffff",
+                    "string_hash": "811c9dc5",
+                    "audio_descriptor": null,
+                    "subtitle": null
+                  }
+                ],
+                "selection_policy_unresolved": true
+              }
+            ],
+            "inputs": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "3d68033c:5:34",
+      "name": "seq_d_o3_s12",
+      "registry": "3d68033c",
+      "index": 34,
+      "sequence_resource": "80d00a85",
+      "components": [
+        {
+          "index": 0,
+          "resource": "80aad783",
+          "layout": {
+            "initial_state": {
+              "offset": 60,
+              "schema": "8080080f"
+            },
+            "runtime": {
+              "offset": 80,
+              "schema": "80800660"
+            },
+            "definition": {
+              "offset": 148,
+              "schema": "80800617"
+            },
+            "interfaces": [
+              {
+                "offset": 80,
+                "schema": "80800660",
+                "unknown_08": 1
+              }
+            ]
+          },
+          "payload_unresolved": true
+        },
+        {
+          "index": 1,
+          "resource": "80d00aaa",
+          "layout": {
+            "initial_state": {
+              "offset": 60,
+              "schema": "8080043f"
+            },
+            "runtime": {
+              "offset": 80,
+              "schema": "8080079a"
+            },
+            "definition": {
+              "offset": 632,
+              "schema": "80800610"
+            },
+            "interfaces": [
+              {
+                "offset": 80,
+                "schema": "8080079a",
+                "unknown_08": 65539
+              }
+            ]
+          },
+          "events": {
+            "triggers": [
+              {
+                "index": 0,
+                "offset": 1032,
+                "schema": "808007b0",
+                "name_hash": "811c9dc5",
+                "dispatch_kind": 0,
+                "delay_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "duration_seconds": [
+                  6.7270002365112305,
+                  6.7270002365112305
+                ],
+                "unknown_04": "ff00ffff",
+                "flags_08": "00000000",
+                "unknown_1d": "000000",
+                "children": [
+                  {
+                    "group": "one_shots",
+                    "index": 0,
+                    "unknown_01": 0
+                  }
+                ]
+              }
+            ],
+            "sustained": [],
+            "one_shots": [
+              {
+                "index": 0,
+                "offset": 1144,
+                "schema": "808007aa",
+                "name_hash": "d9de6a57",
+                "dispatch_kind": 5,
+                "delay_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "duration_seconds": [
+                  6.7270002365112305,
+                  6.7270002365112305
+                ],
+                "unknown_04": "00000000",
+                "flags_08": "00000000",
+                "unknown_1d": "000000",
+                "unknown_20": "efcd14be",
+                "audio_subtitle_fields": [
+                  {
+                    "role": "primary",
+                    "offset": 1180,
+                    "audio_resource": "80d00ac4",
+                    "string_bank": "80d00ac9",
+                    "string_hash": "d9de6a57",
+                    "audio_descriptor": {
+                      "resource": "80d00ac4",
+                      "identifier": "d9de6a57",
+                      "unknown_08": "811c9dc5",
+                      "payload_reference_words_unresolved": [
+                        {
+                          "offset": 28,
+                          "word": "80d060ea"
+                        },
+                        {
+                          "offset": 32,
+                          "word": "80d060eb"
+                        }
+                      ],
+                      "payload_array_words_unresolved": [
+                        "80d060ed"
+                      ]
+                    },
+                    "subtitle": {
+                      "bank": "80d00ac9",
+                      "language": "english",
+                      "language_resource": "80d08c44",
+                      "hash": "d9de6a57",
+                      "resolved": true,
+                      "text_sha256": "10a6471376d8efbbcb689fd8c9f17a45a27f5664e72f4b3657566ef5ed84e939",
+                      "character_count": 72
+                    }
+                  },
+                  {
+                    "role": "alternate",
+                    "offset": 1192,
+                    "audio_resource": "ffffffff",
+                    "string_bank": "ffffffff",
+                    "string_hash": "811c9dc5",
+                    "audio_descriptor": null,
+                    "subtitle": null
+                  }
+                ],
+                "selection_policy_unresolved": true
+              }
+            ],
+            "inputs": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "db9e22b4:5:42",
+      "name": "seq_alarm",
+      "registry": "db9e22b4",
+      "index": 42,
+      "sequence_resource": "80d00ad3",
+      "components": [
+        {
+          "index": 0,
+          "resource": "80aad783",
+          "layout": {
+            "initial_state": {
+              "offset": 60,
+              "schema": "8080080f"
+            },
+            "runtime": {
+              "offset": 80,
+              "schema": "80800660"
+            },
+            "definition": {
+              "offset": 148,
+              "schema": "80800617"
+            },
+            "interfaces": [
+              {
+                "offset": 80,
+                "schema": "80800660",
+                "unknown_08": 1
+              }
+            ]
+          },
+          "payload_unresolved": true
+        },
+        {
+          "index": 1,
+          "resource": "80d00ad4",
+          "layout": {
+            "initial_state": {
+              "offset": 60,
+              "schema": "8080043f"
+            },
+            "runtime": {
+              "offset": 80,
+              "schema": "8080079a"
+            },
+            "definition": {
+              "offset": 832,
+              "schema": "80800610"
+            },
+            "interfaces": [
+              {
+                "offset": 80,
+                "schema": "8080079a",
+                "unknown_08": 65539
+              }
+            ]
+          },
+          "events": {
+            "triggers": [
+              {
+                "index": 0,
+                "offset": 1240,
+                "schema": "80800691",
+                "name_hash": "811c9dc5",
+                "dispatch_kind": 1,
+                "delay_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "duration_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "unknown_04": "ff00ffff",
+                "flags_08": "00000000",
+                "unknown_1d": "000000",
+                "children": [
+                  {
+                    "group": "one_shots",
+                    "index": 0,
+                    "unknown_01": 0
+                  }
+                ]
+              }
+            ],
+            "sustained": [],
+            "one_shots": [
+              {
+                "index": 0,
+                "offset": 1352,
+                "schema": "80801f00",
+                "name_hash": "811c9dc5",
+                "dispatch_kind": 2,
+                "delay_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "duration_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "unknown_04": "00000000",
+                "flags_08": "08000000",
+                "unknown_1d": "000000",
+                "audio_resource": "80d00ad5",
+                "payload_unresolved": true,
+                "audio_descriptor": {
+                  "resource": "80d00ad5",
+                  "identifier": "6b7be756",
+                  "unknown_08": "d621ea56",
+                  "payload_reference_words_unresolved": [
+                    {
+                      "offset": 28,
+                      "word": "80d00ad6"
+                    },
+                    {
+                      "offset": 32,
+                      "word": "80d00ad7"
+                    }
+                  ],
+                  "payload_array_words_unresolved": [
+                    "80d00ad8",
+                    "80d00ad9",
+                    "80d00ada",
+                    "80d00adb",
+                    "80d00adc",
+                    "80d00add",
+                    "80d00ade",
+                    "80d00adf",
+                    "80d00ae0",
+                    "80d00ae1",
+                    "80d00ae2",
+                    "80d00ae3",
+                    "80d00ae4"
+                  ]
+                }
+              }
+            ],
+            "inputs": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "db9e22b4:5:43",
+      "name": "seq_wave_announce1",
+      "registry": "db9e22b4",
+      "index": 43,
+      "sequence_resource": "80d00aca",
+      "components": [
+        {
+          "index": 0,
+          "resource": "80aad783",
+          "layout": {
+            "initial_state": {
+              "offset": 60,
+              "schema": "8080080f"
+            },
+            "runtime": {
+              "offset": 80,
+              "schema": "80800660"
+            },
+            "definition": {
+              "offset": 148,
+              "schema": "80800617"
+            },
+            "interfaces": [
+              {
+                "offset": 80,
+                "schema": "80800660",
+                "unknown_08": 1
+              }
+            ]
+          },
+          "payload_unresolved": true
+        },
+        {
+          "index": 1,
+          "resource": "80d00acb",
+          "layout": {
+            "initial_state": {
+              "offset": 60,
+              "schema": "8080043f"
+            },
+            "runtime": {
+              "offset": 80,
+              "schema": "8080079a"
+            },
+            "definition": {
+              "offset": 832,
+              "schema": "80800610"
+            },
+            "interfaces": [
+              {
+                "offset": 80,
+                "schema": "8080079a",
+                "unknown_08": 65539
+              }
+            ]
+          },
+          "events": {
+            "triggers": [
+              {
+                "index": 0,
+                "offset": 1240,
+                "schema": "80800691",
+                "name_hash": "811c9dc5",
+                "dispatch_kind": 1,
+                "delay_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "duration_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "unknown_04": "ff00ffff",
+                "flags_08": "00000000",
+                "unknown_1d": "000000",
+                "children": [
+                  {
+                    "group": "one_shots",
+                    "index": 0,
+                    "unknown_01": 0
+                  }
+                ]
+              }
+            ],
+            "sustained": [],
+            "one_shots": [
+              {
+                "index": 0,
+                "offset": 1352,
+                "schema": "80801f00",
+                "name_hash": "811c9dc5",
+                "dispatch_kind": 2,
+                "delay_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "duration_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "unknown_04": "00000000",
+                "flags_08": "00000000",
+                "unknown_1d": "000000",
+                "audio_resource": "80d00acc",
+                "payload_unresolved": true,
+                "audio_descriptor": {
+                  "resource": "80d00acc",
+                  "identifier": "8f29e00a",
+                  "unknown_08": "811c9dc5",
+                  "payload_reference_words_unresolved": [
+                    {
+                      "offset": 28,
+                      "word": "80d00acd"
+                    },
+                    {
+                      "offset": 32,
+                      "word": "81657355"
+                    }
+                  ],
+                  "payload_array_words_unresolved": [
+                    "80d00acf",
+                    "80d00ad0",
+                    "80d00ad1"
+                  ]
+                }
+              }
+            ],
+            "inputs": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "db9e22b4:5:44",
+      "name": "seq_wave_announce2",
+      "registry": "db9e22b4",
+      "index": 44,
+      "sequence_resource": "80d00aca",
+      "components": [
+        {
+          "index": 0,
+          "resource": "80aad783",
+          "layout": {
+            "initial_state": {
+              "offset": 60,
+              "schema": "8080080f"
+            },
+            "runtime": {
+              "offset": 80,
+              "schema": "80800660"
+            },
+            "definition": {
+              "offset": 148,
+              "schema": "80800617"
+            },
+            "interfaces": [
+              {
+                "offset": 80,
+                "schema": "80800660",
+                "unknown_08": 1
+              }
+            ]
+          },
+          "payload_unresolved": true
+        },
+        {
+          "index": 1,
+          "resource": "80d00acb",
+          "layout": {
+            "initial_state": {
+              "offset": 60,
+              "schema": "8080043f"
+            },
+            "runtime": {
+              "offset": 80,
+              "schema": "8080079a"
+            },
+            "definition": {
+              "offset": 832,
+              "schema": "80800610"
+            },
+            "interfaces": [
+              {
+                "offset": 80,
+                "schema": "8080079a",
+                "unknown_08": 65539
+              }
+            ]
+          },
+          "events": {
+            "triggers": [
+              {
+                "index": 0,
+                "offset": 1240,
+                "schema": "80800691",
+                "name_hash": "811c9dc5",
+                "dispatch_kind": 1,
+                "delay_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "duration_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "unknown_04": "ff00ffff",
+                "flags_08": "00000000",
+                "unknown_1d": "000000",
+                "children": [
+                  {
+                    "group": "one_shots",
+                    "index": 0,
+                    "unknown_01": 0
+                  }
+                ]
+              }
+            ],
+            "sustained": [],
+            "one_shots": [
+              {
+                "index": 0,
+                "offset": 1352,
+                "schema": "80801f00",
+                "name_hash": "811c9dc5",
+                "dispatch_kind": 2,
+                "delay_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "duration_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "unknown_04": "00000000",
+                "flags_08": "00000000",
+                "unknown_1d": "000000",
+                "audio_resource": "80d00acc",
+                "payload_unresolved": true,
+                "audio_descriptor": {
+                  "resource": "80d00acc",
+                  "identifier": "8f29e00a",
+                  "unknown_08": "811c9dc5",
+                  "payload_reference_words_unresolved": [
+                    {
+                      "offset": 28,
+                      "word": "80d00acd"
+                    },
+                    {
+                      "offset": 32,
+                      "word": "81657355"
+                    }
+                  ],
+                  "payload_array_words_unresolved": [
+                    "80d00acf",
+                    "80d00ad0",
+                    "80d00ad1"
+                  ]
+                }
+              }
+            ],
+            "inputs": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "db9e22b4:5:45",
+      "name": "seq_wave_announce3",
+      "registry": "db9e22b4",
+      "index": 45,
+      "sequence_resource": "80d00aca",
+      "components": [
+        {
+          "index": 0,
+          "resource": "80aad783",
+          "layout": {
+            "initial_state": {
+              "offset": 60,
+              "schema": "8080080f"
+            },
+            "runtime": {
+              "offset": 80,
+              "schema": "80800660"
+            },
+            "definition": {
+              "offset": 148,
+              "schema": "80800617"
+            },
+            "interfaces": [
+              {
+                "offset": 80,
+                "schema": "80800660",
+                "unknown_08": 1
+              }
+            ]
+          },
+          "payload_unresolved": true
+        },
+        {
+          "index": 1,
+          "resource": "80d00acb",
+          "layout": {
+            "initial_state": {
+              "offset": 60,
+              "schema": "8080043f"
+            },
+            "runtime": {
+              "offset": 80,
+              "schema": "8080079a"
+            },
+            "definition": {
+              "offset": 832,
+              "schema": "80800610"
+            },
+            "interfaces": [
+              {
+                "offset": 80,
+                "schema": "8080079a",
+                "unknown_08": 65539
+              }
+            ]
+          },
+          "events": {
+            "triggers": [
+              {
+                "index": 0,
+                "offset": 1240,
+                "schema": "80800691",
+                "name_hash": "811c9dc5",
+                "dispatch_kind": 1,
+                "delay_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "duration_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "unknown_04": "ff00ffff",
+                "flags_08": "00000000",
+                "unknown_1d": "000000",
+                "children": [
+                  {
+                    "group": "one_shots",
+                    "index": 0,
+                    "unknown_01": 0
+                  }
+                ]
+              }
+            ],
+            "sustained": [],
+            "one_shots": [
+              {
+                "index": 0,
+                "offset": 1352,
+                "schema": "80801f00",
+                "name_hash": "811c9dc5",
+                "dispatch_kind": 2,
+                "delay_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "duration_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "unknown_04": "00000000",
+                "flags_08": "00000000",
+                "unknown_1d": "000000",
+                "audio_resource": "80d00acc",
+                "payload_unresolved": true,
+                "audio_descriptor": {
+                  "resource": "80d00acc",
+                  "identifier": "8f29e00a",
+                  "unknown_08": "811c9dc5",
+                  "payload_reference_words_unresolved": [
+                    {
+                      "offset": 28,
+                      "word": "80d00acd"
+                    },
+                    {
+                      "offset": 32,
+                      "word": "81657355"
+                    }
+                  ],
+                  "payload_array_words_unresolved": [
+                    "80d00acf",
+                    "80d00ad0",
+                    "80d00ad1"
+                  ]
+                }
+              }
+            ],
+            "inputs": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "f305afe6:5:37",
+      "registry": "f305afe6",
+      "index": 37,
+      "name": "seq_wave_announce1",
+      "catalog": "gardens-spire",
+      "scenario": "80d00058",
+      "sequence_resource": "80d00aca",
+      "scopes": [
+        {
+          "map_bubble": 28,
+          "state_index": 0,
+          "source_scene_public": false,
+          "resource_groups": [
+            2
+          ],
+          "global_placement": true,
+          "retained_in_selected_catalog": true,
+          "binding_definition_indices": [
+            0
+          ]
+        }
+      ],
+      "source_definitions": [
+        {
+          "object_tag": "80d006a5",
+          "object_sha256": "bb99ddb907b3d49756898f4599fae57f3860eee16c5810d5f53886c760882bde",
+          "config_tag": "80d006fe",
+          "config_sha256": "0d9b2991f6d6e31c398b5b34d8ef615bcfc0d8f887d892a085e2abfa25d3712d",
+          "descriptor_offset": 404,
+          "component_class": "808026b9",
+          "placed_tag": "80d006b1",
+          "placement_map": -1,
+          "placement_phase_hash": "811c9dc5",
+          "placement_phase_names": [],
+          "sequence_definition": {
+            "component_base": 404,
+            "resource_field_offset": 68,
+            "resource_tag": "80d00aca",
+            "duration_field_offset": 72,
+            "duration": 0.0,
+            "mode_field_offset": 84,
+            "mode": 0,
+            "semantics_evidence": "progress_logs/2026-09-17-sequence-clock-consumer.md",
+            "target_in_verified_cohort": false,
+            "target_class": null,
+            "target_sha256": null,
+            "resource_word": "80d00aca",
+            "reference_state": "tag_reference_outside_verified_cohort"
+          }
+        }
+      ],
+      "parameter_tables": [],
+      "components": [
+        {
+          "index": 0,
+          "resource": "80aad783",
+          "layout": {
+            "initial_state": {
+              "offset": 60,
+              "schema": "8080080f"
+            },
+            "runtime": {
+              "offset": 80,
+              "schema": "80800660"
+            },
+            "definition": {
+              "offset": 148,
+              "schema": "80800617"
+            },
+            "interfaces": [
+              {
+                "offset": 80,
+                "schema": "80800660",
+                "unknown_08": 1
+              }
+            ]
+          },
+          "payload_unresolved": true
+        },
+        {
+          "index": 1,
+          "resource": "80d00acb",
+          "layout": {
+            "initial_state": {
+              "offset": 60,
+              "schema": "8080043f"
+            },
+            "runtime": {
+              "offset": 80,
+              "schema": "8080079a"
+            },
+            "definition": {
+              "offset": 832,
+              "schema": "80800610"
+            },
+            "interfaces": [
+              {
+                "offset": 80,
+                "schema": "8080079a",
+                "unknown_08": 65539
+              }
+            ]
+          },
+          "events": {
+            "triggers": [
+              {
+                "index": 0,
+                "offset": 1240,
+                "schema": "80800691",
+                "name_hash": "811c9dc5",
+                "dispatch_kind": 1,
+                "delay_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "duration_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "unknown_04": "ff00ffff",
+                "flags_08": "00000000",
+                "unknown_1d": "000000",
+                "children": [
+                  {
+                    "group": "one_shots",
+                    "index": 0,
+                    "unknown_01": 0
+                  }
+                ]
+              }
+            ],
+            "sustained": [],
+            "one_shots": [
+              {
+                "index": 0,
+                "offset": 1352,
+                "schema": "80801f00",
+                "name_hash": "811c9dc5",
+                "dispatch_kind": 2,
+                "delay_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "duration_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "unknown_04": "00000000",
+                "flags_08": "00000000",
+                "unknown_1d": "000000",
+                "audio_resource": "80d00acc",
+                "payload_unresolved": true,
+                "audio_descriptor": {
+                  "resource": "80d00acc",
+                  "identifier": "8f29e00a",
+                  "unknown_08": "811c9dc5",
+                  "payload_reference_words_unresolved": [
+                    {
+                      "offset": 28,
+                      "word": "80d00acd"
+                    },
+                    {
+                      "offset": 32,
+                      "word": "81657355"
+                    }
+                  ],
+                  "payload_array_words_unresolved": [
+                    "80d00acf",
+                    "80d00ad0",
+                    "80d00ad1"
+                  ]
+                }
+              }
+            ],
+            "inputs": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "f305afe6:5:38",
+      "registry": "f305afe6",
+      "index": 38,
+      "name": "seq_ogreroar_close",
+      "catalog": "gardens-spire",
+      "scenario": "80d00058",
+      "sequence_resource": "80d00aca",
+      "scopes": [
+        {
+          "map_bubble": 28,
+          "state_index": 0,
+          "source_scene_public": false,
+          "resource_groups": [
+            2
+          ],
+          "global_placement": true,
+          "retained_in_selected_catalog": true,
+          "binding_definition_indices": [
+            0
+          ]
+        }
+      ],
+      "source_definitions": [
+        {
+          "object_tag": "80d006a5",
+          "object_sha256": "bb99ddb907b3d49756898f4599fae57f3860eee16c5810d5f53886c760882bde",
+          "config_tag": "80d006ff",
+          "config_sha256": "f4f387afaf4b0f1f85da1ae51203ece7ea2e97ae481eccad419d886b34df0dc1",
+          "descriptor_offset": 404,
+          "component_class": "808026b9",
+          "placed_tag": "80d006b2",
+          "placement_map": -1,
+          "placement_phase_hash": "811c9dc5",
+          "placement_phase_names": [],
+          "sequence_definition": {
+            "component_base": 404,
+            "resource_field_offset": 68,
+            "resource_tag": "80d00aca",
+            "duration_field_offset": 72,
+            "duration": 0.0,
+            "mode_field_offset": 84,
+            "mode": 0,
+            "semantics_evidence": "progress_logs/2026-09-17-sequence-clock-consumer.md",
+            "target_in_verified_cohort": false,
+            "target_class": null,
+            "target_sha256": null,
+            "resource_word": "80d00aca",
+            "reference_state": "tag_reference_outside_verified_cohort"
+          }
+        }
+      ],
+      "parameter_tables": [],
+      "components": [
+        {
+          "index": 0,
+          "resource": "80aad783",
+          "layout": {
+            "initial_state": {
+              "offset": 60,
+              "schema": "8080080f"
+            },
+            "runtime": {
+              "offset": 80,
+              "schema": "80800660"
+            },
+            "definition": {
+              "offset": 148,
+              "schema": "80800617"
+            },
+            "interfaces": [
+              {
+                "offset": 80,
+                "schema": "80800660",
+                "unknown_08": 1
+              }
+            ]
+          },
+          "payload_unresolved": true
+        },
+        {
+          "index": 1,
+          "resource": "80d00acb",
+          "layout": {
+            "initial_state": {
+              "offset": 60,
+              "schema": "8080043f"
+            },
+            "runtime": {
+              "offset": 80,
+              "schema": "8080079a"
+            },
+            "definition": {
+              "offset": 832,
+              "schema": "80800610"
+            },
+            "interfaces": [
+              {
+                "offset": 80,
+                "schema": "8080079a",
+                "unknown_08": 65539
+              }
+            ]
+          },
+          "events": {
+            "triggers": [
+              {
+                "index": 0,
+                "offset": 1240,
+                "schema": "80800691",
+                "name_hash": "811c9dc5",
+                "dispatch_kind": 1,
+                "delay_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "duration_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "unknown_04": "ff00ffff",
+                "flags_08": "00000000",
+                "unknown_1d": "000000",
+                "children": [
+                  {
+                    "group": "one_shots",
+                    "index": 0,
+                    "unknown_01": 0
+                  }
+                ]
+              }
+            ],
+            "sustained": [],
+            "one_shots": [
+              {
+                "index": 0,
+                "offset": 1352,
+                "schema": "80801f00",
+                "name_hash": "811c9dc5",
+                "dispatch_kind": 2,
+                "delay_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "duration_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "unknown_04": "00000000",
+                "flags_08": "00000000",
+                "unknown_1d": "000000",
+                "audio_resource": "80d00acc",
+                "payload_unresolved": true,
+                "audio_descriptor": {
+                  "resource": "80d00acc",
+                  "identifier": "8f29e00a",
+                  "unknown_08": "811c9dc5",
+                  "payload_reference_words_unresolved": [
+                    {
+                      "offset": 28,
+                      "word": "80d00acd"
+                    },
+                    {
+                      "offset": 32,
+                      "word": "81657355"
+                    }
+                  ],
+                  "payload_array_words_unresolved": [
+                    "80d00acf",
+                    "80d00ad0",
+                    "80d00ad1"
+                  ]
+                }
+              }
+            ],
+            "inputs": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "f305afe6:5:39",
+      "registry": "f305afe6",
+      "index": 39,
+      "name": "seq_wave_announce_drop1",
+      "catalog": "gardens-spire",
+      "scenario": "80d00058",
+      "sequence_resource": "80d00aca",
+      "scopes": [
+        {
+          "map_bubble": 28,
+          "state_index": 0,
+          "source_scene_public": false,
+          "resource_groups": [
+            2
+          ],
+          "global_placement": true,
+          "retained_in_selected_catalog": true,
+          "binding_definition_indices": [
+            0
+          ]
+        }
+      ],
+      "source_definitions": [
+        {
+          "object_tag": "80d006a5",
+          "object_sha256": "bb99ddb907b3d49756898f4599fae57f3860eee16c5810d5f53886c760882bde",
+          "config_tag": "80d00700",
+          "config_sha256": "80c3a05681e7e823d76593a2f849842affba07a14c44b1d76fe90637df393a8c",
+          "descriptor_offset": 404,
+          "component_class": "808026b9",
+          "placed_tag": "80d006b3",
+          "placement_map": -1,
+          "placement_phase_hash": "811c9dc5",
+          "placement_phase_names": [],
+          "sequence_definition": {
+            "component_base": 404,
+            "resource_field_offset": 68,
+            "resource_tag": "80d00aca",
+            "duration_field_offset": 72,
+            "duration": 0.0,
+            "mode_field_offset": 84,
+            "mode": 0,
+            "semantics_evidence": "progress_logs/2026-09-17-sequence-clock-consumer.md",
+            "target_in_verified_cohort": false,
+            "target_class": null,
+            "target_sha256": null,
+            "resource_word": "80d00aca",
+            "reference_state": "tag_reference_outside_verified_cohort"
+          }
+        }
+      ],
+      "parameter_tables": [],
+      "components": [
+        {
+          "index": 0,
+          "resource": "80aad783",
+          "layout": {
+            "initial_state": {
+              "offset": 60,
+              "schema": "8080080f"
+            },
+            "runtime": {
+              "offset": 80,
+              "schema": "80800660"
+            },
+            "definition": {
+              "offset": 148,
+              "schema": "80800617"
+            },
+            "interfaces": [
+              {
+                "offset": 80,
+                "schema": "80800660",
+                "unknown_08": 1
+              }
+            ]
+          },
+          "payload_unresolved": true
+        },
+        {
+          "index": 1,
+          "resource": "80d00acb",
+          "layout": {
+            "initial_state": {
+              "offset": 60,
+              "schema": "8080043f"
+            },
+            "runtime": {
+              "offset": 80,
+              "schema": "8080079a"
+            },
+            "definition": {
+              "offset": 832,
+              "schema": "80800610"
+            },
+            "interfaces": [
+              {
+                "offset": 80,
+                "schema": "8080079a",
+                "unknown_08": 65539
+              }
+            ]
+          },
+          "events": {
+            "triggers": [
+              {
+                "index": 0,
+                "offset": 1240,
+                "schema": "80800691",
+                "name_hash": "811c9dc5",
+                "dispatch_kind": 1,
+                "delay_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "duration_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "unknown_04": "ff00ffff",
+                "flags_08": "00000000",
+                "unknown_1d": "000000",
+                "children": [
+                  {
+                    "group": "one_shots",
+                    "index": 0,
+                    "unknown_01": 0
+                  }
+                ]
+              }
+            ],
+            "sustained": [],
+            "one_shots": [
+              {
+                "index": 0,
+                "offset": 1352,
+                "schema": "80801f00",
+                "name_hash": "811c9dc5",
+                "dispatch_kind": 2,
+                "delay_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "duration_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "unknown_04": "00000000",
+                "flags_08": "00000000",
+                "unknown_1d": "000000",
+                "audio_resource": "80d00acc",
+                "payload_unresolved": true,
+                "audio_descriptor": {
+                  "resource": "80d00acc",
+                  "identifier": "8f29e00a",
+                  "unknown_08": "811c9dc5",
+                  "payload_reference_words_unresolved": [
+                    {
+                      "offset": 28,
+                      "word": "80d00acd"
+                    },
+                    {
+                      "offset": 32,
+                      "word": "81657355"
+                    }
+                  ],
+                  "payload_array_words_unresolved": [
+                    "80d00acf",
+                    "80d00ad0",
+                    "80d00ad1"
+                  ]
+                }
+              }
+            ],
+            "inputs": []
+          }
+        }
+      ]
+    },
+    {
+      "key": "f305afe6:5:40",
+      "registry": "f305afe6",
+      "index": 40,
+      "name": "seq_wave_announce_drop2",
+      "catalog": "gardens-spire",
+      "scenario": "80d00058",
+      "sequence_resource": "80d00aca",
+      "scopes": [
+        {
+          "map_bubble": 28,
+          "state_index": 0,
+          "source_scene_public": false,
+          "resource_groups": [
+            2
+          ],
+          "global_placement": true,
+          "retained_in_selected_catalog": true,
+          "binding_definition_indices": [
+            0
+          ]
+        }
+      ],
+      "source_definitions": [
+        {
+          "object_tag": "80d006a5",
+          "object_sha256": "bb99ddb907b3d49756898f4599fae57f3860eee16c5810d5f53886c760882bde",
+          "config_tag": "80d00701",
+          "config_sha256": "35d594e1fff90c68184a8cb18e0fc256959a990ebd48c530222d31fd2098c6bd",
+          "descriptor_offset": 404,
+          "component_class": "808026b9",
+          "placed_tag": "80d006b4",
+          "placement_map": -1,
+          "placement_phase_hash": "811c9dc5",
+          "placement_phase_names": [],
+          "sequence_definition": {
+            "component_base": 404,
+            "resource_field_offset": 68,
+            "resource_tag": "80d00aca",
+            "duration_field_offset": 72,
+            "duration": 0.0,
+            "mode_field_offset": 84,
+            "mode": 0,
+            "semantics_evidence": "progress_logs/2026-09-17-sequence-clock-consumer.md",
+            "target_in_verified_cohort": false,
+            "target_class": null,
+            "target_sha256": null,
+            "resource_word": "80d00aca",
+            "reference_state": "tag_reference_outside_verified_cohort"
+          }
+        }
+      ],
+      "parameter_tables": [],
+      "components": [
+        {
+          "index": 0,
+          "resource": "80aad783",
+          "layout": {
+            "initial_state": {
+              "offset": 60,
+              "schema": "8080080f"
+            },
+            "runtime": {
+              "offset": 80,
+              "schema": "80800660"
+            },
+            "definition": {
+              "offset": 148,
+              "schema": "80800617"
+            },
+            "interfaces": [
+              {
+                "offset": 80,
+                "schema": "80800660",
+                "unknown_08": 1
+              }
+            ]
+          },
+          "payload_unresolved": true
+        },
+        {
+          "index": 1,
+          "resource": "80d00acb",
+          "layout": {
+            "initial_state": {
+              "offset": 60,
+              "schema": "8080043f"
+            },
+            "runtime": {
+              "offset": 80,
+              "schema": "8080079a"
+            },
+            "definition": {
+              "offset": 832,
+              "schema": "80800610"
+            },
+            "interfaces": [
+              {
+                "offset": 80,
+                "schema": "8080079a",
+                "unknown_08": 65539
+              }
+            ]
+          },
+          "events": {
+            "triggers": [
+              {
+                "index": 0,
+                "offset": 1240,
+                "schema": "80800691",
+                "name_hash": "811c9dc5",
+                "dispatch_kind": 1,
+                "delay_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "duration_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "unknown_04": "ff00ffff",
+                "flags_08": "00000000",
+                "unknown_1d": "000000",
+                "children": [
+                  {
+                    "group": "one_shots",
+                    "index": 0,
+                    "unknown_01": 0
+                  }
+                ]
+              }
+            ],
+            "sustained": [],
+            "one_shots": [
+              {
+                "index": 0,
+                "offset": 1352,
+                "schema": "80801f00",
+                "name_hash": "811c9dc5",
+                "dispatch_kind": 2,
+                "delay_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "duration_seconds": [
+                  0.0,
+                  0.0
+                ],
+                "unknown_04": "00000000",
+                "flags_08": "00000000",
+                "unknown_1d": "000000",
+                "audio_resource": "80d00acc",
+                "payload_unresolved": true,
+                "audio_descriptor": {
+                  "resource": "80d00acc",
+                  "identifier": "8f29e00a",
+                  "unknown_08": "811c9dc5",
+                  "payload_reference_words_unresolved": [
+                    {
+                      "offset": 28,
+                      "word": "80d00acd"
+                    },
+                    {
+                      "offset": 32,
+                      "word": "81657355"
+                    }
+                  ],
+                  "payload_array_words_unresolved": [
+                    "80d00acf",
+                    "80d00ad0",
+                    "80d00ad1"
+                  ]
+                }
+              }
+            ],
+            "inputs": []
+          }
+        }
+      ]
+    }
+  ],
+  "cohorts": {
+    "sq_wave_1_b": {
+      "key": "db9e22b4:1:12",
+      "counts": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "record_id": "c24:f56860:o182178:r5",
+      "frame": 56860,
+      "capture_time_us": 1785481747458546
+    },
+    "sq_wave_2_a": {
+      "key": "db9e22b4:1:13",
+      "counts": [
+        2,
+        2
+      ],
+      "record_id": "c24:f57203:o198124:r0",
+      "frame": 57203,
+      "capture_time_us": 1785481789764565
+    },
+    "sq_wave_2_b": {
+      "key": "db9e22b4:1:14",
+      "counts": [
+        1,
+        3
+      ],
+      "record_id": "c24:f57203:o198124:r1",
+      "frame": 57203,
+      "capture_time_us": 1785481789764565
+    },
+    "sq_wave_3_a": {
+      "key": "db9e22b4:1:15",
+      "counts": [
+        2,
+        2
+      ],
+      "record_id": "c24:f57541:o218723:r0",
+      "frame": 57541,
+      "capture_time_us": 1785481851459433
+    },
+    "sq_wave_3_b": {
+      "key": "db9e22b4:1:16",
+      "counts": [
+        1,
+        1,
+        2
+      ],
+      "record_id": "c24:f57541:o218723:r1",
+      "frame": 57541,
+      "capture_time_us": 1785481851459433
+    },
+    "sq_miniboss": {
+      "key": "db9e22b4:1:17",
+      "counts": [
+        1
+      ],
+      "record_id": "c24:f58018:o258284:r0",
+      "frame": 58018,
+      "capture_time_us": 1785481945865546
+    },
+    "sq_miniboss_backup": {
+      "key": "db9e22b4:1:18",
+      "counts": [
+        1,
+        1
+      ],
+      "record_id": "c24:f58018:o258284:r1",
+      "frame": 58018,
+      "capture_time_us": 1785481945865546
+    },
+    "sq_bridge_b_a": {
+      "key": "f305afe6:1:12",
+      "frame": 58455,
+      "capture_time_us": 1785482038760655,
+      "counts": [
+        3
+      ],
+      "record_id": "c24:f58455:o301422:r2"
+    },
+    "sq_lastline": {
+      "key": "f305afe6:1:15",
+      "frame": 58455,
+      "capture_time_us": 1785482038760655,
+      "counts": [
+        2,
+        2
+      ],
+      "record_id": "c24:f58455:o301422:r3"
+    },
+    "sq_lastline_top_a": {
+      "key": "f305afe6:1:16",
+      "frame": 58511,
+      "capture_time_us": 1785482045665440,
+      "counts": [
+        1
+      ],
+      "record_id": "c24:f58511:o302708:r1"
+    },
+    "sq_bridge_b_b": {
+      "key": "f305afe6:1:13",
+      "frame": 58961,
+      "capture_time_us": 1785482096457028,
+      "counts": [
+        3
+      ],
+      "record_id": "c24:f58961:o315972:r0"
+    },
+    "sq_preboss1": {
+      "key": "f305afe6:1:19",
+      "frame": 59232,
+      "capture_time_us": 1785482139757806,
+      "counts": [
+        3
+      ],
+      "record_id": "c24:f59232:o324192:r0"
+    },
+    "sq_preboss2": {
+      "key": "f305afe6:1:20",
+      "frame": 59232,
+      "capture_time_us": 1785482139757806,
+      "counts": [
+        1,
+        1,
+        2
+      ],
+      "record_id": "c24:f59232:o324192:r1"
+    },
+    "sq_bridge_b_c": {
+      "key": "f305afe6:1:14",
+      "frame": 59232,
+      "capture_time_us": 1785482139757806,
+      "counts": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "record_id": "c24:f59232:o324314:r0"
+    },
+    "sq_boss_intro": {
+      "key": "f305afe6:1:27",
+      "frame": 59965,
+      "capture_time_us": 1785482287755633,
+      "counts": [
+        2,
+        2
+      ],
+      "record_id": "c24:f59965:o347100:r0"
+    },
+    "sq_boss_wave_a": {
+      "key": "f305afe6:1:29",
+      "frame": 60127,
+      "capture_time_us": 1785482311763990,
+      "counts": [
+        3,
+        1
+      ],
+      "record_id": "c24:f60127:o351622:r1"
+    },
+    "sq_boss_wave_b": {
+      "key": "f305afe6:1:30",
+      "frame": 60516,
+      "capture_time_us": 1785482363151004,
+      "counts": [
+        3,
+        1
+      ],
+      "record_id": "c24:f60516:o361079:r0"
+    },
+    "sq_boss_reinforce": {
+      "key": "f305afe6:1:28",
+      "frame": 60598,
+      "capture_time_us": 1785482374756839,
+      "counts": [
+        2
+      ],
+      "record_id": "c24:f60598:o362863:r0"
+    }
+  },
+  "source_groups": [
+    {
+      "registry": "db9e22b4",
+      "name": "sq_wave_1_a",
+      "definition_tag": "80d00660"
+    },
+    {
+      "registry": "db9e22b4",
+      "name": "sq_wave_1_b",
+      "definition_tag": "80d00661"
+    },
+    {
+      "registry": "db9e22b4",
+      "name": "sq_wave_2_a",
+      "definition_tag": "80d00662"
+    },
+    {
+      "registry": "db9e22b4",
+      "name": "sq_wave_2_b",
+      "definition_tag": "80d00663"
+    },
+    {
+      "registry": "db9e22b4",
+      "name": "sq_wave_3_a",
+      "definition_tag": "80d00664"
+    },
+    {
+      "registry": "db9e22b4",
+      "name": "sq_wave_3_b",
+      "definition_tag": "80d00665"
+    },
+    {
+      "registry": "db9e22b4",
+      "name": "sq_miniboss",
+      "definition_tag": "80d00666"
+    },
+    {
+      "registry": "db9e22b4",
+      "name": "sq_miniboss_backup",
+      "definition_tag": "80d00667"
+    },
+    {
+      "registry": "db9e22b4",
+      "name": "sq_miniboss_backup2",
+      "definition_tag": "80d00668"
+    },
+    {
+      "registry": "db9e22b4",
+      "name": "sq_exit_a",
+      "definition_tag": "80d00669"
+    },
+    {
+      "registry": "db9e22b4",
+      "name": "sq_exit_b",
+      "definition_tag": "80d0066a"
+    },
+    {
+      "registry": "f305afe6",
+      "name": "sq_start",
+      "definition_tag": "80d00747"
+    },
+    {
+      "registry": "f305afe6",
+      "name": "sq_bridge_a_a",
+      "definition_tag": "80d00748"
+    },
+    {
+      "registry": "f305afe6",
+      "name": "sq_bridge_a_b",
+      "definition_tag": "80d0074a"
+    },
+    {
+      "registry": "f305afe6",
+      "name": "sq_bridge_b_a",
+      "definition_tag": "80d00754"
+    },
+    {
+      "registry": "f305afe6",
+      "name": "sq_bridge_b_b",
+      "definition_tag": "80d0075b"
+    },
+    {
+      "registry": "f305afe6",
+      "name": "sq_bridge_b_c",
+      "definition_tag": "80d0075c"
+    },
+    {
+      "registry": "f305afe6",
+      "name": "sq_lastline",
+      "definition_tag": "80d0075d"
+    },
+    {
+      "registry": "f305afe6",
+      "name": "sq_lastline_top_a",
+      "definition_tag": "80d0075e"
+    },
+    {
+      "registry": "f305afe6",
+      "name": "sq_lastline_top_b",
+      "definition_tag": "80d0075f"
+    },
+    {
+      "registry": "f305afe6",
+      "name": "sq_lastline_sniper",
+      "definition_tag": "80d00760"
+    },
+    {
+      "registry": "f305afe6",
+      "name": "sq_preboss1",
+      "definition_tag": "80d00761"
+    },
+    {
+      "registry": "f305afe6",
+      "name": "sq_preboss2",
+      "definition_tag": "80d00762"
+    },
+    {
+      "registry": "f305afe6",
+      "name": "sq_preboss3",
+      "definition_tag": "80d007b4"
+    },
+    {
+      "registry": "f305afe6",
+      "name": "sq_preboss4",
+      "definition_tag": "80d007b5"
+    },
+    {
+      "registry": "f305afe6",
+      "name": "sq_preboss5",
+      "definition_tag": "80d007ba"
+    },
+    {
+      "registry": "f305afe6",
+      "name": "sq_preboss6",
+      "definition_tag": "80d007bb"
+    },
+    {
+      "registry": "f305afe6",
+      "name": "sq_boss",
+      "definition_tag": "80d007bc"
+    },
+    {
+      "registry": "f305afe6",
+      "name": "sq_boss_intro",
+      "definition_tag": "80d007bd"
+    },
+    {
+      "registry": "f305afe6",
+      "name": "sq_boss_reinforce",
+      "definition_tag": "80d007be"
+    },
+    {
+      "registry": "f305afe6",
+      "name": "sq_boss_wave_a",
+      "definition_tag": "80d007bf"
+    },
+    {
+      "registry": "f305afe6",
+      "name": "sq_boss_wave_b",
+      "definition_tag": "80d007c0"
+    },
+    {
+      "registry": "f305afe6",
+      "name": "sq_dropship",
+      "definition_tag": "80d007c1"
+    },
+    {
+      "registry": "f305afe6",
+      "name": "sq_dropship_c1",
+      "definition_tag": "80d007c2"
+    },
+    {
+      "registry": "f305afe6",
+      "name": "sq_dropship_c2",
+      "definition_tag": "80d007c3"
+    }
+  ],
+  "trigger_inputs": [
+    {
+      "capture_time_us": 1785482018920963,
+      "frame": 58392,
+      "trigger": {
+        "Header": {
+          "Serial": 401204396,
+          "Subject": {
+            "Kind": 1,
+            "Key": 2305843009464524488
+          }
+        },
+        "Player": {
+          "CharacterKey": 2305843009464524488,
+          "Team": 0,
+          "Unknown10": 265218643576436,
+          "Unknown18": 6875414275598475518,
+          "Unknown20": false,
+          "Unknown21": 1,
+          "Unknown22": 0
+        },
+        "Sensor": {
+          "Registry": 869052656,
+          "Family": 29,
+          "Index": 50
+        },
+        "Unknown48": 2166136261
+      },
+      "original_inputs": [
+        {
+          "frame": 58392,
+          "capture_time_us": 1785482018920963,
+          "kind": 18,
+          "schema_hex": "0d348622fd3c9588800000003bcd7b20800000003bcd7b2030000f1370709c6745f6a60db2cb260fe24cf32c3c0f4019408e4ee280",
+          "inner_hex": "000000000d348622fd3c9588800000003bcd7b20800000003bcd7b2030000f1370709c6745f6a60db2cb260fe24cf32c3c0f4019408e4ee280",
+          "inner_sha256": "bb13cb8cd1fbcb48b5251a05a53e121720f8e8fff3c12172812b026352a0bdf9"
+        },
+        {
+          "frame": 58392,
+          "capture_time_us": 1785482018920963,
+          "kind": 18,
+          "schema_hex": "0d348622fd3c95a8800000003bcd7b20800000003bcd7b2030000f1370709c6745f6a60db2cb260fe27cc16bf98f401bc08e4ee280",
+          "inner_hex": "000000000d348622fd3c95a8800000003bcd7b20800000003bcd7b2030000f1370709c6745f6a60db2cb260fe27cc16bf98f401bc08e4ee280",
+          "inner_sha256": "e1518e2a42b4812ca37acf70de312327eaf4bbeed95534e5719660660579f01c"
+        }
+      ]
+    },
+    {
+      "capture_time_us": 1785482018920963,
+      "frame": 58392,
+      "trigger": {
+        "Header": {
+          "Serial": 401204397,
+          "Subject": {
+            "Kind": 1,
+            "Key": 2305843009464524488
+          }
+        },
+        "Player": {
+          "CharacterKey": 2305843009464524488,
+          "Team": 0,
+          "Unknown10": 265218643576436,
+          "Unknown18": 6875414275598475518,
+          "Unknown20": false,
+          "Unknown21": 1,
+          "Unknown22": 0
+        },
+        "Sensor": {
+          "Registry": 4077236198,
+          "Family": 29,
+          "Index": 55
+        },
+        "Unknown48": 2166136261
+      },
+      "original_inputs": [
+        {
+          "frame": 58392,
+          "capture_time_us": 1785482018920963,
+          "kind": 18,
+          "schema_hex": "0d348622fd3c9588800000003bcd7b20800000003bcd7b2030000f1370709c6745f6a60db2cb260fe24cf32c3c0f4019408e4ee280",
+          "inner_hex": "000000000d348622fd3c9588800000003bcd7b20800000003bcd7b2030000f1370709c6745f6a60db2cb260fe24cf32c3c0f4019408e4ee280",
+          "inner_sha256": "bb13cb8cd1fbcb48b5251a05a53e121720f8e8fff3c12172812b026352a0bdf9"
+        },
+        {
+          "frame": 58392,
+          "capture_time_us": 1785482018920963,
+          "kind": 18,
+          "schema_hex": "0d348622fd3c95a8800000003bcd7b20800000003bcd7b2030000f1370709c6745f6a60db2cb260fe27cc16bf98f401bc08e4ee280",
+          "inner_hex": "000000000d348622fd3c95a8800000003bcd7b20800000003bcd7b2030000f1370709c6745f6a60db2cb260fe27cc16bf98f401bc08e4ee280",
+          "inner_sha256": "e1518e2a42b4812ca37acf70de312327eaf4bbeed95534e5719660660579f01c"
+        }
+      ]
+    },
+    {
+      "capture_time_us": 1785482028629937,
+      "frame": 58426,
+      "trigger": {
+        "Header": {
+          "Serial": 401204398,
+          "Subject": {
+            "Kind": 1,
+            "Key": 2305843009464524488
+          }
+        },
+        "Player": {
+          "CharacterKey": 2305843009464524488,
+          "Team": 0,
+          "Unknown10": 265218643576436,
+          "Unknown18": 6875414275598475518,
+          "Unknown20": false,
+          "Unknown21": 1,
+          "Unknown22": 0
+        },
+        "Sensor": {
+          "Registry": 4077236198,
+          "Family": 29,
+          "Index": 47
+        },
+        "Unknown48": 2166136261
+      },
+      "original_inputs": [
+        {
+          "frame": 58426,
+          "capture_time_us": 1785482028629937,
+          "kind": 18,
+          "schema_hex": "0d348622fd3c95c8800000003bcd7b20800000003bcd7b2030000f1370709c6745f6a60db2cb260fe27cc16bf98f4017c08e4ee280",
+          "inner_hex": "000000000d348622fd3c95c8800000003bcd7b20800000003bcd7b2030000f1370709c6745f6a60db2cb260fe27cc16bf98f4017c08e4ee280",
+          "inner_sha256": "d529d9f6d10b924da57f55f7cf113f1b842ed4874fa910c7477298141e292841"
+        }
+      ]
+    },
+    {
+      "capture_time_us": 1785482034301338,
+      "frame": 58440,
+      "trigger": {
+        "Header": {
+          "Serial": 401204399,
+          "Subject": {
+            "Kind": 1,
+            "Key": 2305843009464524488
+          }
+        },
+        "Player": {
+          "CharacterKey": 2305843009464524488,
+          "Team": 0,
+          "Unknown10": 265218643576436,
+          "Unknown18": 6875414275598475518,
+          "Unknown20": false,
+          "Unknown21": 1,
+          "Unknown22": 0
+        },
+        "Sensor": {
+          "Registry": 4077236198,
+          "Family": 29,
+          "Index": 52
+        },
+        "Unknown48": 2166136261
+      },
+      "original_inputs": [
+        {
+          "frame": 58440,
+          "capture_time_us": 1785482034301338,
+          "kind": 18,
+          "schema_hex": "0d348622fd3c95e8800000003bcd7b20800000003bcd7b2030000f1370709c6745f6a60db2cb260fe27cc16bf98f401a408e4ee280",
+          "inner_hex": "000000000d348622fd3c95e8800000003bcd7b20800000003bcd7b2030000f1370709c6745f6a60db2cb260fe27cc16bf98f401a408e4ee280",
+          "inner_sha256": "f35867f47652a1b2a34704c9b121f2d23e1c5ad81a7ee05e63334cc1083af8f3"
+        }
+      ]
+    },
+    {
+      "capture_time_us": 1785482037805004,
+      "frame": 58453,
+      "trigger": {
+        "Header": {
+          "Serial": 401204400,
+          "Subject": {
+            "Kind": 1,
+            "Key": 2305843009464524488
+          }
+        },
+        "Player": {
+          "CharacterKey": 2305843009464524488,
+          "Team": 0,
+          "Unknown10": 265218643576436,
+          "Unknown18": 6875414275598475518,
+          "Unknown20": false,
+          "Unknown21": 1,
+          "Unknown22": 0
+        },
+        "Sensor": {
+          "Registry": 4077236198,
+          "Family": 29,
+          "Index": 49
+        },
+        "Unknown48": 2166136261
+      },
+      "original_inputs": [
+        {
+          "frame": 58453,
+          "capture_time_us": 1785482037805004,
+          "kind": 18,
+          "schema_hex": "0d348622fd3c9608800000003bcd7b20800000003bcd7b2030000f1370709c6745f6a60db2cb260fe27cc16bf98f4018c08e4ee280",
+          "inner_hex": "000000000d348622fd3c9608800000003bcd7b20800000003bcd7b2030000f1370709c6745f6a60db2cb260fe27cc16bf98f4018c08e4ee280",
+          "inner_sha256": "7ca3efac213305b16004e9df0b5604927a68cf38647ce56d44a47c6b7f5e9921"
+        }
+      ]
+    },
+    {
+      "capture_time_us": 1785482040276202,
+      "frame": 58468,
+      "trigger": {
+        "Header": {
+          "Serial": 401204401,
+          "Subject": {
+            "Kind": 1,
+            "Key": 2305843009464524488
+          }
+        },
+        "Player": {
+          "CharacterKey": 2305843009464524488,
+          "Team": 0,
+          "Unknown10": 265218643576436,
+          "Unknown18": 6875414275598475518,
+          "Unknown20": false,
+          "Unknown21": 1,
+          "Unknown22": 0
+        },
+        "Sensor": {
+          "Registry": 4077236198,
+          "Family": 29,
+          "Index": 48
+        },
+        "Unknown48": 2166136261
+      },
+      "original_inputs": [
+        {
+          "frame": 58468,
+          "capture_time_us": 1785482040276202,
+          "kind": 18,
+          "schema_hex": "0d348622fd3c9628800000003bcd7b20800000003bcd7b2030000f1370709c6745f6a60db2cb260fe27cc16bf98f4018408e4ee280",
+          "inner_hex": "000000000d348622fd3c9628800000003bcd7b20800000003bcd7b2030000f1370709c6745f6a60db2cb260fe27cc16bf98f4018408e4ee280",
+          "inner_sha256": "4b8caa8a925463af6e6b09a7997e933154e1ed0b68ef053125cf50fda68a0f65"
+        }
+      ]
+    },
+    {
+      "capture_time_us": 1785482096382718,
+      "frame": 58960,
+      "trigger": {
+        "Header": {
+          "Serial": 401204424,
+          "Subject": {
+            "Kind": 1,
+            "Key": 2305843009464524488
+          }
+        },
+        "Player": {
+          "CharacterKey": 2305843009464524488,
+          "Team": 0,
+          "Unknown10": 265218643576436,
+          "Unknown18": 6875414275598475518,
+          "Unknown20": false,
+          "Unknown21": 1,
+          "Unknown22": 0
+        },
+        "Sensor": {
+          "Registry": 4077236198,
+          "Family": 29,
+          "Index": 53
+        },
+        "Unknown48": 2166136261
+      },
+      "original_inputs": [
+        {
+          "frame": 58960,
+          "capture_time_us": 1785482096382718,
+          "kind": 18,
+          "schema_hex": "0d348622fd3c9908800000003bcd7b20800000003bcd7b2030000f1370709c6745f6a60db2cb260fe27cc16bf98f401ac08e4ee280",
+          "inner_hex": "000000000d348622fd3c9908800000003bcd7b20800000003bcd7b2030000f1370709c6745f6a60db2cb260fe27cc16bf98f401ac08e4ee280",
+          "inner_sha256": "afad14b875c70f406612760aae874901a3a435a235db51700835aa275725dddc"
+        }
+      ]
+    },
+    {
+      "capture_time_us": 1785482138458891,
+      "frame": 59227,
+      "trigger": {
+        "Header": {
+          "Serial": 401204434,
+          "Subject": {
+            "Kind": 1,
+            "Key": 2305843009464524488
+          }
+        },
+        "Player": {
+          "CharacterKey": 2305843009464524488,
+          "Team": 0,
+          "Unknown10": 265218643576436,
+          "Unknown18": 6875414275598475518,
+          "Unknown20": false,
+          "Unknown21": 1,
+          "Unknown22": 0
+        },
+        "Sensor": {
+          "Registry": 4077236198,
+          "Family": 29,
+          "Index": 50
+        },
+        "Unknown48": 2166136261
+      },
+      "original_inputs": [
+        {
+          "frame": 59227,
+          "capture_time_us": 1785482138458891,
+          "kind": 18,
+          "schema_hex": "0d348622fd3c9a48800000003bcd7b20800000003bcd7b2030000f1370709c6745f6a60db2cb260fe27cc16bf98f4019408e4ee280",
+          "inner_hex": "000000000d348622fd3c9a48800000003bcd7b20800000003bcd7b2030000f1370709c6745f6a60db2cb260fe27cc16bf98f4019408e4ee280",
+          "inner_sha256": "ccb955f1542e42f41ca8c6a0b48c4545fc938c8e7958333397fe55826171b126"
+        }
+      ]
+    },
+    {
+      "capture_time_us": 1785482139326955,
+      "frame": 59229,
+      "trigger": {
+        "Header": {
+          "Serial": 401204435,
+          "Subject": {
+            "Kind": 1,
+            "Key": 2305843009464524488
+          }
+        },
+        "Player": {
+          "CharacterKey": 2305843009464524488,
+          "Team": 0,
+          "Unknown10": 265218643576436,
+          "Unknown18": 6875414275598475518,
+          "Unknown20": false,
+          "Unknown21": 1,
+          "Unknown22": 0
+        },
+        "Sensor": {
+          "Registry": 4077236198,
+          "Family": 29,
+          "Index": 54
+        },
+        "Unknown48": 2166136261
+      },
+      "original_inputs": [
+        {
+          "frame": 59229,
+          "capture_time_us": 1785482139326955,
+          "kind": 18,
+          "schema_hex": "0d348622fd3c9a68800000003bcd7b20800000003bcd7b2030000f1370709c6745f6a60db2cb260fe27cc16bf98f401b408e4ee280",
+          "inner_hex": "000000000d348622fd3c9a68800000003bcd7b20800000003bcd7b2030000f1370709c6745f6a60db2cb260fe27cc16bf98f401b408e4ee280",
+          "inner_sha256": "e7f085a7af81c4fdb8bd25aa669e9ca4d6c257ea328cbea1a7b2d8ebcafdf674"
+        }
+      ]
+    },
+    {
+      "capture_time_us": 1785482181169179,
+      "frame": 59476,
+      "trigger": {
+        "Header": {
+          "Serial": 401204449,
+          "Subject": {
+            "Kind": 1,
+            "Key": 2305843009464524488
+          }
+        },
+        "Player": {
+          "CharacterKey": 2305843009464524488,
+          "Team": 0,
+          "Unknown10": 265218643576436,
+          "Unknown18": 6875414275598475518,
+          "Unknown20": false,
+          "Unknown21": 1,
+          "Unknown22": 0
+        },
+        "Sensor": {
+          "Registry": 869052656,
+          "Family": 29,
+          "Index": 51
+        },
+        "Unknown48": 2166136261
+      },
+      "original_inputs": [
+        {
+          "frame": 59476,
+          "capture_time_us": 1785482181169179,
+          "kind": 18,
+          "schema_hex": "0d348622fd3c9c28800000003bcd7b20800000003bcd7b2030000f1370709c6745f6a60db2cb260fe24cf32c3c0f4019c08e4ee280",
+          "inner_hex": "000000000d348622fd3c9c28800000003bcd7b20800000003bcd7b2030000f1370709c6745f6a60db2cb260fe24cf32c3c0f4019c08e4ee280",
+          "inner_sha256": "3ca84e242267ce51ef549a079be4c5038b19a7024e75100b05d392bf9758f6a2"
+        }
+      ]
+    },
+    {
+      "capture_time_us": 1785482202892373,
+      "frame": 59652,
+      "trigger": {
+        "Header": {
+          "Serial": 401204454,
+          "Subject": {
+            "Kind": 1,
+            "Key": 2305843009464524488
+          }
+        },
+        "Player": {
+          "CharacterKey": 2305843009464524488,
+          "Team": 0,
+          "Unknown10": 265218643576436,
+          "Unknown18": 6875414275598475518,
+          "Unknown20": false,
+          "Unknown21": 1,
+          "Unknown22": 0
+        },
+        "Sensor": {
+          "Registry": 4077236198,
+          "Family": 29,
+          "Index": 51
+        },
+        "Unknown48": 2166136261
+      },
+      "original_inputs": [
+        {
+          "frame": 59652,
+          "capture_time_us": 1785482202892373,
+          "kind": 18,
+          "schema_hex": "0d348622fd3c9cc8800000003bcd7b20800000003bcd7b2030000f1370709c6745f6a60db2cb260fe27cc16bf98f4019c08e4ee280",
+          "inner_hex": "000000000d348622fd3c9cc8800000003bcd7b20800000003bcd7b2030000f1370709c6745f6a60db2cb260fe27cc16bf98f4019c08e4ee280",
+          "inner_sha256": "881d1702b3c4fdda4c4d8dd3f0ec0202c5df59fc74c0f0eb3abc9523a357f82b"
+        }
+      ]
+    }
+  ],
+  "source_local_sequences": [
+    {
+      "id": "c24:f58455:o301422",
+      "frame": 58455,
+      "capture_time_us": 1785482038760655,
+      "key": "f305afe6:5:37",
+      "state": {
+        "start_tick": 5809,
+        "marker": 0,
+        "arguments": [],
+        "source": {
+          "registry": "f305afe6",
+          "family": 44,
+          "index": 112
+        }
+      },
+      "reset": true,
+      "record": {
+        "key": "f305afe6",
+        "variant": 5,
+        "index": 37,
+        "bits": 99,
+        "sha256": "8c08d9fd2af8f04de69a5d279d3fab2e23e2352335e3f98bbddea713c300ced2",
+        "payload_hex": "e00005ac400f305afe65b00e00"
+      }
+    },
+    {
+      "id": "c24:f59985:o347307",
+      "frame": 59985,
+      "capture_time_us": 1785482293060627,
+      "key": "f305afe6:5:38",
+      "state": {
+        "start_tick": 8352,
+        "marker": 0,
+        "arguments": [],
+        "source": {
+          "registry": "f305afe6",
+          "family": 44,
+          "index": 113
+        }
+      },
+      "reset": true,
+      "record": {
+        "key": "f305afe6",
+        "variant": 5,
+        "index": 38,
+        "bits": 99,
+        "sha256": "f29c1c9df6134f5e30e6cb938a325ceba1be47f8efd8b99b4bbff1490587840f",
+        "payload_hex": "e0000828000f305afe65b00e20"
+      }
+    },
+    {
+      "id": "c24:f60127:o351622",
+      "frame": 60127,
+      "capture_time_us": 1785482311763990,
+      "key": "f305afe6:5:39",
+      "state": {
+        "start_tick": 8542,
+        "marker": 0,
+        "arguments": [],
+        "source": {
+          "registry": "f305afe6",
+          "family": 44,
+          "index": 114
+        }
+      },
+      "reset": true,
+      "record": {
+        "key": "f305afe6",
+        "variant": 5,
+        "index": 39,
+        "bits": 99,
+        "sha256": "13810960ed9b7a40c449278adf93479880468c8263c4949d915dd23c9886a5f9",
+        "payload_hex": "e0000857800f305afe65b00e40"
+      }
+    },
+    {
+      "id": "c24:f60516:o361079",
+      "frame": 60516,
+      "capture_time_us": 1785482363151004,
+      "key": "f305afe6:5:40",
+      "state": {
+        "start_tick": 9054,
+        "marker": 0,
+        "arguments": [],
+        "source": {
+          "registry": "f305afe6",
+          "family": 44,
+          "index": 115
+        }
+      },
+      "reset": true,
+      "record": {
+        "key": "f305afe6",
+        "variant": 5,
+        "index": 40,
+        "bits": 99,
+        "sha256": "f9e61439346803a378974cd47dcbd6dfe5c68bddd457fe0067708b74649d9ead",
+        "payload_hex": "e00008d7800f305afe65b00e60"
+      }
+    }
+  ]
+}

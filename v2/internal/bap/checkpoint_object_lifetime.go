@@ -174,16 +174,12 @@ func (a *activityInstance) publishedObjectState(s *Session, core *selectedAccoun
 		return object, true
 	}
 	annotation := core.SensorAuthority[key]
-	matched := false
-	for _, plan := range a.storyPending {
-		owner := plan.owners[1]
-		if owner == nil || owner.target != s || owner.core != core || owner.generation != s.resourceJoinGeneration {
-			continue
-		}
-		if matched {
-			return ObjectInitialState{}, false
-		}
-		matched, annotation = true, owner.initial[key]
+	_, owner, _, valid := a.matchingStoryPublicationOwner(s, core)
+	if !valid {
+		return ObjectInitialState{}, false
+	}
+	if owner != nil {
+		annotation = owner.initial[key]
 	}
 	if !core.Published || annotation.Object == nil {
 		return ObjectInitialState{}, false

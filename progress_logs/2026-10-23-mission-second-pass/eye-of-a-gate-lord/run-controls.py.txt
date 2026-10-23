@@ -1,0 +1,47 @@
+"""Only mutate the exclusive Eye scratch, restoring exact bytes in finally."""
+import json
+import os
+from pathlib import Path
+import subprocess
+
+source = Path('/tmp/d1-mission-second-pass-20261023/eye-of-a-gate-lord/source')
+baseline = Path('/tmp/d1-strike-second-pass-20261022/integration-final/source')
+assets = Path('/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/assets/eye-of-a-gate-lord')
+script = Path('v2/internal/game/scripts/eye_gate_lord.js')
+definition = Path('v2/internal/game/eye_gate_lord_definition.go')
+saved = {name: (source / name).read_bytes() for name in [script, definition]}
+env = dict(os.environ, GOMAXPROCS='2', GOTMPDIR=str(source.parent / 'go-tmp'))
+command = ['go', 'test', './v2/internal/bap', '-run', 'TestEyeGateLordSecondPass', '-count=1', '-json']
+results = []
+for mode in ['frozen-intake', 'misordered-approach']:
+    try:
+        if mode == 'frozen-intake':
+            for name in saved:
+                (source / name).write_bytes((baseline / name).read_bytes())
+        else:
+            text = saved[script].decode()
+            target = '        common.presentation(ctx, "md_vn07_020_50");'
+            assert text.count(target) == 1
+            text = text.replace(target, '        // Deliberate omission at the eligible terminal.')
+            target = '            if (line) {'
+            assert text.count(target) == 1
+            text = text.replace(target, '            if (event.name === "narrative-gates") common.presentation(ctx, "md_vn07_020_50");\n' + target)
+            (source / script).write_text(text)
+        log = assets / (mode + '.tests.jsonl')
+        with log.open('w') as output:
+            result = subprocess.run(command, cwd=source, env=env, stdout=output, stderr=subprocess.STDOUT)
+        events = [json.loads(line) for line in log.open() if line.startswith('{')]
+        failures = [row['Test'] for row in events if row.get('Action') == 'fail' and 'Test' in row]
+        passes = [row['Test'] for row in events if row.get('Action') == 'pass' and 'Test' in row]
+        results.append({'mode': mode, 'command': command, 'exit_code': result.returncode,
+                        'failures': failures, 'passes': passes, 'log': log.name})
+        assert result.returncode != 0 and failures, (mode, result.returncode)
+    finally:
+        for name, blob in saved.items():
+            (source / name).write_bytes(blob)
+        assert all((source / name).read_bytes() == blob for name, blob in saved.items())
+(assets / 'controls.json').write_text(json.dumps({'results': results,
+    'candidate_restored_exactly': True,
+    'limits': ['Intake policy uses the newly registered stopped F5:14 source row for diagnostic visibility.',
+               'The deliberate approach producer is an old/misorder control, not a proposed implementation.']}, indent=2) + '\n')
+print(json.dumps(results, indent=2))

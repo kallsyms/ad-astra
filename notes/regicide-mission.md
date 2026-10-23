@@ -1,5 +1,42 @@
 # Regicide
 
+The October22 [combined offline reconstruction](../progress_logs/2026-10-22-story-av-pass/regicide/README.md)
+stages Baxx after qualified current-life Ta’aun body≤9/15 or earned death, adds
+eight source dialogue controllers alongside the existing pair-clear line, and
+uses the sole source F11 music controller `a8d24bcb:11:47`. The health values are
+explicit guide-backed approximations. Its low-quarter music change at positive
+Oryx body≤4/15 does not implement mist mechanics or add a gameplay gate. The
+earlier custom-server native acceptance below predates these changes and is not
+retail timing or current AV acceptance.
+
+The current all-family export verifies5,154 source tags and preserves1,284
+runtime identities/1,478 definitions across41objects, including395F1,35F2,
+74F5, oneF6, oneF11 and fiveF40. Modeled explicit references are closed; native
+performance and later summon producers remain unresolved. Complete source,
+recording qualifications, geometry, runtime/control evidence and exact receipts
+are under the combined report. Two actual Normal34 recordings corroborate boss
+order; one has a hard cut before Oryx. A complete Easy34 recording independently
+supplies the full Eris-film/Results coverage.
+
+F11 config81271ca2 has one complete argument word,19 null-predicate choices
+(mask524287), and the same audio descriptor81271d04 for every choice. The bounded
+policy is1 landing,4 wall encounter,64 Founts/outer Asylum,256 Ta’aun,512 Baxx,
+8192 Oryx and65536 low-quarter music, followed by explicit0 release at the movie
+handoff. Other native choices/State556 producers are unclosed. The secondary
+owns its45s Stop; no server delay or ending bit is fabricated. F11 has no
+playback clock and remains ungraded by generic F5 acoustic feedback.
+
+Modern wipe proposals/cancellation retain music; legacy stopped interruption
+restores the earned selection. Committed retry releases before starting its
+fresh encounter. Incomplete paired-boss recovery keeps the established refight
+policy, while complete pair proof stays earned. A legacy earned Ta’aun death
+also releases Baxx if the new reinforcement field is absent. Source F40 boss
+machines bind their respective F2 actors; exact task/status callbacks remain
+unresolved. The accepted October13 immediate F6 handoff already visibly includes
+Oryx dissolution and the title card. Retail death-to-film callback timing and
+exact local-scene versus movie asset ownership remain unproven; the recordings
+do not justify an added server delay.
+
 Ordinary Director node270 is Regicide: hash `c280b997`, Story type
 `648999f4`, selector `0897f382940c10f4b3a6a406`, identifier
 `mission_topknot`, installed rank34/scalar170. Alias271 is separate.
@@ -17,8 +54,9 @@ unchanged XP and preserved prior items/quests/awards.
 The scenario header gives primary checksum `56d44fd2` at+8 and world checksum
 `3608a83b` at+0c. It declares10 typed phase rows and20 scene states across
 41 objects. Descriptor closure has1319 descriptors with no missing references.
-The encounter graph separately retains475 unresolved population or behavior
-edges; this is a source preflight, not a complete gameplay implementation.
+The earlier encounter graph separately retained475 unresolved population or
+behavior edges; that semantic uncertainty is distinct from the current modeled
+explicit-reference closure above. Neither is a complete gameplay implementation.
 
 The [retail guide](https://primagames.com/news/destiny-taken-king-regicide-story-mission)
 supplies the route through Hull Breach, the Mausoleum Rupture, Founts/Asylum,
@@ -51,9 +89,10 @@ is recorded below.
 
 The normal implementation now scopes eight approaches to their earned phase,
 uses eleven finite Asylum door cohorts, and keeps Ta’aun, Baxx and Oryx as
-independent fixed actors. Either henchman may die first from a full-health
-current getter and an actual terminal followed by newer same-generation
-retirement. Partial encounter resets retain completed travel, while replacing
+independent fixed actors. Once Baxx is released, either henchman may die first;
+an actual terminal and newer same-generation retirement remain necessary.
+An earned one-shot Ta’aun death also releases Baxx without an intermediate
+damaged getter. Partial encounter resets retain completed travel, while replacing
 boss observations and partial quotas. Oryx’s optional minions do not gate timed
 attacks or impose an invented mist-health threshold. Its death requests the
 source outro105; only the movie’s actual retirement can finish the mission.

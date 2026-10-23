@@ -12,6 +12,7 @@ from analyze_story_sensors import sensor_records
 
 
 FIXTURES = Path(__file__).resolve().parents[2] / "v2/internal/bap/testdata/retail-presentation"
+SCOPES = Path(__file__).resolve().parent / "fixtures/capture_presentation_scopes.json"
 
 
 def fixture(name):
@@ -24,8 +25,21 @@ def authority_record(anchor):
 
 class PresentationTimelineTests(unittest.TestCase):
     def test_every_anchor_matches_original_complete_output_and_padded_byte_digest(self):
+        # These bounded controller studies retain the entire original packet,
+        # including unrelated authority. Do not infer their selection from the
+        # anchors under test: the separate source scope also pins fixture bytes.
+        scopes = json.loads(SCOPES.read_text())["fixtures"]
+        visited_scopes = set()
         for path in FIXTURES.glob("*.json"):
+            scope = scopes.get(path.name)
+            if scope is not None:
+                self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), scope["sha256"])
             for segment in json.loads(path.read_text())["segments"]:
+                selected = None
+                if scope is not None and segment["id"] in scope["segments"]:
+                    selected = {tuple(row[name] for name in ("registry", "family", "index"))
+                                for row in scope["segments"][segment["id"]]}
+                    visited_scopes.add((path.name, segment["id"]))
                 outputs = {}
                 for output in segment["original_outputs"]:
                     raw = bytes.fromhex(output["inner_hex"])
@@ -45,11 +59,16 @@ class PresentationTimelineTests(unittest.TestCase):
                         self.assertEqual(stream["sequence"], anchor["header_sequence"])
                 for output_id, stream in outputs.items():
                     present = {index for index, record in enumerate(stream["records"])
-                               if record["variant"] == 5 and timeline.sequence_authority(record)[1] is not None}
-                    self.assertEqual(present, {anchor["record_index"] for anchor in segment["anchors"]
-                                             if anchor["output_id"] == output_id})
+                               if record["variant"] == 5
+                               and (selected is None or (record["key"], record["variant"], record["index"]) in selected)
+                               and timeline.sequence_authority(record)[1] is not None}
+                    with self.subTest(fixture=path.name, segment=segment["id"], output=output_id):
+                        self.assertEqual(present, {anchor["record_index"] for anchor in segment["anchors"]
+                                                 if anchor["output_id"] == output_id})
                 self.assertTrue(all(row["kind"] != 3 and "identity" not in row.get("authority_prefix", {})
                                     for row in segment["original_inputs"]))
+        self.assertEqual(visited_scopes, {(filename, segment) for filename, scope in scopes.items()
+                                         for segment in scope["segments"]})
 
     def test_original_dark_within_authorities_have_independent_activation_clock(self):
         source = fixture("initial-brackets.json")

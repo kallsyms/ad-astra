@@ -1,0 +1,19 @@
+{
+  "shared_changes": [
+    {
+      "path": "v2/internal/bap/authored_strike_input.go",
+      "before_sha256": "683877bd687fb9d0a3c42c55f9647724ccf79e44ac44db3c48d836282c77be3b",
+      "after_sha256": "2eba4f82db016c0ae4e2cf73c4fa203584630b237b48cd58ff11ae3ac1f79954"
+    },
+    {
+      "path": "v2/internal/bap/authored_strike_ghost_link_admission_test.go",
+      "sha256": "69ffa7f18ed806ea1a1d1b35a60eed2bb7166e83049a6bcefbba4690295bdf6b"
+    }
+  ],
+  "behavior": "F63 uses matched published authority and existing current admitted-primary predicate; other sense families and scene reconciliation unchanged",
+  "validation": "shared-f63-consumer-cohort-v1.jsonl:157 passing cases; closure-tests-v5 plus deletion controls",
+  "limits": [
+    "Frozen-output regression enters already-admitted production consumer; outer startup wrapper remains strict.",
+    "Test helper depends on owned promethean_code_av_test.go in this coherent source closure."
+  ]
+}

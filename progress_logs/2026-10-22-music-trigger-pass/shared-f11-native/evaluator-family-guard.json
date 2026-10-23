@@ -1,0 +1,34 @@
+{
+  "scope": "Fail-closed generic audio feedback for non-F5 controller keys; no F11 selection grading",
+  "changed_files": [
+    {
+      "path": "tools/encounter_audio_evidence.py",
+      "sha256": "cc2e126026e467c734e9ad88a1173d8c3fa167d27af9647626f8e1bba9e7c323"
+    },
+    {
+      "path": "tools/tests/test_encounter_audio_evidence.py",
+      "sha256": "57d4f81d00f7e53c62d0ca2dc43ff445560e66badcff02b76c48b59c542d9164"
+    },
+    {
+      "path": "tools/README.md",
+      "sha256": "a151808fd8ce0654ed41437968a610b0396c9bf430ee19df10f6edd8d5d98d99"
+    }
+  ],
+  "test_command": "python3 -m unittest tools.tests.test_encounter_audio_evidence tools.tests.test_encounter_evidence tools.tests.test_encounter_replay_checks tools.tests.test_encounter_workbench",
+  "result": {
+    "tests": 32,
+    "exit_code": 0
+  },
+  "regressions": [
+    "F11 keyed emission with absent/0/255 marker cannot borrow sequence start/stop or argument-selection credit. Potential output remains visible.",
+    "Complete keyed F11 trusted coverage is recognized, but absent output stays unknown_runtime_controller_semantics.",
+    "Mixed F5/F11 candidates keep absence unknown; independently verified F5 positive retains its compatible output.",
+    "Optional presentation_emissions:null from a Go nil slice is an empty export; missing/empty/null agree and independent actual replay observations still survive without input mutation."
+  ],
+  "unchanged": "Existing F5 marker/role/hash/identity/argument behavior and immutable ledger coverage are retained. No F11 activation enum is inferred.",
+  "static_check": "git diff --check: clean",
+  "initial_result": {
+    "tests": 31,
+    "exit_code": 0
+  }
+}

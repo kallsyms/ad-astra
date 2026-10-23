@@ -65,6 +65,11 @@ func TestPrometheanCodeActualPublicStartupPrivateAdmissionAndFinalScanInput(t *t
 	if core.Story.Started || activity.game.Snapshot().State["phase"] != "loading" {
 		t.Fatal("public Ready-only acquired Started/gameplay")
 	}
+	for _, index := range []int{0, 1, 4, 6, 9} {
+		if state := core.MissionAuthority[StorySensorKey{prometheanCodeAudio, 5, index}].(SequenceSensorState); state.Marker != 255 {
+			t.Fatal("Ready-only armed first-person speech", index, state)
+		}
+	}
 	records, err := core.Startup.records(false)
 	if err != nil {
 		t.Fatal(err)
@@ -76,6 +81,9 @@ func TestPrometheanCodeActualPublicStartupPrivateAdmissionAndFinalScanInput(t *t
 	advance(startupPlayerSensorRequest(t, join, player, 11, 2, true, true))
 	if !core.Published || !core.Story.Started || !core.Startup.Complete || activity.game.Snapshot().State["scene"] != "route-11" {
 		t.Fatal("real Started omitted public mission admission", activity.game.Snapshot())
+	}
+	if state := core.MissionAuthority[StorySensorKey{prometheanCodeAudio, 5, 0}].(SequenceSensorState); state.Marker == 255 {
+		t.Fatal("accepted first playable omitted arrival speech")
 	}
 	for key, authority := range core.MissionAuthority {
 		if squad, ok := authority.(SquadSensorState); ok && enemyOfMyEnemyHasDemand(squad) {

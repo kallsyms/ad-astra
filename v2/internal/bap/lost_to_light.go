@@ -201,6 +201,7 @@ func lostToLightSpec() authoredStrikeSpec {
 					Registry: encounter.Registry, Name: group.Name, Family: 1})
 			}
 		}
+		scene.Bindings = append(scene.Bindings, lostToLightAVBindings(mapBubble)...)
 		spec.Scenes = append(spec.Scenes, scene)
 	}
 	return spec
@@ -247,7 +248,7 @@ func lostToLightInitialize(scene packageSceneDefinition) ([]namedSensorInitialSt
 	life := lostToLightLifetime(0)
 	life.MapBubble = scene.MapBubble
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
-		Registries: []uint32{storyCommonRegistry, lostLightLocks, lostLightMission, lostLightChamber, lostLightGrave, lostLightTemple}, Lifetime: life,
+		Registries: []uint32{storyCommonRegistry, lostLightLocks, lostLightMission, lostLightChamber, lostLightGrave, lostLightTemple, 0xf9ce1750}, Lifetime: life,
 	})
 	if err != nil {
 		return nil, nil, err
@@ -290,6 +291,25 @@ func lostToLightInitialize(scene packageSceneDefinition) ([]namedSensorInitialSt
 		return nil, nil, err
 	}
 	commands = append(commands, presentation...)
+	voice, err := stoppedSequenceInitialCommands(scene, lostLightLocks, lostToLightAVSequences...)
+	if err != nil {
+		return nil, nil, err
+	}
+	commands = append(commands, voice...)
+	music, err := stoppedMusicInitialCommands(scene, lostLightMission, "music")
+	if err != nil {
+		return nil, nil, err
+	}
+	commands = append(commands, music...)
+	if scene.MapBubble == 11 {
+		commands = append(commands,
+			storySensorCommand{Role: 1, Registry: lostLightGrave, Name: "ambient_wizard_squad__wizard", Family: 2, State: ActorSensorState{}},
+			storySensorCommand{Role: 1, Registry: lostLightGrave, Name: "first_door_lock_ghost_link", Family: 63, State: GhostLinkState{}},
+			storySensorCommand{Role: 1, Registry: lostLightGrave, Name: "ambient_first_ambush_trigger", Family: 29, State: TriggerInitialState{}},
+			storySensorCommand{Role: 1, Registry: lostLightGrave, Name: "ambient_second_ambush_trigger", Family: 29, State: TriggerInitialState{}})
+	} else if scene.MapBubble == 3 {
+		commands = append(commands, storySensorCommand{Role: 1, Registry: lostLightTemple, Name: "ambush_e_trigger", Family: 29, State: TriggerInitialState{}})
+	}
 	return annotations, commands, nil
 }
 
@@ -304,6 +324,9 @@ func lostToLightCrystal(enabled bool) storySensorCommand {
 }
 
 func lostToLightEffects(command game.Command, state map[string]any) ([]storySensorCommand, error) {
+	if commands, handled, err := lostToLightAVEffect(command, state); handled {
+		return commands, err
+	}
 	if commands, handled, err := ttkCampaignPresentation("lost-to-light", command, state); handled {
 		return commands, err
 	}

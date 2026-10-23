@@ -37,7 +37,7 @@ func TestWintersRunDockCheckpointRestoresEarnedTravel(t *testing.T) {
 			}
 			if !completed {
 				if state["phase"] != "dock_clear" || state["wave"] != float64(0) ||
-					!slices.Equal(earnedCheckpointObjectives(commands), []string{"objective.activate/dock_clear", "encounter.activate/dock_clear"}) {
+					!slices.Equal(earnedCheckpointObjectives(commands), []string{"encounter.activate/music_stop", "objective.activate/dock_clear", "encounter.activate/music", "encounter.activate/dock_clear"}) {
 					t.Fatal("incomplete dock did not reset its opening", state)
 				}
 				if core.MissionAuthority[door].(ObjectInitialState).Arguments[0].Fields.Channel2Target != 0 {
@@ -46,7 +46,7 @@ func TestWintersRunDockCheckpointRestoresEarnedTravel(t *testing.T) {
 				return
 			}
 			if state["phase"] != "travel" || state["wave"] != float64(3) ||
-				!slices.Equal(earnedCheckpointObjectives(commands), []string{"objective.activate/travel", "encounter.activate/dock_open"}) {
+				!slices.Equal(earnedCheckpointObjectives(commands), []string{"encounter.activate/music_stop", "objective.activate/travel", "encounter.activate/music", "encounter.activate/dock_open"}) {
 				t.Fatal("completed retry replayed the Ghost defense", state)
 			}
 			if core.MissionAuthority[door].(ObjectInitialState).Arguments[0].Fields.Channel2Target != 1 {

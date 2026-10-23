@@ -1,0 +1,106 @@
+{
+  "format_version": 1,
+  "status": "passed_offline",
+  "host": "a3950x",
+  "ordinary_node": 188,
+  "source_root": "/tmp/d1-story-av-20261022/scourge-of-winter/source",
+  "environment": {
+    "GOMAXPROCS": "4",
+    "GOCACHE": "/home/nickgregory/.cache/go-build",
+    "GOTMPDIR": "/tmp/d1-story-av-20261022/scourge-of-winter/go-tmp"
+  },
+  "command": "go test ./v2/internal/bap ./v2/internal/game -run \"Test(Scourge|VenusMarsRetail|VenusMarsPresentation|RetailPresentationOriginalOracle|StoryResumeAllocation|StoryPublishedAuthority|StoryPublishedObject|MissionQuestPublishesRetirement|AuthoredStrikePrimaryTriggerSerial|AuthoredStrikePrimaryTriggerLegacy|AuthoredStrikeTrigger)\" -count=1 -json",
+  "log": {
+    "path": "final-intro-guard.tests.jsonl.gz",
+    "sha256": "184a2dd5b9684e40a592c54a08f802dc6e85b7a3bb55b7d40e407c067cd661d8",
+    "uncompressed_sha256": "88a90d56a0065d369bb17fdf55ed01de117bfd06361908770a8bd0c030467237"
+  },
+  "passing_named_cases": 245,
+  "top_level_tests": 51,
+  "packages": [
+    "github.com/kallsyms/ad-astra/v2/internal/bap",
+    "github.com/kallsyms/ad-astra/v2/internal/game"
+  ],
+  "source_manifest": {
+    "path": "final-source-hashes.json",
+    "sha256": "ee990bd226299008efb397164ede51a7bd1c2658b17959ec3d986218ec78749d",
+    "files": 39
+  },
+  "whole_tree_manifest": {
+    "path": "tested-tree-manifest.json.gz",
+    "sha256": "7fd94a473980f0dd862db97bd0f45649e5e2651203a8b4f0194b23a951a14598"
+  },
+  "immutable": {
+    "driver": "20877ce62546aaaef933d370b4937dcc111683c1dfab45129513371ce6360241",
+    "ledger": "2ea176db708fd0ff0bd9f4a8939e5336ffad24b34319f86a4f63b0be9a19ebb7",
+    "evaluator": "cc2e126026e467c734e9ad88a1173d8c3fa167d27af9647626f8e1bba9e7c323",
+    "observations": 529,
+    "reviewed_supported": 5,
+    "unscored": 524,
+    "coverage_sha256": "d3135d46f87c8deb6fcfdd8c4cfcffcfc452acf1bc6dcdf807d177808bff54c2",
+    "reviews_sha256": "d26804da431c5ddcadd692ac078810fb40542dfe55ca5e8105d0b8adc0930149",
+    "source_match_bundle_provenance_verified": true
+  },
+  "audio_feedback": {
+    "intake": {
+      "not_scored_identity_unresolved": 524,
+      "compatible_controller_emitted": 2,
+      "missing_compatible_controller_output": 3
+    },
+    "candidate": {
+      "not_scored_identity_unresolved": 524,
+      "compatible_controller_emitted": 5
+    },
+    "removal_control": {
+      "not_scored_identity_unresolved": 524,
+      "compatible_controller_emitted": 4,
+      "missing_compatible_controller_output": 1
+    }
+  },
+  "controls": {
+    "path": "controls-intro-guard.json",
+    "sha256": "d810e8833b96eca5b916df603588ee022798f880c64019033135907669d1a951",
+    "expected_outcomes_verified": true,
+    "candidate_restored": true,
+    "final_removal_driver_equals_scored_removal": true
+  },
+  "source_checks": {
+    "metadata_tags": 38,
+    "manifest_blocks": 3,
+    "issues": 0,
+    "fresh_matches_prior": true,
+    "roots": 17,
+    "unresolved_roots": 0,
+    "banks": 14,
+    "media_tags": 32,
+    "unique_wav": 31,
+    "all_tags_decode": true,
+    "raw_xml_positive_voice": true,
+    "raw_xml_non_Play_excluded": true
+  },
+  "formatting": "gofmt applied to owned Go files; scoped git diff --check passed",
+  "dependency_boundary": {
+    "tested_retail_harness": "f19f703e7e826a15b55e22eab9b92a99fdf2c2463100b40cd6de9d5c5e999af3",
+    "current_local_unreleased_population_observer_not_overlaid": true,
+    "shared_F29_release": "../shared-primary-trigger/released-source-hashes.json"
+  },
+  "previous_attempts": [
+    {
+      "log": "candidate-runtime.tests.jsonl",
+      "limit": "Excluded failed test premises: foreign selected-core corruption and ad-hoc prepared map mutation; replaced by correct activity identity and real failed immutable writer plan."
+    },
+    {
+      "log": "final-cohort.tests.jsonl",
+      "limit": "Excluded stale common trigger fixture premises and two owned test assertion premises; current root fixtures and actual projector stop semantics used in final run."
+    },
+    {
+      "log": "candidate-first.tests.jsonl",
+      "limit": "Excluded owned cold-retired-group assertion: cold zero demand need not allocate a generation; positive live groups and surviving-generation actual writer checks remain strict."
+    }
+  ],
+  "limits": [
+    "No RPCS3/new native gameplay trial. No commit/push.",
+    "No native audible timing, speech FIFO, exact retail enemy census or shared State producer proven.",
+    "Only focused source/capture cohort tested here; root owns full combined integration."
+  ]
+}

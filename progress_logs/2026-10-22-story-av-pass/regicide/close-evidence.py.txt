@@ -1,0 +1,28 @@
+from pathlib import Path
+import json,subprocess,hashlib,gzip,shutil,os
+r=Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/regicide');tools=r/'tools';env=dict(os.environ,PYTHONPATH=str(tools)+':/tmp/d1-story-av-seed-20261022/tools')
+for name in ['simultaneous-baxx','missing-attention','late-attention','missing-late-music']:
+ cmd=['python3',str(tools/'encounter_audio_evidence.py'),'evaluate','--ledger',str(r/'audio-ledger.json'),'--candidate',str(r/('control-'+name)/'runtime.json'),'--coverage',str(r/'trusted-coverage.json'),'--out',str(r/('control-'+name)/'feedback.json')];subprocess.run(cmd,env=env,check=True)
+# Reevaluate final byte-restored output separately, never replace an old feedback.
+subprocess.run(['python3',str(tools/'encounter_audio_evidence.py'),'evaluate','--ledger',str(r/'audio-ledger.json'),'--candidate',str(r/'final-restored/runtime.json'),'--coverage',str(r/'trusted-coverage.json'),'--out',str(r/'final-restored-feedback.json')],env=env,check=True)
+summary={}
+for name in ['before-audio-feedback.json','after-audio-feedback.json','final-restored-feedback.json']:
+ d=json.load(open(r/name));summary[name]=d.get('summary',d.get('controller_output_counts'))
+for name in ['simultaneous-baxx','missing-attention','late-attention','missing-late-music']:
+ d=json.load(open(r/('control-'+name)/'feedback.json'));summary[name]=d.get('summary',d.get('controller_output_counts'))
+(r/'audio-comparison-summary.json').write_text(json.dumps(summary,indent=2)+'\n')
+# Compact durable selection; raw banks, movies, WAVs, full subtitle text remain NAS-only.
+out=r/'durable';out.mkdir(exist_ok=True)
+plain=['source-contract.json','full-source-catalog.json','encounter-graph-final.json','source-integrity.json','binding-inventory-scoped.json','sequence-graph-scoped.json','mission-bundle-qualified.json','voice-primary-event-paths.json','f11-config.json','f11-descriptor.json','f11-descriptor-integrity.json','f11-bank-verified.json','f11-branch-media-map.json','complete-family-census.json','population-spatial-inventory.json','trigger-volumes.json','performance-cinematic-audit.json','recording-provenance.json','reviewed-frame-manifests.json','reviews.json','trusted-coverage.json','review-candidates.json','audio-ledger.json','before-audio-feedback.json','after-audio-feedback.json','final-restored-feedback.json','audio-comparison-summary.json','before-source-receipt.json','intake-shared-dependencies.json','controls-validation.json']
+plain+=['hTvlzO9fO8w-matches.json','PnBLxCwEng8-matches.json','tU4_pFPn7uM-matches.json']
+for name in plain:
+ data=(r/name).read_bytes();(out/(name+'.gz')).write_bytes(gzip.compress(data,mtime=0))
+for name in ['receipt','integrity','bank-summary','payload-inventory','decode']:
+ p=r/'mission-audio'/(name+'.json');(out/('mission-audio-'+name+'.json.gz')).write_bytes(gzip.compress(p.read_bytes(),mtime=0))
+for folder,prefix in [('before-final','before'),('final-restored','after')]:
+ for n in ['runtime','commands']:(out/(prefix+'-'+n+'.json.gz')).write_bytes(gzip.compress((r/folder/(n+'.json')).read_bytes(),mtime=0))
+for n in ['intake-tests.jsonl','before-driver-tests-v8.jsonl','final-restored-tests.jsonl','quest-tests.jsonl','before-driver-tests.jsonl','before-driver-tests-v2.jsonl','before-driver-tests-v3.jsonl','before-driver-tests-v4.jsonl','before-driver-tests-v5.jsonl','before-driver-tests-v6.jsonl','before-driver-tests-v7.jsonl','after-tests-v1.jsonl','after-tests-v2.jsonl','after-tests-v3.jsonl','after-tests-v4.jsonl']:
+ (out/(n+'.gz')).write_bytes(gzip.compress((r/n).read_bytes(),mtime=0))
+for name in ['simultaneous-baxx','missing-attention','late-attention','missing-late-music']:
+ for n in ['runtime.json','feedback.json','tests.jsonl']:(out/('control-'+name+'-'+n+'.gz')).write_bytes(gzip.compress((r/('control-'+name)/n).read_bytes(),mtime=0))
+print('durable files',len(list(out.iterdir())),'bytes',sum(p.stat().st_size for p in out.iterdir()))

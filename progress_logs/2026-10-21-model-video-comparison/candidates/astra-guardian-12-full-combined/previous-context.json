@@ -1,0 +1,213 @@
+{
+  "evidence_status": "Previous chunk model output, not independently verified ground truth. Re-evaluate inferred map IDs and causal explanations against current imagery.",
+  "last_location": {
+    "time_seconds": 1209,
+    "region": "Tower, Vanguard chamber beside Zavala; last directly visible at 1200",
+    "map_bubble": null,
+    "visible_landmarks": [
+      "At 1200: Commander Zavala beside the central table",
+      "At 1200: long yellow hanging banner",
+      "At 1200: broad rear steps and curved chamber structure",
+      "At 1209: character menu obscures the world"
+    ],
+    "player_xyz": null,
+    "uncertainty": [
+      "The latest world-space observation is 1200, not the inventory character model at 1209.",
+      "No subsequent world movement is visible.",
+      "No supplied Tower map registration or exact player transform is available."
+    ]
+  },
+  "recent_events": [
+    {
+      "id": "e27",
+      "start_seconds": 1200,
+      "end_seconds": 1200,
+      "kind": "menu",
+      "description": "The vendor interface closes to the world beside Zavala and the table. The Approach prompt is visible again, together with the Equip Armor objective and character-screen tutorial.",
+      "evidence_frames": [
+        1200
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "No departure from Zavala's vicinity is shown."
+      ]
+    },
+    {
+      "id": "e28",
+      "start_seconds": 1201,
+      "end_seconds": 1202,
+      "kind": "menu",
+      "description": "The character interface opens and initially loads with incomplete item and character imagery. Level 2 and a +5 rating are visible. The tutorial changes to directing the cursor to the indicated armor slot and equipping the new armor.",
+      "evidence_frames": [
+        1201,
+        1202
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The character-screen transition does not establish any world movement."
+      ]
+    },
+    {
+      "id": "e29",
+      "start_seconds": 1203,
+      "end_seconds": 1203,
+      "kind": "menu",
+      "description": "The loaded character screen shows the chest-armor selection expanded. Scoutmail is highlighted with 18 Defense, a level-1 requirement and an Equip action.",
+      "evidence_frames": [
+        1203
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The tooltip alone shows availability to equip, not completion of the equip action."
+      ]
+    },
+    {
+      "id": "e30",
+      "start_seconds": 1204,
+      "end_seconds": 1204,
+      "kind": "menu",
+      "description": "The chest slot remains selected with the adjacent armor item visible. A Variations on a Theme New Step notification appears while the armor tutorial remains at the bottom.",
+      "evidence_frames": [
+        1204
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The strike quest notification can be delayed delivery from the earlier vendor interaction."
+      ]
+    },
+    {
+      "id": "e31",
+      "start_seconds": 1205,
+      "end_seconds": 1206,
+      "kind": "interaction",
+      "description": "The displayed rating rises from +5 to +6 and the Equip New Armor tutorial disappears. The chest-slot icon changes to the received armor, supporting successful equipping of Scoutmail. The Variations on a Theme notification identifies Shadow Thief Reloaded and its strike objective.",
+      "evidence_frames": [
+        1203,
+        1204,
+        1205,
+        1206
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The exact equip input is not visible.",
+        "No explicit completion banner for the whole A Titan Rises quest appears in these frames.",
+        "The unrelated strike notification is not evidence that equipping armor caused that quest's activation."
+      ]
+    },
+    {
+      "id": "e32",
+      "start_seconds": 1207,
+      "end_seconds": 1207,
+      "kind": "menu",
+      "description": "The cursor highlights the Khvostov 7G-02 auto rifle. Its tooltip shows 5 Attack, a level-1 requirement, weapon statistics and a magazine value of 25.",
+      "evidence_frames": [
+        1207
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "No weapon change is shown."
+      ]
+    },
+    {
+      "id": "e33",
+      "start_seconds": 1208,
+      "end_seconds": 1208,
+      "kind": "menu",
+      "description": "The cursor moves to Generalist Shell. Its tooltip identifies a Ghost Shell with 5 Defense and a Preview action.",
+      "evidence_frames": [
+        1208
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Displaying Preview does not establish that a preview is opened."
+      ]
+    },
+    {
+      "id": "e34",
+      "start_seconds": 1209,
+      "end_seconds": 1209,
+      "kind": "menu",
+      "description": "The character interface moves to its lower equipment or customization section. Additional square item icons, a red emblem-like icon and a gesture silhouette are visible around the character model.",
+      "evidence_frames": [
+        1209
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "No tooltip identifies the selected lower item.",
+        "The next frame at 1210 is unavailable."
+      ]
+    }
+  ],
+  "recent_movement": [
+    {
+      "start_seconds": 1171,
+      "end_seconds": 1199,
+      "description": "World position is hidden by the vendor transition and Zavala interface. Remaining beside Zavala is consistent with the uninterrupted interaction and the subsequent world view, but no movement can be measured during the menu.",
+      "region": "Tower, Vanguard chamber beside Zavala, inferred during menu",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        1170,
+        1171,
+        1175,
+        1199,
+        1200
+      ],
+      "uncertainty": [
+        "Menu imagery is not a world-position observation."
+      ]
+    },
+    {
+      "start_seconds": 1200,
+      "end_seconds": 1200,
+      "description": "The world view returns beside Zavala at the table, with the hanging yellow banner and broad rear steps nearby.",
+      "region": "Tower, Vanguard chamber beside Zavala",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        1200
+      ],
+      "uncertainty": [
+        "Exact orientation and position remain unregistered."
+      ]
+    },
+    {
+      "start_seconds": 1201,
+      "end_seconds": 1209,
+      "description": "The character and equipment menus obscure the world. No further physical traversal is visible; Zavala's vicinity is the last directly observed location.",
+      "region": "Tower, Vanguard chamber beside Zavala, last observed at 1200",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        1200,
+        1201,
+        1203,
+        1206,
+        1209
+      ],
+      "uncertainty": [
+        "The inventory character model is not a registered world pose."
+      ]
+    }
+  ],
+  "unresolved": [
+    "The route now visibly establishes entry into the lower passage, traversal past Shaxx and arrival at the Vanguard table. The previous context's uncertainty about whether the Guardian reaches Zavala is resolved by his interface at 1175, but the exact activating input remains unseen.",
+    "No supplied controller or geometry identifier is justified for the Tower stairs, passage, vendor hall, Vanguard chamber, NPC interaction ranges, cache grant or armor tutorial. Association arrays remain empty rather than borrowing Cosmodrome identifiers.",
+    "The inspected mission ship records are G137/o_ship, object family 4, key 062dd95d, index 2, source/config 80cb86b8, object 80cb8685, placed tag 80cb868f, template 80cb8c7b; and G138/o_ship_wires, object family 4, key 062dd95d, index 3, source/config 80cb86b9, object 80cb8685, placed tag 80cb8690, template 80cb8c7e. Both have map 13, phase 811c9dc5 and scope state_hash 194d9275/map 13/state_index 0. Neither is verified as the craft visible at 1092.",
+    "G139/obj_placement_m0_m05._object is object family 4, key 062dd95d, index 13, source/config 80cb86c2, object 80cb8685, placed tag 80cb869a, template 80ccb628, map 13, phase 811c9dc5, scope state_hash 194d9275/map 13/state_index 0. Its authored origin is not a measured Tower arrival point or player position.",
+    "The carried outro candidate 992bb471:6:29 is cinematic family 6, key 992bb471, index 29, name cosmo_m0_phase04_outro.pf_105_cto._cinematic, object 80cb8701, placed tag 80cb8702 and source/config 80cb8704. Its phase is 439d9d22 and scope is state_hash 439d9d22/map 13/state_index 1, while its placement map is -1 and unresolved. The inspected definition does not bind it to this Tower traversal or the vendor transition; it is not assigned to a current event.",
+    "Prior uncertainty about when Tower simulation began or an earlier quest was armed cannot be resolved by this later traversal. Native activation and notification delivery may precede visible presentation.",
+    "The precise prerequisite for Legend of the Titan and the disposition of Vanguard Elite remain unresolved. Variations on a Theme has later active-step evidence, but its exact acceptance input and transaction time are not shown.",
+    "Scoutmail acquisition and equipping are strongly supported by reward, item-slot, tutorial and rating changes. The frames do not establish a final completion notification for the entire A Titan Rises quest.",
+    "The final lower-menu selection and behavior at 1210 are unknown."
+  ]
+}

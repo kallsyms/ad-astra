@@ -1,0 +1,36 @@
+{
+  "format_version": 1,
+  "records": [
+    {
+      "id": "original-script-missing-crypts",
+      "returncode": 0,
+      "source_js_sha256": "09050e23f2c7c8d2713bc03305ae1f7dad2937c0da0699643a499e33c21cc1a4",
+      "log": "original-script-missing-crypts.log.gz"
+    },
+    {
+      "id": "banter-removed",
+      "returncode": 0,
+      "source_js_sha256": "8265bd921f59a3df878e8c8773b339ce10dcb1e8e70f37996fd76fbdd7946c61",
+      "log": "banter-removed.log.gz"
+    },
+    {
+      "id": "wrong-volume-rejected",
+      "returncode": 1,
+      "source_js_sha256": "91b5895745d09202ea385157153468b70edd658da5a0f9522a83fde1904c424b",
+      "log": "wrong-volume-rejected.log.gz"
+    },
+    {
+      "id": "final-focused-regression",
+      "returncode": 0,
+      "source_js_sha256": "81e8342e3ab65e9b0bf0ac0d2f383e1455fcfe68efb6e9e693d0f972b61bb698",
+      "log": "final-focused-regression.log.gz"
+    }
+  ],
+  "final_source_restored": true,
+  "final_js_sha256": "81e8342e3ab65e9b0bf0ac0d2f383e1455fcfe68efb6e9e693d0f972b61bb698",
+  "limits": [
+    "Mutants ran only in isolated owned scratch.",
+    "Original script and removed-banter controls preserve the declared gameplay flow; output feedback grades missing identities separately.",
+    "Wrong-volume mutation is intentionally defective and rejected by actual production projection; no mutated source copied to shared workspace."
+  ]
+}

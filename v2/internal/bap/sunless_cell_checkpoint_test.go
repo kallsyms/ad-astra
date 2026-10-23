@@ -242,7 +242,7 @@ func TestSunlessCellAsylumCheckpointRestoresEarnedTravel(t *testing.T) {
 				state["runes"].(map[string]any)["rune_left"] != true || state["runes"].(map[string]any)["rune_right"] != true {
 				t.Fatal("completed checkpoint replayed earned defense", state)
 			}
-			if !slices.Equal(restored, []string{"crypts", "runes_complete", "asylum_open", "after_door", "asylum_guards"}) {
+			if !slices.Equal(restored, []string{"music/stop", "crypts", "runes_complete", "asylum_open", "after_door", "asylum_guards"}) {
 				t.Fatal("completed retry omitted travel restoration or restarted defense", restored)
 			}
 			assertSunlessEarnedTravelProjection(t, state, "crypts", 4, 17)

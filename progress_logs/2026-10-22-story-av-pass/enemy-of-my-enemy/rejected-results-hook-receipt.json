@@ -1,0 +1,24 @@
+{
+  "format_version": 1,
+  "archive": "rejected-results-hook-source.tar.gz",
+  "archive_sha256": "644927eebcd3c167c9499c0c1e560a2ff6abc56841246190e337d8805959bb14",
+  "failed_log": "candidate-tests-v5.log.gz",
+  "failed_log_sha256": "e74b7836f9d32fe23549fc6f0e01fafd849b402aa6c9b1a4c2183de7934af81d",
+  "failed_delivery_lines": [
+    "2000/01/01 00:00:30 WARN mission results countdown delivery; retry scheduled instance_id=TestEnemyOfMyEnemyAVActualWriterFullEarnedRoute error=\"mission service is not available yet\" retry_after=1s",
+    "2000/01/01 00:00:31 WARN mission results countdown delivery; retry scheduled instance_id=TestEnemyOfMyEnemyAVActualWriterFullEarnedRoute error=\"mission service is not available yet\" retry_after=2s",
+    "    enemy_of_my_enemy_av_test.go:284: late earned ending was lost before actual selected writer"
+  ],
+  "source23": {
+    "duration_seconds": 19.838,
+    "native_lead_seconds": 1.5,
+    "queue": "Independent kind5 narrative sequence"
+  },
+  "final_actual_proof": {
+    "results_delivered": true,
+    "results_gameplay_clock_stopped": true,
+    "late_presentation_preflight": "errStoryStreamPending"
+  },
+  "action": "Removed unreachable newly proposed24hook; no guard relaxation, completion delay or fabricated FIFO.",
+  "distinction": "Dreadnaught28 uses earned dustoff retirement before completion, whereas this Results callback follows terminal gameplay-clock publication."
+}

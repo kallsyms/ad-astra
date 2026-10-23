@@ -2,26 +2,111 @@ package bap
 
 import "fmt"
 
-// Selectors/attachments and member categories come from the installed scenario.
-// Finite counts and three sequential waves reconstruct ordinary mission policy;
-// neither candidate multiplicities nor quota consumption are player kill credit.
+// The corrected July26 ordinary169 capture independently supplies these finite
+// demands and routing pairs. The scanner's selector/attachment words each carry
+// the schema's +1 bias; these are their typed values, checked against installed
+// AI policy rows. The grouping into finite all-clear stages is reconstruction.
 var lastArrayEncounters = map[string]missionEncounter{
 	"station": {9, lastArrayRoom, "obj_dome_c_m4_fallen", []missionEncounterGroup{
-		{"sq_fallen_controlentrance01", 1, 10, []int16{2, 1}},
-		{"sq_fallen_controlentrance_guards", 14, 11, []int16{2, 1}},
+		{"sq_fallen_controlentrance01", 21, 18, []int16{3, 2}},
+		{"sq_fallen_controlentrance_shanks", 19, 17, []int16{4}},
+		{"sq_fallen_controlentrance_guards", 18, 20, []int16{1, 1}},
 	}},
 	"wave_1": {9, lastArrayRoom, "obj_dome_c_m4_hive", []missionEncounterGroup{
 		{"sq_hive_assault_thrall_first1", 1, 0, []int16{3}},
-		{"sq_hive_assault_heavy01a", 5, 10, []int16{1}},
+		{"sq_hive_assault_thrall_first2", 1, 0, []int16{3}},
+		{"sq_hive_assault_heavy01a", 8, 5, []int16{1}},
 	}},
 	"wave_2": {9, lastArrayRoom, "obj_dome_c_m4_hive", []missionEncounterGroup{
-		{"sq_hive_assault_trooper02a", 7, 4, []int16{3}},
-		{"sq_hive_assault_heavy02a", 8, 5, []int16{1}},
+		{"sq_hive_assault_trooper02a", 7, 4, []int16{2}},
+		{"sq_hive_assault_trooper02b", 7, 4, []int16{2}},
+		{"sq_hive_assault_heavy02a", 4, 3, []int16{1}},
 	}},
 	"wave_3": {9, lastArrayRoom, "obj_dome_c_m4_hive", []missionEncounterGroup{
-		{"sq_hive_assault_trooper03a", 10, 6, []int16{3}},
-		{"sq_hive_assault_heavy03a", 11, 7, []int16{1}},
+		{"sq_hive_assault_trooper03a", 10, 6, []int16{2}},
+		{"sq_hive_assault_trooper03b", 10, 6, []int16{2}},
+		{"sq_hive_assault_trooper03c", 10, 6, []int16{2}},
+		{"sq_hive_assault_heavy03a", 3, 1, []int16{1}},
 	}},
+}
+
+// Original constructor16922 and its replay17715 precede the monitor releases.
+// Each route cohort is finite and optional; only the earned station group is
+// a console gate. Native cumulative pressure refills are not copied as timers.
+var lastArrayRouteEncounters = map[string]missionEncounter{
+	"corridor": {9, lastArrayRoom, "obj_dome_c_m4_fallen", []missionEncounterGroup{
+		{"sq_fallen_corridor01a", 3, 1, []int16{2}},
+		{"sq_fallen_corridor01b", 5, 2, []int16{1, 1}},
+		{"sq_fallen_corridor02a", 10, 6, []int16{2}},
+		{"sq_fallen_corridor02b", 9, 7, []int16{1, 1}},
+	}},
+	"corridor-ambush": {9, lastArrayRoom, "obj_dome_c_m4_fallen", []missionEncounterGroup{
+		{"sq_fallen_corridor01d", 7, 4, []int16{2}},
+	}},
+	"outdoor": {9, lastArrayRoom, "obj_dome_c_m4_fallen", []missionEncounterGroup{
+		{"sq_fallen_landing01", 16, 12, []int16{3, 1}},
+		{"sq_fallen_flank01", 15, 13, []int16{2, 1}},
+		{"sq_fallen_raised01", 14, 11, []int16{1, 1}},
+	}},
+}
+
+var lastArrayPressureEncounter = missionEncounter{9, lastArrayRoom, "obj_dome_c_m4_hive", []missionEncounterGroup{
+	{"sq_hive_assault_thrall[0]", 1, 0, []int16{2, 2}},
+}}
+
+var lastArrayAdditionalSquads = map[string]bool{
+	"sq_fallen_controlentrance_shanks": true,
+	"sq_hive_assault_thrall_first2":    true,
+	"sq_hive_assault_trooper02b":       true,
+	"sq_hive_assault_trooper03b":       true,
+	"sq_hive_assault_trooper03c":       true,
+}
+
+func lastArrayAdditionalPopulation(state map[string]any) ([]storySensorCommand, error) {
+	cleared, _ := state["routeClears"].(map[string]any)
+	stages, _ := state["defenseExtraStages"].(map[string]any)
+	var commands []storySensorCommand
+	for _, stage := range []string{"station", "wave_1", "wave_2", "wave_3"} {
+		if stage == "station" && state["stationReleased"] != true || stage != "station" && stages[stage] != true {
+			continue
+		}
+		encounter := lastArrayEncounters[stage]
+		var extras []missionEncounterGroup
+		for _, group := range encounter.Groups {
+			if lastArrayAdditionalSquads[group.Name] {
+				extras = append(extras, group)
+			}
+		}
+		encounter.Groups = extras
+		batch, err := lastArrayRetainedPopulation(encounter, cleared)
+		if err != nil {
+			return nil, err
+		}
+		commands = append(commands, batch...)
+	}
+	return commands, nil
+}
+
+func lastArrayRetainedPopulation(encounter missionEncounter, cleared map[string]any) ([]storySensorCommand, error) {
+	var commands []storySensorCommand
+	for _, group := range encounter.Groups {
+		cohort := encounter
+		cohort.Groups = []missionEncounterGroup{group}
+		retired := cleared[group.Name] == true
+		batch, err := missionEncounterCommands("last-array", cohort, retired)
+		if err != nil {
+			return nil, err
+		}
+		for index := range batch {
+			if batch[index].Family == 1 && !retired {
+				batch[index].Role = 1
+				batch[index].Restart = false
+				batch[index].ResumeAllocation = true
+			}
+		}
+		commands = append(commands, batch...)
+	}
+	return commands, nil
 }
 
 // The ordinary Lunar upper skirmish is described before Skywatch recovery.
@@ -47,6 +132,29 @@ func lastArrayPopulation(id string) ([]storySensorCommand, error) {
 }
 
 func lastArrayPopulationForState(id string, state map[string]any) ([]storySensorCommand, error) {
+	if id == "defense-extra" {
+		return lastArrayAdditionalPopulation(state)
+	}
+	if id == "route" {
+		released, _ := state["routeReleased"].(map[string]any)
+		cleared, _ := state["routeClears"].(map[string]any)
+		var commands []storySensorCommand
+		for _, stage := range []string{"corridor", "corridor-ambush", "outdoor"} {
+			if released[stage] != true {
+				continue
+			}
+			batch, err := lastArrayRetainedPopulation(lastArrayRouteEncounters[stage], cleared)
+			if err != nil {
+				return nil, err
+			}
+			commands = append(commands, batch...)
+		}
+		return commands, nil
+	}
+	if id == "assault-pressure" {
+		cleared, _ := state["routeClears"].(map[string]any)
+		return lastArrayRetainedPopulation(lastArrayPressureEncounter, cleared)
+	}
 	if id == "lunar-skirmish" {
 		if state["scene"] != "lunar_upper" || state["ready"] != true || state["lunarReleased"] != true || state["completed"] == true {
 			return nil, nil
@@ -67,7 +175,16 @@ func lastArrayPopulationForState(id string, state map[string]any) ([]storySensor
 		return commands, nil
 	}
 	if encounter, ok := lastArrayEncounters[id]; ok {
-		commands, err := missionEncounterCommands("last-array", encounter, false)
+		cleared, _ := state["currentClears"].(map[string]any)
+		routeClears, _ := state["routeClears"].(map[string]any)
+		retainedClears := make(map[string]any, len(cleared)+len(routeClears))
+		for name, value := range cleared {
+			retainedClears[name] = value
+		}
+		for name, value := range routeClears {
+			retainedClears[name] = value
+		}
+		commands, err := lastArrayRetainedPopulation(encounter, retainedClears)
 		if err != nil {
 			return nil, err
 		}

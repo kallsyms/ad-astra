@@ -1,0 +1,1268 @@
+--- a/v2/internal/game/scripts/the_archive.js
++++ b/v2/internal/game/scripts/the_archive.js
+@@ -18,6 +18,30 @@
+     function objective(id) { ctx.emit("objective.activate", {id: id}); }
+     function cohort(id, resume, restart) {
+         effect(restart ? "restart/" + id : resume ? "resume/" + id : id);
++        var actors = id === "hall" ? ["hall-captain"] : id === "defense-4" ? ["vault-servitor"] :
++            id === "defense-3" || id === "repair-2" ? defenseActors[2] : [];
++        actors.forEach(function(name) {
++            if (!ctx.state.actorRecoveryPending || !ctx.state.actorRecoveryPending[name]) return;
++            if (!restart && !ctx.state.clearedActors[name]) effect("recover-actor/" + name);
++            // The emitted command owns publication and frozen retries. A cold
++            // checkpoint restart already renews the actor with its cohort.
++            delete ctx.state.actorRecoveryPending[name];
++        });
++    }
++    function rememberRetiredRequiredActors() {
++        if (ctx.state.completed) return;
++        var actors = ctx.state.scene === "hall" && ctx.state.phase === "clear-hall" ? ["hall-captain"] :
++            ctx.state.scene === "vault" && ctx.state.phase === "defend" ? defenseActors[ctx.state.defenseWave - 1] :
++            ctx.state.scene === "vault" && ctx.state.phase === "repair-2" ? defenseActors[2] : [];
++        actors.forEach(function(name) {
++            var actor = ctx.state.actors[name];
++            if (ctx.state.clearedActors[name] || !actor || !Number.isInteger(actor.generation) || actor.generation <= 0 ||
++                actor.generation !== actor.authorityGeneration || actor.retired !== true || actor.bodyVitality !== 0) return;
++            // No independent terminal means no earned death. Once observation
++            // proof is discarded, only this unavailable life needs a refight.
++            if (!ctx.state.actorRecoveryPending) ctx.state.actorRecoveryPending = {};
++            ctx.state.actorRecoveryPending[name] = true;
++        });
+     }
+     function updateMusic(restore) {
+         if (!ctx.state.scene || ctx.state.phase === "loading" || ctx.state.interrupted) return;
+@@ -130,7 +154,10 @@
+         if (ctx.state.completed || event.epoch !== ctx.state.sceneEpoch || event.observationEpoch !== ctx.state.observationEpoch) return;
+         if (event.id === ctx.state.scene && !ctx.state.needsRestore) return;
+         if (ctx.state.needsRestore && event.id === ctx.state.sceneToRestore) ctx.state.scene = event.id;
+-        else AuthoredStrikeCommon.enterScene(ctx.state, event.id);
++        else {
++            rememberRetiredRequiredActors();
++            AuthoredStrikeCommon.enterScene(ctx.state, event.id);
++        }
+         ctx.state.needsRestore = false;
+         ctx.state.sceneToRestore = "";
+         if (ctx.state.scene === "hall" || ctx.state.scene === "vault") ctx.state.musicIntroOwned = false;
+@@ -170,7 +197,10 @@
+         if (expected.indexOf(event.name) < 0 || !AuthoredStrikeCommon.accept(ctx.state, event)) return;
+         if (killed) AuthoredStrikeCommon.observeKill(ctx.state, event);
+         else AuthoredStrikeCommon.observeActor(ctx.state, event);
+-        if (AuthoredStrikeCommon.actorDead(ctx.state, event.name)) ctx.state.clearedActors[event.name] = true;
++        if (AuthoredStrikeCommon.actorDead(ctx.state, event.name)) {
++            ctx.state.clearedActors[event.name] = true;
++            if (ctx.state.actorRecoveryPending) delete ctx.state.actorRecoveryPending[event.name];
++        }
+         finishCurrentCohort();
+     }
+     ctx.on("strike.actor", function(event) { acceptActor(event, false); });
+@@ -211,6 +241,7 @@
+         if (!ctx.state.completed) effect("presentation_triggers");
+     });
+     ctx.on("strike.observation.restarted", function() {
++        rememberRetiredRequiredActors();
+         AuthoredStrikeCommon.restartObservations(ctx.state);
+         ctx.state.needsRestore = true;
+         ctx.state.sceneToRestore = ctx.state.scene;
+@@ -238,6 +269,7 @@
+         MissionCommon.finishCheckpointCancellation(ctx.state, event);
+         ctx.state.interrupted = false;
+         if (event.checkpointCancelled === true) { updateMusic(true); return; }
++        rememberRetiredRequiredActors();
+         AuthoredStrikeCommon.restartObservations(ctx.state);
+         restoreCurrentScene();
+         updateMusic(true);
+--- a/v2/internal/game/the_archive_definition.go
++++ b/v2/internal/game/the_archive_definition.go
+@@ -20,6 +20,7 @@
+ 				"music/intro", "music/hall", "music/defense", "music/final", "music/stop", "presentation_triggers",
+ 				"resume/hall", "resume/defense-1", "resume/defense-2", "resume/defense-3", "resume/defense-4", "resume/repair-1", "resume/repair-2",
+ 				"restart/hall", "restart/defense-1", "restart/defense-2", "restart/defense-3", "restart/defense-4", "restart/repair-1", "restart/repair-2",
++				"recover-actor/hall-captain", "recover-actor/vault-servitor", "recover-actor/vault-vandal-1", "recover-actor/vault-vandal-2",
+ 				"hall", "access", "vault", "core", "defense-1", "defense-2", "defense-3", "defense-4", "repair-1", "repair-2", "extract", "finished",
+ 			}},
+ 			{Type: "activity.stats", Names: []string{"current"}},
+--- a/v2/internal/bap/the_archive_population.go
++++ b/v2/internal/bap/the_archive_population.go
+@@ -156,6 +156,9 @@
+ }
+ 
+ func theArchivePopulation(id string, snapshot map[string]any) ([]storySensorCommand, error) {
++	if actor, recovery := strings.CutPrefix(id, "recover-actor/"); recovery {
++		return theArchiveRecoverActorCommands(actor, snapshot)
++	}
+ 	resume := strings.HasPrefix(id, "resume/")
+ 	restart := strings.HasPrefix(id, "restart/")
+ 	id = strings.TrimPrefix(strings.TrimPrefix(id, "resume/"), "restart/")
+@@ -190,3 +193,26 @@
+ 		return nil, fmt.Errorf("unknown Archive encounter %q", id)
+ 	}
+ }
++
++func theArchiveRecoverActorCommands(id string, snapshot map[string]any) ([]storySensorCommand, error) {
++	cleared, _ := snapshot["clearedActors"].(map[string]any)
++	for _, actor := range theArchiveFixedActors {
++		if actor.ID != id {
++			continue
++		}
++		allowed := actor.Map == 0 && snapshot["scene"] == "hall" && snapshot["phase"] == "clear-hall"
++		if actor.Map == 26 && snapshot["scene"] == "vault" {
++			wave, _ := snapshot["defenseWave"].(float64)
++			allowed = actor.ID == "vault-servitor" && snapshot["phase"] == "defend" && wave == 4 ||
++				actor.ID != "vault-servitor" && (snapshot["phase"] == "repair-2" || snapshot["phase"] == "defend" && wave == 3)
++		}
++		if !allowed || cleared[id] == true || snapshot["completed"] == true {
++			return nil, fmt.Errorf("unearned Archive actor recovery %q", id)
++		}
++		// F2 owns this unique fixed member's native lifetime. Its independent
++		// parent routing and surviving dynamic members retain their authority.
++		return []storySensorCommand{{Role: 1, Registry: actor.Registry, Name: actor.Name, Family: 2,
++			Restart: true, State: ActorSensorState{Enabled: true}}}, nil
++	}
++	return nil, fmt.Errorf("unknown Archive actor recovery %q", id)
++}
+--- a/v2/internal/game/scripts/scourge_of_winter.js
++++ b/v2/internal/game/scripts/scourge_of_winter.js
+@@ -11,6 +11,28 @@
+     function objective(id) { ctx.emit("objective.activate", {id: id}); }
+     function cohort(id, restart) {
+         effect(restart ? "restart/" + id : "resume/" + id);
++        var actors = id === "kell-guard" ? guards : id === "draksis" ? ["draksis"] : [];
++        actors.forEach(function(name) {
++            if (!ctx.state.actorRecoveryPending || !ctx.state.actorRecoveryPending[name]) return;
++            if (!restart && !ctx.state.clearedActors[name]) effect("recover-actor/" + name);
++            // Publication/retry belongs to the durable command after emit.
++            // A committed cohort restart already supplies its new lifetime.
++            delete ctx.state.actorRecoveryPending[name];
++        });
++    }
++    function rememberRetiredRequiredActors() {
++        if (ctx.state.completed) return;
++        var actors = ctx.state.scene === "lair" && ctx.state.phase === "kell-guard" ? guards :
++            ctx.state.scene === "ketch" && ctx.state.phase === "kill-draksis" ? ["draksis"] : [];
++        actors.forEach(function(name) {
++            var actor = ctx.state.actors[name];
++            if (ctx.state.clearedActors[name] || !actor || !Number.isInteger(actor.generation) || actor.generation <= 0 ||
++                actor.generation !== actor.authorityGeneration || actor.retired !== true || actor.bodyVitality !== 0) return;
++            // Explicit retirement without the separate terminal earns no kill.
++            // Losing that proof must not retain an unavailable required life.
++            if (!ctx.state.actorRecoveryPending) ctx.state.actorRecoveryPending = {};
++            ctx.state.actorRecoveryPending[name] = true;
++        });
+     }
+     function music(owner, mask, restore) {
+         if (!restore && ctx.state.musicOwner === owner && ctx.state.musicMask === mask) return;
+@@ -154,7 +176,10 @@
+         if (ctx.state.completed || event.epoch !== ctx.state.sceneEpoch || event.observationEpoch !== ctx.state.observationEpoch) return;
+         if (event.id === ctx.state.scene && !ctx.state.needsRestore) return;
+         if (ctx.state.needsRestore && event.id === ctx.state.sceneToRestore) ctx.state.scene = event.id;
+-        else common.enterScene(ctx.state, event.id);
++        else {
++            rememberRetiredRequiredActors();
++            common.enterScene(ctx.state, event.id);
++        }
+         ctx.state.needsRestore = false;
+         ctx.state.sceneToRestore = "";
+         if (ctx.state.scene === "lair" || ctx.state.scene === "cinders" || ctx.state.scene === "ketch") {
+@@ -238,6 +263,7 @@
+         else common.observeActor(ctx.state, event);
+         if (common.actorDead(ctx.state, event.name)) {
+             ctx.state.clearedActors[event.name] = true;
++            if (ctx.state.actorRecoveryPending) delete ctx.state.actorRecoveryPending[event.name];
+             if (!alreadyCleared) {
+                 if (event.name === "draksis") ctx.state.presentationVictoryOwned = true;
+                 else ctx.state.presentationGuardClearOwned = true;
+@@ -249,6 +275,7 @@
+     ctx.on("strike.actor", function(event) { actor(event, false); });
+     ctx.on("strike.actor.killed", function(event) { actor(event, true); });
+     ctx.on("strike.observation.restarted", function() {
++        rememberRetiredRequiredActors();
+         common.restartObservations(ctx.state);
+         ctx.state.needsRestore = true;
+         ctx.state.sceneToRestore = ctx.state.scene;
+@@ -275,6 +302,7 @@
+         MissionCommon.finishCheckpointCancellation(ctx.state, event);
+         ctx.state.interrupted = false;
+         if (event.checkpointCancelled === true) { refreshMusic(); return; }
++        rememberRetiredRequiredActors();
+         common.restartObservations(ctx.state);
+         restoreScene();
+     });
+--- a/v2/internal/game/scourge_of_winter_definition.go
++++ b/v2/internal/game/scourge_of_winter_definition.go
+@@ -21,6 +21,7 @@
+ 				"music/ketch-silent", "music/ketch-hall", "music/ketch-throne", "music/stop", "presentation_triggers",
+ 				"resume/kell-guard", "resume/lair-support", "resume/dock", "resume/boarding", "resume/interior", "resume/draksis",
+ 				"restart/kell-guard", "restart/lair-support", "restart/dock", "restart/boarding", "restart/interior", "restart/draksis",
++				"recover-actor/guard-rifle", "recover-actor/guard-blade-1", "recover-actor/guard-blade-2", "recover-actor/draksis",
+ 				"kell-guard", "lair-support", "dock", "boarding", "interior", "draksis", "travel", "ketch-entry", "throne", "finished",
+ 			}},
+ 			{Type: "activity.stats", Names: []string{"current"}},
+--- a/v2/internal/bap/scourge_of_winter_population.go
++++ b/v2/internal/bap/scourge_of_winter_population.go
+@@ -130,6 +130,9 @@
+ }
+ 
+ func scourgePopulation(id string, state map[string]any) ([]storySensorCommand, error) {
++	if actor, recovery := strings.CutPrefix(id, "recover-actor/"); recovery {
++		return scourgeRecoverActorCommands(actor, state)
++	}
+ 	resume := strings.HasPrefix(id, "resume/")
+ 	id = strings.TrimPrefix(strings.TrimPrefix(id, "resume/"), "restart/")
+ 	mapBubble := scourgeSceneMap(state)
+@@ -183,3 +186,22 @@
+ 		return nil, fmt.Errorf("unknown Scourge encounter %q", id)
+ 	}
+ }
++
++func scourgeRecoverActorCommands(id string, snapshot map[string]any) ([]storySensorCommand, error) {
++	cleared, _ := snapshot["clearedActors"].(map[string]any)
++	for _, actor := range scourgeActors {
++		if actor.ID != id {
++			continue
++		}
++		allowed := actor.Map == 23 && snapshot["scene"] == "lair" && snapshot["phase"] == "kell-guard" && snapshot["guardsCleared"] != true ||
++			actor.ID == "draksis" && snapshot["scene"] == "ketch" && snapshot["phase"] == "kill-draksis"
++		if !allowed || cleared[id] == true || snapshot["completed"] == true {
++			return nil, fmt.Errorf("unearned Scourge actor recovery %q", id)
++		}
++		// The fixed member owns its F2 lifetime. Preserve its independent F1
++		// route/category authority, other Guards and dynamic support survivors.
++		return []storySensorCommand{{Role: 1, Registry: actor.Registry, Name: actor.Name, Family: 2,
++			Restart: true, State: ActorSensorState{Enabled: true}}}, nil
++	}
++	return nil, fmt.Errorf("unknown Scourge actor recovery %q", id)
++}
+--- a/v2/internal/game/scripts/rising_tide.js
++++ b/v2/internal/game/scripts/rising_tide.js
+@@ -40,6 +40,25 @@
+         });
+     }
+     function objective(id) { ctx.emit("objective.activate", {id: id}); }
++    function cyclopsEarned() {
++        return ctx.state.earnedStages ? ctx.state.earnedStages["north-pit"] === true : ctx.state.northReached === true;
++    }
++    function rememberRetiredCyclops() {
++        if (ctx.state.completed || ctx.state.scene !== "lobby" || !cyclopsEarned() || ctx.state.cyclopsDefeated) return;
++        var actor = ctx.state.actors.cyclops;
++        if (!actor || !Number.isInteger(actor.generation) || actor.generation <= 0 ||
++            actor.generation !== actor.authorityGeneration || actor.retired !== true || actor.bodyVitality !== 0) return;
++        // A unique retired getter without the special terminal earns no kill.
++        // Retaining that unavailable life after proof reset would block travel.
++        ctx.state.cyclopsRecoveryPending = true;
++    }
++    function recoverCyclops() {
++        if (ctx.state.scene !== "lobby" || !cyclopsEarned() || ctx.state.cyclopsDefeated ||
++            ctx.state.completed || !ctx.state.cyclopsRecoveryPending) return;
++        effect("cyclops-refight");
++        // Delivery belongs to this durable command, including a frozen write.
++        delete ctx.state.cyclopsRecoveryPending;
++    }
+     function cleared(id) {
+         return groups[id].every(function(name) { return ctx.state.clearedGroups[name] === true; });
+     }
+@@ -76,6 +95,7 @@
+                 !ctx.state.northCleared || !ctx.state.cyclopsDefeated ? "lobby" : "subway";
+             project("travel", "travel", target);
+         }
++        recoverCyclops();
+     }
+     ctx.on("activity.created", function() {
+         common.initialize(ctx.state);
+@@ -107,7 +127,10 @@
+         if (ctx.state.completed || event.epoch !== ctx.state.sceneEpoch || event.observationEpoch !== ctx.state.observationEpoch) return;
+         if (event.id === ctx.state.scene && !ctx.state.needsRestore) return;
+         if (ctx.state.needsRestore && event.id === ctx.state.sceneToRestore) ctx.state.scene = event.id;
+-        else common.enterScene(ctx.state, event.id);
++        else {
++            rememberRetiredCyclops();
++            common.enterScene(ctx.state, event.id);
++        }
+         ctx.state.needsRestore = false;
+         ctx.state.sceneToRestore = "";
+         var legacyStages = !ctx.state.earnedStages;
+@@ -234,6 +257,7 @@
+         if (!common.actorDead(ctx.state, "cyclops") || ctx.state.cyclopsDefeated) return;
+         ctx.state.cyclopsDefeated = true;
+         ctx.state.clearedActors.cyclops = true;
++        delete ctx.state.cyclopsRecoveryPending;
+         restoreScene();
+     }
+     ctx.on("strike.actor", function(event) {
+@@ -262,6 +286,7 @@
+         effect("music");
+     });
+     ctx.on("strike.observation.restarted", function() {
++        rememberRetiredCyclops();
+         common.restartObservations(ctx.state);
+         ctx.state.needsRestore = true;
+         ctx.state.sceneToRestore = ctx.state.scene;
+@@ -285,6 +310,8 @@
+         ctx.state.musicIntroRetired = true;
+         effect("music-stop");
+         common.retry(ctx.state);
++        // The committed attempt reset already renews the enabled actor.
++        delete ctx.state.cyclopsRecoveryPending;
+         effect("retry-population");
+         restoreScene(true);
+         effect("music");
+@@ -294,7 +321,9 @@
+         MissionCommon.finishCheckpointCancellation(ctx.state, event);
+         ctx.state.interrupted = false;
+         if (event.checkpointCancelled === true) { effect("music"); return; }
++        rememberRetiredCyclops();
+         common.restartObservations(ctx.state);
++        recoverCyclops();
+         if (ctx.state.scene === "subway" && ctx.state.subwayReached && !ctx.state.gatesCleared) {
+             effect("gate-refight");
+             effect("music");
+--- a/v2/internal/game/rising_tide_definition.go
++++ b/v2/internal/game/rising_tide_definition.go
+@@ -13,7 +13,7 @@
+ 		Activity: "rising-tide", Source: AuthoredStrikeScript(risingTideSource),
+ 		Commands: []CommandCapability{
+ 			{Type: "objective.activate", Names: []string{"battleground", "scan", "lobby", "south", "north", "subway", "gates", "vex", "claim"}},
+-			{Type: "encounter.activate", Names: []string{"monitors", "presentation/seq_d_bg_travel_s01", "music", "music-stop", "population", "retry-population", "gate-refight", "presentation/seq_m_intro_s01", "presentation/seq_d_plains_lz_s01", "presentation/seq_d_lobby_to_subway_s01", "presentation/seq_d_subway_gate_s01", "presentation/seq_d_subway_clear_s01", "presentation/seq_d_subway_clear_s02", "presentation/seq_d_bg_obj_s01", "presentation/seq_d_lobby_dark_s01", "presentation/seq_d_subway_obj_s01", "travel", "refresh", "battleground", "guards", "scan", "lobby", "south", "north", "subway", "claim", "finished"}},
++			{Type: "encounter.activate", Names: []string{"monitors", "presentation/seq_d_bg_travel_s01", "music", "music-stop", "population", "retry-population", "gate-refight", "cyclops-refight", "presentation/seq_m_intro_s01", "presentation/seq_d_plains_lz_s01", "presentation/seq_d_lobby_to_subway_s01", "presentation/seq_d_subway_gate_s01", "presentation/seq_d_subway_clear_s01", "presentation/seq_d_subway_clear_s02", "presentation/seq_d_bg_obj_s01", "presentation/seq_d_lobby_dark_s01", "presentation/seq_d_subway_obj_s01", "travel", "refresh", "battleground", "guards", "scan", "lobby", "south", "north", "subway", "claim", "finished"}},
+ 			{Type: "activity.stats", Names: []string{"current"}},
+ 			{Type: "activity.complete", Names: []string{"rising-tide"}},
+ 			{Type: "activity.results", Names: []string{"rising-tide"}},
+--- a/v2/internal/bap/rising_tide_population.go
++++ b/v2/internal/bap/rising_tide_population.go
+@@ -173,6 +173,28 @@
+ 
+ func risingTidePopulation(id string, snapshot map[string]any) ([]storySensorCommand, error) {
+ 	mapBubble := risingTideSceneMap(snapshot)
++	if id == "cyclops-refight" {
++		if mapBubble != 12 || snapshot["completed"] == true || snapshot["cyclopsDefeated"] == true {
++			return nil, fmt.Errorf("unearned Rising Tide Cyclops recovery")
++		}
++		for _, actor := range risingTideFixedActors {
++			if actor.ID != "cyclops" {
++				continue
++			}
++			batch, err := risingTideFixedCommands(actor, snapshot)
++			if err != nil {
++				return nil, err
++			}
++			for _, command := range batch {
++				state, fixed := command.State.(ActorSensorState)
++				if command.Family == 2 && fixed && state.Enabled {
++					command.Restart, command.ResumeAllocation = true, false
++					return []storySensorCommand{command}, nil
++				}
++			}
++		}
++		return nil, fmt.Errorf("Rising Tide Cyclops recovery lacks earned source allocation")
++	}
+ 	enabled := ""
+ 	if id == "scan" && mapBubble == 1 {
+ 		enabled = "scan"
+--- a/v2/internal/bap/the_archive_actor_recovery_test.go
++++ b/v2/internal/bap/the_archive_actor_recovery_test.go
+@@ -0,0 +1,404 @@
++package bap
++
++import (
++	"fmt"
++	"reflect"
++	"slices"
++	"testing"
++	"testing/synctest"
++
++	"github.com/kallsyms/ad-astra/v2/internal/game"
++)
++
++func archiveRecoveryActor(t *testing.T, id string) theArchiveFixedActor {
++	t.Helper()
++	for _, actor := range theArchiveFixedActors {
++		if actor.ID == id {
++			return actor
++		}
++	}
++	t.Fatal("unknown source Archive fixed actor", id)
++	return theArchiveFixedActor{}
++}
++
++func archiveRecoveryTrial(t *testing.T, id string) (*retailPresentationTrial, func(string, map[string]any)) {
++	t.Helper()
++	earned := newEarnedCheckpointTrial(t, theArchiveDefinition(), theArchiveSpec())
++	earned.send("strike.scene.ready", map[string]any{"id": "hall"})
++	actor := archiveRecoveryActor(t, id)
++	scene := "hall"
++	if id != "hall-captain" {
++		archiveAVClearCohort(earned, 0)
++		earned.killFixed(0, "hall-captain")
++		earned.send("strike.interaction", map[string]any{"name": "access"})
++		earned.send("strike.scene.ready", map[string]any{"id": "vault"})
++		earned.send("strike.interaction", map[string]any{"name": "core"})
++		for wave := 1; wave <= 2; wave++ {
++			archiveAVClearCohort(earned, wave)
++			earned.send("strike.interaction", map[string]any{"name": fmt.Sprintf("repair-%d", wave)})
++		}
++		if id == "vault-servitor" {
++			archiveAVClearCohort(earned, 3)
++			earned.killFixed(208, "vault-vandal-1")
++			earned.killFixed(208, "vault-vandal-2")
++		}
++		scene = "vault"
++	}
++	cutoff := earned.runtime.Snapshot().State
++	cutoff["scene"] = ""
++	trial, send := newArchiveAVServing(t, cutoff, actor.Map*8)
++	send("strike.scene.ready", map[string]any{"id": scene})
++	return trial, send
++}
++
++func archiveRecoveryInput(t *testing.T, trial *retailPresentationTrial, request SelectedAccountRequest) {
++	t.Helper()
++	session := trial.sessions[1]
++	if request.Kind == SAKind06 {
++		if _, err := session.destinationCoreSensorFeedback(request); err != nil {
++			t.Fatal(err)
++		}
++	}
++	trial.activity.mu.Lock()
++	defer trial.activity.mu.Unlock()
++	if err := trial.activity.input(trial.ctx, session, request); err != nil {
++		t.Fatal("actual registered native Archive input", err)
++	}
++}
++
++func archiveRecoverySense(t *testing.T, trial *retailPresentationTrial, actor theArchiveFixedActor, generation, sequence uint32, retired bool) {
++	t.Helper()
++	vitality := uint64(14)
++	if retired {
++		vitality = 0
++	}
++	key := archiveAVKey(t, actor.Registry, 2, actor.Name)
++	body := aKellRisingActorSense(t, key, generation, sequence, vitality, retired)
++	writeMSBUintBits(body, 0, 10, uint64(trial.sessions[1].restorationWire().sensorEpoch)<<1)
++	archiveRecoveryInput(t, trial, NewSelectedAccountRequest(trial.sessions[1].serviceToken, SAKind06, body, 0))
++}
++
++func archiveRecoveryWrittenActor(t *testing.T, trial *retailPresentationTrial, key StorySensorKey) ActorSensorState {
++	t.Helper()
++	mark := trial.PopulationMark()
++	trial.Refresh(t, 1)
++	published, ok := trial.activity.publishedStrikeCaptureAuthority(trial.sessions[1], trial.sessions[1].selectedCore, key).(ActorSensorState)
++	if !ok || published.Generation == nil {
++		t.Fatal("actor has no successful current published authority", key, published)
++	}
++	for _, row := range trial.PopulationObservations()[mark:] {
++		if row.Key != key {
++			continue
++		}
++		wire, err := readDevilsLairActorAuthority(row.Record)
++		if err != nil || wire.Field0 == nil || *wire.Field0 != *published.Generation {
++			t.Fatal("successful selected writer disagrees with published actor lifetime", key, wire, published, err)
++		}
++		return published
++	}
++	t.Fatal("actual selected writer omitted fixed actor", key)
++	return ActorSensorState{}
++}
++
++// The complete native terminal layout is independent Crota capture evidence.
++// Only its unique victim words and producer serial are counterfactual Archive
++// identities; this is not a captured Archive kill or a script death event.
++func archiveRecoveryTerminal(t *testing.T, trial *retailPresentationTrial, actor theArchiveFixedActor, serial uint32) SelectedAccountRequest {
++	t.Helper()
++	frame := loadFixtureBAPFrameForTest(t, "captures/rpcs3/analysis/20261007-crota-review/crota-terminal-kill-feedback.jsonl", MsgSelectedAccountReq, 2698)
++	request, err := ParseSelectedAccountRequest(frame.Payload)
++	if err != nil {
++		t.Fatal(err)
++	}
++	incident, err := DecodeStoryIncident(request.Body)
++	if err != nil {
++		t.Fatal(err)
++	}
++	incident.Payload = slices.Clone(incident.Payload)
++	for _, word := range [][2]uint32{{0x91f04fce, actor.Combatant}, {0x5cfe4c22, actor.Member}} {
++		count, offset := 0, 0
++		for bit := 0; bit+32 <= len(incident.Payload)*8; bit++ {
++			if readMSBUintBits(incident.Payload, bit, 32) == uint64(word[0]) {
++				count++
++				offset = bit
++			}
++		}
++		if count != 1 {
++			t.Fatal("independent victim word is not unique", fmt.Sprintf("%08x", word[0]), count)
++		}
++		writeMSBUintBits(incident.Payload, offset, 32, uint64(word[1]))
++	}
++	writeMSBUintBits(incident.Payload, 0, 32, uint64(serial))
++	request.Body, err = incident.Marshal()
++	if err != nil {
++		t.Fatal(err)
++	}
++	request.ServiceToken = trial.sessions[1].serviceToken
++	return request
++}
++
++func TestTheArchiveRequiredActorRecoversOnlyRetiredUnearnedLife(t *testing.T) {
++	for _, id := range []string{"hall-captain", "vault-vandal-1", "vault-vandal-2", "vault-servitor"} {
++		for _, retired := range []bool{false, true} {
++			t.Run(fmt.Sprintf("%s/retired=%v", id, retired), func(t *testing.T) {
++				synctest.Test(t, func(t *testing.T) {
++					trial, send := archiveRecoveryTrial(t, id)
++					actor := archiveRecoveryActor(t, id)
++					key := archiveAVKey(t, actor.Registry, 2, actor.Name)
++					parent := archiveAVKey(t, actor.Registry, 1, actor.Squad)
++					core := trial.sessions[1].selectedCore
++					before := archiveRecoveryWrittenActor(t, trial, key)
++					beforeParent := core.MissionAuthority[parent]
++					archiveRecoverySense(t, trial, actor, *before.Generation, 100, false)
++					if retired {
++						archiveRecoverySense(t, trial, actor, *before.Generation, 101, true)
++					}
++					send("strike.observation.restarted", nil)
++					scene := "hall"
++					if actor.Map == 26 {
++						scene = "vault"
++					}
++					send("strike.scene.ready", map[string]any{"id": scene})
++					after := archiveRecoveryWrittenActor(t, trial, key)
++					if !after.Enabled || retired && *after.Generation <= *before.Generation || !retired && !reflect.DeepEqual(before, after) {
++						t.Fatal("retired unearned life was retained, or live survivor restarted", before, after)
++					}
++					if !reflect.DeepEqual(beforeParent, core.MissionAuthority[parent]) {
++						t.Fatal("unique refight changed independent parent scope", beforeParent, core.MissionAuthority[parent])
++					}
++					if !retired {
++						return
++					}
++					// A retained retired boolean cannot renew this new lifetime twice.
++					send("strike.observation.restarted", nil)
++					send("strike.scene.ready", map[string]any{"id": scene})
++					if !reflect.DeepEqual(after, core.MissionAuthority[key]) {
++						t.Fatal("repeat reset reused stale retired evidence")
++					}
++					archiveRecoveryInput(t, trial, archiveRecoveryTerminal(t, trial, actor, 700))
++					archiveRecoverySense(t, trial, actor, *before.Generation, 102, true)
++					if trial.activity.game.Snapshot().State["clearedActors"].(map[string]any)[id] == true {
++						t.Fatal("old-life terminal/getter completed replacement")
++					}
++					archiveRecoverySense(t, trial, actor, *after.Generation, 200, false)
++					archiveRecoveryInput(t, trial, archiveRecoveryTerminal(t, trial, actor, 701))
++					archiveRecoverySense(t, trial, actor, *after.Generation, 201, true)
++					if trial.activity.game.Snapshot().State["clearedActors"].(map[string]any)[id] != true {
++						t.Fatal("fresh native paired terminal failed recoverable actor completion")
++					}
++				})
++			})
++		}
++	}
++}
++
++func TestTheArchiveActorRecoveryQualifiesProofLossBoundary(t *testing.T) {
++	for _, id := range []string{"hall-captain", "vault-vandal-1", "vault-vandal-2", "vault-servitor"} {
++		for _, boundary := range []string{"departure-return", "legacy-respawn", "cancelled-proposal", "failed-write"} {
++			t.Run(id+"/"+boundary, func(t *testing.T) {
++				synctest.Test(t, func(t *testing.T) {
++					trial, send := archiveRecoveryTrial(t, id)
++					actor := archiveRecoveryActor(t, id)
++					key := archiveAVKey(t, actor.Registry, 2, actor.Name)
++					core := trial.sessions[1].selectedCore
++					before := archiveRecoveryWrittenActor(t, trial, key)
++					archiveRecoverySense(t, trial, actor, *before.Generation, 100, false)
++					archiveRecoverySense(t, trial, actor, *before.Generation, 101, true)
++					scene := "hall"
++					if actor.Map == 26 {
++						scene = "vault"
++					}
++					switch boundary {
++					case "departure-return":
++						archiveAVEnter(t, trial, send, "route-15", 120)
++						archiveAVEnter(t, trial, send, scene, actor.Map*8)
++					case "legacy-respawn":
++						send("combat.report", map[string]any{"kind": "death", "solo": true})
++						send("player.respawned", nil)
++					case "cancelled-proposal":
++						send("combat.report", map[string]any{"kind": "death", "solo": true, "checkpointWipe": true})
++						send("player.respawned", map[string]any{"checkpointCancelled": true})
++					case "failed-write":
++						send("strike.observation.restarted", nil)
++						state := trial.activity.game.Snapshot().State
++						err := trial.activity.game.Dispatch(trial.ctx, game.Event{ID: "archive-failed-restore", Type: "strike.scene.ready", Data: map[string]any{
++							"id": scene, "epoch": state["sceneEpoch"], "observationEpoch": state["observationEpoch"],
++						}})
++						if err != nil {
++							t.Fatal(err)
++						}
++						trial.connections[1].fail.Store(true)
++						if err := trial.activity.drain(trial.ctx); err == nil {
++							t.Fatal("control did not fail the actual restore write")
++						}
++						if !reflect.DeepEqual(before, core.MissionAuthority[key]) || len(trial.activity.game.Snapshot().Pending) == 0 {
++							t.Fatal("failed restore mutated authority or lost durable recovery request")
++						}
++						trial.connections[1].fail.Store(false)
++						if err := trial.activity.drain(trial.ctx); err != nil {
++							t.Fatal("frozen restore retry", err)
++						}
++					}
++					after := archiveRecoveryWrittenActor(t, trial, key)
++					refight := boundary != "cancelled-proposal"
++					if !after.Enabled || refight && *after.Generation <= *before.Generation || !refight && !reflect.DeepEqual(before, after) {
++						t.Fatal("boundary lost unavailable actor or refought cancellable live attempt", before, after)
++					}
++					if trial.activity.game.Snapshot().State["clearedActors"].(map[string]any)[id] == true {
++						t.Fatal("recovery invented a missing kill")
++					}
++				})
++			})
++		}
++	}
++}
++
++func TestTheArchiveEarnedActorIsNeverRefought(t *testing.T) {
++	for _, id := range []string{"hall-captain", "vault-vandal-1", "vault-vandal-2", "vault-servitor"} {
++		t.Run(id, func(t *testing.T) {
++			synctest.Test(t, func(t *testing.T) {
++				trial, send := archiveRecoveryTrial(t, id)
++				actor := archiveRecoveryActor(t, id)
++				key := archiveAVKey(t, actor.Registry, 2, actor.Name)
++				before := archiveRecoveryWrittenActor(t, trial, key)
++				archiveRecoverySense(t, trial, actor, *before.Generation, 100, false)
++				archiveRecoveryInput(t, trial, archiveRecoveryTerminal(t, trial, actor, 700))
++				archiveRecoverySense(t, trial, actor, *before.Generation, 101, true)
++				if trial.activity.game.Snapshot().State["clearedActors"].(map[string]any)[id] != true {
++					t.Fatal("control lacks independently paired native death")
++				}
++				send("strike.observation.restarted", nil)
++				scene := "hall"
++				if actor.Map == 26 {
++					scene = "vault"
++				}
++				send("strike.scene.ready", map[string]any{"id": scene})
++				after := archiveRecoveryWrittenActor(t, trial, key)
++				if after.Enabled || *before.Generation != *after.Generation {
++					t.Fatal("earned unique actor was revived", before, after)
++				}
++			})
++		})
++	}
++}
++
++func TestTheArchiveRetiredActorReplacementWaitsForPlaying(t *testing.T) {
++	for _, id := range []string{"hall-captain", "vault-vandal-1", "vault-vandal-2", "vault-servitor"} {
++		t.Run(id, func(t *testing.T) {
++			synctest.Test(t, func(t *testing.T) {
++				trial, _ := archiveRecoveryTrial(t, id)
++				actor := archiveRecoveryActor(t, id)
++				key := archiveAVKey(t, actor.Registry, 2, actor.Name)
++				before := archiveRecoveryWrittenActor(t, trial, key)
++				archiveRecoverySense(t, trial, actor, *before.Generation, 100, false)
++				archiveRecoverySense(t, trial, actor, *before.Generation, 101, true)
++				old := trial.sessions[1]
++				old.closed.Store(true)
++				replacement, join := admitTriggerReporter(t, trial.main, t.Name()+"/replacement", 18603)
++				if replacement.selectedCore == old.selectedCore || !replacement.selectedCore.ResumedMission {
++					t.Fatal("test did not construct a supported retained replacement")
++				}
++				advance := func(request SelectedAccountRequest) {
++					t.Helper()
++					runTriggerAdmissionRequest(t, replacement, request)
++					if err := replacement.flushSelectedAccountPublication(t.Context(), replacement.selectedCore); err != nil {
++						t.Fatal("replacement publication", err)
++					}
++				}
++				advance(NewSelectedAccountRequest(replacement.serviceToken, SASendClientHeartbeat, []byte{0}, 0))
++				goal := replacement.selectedCore.Load.Goal
++				if goal.Index != actor.Map*8 {
++					t.Fatal("replacement did not request earned scene", goal, actor.Map)
++				}
++				var current SchemaBitWriter
++				current.WriteBit(true)
++				writeWorldDelta(&current, worldAuthority{Current: &worldReference{bubbleReference: bubbleReference{
++					Ordinal: goal.Index, Index: goal.Index, Hash: EmptyDefinitionHash, Kind: 1}}})
++				advance(NewSelectedAccountRequest(join.ServiceToken, SAClientAuthoritativeDataUpdate, current.Bytes(), 0))
++				advance(startupLoadRequest(join, 3, goal))
++				advance(startupLoadRequest(join, 0, goal))
++				player := replacement.selectedCore.primaryPlayerSensorKey()
++				advance(startupPlayerSensorRequest(t, join, player, goal.Index>>3, 200, true, false))
++				ready := replacement.selectedCore.MissionAuthority[key].(ActorSensorState)
++				if replacement.selectedCore.Story.Started || *ready.Generation != *before.Generation {
++					t.Fatal("Ready-only replacement restarted actor", before, ready)
++				}
++				advance(startupPlayerSensorRequest(t, join, player, goal.Index>>3, 201, true, true))
++				after, ok := trial.activity.publishedStrikeCaptureAuthority(replacement, replacement.selectedCore, key).(ActorSensorState)
++				if !ok || !after.Enabled || after.Generation == nil || *after.Generation <= *before.Generation {
++					t.Fatal("admitted Playing replacement retained unavailable actor", before, after)
++				}
++				if trial.activity.game.Snapshot().State["clearedActors"].(map[string]any)[id] == true {
++					t.Fatal("replacement invented a missing terminal")
++				}
++			})
++		})
++	}
++}
++
++func TestTheArchiveCommittedRetryRenewsUnfinishedActorWithoutKillCredit(t *testing.T) {
++	for _, id := range []string{"hall-captain", "vault-vandal-1", "vault-vandal-2", "vault-servitor"} {
++		t.Run(id, func(t *testing.T) {
++			synctest.Test(t, func(t *testing.T) {
++				trial, send := archiveRecoveryTrial(t, id)
++				actor := archiveRecoveryActor(t, id)
++				key := archiveAVKey(t, actor.Registry, 2, actor.Name)
++				before := archiveRecoveryWrittenActor(t, trial, key)
++				archiveRecoverySense(t, trial, actor, *before.Generation, 100, false)
++				archiveRecoverySense(t, trial, actor, *before.Generation, 101, true)
++				send("combat.report", map[string]any{"kind": "death", "solo": true, "checkpointWipe": true})
++				scene := "hall"
++				if actor.Map == 26 {
++					scene = "vault"
++				}
++				session := trial.sessions[1]
++				policy := theArchiveDefinition()
++				session.mu.Lock()
++				err := policy.Checkpoints.Reset(session.selectedCore, scene)
++				session.mu.Unlock()
++				if err != nil {
++					t.Fatal("production checkpoint cold reset", err)
++				}
++				cold := session.selectedCore.MissionAuthority[key].(ActorSensorState)
++				if cold.Enabled {
++					t.Fatal("cold reset retained active attempt authority", cold)
++				}
++				body, err := session.selectedCore.buildDestinationSensorSnapshot(actor.Map*8, true, true)
++				if err != nil {
++					t.Fatal(err)
++				}
++				records, err := readInitialSensorRecords(body)
++				if err != nil || readMSBUintBits(records[key].Data, 0, 1) != 1 {
++					t.Fatal("cold retry omitted native constructor reset", err)
++				}
++				constructor, err := readDevilsLairActorAuthority(records[key])
++				if err != nil || constructor.Field0 != nil {
++					t.Fatal("cold source actor constructor invented a retained generation", constructor, err)
++				}
++				if err := session.sendSelectedAccountResponsesAndWait(trial.ctx,
++					[]SelectedAccountResponse{NewSelectedAccountResponse(session.serviceToken, SASensorAuthUpdate, body)}); err != nil {
++					t.Fatal("actual reset constructor writer", err)
++				}
++				state := trial.activity.game.Snapshot().State
++				send("strike.checkpoint.retry", map[string]any{"epoch": state["sceneEpoch"].(float64) + 1})
++				after := archiveRecoveryWrittenActor(t, trial, key)
++				// This source constructor omits its optional generation. Its
++				// native reset starts a fresh counter namespace; an old attempt's
++				// numeric generation cannot order the new positive allocation.
++				if !after.Enabled || after.Generation == nil || *after.Generation == 0 ||
++					trial.activity.game.Snapshot().State["clearedActors"].(map[string]any)[id] == true {
++					t.Fatal("committed retry retained unavailable life or invented death", before, after)
++				}
++				clock := session.restorationWire().sensorClock()
++				admitStrikePresentationSceneForTest(t, session)
++				session.restorationWire().restoreSensorClock(clock)
++				archiveRecoverySense(t, trial, actor, *after.Generation, 200, false)
++				archiveRecoveryInput(t, trial, archiveRecoveryTerminal(t, trial, actor, 701))
++				archiveRecoverySense(t, trial, actor, *after.Generation, 201, true)
++				if trial.activity.game.Snapshot().State["clearedActors"].(map[string]any)[id] != true {
++					t.Fatal("fresh native paired death could not complete post-reset actor")
++				}
++			})
++		})
++	}
++}
+--- a/v2/internal/bap/scourge_of_winter_actor_recovery_test.go
++++ b/v2/internal/bap/scourge_of_winter_actor_recovery_test.go
+@@ -0,0 +1,272 @@
++package bap
++
++import (
++	"encoding/hex"
++	"fmt"
++	"reflect"
++	"testing"
++	"testing/synctest"
++
++	"github.com/kallsyms/ad-astra/v2/internal/game"
++)
++
++func scourgeRecoveryTrial(t *testing.T, actor scourgeFixedActor) *scourgeAVTrial {
++	t.Helper()
++	earned := newEarnedCheckpointTrial(t, scourgeOfWinterDefinition(), scourgeOfWinterSpec())
++	earned.send("strike.scene.ready", map[string]any{"id": "lair"})
++	scene := "lair"
++	if actor.ID == "draksis" {
++		for _, name := range []string{"guard-rifle", "guard-blade-1", "guard-blade-2"} {
++			earned.killFixed(184, name)
++		}
++		earned.send("strike.scene.ready", map[string]any{"id": "cinders"})
++		earned.send("strike.trigger", map[string]any{"name": "dock"})
++		scourgeAVClear(earned, 0)
++		scourgeAVClear(earned, 1)
++		earned.send("strike.scene.ready", map[string]any{"id": "ketch"})
++		earned.send("strike.trigger", map[string]any{"name": "ketch-entry"})
++		scourgeAVClear(earned, 2)
++		earned.send("strike.trigger", map[string]any{"name": "throne"})
++		scene = "ketch"
++	}
++	cutoff := earned.runtime.Snapshot().State
++	cutoff["scene"] = ""
++	trial := newScourgeAVTrial(t, cutoff, actor.Map*8)
++	trial.send(t, "strike.scene.ready", map[string]any{"id": scene})
++	return trial
++}
++
++func scourgeRecoverySense(t *testing.T, trial *scourgeAVTrial, actor scourgeFixedActor, generation, sequence uint32, retired bool) {
++	t.Helper()
++	vitality := uint64(14)
++	if retired {
++		vitality = 0
++	}
++	key := scourgeAVKey(t, actor.Registry, 2, actor.Name)
++	body := aKellRisingActorSense(t, key, generation, sequence, vitality, retired)
++	writeMSBUintBits(body, 0, 10, uint64(trial.sessions[1].restorationWire().sensorEpoch)<<1)
++	trial.input(t, NewSelectedAccountRequest(trial.sessions[1].serviceToken, SAKind06, body, 0))
++}
++
++func scourgeRecoveryTerminal(t *testing.T, actor scourgeFixedActor, serial uint32) SelectedAccountRequest {
++	t.Helper()
++	fixture := loadDarkbladeTerminalFixture(t)
++	raw, err := hex.DecodeString(fixture.Frames[5].RequestBodyHex)
++	if err != nil {
++		t.Fatal(err)
++	}
++	return scourgeAVNativeTerminal(t, raw, actor, serial)
++}
++
++func scourgeRecoveryWrittenActor(t *testing.T, trial *scourgeAVTrial, key StorySensorKey) ActorSensorState {
++	t.Helper()
++	mark := trial.PopulationMark()
++	trial.Refresh(t, 1)
++	published, ok := trial.activity.publishedStrikeCaptureAuthority(trial.sessions[1], trial.sessions[1].selectedCore, key).(ActorSensorState)
++	if !ok || published.Generation == nil {
++		t.Fatal("actor lacks successful published lifetime", key, published)
++	}
++	for _, row := range trial.PopulationObservations()[mark:] {
++		if row.Key == key {
++			decoded, err := readDevilsLairActorAuthority(row.Record)
++			if err != nil || decoded.Field0 == nil || *decoded.Field0 != *published.Generation {
++				t.Fatal("actual selected writer actor generation", decoded, published, err)
++			}
++			return published
++		}
++	}
++	t.Fatal("actual selected writer omitted actor", key)
++	return ActorSensorState{}
++}
++
++func TestScourgeRequiredActorRecoversOnlyRetiredUnearnedLife(t *testing.T) {
++	for _, actor := range scourgeActors {
++		for _, retired := range []bool{false, true} {
++			t.Run(fmt.Sprintf("%s/retired=%v", actor.ID, retired), func(t *testing.T) {
++				synctest.Test(t, func(t *testing.T) {
++					trial := scourgeRecoveryTrial(t, actor)
++					key := scourgeAVKey(t, actor.Registry, 2, actor.Name)
++					parent := scourgeAVKey(t, actor.Registry, 1, actor.Squad)
++					core := trial.sessions[1].selectedCore
++					before := scourgeRecoveryWrittenActor(t, trial, key)
++					beforeParent := core.MissionAuthority[parent]
++					scourgeRecoverySense(t, trial, actor, *before.Generation, 100, false)
++					if retired {
++						scourgeRecoverySense(t, trial, actor, *before.Generation, 101, true)
++					}
++					trial.send(t, "strike.observation.restarted", nil)
++					scene := "lair"
++					if actor.ID == "draksis" {
++						scene = "ketch"
++					}
++					trial.send(t, "strike.scene.ready", map[string]any{"id": scene})
++					after := scourgeRecoveryWrittenActor(t, trial, key)
++					if !after.Enabled || retired && *after.Generation <= *before.Generation || !retired && !reflect.DeepEqual(before, after) {
++						t.Fatal("unavailable actor retained, or live actor restarted", before, after)
++					}
++					if !reflect.DeepEqual(beforeParent, core.MissionAuthority[parent]) {
++						t.Fatal("F2 refight changed independent parent", beforeParent, core.MissionAuthority[parent])
++					}
++					if !retired {
++						return
++					}
++					trial.send(t, "strike.observation.restarted", nil)
++					trial.send(t, "strike.scene.ready", map[string]any{"id": scene})
++					if !reflect.DeepEqual(after, core.MissionAuthority[key]) {
++						t.Fatal("stale retired boolean repeated refight")
++					}
++					trial.input(t, scourgeRecoveryTerminal(t, actor, 700))
++					scourgeRecoverySense(t, trial, actor, *before.Generation, 102, true)
++					if trial.activity.game.Snapshot().State["clearedActors"].(map[string]any)[actor.ID] == true {
++						t.Fatal("old-life terminal/getter completed actor")
++					}
++					scourgeRecoverySense(t, trial, actor, *after.Generation, 200, false)
++					trial.input(t, scourgeRecoveryTerminal(t, actor, 701))
++					scourgeRecoverySense(t, trial, actor, *after.Generation, 201, true)
++					if trial.activity.game.Snapshot().State["clearedActors"].(map[string]any)[actor.ID] != true {
++						t.Fatal("fresh native paired terminal did not clear renewed actor")
++					}
++				})
++			})
++		}
++	}
++}
++
++func TestScourgeActorRecoveryQualifiesProofLossBoundary(t *testing.T) {
++	for _, actor := range scourgeActors {
++		for _, boundary := range []string{"departure-return", "legacy-respawn", "cancelled-proposal", "committed-retry", "failed-write"} {
++			t.Run(actor.ID+"/"+boundary, func(t *testing.T) {
++				synctest.Test(t, func(t *testing.T) {
++					trial := scourgeRecoveryTrial(t, actor)
++					key := scourgeAVKey(t, actor.Registry, 2, actor.Name)
++					core := trial.sessions[1].selectedCore
++					before := scourgeRecoveryWrittenActor(t, trial, key)
++					scourgeRecoverySense(t, trial, actor, *before.Generation, 100, false)
++					scourgeRecoverySense(t, trial, actor, *before.Generation, 101, true)
++					scene := "lair"
++					if actor.ID == "draksis" {
++						scene = "ketch"
++					}
++					switch boundary {
++					case "departure-return":
++						trial.enter(t, "ember-caves", 160)
++						trial.enter(t, scene, actor.Map*8)
++					case "legacy-respawn":
++						trial.send(t, "combat.report", map[string]any{"kind": "death", "solo": true})
++						trial.send(t, "player.respawned", nil)
++					case "cancelled-proposal":
++						trial.send(t, "combat.report", map[string]any{"kind": "death", "solo": true, "checkpointWipe": true})
++						trial.send(t, "player.respawned", map[string]any{"checkpointCancelled": true})
++					case "committed-retry":
++						trial.send(t, "combat.report", map[string]any{"kind": "death", "solo": true, "checkpointWipe": true})
++						epoch := trial.activity.game.Snapshot().State["sceneEpoch"].(float64)
++						trial.send(t, "strike.checkpoint.retry", map[string]any{"epoch": epoch + 1})
++					case "failed-write":
++						trial.send(t, "strike.observation.restarted", nil)
++						state := trial.activity.game.Snapshot().State
++						err := trial.activity.game.Dispatch(trial.ctx, game.Event{ID: "failed-scourge-restore", Type: "strike.scene.ready", Data: map[string]any{
++							"id": scene, "epoch": state["sceneEpoch"], "observationEpoch": state["observationEpoch"],
++						}})
++						if err != nil {
++							t.Fatal(err)
++						}
++						trial.connections[1].fail.Store(true)
++						if err := trial.activity.drain(trial.ctx); err == nil {
++							t.Fatal("restore write did not fail")
++						}
++						if !reflect.DeepEqual(before, core.MissionAuthority[key]) || len(trial.activity.game.Snapshot().Pending) == 0 {
++							t.Fatal("failed write changed authority or lost recovery")
++						}
++						trial.connections[1].fail.Store(false)
++						if err := trial.activity.drain(trial.ctx); err != nil {
++							t.Fatal(err)
++						}
++					}
++					after := scourgeRecoveryWrittenActor(t, trial, key)
++					refight := boundary != "cancelled-proposal"
++					if !after.Enabled || refight && *after.Generation <= *before.Generation || !refight && !reflect.DeepEqual(before, after) {
++						t.Fatal("recovery boundary failed current-life distinction", before, after)
++					}
++				})
++			})
++		}
++	}
++}
++
++func TestScourgeRetiredActorReplacementWaitsForPlaying(t *testing.T) {
++	for _, actor := range scourgeActors {
++		t.Run(actor.ID, func(t *testing.T) {
++			synctest.Test(t, func(t *testing.T) {
++				trial := scourgeRecoveryTrial(t, actor)
++				key := scourgeAVKey(t, actor.Registry, 2, actor.Name)
++				before := scourgeRecoveryWrittenActor(t, trial, key)
++				scourgeRecoverySense(t, trial, actor, *before.Generation, 100, false)
++				scourgeRecoverySense(t, trial, actor, *before.Generation, 101, true)
++				old := trial.sessions[1]
++				old.closed.Store(true)
++				replacement, join := admitTriggerReporter(t, trial.main, t.Name()+"/replacement", 18803)
++				if replacement.selectedCore == old.selectedCore || !replacement.selectedCore.ResumedMission {
++					t.Fatal("test did not construct a supported retained replacement")
++				}
++				advance := func(request SelectedAccountRequest) {
++					t.Helper()
++					runTriggerAdmissionRequest(t, replacement, request)
++					if err := replacement.flushSelectedAccountPublication(t.Context(), replacement.selectedCore); err != nil {
++						t.Fatal(err)
++					}
++				}
++				advance(NewSelectedAccountRequest(replacement.serviceToken, SASendClientHeartbeat, []byte{0}, 0))
++				goal := replacement.selectedCore.Load.Goal
++				if goal.Index != actor.Map*8 {
++					t.Fatal("replacement lost earned scene", goal, actor.Map)
++				}
++				var current SchemaBitWriter
++				current.WriteBit(true)
++				writeWorldDelta(&current, worldAuthority{Current: &worldReference{bubbleReference: bubbleReference{
++					Ordinal: goal.Index, Index: goal.Index, Hash: EmptyDefinitionHash, Kind: 1}}})
++				advance(NewSelectedAccountRequest(join.ServiceToken, SAClientAuthoritativeDataUpdate, current.Bytes(), 0))
++				advance(startupLoadRequest(join, 3, goal))
++				advance(startupLoadRequest(join, 0, goal))
++				player := replacement.selectedCore.primaryPlayerSensorKey()
++				advance(startupPlayerSensorRequest(t, join, player, goal.Index>>3, 200, true, false))
++				ready := replacement.selectedCore.MissionAuthority[key].(ActorSensorState)
++				if replacement.selectedCore.Story.Started || *ready.Generation != *before.Generation {
++					t.Fatal("Ready-only replacement restarted actor", before, ready)
++				}
++				advance(startupPlayerSensorRequest(t, join, player, goal.Index>>3, 201, true, true))
++				after, ok := trial.activity.publishedStrikeCaptureAuthority(replacement, replacement.selectedCore, key).(ActorSensorState)
++				if !ok || !after.Enabled || after.Generation == nil || *after.Generation <= *before.Generation {
++					t.Fatal("Playing replacement retained unavailable actor", before, after)
++				}
++			})
++		})
++	}
++}
++
++func TestScourgeEarnedUniqueActorIsNeverRefought(t *testing.T) {
++	for _, actor := range scourgeActors {
++		t.Run(actor.ID, func(t *testing.T) {
++			synctest.Test(t, func(t *testing.T) {
++				trial := scourgeRecoveryTrial(t, actor)
++				key := scourgeAVKey(t, actor.Registry, 2, actor.Name)
++				before := scourgeRecoveryWrittenActor(t, trial, key)
++				scourgeRecoverySense(t, trial, actor, *before.Generation, 100, false)
++				trial.input(t, scourgeRecoveryTerminal(t, actor, 700))
++				scourgeRecoverySense(t, trial, actor, *before.Generation, 101, true)
++				if trial.activity.game.Snapshot().State["clearedActors"].(map[string]any)[actor.ID] != true {
++					t.Fatal("control lacks complete native paired death")
++				}
++				trial.send(t, "strike.observation.restarted", nil)
++				scene := "lair"
++				if actor.ID == "draksis" {
++					scene = "ketch"
++				}
++				trial.send(t, "strike.scene.ready", map[string]any{"id": scene})
++				after := scourgeRecoveryWrittenActor(t, trial, key)
++				if after.Enabled || *after.Generation != *before.Generation {
++					t.Fatal("earned unique actor was revived", before, after)
++				}
++			})
++		})
++	}
++}
+--- a/v2/internal/bap/rising_tide_cyclops_recovery_test.go
++++ b/v2/internal/bap/rising_tide_cyclops_recovery_test.go
+@@ -0,0 +1,224 @@
++package bap
++
++import (
++	"encoding/hex"
++	"reflect"
++	"testing"
++
++	"github.com/kallsyms/ad-astra/v2/internal/game"
++)
++
++func risingTideCyclopsRecoverySense(t *testing.T, outer *gateObjectTrial, key StorySensorKey, generation, sequence uint32, retired bool) {
++	t.Helper()
++	vitality := uint64(14)
++	if retired {
++		vitality = 0
++	}
++	body := aKellRisingActorSense(t, key, generation, sequence, vitality, retired)
++	writeMSBUintBits(body, 0, 10, uint64(outer.primary.restorationWire().sensorEpoch)<<1)
++	runTriggerAdmissionRequest(t, outer.primary, NewSelectedAccountRequest(outer.primary.serviceToken, SAKind06, body, 0))
++}
++
++func TestRisingTideCyclopsRecoveryQualifiesEachProofLossBoundary(t *testing.T) {
++	for _, boundary := range []string{"departure-return", "legacy-respawn", "cancelled-proposal", "committed-retry", "failed-write"} {
++		t.Run(boundary, func(t *testing.T) {
++			outer, direct := risingTideNativeInputTrial(t, false)
++			key := direct.keys[0]
++			before := risingTideCyclopsRecoveryPublished(t, outer, key)
++			risingTideCyclopsRecoverySense(t, outer, key, *before.Generation, 100, false)
++			risingTideCyclopsRecoverySense(t, outer, key, *before.Generation, 101, true)
++			switch boundary {
++			case "departure-return":
++				for index, current := range []int32{144, 96} {
++					var w SchemaBitWriter
++					w.WriteBit(true)
++					writeWorldDelta(&w, worldAuthority{Current: &worldReference{bubbleReference: bubbleReference{
++						Ordinal: current, Index: current, Hash: EmptyDefinitionHash, Kind: 1}}})
++					runTriggerAdmissionRequest(t, outer.primary, NewSelectedAccountRequest(outer.primary.serviceToken, SAClientAuthoritativeDataUpdate, w.Bytes(), 0))
++					runTriggerAdmissionRequest(t, outer.primary, startupPlayerSensorRequest(t,
++						SelectedAccountRequest{ServiceToken: outer.primary.serviceToken}, outer.primary.selectedCore.primaryPlayerSensorKey(),
++						current>>3, uint32(200+index), true, true))
++				}
++			case "legacy-respawn":
++				risingTideGateRecoveryEvent(t, outer, "legacy-interruption", "combat.report", map[string]any{"kind": "death", "solo": true})
++				risingTideGateRecoveryEvent(t, outer, "legacy-respawn", "player.respawned", nil)
++			case "cancelled-proposal":
++				risingTideGateRecoveryEvent(t, outer, "pending-wipe", "combat.report", map[string]any{"kind": "death", "solo": true, "checkpointWipe": true})
++				risingTideGateRecoveryEvent(t, outer, "cancel-wipe", "player.respawned", map[string]any{"checkpointCancelled": true})
++			case "committed-retry":
++				risingTideGateRecoveryEvent(t, outer, "pending-wipe", "combat.report", map[string]any{"kind": "death", "solo": true, "checkpointWipe": true})
++				epoch := outer.activity.game.Snapshot().State["sceneEpoch"].(float64)
++				risingTideGateRecoveryEvent(t, outer, "committed-wipe", "strike.checkpoint.retry", map[string]any{"epoch": epoch + 1})
++			case "failed-write":
++				risingTideGateRecoveryEvent(t, outer, "observer", "strike.observation.restarted", nil)
++				state := outer.activity.game.Snapshot().State
++				if err := outer.activity.game.Dispatch(t.Context(), game.Event{ID: "failed-restore", Type: "strike.scene.ready", Data: map[string]any{
++					"id": "lobby", "epoch": state["sceneEpoch"], "observationEpoch": state["observationEpoch"],
++				}}); err != nil {
++					t.Fatal(err)
++				}
++				connection := outer.primary.conn.(*storyPartialWriteConn)
++				connection.fail = true
++				if err := outer.activity.drain(t.Context()); err == nil {
++					t.Fatal("control did not fail actual restore write")
++				}
++				if !reflect.DeepEqual(before, outer.primary.selectedCore.MissionAuthority[key]) || len(outer.activity.game.Snapshot().Pending) == 0 {
++					t.Fatal("failed publication mutated authority or consumed recovery")
++				}
++				connection.fail = false
++				if err := outer.activity.drain(t.Context()); err != nil {
++					t.Fatal(err)
++				}
++			}
++			after := risingTideCyclopsRecoveryPublished(t, outer, key)
++			refight := boundary != "cancelled-proposal"
++			if !after.Enabled || refight && *after.Generation <= *before.Generation || !refight && !reflect.DeepEqual(before, after) {
++				t.Fatal("boundary changed survivor/cancel policy or lost unavailable actor", before, after)
++			}
++			if state := outer.activity.game.Snapshot().State; state["cyclopsDefeated"] == true || state["northCleared"] != true || state["gatesCleared"] == true {
++				t.Fatal("Cyclops recovery changed independent earned or future milestones", state)
++			}
++		})
++	}
++}
++
++func TestRisingTideRetiredCyclopsReplacementWaitsForPlaying(t *testing.T) {
++	outer, direct, main := risingTideNativeInputSetup(t, false, true)
++	key := direct.keys[0]
++	before := risingTideCyclopsRecoveryPublished(t, outer, key)
++	risingTideCyclopsRecoverySense(t, outer, key, *before.Generation, 100, false)
++	risingTideCyclopsRecoverySense(t, outer, key, *before.Generation, 101, true)
++	old := outer.primary
++	old.closed.Store(true)
++	replacement, join := admitTriggerReporter(t, main, t.Name()+"/replacement", 19904)
++	if replacement.selectedCore == old.selectedCore || !replacement.selectedCore.ResumedMission {
++		t.Fatal("test did not construct a supported replacement")
++	}
++	outer.primary = replacement
++	advance := func(request SelectedAccountRequest) {
++		t.Helper()
++		runTriggerAdmissionRequest(t, replacement, request)
++		if err := replacement.flushSelectedAccountPublication(t.Context(), replacement.selectedCore); err != nil {
++			t.Fatal(err)
++		}
++	}
++	advance(NewSelectedAccountRequest(replacement.serviceToken, SASendClientHeartbeat, []byte{0}, 0))
++	goal := replacement.selectedCore.Load.Goal
++	if goal.Index != 96 {
++		t.Fatal("replacement lost earned Lobby", goal)
++	}
++	var current SchemaBitWriter
++	current.WriteBit(true)
++	writeWorldDelta(&current, worldAuthority{Current: &worldReference{bubbleReference: bubbleReference{Ordinal: 96, Index: 96, Hash: EmptyDefinitionHash, Kind: 1}}})
++	advance(NewSelectedAccountRequest(join.ServiceToken, SAClientAuthoritativeDataUpdate, current.Bytes(), 0))
++	advance(startupLoadRequest(join, 3, goal))
++	advance(startupLoadRequest(join, 0, goal))
++	advance(startupPlayerSensorRequest(t, join, replacement.selectedCore.primaryPlayerSensorKey(), 12, 200, true, false))
++	if ready := replacement.selectedCore.MissionAuthority[key].(ActorSensorState); replacement.selectedCore.Story.Started || *ready.Generation != *before.Generation {
++		t.Fatal("Ready-only replacement refought Cyclops", before, ready)
++	}
++	advance(startupPlayerSensorRequest(t, join, replacement.selectedCore.primaryPlayerSensorKey(), 12, 201, true, true))
++	after := risingTideCyclopsRecoveryPublished(t, outer, key)
++	if !after.Enabled || *after.Generation <= *before.Generation {
++		t.Fatal("Playing replacement retained unavailable Cyclops", before, after)
++	}
++}
++
++func TestRisingTideEarnedCyclopsDeathSurvivesObserverReset(t *testing.T) {
++	outer, direct := risingTideNativeInputTrial(t, false)
++	key := direct.keys[0]
++	before := risingTideCyclopsRecoveryPublished(t, outer, key)
++	risingTideCyclopsRecoverySense(t, outer, key, *before.Generation, 100, false)
++	terminal := risingTideCyclopsRecoveryTerminal(t, 700)
++	runTriggerAdmissionRequest(t, outer.primary, NewSelectedAccountRequest(outer.primary.serviceToken, terminal.Kind, terminal.Body, 0))
++	risingTideCyclopsRecoverySense(t, outer, key, *before.Generation, 101, true)
++	if outer.activity.game.Snapshot().State["cyclopsDefeated"] != true {
++		t.Fatal("control lacks complete native special terminal")
++	}
++	risingTideGateRecoveryEvent(t, outer, "earned-observer", "strike.observation.restarted", nil)
++	risingTideGateRecoveryEvent(t, outer, "earned-scene", "strike.scene.ready", map[string]any{"id": "lobby"})
++	after := risingTideCyclopsRecoveryPublished(t, outer, key)
++	if after.Enabled || *after.Generation != *before.Generation {
++		t.Fatal("earned Cyclops revived", before, after)
++	}
++}
++
++func risingTideCyclopsRecoveryTerminal(t *testing.T, serial uint32) SelectedAccountRequest {
++	t.Helper()
++	for _, frame := range loadCyclopsTerminalFixture(t).Frames {
++		if frame.RequestKind != SAIncident {
++			continue
++		}
++		body, err := hex.DecodeString(frame.RequestBodyHex)
++		if err != nil {
++			t.Fatal(err)
++		}
++		return risingTideEncodeTerminalContext(t, body, 12, serial)
++	}
++	t.Fatal("independent native Cyclops fixture has no terminal")
++	return SelectedAccountRequest{}
++}
++
++func risingTideCyclopsRecoveryPublished(t *testing.T, outer *gateObjectTrial, key StorySensorKey) ActorSensorState {
++	t.Helper()
++	state, ok := outer.activity.publishedStrikeCaptureAuthority(outer.primary, outer.primary.selectedCore, key).(ActorSensorState)
++	if !ok || state.Generation == nil || *state.Generation == 0 {
++		t.Fatal("Cyclops has no successfully published current life", key, state)
++	}
++	return state
++}
++
++func TestRisingTideCyclopsRecoveryRetainsLiveAndRefightsOnlyUnavailableLife(t *testing.T) {
++	for _, retired := range []bool{false, true} {
++		t.Run(map[bool]string{false: "live", true: "retired"}[retired], func(t *testing.T) {
++			outer, direct := risingTideNativeInputTrial(t, false)
++			key := direct.keys[0]
++			before := risingTideCyclopsRecoveryPublished(t, outer, key)
++			parent := StorySensorKey{key.Key, 1, 24}
++			for _, actor := range risingTideFixedActors {
++				if actor.ID == "cyclops" {
++					var err error
++					parent, err = (storySensorCommand{Registry: actor.Registry, Family: 1, Name: actor.Squad}).sensorKey("rising-tide")
++					if err != nil {
++						t.Fatal(err)
++					}
++				}
++			}
++			beforeParent := outer.primary.selectedCore.MissionAuthority[parent]
++			risingTideCyclopsRecoverySense(t, outer, key, *before.Generation, 100, false)
++			if retired {
++				risingTideCyclopsRecoverySense(t, outer, key, *before.Generation, 101, true)
++			}
++			risingTideGateRecoveryEvent(t, outer, "cyclops-observer", "strike.observation.restarted", nil)
++			risingTideGateRecoveryEvent(t, outer, "cyclops-scene", "strike.scene.ready", map[string]any{"id": "lobby"})
++			after := risingTideCyclopsRecoveryPublished(t, outer, key)
++			if !after.Enabled || retired && *after.Generation <= *before.Generation || !retired && !reflect.DeepEqual(before, after) {
++				t.Fatal("Cyclops proof loss retained unavailable actor or restarted survivor", before, after)
++			}
++			if !reflect.DeepEqual(beforeParent, outer.primary.selectedCore.MissionAuthority[parent]) {
++				t.Fatal("unique actor refight changed parent routing")
++			}
++			if !retired {
++				return
++			}
++			risingTideGateRecoveryEvent(t, outer, "cyclops-observer-again", "strike.observation.restarted", nil)
++			risingTideGateRecoveryEvent(t, outer, "cyclops-scene-again", "strike.scene.ready", map[string]any{"id": "lobby"})
++			if !reflect.DeepEqual(after, risingTideCyclopsRecoveryPublished(t, outer, key)) {
++				t.Fatal("stale retired flag restarted renewed Cyclops twice")
++			}
++			oldTerminal := risingTideCyclopsRecoveryTerminal(t, 700)
++			runTriggerAdmissionRequest(t, outer.primary, NewSelectedAccountRequest(outer.primary.serviceToken, oldTerminal.Kind, oldTerminal.Body, 0))
++			risingTideCyclopsRecoverySense(t, outer, key, *before.Generation, 102, true)
++			if outer.activity.game.Snapshot().State["cyclopsDefeated"] == true {
++				t.Fatal("old terminal/getter completed new Cyclops life")
++			}
++			risingTideCyclopsRecoverySense(t, outer, key, *after.Generation, 200, false)
++			terminal := risingTideCyclopsRecoveryTerminal(t, 701)
++			runTriggerAdmissionRequest(t, outer.primary, NewSelectedAccountRequest(outer.primary.serviceToken, terminal.Kind, terminal.Body, 0))
++			risingTideCyclopsRecoverySense(t, outer, key, *after.Generation, 201, true)
++			if outer.activity.game.Snapshot().State["cyclopsDefeated"] != true {
++				t.Fatal("fresh actual special terminal did not complete recoverable Cyclops")
++			}
++		})
++	}
++}

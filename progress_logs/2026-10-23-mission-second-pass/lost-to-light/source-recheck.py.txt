@@ -1,0 +1,73 @@
+import gzip
+import hashlib
+import json
+from pathlib import Path
+import struct
+import sys
+
+old=Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/lost-to-light')
+out=Path('/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/assets/lost-to-light')
+source=Path('/tmp/d1-mission-second-pass-20261023/lost-to-light/source')
+sys.path.insert(0,str(source/'tools'))
+import package_placement
+sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+graph_path=old/'source-encounter-graph.json'
+graph=json.loads(graph_path.read_text())
+assert sha(graph_path)=='d40a4403403b466ac01f48edc7568e2abe45dfc0c75bcb5434e90fa46f375ff4'
+roots=[Path('/home/nickgregory/d1-population-rollout-shared-20261017/verified-source'),old/'source-tags',old/'av-source-tags',old/'inbound-source-tags',old/'wizard-source-tags',Path('/home/nickgregory/d1-presentation-pass-20261017/presentation_assets/complete-v2/tags')]
+verified={}
+def verify(tag,expected=None):
+    matches=[p for root in roots for p in root.glob(tag+'_*')]
+    assert matches,tag
+    expected=expected or graph['definitions'].get(tag,{}).get('sha256')
+    hashes={sha(p)for p in matches};assert len(hashes)==1,(tag,hashes)
+    actual=next(iter(hashes))
+    if expected:assert actual==expected,(tag,actual,expected)
+    verified[tag]=dict(path=str(matches[0]),sha256=actual,expected_retained_hash=expected,origin='Existing shared verified roster/scoped retained extracts; no new extraction or package revision selection')
+    return matches[0]
+
+registries=['ff0bf112','28edd4dd','63e75cfa','f3b33635','72133705','f9ce1750']
+producers=[];temple=[]
+for c in graph['controllers']:
+    if c['key']in registries and c['variant']in(28,29):
+        verify(c['config_tag']);producers.append(c)
+    if c['key']=='f3b33635'and c['variant']==1 and 4<=c['index']<=28:
+        verify(c['config_tag']);tag=c['squad_definition'];p=verify(tag)
+        members=package_placement.squad_candidates(p.read_bytes())
+        temple.append(dict(controller=c,definition_tag=tag,definition_sha256=sha(p),members=[dict(name_hash=r['name_hash'],templates_by_tier=[[q['placement']['template']for q in t]for t in r['tiers']])for r in members]))
+volumes_path=old/'authored-dialogue-population-volumes.json.gz'
+volumes=json.load(gzip.open(volumes_path,'rt'))
+vs={v['key']:v for s in volumes['sources']for v in s['volumes']}
+for s in volumes['sources']:verify(s['config_tag'],s['sha256'])
+voices=[]
+bundle=json.load(gzip.open(old/'reviewed-source-audio.json.gz','rt'))
+for c in bundle['controllers']:
+    if c['registry']!='28edd4dd'or c['index']not in(3,11,12,13,14,15):continue
+    d=c['source_definitions'][0];b=verify(d['config_tag'],d['config_sha256']).read_bytes();base=d['descriptor_offset']
+    word=lambda o:struct.unpack_from('>I',b,o)[0]
+    assert word(base+0x44)==int(d['sequence_definition']['resource_tag'],16)
+    count=word(base+0x4c);header=base+0x50+struct.unpack_from('>i',b,base+0x50)[0];prereqs=[]
+    for i in range(count):
+        assert word(header-4)==0x80800184 and word(header+4)==0x808004b1
+        o=header+16+8*i;packed=word(o+4);key=f'{word(o):08x}:{packed>>24}:{packed&0xffff}'
+        prereqs.append(dict(key=key,offset=o,raw_hex=b[o:o+8].hex(),geometry=vs.get(key)))
+    voices.append(dict(controller=c['key'],name=c['name'],source=d,prerequisites=prereqs,actions=[dict(kind=kind,name_hash=e['name_hash'],delay=e['delay_seconds'],duration=e['duration_seconds'],audio_fields=e.get('audio_subtitle_fields',[]))for co in c['components']for kind in('triggers','one_shots')for e in co.get('events',{}).get(kind,[])]))
+voice=vs['28edd4dd:58:43'];near=vs['72133705:58:154']
+witness_voice=min(voice['vertices'],key=lambda p:p[0]);witness_trigger=max(near['vertices'],key=lambda p:p[0])
+assert witness_voice[0]<near['minimum'][0]and witness_trigger[0]>voice['maximum'][0]
+result=dict(evidence_id='LL2-SOURCE-RECHECK',graph=dict(path=str(graph_path),sha256=sha(graph_path),controllers=len(graph['controllers']),definitions=len(graph['definitions'])),
+    all_scoped_f28_f29=producers,scope_registries=registries,raw_verified_payloads=verified,temple_wave1_2_3_candidates=temple,selected_voice_controllers=voices,
+    action_export_reused=dict(path=str(old/'reviewed-source-audio.json.gz'),sha256=sha(old/'reviewed-source-audio.json.gz'),scope='Prior audited action/primary bank paths reused; raw controller config modes/durations/prerequisites rechecked here'),
+    bridge_alternative=dict(dialogue=voice,nearby_trigger=dict(controller='72133705:29:63',geometry=near),other_arena_inputs=[vs[k]for k in['72133705:58:150','72133705:58:151','72133705:58:152','72133705:58:153']],
+        direct_scoped_f28_f29_consumers_of_dialogue43=[c for c in producers if '28edd4dd:58:43'in c.get('source_resources',[c.get('source_resource')])],
+        noncontainment=dict(dialogue_vertex_outside_trigger_x_bounds=witness_voice,trigger_vertex_outside_dialogue_x_bounds=witness_trigger),
+        decision='No qualified inbound player route or original report establishes crossing of the partial-overlap rear_advance4 polygon. Neither authored prism contains the other. Keep it as a concrete alternative; do not replace cohort exhaustion solely from bounding overlap. Vertices are geometry witnesses, not safe landing points or gameplay observations.'),
+    variant_boundary=dict(ordinary_node=235,excluded_alias=236,black_spindle='Neither ordinary recording enters the secret/Ketch branch. Temple wave1/2/3 and null F11 rows are not blanket-labeled Black Spindle-only. The secret-door/moonbay producer candidates remain distinct.'),
+    retained_music=dict(controller='ff0bf112:11:7',declared_mask=2097151,selected_active_state_classification=2097150,allowed_source_predicates={'2':'ff0bf112:58:83','4':'ff0bf112:58:85','1024':'ff0bf112:58:49','16384':'ff0bf112:58:72'},null_rows_unassigned=True),
+    limits=['Existing verified source and raw/null media reused; no new package extraction, fingerprinting or native RE session.',
+    'Definition hashes absent from the older graph are newly pinned existing shared verified-roster bytes, not falsely claimed to match a prior graph hash.',
+    'Template/array/tier identities do not establish simultaneous ordinary counts or actor display names. Base entity/AI interpretation is not recovered for every alternative.',
+    'Later Knight/Thrall bodies and progress are observed, but first allocation and wave1/2/3 versus deposit/clear/travel ownership remain unresolved.',
+    'Independent scan13, approach12 and first-Husk14/15 sequences have no recovered shared FIFO. Both recordings wait through Toland before pickup; this does not prove minimally spaced valid pickup cannot overlap.'])
+(out/'source-recheck.json').write_text(json.dumps(result,indent=2)+'\n')
+print('verified',len(verified),'raw payloads; scoped input producers',len(producers),'Temple candidates',len(temple))

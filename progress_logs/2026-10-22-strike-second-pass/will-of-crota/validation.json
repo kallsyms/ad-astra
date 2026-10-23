@@ -1,0 +1,315 @@
+{
+  "format_version": 1,
+  "scope": "ordinary Director300 Will of Crota scenario80cb8120; no mixed variant/tier census",
+  "status": "bounded offline candidate complete; root review/cleanup acceptance and separate passive-availability integration pending",
+  "host": "a3950x",
+  "source_root": "/tmp/d1-strike-second-pass-20261022/will-of-crota/source",
+  "frozen_seed": "/tmp/d1-story-av-20261022/integration-final/source",
+  "GOMAXPROCS": 2,
+  "GOTMPDIR": "/tmp/d1-strike-second-pass-20261022/will-of-crota/go-tmp",
+  "GOCACHE": "/home/nickgregory/.cache/go-build",
+  "final_owned_files": {
+    "v2/internal/bap/will_of_crota.go": {
+      "sha256": "eb62156e9abfff832b900b2359f329918a427dd9179b21981be85f6e25b6139c",
+      "bytes": 14807
+    },
+    "v2/internal/bap/will_of_crota_recovery.go": {
+      "sha256": "83ef8591a254764dbac0061870f5acafe37a8c5d33419a05f9f96bd4b41c29ea",
+      "bytes": 5925
+    },
+    "v2/internal/bap/will_of_crota_second_pass_test.go": {
+      "sha256": "92825354200570582961c3d0e484d0c649e7b075c888c45e7d30948f5ef4b4aa",
+      "bytes": 20359
+    },
+    "v2/internal/bap/will_of_crota_checkpoint_test.go": {
+      "sha256": "e30b5d42cce8b7ee57a3a70bc6235f50c6dc2905eedf5d373e6334e6750e8559",
+      "bytes": 4232
+    },
+    "v2/internal/bap/will_of_crota_audio_presentation_test.go": {
+      "sha256": "b2445a4c090e254ef0c5be76de170ed47325cc29207d8144ada05c031f88bd2d",
+      "bytes": 9345
+    },
+    "v2/internal/game/will_of_crota_definition.go": {
+      "sha256": "9fd11cba771b6c09a9e60e9c224e721837a4940c1e00400686fb8eee6a6c96c9",
+      "bytes": 1145
+    },
+    "v2/internal/game/scripts/will_of_crota.js": {
+      "sha256": "20b2fce0db532872855294081a6076c47bf34881908209fa946e8ef69ef0d2d8",
+      "bytes": 13516
+    }
+  },
+  "approved_shared_files": {
+    "v2/internal/bap/strike_presentation.go": {
+      "sha256": "fc6991ef48b5f5614610cf07b33ca582df78ce6b2c7a49b9b8c2001508286ff0",
+      "bytes": 6440
+    },
+    "v2/internal/bap/testdata/strike-presentation-source.json": {
+      "sha256": "226178b9ffc50088d13f922616c11414826b8b3f51ced78c43d96d8c0f827b14",
+      "bytes": 156510
+    },
+    "v2/internal/bap/strike_presentation_test.go": {
+      "sha256": "1a948f55c39bb2e13f97265c099dc68e334d3e90651904116afa56b6776a542d",
+      "bytes": 7197
+    },
+    "v2/internal/bap/story_generation.go": {
+      "sha256": "2decb8258bc311424cefb428c64b3aeb948fecb0b6e3bc686f5cf88b206925b8",
+      "bytes": 19074
+    }
+  },
+  "shared_leases": {
+    "story_generation": "Unchanged root-released retained-primary successor2decb8258bc311424cefb428c64b3aeb948fecb0b6e3bc686f5cf88b206925b8 over frozen seed.",
+    "presentation": "Root exact lease: ordinary Will fallen-warning\u2192md_010_60 map row, matching independent source fixture row, cardinality71\u219272 only. Released exact three hashes after candidate/controls/build for Echo successor.",
+    "delta": "shared-vo-delta.patch",
+    "hashes": "shared-vo-final-hashes.json"
+  },
+  "focused": {
+    "name": "final-checks",
+    "command": [
+      "go",
+      "test",
+      "./v2/internal/bap",
+      "./v2/internal/game",
+      "-run",
+      "Will|OrdinaryStrikePresentationSourceAndColdRegistration|AuthoredStrikeCheckpointScenesMatchAdapter|OrdinaryStrikeArrivals|AuthoredStrike.*Trigger|MissionCinematicReadmission|MissionPlayer|NormalEarnedPendingReconnectKeepsResultsAfterPlayerReadmission|NormalUnfinishedReconnectRetriesPlayerAdmission|MissionRewardEncodingMatchesHardware|EarnedDirectorCheckpointControlsInitialAdmission",
+      "-count=1",
+      "-v"
+    ],
+    "returncode": 0,
+    "log": "final-checks.log",
+    "top_level_passes": 48,
+    "will_passes": 21,
+    "cinematic_readmission_cases": 5,
+    "mission_player_sequence_cases": 6,
+    "ordinary_registration_subtests": 14
+  },
+  "plain_production_build": {
+    "name": "production-build-final",
+    "command": [
+      "go",
+      "build",
+      "-o",
+      "/mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/will-of-crota/d1-v2-server-final",
+      "./v2/cmd/d1-v2-server"
+    ],
+    "returncode": 0,
+    "log": "production-build-final.log"
+  },
+  "controls": [
+    {
+      "label": "modern-stop-old-policy-control",
+      "path": "v2/internal/bap/will_of_crota.go",
+      "mutation_sha256": "553f4ef1f267176d2d68cb19a1def1585261a98b524f3a4831ecbd732b80e22b",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestWillSecondPassModernProposalAndQueuedProjectionRetainMusic$",
+        "-count=1",
+        "-v"
+      ],
+      "returncode": 1,
+      "expected_returncode": 1,
+      "log": "modern-stop-old-policy-control.log"
+    },
+    {
+      "label": "actor-recovery-omission-control",
+      "path": "v2/internal/game/scripts/will_of_crota.js",
+      "mutation_sha256": "d59e3354724df8afa8941538b1f59f62c6180d023c9c2e776aed3a7f3fe772bd",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestWillSecondPassRequiredFinalActorObserverTwins$",
+        "-count=1",
+        "-v"
+      ],
+      "returncode": 1,
+      "expected_returncode": 1,
+      "log": "actor-recovery-omission-control.log"
+    },
+    {
+      "label": "published-ack-guard-control",
+      "path": "v2/internal/bap/will_of_crota_recovery.go",
+      "mutation_sha256": "c7ee6aaff2b5d0096acbba3eb7733613707131213dc0547c187e638b170cf70f",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestWillSecondPassFinalRecoveryFrozenAndPublishedProof$",
+        "-count=1",
+        "-v"
+      ],
+      "returncode": 1,
+      "expected_returncode": 1,
+      "log": "published-ack-guard-control.log"
+    },
+    {
+      "label": "retry-stop-omission-control",
+      "path": "v2/internal/game/scripts/will_of_crota.js",
+      "mutation_sha256": "607a8d56ba95eba6e78214e129751f15756f2410d63e6349355e7ea5f82cb54e",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestWillSecondPassModernSameCueRetryStartsNewOccurrence$",
+        "-count=1",
+        "-v"
+      ],
+      "returncode": 1,
+      "expected_returncode": 1,
+      "log": "retry-stop-omission-control.log"
+    },
+    {
+      "label": "warning-omission-control",
+      "path": "v2/internal/game/scripts/will_of_crota.js",
+      "mutation_sha256": "17fb81508d7b426ce8b1446201ec1c03a7ce1669cc17ce4d3415ce97289988e4",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestWillSecondPassOutdoorWarningEarnedOnceWriter$|^TestWillAudioFullScriptSourceEvidence$",
+        "-count=1",
+        "-v"
+      ],
+      "returncode": 1,
+      "expected_returncode": 1,
+      "log": "warning-omission-control.log"
+    },
+    {
+      "label": "warning-misorder-control",
+      "path": "v2/internal/game/scripts/will_of_crota.js",
+      "mutation_sha256": "130bcbbae3547a5bd8238e2ac4c319e9162d9a67a5fbd53f2c4bf7876a5503ad",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestWillSecondPassOutdoorWarningEarnedOnceWriter$",
+        "-count=1",
+        "-v"
+      ],
+      "returncode": 1,
+      "expected_returncode": 1,
+      "log": "warning-misorder-control.log"
+    }
+  ],
+  "before": {
+    "log": "old-policy-reproducers.log",
+    "outcome": "Original policy fails modern direct+queued writer twins and unavailable-final Resume; living final actor twin passes.",
+    "existing_intake_log": "intake-tests.log.gz",
+    "existing_intake_returncode": 0
+  },
+  "candidate_runs": [
+    {
+      "log": "candidate-tests-1.log.gz",
+      "result": "music/final-recovery candidate passes before VO addition"
+    },
+    {
+      "log": "candidate-tests-2.log",
+      "result": "test-only constructor call passes untyped0 where service token is[8]byte; compile failure retained; fixed by using existing session token"
+    },
+    {
+      "log": "candidate-tests-3.log.gz",
+      "result": "complete candidate passes, followed by final unknown-Current check and six controls"
+    }
+  ],
+  "runtime_outputs": {
+    "intake": "runtime-intake.json",
+    "final": "runtime-final.json",
+    "narrative": "strike_audio_runtime_json-final.json.gz",
+    "required_actor_writer": "will_second_pass_recovery-final.json.gz",
+    "warning_writer": "will_second_pass_warning-final.json.gz",
+    "complete": "final-checks.log.gz"
+  },
+  "immutable_oracles": {
+    "progress_logs/2026-10-22-audio-rollout/assets/strikes/will-of-crota/catalog-bundle.json.gz": {
+      "sha256": "40dfb27eda03ec639f7638360336aca38de6afc7cf5ebf2b37cf4e87d3266903",
+      "bytes": 414423
+    },
+    "progress_logs/2026-10-22-audio-rollout/assets/strikes/will-of-crota/mission-bundle.json.gz": {
+      "sha256": "a8f5eb28e56c5263d186e07925b63ac717b08308d77fabf57e415423288107d2",
+      "bytes": 38388
+    },
+    "progress_logs/2026-10-22-audio-rollout/strikes/will-of-crota/audio-ledger-v2.json.gz": {
+      "sha256": "7a3806ce348436dd2c89c506624e5138bb950237173120600a9b2eca7ba7da7e",
+      "bytes": 53928
+    },
+    "progress_logs/2026-10-22-audio-rollout/strikes/will-of-crota/audio-reviews-v2.json": {
+      "sha256": "0ee36e0ecf52a9ba5831703ee74aec7dde6c975ea1d68d7718ae11943c08da3a",
+      "bytes": 2905
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/will-of-crota/trusted-controller-coverage.json": {
+      "sha256": "c6531b3158aa2aeac24af3494e8c1bbd9582052564bd48c1abc46eefbc9679b2",
+      "bytes": 114
+    }
+  },
+  "audio_feedback": {
+    "commands": [
+      [
+        "python3",
+        "tools/encounter_audio_evidence.py",
+        "evaluate",
+        "--ledger",
+        "progress_logs/2026-10-22-audio-rollout/strikes/will-of-crota/audio-ledger-v2.json.gz",
+        "--candidate",
+        "/Users/nickgregory/dev/d1/progress_logs/2026-10-22-strike-second-pass/will-of-crota/runtime-intake.json",
+        "--coverage",
+        "progress_logs/2026-10-22-music-trigger-pass/will-of-crota/trusted-controller-coverage.json",
+        "--out",
+        "/Users/nickgregory/dev/d1/progress_logs/2026-10-22-strike-second-pass/will-of-crota/feedback-intake.json.gz"
+      ],
+      [
+        "python3",
+        "tools/encounter_audio_evidence.py",
+        "evaluate",
+        "--ledger",
+        "progress_logs/2026-10-22-audio-rollout/strikes/will-of-crota/audio-ledger-v2.json.gz",
+        "--candidate",
+        "/Users/nickgregory/dev/d1/progress_logs/2026-10-22-strike-second-pass/will-of-crota/runtime-final.json",
+        "--coverage",
+        "progress_logs/2026-10-22-music-trigger-pass/will-of-crota/trusted-controller-coverage.json",
+        "--out",
+        "/Users/nickgregory/dev/d1/progress_logs/2026-10-22-strike-second-pass/will-of-crota/feedback-final.json.gz"
+      ]
+    ],
+    "identity_counts": {
+      "unmatched": 18,
+      "candidate": 309,
+      "supported": 3
+    },
+    "controller_output_counts": {
+      "not_scored_identity_unresolved": 327,
+      "possible_binding_emitted_unresolved_action_role": 3
+    },
+    "same_before_after": true,
+    "coverage": "Original trusted coverage remains unchanged; newcue9 source/subtitle event evidence is separate and not promoted to a new scored audio identity."
+  },
+  "source_review": "source-and-video-review.json",
+  "snapshot": {
+    "archive": "/mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/will-of-crota/final-tested-source.tar.gz",
+    "sha256": "8021d878cb1c1bd56e41be9cfd7adebee8569be53d9be273bce9672f01b34802",
+    "bytes": 36384386,
+    "file_count": 3812,
+    "restored_source": "/mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/will-of-crota/restored-tested-source",
+    "verification": "All regular files hashed in tested source, tar readback, actual extracted tree and final unchanged source; every manifest entry matches.",
+    "source_manifest": "final-tested-source-manifest.json.gz",
+    "production_binary_sha256": "4d71b626e93a69c47e9b072072b4e688c2963b901c7a7b356f3c9da8e3522b32",
+    "cleanup": "Not performed; root acceptance and cleanup authority pending."
+  },
+  "remaining_gaps": [
+    "Exact retail callbacks, all native actor allocation and audible playback remain unverified offline.",
+    "Prior accepted native completion proves its sampled72-kill Terrestrial prefix/final completion, not every authored allocation or wipe/reentry. Reconstructed demand and consumed quota cannot be equated with that kill count.",
+    "Read-only cross-lane review identified a possible post-modern-proposal published retired-zero getter rejected by generic interrupted script ingress. Reachability/retransmission and mission consequence require root-coordinated triage; no unsupported claim of an inevitable trap or speculative policy change.",
+    "Exact outdoor-entry native activation may be later than final indoor clear. No server timer/FIFO or audio onset is inferred from synthetic StartTick.",
+    "Existing final musicbit4 versusbit8, earlier weak motifs, support thresholds, intro/ending dispatch and every optional native allocation remain ungraded.",
+    "Root assigned the possible post-modern-proposal passive retired-zero availability boundary to Dust/Refinery. No Will adapter change is authorized until its shared integration contract is released.",
+    "Root coherent final integration is pending; this batch is not a native or audible playthrough."
+  ],
+  "cleanup": "No source/go-tmp cleanup yet. Exact archive has been actually extracted and every regular file verified; root acceptance/cleanup authorization remains required.",
+  "no_rpcs3_commit_push": true
+}

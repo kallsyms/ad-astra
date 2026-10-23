@@ -262,6 +262,13 @@ func regicideInitial(scene packageSceneDefinition) ([]namedSensorInitialState, [
 		return nil, nil, err
 	}
 	commands = append(commands, presentation...)
+	if scene.StateIndex == 0 {
+		music, err := stoppedMusicInitialCommands(scene, regicideSpawn, "music")
+		if err != nil {
+			return nil, nil, err
+		}
+		commands = append(commands, music...)
+	}
 	return annotations, commands, nil
 }
 
@@ -271,6 +278,16 @@ func regicideTrigger(trigger regicideTriggerDefinition, enabled bool) storySenso
 }
 
 func regicideEffects(command game.Command, state map[string]any) ([]storySensorCommand, error) {
+	if command.Type == "encounter.activate" {
+		mask, music := regicideMusicMask(command.Objective)
+		if music {
+			selection, err := primaryMusicCommand(regicideSpawn, "music", mask)
+			if err != nil {
+				return nil, err
+			}
+			return []storySensorCommand{selection}, nil
+		}
+	}
 	if commands, handled, err := ttkCampaignPresentation("regicide", command, state); handled {
 		return commands, err
 	}
@@ -286,6 +303,32 @@ func regicideEffects(command game.Command, state map[string]any) ([]storySensorC
 		}
 	}
 	return nil, nil
+}
+
+func regicideMusicMask(id string) (uint32, bool) {
+	// Source81271ca2 owns one complete word. These event anchors are a bounded
+	// reconstruction from bank-qualified arrangement/context, not row ordinals
+	// interpreted as a retail phase machine. Every choice shares81271d04.
+	switch id {
+	case "music/0":
+		return 0, true
+	case "music/1":
+		return 1, true
+	case "music/4":
+		return 4, true
+	case "music/64":
+		return 64, true
+	case "music/256":
+		return 256, true
+	case "music/512":
+		return 512, true
+	case "music/8192":
+		return 8192, true
+	case "music/65536":
+		return 65536, true
+	default:
+		return 0, false
+	}
 }
 
 func regicideObjective(id string, state map[string]any) ([]storySensorCommand, error) {

@@ -1,0 +1,81 @@
+{
+  "test_source_hashes": {
+    "v2/internal/bap/scourge_of_winter_av_test.go": "20877ce62546aaaef933d370b4937dcc111683c1dfab45129513371ce6360241",
+    "v2/internal/bap/scourge_of_winter_av_runtime_test.go": "98c6e73d8978f91cdaf803ee24d412b9cf0c94eb702941138ddea5fc73d7eafa"
+  },
+  "controls": [
+    {
+      "name": "remove-supported-entry-voice",
+      "path": "v2/internal/game/scripts/scourge_of_winter.js",
+      "candidate_sha256": "9a9b0be3f3a5af57bc7f5b5cf1940f0deec2536b31cbff9536c4f33e2768372a",
+      "mutant_sha256": "73039c958007e68a4753421f55ebec9281eb7c3d021a82c17cde78a72600fd10",
+      "test": "TestScourgeOfWinterAVRuntimeDriver",
+      "exit_code": 0,
+      "expected_exit": 0,
+      "log": "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/scourge-of-winter/controls-intro-guard/remove-supported-entry-voice.tests.jsonl",
+      "log_sha256": "a85d3a8cb95ce20f5e1ae98820ea7b477f426671ad02cff07cc56bcf109d336e",
+      "failures": []
+    },
+    {
+      "name": "delay-ship-objective-until-quota",
+      "path": "v2/internal/game/scripts/scourge_of_winter.js",
+      "candidate_sha256": "9a9b0be3f3a5af57bc7f5b5cf1940f0deec2536b31cbff9536c4f33e2768372a",
+      "mutant_sha256": "63e069e7d8a08df1ba3817e1b7ec92ded29d0e9cea54a82d781da218642a388d",
+      "test": "TestScourgeOfWinterAVFullWriterFlowUsesSpatialMusicAndFixedTerminals",
+      "exit_code": 1,
+      "expected_exit": 1,
+      "log": "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/scourge-of-winter/controls-intro-guard/delay-ship-objective-until-quota.tests.jsonl",
+      "log_sha256": "617f95c7ad3f3a68ce9edc2ea97d970ec84e2c344de43334668beb5783272b94",
+      "failures": [
+        "scourge_of_winter_av_runtime_test.go:295: earned dock input omitted the early ship objective or bypassed its separate quota gate {0 false 0x357247366aa8 0x357247366aac 0x357247366ab0 0x357247366a98 0x357241781200 0x357247366aa0 0x357246cbf440 0x357247366aa4 0x357247366ab8 0x357247366abc 0x357247366ac0 0x357247366ac8 0x357247366ad0 0x357247366ad8 0x357247366adc}"
+      ]
+    },
+    {
+      "name": "wrong-upper-stair-music",
+      "path": "v2/internal/game/scripts/scourge_of_winter.js",
+      "candidate_sha256": "9a9b0be3f3a5af57bc7f5b5cf1940f0deec2536b31cbff9536c4f33e2768372a",
+      "mutant_sha256": "a7a2938bd26c64e1104be644473dc97cfb58de4b171db3af4f58e883dd1c1eb1",
+      "test": "TestScourgeOfWinterAVFullWriterFlowUsesSpatialMusicAndFixedTerminals",
+      "exit_code": 1,
+      "expected_exit": 1,
+      "log": "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/scourge-of-winter/controls-intro-guard/wrong-upper-stair-music.tests.jsonl",
+      "log_sha256": "381fe6df5048bbff4fcd075a6a781d91ff916decbec49074495e38a237efad5c",
+      "failures": [
+        "scourge_of_winter_av_runtime_test.go:326: upper stair lost source predicate/retained age {10078 0 [2] {2166136261 -1 -1}}"
+      ]
+    },
+    {
+      "name": "restart-surviving-allocation",
+      "path": "v2/internal/bap/scourge_of_winter_population.go",
+      "candidate_sha256": "55146508a3f468f390c3a48e55c457abe7a14f2548b39a9fdc003805efeb98ef",
+      "mutant_sha256": "4db8dcd2c0e809b283ac9c0ced4bef111f40f95ee61500b5c82673527b8460d6",
+      "test": "TestScourgeOfWinterAVRestoreRetainsPartialPopulationAndMusicRetrySeparatesAttempts",
+      "exit_code": 1,
+      "expected_exit": 1,
+      "log": "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/scourge-of-winter/controls-intro-guard/restart-surviving-allocation.tests.jsonl",
+      "log_sha256": "abcdba2558132b7e14a27530d74944c115a2fa78bd392b92e3db975bab0e87d6",
+      "failures": [
+        "scourge_of_winter_av_runtime_test.go:377: observation restore restarted surviving interior actors {0x22e6da7a7cf0 <nil> <nil> 0x22e6da2d1188 0x22e6da7a7d00 0x22e6da9be178 0x22e6da9be17c <nil> <nil> <nil> <nil> <nil> 0x22e6da7a7cf8 0x22e6da7a7cfc <nil> 0 0 <nil>} {0x22e6db5d4430 <nil> <nil> 0x22e6db4bba28 0x22e6db5d4448 0x22e6db5d4840 0x22e6db5d4844 <nil> <nil> <nil> <nil> <nil> 0x22e6db5d4438 0x22e6db5d443c <nil> 0 0 <nil>}"
+      ]
+    },
+    {
+      "name": "replay-finite-intro-on-retry",
+      "path": "v2/internal/game/scripts/scourge_of_winter.js",
+      "candidate_sha256": "9a9b0be3f3a5af57bc7f5b5cf1940f0deec2536b31cbff9536c4f33e2768372a",
+      "mutant_sha256": "b06246ace070ce05768800961f27077d57d2a2ffa5a52eb5c284d9fa7ba39a21",
+      "test": "TestScourgeOfWinterAVEncounterRetryCannotReplayFiniteArrivalIntro",
+      "exit_code": 1,
+      "expected_exit": 1,
+      "log": "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/scourge-of-winter/controls-intro-guard/replay-finite-intro-on-retry.tests.jsonl",
+      "log_sha256": "a05f078b8d70a03ce11f40591cf3774fd580c707b51d3d7f006e4dc2414fda72",
+      "failures": [
+        "scourge_of_winter_av_runtime_test.go:675: encounter retry replayed arrival playlist {10018 0 [] {2166136261 -1 -1}}",
+        "scourge_of_winter_av_runtime_test.go:675: encounter retry replayed arrival playlist {10017 0 [] {2166136261 -1 -1}}"
+      ]
+    }
+  ],
+  "restored": {
+    "v2/internal/game/scripts/scourge_of_winter.js": "9a9b0be3f3a5af57bc7f5b5cf1940f0deec2536b31cbff9536c4f33e2768372a",
+    "v2/internal/bap/scourge_of_winter_population.go": "55146508a3f468f390c3a48e55c457abe7a14f2548b39a9fdc003805efeb98ef"
+  }
+}

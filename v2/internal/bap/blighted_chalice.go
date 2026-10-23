@@ -13,6 +13,10 @@ import (
 
 func blightedChaliceDefinition(node int16, level uint8) activityDefinition {
 	spec := blightedChaliceSpec()
+	if node == 335 {
+		spec.Definition = game.BlightedChaliceDirectorDefinition
+		spec.Initialize = blightedChaliceDirectorInitial
+	}
 	return activityDefinition{
 		Kind: "blighted-chalice", Catalog: "blighted-chalice", Destination: "moon", WorldCatalog: "moon_world",
 		RespawnRestriction: blightedChaliceRespawnRestrictionPolicy(),
@@ -30,6 +34,18 @@ func blightedChaliceDefinition(node int16, level uint8) activityDefinition {
 			InitialVariables: missionObjectiveVariables(), InitialInsertion: 112, InitialSpawnHash: 0xa842d7ab,
 			PrimaryChecksum: 0x23d0d4ee, WorldChecksum: 0x4776b394},
 	}
+}
+
+func blightedChaliceDirectorInitial(scene packageSceneDefinition) ([]namedSensorInitialState, []storySensorCommand, error) {
+	annotations, commands, err := blightedChaliceInitial(scene)
+	if err != nil {
+		return nil, nil, err
+	}
+	music, err := stoppedMusicInitialCommands(scene, blightedChaliceMusicRegistry, "music")
+	if err != nil {
+		return nil, nil, err
+	}
+	return annotations, append(commands, music...), nil
 }
 
 func blightedChaliceLifetime(phase int32) ActivityLifetimeState {

@@ -54,6 +54,9 @@ func (s *Session) guardianActivityInput(ctx context.Context, req SelectedAccount
 		if err != nil {
 			return nil
 		}
+		if err := a.guardianQuotaInput(ctx, s, in); err != nil {
+			return err
+		}
 		for _, record := range in.Records {
 			if record.Sensor.Key != 0x062dd95d || record.Sensor.Variant != 1 || record.Sensor.Index < 8 || record.Sensor.Index > 12 {
 				continue

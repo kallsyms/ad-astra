@@ -1,0 +1,179 @@
+import collections
+import copy
+import hashlib
+import json
+import pathlib
+
+ASSETS = pathlib.Path('/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/assets/wolves-gambit')
+PRIOR = pathlib.Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/wolves-gambit')
+MEDIA = pathlib.Path('/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/media/wolves-gambit')
+
+
+def read(path):
+    return json.load(open(path))
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def write(name, data):
+    (ASSETS / name).write_text(json.dumps(data, indent=2) + '\n')
+
+
+catalog = read(ASSETS / 'complete-catalog.json')
+graph = read(ASSETS / 'complete-graph.json')
+old_catalog = read(PRIOR / 'full-source-catalog.json')
+old_graph = read(PRIOR / 'encounter-graph-final.json')
+assert {k: v for k, v in catalog.items() if k != 'sources'} == {k: v for k, v in old_catalog.items() if k != 'sources'}
+assert all(catalog['sources'][k] == v for k, v in old_catalog['sources'].items())
+assert {k: v for k, v in graph.items() if k != 'definitions'} == {k: v for k, v in old_graph.items() if k != 'definitions'}
+assert graph['definitions'].keys() == old_graph['definitions'].keys()
+new_reference_candidates = {}
+for key, definition in graph['definitions'].items():
+    before = old_graph['definitions'][key]
+    assert definition['sha256'] == before['sha256']
+    if definition != before:
+        assert {k: v for k, v in definition.items() if k != 'tag_reference_candidates'} == {k: v for k, v in before.items() if k != 'tag_reference_candidates'}
+        new_reference_candidates[key] = {'before': before['tag_reference_candidates'], 'after': definition['tag_reference_candidates']}
+rows = {}
+for row in graph['controllers']:
+    key = (row['key'], row['variant'], row['index'])
+    rows.setdefault(key, row)
+families = collections.Counter(k[1] for k in rows)
+population = read(PRIOR / 'population-spatial-inventory.json')
+assert len([k for k in rows if k[1] in (1, 2)]) == population['population_controllers'] == 404
+assert {r['key'] for r in population['groups']} == {f'{k}:{f}:{i}' for k, f, i in rows if f in (1, 2)}
+write('complete-family-review.json', {
+    'catalog_sha256': sha(ASSETS / 'complete-catalog.json'),
+    'graph_sha256': sha(ASSETS / 'complete-graph.json'),
+    'catalog_summary': catalog['summary'], 'unique_controller_count': len(rows),
+    'unique_family_counts': dict(sorted(families.items())),
+    'graph_controller_occurrences': len(graph['controllers']), 'graph_tag_definitions': len(graph['definitions']),
+    'graph_edges': len(graph['edges']), 'unresolved_explicit_references': graph['unresolved'],
+    'exact_frozen_controller_placement_and_edge_equality': True,
+    'all_old_catalog_source_pins_equal': True,
+    'additional_source_metadata_tags': sorted(catalog['sources'].keys() - old_catalog['sources'].keys()),
+    'same_raw_hashes_with_expanded_reference_candidate_metadata': new_reference_candidates,
+    'population_controllers': 404, 'private_F1': 35, 'private_F2': 4,
+    'population_categories': population['categories'], 'absent_families': [6, 11, 40],
+    'limits': ['Raw source, controller identities, placements and graph edges equal the prior export. A later source-tag directory contains16 additional metadata pins and allows20 definitions to list reference candidates; these are not changed raw resources or new commands.', 'All404 selected F1/F2 identities are catalogued, including public prefabs. Private35F1+4F2 are not all positive demand.', 'Zero unresolved explicit graph references is bounded by the supported graph parser; the local event export separately retains12 effect-program semantic gaps.'],
+})
+
+sequence = read(ASSETS / 'oracle-local-sequences.json')
+oracle_entity = next(r for r in sequence['sequences'] if r['resource'] == '80fe659f')
+oracle_events = next(r for r in oracle_entity['components'] if r['resource'] == '80fea10a')
+sound_bindings = [r for r in read(PRIOR / 'sequence-graph-private-text.json')['bindings'] if r['key'] == 'f300fb1f']
+sound_bindings = list({r['index']: r for r in sound_bindings}.values())
+destruct = [rows[('f300fb1f', 4, i)] for i in (48, 44, 52, 56, 60, 64)]
+assert all(r['placements'][0]['template'] == '80fe659f' for r in destruct)
+selected_tags = {'80fe659f', '80fea10a', '80fe73e7', '80fe7435', '80fe7437', '80fe73b0', '80fe73b1', '80fe73b4'}
+selected_tags |= {r['config_tag'] for r in destruct}
+selected_tags |= {r['binding_definition']['config_tag'] for r in sound_bindings}
+
+
+def raw_pins(tags):
+    pins = []
+    for tag in sorted(tags):
+        path = next((PRIOR / 'source-tags').glob(tag + '_*.bin'))
+        blob = path.read_bytes()
+        definition = graph['definitions'].get(tag)
+        if definition:
+            assert sha(path) == definition['sha256']
+        offset = definition.get('root_offset', 0) if definition else 0
+        pins.append({'tag': tag, 'source': str(path), 'bytes': len(blob), 'sha256': sha(path), 'excerpt_offset': offset, 'excerpt_hex': blob[offset:offset + 224].hex()})
+    return pins
+
+
+write('oracle-local-ownership.json', {
+    'destruct_placements': destruct, 'sound_bindings': sound_bindings,
+    'entity': graph['definitions']['80fe659f'],
+    'local_event_component': oracle_events,
+    'local_sound_sequences': [r for r in sequence['sequences'] if r['resource'] != '80fe659f'],
+    'source_pins': raw_pins(selected_tags),
+    'local_audio': [{'owner': '80fea10a', 'branch_one_shot': i, 'descriptor': oracle_events['events']['one_shots'][i]['audio_resource']} for i in (7, 11)],
+    'limits': ['All six destruct placements share this local presentation-owning entity. Its event input getters/ranges do not themselves identify a server-visible completion or a next-Oracle release command.', 'Local2s effects, delayed3s action35 and independent2s F5 sound cues do not add up to a recovered5–7s server delay.', 'The six F5 sound bindings are positive source controllers; four share80fe73b4. Their precise warning/appearance role, relation to existing entity audio and retail activation are not established. No duplicate sound producer added.', 'Effect-program semantics and some native action payloads remain unresolved; parser output is not proof that all local audio or physical lifecycle has been recovered.'],
+})
+
+volumes = {}
+for definition in graph['definitions'].values():
+    for volume in definition.get('volumes', []):
+        volumes.setdefault(volume['key'], volume)
+reportable = [r for (k, f, i), r in rows.items() if f in (28, 29)]
+
+
+def resources(row):
+    return row.get('source_resources', []) + ([row['source_resource']] if 'source_resource' in row else [])
+
+
+def overlaps(a, b):
+    return all(a['minimum'][i] <= b['maximum'][i] and b['minimum'][i] <= a['maximum'][i] for i in range(3))
+
+
+def contained(a, b):
+    return all(b['minimum'][i] <= a['minimum'][i] and a['maximum'][i] <= b['maximum'][i] for i in range(3))
+
+
+predicates = []
+for index, target in ((1, 40), (2, 41), (4, 51)):
+    target_volume = volumes[f'38ad3280:58:{target}']
+    candidates = []
+    nonpolygon = []
+    for row in reportable:
+        polygons = [volumes[k] for k in resources(row) if k in volumes and 'minimum' in volumes[k]]
+        if not polygons:
+            nonpolygon.append(row)
+            continue
+        hit = [v for v in polygons if overlaps(v, target_volume)]
+        within = [v for v in polygons if contained(v, target_volume)]
+        if hit or within:
+            candidates.append({'owner': row, 'volumes': polygons, 'overlap_keys': [v['key'] for v in hit], 'contained_keys': [v['key'] for v in within]})
+    owner = rows[('38ad3280', 5, index)]
+    predicates.append({'voice': owner, 'target_volume': target_volume, 'bbox_candidates': candidates, 'nonpolygon_owners': nonpolygon})
+write('travel-predicate-screen.json', {
+    'selected_reportable_owners': len(reportable),
+    'selected_F28': families[28], 'selected_F29': families[29],
+    'voices': predicates,
+    'source_pins': raw_pins({'80fe7bb4', '80fe7bb5', '80fe7bb7', '80fe7bc2'}),
+    'method': 'Join every selected unique F28/F29 owner to recognized F58 polygon resources. Test3D axis-aligned source bounds for overlap/contained-in-target; retain vertices/transforms. Geometric candidates are not native predicate/progression proof.',
+    'limits': ['Nonpolygon owners remain explicit, not false absence claims. Source aliases/scene ownership and public alternatives remain distinct.', 'The prior disjoint late emitters for voices2/4 remain removed. No early startup/scene arming, fitted timer or speech FIFO introduced.'],
+})
+
+private_candidates = [r for r in population['groups'] if r['key'].startswith(('df991594:', 'f300fb1f:'))]
+definitions = {}
+for group in private_candidates:
+    for owner in group['source_definitions']:
+        if owner.get('squad_definition'):
+            tag = owner['squad_definition']
+            definitions[tag] = graph['definitions'][tag]
+write('private-population-review.json', {
+    'all_private_groups': private_candidates, 'definitions': definitions,
+    'categories': dict(collections.Counter(r['category'] for r in private_candidates)),
+    'source_pins': raw_pins({'80fe7ae3', '80fe7ae8', '80fe7ae9', '80fe7aea', '80fe7aeb', '80fe7aec', '80fe7aed'}),
+    'limits': ['Six private unserved F1 candidates remain explicit. Their names/regions/member alternatives do not identify a fourth distinct Scorch Captain life or specify a new ordinary release/count vector.', 'Optional Oracle support is not Oracle destruction. Final add quotas, the repeated captain pair proof and unique Spear proof remain distinct gates.', 'New finale image samples are not a complete life census, retail quota stream or authority for a refill policy.'],
+})
+
+music = {name: read(PRIOR / name) for name in ('music-cue1-final-semantics.json', 'music-outro-semantics.json')}
+write('music-ownership-review.json', {
+    'native_music': music,
+    'frozen_semantic_pins': {name: sha(PRIOR / name) for name in music},
+    'music_bindings': [r for r in read(PRIOR / 'sequence-graph-scoped.json')['bindings'] if r['key'] == '38ad3280' and r['index'] in (11, 12, 13)],
+    'oracle_local_audio_owner': '80fea10a branches7/11; descriptor80fe7435 has separate payload bank816560fb; not mission cue12 bank816560f7',
+    'limits': ['Music masks3/7 retain authored predicates; no source wave-number interpretation.', 'The selected outro bank has two empty Events and no actions. This is not proof of universal ending silence or an instruction to synthesize an outro.', 'Local Oracle presentation audio and mission music have different owners; no new source-bound server stage callback was established. Native release retains its authored45s Stop/State reset.'],
+})
+
+manifest = read(MEDIA / 'viewing-manifest.json')
+notes = {
+    'normal-oracles': 'First visible Oracle278.5, bright shatter280.5, gone282.5; next visible288.5 with ongoing Dreg combat. Sampled gap persists; source F4 lifetime and server activation clocks are not registered.',
+    'compatible-oracles': 'First Oracle already visible384.5 (earlier upper bound than prior sampled386); shatter392.5; next visible398.5 and shattered404.5. Counter0→1→2. This is sampled visual context, not a new server cadence.',
+    'normal-finale': 'KillWolfGuards/Petra after Oracle phase; ScorchCaptain labels, cannon use and continuing Fallen at354.5–386.5,402.5,430.5,452.5. No unique fourth life or source-group allocation identified.',
+    'compatible-finale': 'ScorchCaptain combat and cannon use with remaining Dregs/Vandals at480.5–528.5; late targets582.5/594.5 and quiet602.5. Occlusion, movement and unknown party/difficulty prevent a definitive distinct-life census.',
+    'normal-travel': 'Petra Fallen/Vex channel speech74.5–86.5, Vault assault speech92.5–95.5, bridge speech185.5–194.5. HUD/route context corroborates separate voices; no physical XYZ/resource callback registration.',
+}
+for item in manifest['items']:
+    assert sha(pathlib.Path(item['contact_sheet'])) == item['contact_sha256']
+    item['reviewed'] = True
+    item['review'] = notes[item['window']]
+manifest['frames_reviewed'] = sum(len(r['frames']) for r in manifest['items'])
+(MEDIA / 'viewing-manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
+print(json.dumps({'families': dict(sorted(families.items())), 'source_reference_metadata_differences': len(new_reference_candidates), 'travel_candidates': [{'voice': x['voice']['index'], 'nonpolygon': len(x['nonpolygon_owners']), 'bbox_candidates': [(r['owner']['key'], r['owner']['variant'], r['owner']['index'], r['owner']['name'], r['contained_keys']) for r in x['bbox_candidates']]} for x in predicates]}, indent=2))

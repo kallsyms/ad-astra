@@ -1,0 +1,71 @@
+{
+  "controls": [
+    {
+      "kind": "buried-city",
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "./v2/internal/bap",
+        "-run",
+        "^TestBuriedExclusionEyeRequiredActorRecoveryNativeObserver/buried-city/",
+        "-count=1"
+      ],
+      "candidate_script_sha256": "320f048bb990ff493197ce423f330f3c505254dfc98a640de3ba423345f53fef",
+      "control_script_sha256": "59294ed02310b974012aa47e712f3436dd44fa5aa301c1f8c3be3a73c4dc1995",
+      "expected_failures": [
+        "TestBuriedExclusionEyeRequiredActorRecoveryNativeObserver/buried-city/retired=true",
+        "TestBuriedExclusionEyeRequiredActorRecoveryNativeObserver"
+      ],
+      "retained_live_controls": [
+        "TestBuriedExclusionEyeRequiredActorRecoveryNativeObserver/buried-city/retired=false"
+      ]
+    },
+    {
+      "kind": "exclusion-zone",
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "./v2/internal/bap",
+        "-run",
+        "^TestBuriedExclusionEyeRequiredActorRecoveryNativeObserver/exclusion-zone/",
+        "-count=1"
+      ],
+      "candidate_script_sha256": "7a17161d4101c9c39ee7f66c9b85d75754690bc84a37c5eaf7a1840a8e154fe3",
+      "control_script_sha256": "6c01029260e7c24b1f71a53d559bfb1f70f87f4f3c804640c3dc61898d9e2718",
+      "expected_failures": [
+        "TestBuriedExclusionEyeRequiredActorRecoveryNativeObserver/exclusion-zone/retired=true",
+        "TestBuriedExclusionEyeRequiredActorRecoveryNativeObserver"
+      ],
+      "retained_live_controls": [
+        "TestBuriedExclusionEyeRequiredActorRecoveryNativeObserver/exclusion-zone/retired=false"
+      ]
+    },
+    {
+      "kind": "eye-of-a-gate-lord",
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "./v2/internal/bap",
+        "-run",
+        "^TestBuriedExclusionEyeRequiredActorRecoveryNativeObserver/eye-of-a-gate-lord/",
+        "-count=1"
+      ],
+      "candidate_script_sha256": "164f301615adf72e781114fe41dd42983e7e3b57b00bd8910ce9aa629a497678",
+      "control_script_sha256": "ba9ad290b82b294c0e2b8f48fc3fb1e89ad21634f75b364da7476daec08500ab",
+      "expected_failures": [
+        "TestBuriedExclusionEyeRequiredActorRecoveryNativeObserver/eye-of-a-gate-lord/retired=true",
+        "TestBuriedExclusionEyeRequiredActorRecoveryNativeObserver"
+      ],
+      "retained_live_controls": [
+        "TestBuriedExclusionEyeRequiredActorRecoveryNativeObserver/eye-of-a-gate-lord/retired=false"
+      ]
+    }
+  ],
+  "limits": [
+    "Counterfactual missing recovery intent reproduces unavailable retired life while live native terminal control remains positive",
+    "No source capture or audio oracle changed"
+  ]
+}

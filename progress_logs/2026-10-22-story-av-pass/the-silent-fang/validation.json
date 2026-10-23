@@ -1,0 +1,170 @@
+{
+  "format_version": 1,
+  "source_receipt_sha256": "5dab0f3409b831c0c5ffc5a4454dd3566d29bbc072be4798f869e1190cd505d3",
+  "final_command": [
+    "go",
+    "test",
+    "./v2/internal/game",
+    "./v2/internal/bap",
+    "./v2/internal/db",
+    "-run",
+    "TestSilentFang|TestAuthoredStrikeNativeSparseSquadGenerationAfterRespawn|TestAuthoredStrikeSquadGenerationRequiresReceivedUnchangedIdentity|TestAuthoredStrikeSquadGenerationNeverReplaysRetainedQuota|TestAuthoredStrikeMultipleSquadDeltasPreserveQuotaBeforeOmission|TestVenusMarsPresentation|TestMainStoryQuestCreditRequiresOwnedCompletedOrdinaryMission/the-silent-fang|TestMainStoryEmptyCreditDoesNotApplyToLaterQuestAcquisition",
+    "-count=1",
+    "-json"
+  ],
+  "environment": {
+    "GOMAXPROCS": 4,
+    "GOCACHE": "/home/nickgregory/.cache/go-build",
+    "GOTMPDIR": "/tmp/d1-story-av-20261022/the-silent-fang/go-tmp",
+    "D1_FANG_AV_EXPORT_DIR": "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/the-silent-fang/restored-after"
+  },
+  "runs": {
+    "before-sixth-tests.jsonl": {
+      "pass_cases": 1,
+      "pass_top_level": 1,
+      "failures": [],
+      "file_sha256": "2a237f02c790ab4f3f8d0ec62099678c016a818e3dc8ba161fe87dac50046056"
+    },
+    "after-first-tests.jsonl": {
+      "pass_cases": 36,
+      "pass_top_level": 14,
+      "failures": [],
+      "file_sha256": "2200f1734e7f05f2407a9e12114ac8157a93e083493df9a5be990228d03d3c58"
+    },
+    "after-second-tests.jsonl": {
+      "pass_cases": 41,
+      "pass_top_level": 19,
+      "failures": [],
+      "file_sha256": "7d40570c38ffba814765710473687202fae438f0bd8d64900fc34306390b3a3c"
+    },
+    "final-focused-tests.jsonl": {
+      "pass_cases": 186,
+      "pass_top_level": 30,
+      "failures": [],
+      "file_sha256": "0e85cf9b6ef30ad334cbb9a798e7726df5623c0c226c62869f497c8777717304"
+    },
+    "shared-presentation-tests.jsonl": {
+      "pass_cases": 103,
+      "pass_top_level": 2,
+      "failures": [],
+      "file_sha256": "6ae1eaee238676130c23def8a0e18bcd60d5896979aafb783486f079888b914a"
+    },
+    "restored-focused-tests.jsonl": {
+      "pass_cases": 189,
+      "pass_top_level": 32,
+      "failures": [],
+      "file_sha256": "68ca320d6957bf6e8cc795163efdeb4029a5eb8f6f932191ea8174a073159f87"
+    }
+  },
+  "required_tests": [
+    "TestSilentFangAVExportWithoutPresentationAssertions",
+    "TestSilentFangAVIndependentSourceAndSpatialPrerequisites",
+    "TestSilentFangAVVoicesAndEarnedMusicUseActualWriter",
+    "TestSilentFangAVMusicCancellationRetryDepartureAndReplacement",
+    "TestSilentFangAVOptionalAndMandatorySurvivorsResumeColdAndRetry",
+    "TestSilentFangAVRefreshAfterElapsedClock",
+    "TestSilentFangCompletionAwardsHistoryAndHistoricalXPOnce",
+    "TestSilentFangInstalledOrdinarySelectorExcludesDifficultyAlias"
+  ],
+  "controls": {
+    "files": {
+      "v2/internal/game/scripts/silent_fang.js": "b8c11addbdca6c28543b6134c6963b49cfbbcde5e8227d2a6cfa9bf3a3dececf",
+      "v2/internal/game/silent_fang_definition.go": "ead446b070dbd4b1cb107ed96a692dde36d84f731f5dc003229e02503762753f",
+      "v2/internal/bap/silent_fang.go": "efc3b5ee1949ce284cdde8e253a5914eb9606e251334fee28ee7eb2a54b6ed7a",
+      "v2/internal/bap/silent_fang_population.go": "1095bd732837c2a26617b90ad752ce5fe58e5c3b16e34cd6a1997fe09531d457"
+    },
+    "exact_restoration": true,
+    "controls": [
+      {
+        "control": "wrong-escape-voice-control",
+        "command": [
+          "go",
+          "test",
+          "./v2/internal/bap",
+          "-run",
+          "TestSilentFangAVExportWithoutPresentationAssertions|TestSilentFangAVVoicesAndEarnedMusicUseActualWriter",
+          "-count=1",
+          "-json"
+        ],
+        "exit_code": 1,
+        "failed_tests": [
+          "TestSilentFangAVVoicesAndEarnedMusicUseActualWriter"
+        ],
+        "ordinary_route_still_passed": true,
+        "source_sha256": {
+          "v2/internal/game/scripts/silent_fang.js": "6dab1972643e357ee835da443b7c8ae3b1a199da047da344468371fd964b3a9a",
+          "v2/internal/game/silent_fang_definition.go": "cf76736de72493ae13fb1747099b20cdd683879f2632e8664d6cdaacf0f1d93f",
+          "v2/internal/bap/silent_fang.go": "efc3b5ee1949ce284cdde8e253a5914eb9606e251334fee28ee7eb2a54b6ed7a",
+          "v2/internal/bap/silent_fang_population.go": "1095bd732837c2a26617b90ad752ce5fe58e5c3b16e34cd6a1997fe09531d457"
+        }
+      },
+      {
+        "control": "early-highway-music-control",
+        "command": [
+          "go",
+          "test",
+          "./v2/internal/bap",
+          "-run",
+          "TestSilentFangAVExportWithoutPresentationAssertions|TestSilentFangAVVoicesAndEarnedMusicUseActualWriter",
+          "-count=1",
+          "-json"
+        ],
+        "exit_code": 1,
+        "failed_tests": [
+          "TestSilentFangAVVoicesAndEarnedMusicUseActualWriter"
+        ],
+        "ordinary_route_still_passed": true,
+        "source_sha256": {
+          "v2/internal/game/scripts/silent_fang.js": "79db34ee166ef40679edf32538f0792e31f6ca2df15a98a26368183ad35f9176",
+          "v2/internal/game/silent_fang_definition.go": "ead446b070dbd4b1cb107ed96a692dde36d84f731f5dc003229e02503762753f",
+          "v2/internal/bap/silent_fang.go": "92a25de72b3208370c409c1075b41a95758d7ca3ddf003db9d75b54bf5cf4653",
+          "v2/internal/bap/silent_fang_population.go": "1095bd732837c2a26617b90ad752ce5fe58e5c3b16e34cd6a1997fe09531d457"
+        }
+      },
+      {
+        "control": "resume-refill-control",
+        "command": [
+          "go",
+          "test",
+          "./v2/internal/bap",
+          "-run",
+          "TestSilentFangAVExportWithoutPresentationAssertions|TestSilentFangAVOptionalAndMandatorySurvivorsResumeColdAndRetry",
+          "-count=1",
+          "-json"
+        ],
+        "exit_code": 1,
+        "failed_tests": [
+          "TestSilentFangAVOptionalAndMandatorySurvivorsResumeColdAndRetry"
+        ],
+        "ordinary_route_still_passed": true,
+        "source_sha256": {
+          "v2/internal/game/scripts/silent_fang.js": "b8c11addbdca6c28543b6134c6963b49cfbbcde5e8227d2a6cfa9bf3a3dececf",
+          "v2/internal/game/silent_fang_definition.go": "ead446b070dbd4b1cb107ed96a692dde36d84f731f5dc003229e02503762753f",
+          "v2/internal/bap/silent_fang.go": "efc3b5ee1949ce284cdde8e253a5914eb9606e251334fee28ee7eb2a54b6ed7a",
+          "v2/internal/bap/silent_fang_population.go": "0508381ccfdce967587384ad3b569ba3275a0e6434c3a203903fe65a015ea5a0"
+        }
+      }
+    ]
+  },
+  "audio": {
+    "before": {
+      "not_scored_identity_unresolved": 218,
+      "compatible_controller_emitted": 7,
+      "unknown_audio_action_role": 11,
+      "missing_compatible_controller_output": 6
+    },
+    "after": {
+      "not_scored_identity_unresolved": 218,
+      "compatible_controller_emitted": 10,
+      "possible_binding_emitted_unresolved_action_role": 11,
+      "missing_compatible_controller_output": 3
+    }
+  },
+  "limits": [
+    "Native-shaped reports are synthetic finite quotas, not actual attacks or a retail217 input replay.",
+    "Actual production drain reaches award once/history149/noitems and wire F16Results7 after declared service and launch clock preparation. DB tests separately check active-owned quest39121\u219239122 and ordinary eligibility.",
+    "Audio aggregate cannot discriminate wrong event or early activation: harmful controls require source/spatial/actual-writer checks.",
+    "No emulator/audio playback/native predicate execution; unknown State and F5 seek remain explicit.",
+    "Root owns final broad exact combined-tree integration; no commit/push/RPCS3."
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "controls": [
+    {
+      "control": "old-policy",
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "./v2/internal/bap",
+        "-run",
+        "^TestLastArrayAVDefenseClearWritesOriginalMusicEndingBeforeReturn$/successful-writer$",
+        "-count=1",
+        "-v",
+        "-timeout=120s"
+      ],
+      "exit_code": 1,
+      "expected_failure": "retail controller transition count",
+      "expected_failure_observed": true,
+      "elapsed_seconds": 37.49860882759094,
+      "log_sha256": "aa1cdc8b58b9853d9ee2c13ad973c0175a0328bbabc41e2a03e9006684393764",
+      "mutant_source_hashes": {
+        "v2/internal/bap/last_array.go": "f812045996f1141ca03179c7a455f91378dee0c0f805970c67f043818f0771e9",
+        "v2/internal/bap/last_array_presentation.go": "f5a3ca086514e6b8c95bd734e23019195bbda9be908e2d54c5be73b7fb596ce7",
+        "v2/internal/game/scripts/last_array.js": "96291dbf4b1e68f9264d67a1b02556156efb88ddec6a83e4c60108baebd72779"
+      }
+    },
+    {
+      "control": "stop-before-active63",
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "./v2/internal/bap",
+        "-run",
+        "^TestLastArrayAVDefenseClearWritesOriginalMusicEndingBeforeReturn$/successful-writer$",
+        "-count=1",
+        "-v",
+        "-timeout=120s"
+      ],
+      "exit_code": 1,
+      "expected_failure": "real script differs from retail anchor",
+      "expected_failure_observed": true,
+      "elapsed_seconds": 38.6382315158844,
+      "log_sha256": "826024063f276d8c28ec0bba4c1dd2ee01432cb897b88bd14196ebd0e17d0468",
+      "mutant_source_hashes": {
+        "v2/internal/bap/last_array.go": "f571ec6463e6d17f47c7cd0782efeb96b1b059dfa151af872fc5cb508df147f2",
+        "v2/internal/bap/last_array_presentation.go": "d98084a88e15940a2bbb8f5ed47f414d4a465e5aaca0328d5ef14049bdd843c7",
+        "v2/internal/game/scripts/last_array.js": "33ef123d20ad09c9ad70f55531880f7620c27a7392f623cfcbd68db338da9148"
+      }
+    },
+    {
+      "control": "finish-refresh-rearm",
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "./v2/internal/bap",
+        "-run",
+        "^TestLastArrayAVDefenseClearWritesOriginalMusicEndingBeforeReturn$/successful-writer$",
+        "-count=1",
+        "-v",
+        "-timeout=120s"
+      ],
+      "exit_code": 1,
+      "expected_failure": "retained finish resurrected the music",
+      "expected_failure_observed": true,
+      "elapsed_seconds": 38.31583642959595,
+      "log_sha256": "3cf42401c2bbd405f412f0ab97aed7dc8c2667a75eb3b56033fbe86ccc281607",
+      "mutant_source_hashes": {
+        "v2/internal/bap/last_array.go": "f571ec6463e6d17f47c7cd0782efeb96b1b059dfa151af872fc5cb508df147f2",
+        "v2/internal/bap/last_array_presentation.go": "f5a3ca086514e6b8c95bd734e23019195bbda9be908e2d54c5be73b7fb596ce7",
+        "v2/internal/game/scripts/last_array.js": "b8f7cf48f46da3fac44c3ae38a477578a32f11b5a5d53093eacb58e51fa65ac4"
+      }
+    }
+  ],
+  "restored_exact": true,
+  "restored_source_hashes": {
+    "v2/internal/bap/last_array.go": "f571ec6463e6d17f47c7cd0782efeb96b1b059dfa151af872fc5cb508df147f2",
+    "v2/internal/bap/last_array_presentation.go": "d98084a88e15940a2bbb8f5ed47f414d4a465e5aaca0328d5ef14049bdd843c7",
+    "v2/internal/game/scripts/last_array.js": "b8f7cf48f46da3fac44c3ae38a477578a32f11b5a5d53093eacb58e51fa65ac4"
+  }
+}

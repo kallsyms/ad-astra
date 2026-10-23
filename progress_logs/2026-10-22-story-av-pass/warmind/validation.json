@@ -1,0 +1,118 @@
+{
+  "status": "offline_candidate_ready_for_parent_review",
+  "activity": "warmind",
+  "node": 167,
+  "production_change": "One leased guards-room F5 silent-arm command; all other Warmind source behavior unchanged",
+  "source_pins": 34,
+  "passed_cases": 76,
+  "behavior_cases": 74,
+  "report_only_exporter_cases": 2,
+  "failed_cases": [],
+  "runtime_checks": {
+    "original_route_input_messages": 289,
+    "canonical_defense_probe_messages": 30,
+    "captured_positive_vectors_checked": 14,
+    "captured_actor_states_checked": 6,
+    "award_receipt_found": true
+  },
+  "actual_f5_observations": 19,
+  "squad_inventory_counts": {
+    "unresolved": 328,
+    "ambient": 24,
+    "used": 21,
+    "variant-only": 5
+  },
+  "audio_identity_counts": {
+    "supported": 14,
+    "candidate": 353,
+    "unmatched": 4,
+    "unresolved": 4
+  },
+  "audio_output_counts": {
+    "unknown_runtime_coverage": 6,
+    "not_scored_identity_unresolved": 361,
+    "compatible_controller_emitted": 4,
+    "possible_binding_emitted_unresolved_action_role": 4
+  },
+  "prior_audio_output_counts": {
+    "unknown_runtime_coverage": 6,
+    "not_scored_identity_unresolved": 361,
+    "compatible_controller_emitted": 4,
+    "possible_binding_emitted_unresolved_action_role": 4
+  },
+  "audio_score_improvement_claimed": false,
+  "source_controls": {
+    "controls": [
+      {
+        "control": "arming-removed",
+        "effect": "encounter.activate/warmind_guards_room",
+        "source_before_sha256": "8635b3ab21261e372d7941904dc6a295bed7dd6fc9f2c3bd6b02c4bc284b7b2b",
+        "mutant_sha256": "bd8c29fcccd97ca02dd2aea309419016bf003014102273c2b9b086e6c57f2e10",
+        "command": [
+          "go",
+          "test",
+          "-json",
+          "./v2/internal/bap",
+          "-run",
+          "^TestWarmindAVUpperGuardEntryArmsEmptyMusicBeforeTerminal$",
+          "-count=1",
+          "-v",
+          "-timeout=90s"
+        ],
+        "exit_code": 1,
+        "expected_failure": "retail controller transition count",
+        "expected_failure_observed": true,
+        "log_sha256": "9a857411ebdf6e50aa7f06e7bfb968e2dc4da086a0ea0f860c81d39dafd35ee6",
+        "prior_producer_runtime": {
+          "command": [
+            "go",
+            "test",
+            "-json",
+            "./v2/internal/bap",
+            "-run",
+            "^TestWarmindAVPrivateFlowCurrentGenerationProbesReachActualTapCompletion$",
+            "-count=1",
+            "-v",
+            "-timeout=90s"
+          ],
+          "exit_code": 0,
+          "log_sha256": "1313553623954d2c63dcd7f7caec27e2d454fa234e5ee0d4aa8ad4f376e0a358"
+        }
+      },
+      {
+        "control": "wave-removed",
+        "effect": "encounter.activate/warmind_wave_2",
+        "source_before_sha256": "8635b3ab21261e372d7941904dc6a295bed7dd6fc9f2c3bd6b02c4bc284b7b2b",
+        "mutant_sha256": "4ecf19d3fe494ce31be0911fe0b79a6d472d47a218a896d7f0c024bde091fc5a",
+        "command": [
+          "go",
+          "test",
+          "-json",
+          "./v2/internal/bap",
+          "-run",
+          "^TestWarmindAVPrivateFlowCurrentGenerationProbesReachActualTapCompletion$",
+          "-count=1",
+          "-v",
+          "-timeout=90s"
+        ],
+        "exit_code": 1,
+        "expected_failure": "wave has no actually written allocation",
+        "expected_failure_observed": true,
+        "log_sha256": "3cbe0d6eeb4abc12bf065b6f62c3fcb6bea1a96c929d1ad5b4959d26de15a1fe"
+      }
+    ],
+    "source_restored_sha256": "8635b3ab21261e372d7941904dc6a295bed7dd6fc9f2c3bd6b02c4bc284b7b2b",
+    "source_restored_exact": true
+  },
+  "shared_variances": [
+    "v2/internal/bap/authored_strike_input.go",
+    "v2/internal/bap/story_effect_commands.go"
+  ],
+  "remaining_limits": [
+    "Full original private replay lacks restarted cohort seed and is not a full-mission run.",
+    "Retail wave overlap callback/enum unresolved after bounded source/native review; conservative all-clear remains a known fidelity gap.",
+    "No native audible/client acceptance, complete hidden actor census, quest/t2 parity or all-public scheduler parity.",
+    "New guard arming can precede original59104; no exact activation/onset claim.",
+    "Cold absent authority reset is distinct from an explicit F5 stopped emission."
+  ]
+}

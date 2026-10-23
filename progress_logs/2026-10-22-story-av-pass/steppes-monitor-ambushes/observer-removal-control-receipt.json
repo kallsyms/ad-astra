@@ -1,0 +1,21 @@
+{
+  "control": "remove only post-admission ambush observer from isolated scratch",
+  "command": [
+    "go",
+    "test",
+    "-json",
+    "./v2/internal/bap",
+    "-run",
+    "^TestPublicMonitorAmbushActualWriterEntryAndConsumedRefill$",
+    "-count=1",
+    "-v"
+  ],
+  "exit_code": 1,
+  "original_sha256": "67106ac0f84c6dceac3252278bdfb0fb65a21b54aa4468a035b2dd923324c8bb",
+  "removed_sha256": "ae61db15018bfe8da3307d80016751d9d164d173befe64ea8e39e24ebbb79a9a",
+  "restored_sha256": "67106ac0f84c6dceac3252278bdfb0fb65a21b54aa4468a035b2dd923324c8bb",
+  "failed_tests": [
+    "TestPublicMonitorAmbushActualWriterEntryAndConsumedRefill"
+  ],
+  "expected_failure_observed": false
+}

@@ -1,0 +1,626 @@
+{
+  "evidence_status": "Previous chunk model output, not independently verified ground truth. Re-evaluate inferred map IDs and causal explanations against current imagery.",
+  "last_location": {
+    "time_seconds": 809,
+    "region": "Dock 13 ship hangar, cinematic setting",
+    "map_bubble": 13,
+    "visible_landmarks": [
+      "Ghost hovering beside the ship",
+      "Weathered ship hull",
+      "Curved external rail and adjacent hull panels"
+    ],
+    "player_xyz": null,
+    "uncertainty": [
+      "The last frame is a cinematic close-up, not a playable camera pose.",
+      "The Guardian was last directly visible at 806 facing the ship.",
+      "Map 13 is a regional setting association; the outro controller itself has placement map -1 and map-13 state-index-1 scope.",
+      "The ship's eventual flight and destination are outside supplied coverage."
+    ]
+  },
+  "recent_events": [
+    {
+      "id": "e31",
+      "start_seconds": 781,
+      "end_seconds": 783,
+      "kind": "dialogue_subtitle",
+      "description": "A Ghost-labelled subtitle says it will try to get them out while the first-person view remains directed at the suspended ship.",
+      "evidence_frames": [
+        781,
+        782,
+        783
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The displayed line does not reveal when its sequence was armed or which completion condition started it."
+      ]
+    },
+    {
+      "id": "e32",
+      "start_seconds": 784,
+      "end_seconds": 789,
+      "kind": "loading",
+      "description": "The gameplay view is replaced by black with a small changing geometric loading emblem at the lower right.",
+      "evidence_frames": [
+        784,
+        785,
+        786,
+        787,
+        788,
+        789
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "World state and player placement are hidden during this transition."
+      ]
+    },
+    {
+      "id": "e33",
+      "start_seconds": 790,
+      "end_seconds": 794,
+      "kind": "cinematic",
+      "description": "A letterboxed third-person scene fades in. The Guardian walks across the hangar floor toward the ship while Ghost hovers alongside. The camera approaches the Guardian from ahead.",
+      "evidence_frames": [
+        790,
+        791,
+        792,
+        793,
+        794
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "This is cinematic character motion, not registered continuation of the first-person movement path."
+      ]
+    },
+    {
+      "id": "e34",
+      "start_seconds": 795,
+      "end_seconds": 803,
+      "kind": "dialogue_subtitle",
+      "description": "Cinematic subtitles describe the ship as long unused, with its jump capability dormant for centuries, and say the Fallen have not completely stripped it.",
+      "evidence_frames": [
+        795,
+        796,
+        797,
+        798,
+        799,
+        800,
+        801,
+        802,
+        803
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "These are displayed claims about the ship; its mechanical condition is not independently demonstrated."
+      ]
+    },
+    {
+      "id": "e35",
+      "start_seconds": 797,
+      "end_seconds": 799,
+      "kind": "cinematic",
+      "description": "The camera cuts to a wide hangar view showing the suspended ship, support equipment and Guardian standing below it.",
+      "evidence_frames": [
+        797,
+        798,
+        799
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e36",
+      "start_seconds": 800,
+      "end_seconds": 803,
+      "kind": "cinematic",
+      "description": "An overhead view looks across the ship toward the Guardian below. Ghost flies along the hull and projects several thin blue beams toward its surface before moving onward.",
+      "evidence_frames": [
+        800,
+        801,
+        802,
+        803
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "A scan or inspection is visually suggested; successful repair is not established by the beams."
+      ]
+    },
+    {
+      "id": "e37",
+      "start_seconds": 804,
+      "end_seconds": 806,
+      "kind": "dialogue_subtitle",
+      "description": "From behind the Guardian facing the ship, a subtitle asks whether it can fly. Ghost is visible near the hull, with blue beams visible again at 806.",
+      "evidence_frames": [
+        804,
+        805,
+        806
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The subtitle is clearly readable at 805\u2013806; no speaker name is displayed."
+      ]
+    },
+    {
+      "id": "e38",
+      "start_seconds": 807,
+      "end_seconds": 809,
+      "kind": "cinematic",
+      "description": "The camera cuts close to Ghost hovering beside the ship's weathered hull. Blue beams are visible at 807; a subtitle at 808\u2013809 expresses confidence that the ship can be made operational.",
+      "evidence_frames": [
+        807,
+        808,
+        809
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Flight, boarding and the outcome of the attempted work are beyond supplied coverage."
+      ]
+    }
+  ],
+  "recent_movement": [
+    {
+      "start_seconds": 784,
+      "end_seconds": 789,
+      "description": "Black loading transition; movement and destination are not visible.",
+      "region": null,
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        784,
+        785,
+        786,
+        787,
+        788,
+        789
+      ],
+      "uncertainty": [
+        "No world-space continuity can be measured across the transition."
+      ]
+    },
+    {
+      "start_seconds": 790,
+      "end_seconds": 799,
+      "description": "In the cinematic, the Guardian walks toward the suspended ship with Ghost alongside, then stands below it in a wide shot. The hangar landmarks support continuity of setting, while the camera has switched to authored shots.",
+      "region": "Dock 13 ship hangar, cinematic setting",
+      "map_bubble": 13,
+      "feature_ids": [
+        "G137",
+        "G138"
+      ],
+      "controller_ids": [
+        "992bb471:6:29"
+      ],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        790,
+        791,
+        792,
+        793,
+        794,
+        795,
+        796,
+        797,
+        798,
+        799
+      ],
+      "uncertainty": [
+        "The outro controller has placement map -1 and scope map 13, state index 1.",
+        "Cinematic actor positions are not registered playable positions."
+      ]
+    },
+    {
+      "start_seconds": 800,
+      "end_seconds": 809,
+      "description": "The cinematic cuts above the hull as Ghost flies along it, then behind the stationary Guardian facing the ship, and finally close to Ghost beside the hull. These cuts do not imply corresponding player travel.",
+      "region": "Dock 13 ship hangar, cinematic setting",
+      "map_bubble": 13,
+      "feature_ids": [
+        "G137",
+        "G138"
+      ],
+      "controller_ids": [
+        "992bb471:6:29"
+      ],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        800,
+        801,
+        802,
+        803,
+        804,
+        805,
+        806,
+        807,
+        808,
+        809
+      ],
+      "uncertainty": [
+        "The last close-up does not show the Guardian.",
+        "No boarding or flight occurs within supplied coverage."
+      ]
+    }
+  ],
+  "unresolved": [
+    {
+      "issue": "Identifier and scope contract",
+      "details": "Controller IDs use key:family:index. Relevant families are squad=1, object=4, sequence=5, cinematic=6, player_trigger=29, player_objective=32 and the referenced hangar sensor family=55. Placement map and scope map are distinct. Names and static references do not establish runtime execution."
+    },
+    {
+      "issue": "Garage provenance and provisional location",
+      "sources": [
+        "geometry/map-12.json",
+        "geometry/encounter-graph.json"
+      ],
+      "scope": {
+        "state_hash": "1eee6a63",
+        "map_bubble": 12,
+        "state_index": 0
+      },
+      "records": [
+        {
+          "feature_id": "G051",
+          "name": "cosmo_m0_phase02_graveyard.obj_m0_m04._nav_point",
+          "source_tag": "80cb9124",
+          "source_key": "992bb471:44:46"
+        },
+        {
+          "feature_id": "G059",
+          "name": "cosmo_m0_phase02_graveyard.tv_obj_backup_adv",
+          "source_tag": "80cb9125",
+          "source_key": "992bb471:58:44",
+          "controller_id": "992bb471:29:39",
+          "phase_hash": "14173cc6"
+        },
+        {
+          "feature_id": "G133",
+          "name": "o_graveyard_gating_nux",
+          "source_tag": "80cb8450",
+          "source_key": "9243dffb:4:1",
+          "controller_id": "9243dffb:4:1",
+          "phase_hash": "811c9dc5"
+        }
+      ],
+      "limits": "G051 and G133 nearly coincide in source space. This supports a candidate objective/gating association, not identification of a visible gate opening."
+    },
+    {
+      "issue": "Interior sensor placement remains unresolved",
+      "sources": [
+        "geometry/map--1.json",
+        "geometry/encounter-graph.json"
+      ],
+      "feature_id": "G100",
+      "name": "tv_hangar1",
+      "source_tag": "80cb915b",
+      "source_key": "3c2f5ed5:58:86",
+      "placement_map": -1,
+      "controller_id": "3c2f5ed5:29:53",
+      "config_tag": "80cb9158",
+      "placed_tag": "80cb9104",
+      "phase_hash": "811c9dc5",
+      "candidate_scope": {
+        "state_hash": "194d9275",
+        "map_bubble": 13,
+        "state_index": 0
+      },
+      "limits": "Additional map-3, map-12 and global scoped instances exist. No active instance or crossing time is established; map -1 is not reassigned from the sensor name."
+    },
+    {
+      "issue": "Map-13 encounter and approach candidates",
+      "sources": [
+        "geometry/map-13.json",
+        "geometry/encounter-graph.json"
+      ],
+      "scope": {
+        "state_hash": "194d9275",
+        "map_bubble": 13,
+        "state_index": 0
+      },
+      "phase_hash": "811c9dc5",
+      "encounter_object": "80cb8685",
+      "records": [
+        {
+          "feature_id": "G044",
+          "name": "tv_grenade_reinforce",
+          "source_tag": "80cb86a6",
+          "source_key": "062dd95d:58:35",
+          "controller_id": "062dd95d:29:15",
+          "placed_tag": "80cb869b",
+          "config_tag": "80cb86a8"
+        },
+        {
+          "feature_id": "G045",
+          "name": "tv_main_room",
+          "source_tag": "80cb86a6",
+          "source_key": "062dd95d:58:36",
+          "controller_id": "062dd95d:29:16",
+          "placed_tag": "80cb869c",
+          "config_tag": "80cb86a9"
+        },
+        {
+          "feature_id": "G046",
+          "name": "tv_fallen_ship",
+          "source_tag": "80cb86a6",
+          "source_key": "062dd95d:58:37",
+          "controller_id": "062dd95d:29:17",
+          "placed_tag": "80cb869d",
+          "config_tag": "80cb86aa"
+        },
+        {
+          "feature_id": "G047",
+          "name": "tv_fallen_backup",
+          "source_tag": "80cb86a6",
+          "source_key": "062dd95d:58:38",
+          "controller_id": "062dd95d:29:18",
+          "placed_tag": "80cb869e",
+          "config_tag": "80cb86ab"
+        },
+        {
+          "feature_id": "G101",
+          "name": "tv_hangar2",
+          "source_tag": "80cb915b",
+          "source_key": "3c2f5ed5:58:87",
+          "controller_id": "3c2f5ed5:29:54",
+          "object": "80cb8684",
+          "placed_tag": "80cb8689",
+          "config_tag": "80cb86a2"
+        },
+        {
+          "feature_id": "G135",
+          "name": "o_hangar_gating_nux",
+          "source_tag": "80cb86b5",
+          "source_key": "062dd95d:4:0",
+          "controller_id": "062dd95d:4:0",
+          "placed_tag": "80cb868d",
+          "config_tag": "80cb86b5"
+        }
+      ],
+      "squad_records": [
+        {
+          "controller_id": "062dd95d:1:5",
+          "name": "sq_m0_fallen_init",
+          "placed_tag": "80cb8692",
+          "config_tag": "80cb86ba",
+          "squad_definition": "80cc3655"
+        },
+        {
+          "controller_id": "062dd95d:1:6",
+          "name": "sq_m0_fallen_init_b",
+          "placed_tag": "80cb8693",
+          "config_tag": "80cb86bb",
+          "squad_definition": "80cc3656"
+        },
+        {
+          "controller_id": "062dd95d:1:7",
+          "name": "sq_m0_fallen_gating",
+          "placed_tag": "80cb8694",
+          "config_tag": "80cb86bc",
+          "squad_definition": "80cc3657"
+        },
+        {
+          "controller_id": "062dd95d:1:8",
+          "name": "sq_ch1_fallen_on_playership_1",
+          "placed_tag": "80cb8695",
+          "config_tag": "80cb86bd",
+          "squad_definition": "80cc3658"
+        },
+        {
+          "controller_id": "062dd95d:1:9",
+          "name": "sq_ch1_fallen_on_playership_2",
+          "placed_tag": "80cb8696",
+          "config_tag": "80cb86be",
+          "squad_definition": "80cc3659"
+        },
+        {
+          "controller_id": "062dd95d:1:10",
+          "name": "sq_ch1_fallen_on_playership_3",
+          "placed_tag": "80cb8697",
+          "config_tag": "80cb86bf",
+          "squad_definition": "80cc365a"
+        },
+        {
+          "controller_id": "062dd95d:1:11",
+          "name": "sq_m0_fallen_1",
+          "placed_tag": "80cb8698",
+          "config_tag": "80cb86c0",
+          "squad_definition": "80cc365b"
+        },
+        {
+          "controller_id": "062dd95d:1:12",
+          "name": "sq_m0_fallen_2",
+          "placed_tag": "80cb8699",
+          "config_tag": "80cb86c1",
+          "squad_definition": "80cc365c"
+        }
+      ],
+      "limits": "No supplied runtime identities connect the Captain, Dregs, Vandals or Shank to these squads. Trigger names do not establish a reinforcement schedule."
+    },
+    {
+      "issue": "Ship cluster and objective progression provenance",
+      "sources": [
+        "geometry/map-13.json",
+        "geometry/encounter-graph.json"
+      ],
+      "scope": {
+        "state_hash": "194d9275",
+        "map_bubble": 13,
+        "state_index": 0
+      },
+      "records": [
+        {
+          "feature_id": "G137",
+          "name": "o_ship",
+          "source_tag": "80cb86b8",
+          "source_key": "062dd95d:4:2",
+          "controller_id": "062dd95d:4:2",
+          "phase_hash": "811c9dc5",
+          "object": "80cb8685",
+          "placed_tag": "80cb868f",
+          "config_tag": "80cb86b8"
+        },
+        {
+          "feature_id": "G138",
+          "name": "o_ship_wires",
+          "source_tag": "80cb86b9",
+          "source_key": "062dd95d:4:3",
+          "controller_id": "062dd95d:4:3",
+          "phase_hash": "811c9dc5",
+          "object": "80cb8685",
+          "placed_tag": "80cb8690",
+          "config_tag": "80cb86b9"
+        },
+        {
+          "feature_id": "G052",
+          "name": "cosmo_m0_phase03_hangar.ap_obj_m0_m04b",
+          "source_tag": "80cb9124",
+          "source_key": "992bb471:44:52"
+        },
+        {
+          "feature_id": "G054",
+          "name": "cosmo_m0_phase03_hangar.obj_m0_m04a._nav_point",
+          "source_tag": "80cb9124",
+          "source_key": "992bb471:44:60"
+        },
+        {
+          "feature_id": "G062",
+          "name": "cosmo_m0_phase03_hangar.tv_obj_m0_m04b",
+          "source_tag": "80cb9125",
+          "source_key": "992bb471:58:51",
+          "controller_id": null
+        },
+        {
+          "feature_id": "G065",
+          "name": "cosmo_m0_phase03_hangar.obj_m0_m04a._trigger_volume",
+          "source_tag": "80cb9125",
+          "source_key": "992bb471:58:61",
+          "controller_id": "992bb471:29:41",
+          "phase_hash": "420d62e9",
+          "object": "80cb8683",
+          "placed_tag": "80cb8687",
+          "config_tag": "80cb86a0"
+        }
+      ],
+      "objective_controllers": [
+        {
+          "controller_id": "992bb471:32:20",
+          "name": "cosmo_m0_phase03_hangar.obj_m0_goto_hangar._player_objective",
+          "placement_map": -1,
+          "phase_hash": "420d62e9",
+          "object": "80cb8683",
+          "placed_tag": "80cb90c1",
+          "config_tag": "80cb9115"
+        },
+        {
+          "controller_id": "992bb471:32:23",
+          "name": "cosmo_m0_phase03_hangar.obj_m0_m04a._player_objective",
+          "placement_map": -1,
+          "phase_hash": "420d62e9",
+          "object": "80cb8683",
+          "placed_tag": "80cb90c4",
+          "config_tag": "80cb9118"
+        },
+        {
+          "controller_id": "992bb471:32:26",
+          "name": "cosmo_m0_phase03_hangar.obj_m0_m04b._player_objective",
+          "placement_map": -1,
+          "phase_hash": "420d62e9",
+          "object": "80cb8683",
+          "placed_tag": "80cb90c7",
+          "config_tag": "80cb911b"
+        },
+        {
+          "controller_id": "992bb471:29:40",
+          "name": "cosmo_m0_phase03_hangar.obj_m0_goto_hangar._player_trigger",
+          "placement_map": 13,
+          "phase_hash": "420d62e9",
+          "object": "80cb8683",
+          "placed_tag": "80cb8686",
+          "config_tag": "80cb869f",
+          "sensor_reference": "992bb471:55:85"
+        },
+        {
+          "controller_id": "992bb471:55:85",
+          "name": "cosmo_m0_phase03_hangar.hangar",
+          "placement_map": 13,
+          "phase_hash": "420d62e9",
+          "object": "80cb8683",
+          "placed_tag": "80cb8688",
+          "config_tag": "80cb86a1"
+        }
+      ],
+      "limits": "The ship-and-wires cluster supports regional matching. Objective completion predicates and dispatch dependencies are not exposed. G053 is a remote authored point and was not used as a measured route destination."
+    },
+    {
+      "issue": "Subtitle matches and cinematic provenance",
+      "sources": [
+        "geometry/sequence-bindings.json",
+        "geometry/sequence-metadata.json",
+        "geometry/encounter-graph.json"
+      ],
+      "sequence_records": [
+        {
+          "event_id": "e06",
+          "controller_id": "3c2f5ed5:5:30",
+          "name": "seq_d_o5_10",
+          "placement_map": -1,
+          "phase_hash": "811c9dc5",
+          "placed_tag": "80cb90f0",
+          "config_tag": "80cb9144",
+          "resource": "80cb917d",
+          "subtitle_hash": "204743c9"
+        },
+        {
+          "event_id": "e17",
+          "controller_id": "3c2f5ed5:5:31",
+          "name": "seq_d_o5_20",
+          "placement_map": -1,
+          "phase_hash": "811c9dc5",
+          "placed_tag": "80cb90f1",
+          "config_tag": "80cb9145",
+          "resource": "80cb917e",
+          "subtitle_hash": "c460c637"
+        },
+        {
+          "event_id": "e31",
+          "controller_id": "3c2f5ed5:5:32",
+          "name": "seq_d_o5_30",
+          "placement_map": -1,
+          "phase_hash": "811c9dc5",
+          "placed_tag": "80cb90f2",
+          "config_tag": "80cb9146",
+          "resource": "80cb917f",
+          "subtitle_hash": "b16c5413"
+        }
+      ],
+      "candidate_sequence_scope": {
+        "state_hash": "194d9275",
+        "map_bubble": 13,
+        "state_index": 0
+      },
+      "candidate_sequence_object": "80cb8684",
+      "cinematic_record": {
+        "controller_id": "992bb471:6:29",
+        "name": "cosmo_m0_phase04_outro.pf_105_cto._cinematic",
+        "placement_map": -1,
+        "scope": {
+          "state_hash": "439d9d22",
+          "map_bubble": 13,
+          "state_index": 1
+        },
+        "phase_hash": "439d9d22",
+        "object": "80cb8701",
+        "placed_tag": "80cb8702",
+        "config_tag": "80cb8704"
+      },
+      "limits": "The three dialogue matches use visible text, not catalog presence alone. Duplicate scoped sequence instances leave the active instance unresolved. Authored child delays are not absolute source-video times. The cinematic dialogue at 795\u2013809 is observed directly; no matching subtitle resource was established."
+    },
+    {
+      "issue": "Combat completion and automatic progression",
+      "details": "The Captain's exact defeat, the Shank's outcome, surviving off-camera enemies and the native completion report remain unresolved. The last visible Dreg falls at 776, departure-attempt text appears at 781, loading starts at 784 and cinematic imagery begins at 790. This order supports a post-combat transition but does not prove that the last Dreg alone caused it, that all actors died, or that the player interacted with the ship."
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "format_version": 1,
+  "program": "EBOOT.1.24.elf",
+  "sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "method": "Serialized read-only/noanalysis Ghidra12.0.4; temporary GCC-save call normalization and no-return annotation fixes discarded. Raw spans retained before normalization.",
+  "lease": "Root granted exact victim context vector producer question; released after bounded trace.",
+  "producer_chain": [
+    "Native lethal publisher00464164 receives the victim unit as param1. Original applied-hit lethal caller preserved independently in captures/ps3/analysis/20261008-strike-trials/cyclops-lethal-publication-native.txt.",
+    "00464264..0046426c passes victim r28 and mode0 to00284f30, writing the returned vector at stack+b0.",
+    "00284f30 indexes victim runtime by handle, resolves a typed transform through0014742c, calls0095d9c8, then stores returned v2 at0028505c. This pass does not name the selected bone/pivot.",
+    "On failed transform lookup or rejected distance check,00464308..0046431c calls0013ca68 on that same victim and saves v2.0013ca68 selects victim parent/spatial transform or own runtime+40.",
+    "00464320..00464324 stores v2 at stack+360. The context base is stack+c0, hence context+2a0.",
+    "Existing independent native builders00e58c40/00e59a48 copy source context+2a0 into report context+20. Both C12 actor schema families share this copy; existing codec exposes the serialized XYZ as Context.Unknown20."
+  ],
+  "limits": [
+    "Victim-derived location is not controller identity, allocation handle, authority generation, incarnation, position at initial spawn, or a current-cohort death proof.",
+    "The selected native transform may be a bone/pivot rather than the exact authored origin; no universal geometric tolerance or room threshold is established.",
+    "A surviving ascent Wizard may share a final-room position. Old queued deaths can share later spatial context. This pass does not weaken generation/phase/owner/terminal checks or rename the shared codec.",
+    "The first exploratory00463b30 decompilation had unsupported vector instructions and truncated control flow; no conclusion depends on that incomplete decompilation. The accepted writer chain uses raw instructions and complete00464164 flow."
+  ],
+  "raw_spans": [
+    {
+      "address": "00284f30",
+      "stop_exclusive": "00285070",
+      "size": 320,
+      "sha256": "b56a04f62630e7ef64d3cf8cdff2ca3251e9cd99ce782ed48e6a948a480a95aa",
+      "bytes_hex": "7c0802a648b13ae9f821ff31f80100e03cc001a260bf000030c6d9e0546304fe3ce0018f549d063e3bc0000080a6000c7c6329d680a600088087929c7c65181430a100807863002038c00000808400004bec24ad2c030000418200dc3c600189808100889bc100ac7c856e70548404fe54a674be80636d5060c603ff7cc5283880c3000054a530327ca6281480c1008c78a500207cc86e70550974be80e50030612903ff7c8439d680e5001080a500347c8720147887002080e700087ce5283854c704fe7c8520107d2540389081009854a43032806300007c632014808100907863002080a300307ca729d680e300107ca7281480e3003478a8002081210094306100988108000890c100a07d073838908100a4912100a87ca728107ca5201463a4000090a1009c486d89717c40f9ce3bc0000163c30000382100d048b13a00",
+      "extracted_from_larger_readonly_range": [
+        "00284f30",
+        "00285150"
+      ]
+    },
+    {
+      "address": "0013ca68",
+      "stop_exclusive": "0013cb48",
+      "size": 224,
+      "sha256": "714b1a15e825cddf8a38f79ab11affdeed6e053af1ec08a6a820952a9d444034",
+      "bytes_hex": "7c0802a648c5bfb9f821ff51f80100c0380100907fe001ce607f000013e1038c2c1fffff4182009863e400003061008048077289808100802c04ffff418200403c6001a2548404fe30631cb080a3000c7c8429d680a30008806300247c8520147885002080a500087ca318387c632010786300204807d669480000583c6001a21040fb4a57e404fe3063d9e080a3000c7c8429d6806300083ca0010a7c6320143880770078630020306300407c6428ce7c8018ce104220ea480000181040fb4a3c60010a388077007c6418ce10421c44380000907fe100ce382100b048c5bf44",
+      "extracted_from_larger_readonly_range": [
+        "0013ca68",
+        "0013cb80"
+      ]
+    },
+    {
+      "address": "00464164",
+      "stop_exclusive": "00464600",
+      "size": 1180,
+      "sha256": "2f225523cb8bf53d9fde2c5b8636faabe4d2edad72c0da1e3850706a76aa08f8",
+      "bytes_hex": "7c0802a63181fff048934951489349b5f821fab1f8010560607c0000ffe0109060fb0000307c0001ffc0089060df000060be0000609d00002c030000418204503c6001a25784edba30631138578506fe38c00001579904fe7cc528307c63202e7c6328382c0300004182042430610448388000014bd666293c60811c3c80018f60639dc538a00000334100c0906100e4906100e8906100ec90610124906101289061012c906103788064176c90a1015863440000806300004be073c930610470934104684bd667219341048063c300006385000063a4000063e60000634700004bffef3d88bb0000607a0000308101186383000098a103f048000e013880000030a100b0638300004be20cc5388000b03f6001a22c030000337bd9e07c4408ce41820084809b000c3c60010a7c9921d61061038c80bb000838c077007c85201410601b4a788400207c8618ce308400b03c6001ad7ca020ce38805a501063292a1080038c10bf038c1063104a106320ee7c8418ce10c01a8c10e11a8c10621a8c10c6380a1066180a106322c610632c867c6000265463cffe5463063e2c0300004082001c638300004bcd875d38600090388000b07c4309ce7c4409ce386003607c4309ce4be3e75d2c030000418200c04be3e5fd3f00811c6077000063189dc52c1cffff41820038638300004bdcbbad2c0300004182002863840000306104c44bdcbf15808104c42c04ffff41820010306104c84bdb5f79830104c83c60811c60639dc57c63c0102c03000041820028930104ac306104ec30a104ac62e400004be40295a30104ec7f1807342c18ffff40820038807b000c7c7919d6809b00087c641814786300204bce33398083000030a104b0306104ee908104b062e400004be40255a30104eeb301037063830000d3c10374308104cc4bffebc5806104cc308104b480a104d080c104d480e104d8906103c490a103c86383000080a104dc90c103cc80c104e090e103d080e104e4810104e890a103d490c103d890e103dc910103e04805fb19336100c080a104b463a40000d3e103ec6363000090a103e863c6000063450000638700004bfff6c14bce70ed60640000306104a84bce98a9806104a833a104b8906103784bce70d16064000063a300004bce9859808104b8636300009081037c4800391d2c0300004182013433a100c03061049093a104884bd664853c8001a293a104a03cc0018f306104c063a500008084075880c6176c908104c0808600004be06ead808104883061043030a400083084005890a10440908104444bd66441306104188081044480a1048830c5000830a5001883a4000493a100a090c1042890a1042c4bd66419306104bc8081042c48789c4d8081048830610400838104bc30a4000830840018938100a490a10410908104144bd663e980610488812104a080a1041430a5001888c3029888e30299890902c0806902e47cc60774808902ec7ce70774814902e87d080774816902f0906100609081006863a3000091410064638400009161006c814902f4816902f8818902fc812903009141007091610074918100789121007cfbc10080fbe10088e9210060e94100684839f0ed306104484bd66261382105503181fff048934561489345d8",
+      "extracted_from_larger_readonly_range": [
+        "00464164",
+        "00464600"
+      ]
+    }
+  ],
+  "existing_copy_provenance": {
+    "path": "captures/ps3/analysis/20261009-fixed-actor-lifetime-wire/lifetime-wire-contract.json",
+    "sha256": "9499ba25c4b27f5b6ffb163a3d30adf469307c24c3f5c7cfd343e0c4c6e6e641",
+    "builder_addresses": [
+      "00e58c40",
+      "00e59a48",
+      "00e59c50"
+    ]
+  },
+  "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "patch_manifest_sha256": "c9f38cd65980787eb9750f7f1c425e5d60ca4d72c548e4084fd482f3fbe2aa39",
+  "commands": [
+    "analyzeHeadless . destiny -readOnly -noanalysis -process EBOOT.1.24.elf -max-cpu 2 -postScript ShadowCombatVector.java 0x00463180 0x00463b30 0x00463b30 0x00464164",
+    "analyzeHeadless . destiny -readOnly -noanalysis -process EBOOT.1.24.elf -max-cpu 2 -postScript ShadowCombatVector.java 0x00464164 0x00464aec",
+    "analyzeHeadless . destiny -readOnly -noanalysis -process EBOOT.1.24.elf -max-cpu 2 -postScript ShadowCombatVector.java 0x00284f30 0x00285150 0x0013ca68 0x0013cb80 0x00464164 0x00464600"
+  ]
+}

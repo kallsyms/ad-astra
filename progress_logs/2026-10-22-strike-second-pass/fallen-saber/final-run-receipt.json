@@ -1,0 +1,17 @@
+{
+  "old_policy_source_sha256": "423c15f80355d048e91d90fbe15dd1173588b19b23a1efb49ccb25b598bbf69a",
+  "candidate_source_sha256": "12e36d422d43dda88e7f568d8ea514315b7bc81e94df40f5e9150d7f36f4247c",
+  "test_source_sha256": "950f52757b242f056bbfd0ef98e0160f654d56f7ecfb15d454e39465f676ca43",
+  "old_policy_exit": 1,
+  "final_exit": 0,
+  "final_command": [
+    "go",
+    "test",
+    "-json",
+    "./v2/internal/game",
+    "./v2/internal/bap",
+    "-run",
+    "TestFallenSaber|TestOrdinaryStrikeArrivals|TestMusic|TestStoppedMusic|TestStoryResumeAllocation|TestSceneObservationExplicitResume|TestCheckpointNativeSparseInitialStateDeliveryRetry|TestCheckpointSparseInitialStateBoundaries|TestCheckpointTargetColdAdapterResume",
+    "-count=1"
+  ]
+}

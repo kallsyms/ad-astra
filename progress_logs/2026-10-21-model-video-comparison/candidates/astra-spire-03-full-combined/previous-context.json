@@ -1,0 +1,234 @@
+{
+  "evidence_status": "Previous chunk model output, not independently verified ground truth. Re-evaluate inferred map IDs and causal explanations against current imagery.",
+  "last_location": {
+    "time_seconds": 309,
+    "region": "Firebase Rubicon",
+    "map_bubble": 20,
+    "visible_landmarks": [
+      "Raised metal platform against layered rock",
+      "Low angled metal cover",
+      "Tall fixtures with reddish inset panels",
+      "Narrow pole-mounted apparatus",
+      "Dark recess beneath the rock overhang"
+    ],
+    "player_xyz": null,
+    "uncertainty": [
+      "Region assignment follows supplied continuity and uninterrupted movement; no fresh region banner appears.",
+      "The platform is not registered to a specific authored feature or squad.",
+      "The final target remains under fire; its defeat and encounter completion are unresolved.",
+      "The state at 310 seconds is not supplied."
+    ]
+  },
+  "recent_events": [
+    {
+      "id": "e25",
+      "start_seconds": 285,
+      "end_seconds": 288,
+      "kind": "combat",
+      "description": "The player aims upward at a Legionary on the raised platform beside the right cliff and fires successive bursts. Damage numbers appear, followed by a bright electrical effect enveloping the target at 288.",
+      "evidence_frames": [
+        285,
+        286,
+        287,
+        288
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The effect supports a likely defeat, but the final body state is not fully visible."
+      ]
+    },
+    {
+      "id": "e26",
+      "start_seconds": 289,
+      "end_seconds": 293,
+      "kind": "movement",
+      "description": "The player reloads and moves across the platform between metal partitions and circular-housing equipment blocks. A Grimoire-progress banner for pulse-rifle kills appears during this movement.",
+      "evidence_frames": [
+        289,
+        290,
+        291,
+        292,
+        293
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The banner may reflect accumulated kills rather than exclusively the immediately preceding target."
+      ]
+    },
+    {
+      "id": "e27",
+      "start_seconds": 294,
+      "end_seconds": 296,
+      "kind": "combat",
+      "description": "The player fires over a waist-high panel at a labeled enemy beneath an overhanging rock shelf. Its health bar is nearly empty during a bright hit effect at 295. The player then turns toward the adjoining equipment and passage.",
+      "evidence_frames": [
+        294,
+        295,
+        296
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The target appears to be a Legionary; a clear terminal body state is not shown."
+      ]
+    },
+    {
+      "id": "e28",
+      "start_seconds": 297,
+      "end_seconds": 298,
+      "kind": "combat",
+      "description": "A Psion is visible on the sandy ground beside equipment with circular housings. The player fires a rifle burst; damage numbers appear and the target drops out of its standing position.",
+      "evidence_frames": [
+        297,
+        298
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The individual defeat is supported, but no squad-clear indication appears."
+      ]
+    },
+    {
+      "id": "e29",
+      "start_seconds": 299,
+      "end_seconds": 302,
+      "kind": "movement",
+      "description": "The player reloads to 24 rounds while moving between a tilted barrier and red-inset equipment housing, then rounds a pair of large circular-housing blocks. A body lies on the sand beside them.",
+      "evidence_frames": [
+        299,
+        300,
+        301,
+        302
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e30",
+      "start_seconds": 303,
+      "end_seconds": 304,
+      "kind": "combat",
+      "description": "A close Psion appears around the equipment block. The player fires from the hip and then through the sights; muzzle flashes and electrical hit effects obscure much of the target.",
+      "evidence_frames": [
+        303,
+        304
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The target's exact terminal state is obscured."
+      ]
+    },
+    {
+      "id": "e31",
+      "start_seconds": 305,
+      "end_seconds": 307,
+      "kind": "interaction",
+      "description": "The player reloads to 24 rounds and turns across the emplacement toward another raised platform beside the rock wall. An enemy is visible near that platform at 307.",
+      "evidence_frames": [
+        305,
+        306,
+        307
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The newly visible actor may have been present offscreen earlier."
+      ]
+    },
+    {
+      "id": "e32",
+      "start_seconds": 308,
+      "end_seconds": 309,
+      "kind": "combat",
+      "description": "The player faces the raised platform and its tall red-inset fixtures, then aims and fires at an enemy beside low cover. Electrical impact effects and damage numbers are visible in the final frame.",
+      "evidence_frames": [
+        308,
+        309
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The engagement remains unresolved at the last supplied frame.",
+        "No frame at 310 is available."
+      ]
+    }
+  ],
+  "recent_movement": [
+    {
+      "start_seconds": 283,
+      "end_seconds": 293,
+      "description": "The player turns back across the metal deck, engages an enemy on the raised ledge beside the right cliff, then moves among low partitions and circular-housing blocks toward the middle of the emplacement.",
+      "region": "Firebase Rubicon",
+      "map_bubble": 20,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        283,
+        284,
+        285,
+        287,
+        289,
+        291,
+        292,
+        293
+      ],
+      "uncertainty": [
+        "The visible raised ledge cannot be equated with a named authored floor controller."
+      ]
+    },
+    {
+      "start_seconds": 294,
+      "end_seconds": 302,
+      "description": "After firing over a low panel toward the rock shelf, the player turns toward the sandy side of the equipment, advances between partitions, and rounds paired circular-housing blocks.",
+      "region": "Firebase Rubicon",
+      "map_bubble": 20,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        294,
+        296,
+        297,
+        299,
+        300,
+        301,
+        302
+      ],
+      "uncertainty": [
+        "The repeated equipment designs prevent unique atlas registration."
+      ]
+    },
+    {
+      "start_seconds": 303,
+      "end_seconds": 309,
+      "description": "The player fights beside a circular-housing block, reloads while turning away, then faces another raised platform against the cliff. The final view aims toward low cover near tall red-inset fixtures and a narrow pole-mounted apparatus.",
+      "region": "Firebase Rubicon",
+      "map_bubble": 20,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        303,
+        304,
+        305,
+        306,
+        307,
+        308,
+        309
+      ],
+      "uncertainty": [
+        "Regional continuity is supported, but no exact platform or controller match is established."
+      ]
+    }
+  ],
+  "unresolved": [
+    "The exact activation times, membership, and surviving populations of the bunker, defensive-wall, courtyard, and floor squads remain unknown.",
+    "S302/tv_countdown is resource 21709520:58:56, source 80d1a7e6, linked to player-trigger family 29/index 46/config 80d1a7eb, phase 811c9dc5, scope state 06c81f49/map 20/index 0. Its overlap with other volumes does not prove entry or countdown activation; no countdown is displayed.",
+    "S041/tv_seq_d_o1_s04 is resource 3d68033c:58:44, source 80d0bbad, map 20. Sequence candidate 3d68033c:5:7, config 80d0bb8d, placed source 80d0bb34, phase 811c9dc5, contains a reference candidate to that volume. The inspected controller placement remains map -1 with scope state 3a1e396e/map 9/index 0; this mismatch is not resolved by assigning it to the visible bunker. No subtitle establishes playback here.",
+    "Any sequence or encounter execution may have been armed before this interval. Native sensor-report timing cannot be equated with first visible entry, airborne appearance, or subtitle playback.",
+    "The supplied earlier LOCATE THE SPIRE objective state is not visibly completed or replaced in this interval.",
+    "The arm actions at 216\u2013217 and 274\u2013276, their exact ability types, and their casualty attribution remain uncertain.",
+    "Equipment notifications and progression banners cannot be assigned uniquely to individual bodies, pickups, or the immediately preceding kill.",
+    "No visible barrier opening proves that combat clearance gates progression along the recorded route."
+  ]
+}

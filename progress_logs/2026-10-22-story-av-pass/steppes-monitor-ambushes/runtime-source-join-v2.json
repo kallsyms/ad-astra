@@ -1,0 +1,183 @@
+{
+  "format_version": 1,
+  "runtime": {
+    "catalog": "patrol_world",
+    "scenario": "80cca6a0",
+    "state": {
+      "bubble_hash": "6aa103db",
+      "state_index": 0,
+      "public": true,
+      "state_hash": "15adf7d2",
+      "entry_tag": "80ccb16a"
+    },
+    "entry": {
+      "name": "cosmo",
+      "scenario_hash": "19971ce8",
+      "map_bubble": 7,
+      "resource_list": "80cca815"
+    },
+    "object_groups": [
+      [
+        "80cd0385",
+        "80cd0ce0"
+      ],
+      [
+        "80ccbf5a",
+        "80ccaeca",
+        "80ccaecb",
+        "80ccaecc",
+        "80ccbad6",
+        "80ccbb48"
+      ],
+      []
+    ]
+  },
+  "original": {
+    "catalog": "restoration",
+    "scenario": "80cb802b",
+    "scene": "ae426d94"
+  },
+  "original_object": {
+    "tag": "80cc2fbf",
+    "sha256": "0fc989ec3ecda502ba619acec4e41e7774183991f82efd0dc3d2763633ee0da7"
+  },
+  "runtime_object": {
+    "tag": "80ccaeca",
+    "sha256": "5d5d97670d14803b7b7a76a0c86388fd329cf2bf38e291a6503d1715d5d24834"
+  },
+  "monitors": [
+    {
+      "key": "d7f68da0",
+      "variant": 28,
+      "index": 63,
+      "config_tag": "80ccaa75",
+      "descriptor_offset": 352,
+      "component_class": "808006d5",
+      "map_bubble": 7,
+      "sense_schema": "808005c3",
+      "auth_schema": "808006eb",
+      "sha256": "b576c60085227d7cfdaa7feba25a32e911d6115b3b80af8a59b7543882006a15",
+      "volume": "d7f68da0:58:188",
+      "source_reference_offset": 420
+    },
+    {
+      "key": "d7f68da0",
+      "variant": 28,
+      "index": 61,
+      "config_tag": "80ccaa74",
+      "descriptor_offset": 352,
+      "component_class": "808006d5",
+      "map_bubble": 7,
+      "sense_schema": "808005c3",
+      "auth_schema": "808006eb",
+      "sha256": "b8449b54d3052d51333c9b0792c92a662dd2e4ce75f31814ea0e80b8c2f68c81",
+      "volume": "d7f68da0:58:141",
+      "source_reference_offset": 420
+    }
+  ],
+  "volume_indirection": [
+    {
+      "tag": "80cca835",
+      "sha256": "ba9f3f5b63d424a3fe7de94ea48c8091e57e111de3cc7d39d8f3293cd87582b8",
+      "target": "80ccaa4d"
+    }
+  ],
+  "volume_container": {
+    "tag": "80ccaa4d",
+    "sha256": "7580f0901d4672d5040e25131fde5620562afe8f63193e6f3149de57e4e12da4"
+  },
+  "runtime_bindings": [
+    {
+      "placed_tag": "80cca851",
+      "key": "d7f68da0",
+      "variant": 1,
+      "index": 30,
+      "config_tag": "80ccab31",
+      "descriptor_offset": 996,
+      "component_class": "808007bc",
+      "map_bubble": 7,
+      "sense_schema": "80800357",
+      "auth_schema": "8080071e"
+    },
+    {
+      "placed_tag": "80cca852",
+      "key": "d7f68da0",
+      "variant": 3,
+      "index": 31,
+      "config_tag": "80ccaa5d",
+      "descriptor_offset": 1172,
+      "component_class": "80800560",
+      "map_bubble": 7,
+      "sense_schema": "80800830",
+      "auth_schema": "808004fa"
+    },
+    {
+      "placed_tag": "80cca861",
+      "key": "d7f68da0",
+      "variant": 1,
+      "index": 46,
+      "config_tag": "80ccab3d",
+      "descriptor_offset": 996,
+      "component_class": "808007bc",
+      "map_bubble": 7,
+      "sense_schema": "80800357",
+      "auth_schema": "8080071e"
+    },
+    {
+      "placed_tag": "80cca862",
+      "key": "d7f68da0",
+      "variant": 3,
+      "index": 47,
+      "config_tag": "80ccaa6c",
+      "descriptor_offset": 1116,
+      "component_class": "80800560",
+      "map_bubble": 7,
+      "sense_schema": "80800830",
+      "auth_schema": "808004fa"
+    },
+    {
+      "placed_tag": "80cca86f",
+      "key": "d7f68da0",
+      "variant": 28,
+      "index": 61,
+      "config_tag": "80ccaa74",
+      "descriptor_offset": 352,
+      "component_class": "808006d5",
+      "map_bubble": 7,
+      "sense_schema": "808005c3",
+      "auth_schema": "808006eb"
+    },
+    {
+      "placed_tag": "80cca870",
+      "key": "d7f68da0",
+      "variant": 28,
+      "index": 63,
+      "config_tag": "80ccaa75",
+      "descriptor_offset": 352,
+      "component_class": "808006d5",
+      "map_bubble": 7,
+      "sense_schema": "808005c3",
+      "auth_schema": "808006eb"
+    }
+  ],
+  "binding_integrity": {
+    "tags": 5,
+    "blocks": 2,
+    "issues": []
+  },
+  "new_extraction": [
+    {
+      "requested": [
+        "80cca822",
+        "80cca823",
+        "80cca824"
+      ],
+      "integrity": {
+        "tags": 3,
+        "blocks": 1,
+        "issues": []
+      }
+    }
+  ],
+  "limits": "Different scenario objects explicitly place the same complete monitor/config/volume resources. These identities establish this narrow cross-scenario binding. They do not transfer another scenario state or recover its server scheduling callback."
+}

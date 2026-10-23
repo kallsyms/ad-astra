@@ -1,0 +1,33 @@
+package bap
+
+import (
+    "encoding/json"
+    "fmt"
+    "testing"
+)
+
+// Export-only driver: permanent tests retain the behavioral assertions.
+func TestGuardianAVExportVolumeRuntime(t *testing.T) {
+    var emissions []map[string]any
+    for _, item := range []struct{id string; trigger,voice int}{
+        {"guardian-wall-above-warning",47,10},
+        {"guardian-mine-warning",49,24},
+    } {
+        trial,input,_:=guardianVolumeRetailCase(t,item.id,item.trigger)
+        trial.Refresh(t,1)
+        if err:=guardianVolumeInput(t,trial,input);err!=nil {t.Fatal(err)}
+        trial.Refresh(t,1)
+        for _, observation:=range trial.Observations() {
+            if observation.Key==(StorySensorKey{0x3c2f5ed5,5,item.voice}) {
+                emissions=append(emissions,map[string]any{
+                    "controller_key":fmt.Sprintf("%08x:%d:%d",observation.Key.Key,observation.Key.Variant,observation.Key.Index),
+                    "marker":observation.State.Marker,"arguments":observation.State.Arguments,
+                    "source":"actual_selected_writer","header_sequence":observation.Header,"refresh":observation.Refresh})
+            }
+        }
+    }
+    data,err:=json.Marshal(map[string]any{"runtime_kind":"offline_contract_driver","presentation_emissions":emissions,
+        "limits":[]string{"Bounded original owned C12 inputs through actual Guardian Go adapter/projector/writer","No video clock or native audio acceptance inferred"}})
+    if err!=nil{t.Fatal(err)}
+    t.Logf("GUARDIAN_AV_EXPORT %s",data)
+}

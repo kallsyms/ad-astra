@@ -1,0 +1,79 @@
+from collections import Counter
+import hashlib
+import json
+from pathlib import Path
+import sys
+
+sys.path.insert(0, 'tools')
+import package_sensor_catalog as reader
+
+out = Path('progress_logs/2026-10-23-mission-second-pass/hangar-stakes')
+fixture_path = Path('v2/internal/bap/testdata/hangar-stakes-source-contract.json')
+catalog_path = Path('v2/internal/bap/content/hangar-stakes_sensor_catalog.json')
+full_path = Path('captures/ps3/analysis/20261011-hangar-stakes-cinematic-source/extraction/catalog.json')
+sha = lambda raw: hashlib.sha256(raw).hexdigest()
+fixture = json.loads(fixture_path.read_text())
+assert sha(fixture_path.read_bytes()) == '60fe0aaf56cd2f910635250a4484c852f3e497537c150596f7d21d6f1f33083a'
+assert sha(catalog_path.read_bytes()) == fixture['catalog_sha256']
+tags = {}
+pins = []
+for row in fixture['raw_spans']:
+    raw = bytes.fromhex(row['raw_hex'])
+    assert len(raw) == row['source_bytes'] == row['length'] and row['offset'] == 0
+    assert sha(raw) == row['source_sha256'] and reader.word(raw, 0) == len(raw)
+    tags[int(row['tag'], 16)] = (int(row['source_class'], 16), raw, row['filename'])
+    pins.append({k: row[k] for k in ['tag', 'source_sha256', 'source_bytes']})
+assert len(tags) == 9
+scenario_raw = tags[0x80c3e15f][1]
+scenario = reader.parse_scenario(scenario_raw)
+phase_offsets = reader.array(scenario_raw, 0x3c, 0x8080073f, 8)
+phases = [f'{reader.word(scenario_raw, offset):08x}' for offset in phase_offsets]
+assert phases == ['6859bd82']
+scene = reader.scene_objects(tags, 0x80c3e163)
+assert scene['map_bubble'] == 2 and scene['object_groups'] == [['80c3e169', '80c4e00a'], [], []]
+full = json.loads(full_path.read_text())
+parsed_objects = []
+for tag in (0x80c3e169, 0x80c4e00a):
+    parsed = reader.parse_object(tags[tag][1])
+    prior = next(x for x in full['objects'] if x['tag'] == f'{tag:08x}')
+    assert parsed['key'] == prior['key'] and parsed['slots'] == prior['slots']
+    assert len(parsed['placements']) == len(prior['placements'])
+    for a, b in zip(parsed['placements'], prior['placements']):
+        assert all(a[k] == b[k] for k in a)
+    parsed_objects.append(parsed)
+declared = {(s['key'], s['variant'], s['index']) for obj in parsed_objects for s in obj['slots']}
+movie = reader.descriptors(tags[0x80c3e16b][1], 0x80c3e16b, declared)
+assert movie == fixture['movie']
+catalog = json.loads(catalog_path.read_text())
+scenes = []
+unique = {}
+occurrences = 0
+for row in catalog['scenario']['scenes']:
+    counts = Counter(s['variant'] for s in row['sensors'])
+    index = row['map_bubble'] * 8 + row['state_index']
+    assert counts[6] == (1 if index == 17 else 0)
+    occurrences += len(row['sensors'])
+    scenes.append({'slice': index, 'state_hash': row['state_hash'], 'families': dict(counts)})
+    for sensor in row['sensors']:
+        key = f"{sensor['key']}:{sensor['variant']}:{sensor['index']}"
+        unique[key] = sensor['variant']
+assert len(unique) == 22 and occurrences == 106
+assert not set(unique.values()).intersection({1, 2, 5, 11, 40})
+assert [s['slice'] for s in scenes] == [0, 8, 16, 17, 24]
+result = {'format_version': 1, 'raw_resources_verified': pins,
+          'fixture_sha256': sha(fixture_path.read_bytes()),
+          'catalog_sha256': sha(catalog_path.read_bytes()),
+          'retained_full_catalog_sha256': sha(full_path.read_bytes()),
+          'reader_sha256': sha(Path('tools/package_sensor_catalog.py').read_bytes()),
+          'scenario': scenario, 'phase_offsets': phase_offsets, 'phases': phases,
+          'movie_scene': scene, 'movie_descriptor': movie,
+          'reparsed_two_selected_object_tables_equal': True,
+          'serving_scenes': scenes, 'unique_controllers': len(unique),
+          'placement_occurrences': occurrences, 'family_counts': dict(Counter(unique.values())),
+          'full_object_families': dict(Counter(s['variant'] for o in full['objects'] for s in o['slots'])),
+          'limits': ['Reuses complete raw nine-resource fixture and prior qualified full catalog; no extraction/block-verification rerun.',
+                     'Two scenario-selected object tables reparsed; the prior full catalog also retains unselected duplicate movie object80c3f5a5, not another selected film.',
+                     'F59/F60 name/phase slots and repeated placements are not extra F6 movie occurrences or lifetime ordinals.',
+                     'Zero standalone population/voice/music declarations support film ownership, not an audible soundtrack or native playhead guarantee.']}
+(out / 'source-review.json').write_text(json.dumps(result, indent=2) + '\n')
+print('nine raw resources; selected objects, phase,22 controllers/106 occurrences verified')

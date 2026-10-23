@@ -1,0 +1,59 @@
+// Archive-only before/after runtime export, using the permanent real registered
+// projector/selected-writer trial. Policy inputs are declared contracts except
+// original startup C06. The loop exercises each tree's actual issued demand;
+// it is not an independent quota/timing oracle. Permanent AV tests grade the
+// current tree against independent source observations separately.
+package bap
+
+import (
+	"encoding/json"
+	"testing"
+	"testing/synctest"
+)
+
+func TestExportSpireFullRoute(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		trial := newGardensSpireAVTrial(t)
+		clear := func(id string) {
+			for _, group := range gardensSpireCohorts[id].Groups {
+				positive := false
+				for _, count := range group.Counts { positive = positive || count > 0 }
+				if positive { trial.send("strike.squad", map[string]any{"name": group.Name, "generation": 4,
+					"authorityGeneration": 4, "quota": group.Counts, "consumedByTemplate": group.Counts}) }
+			}
+		}
+		trial.scene("rubicon", 160)
+		trial.send("strike.trigger", map[string]any{"name": "rubicon"})
+		trial.scene("mesa", 112)
+		trial.send("strike.trigger", map[string]any{"name": "mesa"})
+		trial.send("strike.interaction", map[string]any{"name": "tower"})
+		trial.scene("gatehouse", 72)
+		trial.send("strike.trigger", map[string]any{"name": "gatehouse"})
+		trial.send("strike.trigger", map[string]any{"name": "wall"})
+		for _, name := range []string{"wave1-psion1", "wave1-psion2", "wave1-leg1", "wave1-leg2"} { trial.kill(name) }
+		for _, id := range []string{"ambush-1", "ambush-2", "ambush-3"} { clear(id) }
+		trial.send("strike.interaction", map[string]any{"name": "gate"})
+		trial.scene("warbase", 224)
+		for _, name := range []string{"warbase", "bridge-close", "bridge-spawn", "bridge-second", "preboss"} {
+			trial.send("strike.trigger", map[string]any{"name": name})
+		}
+		clear("preboss")
+		trial.send("strike.trigger", map[string]any{"name": "ascend"})
+		trial.send("strike.interaction", map[string]any{"name": "wake"})
+		for _, health := range []int{15, 11, 6, 4} { trial.send("strike.actor", map[string]any{"name": "primus",
+			"generation": 4, "authorityGeneration": 4, "bodyVitality": health, "retired": false}) }
+		trial.kill("primus")
+		trial.send("strike.interaction", map[string]any{"name": "claim"})
+		trial.send("mission.countdown.elapsed", nil)
+		if trial.trial.activity.game.Snapshot().State["phase"] != "postgame" { t.Fatal("declared complete route did not reach Results") }
+		var published []retailPresentationObservation
+		for _, row := range trial.trial.Observations() {
+			if !row.Refresh && (row.Key.Key == gardensSpireNarrative || row.Key.Key == gardensSpireGatehouse || row.Key.Key == gardensSpireWarbase) { published = append(published, row) }
+		}
+		data, err := json.Marshal(map[string]any{"runtime_kind": "registered_mission_adapter_selected_writer", "clock_kind": "offline_contract_driver",
+			"input_limit": "Original startup C06 plus declared admitted scene/volume/squad/actor contracts; no video-time mapping or physics.",
+			"observations": published, "final_state": trial.trial.activity.game.Snapshot().State})
+		if err != nil { t.Fatal(err) }
+		t.Logf("SPIRE_FULL_ROUTE_JSON %s", data)
+	})
+}

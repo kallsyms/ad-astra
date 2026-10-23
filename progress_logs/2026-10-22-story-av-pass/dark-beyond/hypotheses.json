@@ -1,0 +1,212 @@
+{
+  "format_version": 1,
+  "hypotheses": [
+    {
+      "id": "postscan-first-enable",
+      "claim": "Eight fixed Accelerator residents first enabled by earned actual scan rather than prescan scene admission.",
+      "status": "supported",
+      "evidence_ids": [
+        "original535disabledgeneration0",
+        "a1IPWFLIGGg/ghost-scan",
+        "iMWozy7LdXE/ghost-scan-first-fallen",
+        "Prima/GamerGuides"
+      ],
+      "controller_candidates": [
+        "2495f541:1:11",
+        "2495f541:1:15",
+        "2495f541:1:17"
+      ],
+      "alternatives": [
+        "Later hidden monitor/AI callback after scan may be exact native producer."
+      ],
+      "discriminator": "Recover later original enabled F2 authorities and corresponding callback; current bounded capture ends580.",
+      "candidate_change": "Keep cold constructor; enable on actual scan; no resident death prerequisite."
+    },
+    {
+      "id": "early-resident-default",
+      "claim": "Early source placement requires enabled pre-scan resident allocation.",
+      "status": "contradicted",
+      "evidence_ids": [
+        "original535disabledgeneration0",
+        "control-spawn-before-scan.log.gz"
+      ],
+      "controller_candidates": [
+        "2495f541:2:12..21"
+      ],
+      "alternatives": [
+        "Dormant/occluded early allocations are possible in principle, but the inspected original constructor is explicitly disabled/gen0."
+      ],
+      "discriminator": "Original independent typed S05 actor authority, not video visibility.",
+      "candidate_change": null
+    },
+    {
+      "id": "source-vo-anchors",
+      "claim": "Eight source-qualified lines have defensible geometry/earned route/defense anchors with one-shot ownership.",
+      "status": "supported",
+      "evidence_ids": [
+        "source-row-verification.json",
+        "qualified-volumes.json.gz",
+        "reviews.json",
+        "timeline.json"
+      ],
+      "controller_candidates": [
+        "d66ce681:5:5",
+        "d66ce681:5:10",
+        "d66ce681:5:15",
+        "d66ce681:5:17",
+        "d66ce681:5:20",
+        "d66ce681:5:24",
+        "d66ce681:5:25",
+        "d66ce681:5:26"
+      ],
+      "alternatives": [
+        "Exact native monitor/volume-to-VO callback may differ;Temple42 is bubble reference;Anchor20 admission is route inference."
+      ],
+      "discriminator": "Later original native volume+F5 output sequence with current ownership.",
+      "candidate_change": "Add eight exact map rows and narrow script dispatch; no restore replay."
+    },
+    {
+      "id": "music-allowed-branch-events",
+      "claim": "Use preserved startup1, scan2, Temple approach2, actual film return8, current terminal64.",
+      "status": "supported",
+      "evidence_ids": [
+        "accelerator-music-verified.json.gz",
+        "temple-music-verified.json.gz",
+        "a1IPWFLIGGg/authored-ending-media",
+        "final-clean.log.gz"
+      ],
+      "controller_candidates": [
+        "d66ce681:5:1",
+        "d66ce681:5:2"
+      ],
+      "alternatives": [
+        "Accelerator2/8 and Templefight8/16/32 share media; exact predicates/callbacks unknown; landing music may be cinematic/shared State."
+      ],
+      "discriminator": "Recover F55 predicate/event join or original current mask updates.",
+      "candidate_change": "Best-effort earned event masks; retain age/native secondary; current-earned ending guard."
+    },
+    {
+      "id": "premature-terminal-music",
+      "claim": "Guardian movie return may select finite ending64 before the Wizard encounter.",
+      "status": "contradicted",
+      "evidence_ids": [
+        "timeline.json",
+        "control-premature-ending.log.gz"
+      ],
+      "controller_candidates": [
+        "d66ce681:5:2"
+      ],
+      "alternatives": [
+        "Same shared ending branch could be used by other owned controllers; do not join unrelated banks."
+      ],
+      "discriminator": "Own descriptor/bankSHA reached final media plus actual writer event-order invariant.",
+      "candidate_change": null
+    },
+    {
+      "id": "local-wave-alias",
+      "claim": "Supplemental B930567380.wav identifies a specific local wave/drop producer.",
+      "status": "unresolved",
+      "evidence_ids": [
+        "local-sound-supplement.json",
+        "accelerator-local-bundle.json.gz"
+      ],
+      "controller_candidates": [
+        "2495f541:5:40",
+        "2495f541:5:41",
+        "2495f541:5:42"
+      ],
+      "alternatives": [
+        "All three share sequence80d4d342,descriptor809dca42,event3eb3e9c5; waveform cannot discriminate.",
+        "Native room true/false-start state can independently affect local sound."
+      ],
+      "discriminator": "Current source-owned drop/room callback with qualified F5 output; do not infer repeated announcement from one waveform.",
+      "candidate_change": null
+    }
+  ],
+  "runs": [
+    {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "./v2/internal/game",
+        "-run",
+        "DarkBeyond|EarthMoonPresentation|EarthMoonRespawnRestriction",
+        "-count=1",
+        "-v"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "final-clean.log.gz",
+      "result": "PASS141 cases/34top-level; released f19 harness"
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "TestEarthMoonRetailStartupSeparatesLandingPresentation/dark-beyond",
+        "-count=1",
+        "-v"
+      ],
+      "runtime_kind": "original_input_replay",
+      "feedback_path": "final-startup.log.gz",
+      "result": "PASS unchanged original554/561/576 startup25ticks"
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "TestDarkBeyondAVNativeTempleDestructionUsesPublishedActors",
+        "-count=1",
+        "-v"
+      ],
+      "runtime_kind": "original_input_replay",
+      "feedback_path": "final-clean.log.gz",
+      "result": "PASS exact custom-server lifecycle frames7actors; not retail groundtruth"
+    },
+    {
+      "command": [
+        "python3",
+        "tools/encounter_audio_evidence.py",
+        "evaluate",
+        "--ledger",
+        "audio-ledger-v2.json.gz",
+        "--candidate",
+        "after-clean.json",
+        "--coverage",
+        "covered-controllers.json",
+        "--out",
+        "after-clean-evaluation.json.gz"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "after-clean-evaluation.json.gz",
+      "result": "14compatible/0missing,5unresolvedaction/music,4outsidecoverage,316weakunscored"
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "TestDarkBeyondAVWriterScanResumeAndLegacyAllocation|TestDarkBeyondAVWriterMovieMusicAndEarnedEnding",
+        "-count=1",
+        "-v"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "controls.json",
+      "result": "Deliberate earlyspawn and earlyending mutations each fail; exact source restored"
+    }
+  ],
+  "remaining_gaps": [
+    "Exact native callbacks for postscan fixed enable, added VO and mask changes remain unrecovered; event anchors are bounded best-effort inference.",
+    "Four Accelerator residents share native identity tuples/Empty parents; no invented individual death prerequisite or source census.",
+    "Dynamic[3,1],[3,1,1,1],Court[3,1] counts/order remain prior explicit reconstruction, not guide/candidate counts.",
+    "F5:18 optional Pike acquisition cannot use generic travel;F5:22 camp warning conflicts with public/camp state;29/32 Ghost-room alternatives lack discriminating callback.",
+    "F5:40/41/42 exact shared local wave sequence/event has supplemental B identity candidate but no generic/drop1/drop2 discrimination; room state/true-false start remain source inventoried.",
+    "NativeF55 eligibility predicates and shared Wwise State/film ownership unresolved; fight8/16/32 share media, Accelerator2/8 share media; no inferred32 timer.",
+    "No registered source-to-runtime clock, audible/native AV acceptance, uninterrupted retail traversal or new emulator run; coarse/dense review is sampled."
+  ]
+}

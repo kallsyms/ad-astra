@@ -1,0 +1,79 @@
+{
+  "status": "invalidated_for_acceptance",
+  "reason": "Three workers independently chose a generic shared scratch name. Tested complete source was not pinned across those runs. Results must not count as clean validation.",
+  "preserved_logs": [
+    {
+      "path": "archive-before-tests.jsonl",
+      "sha256": "258aea5702bff9b8411d9568b969f37f4bcf8b10bd80cb63b2317819003c84dd",
+      "bytes": 3650
+    },
+    {
+      "path": "archive-before-tests-v2.jsonl",
+      "sha256": "bfff4fdc1a6c9cc7e75aed995c1b5fca12b1ab311d36bb93b77972c08707ac1f",
+      "bytes": 1926
+    },
+    {
+      "path": "archive-before-tests-v3.jsonl",
+      "sha256": "764d0b79880a73cf2013c7d9765f870bd931f55364ef2c3aff35d531856e65b3",
+      "bytes": 12125
+    },
+    {
+      "path": "archive-candidate-first-tests.jsonl",
+      "sha256": "b3f952e1bf5beaa8453fb37e8b2a1b451734a442bac3ab00118e88e0bcfb32a9",
+      "bytes": 11995
+    },
+    {
+      "path": "archive-candidate-second-tests.jsonl",
+      "sha256": "11eabfb5d5b3b8a0187f3ab38ec672e72f29a26a0f3bd6d3944f8be75bf6f18d",
+      "bytes": 32729
+    },
+    {
+      "path": "archive-replacement-first-tests.jsonl",
+      "sha256": "b4cbdb4570ba7d5bc3dd51942ee3e6e5f63d3fc5fc66de4c18e907af87195fbc",
+      "bytes": 15558
+    },
+    {
+      "path": "archive-focused-tests.jsonl",
+      "sha256": "00a81df24faca3bea30f4e3463b6a3caf3377733483dbeb1dd159762bdfc88bc",
+      "bytes": 135551
+    },
+    {
+      "path": "scourge-before-tests.jsonl",
+      "sha256": "365cfe250ea1a090ef02481ad4c490e7a92226cb647cc1f0953a4dfd6c2f2f67",
+      "bytes": 11811
+    },
+    {
+      "path": "archive-scourge-focused-first-tests.jsonl",
+      "sha256": "79eec4eb7208179b9b1caf90e202011fe8020145f0477d5aa9a8a0e3b24aa182",
+      "bytes": 179786
+    },
+    {
+      "path": "archive-scourge-recovery-second-tests.jsonl",
+      "sha256": "a90b58625f5f767a1a7b3bdc84af348b2c873b1116870567dd81b73e467c0a93",
+      "bytes": 58201
+    },
+    {
+      "path": "rising-before-tests.jsonl",
+      "sha256": "d80618957b917bd1e758e77a91ab51a1dfb968ddd2745cc052dc39caa7e69e18",
+      "bytes": 10243
+    },
+    {
+      "path": "rising-archive-candidate-first-tests.jsonl",
+      "sha256": "2ca7074bfa29b2a69d2dc807c326c3a2cae13c98e07fe1f19474a447fab36cc5",
+      "bytes": 14959
+    },
+    {
+      "path": "three-mission-focused-first-tests.jsonl",
+      "sha256": "24c081219adf346fe92e7911c8b0553f7161d2eaafbe78cdf53e5d6c673ba300",
+      "bytes": 468598
+    },
+    {
+      "path": "archive_remove_observer_recovery.jsonl",
+      "sha256": "18818852546adfb69d98883fa9b6bec1ad15a16a942767635a24fc8e7e167230",
+      "bytes": 12123
+    }
+  ],
+  "original_mixed_tree_left_untouched": true,
+  "replacement": "/tmp/d1-story-av-20261022/archive-scourge-rising-recovery",
+  "secondary_verifier_issue": "Initial mixed first mutation verifier expected the wrong failure substring; process exited and finally restored only owned Archive script. No build from that runner is credited."
+}

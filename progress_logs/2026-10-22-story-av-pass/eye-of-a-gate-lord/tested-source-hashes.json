@@ -1,0 +1,30 @@
+{
+  "format_version": 1,
+  "tree_manifest": "tested-tree-manifest.json.gz",
+  "tree_manifest_sha256": "629fbcb2a71d26ffa0481847b7e1734e6cd7b46fa320b9c1e91ba832deba45b0",
+  "tree_files": 2535,
+  "final_sources": "final-source-hashes.json",
+  "critical_shared_dependencies": {
+    "v2/internal/bap/authored_strike_input.go": "8e10f0c62c6a25b80c6fd10d8318b9adcd8b28283a68c8633180658bb664c71b",
+    "v2/internal/bap/retail_presentation_harness_test.go": "c120cbe6d35adc1bc6aee9506496e52867be3ce5484944f42ee3e73115edd7fd",
+    "v2/internal/bap/authored_strike_capture.go": "79edfcf3ab24d6bd356af775e6515e9461e716e6aa5e0a305aa99beb1f5bbca2",
+    "v2/internal/bap/checkpoint_object_lifetime.go": "68804f56c82f4042ad85b52e8fdcc2f534f0c8c499395705e8a0d626cf6c5eaa",
+    "v2/internal/bap/mission_interaction_participant.go": "c4e2195a8c60c385289c5e7408d1aa9f68ee191383004f7ef0895730bc0cfa48",
+    "v2/internal/bap/story_command_state.go": "b61bc0b32d71a7c63fdae503ce903215969e6b90acaf9f664f37bfc06cd33dd1",
+    "v2/internal/bap/story_projection.go": "c5cdb633d842c610dbc6a2a16b05598c1399f6f7a2ecbb7c4dfb94ca001e1e56",
+    "v2/internal/bap/story_delivery.go": "28c132188e2137101774e3a187079c87e94be13e6ff24e0c492b05b0cb15bed2",
+    "v2/internal/bap/public_mission_authority.go": "b615fdd243ec066fc698d21e67a623edc13012e132611ac69f03ff30da9cac32",
+    "v2/internal/bap/public_world_entry.go": "6289eea1efcc5c2901e9598473477fb6446584babd5fb843d09d3a8ca312bd2c"
+  },
+  "current_working_tree_variance": {
+    "v2/internal/bap/authored_strike_input.go": {
+      "tested_sha256": "8e10f0c62c6a25b80c6fd10d8318b9adcd8b28283a68c8633180658bb664c71b",
+      "current_sha256": "683877bd687fb9d0a3c42c55f9647724ccf79e44ac44db3c48d836282c77be3b"
+    }
+  },
+  "limits": [
+    "All Eye-owned source/test/fixture files and the leased shared map/fixture exactly match the tested snapshot.",
+    "The primary-handler variance is declared; this receipt does not claim the later current handler was tested.",
+    "Full source snapshot is the coherent root midpass plus current declared overlays, not an arbitrary mix of partial worker files."
+  ]
+}

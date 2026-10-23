@@ -93,6 +93,10 @@ func rulingHouseAdmission(t *testing.T, started bool) (*activityInstance, *Sessi
 
 func TestRulingHouseActualOuterAdmissionAndOwnedTrigger(t *testing.T) {
 	a, primary, join := rulingHouseAdmission(t, false)
+	initial := primary.selectedCore.MissionAuthority[StorySensorKey{rulingHouseMission, 5, 0}].(SequenceSensorState)
+	if initial.Marker != 255 || initial.StartTick != -1 {
+		t.Fatal("Ready-only admission armed music before Playing", initial)
+	}
 	// A genuine never-Started request may be refused by the existing scene scope.
 	// That exact refusal is acceptable; the progress/authority assertions below
 	// still discriminate an accidental preadmission publication.
@@ -109,6 +113,10 @@ func TestRulingHouseActualOuterAdmissionAndOwnedTrigger(t *testing.T) {
 	state := a.game.Snapshot().State
 	if !core.Story.Started || state["scene"] != "grottos" || state["phase"] != "reach-grottos" || len(a.game.Snapshot().Pending) != 0 {
 		t.Fatal("normalStarted did not settle own opening", state)
+	}
+	music := core.MissionAuthority[StorySensorKey{rulingHouseMission, 5, 0}].(SequenceSensorState)
+	if music.Marker != 0 || len(music.Arguments) != 1 || music.Arguments[0] != 3 || music.StartTick < 0 {
+		t.Fatal("actual Playing admission omitted source music policy", music)
 	}
 	rulingHouseAdvance(t, primary, rulingHouseTriggerInput(t, primary, 47, 102, false))
 	rulingHouseAdvance(t, primary, rulingHouseTriggerInput(t, primary, 40, 103, true))

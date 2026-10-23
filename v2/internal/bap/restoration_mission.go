@@ -92,6 +92,10 @@ func (a *activityInstance) restorationMissionInput(ctx context.Context, s *Sessi
 		if err != nil {
 			return nil
 		}
+		if phase == "find_warp_drive" && a.restorationCommittedNetworkAcknowledgment(s, x) {
+			events = append(events, game.Event{ID: legacyEarthEventScope(a.game.Snapshot().State) + "network/target-acknowledged",
+				Type: "restoration.network.target-acknowledged"})
+		}
 		if phase == "archon_combat" {
 			archonEvents, err := a.restorationArchonSenseEvents(ctx, s, x, bindings)
 			if err != nil {

@@ -1,0 +1,124 @@
+{
+  "format_version": 1,
+  "hypotheses": [
+    {
+      "id": "lift-field-at-launch-exit",
+      "claim": "The missing lift-field sequence belongs to the launch-exit approach stage rather than scene admission.",
+      "status": "unresolved",
+      "evidence_ids": [
+        "audio:4ts2kKx5A60:521670120.wav:0",
+        "4ts2kKx5A60:frame:69",
+        "4ts2kKx5A60:frame:75"
+      ],
+      "controller_candidates": [
+        "c33d6bb8:5:7"
+      ],
+      "alternatives": [
+        "Nearby global narrative F58:60 occupancy with an unrecovered native predicate.",
+        "A source script stage transition after the launch exit rather than the F29 report itself."
+      ],
+      "discriminator": "An original-input retail trace with source-qualified F29 occupancy and F5 activation, or recovered native mission edge; measured source-position registration would narrow the volume association.",
+      "candidate_change": "Bind local launch exit F29:26 and emit once-only lift-field during the existing approach phase.",
+      "timing": {
+        "recording_id": "4ts2kKx5A60",
+        "endpoint_event_ids": [
+          "4ts2kKx5A60:frame:69",
+          "4ts2kKx5A60:frame:75"
+        ],
+        "interval_seconds": [
+          68.592,
+          73.863
+        ],
+        "meaning": "landmark_support"
+      }
+    },
+    {
+      "id": "challenge-at-earned-upper-lift",
+      "claim": "The challenge sequence belongs to the upper lift/boarding approach after the earned first retreat, before existing Ketch boarding narration.",
+      "status": "unresolved",
+      "evidence_ids": [
+        "audio:4ts2kKx5A60:809509362.wav:0",
+        "4ts2kKx5A60:frame:165",
+        "4ts2kKx5A60:frame:195",
+        "4ts2kKx5A60:frame:200",
+        "4ts2kKx5A60:frame:215"
+      ],
+      "controller_candidates": [
+        "c33d6bb8:5:8"
+      ],
+      "alternatives": [
+        "Native pending speech submitted earlier then scheduled by unrecovered priority/defaults.",
+        "Upper Ketch-objective F29:50 or a nearby global volume instead of local advanced F29:34."
+      ],
+      "discriminator": "Original source-qualified runtime traffic or native script linkage separating advanced34, Ketch35 and objective50; a second qualified recording with different combat/travel duration.",
+      "candidate_change": "Bind local upper lift F29:34 and require existing boardingEarned plus phase board; leave internal sequence chatter/Variks actions client-owned.",
+      "timing": {
+        "recording_id": "4ts2kKx5A60",
+        "endpoint_event_ids": [
+          "4ts2kKx5A60:frame:195",
+          "4ts2kKx5A60:frame:215"
+        ],
+        "interval_seconds": [
+          199.808,
+          210.86
+        ],
+        "meaning": "landmark_support"
+      }
+    }
+  ],
+  "runs": [
+    {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestShadowThiefAudioFullRuntimeFeedback$",
+        "-count=1",
+        "-json"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "progress_logs/2026-10-22-audio-rollout/strikes/shadow-thief/feedback-before.json.gz",
+      "result": "Original intake JS control exits1 with4/6 driver checks; existing ordinary gameplay completes, only new controllers7/8 absent. Source restored in finally."
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/game",
+        "./v2/internal/bap",
+        "-run",
+        "TestShadowThief|TestOrdinaryStrike",
+        "-count=1",
+        "-json"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "progress_logs/2026-10-22-audio-rollout/strikes/shadow-thief/feedback-final.json.gz",
+      "result": "51 focused test/subtest passes,6/6 full driver checks; actual selected writer and forced stopped-state refresh cover both changed producers. Sound feedback4 runtime-present possible bindings, no action/timing credit."
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/game",
+        "./v2/internal/bap",
+        "-run",
+        "TestShadowThief|TestOrdinaryStrike",
+        "-count=1",
+        "-json"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "progress_logs/2026-10-22-audio-rollout/strikes/shadow-thief/feedback-final-history.json.gz",
+      "result": "52 final focused test cases pass after historical approach guards;6/6 whole-driver checks and both actual selected writer/projector cases pass. All9 owned source/test/fixture hashes match exact checked copy."
+    }
+  ],
+  "remaining_gaps": [
+    "Exact native F29/F58\u2192F5 narrative predicates and video/runtime clock registration remain unresolved.",
+    "Only one source recording is available; no two-source confirmation.",
+    "Frozen media binding lacks independently proven primary/secondary event reachability; runtime-present remains possible binding only.",
+    "Weak warning5 identity/variant and native-owned taunts10\u201313 remain unimplemented; no evidence-based deletions.",
+    "Music0/1/2 masks, State, eligibility, segment transitions and producers are not recovered; no masks/timers invented.",
+    "Movie/loading sequence3 and internal chatter/Variks delays remain with native sequence/movie ownership.",
+    "No original retail full replay, new native gameplay/audio acceptance, or alternate/quest validation; ordinary305 is the assigned scope."
+  ]
+}

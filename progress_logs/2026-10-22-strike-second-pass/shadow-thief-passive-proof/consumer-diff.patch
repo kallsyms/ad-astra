@@ -1,0 +1,68 @@
+--- a/v2/internal/bap/shadow_thief.go
++++ b/v2/internal/bap/shadow_thief.go
+@@ -107,7 +107,7 @@
+ 		for _, actor := range shadowFixedActors {
+ 			if actor.Map == mapBubble {
+ 				scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: actor.ID, Registry: actor.Registry,
+-					Name: actor.Actor, Family: 2, CombatantHash: actor.Combatant, RequireDeathWitness: true})
++					Name: actor.Actor, Family: 2, CombatantHash: actor.Combatant, RequireDeathWitness: true, TrackActorAvailability: true})
+ 			}
+ 		}
+ 		if mapBubble == 3 {
+--- a/v2/internal/bap/shadow_thief_recovery.go
++++ b/v2/internal/bap/shadow_thief_recovery.go
+@@ -133,8 +133,8 @@
+ }
+ 
+ // The ordinary collector may see a staged allocation during an uncertain write.
+-// Qualify unavailable lives and retire old intent only after fresh admitted
+-// feedback also matches authority successfully written to this selected owner.
++// Shared passive capture qualifies new unavailable lives. Retire old intent
++// only after fresh admitted active feedback matches successfully written F2.
+ func (activity *activityInstance) shadowThiefRecoveryFeedback(ctx context.Context, session *Session, request SelectedAccountRequest, before map[string]any) error {
+ 	if request.Kind != SAKind06 || session == nil || activity.sockets[0] != session {
+ 		return nil
+@@ -161,9 +161,7 @@
+ 				continue
+ 			}
+ 			kind := ""
+-			if current["retired"] == true && current["bodyVitality"] == float64(0) {
+-				kind = "retirement-qualified"
+-			} else if pending["name"] == actor.ID && pending["epoch"] == state["sceneEpoch"] &&
++			if pending["name"] == actor.ID && pending["epoch"] == state["sceneEpoch"] &&
+ 				pending["scene"] == state["scene"] && pending["generation"] != current["generation"] {
+ 				kind = "acknowledged"
+ 			}
+--- a/v2/internal/game/scripts/shadow_thief.js
++++ b/v2/internal/game/scripts/shadow_thief.js
+@@ -130,15 +130,22 @@
+             ctx.state.phase === "final" && name === "final-taniks";
+     }
+     function rememberUnavailableActor() {
+-        Object.keys(ctx.state.actors).forEach(function(name) {
++        // Passive input does not create active actor bookkeeping during a
++        // checkpoint hold. Consult every required identity, then retain the
++        // existing phase and earned-retreat policy for the selected one.
++        ["warrens-taniks", "eye-taniks", "walker", "chase-taniks", "final-taniks"].forEach(function(name) {
++            if (!activeBoss(name) || ctx.state.retreats[name]) return;
+             var actor = ctx.state.actors[name];
+-            if (!activeBoss(name) || ctx.state.retreats[name] || !Number.isInteger(actor.generation) || actor.generation <= 0 ||
+-                actor.generation !== actor.authorityGeneration || actor.retired !== true || actor.bodyVitality !== 0 ||
+-                actor.recoveryRetiredGeneration !== actor.generation || actor.recoveryRetiredSequence !== actor.sequence) return;
+-            // Preserve a current unavailable life before observation reset.
+-            // The separate terminal is still missing: recovery grants no kill.
+-            ctx.state.actorRecoveryPending = {name:name, generation:actor.authorityGeneration,
+-                scene:ctx.state.scene, epoch:ctx.state.sceneEpoch, issued:false};
++            // Preserve independently qualified receipts in older journals.
++            // New retirements come only from shared published-life capture.
++            var legacy = actor && {generation:actor.recoveryRetiredGeneration,
++                sequence:actor.recoveryRetiredSequence, epoch:ctx.state.sceneEpoch};
++            var proof = common.unavailableActorRecovery(ctx.state, name, ctx.state.actorRecoveryPending, legacy);
++            if (!proof) return;
++            // A newer published life can supersede an older issued request
++            // even if its first getter arrived while active actors were held.
++            ctx.state.actorRecoveryPending = {name:name, generation:proof.generation,
++                scene:proof.scene, epoch:proof.epoch, issued:false};
+         });
+     }
+     function recoverUnavailableActor() {

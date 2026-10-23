@@ -10,11 +10,77 @@
     ];
     function effect(id) { ctx.emit("encounter.activate", {id:id}); }
     function objective(id) { ctx.emit("objective.activate", {id:id}); }
+    function requiredActors() {
+        if (ctx.state.scene !== "grave" || ctx.state.phase !== "kill-witches" ||
+            !ctx.state.ritualReached || ctx.state.witchesCleared) return [];
+        return witches;
+    }
+    function rememberRequiredActors() {
+        if (ctx.state.completed) return;
+        var pending = ctx.state.requiredActorRecoveries || (ctx.state.requiredActorRecoveries = {});
+        requiredActors().forEach(function(name) {
+            var actor = ctx.state.actors[name];
+            if (!actor || ctx.state.clearedActors[name] === true || common.actorDead(ctx.state, name) ||
+                !Number.isInteger(actor.generation) || actor.generation <= 0 || actor.generation >= 2147483647 ||
+                actor.generation !== actor.authorityGeneration || !Number.isInteger(actor.sequence) || actor.sequence <= 0 ||
+                actor.retired !== true || actor.bodyVitality !== 0) return;
+            // Only a current unavailable life needs a refight. This diagnostic
+            // is not a death, and live siblings/earned clears stay untouched.
+            pending[name] = true;
+        });
+    }
+    function recoverRequiredActors() {
+        if (ctx.state.completed || ctx.state.interrupted) return;
+        var pending = ctx.state.requiredActorRecoveries || {};
+        requiredActors().forEach(function(name) {
+            if (pending[name] !== true || ctx.state.clearedActors[name] === true) return;
+            effect("recover-actor/" + name);
+            // The durable outbox now owns the single recovery intent.
+            delete pending[name];
+        });
+    }
     function cracksDone() { return ctx.state.cracks["crack-a"] && ctx.state.cracks["crack-b"]; }
-    function beginWave(number) {
+    function travelVoice(id) {
+        // Missing journal fields do not earn historical finite travel speech.
+        if (!ctx.state.travelCues || ctx.state.travelCues[id]) return;
+        ctx.state.travelCues[id] = true;
+        common.presentation(ctx, id);
+    }
+    function music(mask, force) {
+        if (!force && ctx.state.musicMask === mask) return;
+        ctx.state.musicMask = mask;
+        effect(mask ? "music/" + mask : "music/stop");
+    }
+    function restoreMusic(force) {
+        if (ctx.state.completed || ctx.state.interrupted || ctx.state.scene !== "grave" || !ctx.state.witchesCleared) return;
+        music(ctx.state.wave >= 3 ? 32 : 2, force);
+    }
+    var approaches = {
+        "temple-gate": ["sq_gate_knights"],
+        "temple-court": ["sq_court_low_b", "sq_court_high_b"],
+        "temple-tube": ["sq_tube_rear", "sq_tube_rear_upper", "sq_tube_thrall_a"],
+        "temple-exit": ["sq_end_center_b", "sq_end_center_thrall"],
+        "grave-cave": ["sq_cave_thrall", "sq_cave_floor", "sq_cave_ledge"],
+        "grave-tower": ["sq_tower", "sq_bridge"],
+        "grave-guard": ["sq_annex_troopers", "sq_m5_thrall_a"]
+    };
+    function earnApproach(id) {
+        if (!ctx.state.approachStages) ctx.state.approachStages = {};
+        if (ctx.state.approachStages[id]) return;
+        ctx.state.approachStages[id] = true;
+        effect(id);
+    }
+    function restoreApproaches() {
+        if (!ctx.state.approachStages) ctx.state.approachStages = {};
+        Object.keys(approaches).forEach(function(id) {
+            if (ctx.state.approachStages[id] && id.indexOf(ctx.state.scene + "-") === 0) effect("restore-" + id);
+        });
+    }
+    function beginWave(number, restoring) {
         ctx.state.phase = "destroy-hive";
         ctx.state.wave = number;
-        effect("wave-" + number);
+        effect((restoring ? "restore-wave-" : "wave-") + number);
+        restoreMusic(restoring);
         objective("hive");
     }
     function checkWave() {
@@ -47,7 +113,7 @@
         ctx.state.witchesCleared = true;
         beginWave(1);
     }
-    function restore() {
+    function restore(restoring) {
         if (!cracksDone()) {
             if (ctx.state.scene === "hellmouth") effect("cracks");
             ctx.state.phase = "scan-cracks";
@@ -71,12 +137,22 @@
         } else if (ctx.state.scene === "grave") {
             if (ctx.state.hiveCleared) {
                 ctx.state.phase = "investigate-shard";
-                effect("shard");
+                effect("restore-shard");
+                restoreMusic(restoring);
                 objective("shard");
-            } else if (ctx.state.witchesCleared) beginWave(ctx.state.wave || 1);
+            } else if (ctx.state.witchesCleared) {
+                if (ctx.state.wave === 3 && ctx.state.telthorRecoveryPending) {
+                    // A lost named terminal cannot be reconstructed from quota
+                    // alone. The durable outbox owns this one replacement intent.
+                    effect("recover-telthor");
+                    ctx.state.telthorRecoveryPending = false;
+                }
+                beginWave(ctx.state.wave || 1, true);
+            }
             else if (ctx.state.ritualReached) {
                 ctx.state.phase = "kill-witches";
-                effect("witches");
+                recoverRequiredActors();
+                effect("restore-witches");
                 objective("witches");
             } else {
                 ctx.state.phase = "find-ritual";
@@ -91,7 +167,11 @@
     }
     ctx.on("activity.created", function() {
         common.initialize(ctx.state);
+        ctx.state.requiredActorRecoveries = {};
         ctx.state.phase = "loading";
+        ctx.state.travelCues = {};
+        ctx.state.approachStages = {};
+        ctx.state.musicMask = 0;
         ctx.state.cracks = {};
         ctx.state.movieRequested = false;
         ctx.state.movieRetired = false;
@@ -103,6 +183,7 @@
         ctx.state.clearedGroups = {};
         ctx.state.telthorTerminal = null;
         ctx.state.telthorDefeated = false;
+        ctx.state.telthorRecoveryPending = false;
     });
     ctx.on("activity.ready", function() {
         if (ctx.state.phase !== "loading") return;
@@ -113,14 +194,24 @@
         if (ctx.state.completed || event.epoch !== ctx.state.sceneEpoch ||
             event.observationEpoch !== ctx.state.observationEpoch ||
             (event.id === ctx.state.scene && !ctx.state.needsRestore)) return;
+        var restoring = ctx.state.needsRestore === true && event.id === ctx.state.sceneToRestore;
+        var previous = ctx.state.scene;
+        if (previous === "grave" && event.id !== "grave") music(0);
         if (ctx.state.needsRestore && event.id === ctx.state.sceneToRestore) ctx.state.scene = event.id;
         else {
             if (!ctx.state.telthorDefeated) ctx.state.telthorTerminal = null;
+            rememberRequiredActors();
             common.enterScene(ctx.state, event.id);
         }
         ctx.state.needsRestore = false;
         ctx.state.sceneToRestore = "";
-        restore();
+        restore(restoring);
+        if (cracksDone() && event.id === "temple" && !ctx.state.movieRequested) travelVoice("contact");
+        if (ctx.state.movieRetired && ["temple", "grave"].indexOf(event.id) >= 0) {
+            if (!restoring) effect("routes-" + event.id);
+            restoreApproaches();
+            if (event.id === "grave" && !ctx.state.ritualReached) earnApproach("grave-cave");
+        }
     });
     ctx.on("strike.interaction", function(event) {
         if (!common.accept(ctx.state, event)) return;
@@ -136,6 +227,7 @@
             ctx.state.hiveCleared && event.name === "shard") {
             ctx.state.completed = true;
             ctx.state.phase = "mission_complete";
+            music(0);
             effect("cleanup");
             common.presentation(ctx, "finished");
             ctx.emit("activity.complete", {id:"chamber-night"});
@@ -146,29 +238,45 @@
         if (!common.accept(ctx.state, event)) return;
         if (ctx.state.scene === "temple" && ctx.state.phase === "approach-gate" &&
             cracksDone() && event.name === "gate-approach" && !ctx.state.movieRequested) {
+            travelVoice("signal-lost");
             ctx.state.movieRequested = true;
             ctx.state.phase = "gate-cinematic";
             ctx.emit("cinematic.activate", {id:"chamber-night-gate"});
         } else if (ctx.state.scene === "grave" && ctx.state.phase === "find-ritual" &&
             ctx.state.movieRetired && event.name === "ritual-approach") {
+            travelVoice("ritual-near");
             ctx.state.ritualReached = true;
             ctx.state.phase = "kill-witches";
             effect("witches");
             objective("witches");
+        } else if (ctx.state.scene === "temple" && cracksDone()) {
+            if (!ctx.state.movieRequested && event.name === "temple-signal") travelVoice("signal-noise");
+            if (!ctx.state.movieRetired) return;
+            if (event.name === "temple-court") earnApproach("temple-court");
+            if (event.name === "temple-seeder") { earnApproach("temple-tube"); travelVoice("seeder"); }
+            if (event.name === "temple-exit") earnApproach("temple-exit");
+        } else if (ctx.state.scene === "grave" && ctx.state.movieRetired && !ctx.state.ritualReached) {
+            if (event.name === "grave-tower") earnApproach("grave-tower");
+            if (event.name === "grave-guard") earnApproach("grave-guard");
         }
     });
     ctx.on("chamber-night.gate-cinematic-retired", function() {
         if (ctx.state.completed || !ctx.state.movieRequested || ctx.state.movieRetired ||
             ctx.state.phase !== "gate-cinematic") return;
         ctx.state.movieRetired = true;
-        restore();
+        effect("routes-temple");
+        earnApproach("temple-gate");
+        restore(false);
     });
     function actor(event, terminal) {
         if (ctx.state.scene !== "grave" || ctx.state.phase !== "kill-witches" ||
             witches.indexOf(event.name) < 0 || !common.accept(ctx.state, event)) return;
         if (terminal) common.observeKill(ctx.state, event);
         else common.observeActor(ctx.state, event);
-        if (common.actorDead(ctx.state, event.name)) ctx.state.clearedActors[event.name] = true;
+        if (ctx.state.clearedActors[event.name] !== true && common.actorDead(ctx.state, event.name)) {
+            ctx.state.clearedActors[event.name] = true;
+            effect("witch-progress");
+        }
         checkWitches();
     }
     ctx.on("strike.actor", function(event) { actor(event, false); });
@@ -182,6 +290,15 @@
         checkTelthor();
     });
     ctx.on("strike.squad", function(event) {
+        if (ctx.state.movieRetired && common.accept(ctx.state, event) && ctx.state.approachStages) {
+            var matched = Object.keys(approaches).some(function(id) {
+                return ctx.state.approachStages[id] && id.indexOf(ctx.state.scene + "-") === 0 && approaches[id].indexOf(event.name) >= 0;
+            });
+            if (matched) {
+                if (common.observeSquad(ctx, event)) ctx.state.clearedGroups[event.name] = true;
+                return;
+            }
+        }
         if (ctx.state.scene !== "grave" || ctx.state.phase !== "destroy-hive" ||
             waves[ctx.state.wave - 1].indexOf(event.name) < 0 || !common.accept(ctx.state, event)) return;
         if (common.observeSquad(ctx, event)) ctx.state.clearedGroups[event.name] = true;
@@ -189,6 +306,14 @@
         checkWave();
     });
     ctx.on("strike.observation.restarted", function() {
+        if (!ctx.state.telthorDefeated && ctx.state.wave === 3 && ctx.state.clearedGroups.telthor === true) {
+            // Only this unpaired boss receipt is discarded. Earned support
+            // clears and still-live allocations retain their own lifetimes.
+            ctx.state.telthorRecoveryPending = true;
+            delete ctx.state.clearedGroups.telthor;
+            delete ctx.state.squads.telthor;
+        }
+        rememberRequiredActors();
         common.restartObservations(ctx.state);
         if (!ctx.state.telthorDefeated) ctx.state.telthorTerminal = null;
         ctx.state.needsRestore = true;
@@ -207,7 +332,17 @@
         if (!ctx.state.interrupted || ctx.state.completed || event.scene !== MissionCommon.checkpointScene(ctx.state) ||
             event.epoch !== ctx.state.sceneEpoch + 1) return;
         if (!MissionCommon.beginCheckpointRetry(ctx.state, event)) return;
+        ctx.state.requiredActorRecoveries = {};
+        music(0);
+        effect("checkpoint-reset");
         common.retry(ctx.state);
+        if (!ctx.state.approachStages) ctx.state.approachStages = {};
+        Object.keys(approaches).forEach(function(id) {
+            if (id.indexOf(ctx.state.scene + "-") === 0) {
+                delete ctx.state.approachStages[id];
+                approaches[id].forEach(function(name) { delete ctx.state.clearedGroups[name]; });
+            }
+        });
         if (ctx.state.scene === "grave") {
             ctx.state.ritualReached = false;
             ctx.state.witchesCleared = false;
@@ -217,8 +352,12 @@
             ctx.state.clearedGroups = {};
             ctx.state.telthorTerminal = null;
             ctx.state.telthorDefeated = false;
+            ctx.state.telthorRecoveryPending = false;
         }
-        restore();
+        restore(false);
+        effect("routes-" + ctx.state.scene);
+        if (ctx.state.scene === "temple") earnApproach("temple-gate");
+        else if (ctx.state.scene === "grave") earnApproach("grave-cave");
     });
     ctx.on("player.respawned", function(event) {
         event = event || {};
@@ -226,8 +365,11 @@
         MissionCommon.finishCheckpointCancellation(ctx.state, event);
         ctx.state.interrupted = false;
         if (event.checkpointCancelled === true) return;
+        rememberRequiredActors();
         common.restartObservations(ctx.state);
         if (!ctx.state.telthorDefeated) ctx.state.telthorTerminal = null;
+        recoverRequiredActors();
+        restoreMusic(true);
     });
     ctx.on("mission.countdown.elapsed", function() {
         if (!ctx.state.completed || ctx.state.phase === "postgame") return;

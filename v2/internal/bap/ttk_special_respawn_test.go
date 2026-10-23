@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"reflect"
 	"testing"
+	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/game"
 )
@@ -190,7 +191,7 @@ func ttkRestriction(t *testing.T, trial *earnedCheckpointTrial, current int32, w
 	}
 }
 
-func ttkCancelledWipe(t *testing.T, trial *earnedCheckpointTrial) {
+func ttkCancelledWipe(t *testing.T, trial *earnedCheckpointTrial, cancellationCommands ...game.Command) {
 	t.Helper()
 	prior := trial.runtime.Snapshot()
 	trial.send("combat.report", map[string]any{"kind": "death", "solo": false, "checkpointWipe": true})
@@ -212,11 +213,29 @@ func ttkCancelledWipe(t *testing.T, trial *earnedCheckpointTrial) {
 			t.Fatal("foreign or old revive cancellation changed the attempt")
 		}
 	}
+	issuedAfter := time.Now().UnixMilli()
 	trial.send("player.respawned", map[string]any{"checkpointCancelled": true})
+	issuedBefore := time.Now().UnixMilli()
 	before.State["interrupted"] = false
 	after := trial.runtime.Snapshot()
-	if !reflect.DeepEqual(before.State, after.State) || len(before.Pending) != len(after.Pending) {
+	if !reflect.DeepEqual(before.State, after.State) || len(after.Pending) != len(before.Pending)+len(cancellationCommands) {
 		t.Fatal("revive cancellation reset NPC observations, scan revisions or earned attempt state", before.State, after.State)
+	}
+	for index, command := range before.Pending {
+		if !reflect.DeepEqual(command, after.Pending[index]) {
+			t.Fatal("revive cancellation changed an existing pending command", command, after.Pending[index])
+		}
+	}
+	for index, expected := range cancellationCommands {
+		actual := after.Pending[len(before.Pending)+index]
+		if actual.IssuedAtUnixMilli < issuedAfter || actual.IssuedAtUnixMilli > issuedBefore {
+			t.Fatal("cancellation command lost its actual emission time", actual)
+		}
+		expected.ID = fmt.Sprintf("%d/%d", trial.serial, index)
+		expected.IssuedAtUnixMilli = actual.IssuedAtUnixMilli
+		if !reflect.DeepEqual(expected, actual) {
+			t.Fatal("unexpected cancellation presentation command", expected, actual)
+		}
 	}
 }
 
@@ -415,6 +434,9 @@ func TestEnemyTerminalReviveCancellationPreservesChallengeAndTravelRetry(t *test
 	trial.resetRetry(8)
 	trial.send("strike.scene.ready", map[string]any{"id": "hold"})
 	trial.clear("_sq_front_room_floor_fodder")
+	// The source terminal-room trigger allocates its defenders; clearing the
+	// front room alone no longer pretends that the terminal fight has started.
+	trial.send("strike.trigger", map[string]any{"name": "terminal-fight"})
 	trial.send("strike.squad", map[string]any{"name": "_sq_final_room_terminal_core", "generation": 4, "authorityGeneration": 4,
 		"quota": []int{1, 1}, "consumedByTemplate": []int{1, 1}})
 	ttkRestriction(t, trial, 96, true)
@@ -447,7 +469,7 @@ func TestPrometheanAndDreadPatrolCancellationDoesNotRestartAttempt(t *testing.T)
 	patrol := newEarnedCheckpointTrial(t, dreadPatrolDefinition(), dreadPatrolSpec())
 	patrol.send("strike.scene.ready", map[string]any{"id": "hull"})
 	ttkRestriction(t, patrol, 8, false)
-	ttkCancelledWipe(t, patrol)
+	ttkCancelledWipe(t, patrol, game.Command{Type: "encounter.activate", Objective: "music/intro"})
 }
 
 func TestLastRitesReviveCancellationRetainsSurvivalDeadlineUntilResetCommit(t *testing.T) {

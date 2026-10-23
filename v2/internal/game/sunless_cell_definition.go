@@ -23,7 +23,7 @@ func sunlessCellDefinition(swordQuest bool) Definition {
 	}
 	definition := Definition{Activity: "sunless-cell", Source: AuthoredStrikeScript(source), Commands: []CommandCapability{
 		{Type: "objective.activate", Names: []string{"approach", "asylum", "runes", "defense", "crypts", "cell_intro", "darkblade"}},
-		{Type: "encounter.activate", Names: []string{"presentation/arrival", "presentation/runes", "presentation/first-battery", "presentation/cell", "presentation/complete", "founts", "founts_reset", "founts_open", "asylum_initial", "asylum_guards", "runes_arm", "rune_left", "rune_right", "runes_complete",
+		{Type: "encounter.activate", Names: []string{"presentation/arrival", "presentation/runes", "presentation/first-battery", "presentation/crypts-entry", "presentation/crypts-banter", "presentation/cell", "presentation/complete", "founts", "founts_reset", "founts_open", "asylum_initial", "asylum_guards", "runes_arm", "rune_left", "rune_right", "runes_complete",
 			"wave_1", "wave_2", "wave_3", "wave_4", "asylum_open", "after_door", "shriekers", "bridge", "cell_reset",
 			"darkblade", "boss_adds_1", "boss_adds_2", "boss_adds_3", "enrage", "finished"}},
 		{Type: "activity.stats", Names: []string{"current"}},
@@ -35,6 +35,9 @@ func sunlessCellDefinition(swordQuest bool) Definition {
 		definition.Commands = append(definition.Commands,
 			CommandCapability{Type: "encounter.activate", Names: []string{"warden_0", "warden_1", "warden_2", "warden_retire_0", "warden_retire_1", "warden_retire_2", "wardens_reset"}},
 			CommandCapability{Type: "strike.quest.credit", Names: []string{"sunless.arc", "sunless.void", "sunless.solar"}})
+	} else {
+		definition.Commands = append(definition.Commands,
+			CommandCapability{Type: "encounter.activate", Names: []string{"music/arrival", "music/combat", "music/defense-final", "music/boss", "music/victory", "music/stop", "recover_darkblade"}})
 	}
 	return AuthoredStrikeDefinition(definition)
 }

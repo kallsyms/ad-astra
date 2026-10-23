@@ -1,0 +1,563 @@
+{
+  "accepted_source_receipt": "tested-source-receipt-reviewed.json",
+  "accepted_run": "validation/reviewed-final-tests-and-export.jsonl.gz",
+  "history_only_receipts": [
+    "tested-source-receipt.json",
+    "tested-source-receipt-final.json"
+  ],
+  "original_inputs": [
+    {
+      "path": "progress_logs/2026-10-21-encounter-hillclimb-v2/replay.json",
+      "bytes": 135611,
+      "sha256": "24b6279ecb7da9ae8064c522c7a5a2a67e0901719fa0362a47f9935cfece2a39"
+    },
+    {
+      "path": "progress_logs/2026-10-21-encounter-workbench/retail.json",
+      "bytes": 74747,
+      "sha256": "61d12db2c441c4347248a582b97dc6456010304cda7aa3a1166fe200c732da6a"
+    },
+    {
+      "path": "progress_logs/2026-10-22-audio-rollout/canary/audio-feedback/frozen-tooling/evidence/audio-ledger.json.gz",
+      "bytes": 52001,
+      "sha256": "5ca71030fc5a8db7fc93cf279beb7b20485e02b560a2c963b5e2e8263a580ec9"
+    },
+    {
+      "path": "progress_logs/2026-10-22-audio-rollout/canary/trusted-controller-coverage.json",
+      "bytes": 97,
+      "sha256": "ade4f0b05af9c79510eb70970f5f35b9267de375449c5ac4149acc1bcb9c4305"
+    },
+    {
+      "path": "progress_logs/2026-10-22-audio-rollout/harness/spire-audio-ledger-v2.json.gz",
+      "bytes": 52584,
+      "sha256": "d5c6066e8891e3dfca8a9c3f28c2413731f227d30f5b64e64b355fe8585f84a7"
+    },
+    {
+      "path": "progress_logs/2026-10-22-audio-rollout/assets/gardens-spire-mission.json.gz",
+      "bytes": 46930,
+      "sha256": "242a2c03e855e3ad475b98ca7ed901ac77d2d82825cb35d35f8d1916e13b1401"
+    },
+    {
+      "path": "progress_logs/2026-10-22-audio-rollout/assets/gardens-spire-matches-a.json.gz",
+      "bytes": 10233,
+      "sha256": "4b98a6b28162d30e0041f191534f42a3609e6d40c0603337c1959ca2608e87f9"
+    },
+    {
+      "path": "progress_logs/2026-10-22-audio-rollout/assets/gardens-spire-matches-b.json.gz",
+      "bytes": 9342,
+      "sha256": "c63b136f6db7f21e2ee84d5641f540e3208447f5548ffba26058fe3614f4174c"
+    },
+    {
+      "path": "progress_logs/2026-10-22-audio-rollout/music-semantics/native-argument-semantics.json",
+      "bytes": 4194,
+      "sha256": "51097a4254cb10e085bac610a4d2b74194082c450f4f94d131439c565909da57"
+    },
+    {
+      "path": "tools/encounter_trial_suite.py",
+      "bytes": 10773,
+      "sha256": "51867218a912060f750dc4bfa91061529afce7cbdf18b548bed51d7e36ec5e32"
+    },
+    {
+      "path": "tools/encounter_evidence.py",
+      "bytes": 9903,
+      "sha256": "5a82b76d5f4c76e12122fb9ddd14ead5bf966a3ef8b5394f055f504aa8cd62d4"
+    },
+    {
+      "path": "tools/encounter_workbench.py",
+      "bytes": 20204,
+      "sha256": "6a5e8e5c5506152f59fd3fcbcece97b1c93d4ceebca7f3d866ad3d6d56380718"
+    },
+    {
+      "path": "tools/encounter_audio_evidence.py",
+      "bytes": 28493,
+      "sha256": "cc2e126026e467c734e9ad88a1173d8c3fa167d27af9647626f8e1bba9e7c323"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/README.md",
+      "bytes": 14489,
+      "sha256": "232abda6edc9faa297e93bcc370f96e23eaf6482eec14721c5235975d7a27b18"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/audio-ledger-whole-route.json.gz",
+      "bytes": 55349,
+      "sha256": "7ee187c79b0f425fd5831dc6b31d9b2a392e94fb618ffb49ce74734a373430d3"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/context/spire-context-dense-b-1.jpg",
+      "bytes": 299856,
+      "sha256": "6056b53349c5abac7ed16846e1d2daaa8110b64bc92eae4c6bb965cfd3828b22"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/context/spire-context-dense-b-1.json",
+      "bytes": 13231,
+      "sha256": "049c5dbb859438cdc33b9f0fca3a856df78aa6ce16c15eb4d4eac0f5f8d3010f"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/context/spire-context-dense-b-2.jpg",
+      "bytes": 268037,
+      "sha256": "c84d21935d480bcc0264bd377d8e16e23dbcab45fd2192dabf29ff12e094a311"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/context/spire-context-dense-b-2.json",
+      "bytes": 11119,
+      "sha256": "1e03aded0ba1a22259a2fa6ee9bf12011e73fdccbdeecb2d607d9a4118f7e441"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/context/spire-context-full-a.jpg",
+      "bytes": 365971,
+      "sha256": "70fda3a29c1490e7987ee2970c0a1fb723ec38716acd0e54db101cd2bf73c967"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/context/spire-context-full-a.json",
+      "bytes": 15497,
+      "sha256": "aaf9f310d23a2b1d7206953e48a2d995c5ade69d3da34eb05673995326c5a534"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/context/spire-context-full-b.jpg",
+      "bytes": 286807,
+      "sha256": "dae57b6289718c23eebf83263564e9b521a57b9fb118649cd25a9b53ab7ec03b"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/context/spire-context-full-b.json",
+      "bytes": 11644,
+      "sha256": "7c2d4b1331cbf667af93f57a018d0fc6cd3b5992a33f028fa1e499117fe8cd0a"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/decode-retail-warbase.go.txt",
+      "bytes": 1774,
+      "sha256": "53cb18643aae39d9a282ac6c57f243a6797864689b9d31ee9eb65c6d7cb92334"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/derive-feedback.py.txt",
+      "bytes": 2093,
+      "sha256": "5e608ba28c64291ffd21ee37d54c34ac2e756aae98027657b515f13fdff4530b"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/derive-reviewed-feedback.py.txt",
+      "bytes": 2101,
+      "sha256": "035b9a1a3cf3b3596fa58c621aed83f1e72d39d12da35d3b871e09aa56a127b3"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/event-ledger.json",
+      "bytes": 12388,
+      "sha256": "69f25c557cca3576912c1552036dad92241fbcc5a9451391c1413de981017c70"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/export-full-route.go.txt",
+      "bytes": 3194,
+      "sha256": "5dc39ea497b189c8a49d582cba56c773276e8f9d8d1046d6630421c51503b822"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/feedback-fixed-after.json.gz",
+      "bytes": 35876,
+      "sha256": "7967ea9b7004589b292bba4cd7cf1f61acd61d2332330d2a93c95e70660203ee"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/feedback-fixed-before.json.gz",
+      "bytes": 27174,
+      "sha256": "0a1fff594d4ff9d59eef0cfebc998dea21e66cad1a3f9f438a53ff50bca65c80"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/feedback-summary.json",
+      "bytes": 1648,
+      "sha256": "7dd9b2e930989e60c56afac802ffbe331ab8ad185a5445b327190a474c2d57b0"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/feedback-whole-route-after.json.gz",
+      "bytes": 37805,
+      "sha256": "932cd419bcbd4de62e9cfc8d9f7db0a8831c5a45930b54b00df666dd43874d8a"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/feedback-whole-route-before.json.gz",
+      "bytes": 28221,
+      "sha256": "7eb18f0ba5880a271abab3df7c89f9ffa88c5b50b3fc81eee50107b67b8ecef5"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/full-route-after.json.gz",
+      "bytes": 1863,
+      "sha256": "e22180bf1f32b600fb9da2e2d8b4afb0974950e53dca4434587c0f986edbe011"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/full-route-before.json.gz",
+      "bytes": 1120,
+      "sha256": "248edec615877eab75ed443c5e2986352875cb593e7aa0acb99ed47f68629eee"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/hypotheses.json",
+      "bytes": 4204,
+      "sha256": "5fac9a144ae13c2bea819613f3013765025653a6fca01fb3c5ecd467a8cc5c79"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/intake-source-receipt.json",
+      "bytes": 636,
+      "sha256": "f5e5747bd7ac55c873d35583f1ed6625f8acc493dad90ba6f08e18906c107035"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/intake-source.json.gz",
+      "bytes": 9662,
+      "sha256": "2b35bd8dce73c3dd6fb80d2744a82889ac2c4253ce41c6c1a91affda0a6e4009"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/local-sequence-reference.json.gz",
+      "bytes": 1317,
+      "sha256": "45cf103bae443673f9d4ffc2a01f410f300407bfbf98fff6f7cfdb03815f34f7"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/removal-controls.json",
+      "bytes": 797,
+      "sha256": "fd0dd79e6f05828b2144dedf1da399784478de772865ba36be62f2fa061ce1a5"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/retail-narrative-anchors.json.gz",
+      "bytes": 7077,
+      "sha256": "346b3c81819724ba6fee595dbb18da7915566015acf134e34f5cdb8e02601520"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/reviewed-final-feedback-fixed-after.json.gz",
+      "bytes": 41947,
+      "sha256": "dfc8b84f12e44757e8fab7361fb28731483c24b7b92cfb2f167e59d3607727b1"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/reviewed-final-feedback-fixed-before.json.gz",
+      "bytes": 27777,
+      "sha256": "29214b423c204278223e3d69dd26417661fdeab850ec498032db6e85d30437be"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/reviewed-final-feedback-summary.json",
+      "bytes": 1804,
+      "sha256": "92c4d5856ad716d920ae91f7c49c9fd003d5c754abf4eeb464aa499976d17843"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/reviewed-final-feedback-whole-route-after.json.gz",
+      "bytes": 43825,
+      "sha256": "d67137c97089e43be044224c64ff4e4e90ca5860db5e6a3f0e5430367eec0cde"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/reviewed-final-feedback-whole-route-before.json.gz",
+      "bytes": 28823,
+      "sha256": "da3495b27513b2449e1ee0dd29152bd7a9e41ce57cb192454faba0ed84e44d64"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/reviewed-final-full-route-after.json.gz",
+      "bytes": 2006,
+      "sha256": "2f92ebaaaa1b60bb589c92e57cb967b8e1468c378262cbf4189ddb4576155763"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/reviewed-final-full-route-before.json.gz",
+      "bytes": 1130,
+      "sha256": "29b6766572364626608f9adf52309213597d4436c96945c04506aa55b0001144"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/reviewed-final-removal-controls.json",
+      "bytes": 1532,
+      "sha256": "873efc7dd28bf82fdc83d6d20aa2a5932276ab472f4d72479bf16fc703961b5b"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/reviewed-final-runtime-after.json.gz",
+      "bytes": 1310,
+      "sha256": "98d530f08f42e31ac68158c032e7c8c16053b2e87bcd80a731c034455a08a2a0"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/reviewed-final-runtime-before.json.gz",
+      "bytes": 683,
+      "sha256": "1db32c96e462791f968ff92eb4c6c090a223ff8ff1a3daf8e89f3c5c3916d04e"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/reviews-whole-route.json",
+      "bytes": 20943,
+      "sha256": "9adbec0da364af23d74ff196fa8f0fb27c7a65ac63b8443f5ca1e5deab79f154"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/runtime-after.json.gz",
+      "bytes": 864,
+      "sha256": "e2e1e22834b64724ee461356a6bef08ec98092f55d1e55a577aeeaf62d56fef7"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/runtime-before.json.gz",
+      "bytes": 419,
+      "sha256": "23e75d64e4ee3e8b1cb4106c6eae76db1dc2bb6ccff1c47be9d7c8f0ba5caf0d"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/source-final-feedback-fixed-after.json.gz",
+      "bytes": 41946,
+      "sha256": "02daeaa0906ac4180ce3666d970846c932d6a499713acee3c2f5580805a5ff01"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/source-final-feedback-fixed-before.json.gz",
+      "bytes": 27775,
+      "sha256": "65bab6430991c1f741789de4836b0f0ada8948b36be79435bb6a72cc89fc50d1"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/source-final-feedback-whole-route-after.json.gz",
+      "bytes": 43825,
+      "sha256": "9ddac910c7dbe5873f0d9e842a674e3c6a15e8b3618c8dddeb3e6b760a01077b"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/source-final-feedback-whole-route-before.json.gz",
+      "bytes": 28821,
+      "sha256": "c50f9af92d873c07f36b3612b4edaead34155b9f633eeeadd6880de54cab3aab"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/source-final-full-route-after.json.gz",
+      "bytes": 2004,
+      "sha256": "1a53023357bb5bd62e5caa60b6f3fc68a7240689273ba9a56db346dcf9b52ec0"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/source-final-full-route-before.json.gz",
+      "bytes": 1128,
+      "sha256": "4bb9308185f1048b0c822e37f5198c8c8fc33565933b0651cc7734d450abb7e0"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/source-final-removal-controls.json",
+      "bytes": 1284,
+      "sha256": "adb7f1f32b057fbb0c76c67b8a9d7eab8e051d4af2a45546166ca3e8a5fafa8c"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/source-final-runtime-after.json.gz",
+      "bytes": 1305,
+      "sha256": "414e69912fc78dffc57bd64f4b8d079aeec29feeccaaf84bc3d8cd84ff074931"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/source-final-runtime-before.json.gz",
+      "bytes": 678,
+      "sha256": "7931fba79cf774cfc35446f67373e44fc412db86b0c5021782cded0d84b5a25c"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/source-inventory.json",
+      "bytes": 390720,
+      "sha256": "15a0aad860fe8c5981579a3af6e074c26e3762399a4e4c38bb0669f97f73a69b"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/tested-source-receipt-final.json",
+      "bytes": 3374,
+      "sha256": "e1ea194b9ca990e1c107ba47fb6bafa69f379d5a31ef9fa62d0816f1517b7d92"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/tested-source-receipt-reviewed.json",
+      "bytes": 3377,
+      "sha256": "0f1a17c8329d55ec4478a3cd456459fda6bf187006ea981075fc62d6474af267"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/tested-source-receipt.json",
+      "bytes": 3201,
+      "sha256": "e031e0b01d2b18c74dc68ab69847d0025bd05308256f6a7186447725ee8e1fe5"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/validation/checkpoint-review-tests.jsonl.gz",
+      "bytes": 6189,
+      "sha256": "1675b3a9a112495c30b3b237538e005e012b5fd7a09df593deed6836ce788571"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/validation/control-bridge-count.jsonl.gz",
+      "bytes": 468,
+      "sha256": "273a0d62db7da4ba0ab4e3da65e9629518555e1c8dce2830aab1d5582b336371"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/validation/control-music-projection.jsonl.gz",
+      "bytes": 463,
+      "sha256": "27cd2c7025b1d34757af34af517ecfd85a0b7e59261228515eeb3224f79b771d"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/validation/control-startup-spacing.jsonl.gz",
+      "bytes": 509,
+      "sha256": "60283647f3b5333ef9e0706bbd8a46abfa98be80019766b091e452ddd1643621"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/validation/expanded-final-tests-and-export.jsonl.gz",
+      "bytes": 7968,
+      "sha256": "3b41004142e35ebf9f6da105430d48d457faeefc9a066b809485203dcb825cba"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/validation/expanded-final-verified-tests-and-export.jsonl.gz",
+      "bytes": 1070,
+      "sha256": "5b8a26fe4ed6b24afaccaf7c56dea9d61b4d6fda4e11da733412b4cd58dc3f2d"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/validation/final-tests-and-export.jsonl.gz",
+      "bytes": 7725,
+      "sha256": "0c95bbae8d34a1a19c8c83c524b8331c7ed1b674733d7ff6ff131e028491a966"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/validation/full-route-before.jsonl.gz",
+      "bytes": 1413,
+      "sha256": "93aa499b7390839c753c8adae812d809edb4d93fb1366382811e502de1f0eedc"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/validation/replay-after-checks.json.gz",
+      "bytes": 848,
+      "sha256": "eb18258b917d25cb1275b3ca5d6e6b2b9d1a1ee977676c1c7af0ee073063602b"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/validation/replay-after-feedback.json.gz",
+      "bytes": 25353,
+      "sha256": "e3fd71822b19ef4fb837bbe418ca86d07d74b9c6f63f87236d3c664993937eb0"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/validation/replay-after-ledger.json.gz",
+      "bytes": 59314,
+      "sha256": "de99711d4e2732ecb3d5ebdaffcea1ecc7b97f4365025da0d122d7b2f1ed4c90"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/validation/replay-after-provenance.json.gz",
+      "bytes": 1487,
+      "sha256": "6ab2348a46d7e8d7e1c3134e0672ea7a9e0b1767d8ae4a179587eb07492eeaff"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/validation/replay-before-checks.json.gz",
+      "bytes": 886,
+      "sha256": "370845239e5a5eb4fadb40b4a9fac4e0a89fe7144fb379fb5b722b011d25b9ad"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/validation/replay-before-feedback.json.gz",
+      "bytes": 21785,
+      "sha256": "e4eb399d0c5f4d41171569168ac5d08b194d18b41e96fb7bf0a7faab60efb4d4"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/validation/replay-before-ledger.json.gz",
+      "bytes": 59270,
+      "sha256": "fb12a3866cf7c9a1b865278cfd3e905bc7f17eb336d495957e180d2ef8bd5025"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/validation/replay-before-provenance.json.gz",
+      "bytes": 1495,
+      "sha256": "0b7c017b75e1892711c3d2aa084213aeb207f04e2bedfc29c3f42b59abedd6c3"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/validation/replay-reviewed-final-after-checks.json.gz",
+      "bytes": 863,
+      "sha256": "9cd7883b5e061a89e4bd1a39ae9257ff96e476f67f526a39101c0794b5026314"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/validation/replay-reviewed-final-after-feedback.json.gz",
+      "bytes": 25368,
+      "sha256": "f4c6aace00f34ddad04c41084177afe6143de7157ce9383dd2206aed6ddc9b55"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/validation/replay-reviewed-final-after-ledger.json.gz",
+      "bytes": 59329,
+      "sha256": "cfadffec451b5610a63ab5aed637f54b8392eb792db643836f9778289c37e06c"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/validation/replay-reviewed-final-after-provenance.json.gz",
+      "bytes": 1508,
+      "sha256": "51107d9da5697d54b6f94710528914fc406a7fc53ee39b159831a428796d81d8"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/validation/replay-source-final-after-checks.json.gz",
+      "bytes": 861,
+      "sha256": "054a55b71db9a811518e040efabc6c25b78fd36407fe294a35e91bd3f72c6693"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/validation/replay-source-final-after-feedback.json.gz",
+      "bytes": 25366,
+      "sha256": "41dd64c42f4bd990e48e06b17063f7d6fee8fe752694d8f4efae50a85f0765da"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/validation/replay-source-final-after-ledger.json.gz",
+      "bytes": 59327,
+      "sha256": "39b492d9576a238d9532184522987765ab69d3cb0aa8e3956ef6813e717b42e1"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/validation/replay-source-final-after-provenance.json.gz",
+      "bytes": 1503,
+      "sha256": "5e7c1ae443b345d9577194dc7b3fab4f75d0f95a08747aca72bfd0c9eff9bf08"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/validation/reviewed-final-control-bridge-count.jsonl.gz",
+      "bytes": 490,
+      "sha256": "0b49f7f225d39407d459dd78b8588986f70e9c5feab374e21281b68f108b26fd"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/validation/reviewed-final-control-legacy-roar-arming.jsonl.gz",
+      "bytes": 569,
+      "sha256": "82d5771e0e5f411dfbdbbf729e0b842148e135a8cb5ca58c6556c499dcccc430"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/validation/reviewed-final-control-local-cue-context.jsonl.gz",
+      "bytes": 479,
+      "sha256": "8878b903d2582d0e8d82e55f81dc069491449d1992fc47aa589f442e5f2a2b3a"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/validation/reviewed-final-control-music-projection.jsonl.gz",
+      "bytes": 472,
+      "sha256": "502abe4a1ebbf43e1df2536b6c4998c2c5c8bd8fb2d3d4d60aa81638b0b20c9a"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/validation/reviewed-final-control-pending-wipe-retirement.jsonl.gz",
+      "bytes": 720,
+      "sha256": "2cd1360a951ffb238b7bb73f334e7bde10da15d7358d79005702ebdeb5a7e258"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/validation/reviewed-final-control-startup-spacing.jsonl.gz",
+      "bytes": 518,
+      "sha256": "acbd261de8a0eae798dbe16be0d955a530f5110d4369418f69d2f3bcb0b85f9b"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/validation/reviewed-final-full-route-before.jsonl.gz",
+      "bytes": 1424,
+      "sha256": "ec7a0df95e26af9d758a06f67fe6d81061f50e3d93be1c3e688bf12b4e495d53"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/validation/reviewed-final-tests-and-export.jsonl.gz",
+      "bytes": 8267,
+      "sha256": "69c0a892e5235c06e7f3a7b86fc7824fddf055dc485a8d364ec59c4ad846bc72"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/validation/source-final-control-bridge-count.jsonl.gz",
+      "bytes": 484,
+      "sha256": "1e3262ab3b67b6a3d7fd6e9a6b043bfa2af2ec276cde28845c4d54a1cf213118"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/validation/source-final-control-legacy-roar-arming.jsonl.gz",
+      "bytes": 569,
+      "sha256": "2fa0dabe7235c478126df1feb27ea6d0c8060e97564726dfd4101656e13d2796"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/validation/source-final-control-local-cue-context.jsonl.gz",
+      "bytes": 481,
+      "sha256": "5582d9cf7a8186a048c6d242cdae5a4417d66533e8442bb3e8841e489126937e"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/validation/source-final-control-music-projection.jsonl.gz",
+      "bytes": 469,
+      "sha256": "2c3e3969ed1a124c1bbc864c273d055990af6f435942831647976f4478c2e026"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/validation/source-final-control-startup-spacing.jsonl.gz",
+      "bytes": 521,
+      "sha256": "002b3c8f4904d54374e6c58da549ded43d5dc21fcf0ee20cea964525bcd2737e"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/validation/source-final-full-route-before.jsonl.gz",
+      "bytes": 1424,
+      "sha256": "efc8d9d36cec7634d13d864ed458d5479441cb77caf06c4d14c82f60bed6e880"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/validation/source-final-tests-and-export.jsonl.gz",
+      "bytes": 7972,
+      "sha256": "59778775708fb4d3edd8514f38c53b411d18c0d9491c0bf11fd46bddb52d4723"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/warbase-actor-reference.json.gz",
+      "bytes": 1597,
+      "sha256": "57798937fc829b81e99544cc136f795dfc378f204e04ec74e2108ad6de225f6b"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/warbase-input-reference.json.gz",
+      "bytes": 1717,
+      "sha256": "f8772b3c1d7a70f99a8e9e0af073bb7bf131ce558165abd38fd46b7fab99e581"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/warbase-output-reference.json.gz",
+      "bytes": 2116,
+      "sha256": "4dabd23b81c440f6a5f253ad01ff37389498b1a4d5f72c985f97fc0d1e83039d"
+    },
+    {
+      "path": "progress_logs/2026-10-22-story-av-pass/gardens-spire/warning-sequencing-gap.json",
+      "bytes": 13076,
+      "sha256": "e95ea5eba52fb9424b1ddccb633b1aee5562c34c1b0be5a546174329fdcc7f04"
+    }
+  ],
+  "limit": "Source hashes preserve provenance. Runtime presence, audible action compatibility, video/native timing and causality remain separate dimensions."
+}

@@ -1,0 +1,228 @@
+{
+  "format_version": 1,
+  "activity_index": 265,
+  "kind": "last-rites",
+  "selection": "953d15fb/648999f4",
+  "status": "offline_complete_pending_root_review",
+  "change_classification": "Re-earn short cloak3 only on committed early Lens/key retry, with native stop-before-start; separate current-note qualification.",
+  "commands": [
+    {
+      "name": "baseline-writer",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestLastRitesAVActualC03InputsWriterAndResults$|^TestLastRitesAVRuntimeDriver$",
+        "-count=1",
+        "-v"
+      ],
+      "returncode": 0,
+      "log": "baseline-writer.log.gz",
+      "environment": {
+        "GOMAXPROCS": "2",
+        "GOCACHE": "/home/nickgregory/.cache/go-build",
+        "GOTMPDIR": "/tmp/d1-mission-second-pass-20261023/last-rites/go-tmp"
+      }
+    },
+    {
+      "name": "control-old-policy",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestLastRitesSecondPass",
+        "-count=1",
+        "-v"
+      ],
+      "returncode": 1,
+      "log": "control-old-policy.log.gz",
+      "environment": {
+        "GOMAXPROCS": "2",
+        "GOCACHE": "/home/nickgregory/.cache/go-build",
+        "GOTMPDIR": "/tmp/d1-mission-second-pass-20261023/last-rites/go-tmp"
+      }
+    },
+    {
+      "name": "control-missing-native-stop",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestLastRitesSecondPass",
+        "-count=1",
+        "-v"
+      ],
+      "returncode": 1,
+      "log": "control-missing-native-stop.log.gz",
+      "environment": {
+        "GOMAXPROCS": "2",
+        "GOCACHE": "/home/nickgregory/.cache/go-build",
+        "GOTMPDIR": "/tmp/d1-mission-second-pass-20261023/last-rites/go-tmp"
+      }
+    },
+    {
+      "name": "control-aliased-ending-word",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestLastRitesAVActualC03InputsWriterAndResults$",
+        "-count=1",
+        "-v"
+      ],
+      "returncode": 1,
+      "log": "control-aliased-ending-word.log.gz",
+      "environment": {
+        "GOMAXPROCS": "2",
+        "GOCACHE": "/home/nickgregory/.cache/go-build",
+        "GOTMPDIR": "/tmp/d1-mission-second-pass-20261023/last-rites/go-tmp"
+      }
+    },
+    {
+      "name": "final-focused",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "./v2/internal/game",
+        "./v2/internal/db",
+        "./v2/internal/investment",
+        "-run",
+        "LastRites|TTKPresentation|StoryResumeAllocation|MusicController|MissionSequenceCommands|StoppedSequenceInitial|TestCheckpointNativeResetEpochRejectsDelayedStarted|TestPartyCheckpointFreshPlayerCannotBorrowOldOrNonliveProof|TestAllStoryMissionPoliciesAtCompletionBoundary/last-rites|TestMainStoryCreditsMatchIndependentExistingQuestObjectives/last-rites",
+        "-count=1",
+        "-v"
+      ],
+      "returncode": 0,
+      "log": "final-focused.log.gz",
+      "environment": {
+        "GOMAXPROCS": "2",
+        "GOCACHE": "/home/nickgregory/.cache/go-build",
+        "GOTMPDIR": "/tmp/d1-mission-second-pass-20261023/last-rites/go-tmp"
+      }
+    },
+    {
+      "name": "plain-build",
+      "command": [
+        "go",
+        "build",
+        "-o",
+        "/tmp/d1-mission-second-pass-20261023/last-rites/d1-v2-server",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "returncode": 0,
+      "log": "plain-build.log.gz",
+      "environment": {
+        "GOMAXPROCS": "2",
+        "GOCACHE": "/home/nickgregory/.cache/go-build",
+        "GOTMPDIR": "/tmp/d1-mission-second-pass-20261023/last-rites/go-tmp"
+      }
+    }
+  ],
+  "final_focused": {
+    "cases": 228,
+    "top_level": 57,
+    "failures": 0
+  },
+  "plain_build": "PASS",
+  "control_manifest": "cloak-controls.json",
+  "aliased_music_control": "control-aliased-ending-word.json",
+  "initial_marker_only_candidate": "candidate-cloak.log.gz",
+  "control_result": "Old-policy and missing-stop both fail fresh-cloak assertion; earned16-to-word32 fails original actual-writer music expectation. All mutated source restored exactly.",
+  "source_proof": "final-source-pins.json",
+  "patch": "changes.patch",
+  "bundle": "changed-files.tar.gz",
+  "bundle_members": 3,
+  "bundle_sha256": "b23f2b96eecf2253eec11d5ad8c7ba53640db91c46a973903541f4c027fd2a4f",
+  "local_and_bundle_match_all_three_tested_pins": true,
+  "docs_lease": "Exact notes/last-rites-mission.md, early committed retry, native accumulator/music qualification, historical/native and typed-boundary distinctions preserved; separate docs.patch/docs-pins.json.",
+  "fixed_oracles": {
+    "progress_logs/2026-10-22-story-av-pass/last-rites/reviewed-audio-ledger.json.gz": "22e3cf3ae679ef2efef552e4e989a92e53e4ed1dd87c417235959e4cb99894c3",
+    "progress_logs/2026-10-22-story-av-pass/last-rites/reviews.json.gz": "b588f88e441b4ece60d97bbd60a95f6d82ee1568803704f46a342aa109a930cd",
+    "progress_logs/2026-10-22-story-av-pass/last-rites/coverage.json": "211555032f03a576b9d2d9a82e36137d0104e11219584d913a7379ee27b88424",
+    "progress_logs/2026-10-22-story-av-pass/last-rites/candidate-repeat.json.gz": "9bea3ebd0d6e4b26356422d47696b9763591fe4ed5070ea34c15acb9742a2816",
+    "progress_logs/2026-10-22-story-av-pass/last-rites/actual-writer-runtime.json.gz": "d507578abbe5549de1956d4833b4ebbcf695a18e259825b1a71619d186a0195b",
+    "progress_logs/2026-10-22-story-av-pass/last-rites/media-receipt.json": "3286bbd8447389eab7ad16bfb028469d2ce5592329288c7c40eeb05c469ebb27",
+    "progress_logs/2026-10-22-story-av-pass/last-rites/full-family-census.json": "593a5c31ec65162983b1c05fa85476053eca9b6f51344c8cffc328d08a5bb22b",
+    "progress_logs/2026-10-22-story-av-pass/last-rites/population-inventory.json": "6d2d5f32a294409aa84f967fd07735ab2987ce0c677fc391fa20aa0db93d67fb",
+    "progress_logs/2026-10-22-story-av-pass/last-rites/presentation-producer-inventory.json.gz": "745c95fd044d1ab2d0345c442fa94f88b59d179b2b77dd145232495c12a24452",
+    "v2/internal/bap/testdata/last-rites-coffin-ack-native.json": "77993e9a7a9d15bd096308010e2916791ebfe87d48b8c375660a108f7ebe3c88",
+    "v2/internal/bap/testdata/last-rites-av-source.json": "295a18d20a39c48076133e05a4577be75e2c90fdf99a754ba4cb6f0beb134193",
+    "v2/internal/bap/testdata/last-rites-source-contract.json": "f17d052e3e9542c65db09f51e70f74119b466c2b9e62380657f22adbde0da404",
+    "v2/internal/bap/last_rites_av_runtime_test.go": "5e0401c51f7db12fe6feb43a5e73d0f71f82fa2807720d530b9662005c372af2",
+    "v2/internal/bap/last_rites_av_test.go": "dc778cd05b74a1848dcfae2382a175bcdbe2e59570fb17b0768a4415a5358847",
+    "v2/internal/bap/mission_presentation_commands.go": "cb51189de7b17e8b97575fb2fbce516fc437d7e12ba57f4b3b50731de0afc687",
+    "v2/internal/bap/mission_presentation_commands_test.go": "f5975b0fd4caddccc5caa4d6ebaa6f59fd2c345e9924d32c8e7b0807368051ae",
+    "v2/internal/game/scripts/mission_common.js": "c7673b325c2a608a5f1e8c60aff9d7cd2a955fdab96453c38267f62c2212840d",
+    "tools/encounter_audio_evidence.py": "cc2e126026e467c734e9ad88a1173d8c3fa167d27af9647626f8e1bba9e7c323"
+  },
+  "frozen_runtime": "runtime-comparison.json",
+  "audio_evaluations": {
+    "contract": "final-audio-evaluation.json.gz",
+    "actual_writer": "writer-audio-evaluation.json.gz",
+    "same_counts_each": {
+      "compatible_F5": 11,
+      "missing_F5": 11,
+      "ungraded_F11": 3,
+      "weak_unmatched": 350
+    },
+    "command": [
+      "python3",
+      "tools/encounter_audio_evidence.py",
+      "evaluate",
+      "--ledger",
+      "progress_logs/2026-10-22-story-av-pass/last-rites/reviewed-audio-ledger.json.gz",
+      "--candidate",
+      "/tmp/last-rites-final-runtime.json",
+      "--coverage",
+      "progress_logs/2026-10-22-story-av-pass/last-rites/coverage.json",
+      "--out",
+      "/tmp/last-rites-final-evaluation.json"
+    ],
+    "clock_limit": "Positive landmark support/reference-zero extrapolation/native activation are distinct; no registered timing score. Fixed drivers exclude retry; new writer proof independently detects the replay improvement."
+  },
+  "new_writer_proof": "cloak-writer-proof.json.gz",
+  "native_oracle": {
+    "admission": "Actual authenticated normal C03,Current/load/Ready/Started and actual collectors/projector/encrypted selected writer.",
+    "coffin": "Existing complete prior native C06 frame2251/outerSHA66fad2ef... fixture unchanged with typed object/dynamic interaction fields. Other requests remain generated known-schema fixtures.",
+    "retry": "Explicit typed committed-checkpoint boundary premise in new mission-local regression; shared native reload/fresh-player barriers unchanged and focused regressions pass. Not a new original Last Rites reload packet or gameplay capture.",
+    "history": "Earlier assisted native completion remains qualified in original notes/reports, not repeated or extended."
+  },
+  "evidence": {
+    "questions": 5,
+    "frames": 111,
+    "windows": 6,
+    "contact_sheets": 12,
+    "review": "evidence-review.json",
+    "census": "inventory-reconciliation.json",
+    "source": "stealth-performance-source.json.gz",
+    "music": "music-landmark-recheck.json"
+  },
+  "preserved": [
+    "All source catalogs,F1/F2 categories/selectors/finitecounts,optional performances and phase gates",
+    "Carry/deposit,coffin,existing180s survival and fresh F28 extraction",
+    "Source3native2.5s/zero-delay primary action; independent following VO/film owners",
+    "F11complete words/State/continuity/secondary ending,unselected2/8",
+    "Modern cancellation,legacy migration,survivor retention,deadline,rewards and Results",
+    "All original capture/audio/source oracles and historical reports"
+  ],
+  "limits": [
+    "No generic detection/proximity/queue/timer/performance framework.",
+    "Detection/failure and fixed actor ownership/routing remain unresolved.",
+    "Incantation/closing and other documented VO producer gaps remain; no native audible/timing parity claim.",
+    "No scalar-only F1 absence or quota-consumption-as-death/refill inference.",
+    "No RPCS3,native rendering/gameplay acceptance,commit or push; root owns full integration checks."
+  ],
+  "teardown": "All Go commands finished and build lane released. No emulator/server/assist started. Owned source/temp/binary retained pending root acceptance.",
+  "report_checks": {
+    "owned_Go_gofmt": "PASS",
+    "scoped_git_diff_check": "PASS",
+    "JSON_gzip_relative_links_trailing_whitespace": "PASS",
+    "local_and_bundle_three_tested_files": "PASS",
+    "111_frame_and12_contact_remote_hashes": "PASS",
+    "documentation_pins_separate": "PASS"
+  }
+}

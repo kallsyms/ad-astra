@@ -1,0 +1,60 @@
+{
+  "format_version": 1,
+  "controls": [
+    {
+      "name": "old-pending-projection",
+      "source": "v2/internal/bap/undying_mind.go",
+      "candidate_sha256": "0b435d94320da3d9004ad5d3582b349c57ffcf193e8b5b8f4265e12f18af2647",
+      "control_sha256": "c49d4ef37f6b48081b2d8745734ed50321c748fd67a3fb818c206e64f6ca8dae",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestUndyingMindSecondPassModernProposalCancellationKeepsWriterAge$",
+        "-count=1",
+        "-v"
+      ],
+      "status": "expected invariant failure",
+      "expected": "actual writer changed ascent during cancellable proposal",
+      "exit_code": 1
+    },
+    {
+      "name": "removed-committed-stop",
+      "source": "v2/internal/game/scripts/undying_mind.js",
+      "candidate_sha256": "378d11949bdf54b7130ea56450da7122cfe408fbe8f00d65502a26d7c0fd8d21",
+      "control_sha256": "68165952cf5efb7184504162ef90cb353a40a2e06f235663adaaba91d0c68305",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^(TestUndyingMindSecondPassCommittedRetryOrdersStopBeforeFreshStart|TestUndyingMindAudioFullRuntime)$",
+        "-count=1",
+        "-v"
+      ],
+      "status": "expected invariant failure",
+      "expected": "committed retry lacked ordered stop and fresh age",
+      "exit_code": 1
+    },
+    {
+      "name": "wrong-boss-empty-choice",
+      "source": "v2/internal/bap/undying_mind.go",
+      "candidate_sha256": "0b435d94320da3d9004ad5d3582b349c57ffcf193e8b5b8f4265e12f18af2647",
+      "control_sha256": "15fceea64ef2ba4794d28c0492808b01921d798f2e2f3fd0f165ebee862b077d",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^(TestUndyingMindMusicRequiresEarnedAscentAndBothBossPrerequisites|TestUndyingMindAudioFullRuntime)$",
+        "-count=1",
+        "-v"
+      ],
+      "status": "expected invariant failure",
+      "expected": "earned phase lost music selection/stop policy",
+      "exit_code": 1
+    }
+  ],
+  "restoration": "Exact bytes restored in finally after every isolated mutation; final focused build follows separately"
+}

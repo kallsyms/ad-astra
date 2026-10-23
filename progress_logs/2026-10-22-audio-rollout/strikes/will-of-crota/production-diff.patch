@@ -1,0 +1,35 @@
+diff --git a/v2/internal/bap/will_of_crota.go b/v2/internal/bap/will_of_crota.go
+index 9f55fc7e..698e14f5 100644
+--- a/v2/internal/bap/will_of_crota.go
++++ b/v2/internal/bap/will_of_crota.go
+@@ -96,6 +96,7 @@ func willOfCrotaSpec() authoredStrikeSpec {
+ 		if mapIndex == 10 {
+ 			scene.Bindings = append(scene.Bindings,
+ 				authoredStrikeBinding{ID: "jovian_ghost", Registry: willJovian, Name: "pf_strike_ghost02._object", Family: 4, InteractionToken: willGhostToken},
++				authoredStrikeBinding{ID: "omnigul_reveal", Registry: willJovian, Name: "pt_spawn_boss_init", Family: 29},
+ 				authoredStrikeBinding{ID: "hillside", Registry: willJovian, Name: "pt_hill01", Family: 29},
+ 				authoredStrikeBinding{ID: "final_hillside", Registry: willJovian, Name: "pt_final_hillside", Family: 29},
+ 				authoredStrikeBinding{ID: "final_chamber", Registry: willJovian, Name: "pt_boss_fight", Family: 29},
+diff --git a/v2/internal/game/scripts/will_of_crota.js b/v2/internal/game/scripts/will_of_crota.js
+index 2bc564f1..a77cbe12 100644
+--- a/v2/internal/game/scripts/will_of_crota.js
++++ b/v2/internal/game/scripts/will_of_crota.js
+@@ -97,6 +97,10 @@
+     });
+     ctx.on("strike.trigger", function(event) {
+         if (!AuthoredStrikeCommon.accept(ctx.state, event) || ctx.state.phase !== "pursuit") return;
++        // The source recordings place this instruction at the first Omnigul
++        // appearance. Use its authored entry volume after the Ghost door;
++        // the final chamber remains a separate combat admission boundary.
++        if (ctx.state.scene === "jovian" && event.name === "omnigul_reveal") present("boss");
+         if (event.name === "hillside" && !ctx.state.hillsideStarted) {
+             ctx.state.hillsideStarted = true;
+             ctx.emit("encounter.activate", {id:"pursuit_hillside"});
+@@ -115,7 +119,6 @@
+         // chamber's own trigger, after the Ghost door, starts the final actor.
+         if (event.name === "final_chamber") {
+             ctx.emit("objective.complete", {id:"pursuit"});
+-            present("boss");
+             objective("omnigul", "omnigul");
+             ctx.state.bossReinforcements = 0;
+             ctx.emit("encounter.activate", {id:"omnigul"});

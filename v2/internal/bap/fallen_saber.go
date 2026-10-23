@@ -33,6 +33,10 @@ func fallenSaberActivityDefinition(node int16, level uint8, sleeperQuest bool) a
 	spec := fallenSaberSpec()
 	if sleeperQuest {
 		spec.Definition = game.FallenSaberSleeperQuestDefinition
+		spec.Effects = fallenSaberGameplayEffects
+		spec.Initialize = func(scene packageSceneDefinition) ([]namedSensorInitialState, []storySensorCommand, error) {
+			return fallenSaberInitialFor(scene, false)
+		}
 	}
 	return activityDefinition{
 		Kind: "fallen-saber", Catalog: "fallen-saber", WorldCatalog: "patrol_world", Destination: "cosmodrome",
@@ -166,12 +170,23 @@ func fallenSaberSceneGlobals(scene packageSceneDefinition) (packageSceneDefiniti
 }
 
 func fallenSaberInitial(scene packageSceneDefinition) ([]namedSensorInitialState, []storySensorCommand, error) {
+	return fallenSaberInitialFor(scene, true)
+}
+
+func fallenSaberInitialFor(scene packageSceneDefinition, ordinaryMusic bool) ([]namedSensorInitialState, []storySensorCommand, error) {
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
 		Registries: []uint32{strikeCommonRegistry, saberScenario, saberWarsat, saberBunker, saberArena},
 		Lifetime:   fallenSaberLifetime(0), EnableTriggers: true,
 	})
 	if err != nil {
 		return nil, nil, err
+	}
+	if ordinaryMusic {
+		music, err := stoppedMusicInitialCommands(scene, 0x43d0e587, "music")
+		if err != nil {
+			return nil, nil, err
+		}
+		commands = append(commands, music...)
 	}
 	commands, err = ordinaryStrikePresentationInitial("fallen-saber", scene, commands)
 	if err != nil {
@@ -258,6 +273,60 @@ func saberObjectDeviceInitial(name string, open bool) storySensorCommand {
 }
 
 func fallenSaberEffects(command game.Command, state map[string]any) ([]storySensorCommand, error) {
+	// Narrative intents use the guarded F5-only publication path. Music is
+	// retained authority and is refreshed by its own event or gameplay effects.
+	if commands, handled, err := ordinaryStrikePresentationCommands("fallen-saber", command.Type+"/"+command.Objective); handled {
+		return commands, err
+	}
+	commands, err := fallenSaberGameplayEffects(command, state)
+	if err != nil {
+		return nil, err
+	}
+	music, err := fallenSaberMusicState(state)
+	if err != nil {
+		return nil, err
+	}
+	return append(commands, music...), nil
+}
+
+// The mission-owned Family11 controller replaces the provisional F5 music
+// producers. These source-backed masks follow earned phase state; the native
+// descriptor/Switch consumer owns playlist continuity and transition timing.
+func fallenSaberMusicState(state map[string]any) ([]storySensorCommand, error) {
+	scene, _ := state["scene"].(string)
+	if scene == "" {
+		return nil, nil
+	}
+	mask := uint32(0)
+	if state["interrupted"] != true {
+		phase, _ := state["phase"].(string)
+		if state["completed"] == true {
+			if scene == "arena" && state["musicVictoryEarned"] == true && (phase == "mission_complete" || phase == "postgame") {
+				mask = 512
+			}
+		} else if state["musicIntroActive"] == true && (phase == "reach_warsat" || phase == "warsat_await_ghost") {
+			mask = 1
+		} else if scene == "warsat" && phase == "warsat" {
+			mask = 4
+		} else if scene == "bunker" && (phase == "bunker_defense" || phase == "coolant" || phase == "carry" || phase == "reach_arena") {
+			mask = 32
+		} else if scene == "arena" && phase == "boss" {
+			mask = 128
+			// The authored128→256 SameTime transition preserves the corresponding
+			// intro/loop position. Its final-weapon-mode trigger is an inference.
+			if phase, _ := state["bossPhase"].(float64); phase >= 2 {
+				mask = 256
+			}
+		}
+	}
+	command, err := primaryMusicCommand(0x43d0e587, "music", mask)
+	if err != nil {
+		return nil, err
+	}
+	return []storySensorCommand{command}, nil
+}
+
+func fallenSaberGameplayEffects(command game.Command, state map[string]any) ([]storySensorCommand, error) {
 	if commands, handled, err := ordinaryStrikePresentationCommands("fallen-saber", command.Type+"/"+command.Objective); handled {
 		return commands, err
 	}
@@ -265,6 +334,9 @@ func fallenSaberEffects(command game.Command, state map[string]any) ([]storySens
 	case "objective.activate":
 		return fallenSaberObjective(command.Objective, state)
 	case "encounter.activate":
+		if command.Objective == "music-state" {
+			return nil, nil
+		}
 		if command.Objective == "warsat_retry" {
 			var commands []storySensorCommand
 			for wave := 1; wave <= 3; wave++ {
@@ -292,6 +364,12 @@ func fallenSaberEffects(command game.Command, state map[string]any) ([]storySens
 		if command.Objective == "arc_hall" {
 			cleared, _ := state["arcHallCleared"].(map[string]any)
 			for i := range commands {
+				// Pickup and ordinary bunker reentry share this finite cohort.
+				// Allocate missing cold authority, but retain a published live
+				// generation/seed and its consumed members on reentry. A true
+				// checkpoint reset retires authority before a new pickup.
+				commands[i].Restart = false
+				commands[i].ResumeAllocation = cleared[commands[i].Name] != true
 				if cleared[commands[i].Name] == true {
 					population := commands[i].State.(SquadSensorState)
 					population.DesiredMemberCounts = resourcePointer(make([]int16, len(*population.DesiredMemberCounts)))

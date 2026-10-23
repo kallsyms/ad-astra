@@ -7,6 +7,10 @@ import "fmt"
 // an entity identity nor an activation clock. Member demand is independent of
 // fixed actors explicitly enabled by their own family2 records.
 type SquadSensorState struct {
+	// These annotations are server provenance, never native schema fields.
+	// They travel with an already earned allocation across supported recovery.
+	passengerAllocationEpoch         string
+	passengerAllocation              *earnedPassengerSquadAllocation
 	AIObjective, Unknown08           *SensorReference
 	Unknown10                        *[]uint32
 	DesiredMemberCounts              *[]int16
@@ -49,13 +53,40 @@ func (s SquadMemberSelection) write(w *SchemaBitWriter) error {
 }
 
 func (s SquadSensorState) record(reset bool) (initialSensorRecord, error) {
+	return s.recordWithPassengerInitializer(reset, false)
+}
+
+// Only the exact declared generation0 passenger controllers opt into this
+// constructor. It initializes receiver identity, never population/consumption.
+// Original Exclusion connection20 full cold S05 carries sensed reset/gen0/seq0.
+func (s SquadSensorState) recordWithPassengerInitializer(reset, initialize bool) (initialSensorRecord, error) {
 	var w SchemaBitWriter
 	w.WriteBit(reset)
 	w.WriteBit(true)
 	if err := s.write(&w); err != nil {
 		return initialSensorRecord{}, err
 	}
-	w.WriteBit(false) // Sensed state belongs to the client.
+	w.WriteBit(initialize)
+	if initialize {
+		if s.Generation == nil || *s.Generation != 0 {
+			return initialSensorRecord{}, fmt.Errorf("passenger initializer requires generation0")
+		}
+		w.WriteBit(false) // Native sensed wrapper flag.
+		w.WriteBit(true)  // Reset the new recipient's sensed schema.
+		w.WriteBit(true)  // Sensed state present.
+		w.WriteBit(true)
+		w.WriteUint(0, 31) // Explicit generation0 identity.
+		for range 5 {
+			w.WriteBit(false)
+		} // No live/consumed population scalars.
+		w.WriteUint(1, 2)
+		w.WriteUint(1, 3) // Native constructor enum defaults.
+		w.WriteBit(false)
+		w.WriteBit(false)
+		w.WriteBit(false)  // Omit consumed-by-template counters.
+		w.WriteBit(false)  // Omit native24-value vector.
+		w.WriteUint(0, 32) // New recipient's sequence initializer.
+	}
 	return initialSensorRecord{w.Bytes(), w.BitLen()}, nil
 }
 

@@ -1,0 +1,127 @@
+{
+  "format_version": 1,
+  "status": "ready for parent review; offline only",
+  "activity": {
+    "node": 208,
+    "selection": "dd37b122",
+    "excluded_alias": 209
+  },
+  "source_stable": true,
+  "source_hashes": "final-source-hashes.json",
+  "tested_source_hashes": "final-tested-source-hashes.json",
+  "accepted_shared_variance": "shared-tree-variance.json",
+  "source_files": 16,
+  "shared_bundle": "../shared-cohort-checkpoint/validation.json",
+  "checks": {
+    "command": [
+      "go",
+      "test",
+      "./v2/internal/bap",
+      "./v2/internal/game",
+      "-run",
+      "Wakening|AuthoredCohort|AuthoredActorCohort|AuthoredGateObject|AuthoredStrikeCommonCapabilities|EyeGateLord|EyeOfAGateLord|RisingTide|FirstFirewall|WolvesGambit|StoryResumeAllocation|StoryResumeActor",
+      "-count=1",
+      "-timeout",
+      "240s",
+      "-json"
+    ],
+    "named_passes": 591,
+    "top_level": 196,
+    "failures": 0,
+    "formatting": "gofmt23owned/sharedGo files clean; scoped git diff --check clean; all JSON parses; required hypothesis schema fields/types/enums checked",
+    "original_regressions": "Original208 checksums/startup13cold constructors/allsource tiers/requiredroute/Ogre/fourWakers/Soul/Results and XP-onlysource retained. Actual registered runtime executescompletion and Results."
+  },
+  "audio": {
+    "driver_steps": 23,
+    "frozen_hashes": {
+      "audio-ledger.json.gz": "dc11674de49dec14ab196a0f2effef3d005319e990cb7cb7d905d8709cd6ea03",
+      "reviews.json": "6e63f4c8bb18f80d30fcca140532aca2922688b1add97442dd8db32786dbc11d",
+      "covered-controllers.json": "fda2b969398cb523aa4cc78af85ba2ffb79b4514d8b5dbaaff99627852e4cfc0",
+      "audio-bundle-qualified.json.gz": "04fa38acb2c9026ade99ac9ca4d9ccb2848b9e91d33d4e46ed1bb813cc83bd4a",
+      "before.json": "df962c25c45e0cf1b8cca628fa1a4af447785544f2ac0dd5aebced90cd6cfa2c",
+      "after-final.json": "79609df55a99bdbba68415cdd7034e8560cdc14dc545ab7b251ae91843eabf60"
+    },
+    "observations": 555,
+    "same_scope_before_after": true,
+    "before": {
+      "compatible": 3,
+      "missing": 11,
+      "unknown_coverage": 1,
+      "weak_unscored": 540
+    },
+    "after": {
+      "compatible": 11,
+      "missing": 3,
+      "unknown_coverage": 1,
+      "weak_unscored": 540
+    },
+    "removal": {
+      "compatible": 9,
+      "missing": 5,
+      "unknown_coverage": 1,
+      "weak_unscored": 540
+    },
+    "missing": "Travel6sourceA, ritual8both recordings; lateGrave ritual8 start contradicted by retained native geometry.",
+    "music": "No reviewed waveform positive; mask1\u21922/4 anchors explicitly inferred from earned events and ownbank paths, native predicate/State unresolved."
+  },
+  "controls": {
+    "owned_receipt": "controls.json",
+    "shared_receipt": "../shared-cohort-checkpoint/controls.json",
+    "variants": 8,
+    "expected_assertion_failures": 7,
+    "nonasserting_feedback_removal": 1,
+    "intended_assertions_confirmed": true,
+    "exact_source_restored_before_final_green": true
+  },
+  "inventory": {
+    "all_families": "presentation-family-inventory.json.gz",
+    "F5": 367,
+    "F6": 0,
+    "F11": 0,
+    "F40": 0,
+    "normal_F1": 106,
+    "normal_F2": 35,
+    "selected_F1": 75,
+    "selected_F2": 6,
+    "full_bundle_resolved_F5": 357,
+    "unresolved_F5_configs": "f5-unresolved-configs.json",
+    "all_bank_streams_verified": {
+      "banks": 98,
+      "streams": 167
+    },
+    "focused_verified_streams": 58
+  },
+  "shared_source_append": {
+    "fixture": "v2/internal/bap/testdata/earth-moon-presentation-source.json",
+    "registry": "995fbd7f",
+    "indices": [
+      5,
+      7,
+      9,
+      10,
+      14
+    ],
+    "previous_rows": 77,
+    "tested_rows": 82,
+    "current_root_rows": 85,
+    "current_extra_rows": "Siege Warmind3; see shared-tree-variance.json",
+    "shared_spoken_map_indices": [
+      5,
+      7,
+      9,
+      10
+    ],
+    "roar14": "Mission helper; sharedspoken invariant retained."
+  },
+  "extra_test_fixtures": "extra-test-fixtures.json",
+  "limits": [
+    "Finite travel6 source event unjoined.",
+    "Ritual8 native producer unjoined; late Grave anchor contradicted.",
+    "Music state/callback unjoined; no reviewed music positive.",
+    "Optional category counts retain conservative prior reconstruction, not retail live census.",
+    "New native gameplay acceptance excluded; historical Oct13 acceptance retained.",
+    "Existing ordinary category counts remain reconstruction, not recovered retail crowd census.",
+    "No new RPCS3, console, audible acceptance, client patch, commit or push.",
+    "Parent owns final coherent repository integration and any remaining accepted-actor audit."
+  ]
+}

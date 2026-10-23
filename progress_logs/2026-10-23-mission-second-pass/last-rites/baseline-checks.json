@@ -1,0 +1,18 @@
+{
+  "format_version": 1,
+  "runs": [
+    {
+      "name": "baseline-writer",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestLastRitesAVActualC03InputsWriterAndResults$|^TestLastRitesAVRuntimeDriver$",
+        "-count=1",
+        "-v"
+      ],
+      "returncode": 0
+    }
+  ]
+}

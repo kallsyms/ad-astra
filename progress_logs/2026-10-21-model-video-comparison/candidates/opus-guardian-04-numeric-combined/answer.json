@@ -1,0 +1,1456 @@
+{
+  "events": [
+    {
+      "id": "e01",
+      "start_seconds": 390,
+      "end_seconds": 391,
+      "kind": "movement",
+      "description": "Context frames before the core interval. The player stands at the foot of a short metal staircase. A green door has fallen across the stairs, and there is a dark opening with orange signage above. The player looks closely at the stairs and the fallen door.",
+      "evidence_frames": [
+        390,
+        391
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "No objective or subtitle is shown, so it is unclear whether an objective was active right then."
+      ]
+    },
+    {
+      "id": "e02",
+      "start_seconds": 392,
+      "end_seconds": 398,
+      "kind": "movement",
+      "description": "The player goes up through dim, cramped stairwells and corridors with broken masonry and rusty panels. The light gets warmer and more orange as they go.",
+      "evidence_frames": [
+        392,
+        393,
+        394,
+        395,
+        396,
+        397,
+        398
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "At 1 fps the exact route and number of flights can't be resolved."
+      ]
+    },
+    {
+      "id": "e03",
+      "start_seconds": 396,
+      "end_seconds": 400,
+      "kind": "dialogue_subtitle",
+      "description": "A Ghost subtitle appears with the GHOST speaker tag: the Ghost needs to find the player a weapon before the Fallen find them.",
+      "evidence_frames": [
+        396,
+        397,
+        398,
+        399,
+        400
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "There is no audio, so only the displayed subtitle is confirmed."
+      ]
+    },
+    {
+      "id": "e04",
+      "start_seconds": 399,
+      "end_seconds": 400,
+      "kind": "movement",
+      "description": "The player comes out onto a railed catwalk in a large orange-lit space with tilted, broken lattice windows and large slanted pipes.",
+      "evidence_frames": [
+        399,
+        400
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e05",
+      "start_seconds": 401,
+      "end_seconds": 408,
+      "kind": "objective",
+      "description": "A 'FIND A WEAPON' objective appears at the top-left, together with a diamond waypoint marker ahead and slightly up. A minimap or radar ring appears at 402. The objective text stays visible until 408 and is gone at 409.",
+      "evidence_frames": [
+        401,
+        402,
+        403,
+        404,
+        405,
+        406,
+        407,
+        408,
+        409
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Matching this objective to obj_investigate_wall or obj_get_weapon is an inference. See the causal hypotheses."
+      ]
+    },
+    {
+      "id": "e06",
+      "start_seconds": 402,
+      "end_seconds": 432,
+      "kind": "environment",
+      "description": "The area goes dark and a circular flashlight-style vignette frames the view. Visibility stays limited to the lit circle until the area lights up around 433\u2013434.",
+      "evidence_frames": [
+        402,
+        403,
+        405,
+        409,
+        411,
+        427,
+        428,
+        429,
+        431,
+        432
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The frames can't show whether the vignette comes from a scripted flashlight/darkness state or just the lighting."
+      ]
+    },
+    {
+      "id": "e07",
+      "start_seconds": 403,
+      "end_seconds": 407,
+      "kind": "dialogue_subtitle",
+      "description": "A Ghost subtitle warns the player to be quiet because the Fallen are right above them.",
+      "evidence_frames": [
+        403,
+        404,
+        405,
+        406,
+        407
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e08",
+      "start_seconds": 404,
+      "end_seconds": 412,
+      "kind": "environment",
+      "description": "The location banner 'THE BREACH / OLD RUSSIA, EARTH' fades in at the lower left at 404, is fully visible from 405 to 411, and fades out by 412.",
+      "evidence_frames": [
+        404,
+        405,
+        406,
+        407,
+        408,
+        409,
+        410,
+        411,
+        412
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "When the banner appears isn't necessarily when a native bubble transition happened."
+      ]
+    },
+    {
+      "id": "e09",
+      "start_seconds": 403,
+      "end_seconds": 409,
+      "kind": "movement",
+      "description": "The player crosses a dark catwalk toward a lit metal staircase, climbs it, and comes up beside riveted wall panels with X-bracing.",
+      "evidence_frames": [
+        403,
+        404,
+        405,
+        406,
+        407,
+        408,
+        409
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e10",
+      "start_seconds": 406,
+      "end_seconds": 409,
+      "kind": "enemy_appearance",
+      "description": "A red contact wedge shows at the top (forward) edge of the radar. No enemy model is visible in view.",
+      "evidence_frames": [
+        406,
+        407,
+        408,
+        409
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "This is a radar contact, not a confirmed spawn. The enemy's identity and position are unknown, and it may be the scripted 'above us' Fallen."
+      ]
+    },
+    {
+      "id": "e11",
+      "start_seconds": 410,
+      "end_seconds": 412,
+      "kind": "environment",
+      "description": "At the top of a short flight of stairs there is a glowing red lantern or candle on a grated floor, with red horizontal light streaks crossing the view. The player then walks onto an open, dark grated platform with railings and a single orange light in the distance.",
+      "evidence_frames": [
+        410,
+        411,
+        412
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The red streaks could be a lens or light effect, not enemies."
+      ]
+    },
+    {
+      "id": "e12",
+      "start_seconds": 412,
+      "end_seconds": 413,
+      "kind": "objective",
+      "description": "The waypoint diamond sits over the railing of the dark platform. At 413 a blue Ghost glow appears at the left edge of the screen.",
+      "evidence_frames": [
+        412,
+        413
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e13",
+      "start_seconds": 413,
+      "end_seconds": 426,
+      "kind": "cinematic",
+      "description": "The Ghost appears as a glowing blue light and hovers in front of the player near the railing, with blue lens streaks. It then drifts toward and up along a large red diagonal pipe and a girder truss. The player seems to keep camera control: the view pans across the truss, pipe and a lit candle on the platform at 421. By 426 the Ghost light is moving up and away toward the upper-left scaffolding.",
+      "evidence_frames": [
+        413,
+        414,
+        415,
+        416,
+        417,
+        418,
+        419,
+        420,
+        421,
+        422,
+        423,
+        424,
+        425,
+        426
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "It is unclear whether this is a scripted Ghost performance or player-free camera. The view changes between frames, which suggests player control."
+      ]
+    },
+    {
+      "id": "e14",
+      "start_seconds": 414,
+      "end_seconds": 422,
+      "kind": "dialogue_subtitle",
+      "description": "A Ghost subtitle says the Fallen thrive in the dark and they need more light, and the Ghost will see what it can do. At 422 this subtitle fades while the next one appears.",
+      "evidence_frames": [
+        414,
+        416,
+        418,
+        420,
+        421,
+        422
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e15",
+      "start_seconds": 422,
+      "end_seconds": 431,
+      "kind": "dialogue_subtitle",
+      "description": "A Ghost subtitle grumbles about another hardened military system and centuries of entropy working against it. This implies the Ghost is trying to restore power.",
+      "evidence_frames": [
+        422,
+        423,
+        425,
+        427,
+        429,
+        431
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The power-restoring intent comes from the subtitle meaning, not from any visible device interaction."
+      ]
+    },
+    {
+      "id": "e16",
+      "start_seconds": 427,
+      "end_seconds": 432,
+      "kind": "waiting",
+      "description": "With the Ghost gone, the player looks around the dark platform. Only railings, a grated floor, a candle and small points of light are visible. The GHOST speaker tag disappears around 430\u2013432.",
+      "evidence_frames": [
+        427,
+        428,
+        429,
+        430,
+        431,
+        432
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Small movement can't be told apart from just looking around."
+      ]
+    },
+    {
+      "id": "e17",
+      "start_seconds": 433,
+      "end_seconds": 435,
+      "kind": "environment",
+      "description": "The area lights up. Shafts of blue-white light show a huge hall of slanted pink/red pipes and green trusses. At 434 a string of warm lamps on a gantry is visible. The flashlight vignette is gone by 436.",
+      "evidence_frames": [
+        432,
+        433,
+        434,
+        435,
+        436
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "Lights 'turning on' is inferred from the jump in brightness between 432 and 433\u2013434. It could also be the camera turning toward an already-lit area. There is no audio to confirm a power-up cue."
+      ]
+    },
+    {
+      "id": "e18",
+      "start_seconds": 436,
+      "end_seconds": 437,
+      "kind": "dialogue_subtitle",
+      "description": "A Ghost subtitle warns that they are coming for the player. The player is looking across the now-lit hall.",
+      "evidence_frames": [
+        436,
+        437
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "No enemy is visible in these frames."
+      ]
+    },
+    {
+      "id": "e19",
+      "start_seconds": 438,
+      "end_seconds": 441,
+      "kind": "cinematic",
+      "description": "The blue Ghost light moves down past a green truss pillar to a lit opening or window at floor level and hovers beside a grey metal crate surrounded by scrap. From 439 to 442 a red contact wedge is on the left side of the radar.",
+      "evidence_frames": [
+        438,
+        439,
+        440,
+        441
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The red radar contact is unidentified and not seen in view."
+      ]
+    },
+    {
+      "id": "e20",
+      "start_seconds": 440,
+      "end_seconds": 442,
+      "kind": "dialogue_subtitle",
+      "description": "A Ghost subtitle says it has found a rifle and tells the player to grab it.",
+      "evidence_frames": [
+        440,
+        441,
+        442
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e21",
+      "start_seconds": 441,
+      "end_seconds": 443,
+      "kind": "objective",
+      "description": "The objective changes to 'GRAB THE RIFLE'. It fades in at 441 and is fully shown at 442\u2013443. The player walks up to the grey crate.",
+      "evidence_frames": [
+        441,
+        442,
+        443
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e22",
+      "start_seconds": 444,
+      "end_seconds": 447,
+      "kind": "interaction",
+      "description": "The player is at the opened crate. The weapon HUD appears (primary icon, 25 rounds, 184 in reserve). At 445 the rifle materialises with a white wireframe effect and a 'Khvostov 7G-02' pickup notice shows at the upper right. The Ghost light is visible at 444. The objective text disappears after 444.",
+      "evidence_frames": [
+        443,
+        444,
+        445,
+        446,
+        447
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "No button prompt is visible, so the pickup method (prompt or automatic proximity) is unconfirmed. The pickup moment is inferred from the HUD appearing between 443 and 444."
+      ]
+    },
+    {
+      "id": "e23",
+      "start_seconds": 448,
+      "end_seconds": 455,
+      "kind": "objective",
+      "description": "The objective changes to 'FIGHT THROUGH THE WALL', with a waypoint diamond at the end of a long corridor.",
+      "evidence_frames": [
+        448,
+        449,
+        450,
+        451,
+        452,
+        453,
+        454,
+        455
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e24",
+      "start_seconds": 448,
+      "end_seconds": 451,
+      "kind": "combat",
+      "description": "Orange tracer or muzzle fire comes toward the player from far down the corridor. The player advances while aiming down sights. A Ghost subtitle says it hopes the player knows how to use that thing.",
+      "evidence_frames": [
+        448,
+        449,
+        450,
+        451
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "Who is shooting is never seen clearly. The fire could also be environmental sparks."
+      ]
+    },
+    {
+      "id": "e25",
+      "start_seconds": 452,
+      "end_seconds": 454,
+      "kind": "dialogue_subtitle",
+      "description": "A Ghost subtitle tells the player to keep their eyes forward and watch the tracker (radar). The player pushes down a smoky corridor past white barricade panels and X-braced supports.",
+      "evidence_frames": [
+        452,
+        453,
+        454
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e26",
+      "start_seconds": 457,
+      "end_seconds": 463,
+      "kind": "combat",
+      "description": "In a corridor full of hanging root-like cables with a valve wheel on the right wall, a red radar contact shows at 457. The player fights at least one Dreg (its name plate is readable at 458 and 461) and other Fallen. One name plate is unreadable at 460, and another at 462 may read 'Vandal'. Ammo drops from 25 to 8, and a melee or weapon swing shows at 463.",
+      "evidence_frames": [
+        457,
+        458,
+        459,
+        460,
+        461,
+        462,
+        463
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Exact enemy count and types are uncertain. Only the 'Dreg' name plates are clearly readable.",
+        "Whether every enemy in the group died can't be confirmed."
+      ]
+    },
+    {
+      "id": "e27",
+      "start_seconds": 461,
+      "end_seconds": 471,
+      "kind": "environment",
+      "description": "A white horizontal bar appears at the top centre of the HUD from 461 to about 471. Score or XP-like numbers (+55, +105, +132) appear at the lower right. Ammo reserve goes up from 184 to 266 at 464 and to 293 by 465.",
+      "evidence_frames": [
+        461,
+        462,
+        464,
+        465,
+        466,
+        468,
+        470,
+        471
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "What the white bar means (progress, experience or something else) is unknown.",
+        "Reserve increases suggest ammo pickups, but the pickup isn't visible."
+      ]
+    },
+    {
+      "id": "e28",
+      "start_seconds": 464,
+      "end_seconds": 469,
+      "kind": "movement",
+      "description": "After the fight the player reloads, then moves on past the debris-covered barricade. They pass a teal-and-orange striped wall and a caged booth, then a row of yellow pressurised tanks.",
+      "evidence_frames": [
+        464,
+        465,
+        466,
+        467,
+        468,
+        469
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e29",
+      "start_seconds": 470,
+      "end_seconds": 473,
+      "kind": "combat",
+      "description": "A glowing figure, possibly an enemy, is visible beside a box at 470. At 472 the player does a melee strike up close, with a '101' damage number. At 473 a +20 reward appears.",
+      "evidence_frames": [
+        470,
+        471,
+        472,
+        473
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The target of the melee isn't clearly visible, and it is unclear whether it was a kill."
+      ]
+    },
+    {
+      "id": "e30",
+      "start_seconds": 474,
+      "end_seconds": 479,
+      "kind": "movement",
+      "description": "The player crosses a wide, smoky hall with green truss girders, grated floors, debris and boxes, then enters a lower room with yellow-blue painted floors and a stack of crates.",
+      "evidence_frames": [
+        474,
+        475,
+        476,
+        477,
+        478,
+        479
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e31",
+      "start_seconds": 480,
+      "end_seconds": 489,
+      "kind": "combat",
+      "description": "A red contact shows on the radar at 480. Around stacked yellow/orange crates and sparking cables, the player shoots Dregs (name plates readable at 481 and 483). A Fallen body lies on the floor by 487. At 489 the player fires at another named enemy, which may be a Vandal, with only 1 round left in the magazine.",
+      "evidence_frames": [
+        480,
+        481,
+        482,
+        483,
+        484,
+        485,
+        486,
+        487,
+        488,
+        489
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Enemy count is unknown. The name at 489 is not legible."
+      ]
+    },
+    {
+      "id": "e32",
+      "start_seconds": 490,
+      "end_seconds": 492,
+      "kind": "combat",
+      "description": "The player throws a blue arcing grenade (51 damage number shown), then reloads to 25 rounds with 258 in reserve. A body lies near a rubble pile at 492, and a +35 reward appears.",
+      "evidence_frames": [
+        490,
+        491,
+        492
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e33",
+      "start_seconds": 493,
+      "end_seconds": 497,
+      "kind": "dialogue_subtitle",
+      "description": "A Ghost subtitle says there's more ahead and tells the player to keep it up. The player moves past small huts and onto a long railed catwalk heading toward a lit tunnel draped in red cloth.",
+      "evidence_frames": [
+        493,
+        494,
+        495,
+        496,
+        497
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e34",
+      "start_seconds": 498,
+      "end_seconds": 501,
+      "kind": "movement",
+      "description": "The player continues along the catwalk under red Fallen-style banners to a landing. A Fallen loot cache sits on the platform ahead at 501.",
+      "evidence_frames": [
+        498,
+        499,
+        500,
+        501
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e35",
+      "start_seconds": 502,
+      "end_seconds": 504,
+      "kind": "dialogue_subtitle",
+      "description": "A Ghost subtitle identifies a loot cache and suggests seeing what's inside. A 'Collect Loot' button prompt is shown on the cache at 503\u2013504. The cache is decorated with skulls on poles, and a graffiti-covered room lies beyond.",
+      "evidence_frames": [
+        502,
+        503,
+        504
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The prompt doesn't by itself prove an interaction. The opening at 505 supports one."
+      ]
+    },
+    {
+      "id": "e36",
+      "start_seconds": 505,
+      "end_seconds": 509,
+      "kind": "interaction",
+      "description": "The cache opens with a blue-white burst. A +53 currency gain and a 'Preacher Mk. 20' item notice appear. The HUD then shows a second weapon slot. The player loads shells into a shotgun (circular reticle) at 507\u2013509 and turns right toward the barred side of the room at 509.",
+      "evidence_frames": [
+        505,
+        506,
+        507,
+        508,
+        509
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "Whether the shotgun was equipped automatically or by the player isn't visible."
+      ]
+    }
+  ],
+  "movement": [
+    {
+      "start_seconds": 390,
+      "end_seconds": 398,
+      "description": "From the bottom of a stair with a fallen green door, the player goes up through dim stairwells and masonry corridors into the wall structure.",
+      "region": "Inside the wall (approach to the Breach)",
+      "map_bubble": null,
+      "feature_ids": [
+        "G069",
+        "G104",
+        "G107"
+      ],
+      "controller_ids": [
+        "3c2f5ed5:29:46"
+      ],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        390,
+        391,
+        392,
+        393,
+        394,
+        395,
+        396,
+        397,
+        398
+      ],
+      "uncertainty": [
+        "The tv_in_wall (G069, map 14), tv_in_wall_2 (G104, map -1) and tv_music_in_wall (G107, map -1) volumes are only candidates by name and sequence. No visible feature registers them.",
+        "The map bubble during these frames can't be resolved (map 14 or map 3)."
+      ]
+    },
+    {
+      "start_seconds": 399,
+      "end_seconds": 409,
+      "description": "The player crosses an orange-lit catwalk under tilted lattice windows, then walks in flashlight darkness to a lit staircase and climbs beside X-braced riveted panels. The 'THE BREACH' banner shows during this stretch.",
+      "region": "The Breach (HUD banner)",
+      "map_bubble": 3,
+      "feature_ids": [
+        "G089",
+        "G090",
+        "G019",
+        "G011"
+      ],
+      "controller_ids": [
+        "3c2f5ed5:29:47",
+        "fc0e45a3:29:122",
+        "fc0e45a3:29:102",
+        "fc0e45a3:55:194"
+      ],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        399,
+        400,
+        401,
+        403,
+        404,
+        405,
+        406,
+        407,
+        408,
+        409
+      ],
+      "uncertainty": [
+        "Map bubble 3 is inferred from the Breach banner and the Breach-named controllers being scoped to bubble 3. It isn't registered from any visible feature.",
+        "tv_flashlight (G090, x\u2248346\u2013384) is a name-based candidate for the onset of the flashlight vignette (~402). tv_fallen_above (G089) and tv_nux_first_fallen_wall_climb (G019) are candidates for the 'right above us' warning. The order along x is consistent with the observed sequence, but this is not proof."
+      ]
+    },
+    {
+      "start_seconds": 410,
+      "end_seconds": 432,
+      "description": "At the top of the stairs (red lantern), the player steps onto a dark grated platform with railings, stops near the waypoint while the Ghost manifests and flies up along the red pipe, and waits or looks around in the dark.",
+      "region": "The Breach: dark platform near the 'Find a weapon' waypoint",
+      "map_bubble": 3,
+      "feature_ids": [
+        "G064",
+        "G055",
+        "G016",
+        "G017",
+        "G068",
+        "G061"
+      ],
+      "controller_ids": [
+        "992bb471:29:34",
+        "992bb471:32:7",
+        "fc0e45a3:29:120",
+        "fc0e45a3:29:121",
+        "992bb471:29:37",
+        "992bb471:6:10"
+      ],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        410,
+        411,
+        412,
+        413,
+        414,
+        420,
+        421,
+        426,
+        427,
+        430,
+        432
+      ],
+      "uncertainty": [
+        "Candidates: the obj_investigate_wall trigger (G064, x 385\u2013400, y \u2212787\u2026\u2212772) and nav point G055 (392.1, \u2212773.4, 17.3); tv_nux_ghost_light_up_start/continue (G016/G017); and pf_104a_pwr._trigger (G068, map \u22121, unresolved scope). They are clustered around x\u2248388\u2013400. This is a name/sequence association only, and the player's position inside them isn't measured."
+      ]
+    },
+    {
+      "start_seconds": 433,
+      "end_seconds": 447,
+      "description": "The hall lights up. The player turns toward a floor-level lit opening, follows the Ghost light to a grey crate amid scrap, and picks up the Khvostov rifle there.",
+      "region": "The Breach: weapon crate",
+      "map_bubble": 3,
+      "feature_ids": [
+        "G020",
+        "G070",
+        "G056",
+        "G111",
+        "G088"
+      ],
+      "controller_ids": [
+        "fc0e45a3:28:123",
+        "992bb471:29:35",
+        "992bb471:32:11",
+        "992bb471:4:6"
+      ],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        433,
+        434,
+        438,
+        439,
+        440,
+        441,
+        442,
+        443,
+        444,
+        445
+      ],
+      "uncertainty": [
+        "o_weapon (G111, 410.6, \u2212794.4, 17.7) lies inside the obj_get_weapon trigger (G070) and near nav point G056. The visible crate pickup is strongly consistent with this, but the crate isn't registered to that origin.",
+        "pm_nux_ghost_light_up_fly_to_gun (G020 volume, no controller link in map data; occupancy monitor fc0e45a3:28:123) matches the Ghost flying to the crate by name only."
+      ]
+    },
+    {
+      "start_seconds": 448,
+      "end_seconds": 464,
+      "description": "With 'Fight through the wall' active, the player advances down a long corridor toward the waypoint under incoming fire. They pass white barricade panels and X-braces, then fight in the cable-draped corridor with the valve wheel.",
+      "region": "The Breach: first corridor fight",
+      "map_bubble": 3,
+      "feature_ids": [
+        "G079",
+        "G091",
+        "G000",
+        "G002"
+      ],
+      "controller_ids": [
+        "3c2f5ed5:29:48",
+        "fc0e45a3:29:108",
+        "fc0e45a3:29:109",
+        "3c2f5ed5:5:40",
+        "3c2f5ed5:5:38"
+      ],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        448,
+        450,
+        452,
+        454,
+        456,
+        458,
+        461,
+        463,
+        464
+      ],
+      "uncertainty": [
+        "ap_ambush_hallway (G079, 424.1, \u2212814.4, 17.5), tv_fallen_around_corner (G091) and tv_fallen_1b_spawn/b_spawn (G000/G002) sit along a y\u2248\u2212811\u2026\u2212823 corridor eastward from the weapon. They are candidates by name and order, not registered."
+      ]
+    },
+    {
+      "start_seconds": 464,
+      "end_seconds": 479,
+      "description": "The player passes the debris-strewn barricade, the teal/orange striped wall, the caged booth and the yellow tank bank, then crosses the large green-truss smoky hall into a lower room with painted floors and stacked crates.",
+      "region": "The Breach: tank corridor to the truss hall",
+      "map_bubble": 3,
+      "feature_ids": [
+        "G003",
+        "G004",
+        "G085",
+        "G014"
+      ],
+      "controller_ids": [
+        "fc0e45a3:29:110",
+        "fc0e45a3:29:111",
+        "3c2f5ed5:29:58",
+        "fc0e45a3:29:118"
+      ],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        465,
+        467,
+        469,
+        470,
+        472,
+        474,
+        476,
+        478,
+        479
+      ],
+      "uncertainty": [
+        "tv_fallen_c_spawn (G003, x 460\u2013472) and tv_fallen_melee/_nux (G004/G085, x 483\u2013500) are candidates. The melee at 472 lines up suggestively with 'melee' names, but this isn't established."
+      ]
+    },
+    {
+      "start_seconds": 480,
+      "end_seconds": 492,
+      "description": "The firefight around the stacked crates, sparking cables and a radio-like console in a high-ceilinged room with green girders.",
+      "region": "The Breach: crate room fight",
+      "map_bubble": 3,
+      "feature_ids": [
+        "G005",
+        "G083"
+      ],
+      "controller_ids": [
+        "fc0e45a3:29:112",
+        "3c2f5ed5:29:56"
+      ],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        480,
+        483,
+        486,
+        487,
+        489,
+        490,
+        492
+      ],
+      "uncertainty": [
+        "tv_fallen_arena_spawn and its _nux variant (G005/G083, x 501\u2013520, y \u2212824\u2026\u2212812) are name-level candidates only."
+      ]
+    },
+    {
+      "start_seconds": 493,
+      "end_seconds": 509,
+      "description": "The player moves past small huts and onto a long railed catwalk into a red-banner tunnel, to a landing with a Fallen loot cache, which they open. They end facing the cache area and turning right.",
+      "region": "The Breach: catwalk to the loot cache",
+      "map_bubble": 3,
+      "feature_ids": [
+        "G092",
+        "G006",
+        "G093",
+        "G119"
+      ],
+      "controller_ids": [
+        "fc0e45a3:29:113",
+        "fc0e45a3:4:7"
+      ],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        493,
+        495,
+        497,
+        499,
+        501,
+        502,
+        503,
+        505,
+        509
+      ],
+      "uncertainty": [
+        "tv_halfway (G092), tv_bridge (G006, pt_bridge) and tv_lootcache (G093) are candidates. o_chest_primary_weapon (G119, 534.9, \u2212736.8, 16.5) is a name-level candidate for the visible cache, but it yielded a shotgun (Preacher), which conflicts with the 'primary weapon' name.",
+        "The catwalk can't be registered to any volume."
+      ]
+    }
+  ],
+  "causal_hypotheses": [
+    {
+      "effect_event_ids": [
+        "e05"
+      ],
+      "candidate_cause": "The obj_investigate_wall player objective (992bb471:32:7) or obj_get_weapon (992bb471:32:11) is activated after the 'find a weapon' subtitle, or by its incoming sequence, as the player enters the Breach interior.",
+      "cause_event_ids": [
+        "e03"
+      ],
+      "evidence_frames": [
+        396,
+        401
+      ],
+      "feature_ids": [
+        "G055",
+        "G064",
+        "G056"
+      ],
+      "controller_ids": [
+        "992bb471:32:7",
+        "992bb471:5:8",
+        "992bb471:32:11"
+      ],
+      "support": "static_supported",
+      "confidence": "low",
+      "alternatives": [
+        "The objective was armed earlier, and only the HUD display was delayed until after the dialogue.",
+        "'FIND A WEAPON' corresponds to obj_get_weapon, and the later 'GRAB THE RIFLE' is a sub-step."
+      ],
+      "needed_to_discriminate": "Objective string bindings for the 992bb471 player_objective controllers, plus the configured incoming-sequence timing."
+    },
+    {
+      "effect_event_ids": [
+        "e06"
+      ],
+      "candidate_cause": "The player enters the tv_flashlight volume (G090), which forces the flashlight/darkness state.",
+      "cause_event_ids": [
+        "e04"
+      ],
+      "evidence_frames": [
+        401,
+        402,
+        403
+      ],
+      "feature_ids": [
+        "G090"
+      ],
+      "controller_ids": [],
+      "support": "unresolved",
+      "confidence": "low",
+      "alternatives": [
+        "Automatic flashlight driven by ambient light level.",
+        "A sequence triggered by the obj_investigate_wall incoming sequence."
+      ],
+      "needed_to_discriminate": "A controller linked to G090 (none is listed in map \u22121), and a player position registration at about 402."
+    },
+    {
+      "effect_event_ids": [
+        "e07",
+        "e10"
+      ],
+      "candidate_cause": "pt_fallen_above (3c2f5ed5:29:47 via G089) runs seq_fallen_above (3c2f5ed5:5:36), giving the warning and possibly the Fallen moving at ap_fallen_above (G076). Alternatively, pt_nux_first_fallen_wall_climb (fc0e45a3:29:122, G019).",
+      "cause_event_ids": [
+        "e04"
+      ],
+      "evidence_frames": [
+        403,
+        404,
+        406,
+        407
+      ],
+      "feature_ids": [
+        "G089",
+        "G076",
+        "G019"
+      ],
+      "controller_ids": [
+        "3c2f5ed5:29:47",
+        "3c2f5ed5:5:36",
+        "fc0e45a3:29:122"
+      ],
+      "support": "static_supported",
+      "confidence": "low",
+      "alternatives": [
+        "A timed dialogue sequence (seq_d_o1_*) chained from the previous line.",
+        "The radar contact is an unrelated pre-placed actor."
+      ],
+      "needed_to_discriminate": "Dialogue line bindings for seq_d_o1_* and seq_fallen_above, and the player's x at about 403 compared with G089 (x 327\u2013342) and G019 (x 372\u2013390)."
+    },
+    {
+      "effect_event_ids": [
+        "e13",
+        "e14",
+        "e15"
+      ],
+      "candidate_cause": "The player reaches the obj_investigate_wall trigger (G064) and/or tv_nux_ghost_light_up_start (G016). This runs the nux_ghost performance (fc0e45a3:40:125) and the investigate_wall completion sequence, and the Ghost manifests and goes to find power.",
+      "cause_event_ids": [
+        "e12"
+      ],
+      "evidence_frames": [
+        412,
+        413,
+        414,
+        421,
+        426
+      ],
+      "feature_ids": [
+        "G064",
+        "G016",
+        "G017",
+        "G055"
+      ],
+      "controller_ids": [
+        "992bb471:29:34",
+        "992bb471:5:9",
+        "fc0e45a3:29:120",
+        "fc0e45a3:29:121",
+        "fc0e45a3:40:125",
+        "fc0e45a3:1:94"
+      ],
+      "support": "static_supported",
+      "confidence": "medium",
+      "alternatives": [
+        "The Ghost appearance is chained on a timer after the objective, not tied to a volume."
+      ],
+      "needed_to_discriminate": "Trigger-to-sequence edges for pt_nux_ghost_light_up_start/continue, and the player's position at about 412\u2013413."
+    },
+    {
+      "effect_event_ids": [
+        "e17",
+        "e18"
+      ],
+      "candidate_cause": "The pf_104a_pwr player trigger (992bb471:29:37 via G068, map \u22121) runs the pf_104a_pwr cinematic (992bb471:6:10), which restores the lights (o_breach_gating_lights G116 / ho_ghostlight fc0e45a3:24:101), followed by the 'coming for us' line.",
+      "cause_event_ids": [
+        "e13",
+        "e16"
+      ],
+      "evidence_frames": [
+        432,
+        433,
+        434,
+        436
+      ],
+      "feature_ids": [
+        "G068",
+        "G116"
+      ],
+      "controller_ids": [
+        "992bb471:29:37",
+        "992bb471:6:10",
+        "fc0e45a3:24:101",
+        "fc0e45a3:33:124"
+      ],
+      "support": "static_supported",
+      "confidence": "low",
+      "alternatives": [
+        "A timed Ghost sequence after the dialogue ends, with no player volume involved.",
+        "Only the camera moved toward an already-lit area (no lighting change)."
+      ],
+      "needed_to_discriminate": "Clarify how the pf_104a_pwr cinematic was consumed and its duration, check whether the lighting change happens in a continuous video (higher fps), and get the player position relative to G068 (x 388\u2013393)."
+    },
+    {
+      "effect_event_ids": [
+        "e19",
+        "e20",
+        "e21"
+      ],
+      "candidate_cause": "The occupancy monitor pm_nux_ghost_light_up_fly_to_gun (fc0e45a3:28:123, volume G020) moves the Ghost to the weapon, and the obj_get_weapon objective (992bb471:32:11) shows 'GRAB THE RIFLE'.",
+      "cause_event_ids": [
+        "e17"
+      ],
+      "evidence_frames": [
+        438,
+        440,
+        441,
+        442
+      ],
+      "feature_ids": [
+        "G020",
+        "G056",
+        "G111"
+      ],
+      "controller_ids": [
+        "fc0e45a3:28:123",
+        "992bb471:32:11",
+        "992bb471:5:12"
+      ],
+      "support": "static_supported",
+      "confidence": "medium",
+      "alternatives": [
+        "The fly-to-gun is a timed continuation of the power-up sequence."
+      ],
+      "needed_to_discriminate": "The occupancy monitor's configuration (target volume and condition) and the objective string bindings."
+    },
+    {
+      "effect_event_ids": [
+        "e22",
+        "e23"
+      ],
+      "candidate_cause": "Picking up o_weapon (992bb471:4:6, G111) within the obj_get_weapon trigger (G070) completes obj_get_weapon (completion sequence 992bb471:5:13). That leads to the next objective, 'FIGHT THROUGH THE WALL', possibly cosmo_m0_phase01b_breach.obj_goto_graveyard (992bb471:32:14).",
+      "cause_event_ids": [
+        "e21"
+      ],
+      "evidence_frames": [
+        443,
+        444,
+        445,
+        448
+      ],
+      "feature_ids": [
+        "G070",
+        "G111",
+        "G072",
+        "G058"
+      ],
+      "controller_ids": [
+        "992bb471:29:35",
+        "992bb471:4:6",
+        "992bb471:5:13",
+        "992bb471:32:14"
+      ],
+      "support": "static_supported",
+      "confidence": "medium",
+      "alternatives": [
+        "'Fight through the wall' is a different, unlisted objective, and obj_goto_graveyard comes later.",
+        "Completion is driven by entering the trigger volume rather than by the pickup."
+      ],
+      "needed_to_discriminate": "Objective text bindings for 992bb471:32:14, and whether the completion of 32:11 depends on the object-use event or on trigger occupancy."
+    },
+    {
+      "effect_event_ids": [
+        "e24",
+        "e26"
+      ],
+      "candidate_cause": "After the weapon pickup, Fallen squads (e.g. sq_fallen_1c fc0e45a3:1:56, sq_fallen_2 fc0e45a3:1:58) are spawned or activated by pt_fallen_around_corner (3c2f5ed5:29:48), pt_fallen_1b_spawn (fc0e45a3:29:108) or pt_fallen_b_spawn (fc0e45a3:29:109). seq_ambush_hallway (3c2f5ed5:5:40) at ap_ambush_hallway (G079) is another candidate.",
+      "cause_event_ids": [
+        "e22",
+        "e23"
+      ],
+      "evidence_frames": [
+        448,
+        450,
+        457,
+        458,
+        461
+      ],
+      "feature_ids": [
+        "G091",
+        "G000",
+        "G002",
+        "G079",
+        "G078"
+      ],
+      "controller_ids": [
+        "3c2f5ed5:29:48",
+        "fc0e45a3:29:108",
+        "fc0e45a3:29:109",
+        "3c2f5ed5:5:40",
+        "3c2f5ed5:5:38",
+        "fc0e45a3:1:56",
+        "fc0e45a3:1:58"
+      ],
+      "support": "static_supported",
+      "confidence": "low",
+      "alternatives": [
+        "These enemies were pre-spawned (e.g. the earlier radar contacts at 406\u2013409 and 439\u2013442) and only came into view.",
+        "Spawning is gated by the objective change, not by a volume."
+      ],
+      "needed_to_discriminate": "Squad-to-trigger edges in the encounter graph, actor spawn records (ideally native telemetry), and the player's position when the first shots are fired."
+    },
+    {
+      "effect_event_ids": [
+        "e29",
+        "e31",
+        "e32"
+      ],
+      "candidate_cause": "The player advances east through pt_fallen_c_spawn (fc0e45a3:29:110), pt_fallen_melee (fc0e45a3:29:111) or the _nux variant (3c2f5ed5:29:58), then pt_fallen_arena_spawn (fc0e45a3:29:112) or the _nux variant (3c2f5ed5:29:56). This activates the later Dreg/Vandal groups.",
+      "cause_event_ids": [
+        "e28",
+        "e30"
+      ],
+      "evidence_frames": [
+        470,
+        472,
+        480,
+        481,
+        487,
+        489
+      ],
+      "feature_ids": [
+        "G003",
+        "G004",
+        "G085",
+        "G005",
+        "G083"
+      ],
+      "controller_ids": [
+        "fc0e45a3:29:110",
+        "fc0e45a3:29:111",
+        "3c2f5ed5:29:58",
+        "fc0e45a3:29:112",
+        "3c2f5ed5:29:56"
+      ],
+      "support": "static_supported",
+      "confidence": "low",
+      "alternatives": [
+        "One continuous wave with spaced-out actors, not separate triggered groups."
+      ],
+      "needed_to_discriminate": "Trigger-to-squad edges and the player's x/y at about 470 and 480."
+    },
+    {
+      "effect_event_ids": [
+        "e33"
+      ],
+      "candidate_cause": "The 'more ahead' line is played by a dialogue sequence (seq_d_o2_*) when the crate-room group is cleared, or on entering tv_halfway (G092) or tv_bridge (G006 / pt_bridge fc0e45a3:29:113).",
+      "cause_event_ids": [
+        "e32"
+      ],
+      "evidence_frames": [
+        492,
+        493
+      ],
+      "feature_ids": [
+        "G092",
+        "G006"
+      ],
+      "controller_ids": [
+        "fc0e45a3:29:113"
+      ],
+      "support": "unresolved",
+      "confidence": "low",
+      "alternatives": [
+        "A squad-death (ai_objective obj_breach_fallen01 fc0e45a3:3:20) completion callback."
+      ],
+      "needed_to_discriminate": "Dialogue line bindings for the seq_d_o2_* sequences and their trigger sources."
+    },
+    {
+      "effect_event_ids": [
+        "e35",
+        "e36"
+      ],
+      "candidate_cause": "The player approaches the loot cache. tv_lootcache (G093) or proximity to o_chest_primary_weapon (fc0e45a3:4:7, G119) prompts the Ghost line, and the player interacts to collect the loot (a Preacher Mk. 20 shotgun).",
+      "cause_event_ids": [
+        "e34"
+      ],
+      "evidence_frames": [
+        501,
+        502,
+        503,
+        504,
+        505,
+        506
+      ],
+      "feature_ids": [
+        "G093",
+        "G119"
+      ],
+      "controller_ids": [
+        "fc0e45a3:4:7"
+      ],
+      "support": "static_supported",
+      "confidence": "medium",
+      "alternatives": [
+        "The Ghost line is set off by line of sight or a timer, not the volume.",
+        "The visible cache isn't G119."
+      ],
+      "needed_to_discriminate": "G093's controller link (none listed), the chest's loot table, and the player's position at about 502."
+    }
+  ],
+  "coverage": {
+    "frames_inspected": [
+      390,
+      391,
+      392,
+      393,
+      394,
+      395,
+      396,
+      397,
+      398,
+      399,
+      400,
+      401,
+      402,
+      403,
+      404,
+      405,
+      406,
+      407,
+      408,
+      409,
+      410,
+      411,
+      412,
+      413,
+      414,
+      415,
+      416,
+      417,
+      418,
+      419,
+      420,
+      421,
+      422,
+      423,
+      424,
+      425,
+      426,
+      427,
+      428,
+      429,
+      430,
+      431,
+      432,
+      433,
+      434,
+      435,
+      436,
+      437,
+      438,
+      439,
+      440,
+      441,
+      442,
+      443,
+      444,
+      445,
+      446,
+      447,
+      448,
+      449,
+      450,
+      451,
+      452,
+      453,
+      454,
+      455,
+      456,
+      457,
+      458,
+      459,
+      460,
+      461,
+      462,
+      463,
+      464,
+      465,
+      466,
+      467,
+      468,
+      469,
+      470,
+      471,
+      472,
+      473,
+      474,
+      475,
+      476,
+      477,
+      478,
+      479,
+      480,
+      481,
+      482,
+      483,
+      484,
+      485,
+      486,
+      487,
+      488,
+      489,
+      490,
+      491,
+      492,
+      493,
+      494,
+      495,
+      496,
+      497,
+      498,
+      499,
+      500,
+      501,
+      502,
+      503,
+      504,
+      505,
+      506,
+      507,
+      508,
+      509
+    ],
+    "unseen_intervals": [
+      "All sub-second activity between the 1 fps samples (390\u2013509), especially the fast combat at 448\u2013492 and the lighting change at 432\u2013434.",
+      "Anything before 390 or after 509."
+    ],
+    "audio_available": false,
+    "limitations": [
+      "No audio: music cues (seq_m_cue1/2), SFX and spoken lines can't be verified. Only the displayed subtitles are confirmed.",
+      "Small HUD text (enemy names at 460, 462 and 489, and reward numbers) is blurry at this resolution.",
+      "Geometry is numeric only. There is no camera registration, so all feature associations are name/order based and player_xyz stays null.",
+      "Map \u22121 records (G068, G076, G079, G089\u2013G091, G104, G107) have unresolved scope."
+    ]
+  },
+  "last_location": {
+    "time_seconds": 509,
+    "region": "The Breach: landing with the opened Fallen loot cache at the end of the red-banner catwalk",
+    "map_bubble": 3,
+    "visible_landmarks": [
+      "opened Fallen loot cache",
+      "skulls on poles",
+      "barred/caged wall section to the right",
+      "graffiti-covered room beyond with a round orange shape",
+      "grated floor",
+      "overhead spotlight"
+    ],
+    "player_xyz": null,
+    "uncertainty": [
+      "The link to tv_lootcache (G093) / o_chest_primary_weapon (G119) is a name-level candidate only.",
+      "Map bubble 3 is inferred from the Breach banner and controller scopes, not registered."
+    ]
+  },
+  "unresolved": [
+    "Which objective controllers the HUD strings 'FIND A WEAPON', 'GRAB THE RIFLE' and 'FIGHT THROUGH THE WALL' map to.",
+    "Whether the brightening at 433\u2013434 is a scripted power-up (pf_104a_pwr cinematic) or just a camera change.",
+    "How the weapon pickup was triggered (use prompt or automatic proximity).",
+    "Identity and spawn timing of the radar contacts at 406\u2013409 and 439\u2013442, compared with the enemies fought at 448\u2013492.",
+    "Enemy names at 460, 462 and 489 (possibly 'Vandal' at 462/489), and whether every member of each group was killed.",
+    "The meaning of the white top-centre HUD bar shown from 461 to 471.",
+    "Why a chest named 'primary_weapon' (G119) would give a Preacher Mk. 20 shotgun, if G119 is the visible cache at all."
+  ]
+}

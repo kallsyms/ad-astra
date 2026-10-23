@@ -1,0 +1,356 @@
+package bap
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+
+	"testing"
+
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/game"
+)
+
+// The complete registered policy, projection and selected writer run below.
+// Gameplay events are admitted decoder-boundary premises, not retail packets
+// or a claim that the client traversed the physical room.
+type darkBeyondAVTrial struct {
+	*retailPresentationTrial
+	serial           int
+	publishedCohorts map[string][2]uint64
+	publishedRoutes  map[string][2]uint64
+}
+
+func newDarkBeyondAVTrial(t *testing.T) *darkBeyondAVTrial {
+	t.Helper()
+	trial := &darkBeyondAVTrial{retailPresentationTrial: newRetailPresentationTrial(t, retailPresentationOptions{
+		Kind: "dark-beyond", Selection: moonDarkBeyondActivity, Scenes: map[int]int32{1: 8, 2: 48},
+	})}
+	trial.activity.startedAt = time.Now()
+	// Original retired488 + playable constructor535 establish this post-intro
+	// boundary. The separate unchanged startup regression runs original554/561/576.
+	if startup := trial.sessions[1].selectedCore.Startup; startup != nil {
+		startup.Complete = true
+	}
+	// Full completion needs the normal persisted launch identity, which the
+	// bounded presentation fixture ordinarily omits.
+	snapshot := trial.activity.game.Snapshot()
+	prior := snapshot.Revision
+	snapshot.ActivityHash = moonDarkBeyondActivity.ActivityHash
+	definition, _ := trial.activity.policy.gameDefinition()
+	definition.ActivityHash = snapshot.ActivityHash
+	launch, err := game.OpenDefinition(t.Context(), trial.activity.id, trial.activity.owner, definition, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	snapshot.DefinitionHash = launch.Snapshot().DefinitionHash
+	snapshot.Revision++
+	encoded, err := json.Marshal(snapshot)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := trial.main.server.Store.CommitGameState(t.Context(), trial.activity.id, prior, encoded, []byte(`{"type":"test.normal-director-launch"}`)); err != nil {
+		t.Fatal(err)
+	}
+	trial.activity.game, err = game.OpenDefinition(t.Context(), trial.activity.id, trial.activity.owner, definition, trial.main.server.Store)
+	if err != nil {
+		t.Fatal(err)
+	}
+	primary := trial.sessions[1]
+	trial.main.resourceActivity.prepare(primary.resourceJoinGeneration, primary.selectedCore.Join.ServiceToken)
+	account, character, err := trial.main.accountProjectionState(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	publishInitialMissionLevelForTest(t, trial.main, account, character)
+	trial.main.outbound = make(chan outboundBatch, 8)
+	trial.main.crypto, trial.main.cryptoReady = newSessionCryptoFromPlaintext(sessionPlaintext()), true
+	ctx, cancel := context.WithCancel(t.Context())
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case batch := <-trial.main.outbound:
+				err := trial.main.writeMessages(batch.messages)
+				if batch.done != nil {
+					batch.done <- err
+				}
+			}
+		}
+	}()
+	t.Cleanup(func() { cancel(); <-done })
+	return trial
+}
+
+func (trial *darkBeyondAVTrial) send(t *testing.T, kind string, values map[string]any) {
+	t.Helper()
+	trial.serial++
+	data := map[string]any{}
+	for key, value := range values {
+		data[key] = value
+	}
+	state := trial.activity.game.Snapshot().State
+	for key, stateKey := range map[string]string{"scene": "scene", "epoch": "sceneEpoch", "observationEpoch": "observationEpoch"} {
+		if _, exists := data[key]; !exists {
+			data[key] = state[stateKey]
+		}
+	}
+	if _, exists := data["sequence"]; !exists {
+		data["sequence"] = trial.serial
+	}
+	trial.activity.mu.Lock()
+	defer trial.activity.mu.Unlock()
+	if err := trial.activity.game.Dispatch(trial.ctx, game.Event{ID: fmt.Sprintf("dark-av/%d", trial.serial), Type: kind, Data: data}); err != nil {
+		t.Fatal(err)
+	}
+	if err := trial.activity.drain(trial.ctx); err != nil && !errors.Is(err, errStoryStreamPending) {
+		t.Fatal(err)
+	}
+}
+
+func (trial *darkBeyondAVTrial) enter(t *testing.T, name string, index int32) {
+	t.Helper()
+	trial.serial++
+	session := trial.sessions[1]
+	core := session.selectedCore
+	session.restorationWire().current = &bubbleReference{Index: index, Ordinal: index, Kind: 1}
+	core.PhaseScenes.observeCurrent(*session.restorationWire().current)
+	if _, err := core.buildDestinationSensorSnapshot(index, true, true); err != nil {
+		t.Fatal(err)
+	}
+	request := startupPlayerSensorRequest(t, NewSelectedAccountRequest(session.serviceToken, SAKind06, nil, 0), core.primaryPlayerSensorKey(), index>>3, uint32(10001+trial.serial), true, true)
+	if _, err := session.destinationCoreSensorFeedback(request); err != nil {
+		t.Fatal(err)
+	}
+	trial.activity.mu.Lock()
+	err := trial.activity.input(trial.ctx, session, request)
+	trial.activity.mu.Unlock()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if trial.activity.game.Snapshot().State["scene"] != name {
+		t.Fatal("fresh Started did not admit source scene", name, trial.activity.game.Snapshot().State)
+	}
+}
+
+func (trial *darkBeyondAVTrial) clear(t *testing.T, name string, counts []int) {
+	t.Helper()
+	trial.send(t, "strike.squad", map[string]any{"name": name, "generation": 1, "authorityGeneration": 1, "quota": counts, "consumedByTemplate": counts})
+}
+
+func (trial *darkBeyondAVTrial) destroy(t *testing.T, name string) {
+	t.Helper()
+	trial.send(t, "strike.actor", map[string]any{"name": name, "generation": 1, "authorityGeneration": 1, "bodyVitality": 14, "retired": false})
+	trial.send(t, "strike.actor.killed", map[string]any{"name": name, "authorityGeneration": 1, "killed": true, "requiresDeathWitness": true, "allowsRetiredDeathWitness": true})
+	trial.send(t, "strike.actor", map[string]any{"name": name, "generation": 1, "authorityGeneration": 1, "bodyVitality": 0, "retired": true})
+}
+
+func (trial *darkBeyondAVTrial) publication(t *testing.T, index int32) (map[string]bool, map[string][]int16) {
+	t.Helper()
+	session := trial.sessions[1]
+	rows, err := session.destinationCoreSensorSnapshot(NewSelectedAccountRequest(session.serviceToken, SAActivityClientRequestRefresh, nil, 0))
+	if err != nil {
+		t.Fatal(err)
+	}
+	messages := selectedAccountResponseBatch(rows)
+	if err := session.writeMessages(messages); err != nil {
+		t.Fatal(err)
+	}
+	if err := trial.record(1, messages); err != nil {
+		t.Fatal(err)
+	}
+	actors, groups := map[string]bool{}, map[string][]int16{}
+	trial.publishedCohorts = map[string][2]uint64{}
+	trial.publishedRoutes = map[string][2]uint64{}
+	scene, err := destinationPackageScene("moon", index)
+	if err != nil {
+		t.Fatal(err)
+	}
+	actorNames := map[StorySensorKey]string{}
+	for _, actor := range darkBeyondFixedActors {
+		if actor.Map != index>>3 {
+			continue
+		}
+		binding, err := scene.sensorNamed(fmt.Sprintf("%08x", actor.Registry), actor.Name, 2)
+		if err != nil {
+			t.Fatal(err)
+		}
+		actorNames[StorySensorKey{actor.Registry, 2, binding.Index}] = actor.ID
+	}
+	for _, message := range messages {
+		row, err := ParseSelectedAccountResponse(message.payload)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if row.RowKind != SASensorAuthUpdate {
+			continue
+		}
+		stream, err := parseSensorInitializationRecords(row.Body)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, record := range stream.Records {
+			if (record.Key.Key != darkBeyondAccelerator && record.Key.Key != darkBeyondTemple) || record.Bits <= 2 {
+				continue
+			}
+			if record.Key.Variant == 2 && actorNames[record.Key] != "" {
+				r := newBubbleReader(record.Data)
+				r.bit()
+				if !r.bit() {
+					actors[actorNames[record.Key]] = false
+					continue
+				}
+				// Read the independently recovered80800868 authority prefix:
+				// optional31-bit generation, biased2/3-bit enums, Enabled.
+				// The existing actor fixture reader validates the whole body.
+				if _, err := readDevilsLairActorAuthority(record.initialSensorRecord); err != nil {
+					t.Fatal(err)
+				}
+				if r.bit() {
+					r.u(31)
+				}
+				r.u(2)
+				r.u(3)
+				actors[actorNames[record.Key]] = r.bit()
+			}
+			if record.Key.Variant == 1 {
+				r := newBubbleReader(record.Data)
+				r.bit()
+				if !r.bit() {
+					continue
+				}
+				fields, err := scanSelectedSchemaState(r, 0x8080071e, -1, 0, true)
+				if err != nil {
+					t.Fatal("independent squad schema scan", err)
+				}
+				if !fields[3].Present {
+					continue
+				}
+				for _, sensor := range scene.Sensors {
+					if sensor.Key == fmt.Sprintf("%08x", record.Key.Key) && sensor.Variant == 1 && sensor.Index == record.Key.Index {
+						groups[sensor.Name] = feedbackSquadCounts(t, record.initialSensorRecord)
+						if fields[5].Present && fields[6].Present {
+							trial.publishedCohorts[sensor.Name] = [2]uint64{fields[5].Value, fields[6].Value}
+						}
+						if fields[12].Present && fields[13].Present {
+							trial.publishedRoutes[sensor.Name] = [2]uint64{fields[12].Value, fields[13].Value}
+						}
+						break
+					}
+				}
+			}
+		}
+	}
+	return actors, groups
+}
+
+const darkBeyondHelper uint32 = 0xd66ce681
+
+func (trial *darkBeyondAVTrial) native(t *testing.T, request SelectedAccountRequest) {
+	t.Helper()
+	s := trial.sessions[1]
+	if err := s.handleSelectedAccount(trial.ctx, Plaintext{Payload: request.Marshal()}); err != nil && !errors.Is(err, errStoryStreamPending) {
+		t.Fatal("native movie input", err)
+	}
+	if err := s.flushSelectedAccountPublication(trial.ctx, s.selectedCore); err != nil && !errors.Is(err, errStoryStreamPending) {
+		t.Fatal(err)
+	}
+}
+
+func (trial *darkBeyondAVTrial) guardianMovie(t *testing.T) {
+	t.Helper()
+	s := trial.sessions[1]
+	join := NewSelectedAccountRequest(s.serviceToken, SAKind06, nil, 0)
+	state := trial.activity.cinematic
+	if state == nil || state.playing || trial.activity.game.Snapshot().State["guardianMovieRetired"] == true {
+		t.Fatal("Guardian movie bypassed its own admission", state)
+	}
+	admit := func(target WorldLoadReference) {
+		trial.native(t, movieCurrentRequest(join, target.Index, target.Hash))
+		trial.native(t, startupPlayerRequest(t, join, target.Index>>3, 1, true, true))
+		trial.native(t, startupLoadRequest(join, 3, target))
+		trial.native(t, startupLoadRequest(join, 0, target))
+		trial.activity.mu.Lock()
+		err := trial.activity.drain(trial.ctx)
+		trial.activity.mu.Unlock()
+		if err != nil && !errors.Is(err, errStoryStreamPending) {
+			t.Fatal(err)
+		}
+	}
+	admit(state.definition.Scene)
+	if !state.playing || state.movie.Phase != CinematicPlaying {
+		t.Fatal("movie never activated", state)
+	}
+	trial.native(t, cinematicRequest(t, join, IncidentCinematicRetired, 31, state.owner, state.key))
+	if state.completed {
+		t.Fatal("movie retirement skipped playable return admission")
+	}
+	admit(*state.definition.Return)
+	trial.native(t, NewSelectedAccountRequest(join.ServiceToken, SAActivityClientKeepaliveRequest, nil, 0))
+	if !state.completed || trial.activity.game.Snapshot().State["guardianMovieRetired"] != true {
+		t.Fatal("qualified movie return did not reach Hive", state, trial.activity.game.Snapshot().State)
+	}
+}
+
+func TestDarkBeyondAVRuntimeLedger(t *testing.T) {
+	trial := newDarkBeyondAVTrial(t)
+	var steps []map[string]any
+	record := func(label string, index int32) {
+		t.Helper()
+		actors, groups := trial.publication(t, index)
+		steps = append(steps, map[string]any{"id": label, "phase": trial.activity.game.Snapshot().State["phase"], "actors": actors, "groups": groups, "step_index": trial.serial})
+	}
+	trial.send(t, "activity.ready", nil)
+	trial.enter(t, "accelerator", 8)
+	trial.send(t, "strike.trigger", map[string]any{"name": "accelerator-objective"})
+	trial.send(t, "strike.trigger", map[string]any{"name": "accelerator-enter"})
+	record("before-accelerator-scan", 8)
+	trial.send(t, "strike.interaction", map[string]any{"name": "accelerator-scan"})
+	record("defense-one", 8)
+	trial.clear(t, "sq_drop_initial", []int{3, 1})
+	record("defense-two", 8)
+	trial.clear(t, "sq_drop_d", []int{3, 1, 1, 1})
+	trial.send(t, "strike.trigger", map[string]any{"name": "accelerator-exit"})
+	record("accelerator-complete", 8)
+	trial.enter(t, "anchor", 48)
+	trial.send(t, "strike.interaction", map[string]any{"name": "anchor-scan"})
+	record("anchor-complete", 48)
+	trial.enter(t, "temple", 24)
+	trial.send(t, "strike.trigger", map[string]any{"name": "temple-approach"})
+	trial.send(t, "strike.trigger", map[string]any{"name": "temple-objective"})
+	trial.send(t, "strike.trigger", map[string]any{"name": "guardian-down"})
+	record("before-guardian", 24)
+	trial.send(t, "strike.interaction", map[string]any{"name": "dead-guardian"})
+	trial.guardianMovie(t)
+	record("earned-hive", 24)
+	for _, name := range []string{"gate-knight", "gate-acolyte-a", "gate-acolyte-b", "gate-acolyte-c", "gate-thrall-a", "gate-thrall-b", "gate-thrall-c"} {
+		trial.destroy(t, name)
+	}
+	record("earned-wizard", 24)
+	trial.send(t, "strike.trigger", map[string]any{"name": "wizard-near"})
+	trial.clear(t, "sq_court_low_b", []int{3, 1})
+	trial.destroy(t, "vurok")
+	record("wizard-cleared", 24)
+	trial.send(t, "strike.interaction", map[string]any{"name": "final-ghost"})
+	record("completed", 24)
+	if trial.activity.game.Snapshot().State["completed"] != true {
+		t.Fatal("full flow did not complete", trial.activity.game.Snapshot().State)
+	}
+	var emissions []map[string]any
+	for _, row := range trial.Observations() {
+		if row.Key.Key != darkBeyondHelper {
+			continue
+		}
+		emissions = append(emissions, map[string]any{"controller_key": fmt.Sprintf("%08x:5:%d", row.Key.Key, row.Key.Index), "marker": row.State.Marker, "arguments": row.State.Arguments, "start_tick": row.State.StartTick, "refresh": row.Refresh, "clock_kind": "unregistered_contract_clock"})
+	}
+	data, err := json.Marshal(map[string]any{"runtime_kind": "registered_script_projector_selected_writer", "steps": steps, "presentation_emissions": emissions, "limits": []string{"Post-intro native cutoff retired488/constructor535; unchanged separate startup regression covers9to8 and25ticks", "Typed decoder-boundary combat/interaction premises; real native middle movie Current/load/retirement/return", "Synthetic contract clock is not registered to either video; no audible acceptance"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("D1_AUDIO_RUNTIME_JSON=%s", data)
+}

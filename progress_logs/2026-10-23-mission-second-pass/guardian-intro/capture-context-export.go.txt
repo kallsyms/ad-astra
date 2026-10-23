@@ -1,0 +1,116 @@
+package bap
+
+import (
+	"bufio"
+	"encoding/hex"
+	"encoding/json"
+	"os"
+	"testing"
+)
+
+// This report-only exporter reads the original capture independently of mission
+// policy. It is copied into the exclusive scratch only while generating evidence.
+func TestGuardianSecondPassCaptureContext(t *testing.T) {
+	path, err := resolveRepoRelativePath(guardianSource)
+	if err != nil {
+		t.Fatal(err)
+	}
+	file, err := os.Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer file.Close()
+	scanner := bufio.NewScanner(file)
+	scanner.Buffer(make([]byte, 4096), 4<<20)
+	var rows []map[string]any
+	for scanner.Scan() {
+		frame, err := parseFixtureFrame(scanner.Bytes())
+		if err != nil {
+			t.Fatal(err)
+		}
+		if frame.ConnIndex != 1 || !((frame.FrameOrder >= 1300 && frame.FrameOrder <= 1640) || (frame.FrameOrder >= 1940 && frame.FrameOrder <= 2075) || (frame.FrameOrder >= 2890 && frame.FrameOrder <= 2980)) {
+			continue
+		}
+		var raw map[string]any
+		if err := json.Unmarshal(scanner.Bytes(), &raw); err != nil {
+			t.Fatal(err)
+		}
+		base := func(kind string) map[string]any {
+			return map[string]any{"frame": frame.FrameOrder, "frame_index": raw["frame_index"], "offset": raw["frame_offset"], "timestamp": raw["frame_ts"], "kind": kind, "payload_hex": hex.EncodeToString(frame.Payload)}
+		}
+		if frame.ID == int(MsgSelectedAccountReq) {
+			request, err := ParseSelectedAccountRequest(frame.Payload)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if request.Kind == SAKind06 {
+				sense, err := DecodeStorySense(request.Body)
+				if err != nil {
+					t.Fatal(frame.FrameOrder, err)
+				}
+				for _, record := range sense.Records {
+					if record.Sensor.Variant != 1 && record.Sensor.Variant != 2 {
+						continue
+					}
+					row := base("sense")
+					row["sensor"], row["sequence"], row["fields"] = record.Sensor, record.Sequence, record.NativeFields
+					if state, ok := record.SquadState(); ok {
+						row["squad"] = state
+					}
+					rows = append(rows, row)
+				}
+			}
+			if request.Kind == SAIncident {
+				incident, err := DecodeStoryIncident(request.Body)
+				if err != nil {
+					continue
+				}
+				row := base("incident")
+				row["events"], row["xp"] = incident.Events, guardianCombatXP(incident)
+				if combat, err := DecodeCombatIncident(incident); err == nil {
+					row["combat"] = combat
+				}
+				if owner, sensor, err := DecodeSensorIncident2665(incident); err == nil {
+					row["owner"], row["sensor"] = owner, sensor
+				}
+				rows = append(rows, row)
+			}
+		}
+		if frame.ID == int(MsgSelectedAccountResp) {
+			response, err := ParseSelectedAccountResponse(frame.Payload)
+			if err != nil || response.RowKind != SASensorAuthUpdate {
+				continue
+			}
+			stream, err := parseSensorInitializationRecords(response.Body)
+			if err != nil {
+				t.Fatal(frame.FrameOrder, err)
+			}
+			for _, record := range stream.Records {
+				if record.Key.Variant != 1 && record.Key.Variant != 5 {
+					continue
+				}
+				row := base("authority")
+				row["sensor"], row["bits"], row["data_hex"] = record.Key, record.Bits, hex.EncodeToString(record.Data)
+				if record.Key.Variant == 5 {
+					state, err := decodeRetailPresentationSequence(record.initialSensorRecord)
+					if err != nil {
+						t.Fatal(frame.FrameOrder, err)
+					}
+					row["sequence_state"] = state
+				}
+				rows = append(rows, row)
+			}
+		}
+	}
+	if err := scanner.Err(); err != nil {
+		t.Fatal(err)
+	}
+	if len(rows) < 20 {
+		t.Fatal("empty bounded capture", len(rows))
+	}
+	encoded, err := json.Marshal(rows)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("GUARDIAN_SECOND_PASS_CONTEXT %s", encoded)
+}

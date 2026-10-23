@@ -262,7 +262,7 @@ func TestWolvesGambitFiniteRoutesCountsAndNoDynamicFixedDuplication(t *testing.T
 			wantActors = 3
 		}
 		if phase == "oracles" {
-			wantOracles = 6
+			wantOracles = 1
 		}
 		if actors != wantActors || oracles != wantOracles {
 			t.Fatal("future or missing authority", phase, actors, oracles)

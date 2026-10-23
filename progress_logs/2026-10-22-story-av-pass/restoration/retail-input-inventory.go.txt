@@ -1,0 +1,94 @@
+package bap
+
+import (
+    "bufio"
+    "crypto/sha256"
+    "encoding/hex"
+    "encoding/json"
+    "os"
+    "testing"
+)
+
+// Export-only inventory. Selection is original capture coordinates, independent
+// of candidate mission predicates. The source fixture stays unchanged.
+func TestRestorationAVRetailInputInventory(t *testing.T) {
+    path, err := resolveRepoRelativePath(restorationFixtureSource)
+    if err != nil { t.Fatal(err) }
+    f, err := os.Open(path)
+    if err != nil { t.Fatal(err) }
+    defer f.Close()
+    scan := bufio.NewScanner(f)
+    scan.Buffer(make([]byte, 4096), 4<<20)
+    var triggers, causes, demands, monitors, ambushAuthorities []map[string]any
+    for scan.Scan() {
+        frame, err := parseFixtureFrame(scan.Bytes())
+        if err != nil { t.Fatal(err) }
+        if frame.FrameOrder < 1900 || frame.FrameOrder > 5400 { continue }
+        if frame.ID == int(MsgSelectedAccountReq) {
+            req, err := ParseSelectedAccountRequest(frame.Payload)
+            if err != nil { continue }
+            if req.Kind == SAIncident {
+                in, err := DecodeStoryIncident(req.Body)
+                if err != nil { t.Fatal(err) }
+                _, sensor, decodeErr := DecodeSensorIncident2665(in)
+                row := map[string]any{"frame":frame.FrameOrder,"connection":frame.ConnIndex,"incident":in}
+                if decodeErr == nil { row["trigger"] = sensor }
+                triggers = append(triggers,row)
+            }
+            if req.Kind == SAKind06 {
+                update, err := DecodeStorySense(req.Body)
+                if err != nil { t.Fatal(frame.FrameOrder,err) }
+                for _, record := range update.Records {
+                    if record.Sensor.Variant==28 && record.Sensor.Key==0xd7f68da0 {
+                        monitors=append(monitors,map[string]any{"frame":frame.FrameOrder,"context":frame.Context,"record":record})
+                    }
+                    if frame.FrameOrder >= 3230 && frame.FrameOrder <= 3340 {
+                        causes=append(causes,map[string]any{"frame":frame.FrameOrder,"connection":frame.ConnIndex,"record":record})
+                    }
+                }
+            }
+        }
+        if frame.ID != int(MsgSelectedAccountResp) { continue }
+        row, err := ParseSelectedAccountResponse(frame.Payload)
+        if err != nil || row.RowKind != SASensorAuthUpdate { continue }
+        stream, err := parseSensorInitializationRecords(row.Body)
+        if err != nil { t.Fatal(frame.FrameOrder,err) }
+        for _, record := range stream.Records {
+            if record.Key.Key==0xd7f68da0 && (record.Key.Variant==28&&(record.Key.Index==61||record.Key.Index==63)||record.Key.Variant==17&&(record.Key.Index==60||record.Key.Index==62)) {
+                reader:=newBubbleReader(record.Data)
+                reset,present:=reader.bit(),reader.bit()
+                row:=map[string]any{"frame":frame.FrameOrder,"sensor":record.Key,"reset":reset,"authority_present":present,"bits":record.Bits,"payload_hex":hex.EncodeToString(record.Data)}
+                hash:=sha256.Sum256(record.Data);row["payload_sha256"]=hex.EncodeToString(hash[:])
+                if present {
+                    if record.Key.Variant==28 {
+                        row["filter"]=readSensorReference(reader)
+                        row["authority_unknown08"]=int32(uint32(reader.u(32))^0x80000000)
+                        row["interpretation_basis"]="Existing PlayerMonitorState serializer and independently recovered native808006eb contract; raw original bytes preserved"
+                    } else {
+                        timer,err:=readActivityTimerRecord(record.initialSensorRecord)
+                        if err!=nil {row["schema_decode_unresolved"]=err.Error()}else{row["timer"]=timer}
+                    }
+                }
+                ambushAuthorities=append(ambushAuthorities,row)
+            }
+            if record.Key.Variant != 1 || record.Bits <= 2 { continue }
+            reader := newBubbleReader(record.Data)
+            reader.bit()
+            if !reader.bit() { continue }
+            fields, err := scanSelectedSchemaState(reader,0x8080071e,-1,0,true)
+            if err != nil { t.Fatal(frame.FrameOrder,record.Key,err) }
+            if !fields[3].Present { continue }
+            var counts []int16
+            for i:=0;i<int(fields[3].Children[0].Value);i++ {
+                counts=append(counts,int16(uint16(fields[3].Children[1].Children[i].Value)^0x8000))
+            }
+            demands=append(demands,map[string]any{"frame":frame.FrameOrder,"connection":frame.ConnIndex,"sensor":record.Key,"desired_member_counts":counts,"native_fields":fields})
+        }
+    }
+    if err:=scan.Err();err!=nil { t.Fatal(err) }
+    for prefix, rows:=range map[string][]map[string]any{"RESTORATION_RETAIL_TRIGGERS":triggers,"RESTORATION_RETAIL_NETWORK_INPUTS":causes,"RESTORATION_RETAIL_SQUAD_DEMANDS":demands,"RESTORATION_RETAIL_MONITORS":monitors,"RESTORATION_RETAIL_AMBUSH_AUTHORITIES":ambushAuthorities} {
+        data,err:=json.Marshal(rows)
+        if err!=nil { t.Fatal(err) }
+        t.Logf("%s %s",prefix,data)
+    }
+}

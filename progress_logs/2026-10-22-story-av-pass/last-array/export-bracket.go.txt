@@ -1,0 +1,55 @@
+package bap
+
+import (
+	"encoding/hex"
+	"encoding/json"
+	"testing"
+)
+
+// Report-only inspection of immutable original bytes, not a mission oracle.
+func TestLastArrayAVBracketExport(t *testing.T) {
+	source := loadRetailPresentationSegment(t, "earth-moon-july-brackets.json", "last-array-deploy")
+	for _, input := range source.OriginalInputs {
+		if input.Kind != SAKind06 { continue }
+		body := retailPresentationBytes(t, input.InnerHex, input.InnerSHA256, input.ID)
+		update, err := DecodeStorySense(body[4:])
+		if err != nil { t.Fatal(input.ID, err) }
+		var records []map[string]any
+		for _, record := range update.Records {
+			decoded := map[string]any{"record": record}
+			if record.Sensor.Variant == 4 {
+				state, valid := record.ObjectState()
+				decoded["object_state"], decoded["typed_valid"] = state, valid
+			}
+			if record.Sensor.Variant == 1 {
+				state, valid := record.SquadState()
+				decoded["squad_state"], decoded["typed_valid"] = state, valid
+			}
+			records = append(records, decoded)
+		}
+		data, err := json.Marshal(map[string]any{"id": input.ID, "frame": input.FrameOrder,
+			"timestamp_us": input.TimestampUS, "direction": "input", "sha256": input.InnerSHA256, "records": records})
+		if err != nil { t.Fatal(err) }
+		t.Logf("LAST_ARRAY_BRACKET_ROW %s", data)
+	}
+	for _, output := range source.OriginalOutputs {
+		body := retailPresentationBytes(t, output.InnerHex, output.InnerSHA256, output.ID)
+		stream, err := parseSensorInitializationRecords(body)
+		if err != nil { t.Fatal(output.ID, err) }
+		var records []map[string]any
+		for _, record := range stream.Records {
+			decoded := map[string]any{"sensor": record.Key, "bits": record.Bits, "raw_hex": hex.EncodeToString(record.Data)}
+			if record.Bits > 2 && record.Key.Variant == 5 {
+				state, err := decodeRetailPresentationSequence(record.initialSensorRecord)
+				if err != nil { t.Fatal(output.ID, record.Key, err) }
+				decoded["sequence_state"] = state
+			}
+			records = append(records, decoded)
+		}
+		data, err := json.Marshal(map[string]any{"id": output.ID, "frame": output.FrameOrder,
+			"timestamp_us": output.TimestampUS, "direction": "output", "sha256": output.InnerSHA256,
+			"header": stream.Header, "records": records})
+		if err != nil { t.Fatal(err) }
+		t.Logf("LAST_ARRAY_BRACKET_ROW %s", data)
+	}
+}

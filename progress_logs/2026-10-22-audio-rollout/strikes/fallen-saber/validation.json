@@ -1,0 +1,73 @@
+{
+  "kind": "fallen-saber",
+  "ordinary_node": 285,
+  "host": "a3950x",
+  "workspace": "/tmp/d1-strike-audio-repair-20261022-fallen-saber",
+  "final_checks": {
+    "command": [
+      "go",
+      "test",
+      "-json",
+      "./v2/internal/game",
+      "./v2/internal/bap",
+      "-run",
+      "TestFallenSaber|TestOrdinaryStrikeArrivals",
+      "-count=1",
+      "-v"
+    ],
+    "exit_code": 0,
+    "passed_tests_and_subcases": 126,
+    "failures": []
+  },
+  "original_source_negative": {
+    "command": [
+      "go",
+      "test",
+      "-json",
+      "./v2/internal/bap",
+      "-run",
+      "TestFallenSaberAudio",
+      "-count=1",
+      "-v"
+    ],
+    "exit_code": 1,
+    "expected_negative_control": true
+  },
+  "source_hashes": {
+    "v2/internal/game/scripts/fallen_saber.js": "7f6a8159212955190590abe0f087d61fe18dd8d02fa51afa6f2688cb9a24dccb",
+    "v2/internal/game/fallen_saber_definition.go": "14da2d6ec158670236412a2282842449a68c1adeee3779f6679b49b7a8118084",
+    "v2/internal/bap/fallen_saber_audio_presentation_test.go": "27bd6de76ab992845293546d97314aa5350735e57dcd1225340aa8d6bd425be9",
+    "v2/internal/bap/testdata/strike-audio/fallen-saber.json": "cad75d750d2d96295dba0618b4aff81a7405e7cf24309152d0aaf11f5321ab34"
+  },
+  "audio_feedback": {
+    "before": {
+      "audio_identity_counts": {
+        "supported": 5,
+        "candidate": 702,
+        "unmatched": 4
+      },
+      "controller_output_counts": {
+        "possible_binding_emitted_unresolved_action_role": 2,
+        "not_scored_identity_unresolved": 706,
+        "unknown_audio_action_role": 3
+      },
+      "timing_status": "No video-to-capture or video-to-driver clock registration supplied; no timing score computed."
+    },
+    "final": {
+      "audio_identity_counts": {
+        "supported": 5,
+        "candidate": 702,
+        "unmatched": 4
+      },
+      "controller_output_counts": {
+        "possible_binding_emitted_unresolved_action_role": 5,
+        "not_scored_identity_unresolved": 706
+      },
+      "timing_status": "No video-to-capture or video-to-driver clock registration supplied; no timing score computed."
+    }
+  },
+  "javascript_syntax": true,
+  "go_formatting": true,
+  "git_diff_check": true,
+  "no_rpcs3_commit_push": true
+}

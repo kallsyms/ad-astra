@@ -1,0 +1,44 @@
+{
+  "production_changes": [],
+  "before": "progress_logs/2026-10-22-story-av-pass/gardens-spire/reviewed-final-full-route-after.json.gz",
+  "after": "full-route.json.gz",
+  "writer_observations_before": 72,
+  "writer_observations_after": 72,
+  "all_writer_observations_exactly_equal": true,
+  "final_state_differences": {
+    "actorAvailability": "new shared baseline empty bookkeeping map",
+    "actorCohortRecoveryRequests": "new shared baseline empty bookkeeping map",
+    "startupPresentation.seed": "run-specific seed differs; deadline/nativeEpoch/targetTick/status equal"
+  },
+  "full_route_audio_feedback_substantively_equal": true,
+  "whole_route_audio_feedback": {
+    "possible_bindings": 18,
+    "identity_unresolved_unscored": 239,
+    "runtime_coverage_unknown": 1,
+    "audible_action_or_causal_credit": false
+  },
+  "original_replay_feedback_exactly_equal": true,
+  "original_replay": {
+    "input_count": 545,
+    "observation_oracle": 101,
+    "counts_matched": 6,
+    "orders_preserved": 12,
+    "declared_controls_passed": 11,
+    "wave3_early_seconds": 3.947094,
+    "miniboss_early_seconds": 6.227089,
+    "warning20_early_seconds": 4.674903,
+    "F5_states": {
+      "matched": 3,
+      "missing": 2,
+      "different": 1,
+      "extra": 3
+    },
+    "F2_input_evidence_records": 0
+  },
+  "production_patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "limits": [
+    "Before and after are accepted source versus fresh frozen-baseline reexecution, not a newly improved implementation.",
+    "Original-byte replay uses original observation clocks; full-route driver uses synthetic contract time.",
+    "No physical spawn, speech audibility, music onset or native full-mission acceptance claimed."
+  ]
+}

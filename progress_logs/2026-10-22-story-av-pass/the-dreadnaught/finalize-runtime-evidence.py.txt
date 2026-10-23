@@ -1,0 +1,70 @@
+#!/usr/bin/env python3
+"""Evaluate immutable audio identity evidence and execute owned policy controls."""
+import collections
+import gzip
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import encounter_audio_evidence as audio
+
+ROOT=Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/the-dreadnaught')
+SOURCE=Path('/tmp/d1-story-av-20261022/the-dreadnaught/source')
+SCRIPT=SOURCE/'v2/internal/game/scripts/the_dreadnaught.js'
+ENV=dict(os.environ,GOMAXPROCS='4',GOCACHE='/home/nickgregory/.cache/go-build',GOTMPDIR='/tmp/d1-story-av-20261022/the-dreadnaught/go-tmp')
+CUES=['landing-briefing','orb','vanished-bridge','hall-arrival','weapon-shield','hull-directions','cabal-ship','beacon-tank','tank-defeated','foothold']
+
+def write(name,value):
+    body=(json.dumps(value,indent=2)+'\n').encode()
+    (ROOT/name).write_bytes(gzip.compress(body,mtime=0) if name.endswith('.gz') else body)
+
+def runtime(name):
+    log=(ROOT/name).read_text()
+    assert '--- PASS: TestTheDreadnaughtAVRuntimeDriver ' in log
+    return json.loads(next(line.split('D1_DREADNAUGHT_AV_JSON=',1)[1] for line in log.splitlines() if 'D1_DREADNAUGHT_AV_JSON=' in line))
+
+def run(name,packages,pattern,expected):
+    command=['go','test',*packages,'-run',pattern,'-count=1','-v']
+    with (ROOT/(name+'.log')).open('w') as output:
+        result=subprocess.run(command,cwd=SOURCE,env=ENV,stdout=output,stderr=subprocess.STDOUT)
+    assert result.returncode==expected,(name,result.returncode)
+    return dict(command=command,exit_code=result.returncode,log_sha256=hashlib.sha256((ROOT/(name+'.log')).read_bytes()).hexdigest())
+
+candidate=runtime('candidate-ninth.log')
+driver_sha=hashlib.sha256((SOURCE/'v2/internal/bap/the_dreadnaught_av_runtime_test.go').read_bytes()).hexdigest()
+assert driver_sha==json.loads((ROOT/'before-runtime-receipt.json').read_text())['driver_sha256']
+original=SCRIPT.read_bytes();controls={}
+try:
+    text=original.decode()
+    for cue in CUES:
+        call='common.presentation(ctx, "'+cue+'");';assert text.count(call)==1
+        text=text.replace(call,'/* removal control '+cue+' */')
+    for sound in ['core-destroyed','beacon-alarm']:
+        call='effect("sound/'+sound+'");';assert text.count(call)==1
+        text=text.replace(call,'/* removal control '+sound+' */')
+    SCRIPT.write_text(text)
+    controls['removal']=run('removal-control-runtime',['./v2/internal/bap'],'^TestTheDreadnaughtAVRuntimeDriver$',0)
+    removal=runtime('removal-control-runtime.log')
+finally: SCRIPT.write_bytes(original)
+try:
+    text=original.decode();needle='    function armCores() {';assert text.count(needle)==1
+    SCRIPT.write_text(text.replace(needle,needle+'\n        wave("taken-cores");'))
+    controls['misordering']=run('misordering-control',['./v2/internal/game'],'^TestTheDreadnaughtAVWavesWaitForTheirOwnEarnedInputs$',1)
+    assert 'Hall entry allocated post-core Taken' in (ROOT/'misordering-control.log').read_text()
+finally: SCRIPT.write_bytes(original)
+assert SCRIPT.read_bytes()==original
+ledger=audio.read_json(ROOT/'reviewed-audio-ledger.json.gz');coverage=audio.read_json(ROOT/'coverage.json')
+feedback={}
+for name,trial in [('before',audio.read_json(ROOT/'before-runtime.json')),('after',candidate),('removal-control',removal)]:
+    result=audio.evaluate(ledger,trial,coverage);write(name+'-feedback-final.json.gz',result)
+    identities=collections.defaultdict(set)
+    for row in result['findings']:
+        if row['audible_asset_identity']['status']=='supported':
+            for controller in row['controller_output'].get('candidates',[]):identities[row['controller_output']['status']].add(controller['key'])
+    feedback[name]=dict(observation_counts=result['controller_output_counts'],unique_controller_keys_by_status={k:sorted(v) for k,v in identities.items()})
+assert feedback['removal-control']['observation_counts']==feedback['before']['observation_counts']
+write('after-runtime-final.json',candidate);write('removal-control-runtime.json',removal)
+write('before-after-control-receipt.json',dict(format_version=1,driver_sha256=driver_sha,candidate_script_sha256=hashlib.sha256(original).hexdigest(),ledger_sha256=hashlib.sha256((ROOT/'reviewed-audio-ledger.json.gz').read_bytes()).hexdigest(),controls=controls,feedback=feedback,
+    limits=['Contract clocks are not source-video onset registration.','F11 remains unknown/separate; its intent is verified by actual selected writer and raw source branches.','The removal mutant removes ten new VO calls and two environmental calls only.','The misordering mutant must fail the independent Hall-entry-before-core-death invariant.']))
+print(json.dumps(feedback))

@@ -1,0 +1,261 @@
+{
+  "evidence_status": "Previous chunk model output, not independently verified ground truth. Re-evaluate inferred map IDs and causal explanations against current imagery.",
+  "last_location": {
+    "time_seconds": 709,
+    "region": "Iron Line",
+    "map_bubble": 9,
+    "visible_landmarks": [
+      "Close pale equipment housing with an orange band",
+      "Red vertical gate-side framework",
+      "Gray equipment barricades across the chamber",
+      "Tall pale pillar beyond the cover"
+    ],
+    "player_xyz": null,
+    "uncertainty": [
+      "The gate passage was visibly open at 706\u2013707, but the player is not shown traversing it.",
+      "The final view faces back toward the combat chamber; no map-28 or Keep entry is established.",
+      "The precise side of each gate component and player coordinates are unregistered.",
+      "The interval after the 709 sample through 710 is unavailable."
+    ]
+  },
+  "recent_events": [
+    {
+      "id": "e28",
+      "start_seconds": 686,
+      "end_seconds": 688,
+      "kind": "interaction",
+      "description": "The weapon lowers, the player's hand presents the small floating Ghost beside the gate fitting, and the rifle returns to view.",
+      "evidence_frames": [
+        686,
+        687,
+        688
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "This demonstrates a deployment animation, not an independently observed native completion report."
+      ]
+    },
+    {
+      "id": "e29",
+      "start_seconds": 689,
+      "end_seconds": 695,
+      "kind": "waiting",
+      "description": "The player remains close to the closed gate while a blue floating Ghost effect repeatedly projects narrow beams onto the adjacent panel.",
+      "evidence_frames": [
+        689,
+        690,
+        691,
+        692,
+        693,
+        694,
+        695
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Beam pulses are visible presentation; their relationship to internal progress is unknown."
+      ]
+    },
+    {
+      "id": "e30",
+      "start_seconds": 696,
+      "end_seconds": 697,
+      "kind": "environment",
+      "description": "The blue scanning effect is no longer visible. The camera remains at the gate, and an Iron Line location banner begins appearing.",
+      "evidence_frames": [
+        696,
+        697
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The banner does not prove a physical region crossing.",
+        "Loss of the effect alone does not timestamp native interaction completion."
+      ]
+    },
+    {
+      "id": "e31",
+      "start_seconds": 698,
+      "end_seconds": 698,
+      "kind": "objective",
+      "description": "The objective now reads Storm the Keep. The location banner identifies Iron Line, Meridian Bay, Mars, while the player still faces the red gate.",
+      "evidence_frames": [
+        698
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The objective update does not establish entry into the Keep or map 28."
+      ]
+    },
+    {
+      "id": "e32",
+      "start_seconds": 699,
+      "end_seconds": 703,
+      "kind": "environment",
+      "description": "The horizontal bar inside the gate's circular fitting rotates through several orientations while the player watches at close range.",
+      "evidence_frames": [
+        699,
+        700,
+        701,
+        702,
+        703
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The sampled rotation does not establish when passage collision becomes traversable."
+      ]
+    },
+    {
+      "id": "e33",
+      "start_seconds": 704,
+      "end_seconds": 705,
+      "kind": "movement",
+      "description": "The player backs or sidesteps away from the fitting and turns toward the adjoining sloped metal structure, temporarily removing the gate center from view.",
+      "evidence_frames": [
+        704,
+        705
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Part of the gate-opening transition is offscreen."
+      ]
+    },
+    {
+      "id": "e34",
+      "start_seconds": 706,
+      "end_seconds": 707,
+      "kind": "environment",
+      "description": "Turning back reveals a dark open passage between the red gate sections, beside the circular fitting.",
+      "evidence_frames": [
+        706,
+        707
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The exact first opening time falls within the preceding offscreen or inter-frame interval.",
+        "The player is not shown traversing the opening."
+      ]
+    },
+    {
+      "id": "e35",
+      "start_seconds": 708,
+      "end_seconds": 709,
+      "kind": "movement",
+      "description": "The player moves tightly beside a pale equipment housing and red vertical framework, then looks back into the chamber toward gray barricades and the tall pale pillar.",
+      "evidence_frames": [
+        708,
+        709
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "No passage through the newly opened gate or transition to another map is established."
+      ]
+    }
+  ],
+  "recent_movement": [
+    {
+      "start_seconds": 686,
+      "end_seconds": 695,
+      "description": "Remain immediately in front of the gate during Ghost deployment and scanning. The floating device appears beside the fitting, matching the authored nearby Ghost/button cluster in function.",
+      "region": "Iron Line",
+      "map_bubble": 9,
+      "feature_ids": [
+        "S358",
+        "S359",
+        "S353"
+      ],
+      "controller_ids": [
+        "33ccb0f0:4:12",
+        "33ccb0f0:4:22",
+        "db9e22b4:4:1"
+      ],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        686,
+        687,
+        688,
+        689,
+        690,
+        691,
+        692,
+        693,
+        694,
+        695
+      ],
+      "uncertainty": [
+        "The blue device is visually consistent with the Ghost placement but lacks an actor-to-source registration.",
+        "Shared device-group membership does not supply the runtime completion predicate."
+      ]
+    },
+    {
+      "start_seconds": 696,
+      "end_seconds": 703,
+      "description": "Continue facing the same fitting as scanning disappears, the Iron Line banner and Storm the Keep objective appear, and the circular mechanism rotates.",
+      "region": "Iron Line",
+      "map_bubble": 9,
+      "feature_ids": [
+        "S353",
+        "S359"
+      ],
+      "controller_ids": [
+        "db9e22b4:4:1",
+        "33ccb0f0:4:22",
+        "33ccb0f0:32:19"
+      ],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        696,
+        697,
+        698,
+        699,
+        700,
+        701,
+        702,
+        703
+      ],
+      "uncertainty": [
+        "The location banner is delayed presentation at an apparently unchanged position.",
+        "Storm the Keep does not prove map-28 entry."
+      ]
+    },
+    {
+      "start_seconds": 704,
+      "end_seconds": 709,
+      "description": "Step away toward the adjoining slope, turn back to reveal the opened gate passage, then move beside pale equipment and red framework and look back into the combat chamber.",
+      "region": "Iron Line",
+      "map_bubble": 9,
+      "feature_ids": [
+        "S353"
+      ],
+      "controller_ids": [
+        "db9e22b4:4:1"
+      ],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        704,
+        705,
+        706,
+        707,
+        708,
+        709
+      ],
+      "uncertainty": [
+        "The gate association remains a candidate match.",
+        "No traversal of the opening or departure from the chamber is shown."
+      ]
+    }
+  ],
+  "unresolved": [
+    "The original gatehouse encounter activation and prior entrance-opening conditions remain outside this interval; current combat does not resolve earlier trigger acceptance.",
+    "The prior-context distinction between travel trigger 33ccb0f0:29:46 and wall trigger 33ccb0f0:29:47 remains unresolved. No current registered trajectory proves either report timing.",
+    "No current evidence resolves the previous-context S045 map -1 association or S046 acceptance. Map -1 must remain unresolved rather than being treated as this room.",
+    "The authored announce points S000\u2013S002 and numbered squad names do not identify observed wave boundaries, actor spawns, miniboss identity or complete squad clearance.",
+    "The circular combat tunnel and circular fitting on the large red gate are visually distinct landmarks; neither should be conflated with every door-like authored placement.",
+    "The Ghost/button/ambush-door cluster is a supported candidate destination, but the supplied records do not prove exact object-to-image registration or runtime wiring between their device groups.",
+    "The deployment prompt, accepted presentation, disappearance of scanning, objective update, mechanism rotation and visible opening are separate observations with potentially different native timestamps.",
+    "The opening becomes visible after the camera looks away; its exact onset and collision-release time cannot be recovered.",
+    "The global Taken notice mentioned in prior continuity does not classify the actors in this interval. No actor classification is inferred from that notice.",
+    "No mission completion, death, exit from Iron Line or transition into the Keep is demonstrated before the supplied coverage ends."
+  ]
+}

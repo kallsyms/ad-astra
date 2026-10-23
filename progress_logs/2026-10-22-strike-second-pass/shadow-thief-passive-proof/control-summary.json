@@ -1,0 +1,111 @@
+{
+  "controls": [
+    {
+      "control": "old-active-key-selector",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "TestShadowPassiveRecoveryFirstHeld",
+        "-count=1",
+        "-timeout=90s",
+        "-json"
+      ],
+      "exit_code": 1,
+      "failed": [
+        "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife/warrens-taniks/explicit_cancel=false",
+        "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife/warrens-taniks/explicit_cancel=true",
+        "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife/eye-taniks/explicit_cancel=false",
+        "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife/eye-taniks/explicit_cancel=true",
+        "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife/walker/explicit_cancel=false",
+        "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife/walker/explicit_cancel=true",
+        "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife/chase-taniks/explicit_cancel=false",
+        "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife/chase-taniks/explicit_cancel=true",
+        "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife/final-taniks/explicit_cancel=false",
+        "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife/final-taniks/explicit_cancel=true",
+        "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife"
+      ],
+      "log": "control-old-active-key-selector.jsonl",
+      "sha256": "47a54f0ed8e084a1f6faf00592db02896379bde1f1d136ca03d468f2f1f319c2"
+    },
+    {
+      "control": "block-all-issued-requests",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "TestShadowPassiveRecoveryFirstHeld",
+        "-count=1",
+        "-timeout=90s",
+        "-json"
+      ],
+      "exit_code": 1,
+      "failed": [
+        "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife/warrens-taniks/explicit_cancel=false",
+        "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife/warrens-taniks/explicit_cancel=true",
+        "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife/eye-taniks/explicit_cancel=false",
+        "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife/eye-taniks/explicit_cancel=true",
+        "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife/walker/explicit_cancel=false",
+        "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife/walker/explicit_cancel=true",
+        "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife/chase-taniks/explicit_cancel=false",
+        "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife/chase-taniks/explicit_cancel=true",
+        "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife/final-taniks/explicit_cancel=false",
+        "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife/final-taniks/explicit_cancel=true",
+        "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife"
+      ],
+      "log": "control-block-all-issued-requests.jsonl",
+      "sha256": "f0a567d36cee66ac42120607b1a27aef577dfcd66101ff30654a329fa54f7785"
+    },
+    {
+      "control": "omit-passive-optin",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "TestShadowPassiveRecoveryFirstHeld",
+        "-count=1",
+        "-timeout=90s",
+        "-json"
+      ],
+      "exit_code": 1,
+      "failed": [
+        "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife/warrens-taniks/explicit_cancel=false",
+        "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife/warrens-taniks/explicit_cancel=true",
+        "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife/eye-taniks/explicit_cancel=false",
+        "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife/eye-taniks/explicit_cancel=true",
+        "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife/walker/explicit_cancel=false",
+        "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife/walker/explicit_cancel=true",
+        "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife/chase-taniks/explicit_cancel=false",
+        "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife/chase-taniks/explicit_cancel=true",
+        "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife/final-taniks/explicit_cancel=false",
+        "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife/final-taniks/explicit_cancel=true",
+        "TestShadowPassiveRecoveryFirstHeldGetterAndNewPublishedLife"
+      ],
+      "log": "control-omit-passive-optin.jsonl",
+      "sha256": "391b8ae81246cb6d8b861e78e874719fc47b61c77cbc6211739011160f32f293"
+    },
+    {
+      "control": "restore-local-retirement-producer",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "TestShadowPassiveRecoveryStopsNewLegacy",
+        "-count=1",
+        "-timeout=90s",
+        "-json"
+      ],
+      "exit_code": 1,
+      "failed": [
+        "TestShadowPassiveRecoveryStopsNewLegacyRetirementReceipts"
+      ],
+      "log": "control-restore-local-retirement-producer.jsonl",
+      "sha256": "9f91b94acdf2f0868008f1810a78dc38c042cf068285906ed6fdff32463ee8bd"
+    }
+  ],
+  "production_restored": true
+}

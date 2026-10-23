@@ -1,0 +1,40 @@
+{
+  "scopes": {
+    "hero_specific": {
+      "passed_cases": 6,
+      "top_level": [
+        "TestHeroReturnDeclaredSourceCoverage",
+        "TestHeroReturnInstalledCinematicSource",
+        "TestHeroReturnClientRequestedResource",
+        "TestHeroReturnColdStatesAndTerminalShape",
+        "TestHeroReturnNormalAdmissionAndOwnedRetirement",
+        "TestHeroReturnFailedRetirementWriteRetainsWholeReceipt"
+      ]
+    },
+    "shared_cinematic_and_original_startup": {
+      "passed_cases": 24,
+      "top_level": [
+        "TestMissionCinematicReadmissionThroughRepeatedC03",
+        "TestMissionCinematicReadmissionFailedWriterRetries",
+        "TestMissionCinematicReadmissionRejectsUnqualifiedState",
+        "TestMissionCinematicReadmissionAfterRetirementDoesNotReplay",
+        "TestMissionCinematicReadmissionPendingAckSurvivesReplacement",
+        "TestNativeCinematicResultWaitsForWholeWriteAndRetriesOriginalQuestDecision",
+        "TestNativeCinematicResultReplacementReframesOnlyTransport",
+        "TestMissionCinematicLoadMovieAndRetirement",
+        "TestMissionCinematicFailedLoadAndReturnReset",
+        "TestMissionCinematicCurrentBeforeLoadCommitResetsPlayer",
+        "TestMissionCinematicRetirementAfterFailedActivationPrefix",
+        "TestMissionCinematicUnresolvedDefinitionChangesNoAuthority",
+        "TestMissionCinematicRejectsForeignSceneAndFreshReplacement",
+        "TestScriptedDestinationCapturedCinematicToPlayable",
+        "TestScriptedDestinationCapturedRetirementRetriesWholeWrite"
+      ]
+    }
+  },
+  "limits": [
+    "Shared repeated-C03 tests select Hangar/Awoken, not Hero203.",
+    "Hero-specific tests cover its own actual normal admission, declared retirement and frozen whole-write retry; no native replacement continuity proof.",
+    "No fresh runtime, production correction or raw complete-writer export; full unchanged test log retained."
+  ]
+}

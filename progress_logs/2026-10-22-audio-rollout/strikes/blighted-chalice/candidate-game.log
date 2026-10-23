@@ -1,0 +1,48 @@
+=== RUN   TestBlightedChaliceDirectorAudioRequiresEarnedProgressAndSurvivesReopen
+=== RUN   TestBlightedChaliceDirectorAudioRequiresEarnedProgressAndSurvivesReopen/director=false
+=== RUN   TestBlightedChaliceDirectorAudioRequiresEarnedProgressAndSurvivesReopen/director=true
+--- PASS: TestBlightedChaliceDirectorAudioRequiresEarnedProgressAndSurvivesReopen (0.07s)
+    --- PASS: TestBlightedChaliceDirectorAudioRequiresEarnedProgressAndSurvivesReopen/director=false (0.04s)
+    --- PASS: TestBlightedChaliceDirectorAudioRequiresEarnedProgressAndSurvivesReopen/director=true (0.03s)
+=== RUN   TestBlightedChaliceRequiresEarnedDepositsAndBoundBossDeath
+--- PASS: TestBlightedChaliceRequiresEarnedDepositsAndBoundBossDeath (0.04s)
+=== RUN   TestBlightedChaliceRetryPreservesOpenedLocks
+--- PASS: TestBlightedChaliceRetryPreservesOpenedLocks (0.01s)
+=== RUN   TestBlightedChaliceRecoversOnlyCurrentRequiredHuskAfterBoundDeath
+=== RUN   TestBlightedChaliceRecoversOnlyCurrentRequiredHuskAfterBoundDeath/lock-1
+=== RUN   TestBlightedChaliceRecoversOnlyCurrentRequiredHuskAfterBoundDeath/lock-2
+=== RUN   TestBlightedChaliceRecoversOnlyCurrentRequiredHuskAfterBoundDeath/lock-3
+--- PASS: TestBlightedChaliceRecoversOnlyCurrentRequiredHuskAfterBoundDeath (0.04s)
+    --- PASS: TestBlightedChaliceRecoversOnlyCurrentRequiredHuskAfterBoundDeath/lock-1 (0.01s)
+    --- PASS: TestBlightedChaliceRecoversOnlyCurrentRequiredHuskAfterBoundDeath/lock-2 (0.02s)
+    --- PASS: TestBlightedChaliceRecoversOnlyCurrentRequiredHuskAfterBoundDeath/lock-3 (0.02s)
+=== RUN   TestBlightedChaliceSameBatchDepositWinsOverHuskDestruction
+=== RUN   TestBlightedChaliceSameBatchDepositWinsOverHuskDestruction/lock-1/death-first-false
+=== RUN   TestBlightedChaliceSameBatchDepositWinsOverHuskDestruction/lock-1/death-first-true
+=== RUN   TestBlightedChaliceSameBatchDepositWinsOverHuskDestruction/lock-2/death-first-false
+=== RUN   TestBlightedChaliceSameBatchDepositWinsOverHuskDestruction/lock-2/death-first-true
+=== RUN   TestBlightedChaliceSameBatchDepositWinsOverHuskDestruction/lock-3/death-first-false
+=== RUN   TestBlightedChaliceSameBatchDepositWinsOverHuskDestruction/lock-3/death-first-true
+--- PASS: TestBlightedChaliceSameBatchDepositWinsOverHuskDestruction (0.06s)
+    --- PASS: TestBlightedChaliceSameBatchDepositWinsOverHuskDestruction/lock-1/death-first-false (0.01s)
+    --- PASS: TestBlightedChaliceSameBatchDepositWinsOverHuskDestruction/lock-1/death-first-true (0.01s)
+    --- PASS: TestBlightedChaliceSameBatchDepositWinsOverHuskDestruction/lock-2/death-first-false (0.01s)
+    --- PASS: TestBlightedChaliceSameBatchDepositWinsOverHuskDestruction/lock-2/death-first-true (0.01s)
+    --- PASS: TestBlightedChaliceSameBatchDepositWinsOverHuskDestruction/lock-3/death-first-false (0.01s)
+    --- PASS: TestBlightedChaliceSameBatchDepositWinsOverHuskDestruction/lock-3/death-first-true (0.01s)
+=== RUN   TestBlightedChalicePassageClearsRequireCurrentBoundDeathAndRefreshRearms
+--- PASS: TestBlightedChalicePassageClearsRequireCurrentBoundDeathAndRefreshRearms (0.02s)
+=== RUN   TestBlightedChaliceShrineWipeAndReentryRearmWithoutLosingHuskProgress
+--- PASS: TestBlightedChaliceShrineWipeAndReentryRearmWithoutLosingHuskProgress (0.02s)
+=== RUN   TestBlightedChaliceReplacementCancelsDeferredRefresh
+=== RUN   TestBlightedChaliceReplacementCancelsDeferredRefresh/observation
+=== RUN   TestBlightedChaliceReplacementCancelsDeferredRefresh/scene
+=== RUN   TestBlightedChaliceReplacementCancelsDeferredRefresh/retry
+=== RUN   TestBlightedChaliceReplacementCancelsDeferredRefresh/completion
+--- PASS: TestBlightedChaliceReplacementCancelsDeferredRefresh (0.05s)
+    --- PASS: TestBlightedChaliceReplacementCancelsDeferredRefresh/observation (0.01s)
+    --- PASS: TestBlightedChaliceReplacementCancelsDeferredRefresh/scene (0.01s)
+    --- PASS: TestBlightedChaliceReplacementCancelsDeferredRefresh/retry (0.01s)
+    --- PASS: TestBlightedChaliceReplacementCancelsDeferredRefresh/completion (0.01s)
+PASS
+ok  	github.com/kallsyms/ad-astra/v2/internal/game	0.488s

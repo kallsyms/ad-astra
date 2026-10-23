@@ -1,0 +1,52 @@
+import gzip
+import hashlib
+import json
+from pathlib import Path
+import struct
+
+old = Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/cayde-stash')
+out = Path('/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/assets/cayde-stash')
+graph_path = Path('/home/nickgregory/d1-cayde-stash-static-20261011-dread/encounter.json')
+raw_root = Path('/home/nickgregory/d1-population-rollout-shared-20261017/verified-source')
+sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+graph = json.loads(graph_path.read_text())
+assert sha(graph_path) == 'd43145a2c0fee27a2fa8a989fb439ff02520f1a96636cc8139d2e9d3488e180c'
+volumes = json.loads((old/'authored-volumes-final.json').read_text())
+volume_rows = {v['key']:v for s in volumes['sources'] for v in s['volumes']}
+controllers = [c for c in graph['controllers'] if c['key'] in ('9d6d5f70','5bf0aa06','73410941','1142d37d') and c['variant'] in (28,29)]
+for c in controllers:
+    c['source_geometry'] = [volume_rows[key] for key in c.get('source_resources',[c.get('source_resource')]) if key in volume_rows]
+    raw = next(raw_root.glob(c['config_tag']+'_*'))
+    expected = graph['definitions'][c['config_tag']]['sha256']
+    assert sha(raw) == expected
+    c['config_sha256'] = expected
+bundle = json.load(gzip.open(old/'reviewed-source-audio.json.gz','rt'))
+sequences = []
+for c in bundle['controllers']:
+    if c['index'] not in (4,10,19,20): continue
+    source = c['source_definitions'][0]
+    raw = next(raw_root.glob(source['config_tag']+'_*'))
+    assert sha(raw) == source['config_sha256']
+    blob = raw.read_bytes(); base=source['descriptor_offset']
+    word = lambda o: struct.unpack_from('>I',blob,o)[0]
+    n=word(base+0x4c)
+    header=base+0x50+struct.unpack_from('>i',blob,base+0x50)[0]
+    rows=[]
+    for i in range(n):
+        assert word(header-4)==0x80800184 and word(header+4)==0x808004b1
+        offset=header+16+8*i;packed=word(offset+4);key=f'{word(offset):08x}:{packed>>24}:{packed&0xffff}'
+        rows.append(dict(key=key,offset=offset,raw_hex=blob[offset:offset+8].hex(),geometry=volume_rows.get(key)))
+    sequences.append(dict(controller=c['key'],name=c['name'],source=source,
+        prerequisite_rows=rows,header_hex=blob[base:base+0x58].hex(),
+        action_windows=[dict(delay=e['delay_seconds'],duration=e['duration_seconds']) for co in c['components']for e in co.get('events',{}).get('one_shots',[])]))
+spatial=json.load(gzip.open(old/'mission-squad-spatial-final.json.gz','rt'))
+phalanxes=[c for c in spatial['controllers']if c['name'].startswith('phalanx_ring_')]
+result=dict(evidence_id='CS2-SOURCE-RECHECK',source_graph=dict(path=str(graph_path),sha256=sha(graph_path),controllers=len(graph['controllers']),definitions=len(graph['definitions'])),
+    all_scoped_f28_f29=controllers,selected_voice_controllers=sequences,ring_phalanx_groups=phalanxes,
+    geometry_keys_unreferenced_by_scoped_f28_f29=[k for k in ('1142d37d:58:42','1142d37d:58:46','1142d37d:58:47') if not any(k in c.get('source_resources',[c.get('source_resource')])for c in controllers)],
+    limits=['Complete scoped F28/F29 census is bounded by mission/narrative/local registries, not every public-world producer in the2131-controller catalog.',
+            'A nearby or overlapping bounding box alone does not establish a native callback or safe landing.',
+            'F58 is an authored volume/prerequisite, not by itself an admitted report producer.',
+            'Existing installed payload and compressed-block qualification reused; no new extraction or native RE session.'])
+(out/'source-recheck.json').write_text(json.dumps(result,indent=2)+'\n')
+print('raw-verified input producers',len(controllers),'voice controllers',len(sequences))

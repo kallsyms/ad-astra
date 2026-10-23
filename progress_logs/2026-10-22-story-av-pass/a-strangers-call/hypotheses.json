@@ -1,0 +1,299 @@
+{
+  "format_version": 1,
+  "hypotheses": [
+    {
+      "id": "required-entry-clear",
+      "claim": "Ordinary Academy admission requires six Vex kills before Ghost scan.",
+      "status": "contradicted",
+      "evidence_ids": [
+        "A-empty-scan",
+        "A-first-spawn",
+        "B-empty-scan",
+        "B-first-spawn"
+      ],
+      "controller_candidates": [
+        "288128f1:1:5",
+        "288128f1:1:8"
+      ],
+      "alternatives": [
+        "These authored central groups may have another ordinary activation or belong to a different candidate schedule."
+      ],
+      "discriminator": "Both complete recordings show empty Academy and scan objective before first visible Vex; candidate actual writer has no pre-scan positive demand or quota prerequisite.",
+      "candidate_change": "Remove required entry_clear; migrate only obsolete positive demand and retain unresolved source groups."
+    },
+    {
+      "id": "post-scan-cohorts",
+      "claim": "Retained three finite defense cohorts are a reasonable ordinary reconstruction after scan.",
+      "status": "supported",
+      "evidence_ids": [
+        "A-first-spawn",
+        "A-final-reinforcement",
+        "B-defense",
+        "population-inventory.json.gz"
+      ],
+      "controller_candidates": [
+        "288128f1:1:9",
+        "288128f1:1:10",
+        "288128f1:1:7",
+        "288128f1:1:11"
+      ],
+      "alternatives": [
+        "Exact counts and wave boundaries may differ; do not add the removed six as an assumed concurrent first cohort."
+      ],
+      "discriminator": "Current qualified full quotas advance only the active cohort; partial/stale/foreign inputs fail. Visible units establish types and progression, not full census.",
+      "candidate_change": "Preserve established post-scan cohorts, stop demanding entry groups."
+    },
+    {
+      "id": "fresh-landing",
+      "claim": "Fresh playable coast arrival can own voice4 and finite intro0.",
+      "status": "supported",
+      "evidence_ids": [
+        "B-landing",
+        "reviews.json",
+        "voice-primary-event-paths.json"
+      ],
+      "controller_candidates": [
+        "529d4bdc:5:4",
+        "529d4bdc:5:0"
+      ],
+      "alternatives": [
+        "Intro film controller3 may have separate movie-owned speech; legacy arrival must not recreate it."
+      ],
+      "discriminator": "Fresh actual ready scene emits once; refresh/replacement retains music age; legacy and committed return cannot invent intro or voice.",
+      "candidate_change": "Add fresh pending ownership; consume once and clear intro on committed departure."
+    },
+    {
+      "id": "source-approach-voices",
+      "claim": "Exact authored reportable volumes support voice10 and15 without broad scene-entry guesses.",
+      "status": "supported",
+      "evidence_ids": [
+        "source-hashes.json",
+        "v2/internal/bap/testdata/a-strangers-call-av-source.json"
+      ],
+      "controller_candidates": [
+        "529d4bdc:29:25",
+        "529d4bdc:29:26",
+        "529d4bdc:5:10",
+        "529d4bdc:5:15"
+      ],
+      "alternatives": [
+        "These source commands are not strong waveform-positive playback claims."
+      ],
+      "discriminator": "Public25 maps F58:33 after first scan; private26 maps F58:36 after second scan. Premature, stale, wrong role/key and duplicate inputs produce no extra command.",
+      "candidate_change": "Publish narrowly gated source-owned trigger sensors and once-only voices."
+    },
+    {
+      "id": "approach-music",
+      "claim": "Exact post-scan approach volume supports main music allowed-set3.",
+      "status": "supported",
+      "evidence_ids": [
+        "music-verified.json.gz",
+        "music-branch-media.json",
+        "source-hashes.json"
+      ],
+      "controller_candidates": [
+        "529d4bdc:29:27",
+        "529d4bdc:5:1"
+      ],
+      "alternatives": [
+        "Native silent branch may survive instead of quiet bit2; shared State eligibility is unresolved."
+      ],
+      "discriminator": "Direct owned bank ties bit1/2 to own predicates F58:28/29; no unrelated same-Switch controller is treated as owner.",
+      "candidate_change": "Publish only3 after both scans and exact approach input."
+    },
+    {
+      "id": "combat-final-music",
+      "claim": "Earned scan starts allowed4; complete wave2 admits allowed8 for final cohort.",
+      "status": "supported",
+      "evidence_ids": [
+        "A-first-spawn",
+        "A-final-reinforcement",
+        "B-defense",
+        "music-branch-media.json",
+        "feedback-summary.json"
+      ],
+      "controller_candidates": [
+        "529d4bdc:5:1"
+      ],
+      "alternatives": [
+        "Exact native callback is not recovered. Native 67.338125s transition explains delayed audible main bed and is not a server timer."
+      ],
+      "discriminator": "Distinct own-bank media support combat/final passages; early-final mutant first publishes8 at wave-one boundary and fails earned-event audit. Generic identity feedback does not grade timing.",
+      "candidate_change": "Publish4 at first earned defense and8 only at earned final-cohort admission."
+    },
+    {
+      "id": "native-release",
+      "claim": "Final earned quota releases main music using its own secondary path.",
+      "status": "supported",
+      "evidence_ids": [
+        "music-verified.json.gz",
+        "voice-primary-event-paths.json",
+        "after-final.json"
+      ],
+      "controller_candidates": [
+        "529d4bdc:5:1"
+      ],
+      "alternatives": [
+        "Shared required State may suppress the native audible branch; static writer cannot prove audible acceptance."
+      ],
+      "discriminator": "Own secondary selects2f056c5d, delayed Stop20s and own State reset; actual selected writer releases before expected pending film scene.",
+      "candidate_change": "Use stop255; retain native tail, add no server timer."
+    },
+    {
+      "id": "checkpoint-cancellation",
+      "claim": "Cancellable checkpoint proposal must retain the existing music age.",
+      "status": "supported",
+      "evidence_ids": [
+        "validation.json"
+      ],
+      "controller_candidates": [
+        "529d4bdc:5:1"
+      ],
+      "alternatives": [
+        "Committed retry must create a new age and must not replay one-shot scan speech."
+      ],
+      "discriminator": "Actual selected writer retains age through individual death/proposal/cancel/observation restart, and release/start creates new age only on accepted retry.",
+      "candidate_change": "Do not stop on proposal; explicit stop/start only after beginCheckpointRetry succeeds."
+    },
+    {
+      "id": "route-followup12",
+      "claim": "A fitted delay after second console is an established producer for route voice12.",
+      "status": "unresolved",
+      "evidence_ids": [
+        "v2/internal/bap/testdata/retail-presentation",
+        "narrative-bundle.json.gz"
+      ],
+      "controller_candidates": [
+        "529d4bdc:5:11",
+        "529d4bdc:5:12"
+      ],
+      "alternatives": [
+        "Native producer could be a later monitor/event not in the current adapter.",
+        "Asset11 duration3.241s does not explain captured approximately7.2s separation."
+      ],
+      "discriminator": "Recover exact event or combined sequence/priority policy; broad admission and a fitted timer would misrepresent known order.",
+      "candidate_change": null
+    },
+    {
+      "id": "later-tunnel17",
+      "claim": "Current64 or held conflux interaction safely substitutes for later voice17 volume.",
+      "status": "contradicted",
+      "evidence_ids": [
+        "source-hashes.json",
+        "B-empty-scan",
+        "reviews.json"
+      ],
+      "controller_candidates": [
+        "529d4bdc:5:15",
+        "529d4bdc:5:17",
+        "529d4bdc:5:18"
+      ],
+      "alternatives": [
+        "Recover exact reportable F58:38 crossing or another independent source producer."
+      ],
+      "discriminator": "Own volume38 lies later than15 volume36; Current64 is too early and F4 conflux event already owns18. Avoid simultaneous independent queues.",
+      "candidate_change": null
+    },
+    {
+      "id": "warning-ending-order",
+      "claim": "Independent warning19 and ending22 can be emitted simultaneously with scan18 and F6 movie.",
+      "status": "unresolved",
+      "evidence_ids": [
+        "B-first-spawn",
+        "B-outro",
+        "A-outro",
+        "reviews.json"
+      ],
+      "controller_candidates": [
+        "529d4bdc:5:18",
+        "529d4bdc:5:19",
+        "529d4bdc:5:22"
+      ],
+      "alternatives": [
+        "Need combined authored sequence, independently earned later event or recovered native priority/budget behavior."
+      ],
+      "discriminator": "Observed spacing alone does not prove FIFO or a source-owned timer. Keep existing film and quest completion semantics intact.",
+      "candidate_change": null
+    },
+    {
+      "id": "ordinary-census",
+      "claim": "Source existence and earlier custom-server successful entry combat prove retail ordinary total19 Vex.",
+      "status": "contradicted",
+      "evidence_ids": [
+        "population-inventory.json.gz",
+        "A-empty-scan",
+        "B-empty-scan"
+      ],
+      "controller_candidates": [
+        "288128f1:1:5",
+        "288128f1:1:8"
+      ],
+      "alternatives": [
+        "The removed groups may activate elsewhere; retained13 defense units are finite policy, not exact retail census."
+      ],
+      "discriminator": "Require visible lower bounds plus independent placement/activation evidence before adding any unresolved cohort. Do not preserve an intake total as a requirement.",
+      "candidate_change": null
+    }
+  ],
+  "runs": [
+    {
+      "command": [
+        "python3",
+        "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/a-strangers-call/run-controls.py"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "progress_logs/2026-10-22-story-av-pass/a-strangers-call/before-final-evaluation.json.gz",
+      "result": "Immutable intake: pre-scan six-demand gate;3 compatible voices."
+    },
+    {
+      "command": [
+        "python3",
+        "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/a-strangers-call/run-controls.py"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "progress_logs/2026-10-22-story-av-pass/a-strangers-call/after-final-evaluation.json.gz",
+      "result": "Candidate: no pre-scan demand;4 compatible voices; earned final music boundary."
+    },
+    {
+      "command": [
+        "python3",
+        "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/a-strangers-call/run-controls.py"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "progress_logs/2026-10-22-story-av-pass/a-strangers-call/control-removal-final-evaluation.json.gz",
+      "result": "Registered script with landing call removed: compatible voices return to3."
+    },
+    {
+      "command": [
+        "python3",
+        "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/a-strangers-call/run-controls.py"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "progress_logs/2026-10-22-story-av-pass/a-strangers-call/control-misorder-final-evaluation.json.gz",
+      "result": "Registered script with final music early: generic identity unchanged, earned-boundary audit fails."
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/game",
+        "./v2/internal/bap",
+        "-run",
+        "TestAStrangersCall|TestVenusMarsRetailStranger|TestVenusMarsPresentation",
+        "-count=1",
+        "-json"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "progress_logs/2026-10-22-story-av-pass/a-strangers-call/validation.json",
+      "result": "142 focused cases pass including original captured retail scan input and actual registered runtime/writer/lifecycle controls; no native gameplay pass."
+    }
+  ],
+  "remaining_gaps": [
+    "Exact ordinary enemy census and native activation of58 unresolved Academy F1/F2 rows remain unknown;397 shared/public/alternate rows are not blanket enabled.",
+    "Heroic182 and exact installed PS3 voice/platform timing are not established by these two recordings.",
+    "Required shared State556e3739=2ca33bdb and full native audible music eligibility remain unresolved; published vectors do not establish audible playback.",
+    "VO3 film ownership,5 street-volume producer,12 route-followup,17 later tunnel,19 warning,21 reinforcement and22 pre-film ending remain qualified as detailed in README.",
+    "Null/unresolved audio placeholders6/7/8/13/14/16/20 are not assumed missing audible lines.",
+    "No new RPCS3/native acceptance run. Existing original scan capture regressions and native film/quest contracts are preserved offline."
+  ]
+}

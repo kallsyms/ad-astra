@@ -1,0 +1,12 @@
+{
+  "path": "v2/internal/bap/promethean_code_population.go",
+  "accepted_prior_sha256": "e23ba07c83cdd8b43705ac36dff2d61bf9d7f786d4da95aa416a39a8aef3b42c",
+  "fixed_sha256": "9caee66977568290be174013c11713ae234b37c579e58c1da3935816b410ce84",
+  "change": "Import stdlib slices; replace test-only helper with existing nil-safe production ContainsFunc demand idiom",
+  "basis": "passenger_squad_identity.go positive demand predicate; exact nil/zero/positive semantics preserved",
+  "unchanged": [
+    "Restart=false for restoredF1",
+    "ResumeAllocation only positive demand",
+    "Original error return and all non-F1 commands"
+  ]
+}

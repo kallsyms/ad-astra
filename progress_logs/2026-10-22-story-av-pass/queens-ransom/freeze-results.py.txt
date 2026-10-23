@@ -1,0 +1,42 @@
+import pathlib,json,hashlib,gzip,importlib.util,collections,subprocess
+p=pathlib.Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/queens-ransom');source=pathlib.Path('/tmp/d1-story-av-20261022/queens-ransom/source');media=pathlib.Path('/mnt/nas/srv/tmp/d1-story-av-20261022/media/queens-ransom')
+spec=importlib.util.spec_from_file_location('evidence',p/'tools/encounter_audio_evidence.py');e=importlib.util.module_from_spec(spec);spec.loader.exec_module(e)
+def write(name,obj):
+ path=p/name
+ data=(json.dumps(obj,indent=2)+'\n').encode()
+ if path.exists():raise ValueError('preserve prior '+str(path))
+ if name.endswith('.gz'):
+  with gzip.GzipFile(filename=str(path),mode='wb',mtime=0) as f:f.write(data)
+ else:path.write_bytes(data)
+def digest(path):return dict(path=str(path),bytes=path.stat().st_size,sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+rows=[json.loads(s) for s in (p/'final.tests.jsonl').read_text().splitlines() if s.strip()]
+assert all(r.get('Action') not in ['fail','build-fail'] for r in rows)
+packages={r['Package'] for r in rows if r.get('Action')=='pass' and not r.get('Test')};assert len(packages)==2
+summary=dict(command='GOMAXPROCS=4 GOCACHE=/home/nickgregory/.cache/go-build GOTMPDIR=/tmp/d1-story-av-20261022/queens-ransom/go-tmp go test -json ./v2/internal/bap ./v2/internal/game -run "QueensRansom|Queens.*Ransom|VenusMarsPresentation|Presentation.*Source|PublicPopulationMissionGeneration" -count=1',named_passes=[dict(package=r['Package'],test=r['Test']) for r in rows if r.get('Action')=='pass' and r.get('Test')],package_passes=sorted(packages),failures=[])
+write('final-test-summary.json',summary)
+text=''.join(r.get('Output','') for r in rows if r.get('Test')=='TestQueensRansomAVRuntimeDriver');after=json.loads(text.split('D1_AUDIO_RUNTIME_JSON=',1)[1].split('\n',1)[0]);write('after.json',after)
+ledger=e.read_json(p/'audio-ledger.json.gz');feedback=e.evaluate(ledger,after,e.read_json(p/'coverage.json'));write('after-evaluation.json.gz',feedback)
+immutable=json.load(open(p/'immutable-driver-receipt.json'))
+for row in immutable['frozen_files']:assert hashlib.sha256((p/row['name']).read_bytes()).hexdigest()==row['sha256'],row['name']
+assert hashlib.sha256((source/immutable['driver']).read_bytes()).hexdigest()==immutable['driver_sha256']
+for filename in ['source-context-receipt.json','dense-context-receipt.json']:
+ data=json.load(open(media/filename));data['analyst_review']='All listed sheets inspected;139coarse+108dense frames across20sheets combined; source observations retained independently of candidate.';write(filename.replace('.json','-reviewed.json.gz'),data)
+for filename in ['final.tests.jsonl','before.tests.jsonl']:
+ with gzip.GzipFile(filename=str(p/(filename+'.gz')),mode='wb',mtime=0) as f:f.write((p/filename).read_bytes())
+for filename in ['816560ef-verified.json','816560f7-verified.json']:
+ with gzip.GzipFile(filename=str(p/(filename+'.gz')),mode='wb',mtime=0) as f:f.write((p/filename).read_bytes())
+for path in (p/'controls').glob('*.tests.jsonl'):
+ with gzip.GzipFile(filename=str(path)+'.gz',mode='wb',mtime=0) as f:f.write(path.read_bytes())
+owned=['v2/internal/game/scripts/queens_ransom.js','v2/internal/game/queens_ransom_definition.go','v2/internal/bap/queens_ransom.go','v2/internal/bap/queens_ransom_population.go','v2/internal/bap/queens_ransom_presentation.go','v2/internal/bap/queens_ransom_av_test.go','v2/internal/bap/queens_ransom_av_runtime_test.go','v2/internal/bap/queens_ransom_av_source_test.go','v2/internal/bap/testdata/queens-ransom-av-source.json.gz']
+shared=['v2/internal/bap/venus_mars_presentation.go','v2/internal/bap/testdata/venus-mars-presentation-source.json','v2/internal/game/venus_mars_presentation_test.go']
+deps=['v2/internal/bap/authored_strike_input.go','v2/internal/bap/authored_strike_capture.go','v2/internal/bap/mission_interaction_participant.go','v2/internal/bap/story_command_state.go','v2/internal/bap/story_projection.go','v2/internal/bap/story_delivery.go','v2/internal/bap/public_mission_authority.go','v2/internal/bap/retail_presentation_harness_test.go','v2/internal/bap/checkpoint_object_lifetime.go','v2/internal/bap/mission_presentation_commands.go','v2/internal/bap/mission_presentation.go','v2/internal/bap/authored_strike_actor_cohort.go']
+entries=[]
+for role,names in [('owned_candidate',owned),('scoped_shared_lease',shared),('released_tested_dependency',deps)]:
+ for name in names:row=digest(source/name);row['path']=name;row['role']=role;entries.append(row)
+row=digest(p/'queens-ransom-note-at-freeze.md');row['path']='notes/queens-ransom.md';row['role']='approved_current_policy_addendum';entries.append(row)
+write('tested-source-hashes.json',dict(files=entries,baseline='/tmp/d1-story-av-20261022/integration-25/source + explicit released overlays',declared_shared_variance=['Later unrelated mission append or released coupled cohort13 not overlaid; Queen has no ambiguous actor-cohort consumer','Exact tested shared F29input2eba4f82,retail recorderc120cbe6,story trio/public and own scoped rows pinned here']))
+tree=[dict(path=str(path.relative_to(source)),bytes=path.stat().st_size,sha256=hashlib.sha256(path.read_bytes()).hexdigest()) for path in sorted(source.rglob('*')) if path.is_file()]
+write('tested-tree-hashes.json.gz',dict(root=str(source),files=tree))
+controls=json.load(open(p/'controls-receipt.json'));assert len(controls['controls'])==6
+write('validation.json',dict(named_test_passes=len(summary['named_passes']),packages=sorted(packages),command=summary['command'],controls=6,all_frozen_oracle_hashes_unchanged=True,driver_sha256=immutable['driver_sha256'],before=e.read_json(p/'before-evaluation.json.gz')['controller_output_counts'],after=feedback['controller_output_counts'],source_tags_fresh=len(json.load(open(p/'source-verification-receipt.json'))['tags']),source_files=len(entries),tested_tree_files=len(tree),limits=['Offline actual registered logic/adapter/projector/selected writer, native-layout representative inputs with declared prerequisites; not a retail replay or audible acceptance','No RPCS3/commit/push; root owns combined fullrepo validation','Historical invalid upper16 control refused by capability guard before runtime output; preserved but not counted among six evaluated controls']))
+print(json.dumps({'passes':len(summary['named_passes']),'feedback':feedback['controller_output_counts'],'source_files':len(entries),'tree_files':len(tree)}))

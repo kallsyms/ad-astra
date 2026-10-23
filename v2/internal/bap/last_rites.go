@@ -15,6 +15,7 @@ const (
 	lastRitesBridge  uint32 = 0xb6cb0732
 	lastRitesFuneral uint32 = 0x04c4619a
 	lastRitesLens    uint32 = 0x7cfedd66
+	lastRitesAudio   uint32 = 0x2879c98c
 )
 
 var lastRitesSelection = DirectorSelection{ActivityHash: 0x953d15fb, ActivityType: directorActivityTypeStory}
@@ -121,6 +122,7 @@ func lastRitesSpec() authoredStrikeSpec {
 			scene.Bindings = append(scene.Bindings, []authoredStrikeBinding{
 				{ID: "husk", Registry: lastRitesMission, Name: "lens_bridge_phase.carry_hive.carry_object", Family: 4},
 				{ID: "deposit", Registry: lastRitesMission, Name: "lens_bridge_phase.carry_hive.interact_object", Family: 4},
+				{ID: "door-approach", Registry: lastRitesMission, Name: "lens_bridge_phase.door_trigger", Family: 29},
 				{ID: "bridge-end", Registry: lastRitesMission, Name: "lens_bridge_phase.end_trigger", Family: 29},
 				{ID: "hallway-end", Registry: lastRitesMission, Name: "lens_hallway_phase.end_trigger", Family: 29},
 				// The sarcophagus interaction and Ghost objective share the
@@ -197,6 +199,11 @@ func lastRitesInitial(scene packageSceneDefinition) ([]namedSensorInitialState, 
 		return nil, nil, err
 	}
 	commands = append(commands, presentation...)
+	music, err := stoppedMusicInitialCommands(scene, lastRitesAudio, "souvenir_music")
+	if err != nil {
+		return nil, nil, err
+	}
+	commands = append(commands, music...)
 	return annotations, commands, nil
 }
 
@@ -216,7 +223,16 @@ func lastRitesHusk(active, delivered bool) []storySensorCommand {
 }
 
 func lastRitesEffects(command game.Command, state map[string]any) ([]storySensorCommand, error) {
+	if commands, handled, err := lastRitesMusic(command, state); handled {
+		return commands, err
+	}
 	if commands, handled, err := ttkCampaignPresentation("last-rites", command, state); handled {
+		// Repeating marker0 preserves age. Only the earned early checkpoint
+		// replay publishes a separate native stop stage before starting again.
+		if retryEpoch, ok := state["cloakRetryEpoch"].(float64); err == nil && ok &&
+			command.Objective == "presentation/cloaking" && state["phase"] == "key" && retryEpoch == state["sceneEpoch"] {
+			commands = append([]storySensorCommand{stopSequenceCommand(lastRitesAudio, "mnm_svr_010_050_sequence")}, commands...)
+		}
 		return commands, err
 	}
 	switch command.Type {

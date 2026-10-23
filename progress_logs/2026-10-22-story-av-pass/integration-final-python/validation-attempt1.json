@@ -1,0 +1,31 @@
+{
+  "command": [
+    "/usr/bin/python3",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tools/tests",
+    "-v"
+  ],
+  "ci_selection": "python -m unittest discover -s tools/tests; only -v adds reporting detail",
+  "cwd": "/tmp/d1-story-av-20261022/integration-final-python/source",
+  "returncode": 1,
+  "started_at": "2026-10-23T03:11:48.091244+00:00",
+  "elapsed_seconds": 4.068,
+  "python": "3.12.3",
+  "executable": "/usr/bin/python3",
+  "numpy_version": "2.5.3",
+  "pillow_version": "12.3.0",
+  "pinned_python_libraries": "/tmp/d1-story-av-20261022/integration-25/python-libs",
+  "source_files": 1170,
+  "source_unchanged": true,
+  "dependency_files": 1576,
+  "dependencies_unchanged": true,
+  "temp_directory": "/tmp/d1-story-av-20261022/integration-final-python/tmp",
+  "limits": [
+    "Offline CI unittest discovery only; no emulator, gameplay, client patch, commit or push",
+    "Bulk media/game executables/private local state were not copied",
+    "Current capture/fixture bytes copied exactly; no fixture/scorer edit"
+  ]
+}

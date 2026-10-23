@@ -30,7 +30,7 @@ func TestTTKPresentationColdServingControllersMatchInstalledSource(t *testing.T)
 	if err := json.Unmarshal(blob, &source); err != nil {
 		t.Fatal(err)
 	}
-	if len(source.Sequences) != 30 {
+	if len(source.Sequences) != 77 {
 		t.Fatal("installed finite presentation source set changed", len(source.Sequences))
 	}
 	initialized := map[string]map[StorySensorKey]initialSensorRecord{}

@@ -1,6 +1,7 @@
 package game_test
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/kallsyms/ad-astra/v2/internal/game"
@@ -184,7 +185,7 @@ func gateLordApproachTrial(t *testing.T) (*game.Instance, func(string, map[strin
 func gateLordApproachActivations(run *game.Instance, id string) int {
 	count := 0
 	for _, command := range run.Snapshot().Pending {
-		if command.Type == "encounter.activate" && command.Objective == id {
+		if command.Type == "encounter.activate" && strings.TrimPrefix(strings.TrimPrefix(command.Objective, "resume/"), "restart/") == id {
 			count++
 		}
 	}

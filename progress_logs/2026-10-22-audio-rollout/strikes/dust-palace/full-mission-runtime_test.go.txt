@@ -1,0 +1,157 @@
+package bap
+
+import (
+	"encoding/json"
+	"fmt"
+	"strings"
+	"testing"
+
+	"github.com/kallsyms/ad-astra/v2/internal/game"
+)
+
+// Copy into the owned scratch tree's v2/internal/bap/ to run. These are
+// explicitly reconstructed admitted gameplay inputs, not original packets or
+// a playback simulator. Production JavaScript, capabilities and effect
+// projection execute unchanged. Missing supported audio remains a finding.
+func TestDustPalaceAudioFullMissionRuntime(t *testing.T) {
+	runtime, err := game.OpenDefinition(t.Context(), "dust-palace-audio-review", "guardian", game.DustPalaceDefinition(), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var emissions, steps, commands, checks []map[string]any
+	serial := 0
+	send := func(label, kind string, data map[string]any) {
+		t.Helper()
+		serial++
+		if data == nil {
+			data = map[string]any{}
+		}
+		before := runtime.Snapshot()
+		for _, key := range []string{"scene", "epoch", "observationEpoch"} {
+			if _, supplied := data[key]; supplied {
+				continue
+			}
+			stateKey := key
+			if key == "epoch" {
+				stateKey = "sceneEpoch"
+			}
+			data[key] = before.State[stateKey]
+		}
+		if err := runtime.Dispatch(t.Context(), game.Event{ID: fmt.Sprint(serial), Type: kind, Data: data}); err != nil {
+			t.Fatal(label, err)
+		}
+		after := runtime.Snapshot()
+		steps = append(steps, map[string]any{"id": label, "event": kind, "data": data,
+			"scene": after.State["scene"], "phase": after.State["phase"], "completed": after.State["completed"]})
+		for _, command := range after.Pending[len(before.Pending):] {
+			commands = append(commands, map[string]any{"step": label, "type": command.Type, "objective": command.Objective})
+			if (command.Type != "encounter.activate" && command.Type != "objective.activate") ||
+				strings.HasPrefix(command.Objective, "strike.") {
+				continue
+			}
+			projected, err := dustPalaceEffects(command, after.State)
+			if err != nil {
+				t.Fatal(label, command, err)
+			}
+			for _, cue := range projected {
+				if cue.Family != 5 {
+					continue
+				}
+				state, ok := cue.State.(SequenceSensorState)
+				if !ok {
+					t.Fatalf("%s F5 state %T", label, cue.State)
+				}
+				key, err := cue.sensorKey("dust-palace")
+				if err != nil {
+					t.Fatal(err)
+				}
+				emissions = append(emissions, map[string]any{"controller_name": cue.Name,
+					"controller_key": fmt.Sprintf("%08x:5:%d", key.Key, key.Index), "scene": after.State["scene"],
+					"marker": state.Marker, "arguments": state.Arguments, "context_source": state.Source,
+					"source": label, "step_index": serial, "time_us": serial * 1_000_000,
+					"clock_kind": "synthetic_contract_step_not_retail_time"})
+			}
+		}
+	}
+	scene := func(name string) { send("enter-"+name, "strike.scene.ready", map[string]any{"id": name}) }
+	squad := func(label, name string, consumed int) {
+		send(label, "strike.squad", map[string]any{"name": name, "sequence": 1, "generation": 7,
+			"authorityGeneration": 7, "quota": []int{consumed}, "consumedByTemplate": []int{consumed}})
+	}
+	actor := func(label, name string, sequence, vitality int, retired bool) {
+		send(label, "strike.actor", map[string]any{"name": name, "sequence": sequence, "generation": 7,
+			"authorityGeneration": 7, "bodyVitality": vitality, "retired": retired})
+	}
+	kill := func(label, name string) {
+		actor(label+"-live", name, 1, 15, false)
+		send(label+"-kill", "strike.actor.killed", map[string]any{"name": name, "authorityGeneration": 7,
+			"killed": true, "requiresDeathWitness": true})
+		actor(label, name, 2, 0, false)
+	}
+	check := func(id string, passed bool, basis string) {
+		checks = append(checks, map[string]any{"id": id, "passed": passed, "basis": basis})
+		if !passed {
+			t.Error(id, basis)
+		}
+	}
+
+	send("created", "activity.created", nil)
+	send("ready", "activity.ready", nil)
+	scene("palace")
+	send("future-console", "strike.interaction", map[string]any{"name": "console-4"})
+	check("three-door-prerequisites", runtime.Snapshot().State["phase"] == "deploy-ghost" && runtime.Snapshot().State["doorsOpened"] == float64(0), "A future console cannot bypass the first defense")
+	console := func(number int) {
+		send(fmt.Sprintf("console-%d", number), "strike.interaction", map[string]any{"name": fmt.Sprintf("console-%d", number)})
+	}
+	clear := func(names ...string) {
+		for _, name := range names {
+			squad("clear-"+name, name, 1)
+		}
+	}
+	console(1)
+	console(1)
+	clear("sq_gate01_cabal01a", "sq_gate01_cabal01b", "sq_gate01_cabal02", "sq_gate01_cabal03a", "sq_gate01_cabal03b", "sq_gate01_miniboss")
+	check("first-door-earned", runtime.Snapshot().State["doorsOpened"] == float64(1), "All admitted gate-one defender quotas were exhausted")
+	clear("sq_atriumlower_cabal01a", "sq_atriumlower_cabal01b", "sq_atriumlower_cabal02a", "sq_atriumlower_cabal02b", "sq_atriumupper_cabal01", "sq_atriumupper_cabal02")
+	console(2)
+	clear("sq_gate02_cabal01", "sq_gate02_cabal02a", "sq_gate02_cabal02b", "sq_gate02_cabal03", "sq_gate02_cabal04", "sq_gate02_miniboss")
+	check("second-door-earned", runtime.Snapshot().State["doorsOpened"] == float64(2), "Gate two follows the atrium clearance and own console")
+	scene("overwatch")
+	clear("sq_foyer_psion01", "sq_foyer_psion02", "sq_foyer_cabal03", "sq_foyer_cabal04", "sq_foyer_cabal05")
+	console(3)
+	clear("sq_gate03_cabal01", "sq_gate03_cabal02", "sq_gate03_psion03", "sq_gate03_psion04", "sq_gate03_miniboss")
+	check("third-door-earned", runtime.Snapshot().State["doorsOpened"] == float64(3), "Overwatch defense and console are independent of Taken policy")
+	scene("cortex")
+	kill("premature-flayer", "arc-flayer")
+	check("no-premature-completion", runtime.Snapshot().State["completed"] != true, "A Flayer cannot finish before the cortex approach and console")
+	clear("sq_courtyard_cabal01a", "sq_courtyard_cabal01b", "sq_courtyard_cabal02")
+	console(4)
+	kill("arc-flayer", "arc-flayer")
+	kill("arc-flayer-duplicate", "arc-flayer")
+	kill("solar-flayer", "solar-flayer")
+	check("third-distinct-flayer-required", runtime.Snapshot().State["completed"] != true, "Duplicate arc terminal cannot replace the void Flayer")
+	kill("void-flayer", "void-flayer")
+	check("earned-completion", runtime.Snapshot().State["completed"] == true, "Three distinct current-life Flayer terminal witnesses")
+	send("observation-restart-after-completion", "strike.observation.restarted", nil)
+	send("result-deadline", "mission.countdown.elapsed", nil)
+	send("result-deadline-duplicate", "mission.countdown.elapsed", nil)
+	counts := map[string]int{}
+	for _, command := range commands {
+		counts[command["type"].(string)]++
+	}
+	check("once-only-completion-results", counts["activity.complete"] == 1 && counts["activity.results"] == 1, "Duplicate terminals/countdown cannot duplicate activity rewards/results intent")
+	check("postgame", runtime.Snapshot().State["phase"] == "postgame", "Registered mission reaches results phase")
+	result := map[string]any{"schema_version": 1, "runtime_kind": "offline_contract_driver",
+		"presentation_emissions": emissions, "steps": steps, "commands": commands, "checks": checks,
+		"limits": []string{"Admitted synthetic contract inputs; no independent retail F5 capture is available for this strike",
+			"Effect projection runs; selected-account delivery/clock serialization are covered separately by existing source tests",
+			"No waveform synthesis, audible playback, client physics or retail/video clock registration",
+			"Missing Ghost post-boss cue and unknown music policy remain explicit findings, not successful repairs"}}
+	data, err := json.Marshal(result)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("DUST_AUDIO_RUNTIME %s", data)
+
+	t.Logf("%d actual F5 emissions; %d contract checks", len(emissions), len(checks))
+}

@@ -1,0 +1,228 @@
+{
+  "format_version": 1,
+  "activity_index": 177,
+  "kind": "chamber-night",
+  "selection": "dd37b120/648999f4",
+  "status": "offline_complete_pending_root_review",
+  "scope": "Visible intermediate earned Witch counter, with final retained-count consistency. No combat gate or audio policy changes.",
+  "working_directory": "a3950x:/tmp/d1-mission-second-pass-20261023/chamber-night/source",
+  "commands": [
+    {
+      "name": "baseline",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestChamberNightSecondPass|^TestChamberNightAVRuntimeLedger$",
+        "-count=1",
+        "-v"
+      ],
+      "returncode": 1,
+      "expected_returncode": 1,
+      "production_hashes": {
+        "v2/internal/bap/chamber_night.go": "67deec9e2442e18be1427b705d040238d781d3f10b1a96c0a6a21d2b0dd51337",
+        "v2/internal/game/chamber_night_definition.go": "af1ade5152637594e7f18e1112887b3fee76fb031d832f487f939a3bba7bb115",
+        "v2/internal/game/scripts/chamber_night.js": "4d9d769f3132829e139df0b34fd0a6bd23beac205a2c63a86673030c182af1ab"
+      },
+      "environment": {
+        "GOMAXPROCS": "2",
+        "GOCACHE": "/home/nickgregory/.cache/go-build",
+        "GOTMPDIR": "/tmp/d1-mission-second-pass-20261023/chamber-night/go-tmp"
+      },
+      "log": "baseline.log.gz",
+      "result": "Expected FAIL: both cases publish 0/0; frozen audio runtime PASS."
+    },
+    {
+      "name": "candidate",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestChamberNightSecondPass|^TestChamberNightAVRuntimeLedger$",
+        "-count=1",
+        "-v"
+      ],
+      "returncode": 0,
+      "expected_returncode": 0,
+      "production_hashes": {
+        "v2/internal/bap/chamber_night.go": "0fe65c88729f861f25f46f49d73ef98fbbf0db55edeb76cad766a3499fc7d0e1",
+        "v2/internal/game/chamber_night_definition.go": "11c63915764db29a235bd2b7271bc26a721b2a9d2aee45db14085eb536684021",
+        "v2/internal/game/scripts/chamber_night.js": "5431e0493379a17188aa405ecbbba7ed2ce64e2fbd7a77bc2bdee3d8018fbbf2"
+      },
+      "environment": {
+        "GOMAXPROCS": "2",
+        "GOCACHE": "/home/nickgregory/.cache/go-build",
+        "GOTMPDIR": "/tmp/d1-mission-second-pass-20261023/chamber-night/go-tmp"
+      },
+      "log": "candidate.log.gz",
+      "result": "PASS: four cases including active/retired native Witch progress."
+    },
+    {
+      "name": "control-omit-progress",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestChamberNightSecondPass",
+        "-count=1",
+        "-v"
+      ],
+      "returncode": 1,
+      "expected_returncode": 1,
+      "production_hashes": {
+        "v2/internal/bap/chamber_night.go": "0fe65c88729f861f25f46f49d73ef98fbbf0db55edeb76cad766a3499fc7d0e1",
+        "v2/internal/game/chamber_night_definition.go": "11c63915764db29a235bd2b7271bc26a721b2a9d2aee45db14085eb536684021",
+        "v2/internal/game/scripts/chamber_night.js": "97ffe1d49da2038e81eb9636a1b44df1bf107bc32f093b87aead28509f152881"
+      },
+      "environment": {
+        "GOMAXPROCS": "2",
+        "GOCACHE": "/home/nickgregory/.cache/go-build",
+        "GOTMPDIR": "/tmp/d1-mission-second-pass-20261023/chamber-night/go-tmp"
+      },
+      "log": "control-omit-progress.log.gz",
+      "result": "Expected FAIL: both cases remain at zero after first earned death."
+    },
+    {
+      "name": "control-reactivate",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestChamberNightSecondPass",
+        "-count=1",
+        "-v"
+      ],
+      "returncode": 1,
+      "expected_returncode": 1,
+      "production_hashes": {
+        "v2/internal/bap/chamber_night.go": "8908059f197b39950a68622e2aba79be5f350a87286f239a84d3066a190e6460",
+        "v2/internal/game/chamber_night_definition.go": "11c63915764db29a235bd2b7271bc26a721b2a9d2aee45db14085eb536684021",
+        "v2/internal/game/scripts/chamber_night.js": "5431e0493379a17188aa405ecbbba7ed2ce64e2fbd7a77bc2bdee3d8018fbbf2"
+      },
+      "environment": {
+        "GOMAXPROCS": "2",
+        "GOCACHE": "/home/nickgregory/.cache/go-build",
+        "GOTMPDIR": "/tmp/d1-mission-second-pass-20261023/chamber-night/go-tmp"
+      },
+      "log": "control-reactivate.log.gz",
+      "result": "Expected FAIL: retired case reactivates; active case PASS."
+    },
+    {
+      "name": "final-focused",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "./v2/internal/game",
+        "./v2/internal/db",
+        "./v2/internal/investment",
+        "-run",
+        "ChamberNight|ChamberOfNight|AuthoredQuestTerminalAfterQuota|EarthMoonPresentation|EarthMoonRespawnRestriction|TestAllStoryMissionPoliciesAtCompletionBoundary/chamber-night|TestMainStoryCreditsMatchIndependentExistingQuestObjectives/chamber-night",
+        "-count=1",
+        "-v"
+      ],
+      "returncode": 0,
+      "environment": {
+        "GOMAXPROCS": "2",
+        "GOCACHE": "/home/nickgregory/.cache/go-build",
+        "GOTMPDIR": "/tmp/d1-mission-second-pass-20261023/chamber-night/go-tmp"
+      },
+      "log": "final-focused.log.gz",
+      "result": "PASS: 220 cases / 41 top-level, zero failures."
+    },
+    {
+      "name": "plain-build",
+      "command": [
+        "go",
+        "build",
+        "-o",
+        "/tmp/d1-mission-second-pass-20261023/chamber-night/d1-v2-server",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "returncode": 0,
+      "environment": {
+        "GOMAXPROCS": "2",
+        "GOCACHE": "/home/nickgregory/.cache/go-build",
+        "GOTMPDIR": "/tmp/d1-mission-second-pass-20261023/chamber-night/go-tmp"
+      },
+      "log": "plain-build.log.gz",
+      "result": "PASS on exact restored source."
+    }
+  ],
+  "all_control_mutations_restored_exact": true,
+  "source_proof": "final-source-pins.json",
+  "bundle": "changed-files.tar.gz",
+  "patch": "changes.patch",
+  "docs_lease": "Exact notes/chamber-night-entry.md only, separate docs.patch/docs-pins.json; not part of tested code overlay.",
+  "fixed_oracles": {
+    "progress_logs/2026-10-22-story-av-pass/chamber-night/audio-ledger.json.gz": {
+      "sha256": "d07d2ff2590403636ea85516b88cadf8cf91bc38d94867df116bfac514d1f436"
+    },
+    "progress_logs/2026-10-22-story-av-pass/chamber-night/covered-controllers.json": {
+      "sha256": "50199c2c7f06dd4d930487dabbf94bf36aa1eb7e424e30fb910998a9e291582d"
+    },
+    "progress_logs/2026-10-22-story-av-pass/chamber-night/original-presentation-brackets.json.gz": {
+      "sha256": "c8f25bd8e05c8d5ffd4730eb1b83337ab96f4ab78303ec5fac22adfe9272df8d"
+    },
+    "v2/internal/bap/chamber_night_av_test.go": {
+      "sha256": "e881dbaeba03160eec145fc6718e1ae8ca0d80a304073e86057e4e4cab2a0072"
+    },
+    "v2/internal/bap/later_earth_moon_retail_presentation_test.go": {
+      "sha256": "2536d4b28d880bbd765f2711aa4e61f81fa10174e6e0ace2d321d5e7c35f0c86"
+    },
+    "tools/encounter_audio_evidence.py": {
+      "sha256": "cc2e126026e467c734e9ad88a1173d8c3fa167d27af9647626f8e1bba9e7c323"
+    }
+  },
+  "frozen_audio": {
+    "before": "before-audio-evaluation.json.gz",
+    "after": "after-audio-evaluation.json.gz",
+    "compatible_each": 13,
+    "missing_each": 0,
+    "unresolved_action_role_each": 4,
+    "weak_each": 243,
+    "steps_each": 12,
+    "F5_emissions_each": 328,
+    "comparison": "runtime-comparison.json",
+    "clock_limit": "Three new earned counter publications advance synthetic clock by three ticks before defense. This is not a native/video timing fit; no rate or residual fitted.",
+    "population_limit": "F1 SpawnSeeds differ between independent allocations; all other complete population bytes and step metadata match."
+  },
+  "new_test": "v2/internal/bap/chamber_night_second_pass_test.go",
+  "ingress": "Actual native selected ingress using independent custom-server Crota terminal layout rebound counterfactually to source Witch identities; native getters and volume reports. Not original retail Chamber kill packets.",
+  "preserved": [
+    "Existing Witch destruction admission and three-distinct gate",
+    "Telthor terminal/quota both-order binding and published proof",
+    "Narrow unpaired Telthor recovery and required-actor recovery",
+    "All population quotas/generations/optional approach ownership",
+    "All F5/F6/F11/F40 producers and native music choices/secondary ending",
+    "Legacy state, checkpoint, reward and owned quest policies"
+  ],
+  "failed_initial_trials": [
+    {
+      "log": "baseline-initial-build.log.gz",
+      "finding": "Test attempted to call a helper guarded by the offlineaudit build tag. Replaced it with a bounded independent counter-prefix read; no shared test or production change."
+    },
+    {
+      "log": "candidate-initial-command.log.gz",
+      "finding": "Registered command capability initially omitted the new mission-local progress effect. Actual JS rejected it. Added its local capability before successful candidate/final checks."
+    },
+    {
+      "logs": [
+        "baseline-v1.log.gz",
+        "candidate-v1.log.gz"
+      ],
+      "finding": "Initial bounded test precedes the explicit foreign-member negative. Final immutable baseline and candidate were rerun with exactly the final test."
+    }
+  ],
+  "limits": [
+    "No RPCS3 or new native rendering, audible timing or gameplay acceptance.",
+    "Intermediate visible counter supported by both recordings; final retained 3/3 does not establish a visible retail final frame.",
+    "Original retail progress arithmetic callback, VO11 intermediate event producer, empty6 callback, exact populations and original music eligibility remain unrecovered.",
+    "Root owns coherent full suite and pinned staticcheck; no commit/push."
+  ],
+  "teardown": "All Go commands finished; build lane released. No emulator/server/assist started. Owned source/go-tmp/binary retained pending root acceptance."
+}

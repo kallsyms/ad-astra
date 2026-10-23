@@ -1,0 +1,403 @@
+{
+  "format_version": 1,
+  "source_receipt_sha256": "5983dce192151658679f2e7129f4da39e4325d10d8a36bf79ea95562ffd2c084",
+  "final_command": [
+    "go",
+    "test",
+    "./v2/internal/game",
+    "./v2/internal/bap",
+    "-run",
+    "^(TestWolves|TestWolvesGambit)",
+    "-count=1",
+    "-json"
+  ],
+  "environment": {
+    "GOMAXPROCS": 4,
+    "GOCACHE": "/home/nickgregory/.cache/go-build",
+    "GOTMPDIR": "/tmp/d1-story-av-20261022/wolves-gambit/go-tmp",
+    "D1_WOLVES_AV_EXPORT_DIR": "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/wolves-gambit/after-final"
+  },
+  "runs": {
+    "after-final-tests.jsonl": {
+      "pass_cases": 117,
+      "pass_top_level": 47,
+      "failed_tests": [],
+      "sha256": "7a64e0ed693dba4c78ddae153b51d63ac15b2523efd5e77088296a0d77a9fb25"
+    },
+    "after-v1-tests.jsonl": {
+      "pass_cases": 73,
+      "pass_top_level": 28,
+      "failed_tests": [
+        "TestWolvesGambitHUDPublishesOnlyNewQualifiedOracleProgress",
+        "github.com/kallsyms/ad-astra/v2/internal/game",
+        "TestWolvesGambitPartyReviveRetainsPartialOracleWindowUntilCommittedRetry",
+        "TestWolvesGambitPreloadActualRequestWritesOnlyPublicGateAndWithdrawalRestores",
+        "TestWolvesGambitPreloadPartialRetryKeepsFrozenConstructorAndMotion",
+        "TestWolvesGambitPreloadScopeChangesRefuseWriteCommitAndDirectResumption/before-write",
+        "TestWolvesGambitPreloadScopeChangesRefuseWriteCommitAndDirectResumption/during-write",
+        "TestWolvesGambitPreloadScopeChangesRefuseWriteCommitAndDirectResumption/pending-resume",
+        "TestWolvesGambitPreloadScopeChangesRefuseWriteCommitAndDirectResumption/lease-withdrawal",
+        "TestWolvesGambitPreloadScopeChangesRefuseWriteCommitAndDirectResumption",
+        "TestWolvesGambitPreloadForeignStaleAndUnreadyRequestsHaveNoEffect/no-request",
+        "TestWolvesGambitPreloadForeignStaleAndUnreadyRequestsHaveNoEffect/wrong-hash",
+        "TestWolvesGambitPreloadForeignStaleAndUnreadyRequestsHaveNoEffect/wrong-kind",
+        "TestWolvesGambitPreloadForeignStaleAndUnreadyRequestsHaveNoEffect/wrong-ordinal",
+        "TestWolvesGambitPreloadForeignStaleAndUnreadyRequestsHaveNoEffect/wrong-current-hash",
+        "TestWolvesGambitPreloadForeignStaleAndUnreadyRequestsHaveNoEffect/not-ready",
+        "TestWolvesGambitPreloadForeignStaleAndUnreadyRequestsHaveNoEffect/not-started",
+        "TestWolvesGambitPreloadForeignStaleAndUnreadyRequestsHaveNoEffect/wrong-content",
+        "TestWolvesGambitPreloadForeignStaleAndUnreadyRequestsHaveNoEffect/withdrawn",
+        "TestWolvesGambitPreloadForeignStaleAndUnreadyRequestsHaveNoEffect/load-pending",
+        "TestWolvesGambitPreloadForeignStaleAndUnreadyRequestsHaveNoEffect/foreign-token",
+        "TestWolvesGambitPreloadForeignStaleAndUnreadyRequestsHaveNoEffect/foreign-account",
+        "TestWolvesGambitPreloadForeignStaleAndUnreadyRequestsHaveNoEffect/foreign-character",
+        "TestWolvesGambitPreloadForeignStaleAndUnreadyRequestsHaveNoEffect/foreign-socket",
+        "TestWolvesGambitPreloadForeignStaleAndUnreadyRequestsHaveNoEffect/foreign-catalog",
+        "TestWolvesGambitPreloadForeignStaleAndUnreadyRequestsHaveNoEffect/no-service-lease",
+        "TestWolvesGambitPreloadForeignStaleAndUnreadyRequestsHaveNoEffect/replaced-generation",
+        "TestWolvesGambitPreloadForeignStaleAndUnreadyRequestsHaveNoEffect",
+        "TestWolvesGambitPreloadReplacementCannotRecoverOrRebaseOldScope",
+        "TestWolvesGambitPreloadSnapshotPreservesGuardThroughWriteAndCommit/before-write",
+        "TestWolvesGambitPreloadSnapshotPreservesGuardThroughWriteAndCommit/during-write",
+        "TestWolvesGambitPreloadSnapshotPreservesGuardThroughWriteAndCommit",
+        "TestWolvesGambitPreloadActualAdmissionKeepsNormalInitializer",
+        "TestWolvesGambitPreloadDirectSnapshotWithdrawalRefusesBeforePreparation",
+        "github.com/kallsyms/ad-astra/v2/internal/bap"
+      ],
+      "sha256": "e742bf9e92fe6c4d3a27c43828fedfe060aa50f318c9d903806276e5cc67e287"
+    },
+    "after-v2-tests.jsonl": {
+      "pass_cases": 79,
+      "pass_top_level": 34,
+      "failed_tests": [
+        "TestWolvesGambitPreloadActualRequestWritesOnlyPublicGateAndWithdrawalRestores",
+        "TestWolvesGambitPreloadPartialRetryKeepsFrozenConstructorAndMotion",
+        "TestWolvesGambitPreloadScopeChangesRefuseWriteCommitAndDirectResumption/before-write",
+        "TestWolvesGambitPreloadScopeChangesRefuseWriteCommitAndDirectResumption/during-write",
+        "TestWolvesGambitPreloadScopeChangesRefuseWriteCommitAndDirectResumption/pending-resume",
+        "TestWolvesGambitPreloadScopeChangesRefuseWriteCommitAndDirectResumption/lease-withdrawal",
+        "TestWolvesGambitPreloadScopeChangesRefuseWriteCommitAndDirectResumption",
+        "TestWolvesGambitPreloadForeignStaleAndUnreadyRequestsHaveNoEffect/no-request",
+        "TestWolvesGambitPreloadForeignStaleAndUnreadyRequestsHaveNoEffect/wrong-hash",
+        "TestWolvesGambitPreloadForeignStaleAndUnreadyRequestsHaveNoEffect/wrong-kind",
+        "TestWolvesGambitPreloadForeignStaleAndUnreadyRequestsHaveNoEffect/wrong-ordinal",
+        "TestWolvesGambitPreloadForeignStaleAndUnreadyRequestsHaveNoEffect/wrong-current-hash",
+        "TestWolvesGambitPreloadForeignStaleAndUnreadyRequestsHaveNoEffect/not-ready",
+        "TestWolvesGambitPreloadForeignStaleAndUnreadyRequestsHaveNoEffect/not-started",
+        "TestWolvesGambitPreloadForeignStaleAndUnreadyRequestsHaveNoEffect/wrong-content",
+        "TestWolvesGambitPreloadForeignStaleAndUnreadyRequestsHaveNoEffect/withdrawn",
+        "TestWolvesGambitPreloadForeignStaleAndUnreadyRequestsHaveNoEffect/load-pending",
+        "TestWolvesGambitPreloadForeignStaleAndUnreadyRequestsHaveNoEffect/foreign-token",
+        "TestWolvesGambitPreloadForeignStaleAndUnreadyRequestsHaveNoEffect/foreign-account",
+        "TestWolvesGambitPreloadForeignStaleAndUnreadyRequestsHaveNoEffect/foreign-character",
+        "TestWolvesGambitPreloadForeignStaleAndUnreadyRequestsHaveNoEffect/foreign-socket",
+        "TestWolvesGambitPreloadForeignStaleAndUnreadyRequestsHaveNoEffect/foreign-catalog",
+        "TestWolvesGambitPreloadForeignStaleAndUnreadyRequestsHaveNoEffect/no-service-lease",
+        "TestWolvesGambitPreloadForeignStaleAndUnreadyRequestsHaveNoEffect/replaced-generation",
+        "TestWolvesGambitPreloadForeignStaleAndUnreadyRequestsHaveNoEffect",
+        "TestWolvesGambitPreloadReplacementCannotRecoverOrRebaseOldScope",
+        "TestWolvesGambitPreloadSnapshotPreservesGuardThroughWriteAndCommit/before-write",
+        "TestWolvesGambitPreloadSnapshotPreservesGuardThroughWriteAndCommit/during-write",
+        "TestWolvesGambitPreloadSnapshotPreservesGuardThroughWriteAndCommit",
+        "TestWolvesGambitPreloadActualAdmissionKeepsNormalInitializer",
+        "TestWolvesGambitPreloadDirectSnapshotWithdrawalRefusesBeforePreparation",
+        "github.com/kallsyms/ad-astra/v2/internal/bap"
+      ],
+      "sha256": "2e53048c6045073b88086594e498088b568dce80e839770a164e88598699b377"
+    },
+    "after-v3-tests.jsonl": {
+      "pass_cases": 115,
+      "pass_top_level": 45,
+      "failed_tests": [],
+      "sha256": "a7f54a94184a01f56a38fb35cf9aa921bebfec98ed558ac8a7a0e55cd6f33ccb"
+    },
+    "after-v4-av-tests.jsonl": {
+      "pass_cases": 14,
+      "pass_top_level": 10,
+      "failed_tests": [
+        "TestWolvesGambitAVRetiredSpearRefightFailedWriteFreezesGeneration",
+        "github.com/kallsyms/ad-astra/v2/internal/bap"
+      ],
+      "sha256": "f88eaaab9dc4fc0a44a14668de4cd7b72cdef3afeb4807348e95d3a3aae0a122"
+    },
+    "before-captain-recovery-tests.jsonl": {
+      "pass_cases": 1,
+      "pass_top_level": 0,
+      "failed_tests": [
+        "TestWolvesGambitAVCaptainObserverRecoveryRegeneratesOnlyUnprovenPair/false",
+        "TestWolvesGambitAVCaptainObserverRecoveryRegeneratesOnlyUnprovenPair",
+        "github.com/kallsyms/ad-astra/v2/internal/bap"
+      ],
+      "sha256": "24fc1f47c7a008cd48006150ceee0ece2704fe559828fcf8c2b8b465ce4cfd6f"
+    },
+    "before-spear-recovery-tests.jsonl": {
+      "pass_cases": 1,
+      "pass_top_level": 0,
+      "failed_tests": [
+        "TestWolvesGambitAVUniqueSpearRecoveryDistinguishesLiveFromUnprovenRetirement/retired-without-terminal",
+        "TestWolvesGambitAVUniqueSpearRecoveryDistinguishesLiveFromUnprovenRetirement",
+        "github.com/kallsyms/ad-astra/v2/internal/bap"
+      ],
+      "sha256": "3612d6f4a9165d78002338bd126a77f8a49c5a6e1ff03fad92532f3d38c46406"
+    },
+    "before-v1-tests.jsonl": {
+      "pass_cases": 0,
+      "pass_top_level": 0,
+      "failed_tests": [
+        "github.com/kallsyms/ad-astra/v2/internal/bap"
+      ],
+      "sha256": "90cac96b4f0c2bca15f4950a599f5e2ac5c33ca2f338eef2782aa77413a60cc1"
+    },
+    "before-v2-tests.jsonl": {
+      "pass_cases": 1,
+      "pass_top_level": 1,
+      "failed_tests": [],
+      "sha256": "ca1f3a9a6f588f0a44240df7b55361da1f6769e076fb2031010c97b465e40b20"
+    },
+    "before-v3-tests.jsonl": {
+      "pass_cases": 1,
+      "pass_top_level": 1,
+      "failed_tests": [],
+      "sha256": "a0b71078faf985254bbf3f10c6f47907d51e4d53b025d310fdca888bbd293951"
+    },
+    "control-intake-source-tests.jsonl": {
+      "pass_cases": 1,
+      "pass_top_level": 1,
+      "failed_tests": [
+        "TestWolvesGambitAVSequentialOracleRoundBeyondSixtySecondsAndObserverDeadline",
+        "github.com/kallsyms/ad-astra/v2/internal/bap"
+      ],
+      "sha256": "f4c6599d050f8f331ab2e9dccc3f1e9da9b5f5bbf0e9cf1bc53f489adf8f0a12"
+    },
+    "control-late-vo-restored-tests.jsonl": {
+      "pass_cases": 1,
+      "pass_top_level": 1,
+      "failed_tests": [
+        "TestWolvesGambitAVLateTravelCallbacksKeepProgressWithoutContradictedSpeech",
+        "github.com/kallsyms/ad-astra/v2/internal/bap"
+      ],
+      "sha256": "97a7f199fcc9b732981391a21c511be6fd200a91a12d5e6e153f69fe7835a531"
+    },
+    "control-pair-recovery-removed-tests.jsonl": {
+      "pass_cases": 2,
+      "pass_top_level": 1,
+      "failed_tests": [
+        "TestWolvesGambitAVCaptainObserverRecoveryRegeneratesOnlyUnprovenPair/false",
+        "TestWolvesGambitAVCaptainObserverRecoveryRegeneratesOnlyUnprovenPair",
+        "github.com/kallsyms/ad-astra/v2/internal/bap"
+      ],
+      "sha256": "c2da3b224351b5817b71ce92ef80f8a20906b8b72440dfc918de1c0b4af0c81a"
+    },
+    "control-spear-recovery-removed-tests.jsonl": {
+      "pass_cases": 2,
+      "pass_top_level": 1,
+      "failed_tests": [
+        "TestWolvesGambitAVUniqueSpearRecoveryDistinguishesLiveFromUnprovenRetirement/retired-without-terminal",
+        "TestWolvesGambitAVUniqueSpearRecoveryDistinguishesLiveFromUnprovenRetirement",
+        "github.com/kallsyms/ad-astra/v2/internal/bap"
+      ],
+      "sha256": "1c627c2553d4a203b0f383c402f14b5565c11785b5039193379398b1fbea3505"
+    },
+    "intake-tests.jsonl": {
+      "pass_cases": 102,
+      "pass_top_level": 36,
+      "failed_tests": [],
+      "sha256": "3fb4f941ad0b1b939b4157d669ccad707f3d1880c5f4a5fd72ed76a0c2abe4f7"
+    },
+    "preload-diagnostic-tests.jsonl": {
+      "pass_cases": 0,
+      "pass_top_level": 0,
+      "failed_tests": [
+        "TestWolvesGambitPreloadActualRequestWritesOnlyPublicGateAndWithdrawalRestores",
+        "github.com/kallsyms/ad-astra/v2/internal/bap"
+      ],
+      "sha256": "dfb5a89f51ea6a8bfeb2c23c6851e114ac228500042698cf62c1750d700a5455"
+    },
+    "preload-removal-control-tests.jsonl": {
+      "pass_cases": 1,
+      "pass_top_level": 1,
+      "failed_tests": [],
+      "sha256": "de5fba21697e93c68df1e3bada9e6449fa7c5bb901ca578044a97abcbac4da5d"
+    },
+    "spear-frozen-retry-v2-tests.jsonl": {
+      "pass_cases": 2,
+      "pass_top_level": 2,
+      "failed_tests": [],
+      "sha256": "c129fbfb2493df9e2b7de99597f946fb21f48cc5d5015bae4131bf23b267430f"
+    }
+  },
+  "controls": [
+    {
+      "name": "intake-source",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^(TestWolvesGambitAVExportWithoutPresentationAssertions|TestWolvesGambitAVSequentialOracleRoundBeyondSixtySecondsAndObserverDeadline)$",
+        "-count=1",
+        "-json"
+      ],
+      "exit_code": 1,
+      "source_sha256": {
+        "v2/internal/game/scripts/wolves_gambit.js": "9c3cf562739a01959596a5df7f2173e390567e82d3bcdb5ef01b3afda09eafd2",
+        "v2/internal/game/wolves_gambit_definition.go": "ea1c4e29b45f3ca964806ba067e72bc03315369ec02cda154afada1e480de3a3",
+        "v2/internal/bap/wolves_gambit.go": "b0f01e58a0f52b667ae06f20c9d4269e453aa58e92d67cacc6f72997e48ec293",
+        "v2/internal/bap/wolves_gambit_population.go": "df30849e1602a35e90a1d7d43ac7b52a5c6485679d47a538c5f2bb364e927cde"
+      },
+      "expected_failed_test": "TestWolvesGambitAVSequentialOracleRoundBeyondSixtySecondsAndObserverDeadline",
+      "failed": [
+        "TestWolvesGambitAVSequentialOracleRoundBeyondSixtySecondsAndObserverDeadline"
+      ],
+      "full_route_and_results_passed": true,
+      "feedback_summary": null,
+      "feedback_controller_output_counts": {
+        "not_scored_identity_unresolved": 150,
+        "missing_compatible_controller_output": 8,
+        "compatible_controller_emitted": 7,
+        "unknown_audio_action_role": 4
+      }
+    },
+    {
+      "name": "pair-recovery-removed",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^(TestWolvesGambitAVExportWithoutPresentationAssertions|TestWolvesGambitAVCaptainObserverRecoveryRegeneratesOnlyUnprovenPair)$",
+        "-count=1",
+        "-json"
+      ],
+      "exit_code": 1,
+      "source_sha256": {
+        "v2/internal/game/scripts/wolves_gambit.js": "84cbfcc6be4c251913c58a4b88b17cbccb11069f2cf32a38c28bdb62ffc5e529",
+        "v2/internal/game/wolves_gambit_definition.go": "3c3ed23379b2b4ca8f9d1a7fa49a0332df7b3f633ae3371d08af34325bd0cd74",
+        "v2/internal/bap/wolves_gambit.go": "6c894a43e773f2caff574506a8bf5f196af537bd0dbc4b010bf82845625c2a8e",
+        "v2/internal/bap/wolves_gambit_population.go": "cfca75108e6d2dfc8231e5493459e2b462c37b73d268491e355c9333d58d4842"
+      },
+      "expected_failed_test": "TestWolvesGambitAVCaptainObserverRecoveryRegeneratesOnlyUnprovenPair",
+      "failed": [
+        "TestWolvesGambitAVCaptainObserverRecoveryRegeneratesOnlyUnprovenPair/false",
+        "TestWolvesGambitAVCaptainObserverRecoveryRegeneratesOnlyUnprovenPair"
+      ],
+      "full_route_and_results_passed": true,
+      "feedback_summary": null,
+      "feedback_controller_output_counts": {
+        "not_scored_identity_unresolved": 150,
+        "compatible_controller_emitted": 9,
+        "missing_compatible_controller_output": 6,
+        "possible_binding_emitted_unresolved_action_role": 4
+      }
+    },
+    {
+      "name": "late-vo-restored",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^(TestWolvesGambitAVExportWithoutPresentationAssertions|TestWolvesGambitAVLateTravelCallbacksKeepProgressWithoutContradictedSpeech)$",
+        "-count=1",
+        "-json"
+      ],
+      "exit_code": 1,
+      "source_sha256": {
+        "v2/internal/game/scripts/wolves_gambit.js": "bbdfecae24d0a827eeefbb80d5464be6720ff7ee99bbdbb26d1194ff7c18dd4f",
+        "v2/internal/game/wolves_gambit_definition.go": "3c3ed23379b2b4ca8f9d1a7fa49a0332df7b3f633ae3371d08af34325bd0cd74",
+        "v2/internal/bap/wolves_gambit.go": "6c894a43e773f2caff574506a8bf5f196af537bd0dbc4b010bf82845625c2a8e",
+        "v2/internal/bap/wolves_gambit_population.go": "a0f8f018eb651fb9212e85e168a21c8d6cc3ba0d8a33e628bed1248b5bf64d95"
+      },
+      "expected_failed_test": "TestWolvesGambitAVLateTravelCallbacksKeepProgressWithoutContradictedSpeech",
+      "failed": [
+        "TestWolvesGambitAVLateTravelCallbacksKeepProgressWithoutContradictedSpeech"
+      ],
+      "full_route_and_results_passed": true,
+      "feedback_summary": null,
+      "feedback_controller_output_counts": {
+        "not_scored_identity_unresolved": 150,
+        "compatible_controller_emitted": 13,
+        "possible_binding_emitted_unresolved_action_role": 4,
+        "missing_compatible_controller_output": 2
+      }
+    },
+    {
+      "name": "spear-recovery-removed",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^(TestWolvesGambitAVExportWithoutPresentationAssertions|TestWolvesGambitAVUniqueSpearRecoveryDistinguishesLiveFromUnprovenRetirement)$",
+        "-count=1",
+        "-json"
+      ],
+      "exit_code": 1,
+      "source_sha256": {
+        "v2/internal/game/scripts/wolves_gambit.js": "b432ef660fe4ff22601351b00cffabe77164e3c768b666b9e6e760b075cc0f76",
+        "v2/internal/game/wolves_gambit_definition.go": "3c3ed23379b2b4ca8f9d1a7fa49a0332df7b3f633ae3371d08af34325bd0cd74",
+        "v2/internal/bap/wolves_gambit.go": "6c894a43e773f2caff574506a8bf5f196af537bd0dbc4b010bf82845625c2a8e",
+        "v2/internal/bap/wolves_gambit_population.go": "a0f8f018eb651fb9212e85e168a21c8d6cc3ba0d8a33e628bed1248b5bf64d95"
+      },
+      "expected_failed_test": "TestWolvesGambitAVUniqueSpearRecoveryDistinguishesLiveFromUnprovenRetirement",
+      "failed": [
+        "TestWolvesGambitAVUniqueSpearRecoveryDistinguishesLiveFromUnprovenRetirement/retired-without-terminal",
+        "TestWolvesGambitAVUniqueSpearRecoveryDistinguishesLiveFromUnprovenRetirement"
+      ],
+      "full_route_and_results_passed": true,
+      "feedback_summary": null,
+      "feedback_controller_output_counts": {
+        "not_scored_identity_unresolved": 150,
+        "compatible_controller_emitted": 9,
+        "missing_compatible_controller_output": 6,
+        "possible_binding_emitted_unresolved_action_role": 4
+      }
+    }
+  ],
+  "control_restoration": {
+    "exact_candidate_restored": true,
+    "source_sha256": {
+      "v2/internal/game/scripts/wolves_gambit.js": "84cbfcc6be4c251913c58a4b88b17cbccb11069f2cf32a38c28bdb62ffc5e529",
+      "v2/internal/game/wolves_gambit_definition.go": "3c3ed23379b2b4ca8f9d1a7fa49a0332df7b3f633ae3371d08af34325bd0cd74",
+      "v2/internal/bap/wolves_gambit.go": "6c894a43e773f2caff574506a8bf5f196af537bd0dbc4b010bf82845625c2a8e",
+      "v2/internal/bap/wolves_gambit_population.go": "a0f8f018eb651fb9212e85e168a21c8d6cc3ba0d8a33e628bed1248b5bf64d95"
+    }
+  },
+  "gameplay_checks": {
+    "actual_results": true,
+    "native_finite_quota_ingress": true,
+    "native_requested_oracle_bound_deaths": true,
+    "native_source_captain_pair_terminals": true,
+    "native_three_route_triggers": true,
+    "native_unique_spear_terminal": true,
+    "ordinary_history151": true
+  },
+  "audio": {
+    "before": {
+      "not_scored_identity_unresolved": 150,
+      "missing_compatible_controller_output": 8,
+      "compatible_controller_emitted": 7,
+      "unknown_audio_action_role": 4
+    },
+    "after": {
+      "not_scored_identity_unresolved": 150,
+      "compatible_controller_emitted": 9,
+      "missing_compatible_controller_output": 6,
+      "possible_binding_emitted_unresolved_action_role": 4
+    },
+    "ledger_sha256": "7bf835fa99a7fe0b47693578ad3ff0f72c166a1bae38792e6b37a4e5d44df4a4",
+    "ledger_observations": 169,
+    "supported_identities": 19,
+    "warning": "Aggregate counts do not grade earned timing. Wrong late VO restored control increases9 to13 while independent geometry/writer assertion fails."
+  },
+  "limits": [
+    "NoRPCS3, native audible acceptance, physical combat, or exact retail parity claim.",
+    "Native-shaped route uses constructed schema-level C06 plus original captured C12 terminal payloads; shared launch/resource readiness declared.",
+    "20s per appearance is guide reconstruction; exact source constant, callback, visual onset, interappearance pause and firsttwo ID registration remain unproven.",
+    "VO1/2/4 early producers remain missing; disjoint late emitters2/4 retired, not replaced by arbitrary admission.",
+    "Bank matching and compatible voice publication do not register audio/video/runtime clocks or establish native music State/playlist selection.",
+    "Same-activity primary replacement retains published authority/age; a cold server loss of that authority cannot recover historical F5 age.",
+    "Wolves cancellation coverage does not interleave C06 during interruption with a partial ambiguous captain proof; root is separately investigating shared collector proof loss at that boundary.",
+    "Root owns final broad exact coherent-tree integration."
+  ]
+}

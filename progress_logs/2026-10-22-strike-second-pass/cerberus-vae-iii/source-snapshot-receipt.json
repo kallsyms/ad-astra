@@ -1,0 +1,42 @@
+{
+  "format_version": 1,
+  "created_utc": "2026-10-23T07:10:30Z",
+  "archive": "/mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/cerberus-vae-iii/final-tested-source.tgz",
+  "archive_bytes": 29802865,
+  "archive_sha256": "a9e7c46d22eda2628431956a46deb5dbc7fa39ea491707eaae120cb2561dfdf7",
+  "manifest_sha256": "bc34aaf6d13d64cc1a9f08b24261cb08ae61fb3abe11c470480528f4b88dcac9",
+  "verified_files": 3797,
+  "verification": "Read every archived member and compared its SHA-256 and size with exact tested source manifest; no scratch removed.",
+  "source_changes": [
+    {
+      "path": "v2/internal/bap/cerberus_music_checkpoint_test.go",
+      "kind": "added",
+      "sha256": "61b4784be8a7e8e6062d8b111a246bf9eaea36ce5fa24a54e5f6b092ee25e41d"
+    },
+    {
+      "path": "v2/internal/bap/cerberus_music_trigger_test.go",
+      "kind": "modified",
+      "sha256": "c69f776dcaa0ba82141e6e3bd17a1b0c840221d60e6db526841ec9250f3994e2"
+    },
+    {
+      "path": "v2/internal/bap/cerberus_second_pass_driver_test.go",
+      "kind": "added",
+      "sha256": "cbdae352acba1f8aa3f8088c612b2e2c2364aea3518747f6b20d104cfaf34be4"
+    },
+    {
+      "path": "v2/internal/bap/cerberus_vae_iii.go",
+      "kind": "modified",
+      "sha256": "e8ce6855ff0c7f18087974d39436d96db197cf25ddad3b88059bc2d3bc748c7f"
+    },
+    {
+      "path": "v2/internal/game/scripts/cerberus_vae_iii.js",
+      "kind": "modified",
+      "sha256": "db59f389150f649adf8e5520634f243e2eaeb208afb03c83d69377de29a53a72"
+    }
+  ],
+  "source_deletions": [],
+  "plain_build_binary": {
+    "path": "/tmp/d1-strike-second-pass-20261022/cerberus-vae-iii/d1-v2-server",
+    "sha256": "41c5602e9b24521c5719fd83b6d58f57bc0f480c750298d7b99d508cd58f9711"
+  }
+}

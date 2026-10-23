@@ -1,0 +1,618 @@
+--- a/v2/internal/bap/guardian_activity.go
++++ b/v2/internal/bap/guardian_activity.go
+@@ -54,6 +54,9 @@
+ 		if err != nil {
+ 			return nil
+ 		}
++		if err := a.guardianQuotaInput(ctx, s, in); err != nil {
++			return err
++		}
+ 		for _, record := range in.Records {
+ 			if record.Sensor.Key != 0x062dd95d || record.Sensor.Variant != 1 || record.Sensor.Index < 8 || record.Sensor.Index > 12 {
+ 				continue
+--- a/v2/internal/bap/guardian_effect_commands.go
++++ b/v2/internal/bap/guardian_effect_commands.go
+@@ -776,6 +776,17 @@
+ 			// The installed subtitle alone does not qualify a different producer.
+ 			{Registry: 0x3c2f5ed5, Name: "seq_d_o3_30", Family: 5, State: SequenceSensorState{Marker: 0, Arguments: []uint32{}, Source: nullSensorReference()}},
+ 		}, nil
++	case "corridor-quota-finished":
++		return []storySensorCommand{
++			{Registry: 0x3c2f5ed5, Name: "seq_m_cue1", Family: 5, State: SequenceSensorState{Marker: 0, Arguments: []uint32{31}, Source: nullSensorReference()}},
++			{Registry: 0x3c2f5ed5, Name: "seq_d_o3_10", Family: 5, State: SequenceSensorState{Marker: 0, Source: nullSensorReference()}},
++		}, nil
++	case "dock-initial-quota-finished":
++		return []storySensorCommand{
++			{Registry: 0x062dd95d, Name: "sq_m0_fallen_gating", Family: 1,
++				State: SquadSensorState{DesiredMemberCounts: resourcePointer([]int16{1, 1, 1}),
++					Unknown68: resourcePointer(int32(3)), ObjectiveAttachment: resourcePointer(int32(2))}, Restart: true},
++		}, nil
+ 	case "corridor-entry":
+ 		return []storySensorCommand{
+ 			{Registry: 0xfc0e45a3,
+--- a/v2/internal/bap/guardian_presentation.go
++++ b/v2/internal/bap/guardian_presentation.go
+@@ -10,7 +10,7 @@
+ }
+ 
+ func (core *selectedAccountCore) initializeGuardianVolumePresentation(scene packageSceneDefinition) error {
+-	commands, err := stoppedSequenceInitialCommands(scene, 0x3c2f5ed5, "seq_d_o2_20", "seq_d_o3_40")
++	commands, err := stoppedSequenceInitialCommands(scene, 0x3c2f5ed5, "seq_d_o2_20", "seq_d_o3_10", "seq_d_o3_40")
+ 	if err != nil {
+ 		return err
+ 	}
+--- /dev/null
++++ b/v2/internal/bap/guardian_quota.go
+@@ -0,0 +1,67 @@
++package bap
++
++import (
++	"context"
++	"fmt"
++
++	"github.com/kallsyms/ad-astra/v2/internal/game"
++)
++
++// These are exhausted finite spawn quotas, not kill or reward counters. The
++// original May capture reports first-vandal [1] before voice21/music31, and
++// Dock initial [1,1] before gating7. Initial_b is an independent, still-live
++// cohort at that latter boundary. Alert/reference counts are not clear proof.
++func (a *activityInstance) guardianQuotaInput(ctx context.Context, session *Session, update StorySenseUpdate) error {
++	session.mu.Lock()
++	core, wire := session.selectedCore, session.restorationWire()
++	if core == nil || core.Guardian == nil || core.Selection != a.selection || !session.selectedCoreOwned ||
++		!core.Published || !core.ClientSceneInitialized || core.PeerWithdrawn ||
++		core.PendingMissionSceneLoad != nil || core.Load.GoalPhase != 0 || core.Publication.loadPending() ||
++		wire.current == nil || wire.current.Ordinal < 0 || !wire.active || wire.pendingScene != nil ||
++		wire.handoff && !wire.purgeReceived || !session.restorationSent["guardian-gameplay-current"] {
++		session.mu.Unlock()
++		return nil
++	}
++	player := core.Senses[core.primaryPlayerSensorKey()]
++	if player.Sequence == 0 || player.PlayerState == nil || player.LoadEpoch != wire.sensorEpoch ||
++		player.PlayerState.Core.ContentOrdinal != wire.current.Index>>3 ||
++		!player.PlayerState.Core.Ready() || !player.PlayerState.Core.Started() {
++		session.mu.Unlock()
++		return nil
++	}
++	var key StorySensorKey
++	var name string
++	switch wire.current.Index {
++	case 24:
++		key, name = StorySensorKey{0xfc0e45a3, 1, 21}, "first-vandal"
++	case 104:
++		key, name = StorySensorKey{0x062dd95d, 1, 5}, "dock-initial"
++	default:
++		session.mu.Unlock()
++		return nil
++	}
++	authority := map[StorySensorKey]missionSensorState{key: a.publishedStrikeCaptureAuthority(session, core, key)}
++	accepted := core.committedStrikeSquadSenses(update, authority)
++	demand, owned := authority[key].(SquadSensorState)
++	join, epoch := session.resourceJoinGeneration, wire.sensorEpoch
++	session.mu.Unlock()
++	if !owned {
++		return nil
++	}
++	for index, original := range update.Records {
++		record, fresh := accepted[committedSquadSenseKey{original.Sensor, original.Sequence, index}]
++		if !fresh || original.Sensor != key {
++			continue
++		}
++		data, valid := squadPopulationData(record, demand)
++		if !valid {
++			continue
++		}
++		data["name"] = name
++		id := fmt.Sprintf("guardian-quota/%d/%d/%s/%d", join, epoch, name, record.Sequence)
++		if err := a.game.Dispatch(ctx, game.Event{ID: id, Type: "guardian.quota", Data: data}); err != nil {
++			return err
++		}
++	}
++	return nil
++}
+--- /dev/null
++++ b/v2/internal/bap/guardian_quota_test.go
+@@ -0,0 +1,467 @@
++package bap
++
++import (
++	"bufio"
++	"encoding/json"
++	"fmt"
++	"os"
++	"reflect"
++	"testing"
++
++	"github.com/kallsyms/ad-astra/internal/bapwire"
++	"github.com/kallsyms/ad-astra/v2/internal/game"
++)
++
++type guardianQuotaCapture struct {
++	frame   int
++	request SelectedAccountRequest
++}
++
++// Preserve each complete original input containing the watched squad. A scalar
++// NativeFields-only inventory misses the nested quota vector in SchemaFields10.
++func guardianQuotaOriginalInputs(t *testing.T, key StorySensorKey, from, through int) []guardianQuotaCapture {
++	t.Helper()
++	path, err := resolveRepoRelativePath(guardianSource)
++	if err != nil {
++		t.Fatal(err)
++	}
++	file, err := os.Open(path)
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer file.Close()
++	scanner := bufio.NewScanner(file)
++	scanner.Buffer(make([]byte, 4096), 4<<20)
++	var inputs []guardianQuotaCapture
++	for scanner.Scan() {
++		frame, err := parseFixtureFrame(scanner.Bytes())
++		if err != nil {
++			t.Fatal(err)
++		}
++		if frame.ConnIndex != 1 || frame.ID != int(MsgSelectedAccountReq) || frame.FrameOrder < from || frame.FrameOrder > through {
++			continue
++		}
++		request, err := ParseSelectedAccountRequest(frame.Payload)
++		if err != nil {
++			t.Fatal(err)
++		}
++		if request.Kind != SAKind06 {
++			continue
++		}
++		update, err := DecodeStorySense(request.Body)
++		if err != nil {
++			t.Fatal(err)
++		}
++		for _, record := range update.Records {
++			if record.Sensor == key {
++				inputs = append(inputs, guardianQuotaCapture{frame.FrameOrder, request})
++				break
++			}
++		}
++	}
++	if err := scanner.Err(); err != nil {
++		t.Fatal(err)
++	}
++	if len(inputs) < 2 {
++		t.Fatal("missing original seed/terminal", key, len(inputs))
++	}
++	return inputs
++}
++
++func guardianQuotaOriginalAuthority(t *testing.T, frameOrder int, key StorySensorKey) initialSensorRecord {
++	t.Helper()
++	path, err := resolveRepoRelativePath(guardianSource)
++	if err != nil {
++		t.Fatal(err)
++	}
++	file, err := os.Open(path)
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer file.Close()
++	scanner := bufio.NewScanner(file)
++	scanner.Buffer(make([]byte, 4096), 4<<20)
++	for scanner.Scan() {
++		frame, err := parseFixtureFrame(scanner.Bytes())
++		if err != nil {
++			t.Fatal(err)
++		}
++		if frame.ConnIndex != 1 || frame.ID != int(MsgSelectedAccountResp) || frame.FrameOrder != frameOrder {
++			continue
++		}
++		response, err := ParseSelectedAccountResponse(frame.Payload)
++		if err != nil || response.RowKind != SASensorAuthUpdate {
++			continue
++		}
++		stream, err := parseSensorInitializationRecords(response.Body)
++		if err != nil {
++			t.Fatal(err)
++		}
++		for _, record := range stream.Records {
++			if record.Key == key {
++				return record.initialSensorRecord
++			}
++		}
++	}
++	if err := scanner.Err(); err != nil {
++		t.Fatal(err)
++	}
++	t.Fatal("independent original authority missing", frameOrder, key)
++	return initialSensorRecord{}
++}
++
++func guardianQuotaTrial(t *testing.T, scene int32) *retailPresentationTrial {
++	t.Helper()
++	trial := newRetailPresentationTrial(t, retailPresentationOptions{Kind: "guardian-intro", Selection: guardianActivity, Scenes: map[int]int32{1: scene}})
++	session := trial.sessions[1]
++	session.restorationSent = map[string]bool{"guardian-gameplay-current": true, "guardian-wall-current": scene == 24}
++	player := startupPlayerSensorRequest(t, SelectedAccountRequest{ServiceToken: session.serviceToken}, session.selectedCore.primaryPlayerSensorKey(), scene>>3, 10000, true, true)
++	if err := session.handleGuardianSelectedAccount(trial.ctx, Plaintext{}, player, 0); err != nil {
++		t.Fatal(err)
++	}
++	request := NewSelectedAccountRequest(session.serviceToken, SAKind06, nil, 0)
++	if scene == 24 {
++		for _, effect := range []string{"corridor-entry", "corridor-first-enemies"} {
++			if err := session.sendGuardianEffect(trial.ctx, request, effect); err != nil {
++				t.Fatal(err)
++			}
++		}
++	}
++	return trial
++}
++
++func guardianQuotaFeed(t *testing.T, trial *retailPresentationTrial, request SelectedAccountRequest) error {
++	t.Helper()
++	request.ServiceToken = trial.sessions[1].serviceToken
++	return trial.sessions[1].handleGuardianSelectedAccount(trial.ctx, Plaintext{}, request, 0)
++}
++
++func guardianQuotaDemand(t *testing.T, trial *retailPresentationTrial, key StorySensorKey) guardianSniperPublication {
++	t.Helper()
++	before := len(trial.PopulationObservations())
++	trial.Refresh(t, 1)
++	var states []guardianSniperPublication
++	for _, observation := range trial.PopulationObservations()[before:] {
++		if observation.Key == key {
++			states = append(states, guardianSniperRecord(t, observation.Record))
++		}
++	}
++	if len(states) != 1 {
++		t.Fatal("nonvacuous actual writer omitted quota authority", key, states)
++	}
++	return states[0]
++}
++
++func TestGuardianQuotaOriginalInputsEarnMissingContent(t *testing.T) {
++	for _, item := range []struct {
++		name           string
++		scene          int32
++		key            StorySensorKey
++		from, terminal int
++	}{
++		{"first-vandal", 24, StorySensorKey{0xfc0e45a3, 1, 21}, 1304, 1623},
++		{"dock-initial", 104, StorySensorKey{0x062dd95d, 1, 5}, 2910, 2962},
++	} {
++		t.Run(item.name, func(t *testing.T) {
++			trial := guardianQuotaTrial(t, item.scene)
++			inputs := guardianQuotaOriginalInputs(t, item.key, item.from, item.terminal)
++			for _, input := range inputs {
++				if input.frame == item.terminal {
++					continue
++				}
++				if err := guardianQuotaFeed(t, trial, input.request); err != nil {
++					t.Fatal(input.frame, err)
++				}
++			}
++			if item.scene == 24 {
++				mark := trial.Mark()
++				trial.Refresh(t, 1)
++				guardianVolumePublication(t, trial, mark, 21, false)
++			} else if state := guardianQuotaDemand(t, trial, StorySensorKey{0x062dd95d, 1, 7}); len(state.Counts) != 0 {
++				t.Fatal("partial initial quota prematurely requested gating", state)
++			}
++			mark := trial.Mark()
++			for _, input := range inputs {
++				if input.frame == item.terminal {
++					if err := guardianQuotaFeed(t, trial, input.request); err != nil {
++						t.Fatal(input.frame, err)
++					}
++				}
++			}
++			if item.scene == 24 {
++				voice := guardianVolumePublication(t, trial, mark, 21, true)
++				for _, output := range trial.Observations()[mark:] {
++					if output.Key == (StorySensorKey{0x3c2f5ed5, 5, 21}) && int64(output.State.StartTick)+1 != int64(output.Header) {
++						t.Fatal("voice activation age differs from the captured publication-relative convention", output)
++					}
++				}
++				expected, err := decodeRetailPresentationSequence(guardianQuotaOriginalAuthority(t, 1631, StorySensorKey{0x3c2f5ed5, 5, 21}))
++				if err != nil {
++					t.Fatal(err)
++				}
++				if voice.Marker != expected.Marker || voice.Source != expected.Source || !reflect.DeepEqual(voice.Arguments, expected.Arguments) {
++					t.Fatal("original voice identity differs", voice, expected)
++				}
++				var prior, music *retailPresentationObservation
++				for _, observation := range trial.Observations() {
++					if observation.Key == (StorySensorKey{0x3c2f5ed5, 5, 0}) {
++						copy := observation
++						if len(copy.State.Arguments) == 1 && copy.State.Arguments[0] == 15 {
++							prior = &copy
++						}
++						if len(copy.State.Arguments) == 1 && copy.State.Arguments[0] == 31 {
++							music = &copy
++						}
++					}
++				}
++				if prior == nil || music == nil || prior.State.StartTick != music.State.StartTick {
++					t.Fatal("music choice change restarted/lost earned age", prior, music)
++				}
++				original, err := decodeRetailPresentationSequence(guardianQuotaOriginalAuthority(t, 1627, StorySensorKey{0x3c2f5ed5, 5, 0}))
++				if err != nil {
++					t.Fatal(err)
++				}
++				if !reflect.DeepEqual(music.State.Arguments, original.Arguments) {
++					t.Fatal("original music choice differs", music.State, original)
++				}
++				if resumed := guardianVolumeReplacementState(t, trial, 21); !equalRetailPresentationState(resumed, voice, true) {
++					t.Fatal("replacement replayed or omitted finite voice", voice, resumed)
++				}
++				t.Logf("GUARDIAN_QUOTA_WRITER voice21=%+v music31=%+v", voice, music.State)
++			} else {
++				key := StorySensorKey{0x062dd95d, 1, 7}
++				actual := guardianQuotaDemand(t, trial, key)
++				expected := guardianSniperRecord(t, guardianQuotaOriginalAuthority(t, 2966, key))
++				if !reflect.DeepEqual(actual.Counts, expected.Counts) || actual.Routing != expected.Routing || actual.Attachment != expected.Attachment || actual.Generation == 0 {
++					t.Fatal("original gating demand/routing differs", actual, expected)
++				}
++				before := actual
++				for _, input := range inputs {
++					if err := guardianQuotaFeed(t, trial, input.request); err != nil {
++						t.Fatal(err)
++					}
++				}
++				if actual = guardianQuotaDemand(t, trial, key); !reflect.DeepEqual(actual, before) {
++					t.Fatal("duplicate reallocated gating", before, actual)
++				}
++				if _, err := trial.sessions[1].selectedCore.buildDestinationSensorSnapshot(104, true, true); err != nil {
++					t.Fatal(err)
++				}
++				if retained := guardianQuotaDemand(t, trial, key); !reflect.DeepEqual(retained, before) {
++					t.Fatal("retained constructor regenerated gating cohort", before, retained)
++				}
++				t.Logf("GUARDIAN_QUOTA_WRITER gating7=%+v", actual)
++			}
++			state := trial.activity.game.Snapshot().State
++			if state["stats"] != nil || state["phase"] != "loading" {
++				t.Fatal("quota invented personal statistics or completed gameplay", state)
++			}
++			var emissions []map[string]any
++			for _, output := range trial.Observations() {
++				emissions = append(emissions, map[string]any{
++					"controller_key": fmt.Sprintf("%08x:%d:%d", output.Key.Key, output.Key.Variant, output.Key.Index),
++					"marker":         output.State.Marker, "arguments": output.State.Arguments,
++					"start_tick": output.State.StartTick, "header_sequence": output.Header,
++					"source": output.State.Source, "refresh": output.Refresh,
++				})
++			}
++			encoded, err := json.Marshal(map[string]any{"runtime_kind": "original_input_replay",
++				"case": item.name, "presentation_emissions": emissions,
++				"population_emissions": trial.PopulationObservations(), "final_state": state})
++			if err != nil {
++				t.Fatal(err)
++			}
++			t.Logf("GUARDIAN_QUOTA_RUNTIME %s", encoded)
++		})
++	}
++}
++
++func TestGuardianQuotaRequiresOwnedPublishedSourceScene(t *testing.T) {
++	for _, scene := range []int32{24, 104} {
++		t.Run(fmt.Sprint(scene), func(t *testing.T) {
++			trial := guardianQuotaTrial(t, scene)
++			session, core := trial.sessions[1], trial.sessions[1].selectedCore
++			key, counts, effect := StorySensorKey{0xfc0e45a3, 1, 21}, []int32{1}, "corridor-quota-finished"
++			if scene == 104 {
++				key, counts, effect = StorySensorKey{0x062dd95d, 1, 5}, []int32{1, 1}, "dock-initial-quota-finished"
++			}
++			demand := core.MissionAuthority[key].(SquadSensorState)
++			generation := *demand.Generation
++			serial := uint32(10)
++			quiet := func(label string) {
++				t.Helper()
++				if session.restorationSent["guardian-effect/"+effect] {
++					t.Fatal(label, "earned content from unavailable source")
++				}
++				mark := trial.Mark()
++				trial.Refresh(t, 1)
++				if scene == 24 {
++					guardianVolumePublication(t, trial, mark, 21, false)
++				} else if actual := guardianQuotaDemand(t, trial, StorySensorKey{0x062dd95d, 1, 7}); len(actual.Counts) != 0 {
++					t.Fatal(label, actual)
++				}
++			}
++			attempt := func() {
++				t.Helper()
++				serial++
++				if err := guardianQuotaFeed(t, trial, guardianQuotaRequest(t, trial, key, &generation, serial, counts)); err != nil {
++					t.Fatal(err)
++				}
++			}
++			core.ClientSceneInitialized = false
++			attempt()
++			core.ClientSceneInitialized = true
++			quiet("uninitialized source")
++			owned := session.selectedCoreOwned
++			session.selectedCoreOwned = false
++			attempt()
++			session.selectedCoreOwned = owned
++			quiet("unowned source")
++			wire := session.restorationWire()
++			current := wire.current
++			wire.current = &bubbleReference{Index: 96, Ordinal: 96, Kind: 1}
++			serial++
++			if err := guardianQuotaFeed(t, trial, guardianQuotaRequest(t, trial, key, &generation, serial, counts)); err == nil || err.Error() != "destination observation outside current authored resource scope" {
++				t.Fatal("foreign scene did not retain native admission rejection", err)
++			}
++			wire.current = current
++			quiet("foreign source scene")
++			player := core.Senses[core.primaryPlayerSensorKey()]
++			core.Senses[core.primaryPlayerSensorKey()] = StorySenseRecord{}
++			attempt()
++			core.Senses[core.primaryPlayerSensorKey()] = player
++			quiet("unadmitted player")
++			attempt()
++			if !session.restorationSent["guardian-effect/"+effect] {
++				t.Fatal("fresh owned source did not earn content")
++			}
++		})
++	}
++}
++
++// Native-shaped adversarial records keep the immutable original inputs intact.
++func guardianQuotaRequest(t *testing.T, trial *retailPresentationTrial, key StorySensorKey, generation *uint32, sequence uint32, consumed []int32) SelectedAccountRequest {
++	t.Helper()
++	session := trial.sessions[1]
++	schemas, err := loadSensedSchemas()
++	if err != nil {
++		t.Fatal(err)
++	}
++	var writer SchemaBitWriter
++	writer.WriteUint(uint64(session.restorationWire().sensorEpoch)<<1, 10)
++	writer.WriteBit(true)
++	writer.WriteUint(uint64(key.Key), 32)
++	writer.WriteUint(2, 7)
++	writer.WriteUint(uint64(key.Index+32768), 16)
++	writer.WriteBit(true)
++	fields := bapwire.SchemaFields{3: {Scalar: 0}, 6: {}, 7: {Scalar: 1}, 8: {Scalar: 1}, 9: {Scalar: 1}}
++	if generation != nil {
++		fields[0] = bapwire.SchemaValue{Scalar: uint64(*generation)}
++	}
++	if consumed != nil {
++		entries := map[int]bapwire.SchemaFields{}
++		for i, value := range consumed {
++			entries[i] = bapwire.SchemaFields{0: {Scalar: uint64(uint32(value) ^ 0x80000000)}}
++		}
++		fields[10] = bapwire.SchemaValue{Fields: bapwire.SchemaFields{0: {Scalar: uint64(len(consumed))}, 1: {Array: &bapwire.SchemaArray{Count: len(consumed), Entries: entries}}}}
++	}
++	if err := (bapwire.SchemaRecord{Schema: bapwire.SchemaID(schemas[1]), Fields: fields}).WriteTo(&writer); err != nil {
++		t.Fatal(err)
++	}
++	writer.WriteUint(uint64(sequence), 32)
++	writer.WriteBit(false)
++	return NewSelectedAccountRequest(session.serviceToken, SAKind06, writer.Bytes(), 0)
++}
++
++func TestGuardianQuotaGuardsAndFailedWriter(t *testing.T) {
++	for _, scene := range []int32{24, 104} {
++		t.Run(fmt.Sprint(scene), func(t *testing.T) {
++			trial := guardianQuotaTrial(t, scene)
++			key, quota := StorySensorKey{0xfc0e45a3, 1, 21}, []int32{1}
++			effect := "corridor-quota-finished"
++			if scene == 104 {
++				key, quota = StorySensorKey{0x062dd95d, 1, 5}, []int32{1, 1}
++				effect = "dock-initial-quota-finished"
++			}
++			session := trial.sessions[1]
++			demand := session.selectedCore.MissionAuthority[key].(SquadSensorState)
++			if demand.Generation == nil {
++				t.Fatal("fixture has no real published allocation")
++			}
++			generation := *demand.Generation
++			feed := func(g *uint32, seq uint32, counts []int32) {
++				t.Helper()
++				if err := guardianQuotaFeed(t, trial, guardianQuotaRequest(t, trial, key, g, seq, counts)); err != nil {
++					t.Fatal(err)
++				}
++			}
++			quiet := func(label string) {
++				t.Helper()
++				if session.restorationSent["guardian-effect/"+effect] {
++					t.Fatal(label, "earned content")
++				}
++				if scene == 24 {
++					mark := trial.Mark()
++					trial.Refresh(t, 1)
++					guardianVolumePublication(t, trial, mark, 21, false)
++				} else if state := guardianQuotaDemand(t, trial, StorySensorKey{0x062dd95d, 1, 7}); len(state.Counts) != 0 {
++					t.Fatal(label, state)
++				}
++			}
++			feed(nil, 90, quota)
++			quiet("unseeded sparse quota")
++			wrong := generation + 1
++			feed(&wrong, 91, quota)
++			quiet("foreign generation")
++			partial := make([]int32, len(quota))
++			if len(partial) > 1 {
++				partial[0] = 1
++			}
++			feed(&generation, 1, partial)
++			quiet("partial quota")
++			feed(nil, 2, nil)
++			quiet("alert/reference-only zero")
++			feed(nil, 2, quota)
++			quiet("duplicate sequence")
++			if scene == 104 {
++				other := StorySensorKey{0x062dd95d, 1, 6}
++				otherDemand := session.selectedCore.MissionAuthority[other].(SquadSensorState)
++				if err := guardianQuotaFeed(t, trial, guardianQuotaRequest(t, trial, other, otherDemand.Generation, 1, []int32{1})); err != nil {
++					t.Fatal(err)
++				}
++				quiet("independent initial_b exhaustion")
++			}
++			trial.Dispatch(t, game.Event{ID: "quota/death", Type: "combat.report", Data: map[string]any{"kind": "death"}})
++			feed(nil, 3, quota)
++			quiet("death cleanup quota")
++			trial.Dispatch(t, game.Event{ID: "quota/respawn", Type: "player.respawned"})
++			trial.connections[1].fail.Store(true)
++			request := guardianQuotaRequest(t, trial, key, nil, 4, quota)
++			if err := guardianQuotaFeed(t, trial, request); err == nil {
++				t.Fatal("failed writer unexpectedly succeeded")
++			}
++			if session.restorationSent["guardian-effect/"+effect] {
++				t.Fatal("failed writer acknowledged effect")
++			}
++			trial.connections[1].fail.Store(false)
++			if err := guardianQuotaFeed(t, trial, request); err != nil {
++				t.Fatal("frozen retry", err)
++			}
++			if !session.restorationSent["guardian-effect/"+effect] {
++				t.Fatal("retry omitted earned content")
++			}
++			if scene == 24 {
++				mark := trial.Mark()
++				trial.Refresh(t, 1)
++				guardianVolumePublication(t, trial, mark, 21, true)
++			} else if state := guardianQuotaDemand(t, trial, StorySensorKey{0x062dd95d, 1, 7}); !reflect.DeepEqual(state.Counts, []int16{1, 1, 1}) {
++				t.Fatal(state)
++			}
++			encoded, err := json.Marshal(trial.activity.game.Snapshot().State)
++			if err != nil {
++				t.Fatal(err)
++			}
++			t.Logf("GUARDIAN_QUOTA_RETRY %s", encoded)
++		})
++	}
++}
+--- a/v2/internal/game/builtin_definitions.go
++++ b/v2/internal/game/builtin_definitions.go
+@@ -28,7 +28,7 @@
+ 	case "guardian-intro":
+ 		d.Source = GuardianScript
+ 		d.Commands = []CommandCapability{
+-			{Type: "guardian.effect", Names: []string{"ship-ready", "ship-results"}},
++			{Type: "guardian.effect", Names: []string{"ship-ready", "ship-results", "corridor-quota-finished", "dock-initial-quota-finished"}},
+ 			{Type: "activity.stats", Names: []string{"current"}},
+ 			{Type: "activity.xp", Names: []string{"combat"}, MinAmount: 1, MaxAmount: 200},
+ 		}
+--- a/v2/internal/game/scripts/guardian.js
++++ b/v2/internal/game/scripts/guardian.js
+@@ -35,6 +35,21 @@
+             MissionCommon.resumeSquad(group(i), "completedBeforeInterruption");
+         }
+     });
++    // The common quota consumer owns generation/sparse-counter semantics.
++    // Exhaustion earns presentation or a next cohort, never personal kill credit.
++    ctx.on("guardian.quota", function (event) {
++        if (ctx.state.encounterInterrupted ||
++            (ctx.state.phase !== "loading" && ctx.state.phase !== "dock_combat")) return;
++        var effects = {"first-vandal":"corridor-quota-finished", "dock-initial":"dock-initial-quota-finished"};
++        var effect = effects[event.name];
++        if (!effect) return;
++        if (!ctx.state.quotaGroups) ctx.state.quotaGroups = {};
++        var squad = ctx.state.quotaGroups[event.name];
++        if (!squad) squad = ctx.state.quotaGroups[event.name] = {};
++        if (squad.emitted || !MissionCommon.observeQuotaClear(squad, event)) return;
++        squad.emitted = true;
++        ctx.emit("guardian.effect", {id:effect});
++    });
+     ctx.on("guardian.boss.started", function () {
+         if (ctx.state.phase === "loading") ctx.state.phase = "dock_combat";
+     });

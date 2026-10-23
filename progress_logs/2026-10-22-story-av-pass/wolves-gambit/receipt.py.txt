@@ -1,0 +1,158 @@
+from pathlib import Path
+import collections
+import gzip
+import hashlib
+import json
+import shutil
+import subprocess
+
+root = Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/wolves-gambit')
+source = Path('/tmp/d1-story-av-20261022/wolves-gambit/source')
+media = Path('/mnt/nas/srv/tmp/d1-story-av-20261022/media/wolves-gambit')
+out = root / 'handoff'
+out.mkdir(exist_ok=True)
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+def load(name):
+    return json.loads((root / name).read_text())
+
+def save(name, value):
+    (out / name).write_text(json.dumps(value, indent=2) + '\n')
+
+def compressed(path, name=None):
+    target = out / (name or (path.name + '.gz'))
+    with path.open('rb') as src, target.open('wb') as dst:
+        with gzip.GzipFile(filename='', fileobj=dst, mode='wb', mtime=0) as stream:
+            shutil.copyfileobj(src, stream)
+
+def test_summary(path):
+    rows = []
+    for line in path.read_text().splitlines():
+        try:
+            rows.append(json.loads(line))
+        except ValueError:
+            continue
+    passed = [row for row in rows if row.get('Action') == 'pass' and row.get('Test')]
+    return dict(pass_cases=len(passed), pass_top_level=sum('/' not in row['Test'] for row in passed),
+                failed_tests=[row.get('Test', row.get('Package')) for row in rows if row.get('Action') == 'fail'],
+                sha256=sha(path))
+
+owned = load('owned-final-files.json')
+shared = ['v2/internal/bap/venus_mars_presentation.go',
+          'v2/internal/bap/testdata/venus-mars-presentation-source.json',
+          'v2/internal/bap/venus_mars_story_respawn_test.go']
+dependencies = [
+    'go.mod', 'go.sum',
+    'v2/internal/bap/story_command_state.go', 'v2/internal/bap/story_projection.go',
+    'v2/internal/bap/story_resume_allocation_test.go',
+    'v2/internal/bap/authored_strike_capture.go', 'v2/internal/bap/checkpoint_object_lifetime.go',
+    'v2/internal/bap/story_published_authority_test.go',
+    'v2/internal/bap/authored_strike_input.go', 'v2/internal/bap/mission_interaction_participant.go',
+    'v2/internal/bap/retail_presentation_harness_test.go',
+    'v2/internal/bap/mission_presentation_commands.go', 'v2/internal/bap/authored_strike_initial.go',
+    'v2/internal/bap/mission_encounter.go', 'v2/internal/bap/authored_strike.go',
+    'v2/internal/bap/mission_completion_test.go', 'v2/internal/bap/authored_strike_squad_generation_test.go',
+    'v2/internal/bap/director_selection_test.go', 'v2/internal/bap/venus_mars_presentation_test.go',
+    'v2/internal/bap/player_monitor_state.go', 'v2/internal/bap/authored_strike_actor_cohort.go',
+    'v2/internal/bap/a_kell_rising_av_test.go', 'v2/internal/bap/a_kell_rising_test.go',
+    'v2/internal/bap/authored_strike_actor_generation_test.go',
+    'v2/internal/bap/a_kell_rising_actor_input_test.go',
+    'v2/internal/bap/eye_gate_lord_optional_population_test.go',
+    'v2/internal/game/scripts/authored_strike.js', 'v2/internal/game/scripts/mission_common.js',
+    'v2/internal/db/main_story_quest_credit_test.go',
+]
+missing = [name for name in dependencies if not (source / name).is_file()]
+dependencies = [name for name in dependencies if (source / name).is_file()]
+for pattern in ['*captain*cold*test.go', '*actor*cohort*.go']:
+    for path in (source / 'v2/internal/bap').glob(pattern):
+        name = str(path.relative_to(source))
+        if name not in dependencies:
+            dependencies.append(name)
+tool_files = sorted((root / 'tools').glob('*.py'))
+receipt = dict(format_version=1, mission='wolves-gambit', normal_node=220,
+    base='/tmp/d1-story-av-20261022/integration-25/source',
+    base_note='Released coherent25-mission snapshot; current owned intake plus only leased presentation map/fixture and exact pending-cancel test function overlaid.',
+    owned={name: sha(source / name) for name in owned},
+    shared_leases={name: sha(source / name) for name in shared},
+    dependencies={name: sha(source / name) for name in dependencies},
+    missing_dependency_path_candidates=missing,
+    tools={str(path): sha(path) for path in tool_files},
+    tree_manifest='tested-tree-files.json.gz')
+save('final-tested-source-hashes.json', receipt)
+
+tree = {str(path.relative_to(source)): sha(path) for path in sorted(source.rglob('*')) if path.is_file()}
+tree_path = root / 'tested-tree-files.json'
+tree_path.write_text(json.dumps(tree, indent=2) + '\n')
+compressed(tree_path)
+
+for path in sorted(root.glob('*')):
+    if path.is_file() and path.suffix in ['.json', '.jsonl'] and path.name != 'tested-tree-files.json':
+        compressed(path)
+for name in ['before-v2', 'before-v3', 'after-v1', 'after-v2', 'after-v3', 'after-v4', 'after-final',
+             'control-intake-source', 'control-pair-recovery-removed', 'control-late-vo-restored', 'control-spear-recovery-removed']:
+    for path in sorted((root / name).glob('*.json')):
+        compressed(path, name + '-' + path.name + '.gz')
+for path in sorted((root / 'mission-audio').glob('*.json')):
+    compressed(path, 'mission-audio-' + path.name + '.gz')
+for name in ['controls.log', 'preload-diagnostic-tests.jsonl', 'extract-source.log', 'scenario.log']:
+    compressed(root / name)
+
+for name in ['extract-source.py', 'context.py', 'dense.py', 'build-evidence.py', 'voice-paths.py', 'controls.py']:
+    shutil.copyfile(source.parent / name, out / (name + '.txt'))
+shutil.copyfile(__file__, out / 'receipt.py.txt')
+shutil.copyfile(root / 'tools/wwise_music_semantics.py', out / 'wwise_music_semantics.py.txt')
+
+recordings = []
+for video in ['q6H5VrIdbUs', 'y0PZ7gi8dp0']:
+    info = json.loads((media / (video + '.metadata.json')).read_text())
+    originals = media / (video + '.metadata.original.json')
+    recordings.append(dict(id=video, url='https://www.youtube.com/watch?v=' + video,
+        uploader=info['uploader'], upload_date=info['upload_date'], duration_seconds=info['duration'],
+        video=dict(path=str(media / (video + '.final.mp4')), bytes=(media / (video + '.final.mp4')).stat().st_size,
+                   sha256=sha(media / (video + '.final.mp4'))),
+        original_metadata_sha256=sha(originals), reviewed_metadata_sha256=sha(media / (video + '.metadata.json')),
+        query_pcm_sha256=sha(media / (video + '.query.wav')),
+        qualification=('Visible actual Director Level22Normal, Guardian22. Full ending/countdown, no Results.' if video.startswith('q6')
+                       else 'Guardian27, initial Director/difficulty absent. Full ending and actual Results.'),
+        limits=['Sampled frame review and full PCM scan, not continuous realtime viewing.',
+                'Platform/patch equality to installedPS3 and runtime clock registration unproven.']))
+save('recording-provenance.json', recordings)
+
+summaries = {path.name: test_summary(path) for path in sorted(root.glob('*tests.jsonl'))}
+final = summaries['after-final-tests.jsonl']
+assert final['pass_cases'] == 117 and not final['failed_tests'], final
+controls = load('controls-summary.json')
+for row in controls:
+    feedback = load('control-' + row['name'] + '/feedback.json')
+    row['feedback_controller_output_counts'] = feedback['controller_output_counts']
+restoration = load('controls-restoration.json')
+assert restoration['exact_candidate_restored']
+assert all(receipt['owned'][name] == value for name, value in restoration['source_sha256'].items())
+runtime = load('after-final/runtime.json')
+assert all(runtime['gameplay_checks'].values())
+validation = dict(format_version=1,
+    source_receipt_sha256=sha(out / 'final-tested-source-hashes.json'),
+    final_command=['go', 'test', './v2/internal/game', './v2/internal/bap', '-run', '^(TestWolves|TestWolvesGambit)', '-count=1', '-json'],
+    environment=dict(GOMAXPROCS=4, GOCACHE='/home/nickgregory/.cache/go-build',
+        GOTMPDIR='/tmp/d1-story-av-20261022/wolves-gambit/go-tmp',
+        D1_WOLVES_AV_EXPORT_DIR=str(root / 'after-final')),
+    runs=summaries, controls=controls, control_restoration=restoration,
+    gameplay_checks=runtime['gameplay_checks'],
+    audio=dict(before=load('before-audio-feedback.json')['controller_output_counts'],
+               after=load('after-final-audio-feedback.json')['controller_output_counts'],
+               ledger_sha256=sha(root / 'audio-ledger.json'),
+               ledger_observations=len(load('audio-ledger.json')['audio_observations']),
+               supported_identities=19,
+               warning='Aggregate counts do not grade earned timing. Wrong late VO restored control increases9 to13 while independent geometry/writer assertion fails.'),
+    limits=['NoRPCS3, native audible acceptance, physical combat, or exact retail parity claim.',
+            'Native-shaped route uses constructed schema-level C06 plus original captured C12 terminal payloads; shared launch/resource readiness declared.',
+            '20s per appearance is guide reconstruction; exact source constant, callback, visual onset, interappearance pause and firsttwo ID registration remain unproven.',
+            'VO1/2/4 early producers remain missing; disjoint late emitters2/4 retired, not replaced by arbitrary admission.',
+            'Bank matching and compatible voice publication do not register audio/video/runtime clocks or establish native music State/playlist selection.',
+            'Same-activity primary replacement retains published authority/age; a cold server loss of that authority cannot recover historical F5 age.',
+            'Wolves cancellation coverage does not interleave C06 during interruption with a partial ambiguous captain proof; root is separately investigating shared collector proof loss at that boundary.',
+            'Root owns final broad exact coherent-tree integration.'])
+save('validation.json', validation)
+print(json.dumps(dict(owned=len(owned), shared=len(shared), dependencies=len(dependencies), artifacts=len(list(out.iterdir())), final=final)))

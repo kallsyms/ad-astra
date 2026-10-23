@@ -1,0 +1,112 @@
+{
+  "format_version": 1,
+  "hypotheses": [
+    {
+      "id": "echo-capacitor-normal-release",
+      "claim": "Existing capacitor cue is absent from the normal earned initial-harpy-clear branch although the same cue exists in arena re-entry. Emit it after the initial-charge demand.",
+      "status": "supported",
+      "evidence_ids": [
+        "video:A:capacitor",
+        "video:A:capacitor-retry",
+        "video:B:capacitor",
+        "audio:A:82013947.wav:0",
+        "audio:B:82013947.wav:0",
+        "runtime:before",
+        "runtime:after",
+        "source:de6a20d5:5:8"
+      ],
+      "controller_candidates": [
+        "de6a20d5:5:8"
+      ],
+      "alternatives": [
+        "An unobserved client event volume may be the exact retail cue predicate; selected repair uses existing earned charge-release reconstruction.",
+        "Missing primary fingerprint at first A attempt does not prove missing playback; visible subtitle supports occurrence."
+      ],
+      "discriminator": "Retain qualified native F5/controller activation plus harpy and interaction input around capacitor materialization; current video provides no native clock registration.",
+      "candidate_change": "Add existing presentation/capacitor after encounter(initial_charge) on both current positive-quota harpies cleared."
+    },
+    {
+      "id": "echo-travel-and-bridge-producers",
+      "claim": "Organic-Vex, Endless Steps and bridge-entry audio have package/media support, but exact event-volume activation is unrecovered. No new server producer is justified in this bounded pass.",
+      "status": "unresolved",
+      "evidence_ids": [
+        "source:de6a20d5:5:2",
+        "source:de6a20d5:5:6",
+        "source:de6a20d5:5:7",
+        "context-full-a.json",
+        "controller-review.json"
+      ],
+      "controller_candidates": [
+        "de6a20d5:5:2",
+        "de6a20d5:5:6",
+        "de6a20d5:5:7"
+      ],
+      "alternatives": [
+        "Scene admission",
+        "Specific authored proximity/event volume",
+        "Native prerequisite interaction or sequencing"
+      ],
+      "discriminator": "Decode the authored predicate and connect exact qualified event-volume/interaction evidence before choosing a producer."
+    },
+    {
+      "id": "echo-music-and-outro",
+      "claim": "Catalogue ambient/public-event music and native speech queue membership do not establish mission masks or serialize simultaneous new ending calls.",
+      "status": "unresolved",
+      "evidence_ids": [
+        "controller-review.json",
+        "../cerberus-vae-iii/native-queue-findings.json"
+      ],
+      "controller_candidates": [
+        "de6a20d5:5:10"
+      ],
+      "alternatives": [
+        "Client-owned music/segment transitions",
+        "Shared public-world audio",
+        "Speech priority deferral or dropped cue"
+      ],
+      "discriminator": "Source-qualified native mission music activation/argument evidence and explicit queue defaults/global init join."
+    }
+  ],
+  "runs": [
+    {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "./v2/internal/game",
+        "./v2/internal/bap",
+        "-run",
+        "TestEchoAudio",
+        "-count=1",
+        "-v"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "audio-feedback-before.json.gz",
+      "result": "Before:2 tests pass,1 new boundary test fails; actual full-path projects4 existing cues."
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "./v2/internal/game",
+        "./v2/internal/bap",
+        "-run",
+        "TestEcho|TestOrdinaryStrikeArrivals",
+        "-count=1",
+        "-v"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "audio-feedback-after.json.gz",
+      "result": "After:106 tests/subcases pass; actual full path projects5 cues. No native playback/timing claim."
+    }
+  ],
+  "remaining_gaps": [
+    "No qualified retail F5 activation or original full-mission input replay.",
+    "Exact native capacitor predicate/event volume unresolved; earned initial-charge release is reconstructed.",
+    "All primary/secondary native media action reachability unresolved; compatibility is possible binding only.",
+    "Native retry cue repetition differs from current preserved narrative-once reconstruction.",
+    "Travel, variant-only VO and ordinary music activation require additional source joins.",
+    "Source exact console/build/patch and voice edition unverified; secondary audio/video share zero but total boundary differs0.85s."
+  ]
+}

@@ -5,6 +5,7 @@ import (
 	"maps"
 	"slices"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/game"
@@ -38,6 +39,7 @@ func dustPalaceDefinition() activityDefinition {
 }
 
 type dustPalacePolicy struct {
+	Music                              bool
 	Catalog                            string
 	GameDefinition                     func() game.Definition
 	Mission, Atrium, Overwatch, Cortex uint32
@@ -66,15 +68,23 @@ func ordinaryDustPalacePolicy() dustPalacePolicy {
 }
 
 func dustPalaceDefinitionFor(node int16, level uint8) activityDefinition {
-	return ordinaryDustPalacePolicy().definition(node, level)
+	policy := ordinaryDustPalacePolicy()
+	if node == 301 {
+		policy.Music, policy.GameDefinition = true, game.DustPalaceDirectorMusicDefinition
+	}
+	return policy.definition(node, level)
 }
 
 func (policy dustPalacePolicy) definition(node int16, level uint8) activityDefinition {
 	spec := policy.spec()
+	adapter := spec.adapter()
+	if policy.Catalog == "dust-palace" {
+		adapter = dustPalaceRequiredFlayerAdapter(adapter)
+	}
 	return activityDefinition{
 		Kind: policy.Catalog, Catalog: policy.Catalog, Destination: "mars", WorldCatalog: "mars_world",
 		RespawnRestriction: dustPalaceRespawnRestrictionPolicy(),
-		MissionLevel:       level, Mission: spec.adapter(), StoryProtocol: true, Completes: true,
+		MissionLevel:       level, Mission: adapter, StoryProtocol: true, Completes: true,
 		PrimaryHostsPrivateAreas: true, PrimaryHostsPrivateGlobals: true,
 		Checkpoints: spec.checkpointPolicy(installedStrikeActivities[node].Selection, map[string]checkpointEncounter{
 			"palace":    {Scene: checkpointScenePolicy{Index: 0, Registry: policy.Atrium, EntryPhaseIndex: 1}, Phases: []string{"deploy-ghost", "defend-gate", "clear-approach", "travel"}},
@@ -85,6 +95,61 @@ func (policy dustPalacePolicy) definition(node int16, level uint8) activityDefin
 			InitialInsertion: 48, InitialSpawnHash: EmptyDefinitionHash,
 			PrimaryChecksum: policy.Checksum, WorldChecksum: 0x325c4bed},
 	}
+}
+
+const dustPalaceMusicRegistry uint32 = 0xedfb1e57
+
+var dustPalaceMusicNames = []string{"cue_intro", "cue1", "cue2", "mss01_cue1_trigger._dialog_sequence", "seq_music_ascent"}
+
+var dustPalaceMusicGlobals = sync.OnceValues(func() (map[StorySensorKey]SensorInitialDefinition, error) {
+	catalogs, err := loadPackageScenes()
+	if err != nil {
+		return nil, err
+	}
+	return globalSensorDefinitions(catalogs["dust-palace"])
+})
+
+func dustPalaceMusicSceneGlobals(scene packageSceneDefinition) (packageSceneDefinition, error) {
+	globals, err := dustPalaceMusicGlobals()
+	if err != nil {
+		return scene, err
+	}
+	return sceneWithGlobalDefinitions(scene, globals)
+}
+
+func dustPalaceMusicCommands(stage string) ([]storySensorCommand, error) {
+	restore := strings.HasPrefix(stage, "restore-")
+	widen := stage == "flayers"
+	stage = strings.TrimPrefix(strings.TrimPrefix(stage, "restore-"), "restart-")
+	var active string
+	var arguments []uint32
+	switch stage {
+	case "intro":
+		active = "cue_intro" // Direct fixed playlist; no fabricated choice mask.
+	case "palace":
+		active, arguments = "cue1", []uint32{3}
+	case "cortex":
+		active, arguments = "cue2", []uint32{1}
+	case "flayers":
+		active, arguments = "cue2", []uint32{7}
+	case "silent":
+	default:
+		return nil, fmt.Errorf("unsupported Dust Palace music stage %s", stage)
+	}
+	commands := make([]storySensorCommand, 0, len(dustPalaceMusicNames)+1)
+	for _, name := range dustPalaceMusicNames {
+		// Same-marker restoration and the cue2 mask widening retain activation
+		// age. New cues/retries repeat the target after its stop, giving the
+		// selected writer a separate application boundary before the start.
+		if name == active && (restore || widen) {
+			continue
+		}
+		commands = append(commands, stopSequenceCommand(dustPalaceMusicRegistry, name))
+	}
+	if active != "" {
+		commands = append(commands, primarySequenceCommand(dustPalaceMusicRegistry, active, 0, arguments...))
+	}
+	return commands, nil
 }
 
 func dustPalaceLifetime(phase int32) ActivityLifetimeState {
@@ -107,6 +172,9 @@ func (policy dustPalacePolicy) spec() authoredStrikeSpec {
 		CompletionRewards: func(instance, character, class string, level int) ([]uint16, error) {
 			return investment.OrdinaryStrikeRewards(policy.Catalog, instance, character, class, level)
 		},
+	}
+	if policy.Music {
+		spec.SceneGlobals = dustPalaceMusicSceneGlobals
 	}
 	for index := int32(0); index < 29; index++ {
 		name := fmt.Sprintf("route-%d", index)
@@ -146,7 +214,8 @@ func (policy dustPalacePolicy) spec() authoredStrikeSpec {
 		}
 		if index == 5 {
 			for _, boss := range policy.Flayers {
-				scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: boss.ID, Registry: policy.Cortex, Name: boss.Actor, Family: 2, CombatantHash: boss.Combatant})
+				scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: boss.ID, Registry: policy.Cortex, Name: boss.Actor,
+					Family: 2, CombatantHash: boss.Combatant, TrackActorAvailability: policy.Catalog == "dust-palace"})
 			}
 		}
 		for _, effect := range slices.Sorted(maps.Keys(policy.Objects)) {
@@ -173,6 +242,13 @@ func (policy dustPalacePolicy) initial(scene packageSceneDefinition) ([]namedSen
 	commands, err = ordinaryStrikePresentationInitial(policy.Catalog, scene, commands)
 	if err != nil {
 		return nil, nil, err
+	}
+	if policy.Music {
+		music, musicErr := stoppedSequenceInitialCommands(scene, dustPalaceMusicRegistry, dustPalaceMusicNames...)
+		if musicErr != nil {
+			return nil, nil, musicErr
+		}
+		commands = append(commands, music...)
 	}
 	for _, console := range policy.Consoles {
 		if console.MapBubble != scene.MapBubble {
@@ -209,7 +285,13 @@ func (policy dustPalacePolicy) consoleCommands(number int, enabled bool) []story
 		{Role: 1, Registry: storyCommonRegistry, Name: "players[0]", Family: 12, PlayerTokens: &tokens}}
 }
 
-func (policy dustPalacePolicy) effects(command game.Command, _ map[string]any) ([]storySensorCommand, error) {
+func (policy dustPalacePolicy) effects(command game.Command, snapshot map[string]any) ([]storySensorCommand, error) {
+	if policy.Catalog == "dust-palace" && command.Type == "encounter.activate" && strings.HasPrefix(command.Objective, "flayer-recover/") {
+		return dustPalaceFlayerRecoveryCommands(command, snapshot)
+	}
+	if policy.Music && command.Type == "encounter.activate" && strings.HasPrefix(command.Objective, "music/") {
+		return dustPalaceMusicCommands(strings.TrimPrefix(command.Objective, "music/"))
+	}
 	if commands, handled, err := ordinaryStrikePresentationCommands(policy.Catalog, command.Type+"/"+command.Objective); handled {
 		return commands, err
 	}

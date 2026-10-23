@@ -2,6 +2,7 @@ package bap
 
 import (
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/game"
@@ -85,7 +86,8 @@ func theDreadnaughtSpec() authoredStrikeSpec {
 		scene := authoredStrikeScene{ID: route.id, Index: route.index, Bindings: []authoredStrikeBinding{
 			{ID: "player", Registry: storyCommonRegistry, Name: "players[0]", Family: 12},
 		}}
-		for _, encounter := range theDreadnaughtEncounters {
+		scene.Bindings = append(scene.Bindings, theDreadnaughtAVBindings(route.id)...)
+		for _, encounter := range theDreadnaughtWaves {
 			if encounter.MapBubble*8 != route.index {
 				continue
 			}
@@ -111,9 +113,18 @@ func theDreadnaughtSpec() authoredStrikeSpec {
 					Name: "phase_touchdown_goto_breech.deploy_link_placement._object", Family: 4,
 					InteractionToken: theDreadnaughtBeacon},
 				authoredStrikeBinding{ID: "goliath", Registry: theDreadnaughtHull, Name: "goliath_squad__pilot",
-					Family: 2, CombatantHash: 0x8e0b7325, RequireDeathWitness: true})
+					Family: 2, CombatantHash: 0x8e0b7325, RequireDeathWitness: true, TrackActorAvailability: true})
 		}
 		spec.Scenes = append(spec.Scenes, scene)
+	}
+	// Other admitted residents release this mission's music without inventing
+	// travel prerequisites or borrowing another scene's interaction bindings.
+	for mapID := int32(0); mapID < 20; mapID++ {
+		if mapID == 1 || mapID == 7 || mapID == 9 || mapID == 16 {
+			continue
+		}
+		spec.Scenes = append(spec.Scenes, authoredStrikeScene{ID: fmt.Sprintf("route-%d", mapID), Index: mapID * 8,
+			Bindings: []authoredStrikeBinding{{ID: "player", Registry: storyCommonRegistry, Name: "players[0]", Family: 12}}})
 	}
 	return spec
 }
@@ -167,10 +178,38 @@ func theDreadnaughtInitial(scene packageSceneDefinition) ([]namedSensorInitialSt
 		return nil, nil, err
 	}
 	commands = append(commands, presentation...)
+	for _, effect := range []struct {
+		registry uint32
+		name     string
+	}{{theDreadnaughtCores, "core_destroyed_sequence"}, {theDreadnaughtHull, "cabal_alarm_sequence"}} {
+		if _, err := scene.sensorNamed(fmt.Sprintf("%08x", effect.registry), effect.name, 5); err != nil {
+			continue
+		}
+		stopped, err := stoppedSequenceInitialCommands(scene, effect.registry, effect.name)
+		if err != nil {
+			return nil, nil, err
+		}
+		commands = append(commands, stopped...)
+	}
+	if scene.StateIndex == 0 {
+		music, err := stoppedMusicInitialCommands(scene, theDreadnaughtDialogue, "music")
+		if err != nil {
+			return nil, nil, err
+		}
+		commands = append(commands, music...)
+	}
 	return annotations, commands, nil
 }
 
 func theDreadnaughtEffects(command game.Command, state map[string]any) ([]storySensorCommand, error) {
+	if command.Type == "encounter.activate" {
+		if commands, handled, err := theDreadnaughtMusicEffect(command.Objective); handled {
+			return commands, err
+		}
+		if commands, handled, err := theDreadnaughtSoundEffect(command.Objective, state); handled {
+			return commands, err
+		}
+	}
 	if commands, handled, err := ttkCampaignPresentation("the-dreadnaught", command, state); handled {
 		return commands, err
 	}
@@ -302,6 +341,32 @@ func theDreadnaughtCoreCommands(state map[string]any) ([]storySensorCommand, err
 }
 
 func theDreadnaughtPopulation(id string, state map[string]any) ([]storySensorCommand, error) {
+	if id == "goliath-recover" {
+		if state["tankDead"] == true || state["completed"] == true {
+			return nil, fmt.Errorf("dreadnaught Goliath recovery follows earned death")
+		}
+		commands, err := theDreadnaughtPopulation("tank", state)
+		if err != nil {
+			return nil, err
+		}
+		for _, command := range commands {
+			if command.Family == 2 && command.Name == "goliath_squad__pilot" {
+				command.Restart, command.ResumeAllocation = true, false
+				return []storySensorCommand{command}, nil
+			}
+		}
+		return nil, fmt.Errorf("dreadnaught source Goliath actor is absent")
+	}
+	if strings.HasPrefix(id, "wave/") {
+		return theDreadnaughtWave(strings.TrimPrefix(id, "wave/"), state, false)
+	}
+	if id == "population-restore" || id == "population-retry" {
+		return theDreadnaughtRestorePopulation(state, id == "population-retry")
+	}
+	if id == "tank-restore" {
+		commands, err := theDreadnaughtPopulation("tank", state)
+		return theDreadnaughtRetainPopulation(commands), err
+	}
 	if id == "traversal" {
 		return theDreadnaughtTraversalCommands(state)
 	}
@@ -317,8 +382,13 @@ func theDreadnaughtPopulation(id string, state map[string]any) ([]storySensorCom
 		if id == "core-state" {
 			return commands, nil
 		}
-		adds, err := theDreadnaughtOptionalPopulation(id, state)
-		return append(commands, adds...), err
+		// Legacy snapshots had already requested the three Taken cohorts on
+		// scene entry. Fresh runs earn them at the first physical core death.
+		if _, modern := state["populationWaves"].(map[string]any); !modern {
+			adds, err := theDreadnaughtOptionalPopulation(id, state)
+			return append(commands, theDreadnaughtRetainPopulation(adds)...), err
+		}
+		return commands, nil
 	}
 	if id == "beacon" || id == "tank" {
 		if state["scene"] != "hull" || !theDreadnaughtAllCoresDead(state) {

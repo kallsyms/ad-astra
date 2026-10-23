@@ -1,0 +1,277 @@
+{
+  "evidence_status": "Previous chunk model output, not independently verified ground truth. Re-evaluate inferred map IDs and causal explanations against current imagery.",
+  "last_location": {
+    "time_seconds": 1009,
+    "region": "Vex pillar / conduit platform in the warbase, The Legion's Keep (inferred)",
+    "map_bubble": 28,
+    "visible_landmarks": [
+      "cabled stone pillar with lit socket",
+      "dissolving Vex block fragments above the pillar",
+      "large Cabal ship hull on the left",
+      "night sky"
+    ],
+    "player_xyz": null,
+    "uncertainty": [
+      "The pillar \u2248 S364 by name and position only",
+      "The next objective is unknown"
+    ]
+  },
+  "recent_events": [
+    {
+      "id": "e17",
+      "start_seconds": 960,
+      "end_seconds": 965,
+      "kind": "movement",
+      "description": "The player climbs up onto the raised stone platform (961\u2013962) and walks to a pale stone pillar with a large circular socket (963\u2013965). Black cables run from the pillar.",
+      "evidence_frames": [
+        960,
+        961,
+        962,
+        963,
+        964,
+        965
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e18",
+      "start_seconds": 966,
+      "end_seconds": 968,
+      "kind": "objective",
+      "description": "The objective 'WAKE THE EYE' appears at the top left. A waypoint diamond is on the pillar, and the prompt 'Deploy Ghost' shows over the socket.",
+      "evidence_frames": [
+        966,
+        967,
+        968
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "A prompt alone is not an interaction"
+      ]
+    },
+    {
+      "id": "e19",
+      "start_seconds": 969,
+      "end_seconds": 972,
+      "kind": "interaction",
+      "description": "The HUD weapon display clears and the player's hand releases the Ghost (969\u2013970). The Ghost floats at the socket (970\u2013972). This is the observed Deploy Ghost interaction.",
+      "evidence_frames": [
+        969,
+        970,
+        971,
+        972
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e20",
+      "start_seconds": 972,
+      "end_seconds": 983,
+      "kind": "waiting",
+      "description": "The Ghost works at the socket while the player waits. The socket's inner rings change and darken (980\u2013983).",
+      "evidence_frames": [
+        973,
+        974,
+        975,
+        976,
+        977,
+        978,
+        979,
+        980,
+        981,
+        982,
+        983
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Whether there is a timed scan or progress meter is not visible"
+      ]
+    },
+    {
+      "id": "e21",
+      "start_seconds": 977,
+      "end_seconds": 980,
+      "kind": "dialogue_subtitle",
+      "description": "A Ghost subtitle says it has no idea what is about to happen.",
+      "evidence_frames": [
+        977,
+        978,
+        979,
+        980
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The matching catalog text is bound to seq_d_o3_s08 (3d68033c:5:30, resource 80d00a81, about 2.9 s)"
+      ]
+    },
+    {
+      "id": "e22",
+      "start_seconds": 984,
+      "end_seconds": 986,
+      "kind": "environment",
+      "description": "The socket becomes a bright white sphere (984). Then the view jolts and rises toward the top of the pillar amid fog and sparks (985\u2013986). The 'WAKE THE EYE' text is gone.",
+      "evidence_frames": [
+        984,
+        985,
+        986
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Whether the camera motion was player input, a knockback or a scripted shake is unknown"
+      ]
+    },
+    {
+      "id": "e23",
+      "start_seconds": 987,
+      "end_seconds": 992,
+      "kind": "environment",
+      "description": "From a step back, a blue beam runs from the cabled pillar's glowing sphere to a second, smaller spiked pillar with its own lit sphere to the right.",
+      "evidence_frames": [
+        987,
+        988,
+        989,
+        990,
+        991,
+        992
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The beam's direction cannot be told from stills"
+      ]
+    },
+    {
+      "id": "e24",
+      "start_seconds": 993,
+      "end_seconds": 1009,
+      "kind": "environment",
+      "description": "The blocky Vex structure on top of the pillar emits steam from the cable ends (994). It then breaks apart into many floating cubes rising into the sky (998\u20131003), which dissolve into glowing wireframe pieces and fade (1004\u20131009). The player stays still and keeps watching. The HUD stays up, so this is not a cutscene.",
+      "evidence_frames": [
+        993,
+        994,
+        995,
+        996,
+        997,
+        998,
+        999,
+        1000,
+        1001,
+        1002,
+        1003,
+        1004,
+        1005,
+        1006,
+        1007,
+        1008,
+        1009
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The next objective has not appeared by 1009"
+      ]
+    }
+  ],
+  "recent_movement": [
+    {
+      "start_seconds": 918,
+      "end_seconds": 928,
+      "description": "Down a sandy slope into a lower basin, then across it toward a fortified structure with blue panel walls, a stair and a white round-emblem column.",
+      "region": "The Legion's Keep, warbase basin (inferred)",
+      "map_bubble": 28,
+      "feature_ids": [
+        "S014",
+        "S032"
+      ],
+      "controller_ids": [
+        "f305afe6:29:50",
+        "33ccb0f0:29:51"
+      ],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        919,
+        920,
+        922,
+        924,
+        926,
+        928
+      ],
+      "uncertainty": [
+        "The S032 trigger_ascend volume (x -84..48, y 73..172, z 99..169) and S014 overlap widely. When the player entered either one cannot be determined."
+      ]
+    },
+    {
+      "start_seconds": 929,
+      "end_seconds": 956,
+      "description": "Fighting in front of the blue panel walls: near the stair, behind tilted panels, up a sandy ridge to a slanted ramp, then back to the stone blocks.",
+      "region": "Warbase arena floor (inferred)",
+      "map_bubble": 28,
+      "feature_ids": [
+        "S028",
+        "S016"
+      ],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        929,
+        933,
+        936,
+        939,
+        941,
+        947,
+        952,
+        955
+      ],
+      "uncertainty": [
+        "S028 (phase_7_5_warbase.ap_clear_obj, about -18.5,126.1,117.7) is a named point that may anchor the hold-off objective. It is not a registered player location.",
+        "Whether the player was inside kv_boss_arena S016 (z \u2265126.8) is unknown"
+      ]
+    },
+    {
+      "start_seconds": 957,
+      "end_seconds": 1009,
+      "description": "Up onto the raised stone platform with the grated ramp and ring railing, to the cabled pillar's circular socket, where the Ghost is deployed. The player then steps back slightly and watches the beam to the second pillar and the Vex blocks breaking apart above.",
+      "region": "Vex pillar / conduit platform in the warbase (inferred)",
+      "map_bubble": 28,
+      "feature_ids": [
+        "S364",
+        "S366",
+        "S363",
+        "S018",
+        "S365",
+        "S367",
+        "S360"
+      ],
+      "controller_ids": [
+        "33ccb0f0:29:51"
+      ],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        960,
+        963,
+        966,
+        970,
+        984,
+        987,
+        993,
+        998
+      ],
+      "uncertainty": [
+        "Cabled pillar \u2248 specops_warbase_key.vex_pillar S364 (-4.8,114.1,122.7) with o_cable S366 and o_laser S363 next to it. The trigger_ascend nav point S018 (-2.8,115.2,117.8) is at the same spot, matching the waypoint shown on the pillar.",
+        "The second pillar receiving the beam may be o_minotaur_eye S367 / o_minoeye_cage S360 (about 29 units west). This is unverified.",
+        "The floating blocks may be garden_key S365 (z 137.9, above the pillar). This is a name and height match only."
+      ]
+    }
+  ],
+  "unresolved": [
+    "What the persistent top-centre diamond bar means",
+    "The cause of the 935 whiteout",
+    "Whether all hold-off enemies died, and what condition completed the objective",
+    "Which pillar is the beam source and which is the target",
+    "Whether the dissolving blocks are garden_key S365",
+    "Whether phase_8 (button_b/c, kill boss S021) starts after 1009"
+  ]
+}

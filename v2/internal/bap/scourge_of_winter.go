@@ -99,6 +99,14 @@ func scourgeOfWinterSpec() authoredStrikeSpec {
 				scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: trigger.ID, Registry: trigger.Registry, Name: trigger.Name, Family: 29})
 			}
 		}
+		for _, trigger := range scourgePresentationTriggerSources {
+			for _, mapBubble := range trigger.Maps {
+				if mapBubble == route.Map {
+					scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: trigger.ID,
+						Registry: scourgeNarrative, Name: trigger.Name, Family: 29})
+				}
+			}
+		}
 		spec.Scenes = append(spec.Scenes, scene)
 	}
 	return spec
@@ -154,6 +162,14 @@ func scourgeInitialize(scene packageSceneDefinition) ([]namedSensorInitialState,
 	})
 	if err != nil {
 		return nil, nil, err
+	}
+	if scene.StateIndex == 0 {
+		stopped, err := stoppedSequenceInitialCommands(scene, scourgeNarrative,
+			"venus_m06_intro_music", "venus_m06_music_cue1", "venus_m06_music_cue2", "venus_m06_music_ascent")
+		if err != nil {
+			return nil, nil, err
+		}
+		commands = append(commands, stopped...)
 	}
 	for _, actor := range scourgeActors {
 		if actor.Map == scene.MapBubble {
@@ -231,6 +247,9 @@ func scourgeObjectiveCommands(id string, state map[string]any) ([]storySensorCom
 }
 
 func scourgeEffects(command game.Command, state map[string]any) ([]storySensorCommand, error) {
+	if commands, handled := scourgeAudioCommands(command, state); handled {
+		return commands, nil
+	}
 	if commands, handled, err := venusMarsPresentationCommands(0x9ed3bc2b, command); handled {
 		return commands, err
 	}

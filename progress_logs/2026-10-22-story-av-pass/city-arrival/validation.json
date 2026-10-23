@@ -1,0 +1,62 @@
+{
+  "status": "offline_cinematic_audit_complete_ready_for_parent_review",
+  "activity": "city-arrival",
+  "node": 162,
+  "production_changes": [],
+  "test_changes": [
+    "v2/internal/bap/city_arrival_av_test.go"
+  ],
+  "source_base": "/tmp/d1-story-av-20261022/integration-25/source",
+  "scratch": "/tmp/d1-story-av-20261022/city-arrival/source",
+  "shared_edits": [],
+  "source_pin_count": 25,
+  "source_pin_file": "tested-source-hashes.json",
+  "local_source_exact_to_tested": true,
+  "validation": {
+    "command": "GOMAXPROCS=4 GOCACHE=/home/nickgregory/.cache/go-build GOTMPDIR=/tmp/d1-story-av-20261022/city-arrival/go-tmp go test -tags offlineaudit ./v2/internal/bap -run \"^Test(City|OfflineCity(Entry|Phase|Result|Publication|Startup|Final))\" -count=1 -json",
+    "cases": 40,
+    "top_level": 17,
+    "failed": [],
+    "skip_count": 0,
+    "log": "final-tests.jsonl.gz",
+    "baseline": "baseline-tests.jsonl.gz",
+    "baseline_limit": "Baseline40 cases includes optional empty completion-edge inventory;39 meaningful cases. Final excludes empty inventory and adds actual-writer regression, yielding40 meaningful cases."
+  },
+  "controls": {
+    "asserting": 3,
+    "nonasserting_redundant_gate": 1,
+    "file": "controls.json",
+    "all_mutations_restored": true
+  },
+  "native_oracles": {
+    "applied_load_result": {
+      "exact": 5,
+      "total": 5,
+      "dispatch_adjustment": false
+    },
+    "phase_announcement": {
+      "exact": 5,
+      "total": 5,
+      "conditional_supplied_dispatch": true
+    },
+    "final_retirement": {
+      "exact": 3,
+      "total": 3,
+      "conditional_supplied_dispatch": true
+    },
+    "unload": {
+      "exact": 5,
+      "total": 5,
+      "conditional_supplied_dispatch": true,
+      "immediate_exact": 4
+    },
+    "limits": "Clock/context diagnostics retain their original bounded declared prior state and dispatch limits; no scheduler parity claim."
+  },
+  "extra_small_fixtures": [
+    "captures/ps3/analysis/guardian-intro/reassembled-city-arrival.jsonl"
+  ],
+  "audio_limits": "No fresh perceptual input, waveform or soundtrack parity claim. Film owns VO/music; no server F5/F11 duplication.",
+  "rpcS3_run": false,
+  "commit": false,
+  "push": false
+}

@@ -1,0 +1,65 @@
+--- frozen137/v2/internal/game/scripts/wolves_gambit.js
++++ supplement/v2/internal/game/scripts/wolves_gambit.js
+@@ -42,6 +42,15 @@
+         }
+         return "";
+     }
++    function rememberRetiredSpear() {
++        if (ctx.state.phase !== "finale" || ctx.state.spearCleared || ctx.state.completed) return;
++        var actor = ctx.state.actors["captain-spear"];
++        if (!actor || !Number.isInteger(actor.generation) || actor.generation <= 0 ||
++            actor.generation !== actor.authorityGeneration || actor.retired !== true || actor.bodyVitality !== 0) return;
++        // Observation reset retains the retired flag but discards generation
++        // and vitality. Only this current, unavailable life needs a refight.
++        ctx.state.spearRecoveryPending = true;
++    }
+     function resetOracles() {
+         ctx.state.oracleDead = {};
+         ctx.state.oracleWindowDeadline = 0;
+@@ -58,7 +67,7 @@
+         else if (!ctx.state.oraclesCleared) ctx.state.phase = ctx.state.oracleWindowDeadline > 0 ? "oracles" : "oracle-approach";
+         else ctx.state.phase = "finale";
+         project(recover && ctx.state.phase === "finale" ? "finale-restore" : "current");
+-        if (recover && ctx.state.phase === "finale" && ctx.state.spearRecoveryPending && !ctx.state.spearCleared) {
++        if (ctx.state.phase === "finale" && ctx.state.spearRecoveryPending && !ctx.state.spearCleared) {
+             // Unlike the ambiguous pair, a live unique Spear survives. Only an
+             // explicitly retired, unearned life needs a recoverable refight.
+             ctx.emit("encounter.activate", {id:"spear-restore"});
+@@ -132,7 +141,10 @@
+             ctx.state.observationEpoch === 0 && ctx.state.needsRestore !== true;
+         var recovering = ctx.state.needsRestore === true;
+         if (ctx.state.needsRestore && event.id === ctx.state.sceneToRestore) ctx.state.scene = event.id;
+-        else common.enterScene(ctx.state, event.id);
++        else {
++            rememberRetiredSpear();
++            common.enterScene(ctx.state, event.id);
++        }
+         ctx.state.needsRestore = false;
+         ctx.state.sceneToRestore = "";
+         if (initialAdmission && event.id === "headlands" && !ctx.state.ruinsReached && !ctx.state.vaultReached) {
+@@ -228,6 +240,7 @@
+         else common.observeActor(ctx.state, event);
+         if (!common.actorDead(ctx.state, "captain-spear")) return;
+         ctx.state.spearCleared = true;
++        delete ctx.state.spearRecoveryPending;
+         project();
+         finish();
+     }
+@@ -241,8 +254,7 @@
+     ctx.on("strike.actor.killed", function(event) { spear(event, true, false); });
+     ctx.on("strike.actor.destroyed", function(event) { spear(event, false, true); });
+     ctx.on("strike.observation.restarted", function() {
+-        var spear = ctx.state.actors["captain-spear"];
+-        if (!ctx.state.spearCleared && spear && spear.retired === true) ctx.state.spearRecoveryPending = true;
++        rememberRetiredSpear();
+         common.restartObservations(ctx.state);
+         ctx.state.needsRestore = true;
+         ctx.state.sceneToRestore = ctx.state.scene;
+@@ -290,6 +302,7 @@
+             } else restoreMusic(false);
+             return;
+         }
++        rememberRetiredSpear();
+         common.restartObservations(ctx.state);
+         restoreScene(true);
+     });

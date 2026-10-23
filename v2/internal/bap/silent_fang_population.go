@@ -12,6 +12,10 @@ type silentFangEncounter struct {
 // a candidate list is never treated as a simultaneous population.
 var silentFangEncounters = []silentFangEncounter{
 	{"breach", missionEncounter{3, silentFangBreach, "main_objective", []missionEncounterGroup{
+		{"sq_intro_bridge", 1, 0, []int16{1}},
+		{"sq_bridge_fb", 2, 2, []int16{1}},
+		{"sq_bridge_snipe_a", 5, 4, []int16{1}},
+		{"sq_bridge_snipe_b", 6, 5, []int16{1}},
 		{"sq_corridor_a", 12, 11, []int16{1}},
 		{"sq_corridor_b", 13, 12, []int16{1}},
 		{"sq_corridor_c", 14, 13, []int16{1}},
@@ -41,7 +45,7 @@ var silentFangEncounters = []silentFangEncounter{
 	}}},
 }
 
-func silentFangPopulation(id string, snapshot map[string]any) ([]storySensorCommand, error) {
+func silentFangPopulation(id string, snapshot map[string]any, retain ...bool) ([]storySensorCommand, error) {
 	var selected *silentFangEncounter
 	for i := range silentFangEncounters {
 		if silentFangEncounters[i].ID == id {
@@ -59,6 +63,16 @@ func silentFangPopulation(id string, snapshot map[string]any) ([]storySensorComm
 		batch, err := missionEncounterCommands("the-silent-fang", one, cleared[group.Name] == true)
 		if err != nil {
 			return nil, err
+		}
+		for index := range batch {
+			if cleared[group.Name] == true {
+				batch[index].Restart = false
+			} else if len(retain) > 0 && retain[0] && batch[index].Family == 1 {
+				// Whole-group clears survive observation resets. Surviving native
+				// allocations retain their cumulative consumption and seed.
+				batch[index].Restart = false
+				batch[index].ResumeAllocation = true
+			}
 		}
 		commands = append(commands, batch...)
 	}

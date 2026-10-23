@@ -1,0 +1,154 @@
+{
+  "format_version": 1,
+  "activity": "first-firewall",
+  "node": 260,
+  "scope": "Fresh bounded offline content review; no RPCS3",
+  "questions_written_before_implementation": true,
+  "hypotheses": [
+    {
+      "id": "FF2-Q1",
+      "question": "Do independent contemporary formation codes contradict the installed four Hive/Taken rosters or their ordering?",
+      "discriminator": "Recheck a contemporary code guide against installed actor identities and placement ordinals, keeping alternatives separate from positive fixed authority.",
+      "claim": "The installed four mixed formations match an independent contemporary code witness.",
+      "status": "supported",
+      "evidence_ids": [
+        "source-audit:formation_fixture",
+        "web:bungie-160456451-2015-10-07"
+      ],
+      "controller_candidates": [],
+      "alternatives": [
+        "Guide encodes composition/order but does not recover region donor mapping."
+      ],
+      "candidate_change": null
+    },
+    {
+      "id": "FF2-Q2",
+      "question": "Does denser boss-arrival context establish a different support faction, staging event, or exact count than the preserved five Taken actors?",
+      "discriminator": "Review unsampled boss-arrival frames in both existing full recordings; require separately identifiable live actors rather than a cumulative body count.",
+      "claim": "New dense footage establishes an exact replacement boss-support count or staging rule.",
+      "status": "unresolved",
+      "evidence_ids": [
+        "frame-review:qbeezy-429-442",
+        "frame-review:laserbolt-378-393"
+      ],
+      "controller_candidates": [
+        "c2348fd9:2:source-boss-and-reused-support"
+      ],
+      "alternatives": [
+        "Five support actors remain a finite preservation policy.",
+        "Occluded or already killed support actors can be missing from any still."
+      ],
+      "candidate_change": null
+    },
+    {
+      "id": "FF2-Q3",
+      "question": "Does the omitted local seq_hive_announce have a distinct mission-owned producer that can safely be added?",
+      "discriminator": "Inspect its config, authored event/bank path, placement/prerequisites and existing independent audio matches against competing native combat producers.",
+      "claim": "The omitted local announcement has a uniquely qualified mission producer and invocation multiplicity.",
+      "status": "unresolved",
+      "evidence_ids": [
+        "source-audit:80cc1914",
+        "source-audit:announcement_bank",
+        "prior:audio-ledger-null-controls"
+      ],
+      "controller_candidates": [
+        "c2348fd9:5:110",
+        "native-actor-audio"
+      ],
+      "alternatives": [
+        "One initial formation occurrence.",
+        "One occurrence per formation.",
+        "Native actor or AI audio."
+      ],
+      "candidate_change": null
+    },
+    {
+      "id": "FF2-Q4",
+      "question": "Do source spatial predicates or new pre-console context positively contradict the retained bunker-entry music anchor or full spatial choice mask?",
+      "discriminator": "Re-read the installed choice/predicate ownership and pre-console context; distinguish allowed choices and media eligibility from activation/onset.",
+      "claim": "The retained music vector describes spatial eligibility rather than wave ordinals; no better start boundary was identified.",
+      "status": "supported",
+      "evidence_ids": [
+        "source-audit:80cc1a4a",
+        "prior:source-choice-table",
+        "prior:music-acoustic-null-controls"
+      ],
+      "controller_candidates": [
+        "1a6154a3:5:0"
+      ],
+      "alternatives": [
+        "Initial insertion or hall activation may be the original start.",
+        "Unknown native State can change effective playback."
+      ],
+      "candidate_change": null
+    }
+  ],
+  "production_changes": [],
+  "runs": [
+    {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/game",
+        "./v2/internal/bap",
+        "-run",
+        "TestFirstFirewall|TestAuthoredActorCohort",
+        "-count=1",
+        "-json"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "focused-tests.log.gz",
+      "result": "pass; exit_code 0"
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/db",
+        "-run",
+        "TestDvalinTurnInsConsumeOwnedRelicsOnceAndUnlockOnlyAfterAllFour|TestTransceiverCodesReplaceOnlyTheOwnedStageAndReplaySafely|TestFirewallCannotRestartRelicChainAfterCoreHandIn",
+        "-count=1",
+        "-json"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "quest-tests.log.gz",
+      "result": "pass; exit_code 0"
+    },
+    {
+      "command": [
+        "go",
+        "build",
+        "-o",
+        "/tmp/d1-mission-second-pass-20261023/first-firewall/d1-v2-server",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "runtime_kind": "static_analysis",
+      "feedback_path": "build.log",
+      "result": "pass; exit_code 0"
+    },
+    {
+      "command": [
+        "python3",
+        "/tmp/d1-mission-second-pass-20261023/first-firewall/source/tools/encounter_audio_evidence.py",
+        "evaluate",
+        "--ledger",
+        "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/first-firewall/durable-export/audio-ledger.json.gz",
+        "--candidate",
+        "/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/assets/first-firewall/runtime.json",
+        "--coverage",
+        "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/first-firewall/durable-export/trusted-coverage.json",
+        "--out",
+        "/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/assets/first-firewall/evaluation.json"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "evaluation.json",
+      "result": "One compatible supported light source; 79 candidates ungraded; no timing score."
+    }
+  ],
+  "remaining_gaps": [
+    "Exact boss support count/staging; full simultaneous current-life census unavailable.",
+    "Announcement sequence versus actor/AI producer and first-only versus repeated invocation.",
+    "Exact music start, audible eligibility and native State556e3739.",
+    "No new retail authority, audible playback or RPCS3 validation."
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "date": "2026-10-21",
+  "model_policy": "Future video reconstruction evaluations use gpt-6.1-sol only, per user preference. No Astra/Opus calls in this iteration.",
+  "question": "Can a focused enemy-arrival ledger and interactive perspective probes improve source association beyond the earlier broad mission narrative?",
+  "source_video": "https://www.youtube.com/watch?v=6z7JGuC9hj8",
+  "samples": {
+    "first": 530,
+    "last": 649,
+    "count": 120,
+    "fps": 1,
+    "audio": false
+  },
+  "conditions": {
+    "focused": "Existing authored atlas and source definitions; spawn-focused prompt.",
+    "camera": "Same frames and base source definitions, plus partial physical surfaces and render/pick/fit tool."
+  },
+  "confound": "Camera condition adds physical source evidence as well as tools. This is not a pure presentation-only ablation. One run per condition cannot establish a general effect.",
+  "held_out": "Prior model answers, current server logic and packet captures are not supplied. Coordinator starting camera is explicitly unregistered.",
+  "success_criteria": [
+    "Recover observed enemy entry/arrival clusters and door changes, with frame evidence.",
+    "Keep first visibility distinct from creation, and last observed kill distinct from whole-group clear.",
+    "Associate candidate portals/groups using actual source relationships; preserve uncertainty.",
+    "Quantify observed delays with explicit endpoints and do not infer fixed timers from a single run.",
+    "Use multiple camera hypotheses and independent landmarks; report failure rather than forced registration."
+  ],
+  "geometry_scope": {
+    "map": 9,
+    "shape_assets_declared": 147,
+    "decoded": 79,
+    "missing": 64,
+    "unsupported": 4,
+    "triangles": 938455,
+    "dynamic_doors_and_actors": false,
+    "textures": false
+  },
+  "renderer_tests": {
+    "command": "uv run --offline --with numpy --with pillow --with scipy python .d1/research/20261021-spawn-camera/test_camera_probe.py",
+    "passed": 6,
+    "properties": [
+      "known image axes",
+      "nearest-surface occlusion independent of draw order",
+      "near clipping",
+      "pixel picking and source provenance",
+      "pose recovery with unused landmarks",
+      "reject degenerate landmark configuration"
+    ]
+  },
+  "sources": [
+    "https://docs.opencv.org/4.13.0/d5/d1f/calib3d_solvePnP.html",
+    "https://colmap.github.io/tutorial.html",
+    "https://colmap.github.io/faq.html"
+  ],
+  "script_sha256": {
+    "export_room.py": "b3551d32da667feebc42e3e1f7a72db2c5e17bd54164d970e764a8819c4d02a0",
+    "camera_probe.py": "35ad91a3ca9346024605500309fcb280dd168f7c27f85b2422e17fd98cdb1e66",
+    "test_camera_probe.py": "83965e99d59c9dd1a83c8eb69e021e6878e9d9d3bd84d2b5fbde1af2671aa2ee",
+    "run_sol.py": "c02e1b7031ee572c9362353fc05da805f35d91e4bde3fb52b46736404bef2c9a"
+  }
+}

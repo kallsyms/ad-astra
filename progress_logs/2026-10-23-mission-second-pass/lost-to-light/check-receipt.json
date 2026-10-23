@@ -1,0 +1,31 @@
+[
+  {
+    "label": "focused-final",
+    "command": [
+      "go",
+      "test",
+      "./v2/internal/bap",
+      "./v2/internal/game",
+      "-run",
+      "LostToLight",
+      "-count=1",
+      "-v"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 6.834,
+    "log_sha256": "eecb84e408ebe3d911650db31482a24564a763707cc470998323b9b2d482c4af"
+  },
+  {
+    "label": "production-build",
+    "command": [
+      "go",
+      "build",
+      "-o",
+      "/tmp/d1-mission-second-pass-20261023/lost-to-light/d1-v2-server",
+      "./v2/cmd/d1-v2-server"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 13.565,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+]

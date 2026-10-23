@@ -1,0 +1,17 @@
+--- a/v2/internal/game/scripts/undying_mind.js
++++ b/v2/internal/game/scripts/undying_mind.js
+@@ -233,12 +233,14 @@
+             if (event.scene === MissionCommon.checkpointScene(ctx.state) && event.epoch === ctx.state.sceneEpoch) {
+                 MissionCommon.finishCheckpointCancellation(ctx.state, event);
+                 ctx.state.interrupted = false;
++                refreshMusic();
+             }
+             return;
+         }
+         if (event.scene === MissionCommon.checkpointScene(ctx.state) && event.epoch === ctx.state.sceneEpoch) {
+             MissionCommon.finishCheckpointCancellation(ctx.state, event);
+             ctx.state.interrupted = false;
++            refreshMusic();
+         }
+     });
+     ctx.on("strike.checkpoint.retry", function(event) {

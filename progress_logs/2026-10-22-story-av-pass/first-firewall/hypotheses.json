@@ -1,0 +1,155 @@
+{
+  "format_version": 1,
+  "hypotheses": [
+    {
+      "id": "music-spatial-owner",
+      "claim": "An earned bunker entry may start the source-owned Rasputin controller with all five allowed spatial choices; native volumes select music or intentional null leaves. This is an inferred policy, not a waveform-confirmed music activation.",
+      "status": "supported",
+      "evidence_ids": [
+        "src-music-config-80cc1a4a",
+        "src-bank-80cc3c99",
+        "video-primary-route",
+        "video-secondary-route"
+      ],
+      "controller_candidates": [
+        "1a6154a3:5:0"
+      ],
+      "alternatives": [
+        "Controller may start at initial insertion or hall trigger instead of bunker entry.",
+        "The unresolved native State556e3739 producer may change effective music selection."
+      ],
+      "discriminator": "Original 260 authority plus tracked player geometry and native State around bunker/hall entry.",
+      "candidate_change": "Retained single F5 occurrence with mask31, stop at qualified terminal/committed departure/accepted retry; retain age on refresh/cancellation."
+    },
+    {
+      "id": "restored-power-effect",
+      "claim": "The source electrical effect is heard after Kandorak terminal/restored power; use the existing current-life terminal as a best-effort anchor without a video-fitted delay.",
+      "status": "supported",
+      "evidence_ids": [
+        "audio-primary-368311924",
+        "video-primary-power",
+        "video-secondary-power",
+        "src-light-event"
+      ],
+      "controller_candidates": [
+        "1a6154a3:5:2"
+      ],
+      "alternatives": [
+        "A later native lighting acknowledgement or power-transition completion may be the exact callback."
+      ],
+      "discriminator": "Original power-device and F5 publication order; source/native callback recovery.",
+      "candidate_change": "One primary light-event dispatch at qualified Kandorak completion."
+    },
+    {
+      "id": "formation-count-and-recovery",
+      "claim": "Preserve the four source formations and fresh recovery when observation ownership changes because partial finite-cohort death receipts expire.",
+      "status": "supported",
+      "evidence_ids": [
+        "source-fixed-actors",
+        "source-placement-providers",
+        "prior-custom-server-native-context",
+        "video-primary-waves",
+        "video-secondary-waves"
+      ],
+      "controller_candidates": [
+        "c2348fd9:2:source-puzzle-actors"
+      ],
+      "alternatives": [
+        "Retail may retain partial combat through reconnect using a separate durable server script."
+      ],
+      "discriminator": "Original reconnect with partially dead indistinguishable actors and original server lifetime proofs.",
+      "candidate_change": null
+    },
+    {
+      "id": "hive-announcement",
+      "claim": "Generic Hive announcement candidates have weak initial-wave peaks; playback ownership and number of occurrences remain unresolved.",
+      "status": "unresolved",
+      "evidence_ids": [
+        "audio-primary-hive-weak",
+        "src-hive-announce"
+      ],
+      "controller_candidates": [
+        "c2348fd9:5:110",
+        "native-actor-audio"
+      ],
+      "alternatives": [
+        "One mission start announcement.",
+        "One announcement per formation.",
+        "The same sounds are owned by native actor spawning or AI."
+      ],
+      "discriminator": "Original F5 occurrence or isolated coherent match that distinguishes mission sequence from native actor audio.",
+      "candidate_change": null
+    },
+    {
+      "id": "declared-generation-is-not-admission",
+      "claim": "A self-consistent fixed generation or even a published generation alone proves actual client-input admission.",
+      "status": "contradicted",
+      "evidence_ids": [
+        "historical-control-source",
+        "native-cohort-before-selection-fix",
+        "final-activity-qualified-focus"
+      ],
+      "controller_candidates": [
+        "c2348fd9:2:source-puzzle-actors"
+      ],
+      "alternatives": [
+        "The registered event driver establishes script/projector behavior only.",
+        "One representative real adapter continuation plus the existing independent native collector controls establishes the bounded client-input contract."
+      ],
+      "discriminator": "Run actual accepted C06/C12 through source ownership, selected activity and current lifetime guards; assert persisted activity hash.",
+      "candidate_change": "Final scaffold requires published enabled actor generations; shared harness models selection and ActivityHash; representative real formation continuation added."
+    }
+  ],
+  "runs": [
+    {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/game",
+        "./v2/internal/bap",
+        "-run",
+        "TestFirstFirewall|TestAuthoredActorCohort",
+        "-count=1",
+        "-v"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "final-activity-qualified-focus.log.gz",
+      "result": "29 top-level/65 cases pass, including actual native-schema representative formation and independent collector controls."
+    },
+    {
+      "command": [
+        "python3",
+        "run-controls.py",
+        "--output-dir",
+        "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/first-firewall/controls-activity-qualified"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "activity-controls-validation.json",
+      "result": "Three negative variants fail intended assertions; all four registered drivers reach Results; final passes."
+    },
+    {
+      "command": [
+        "python3",
+        "tools/encounter_audio_evidence.py",
+        "evaluate",
+        "--ledger",
+        "audio-ledger.json",
+        "--candidate",
+        "runtime-final.json",
+        "--coverage",
+        "trusted-coverage.json",
+        "--out",
+        "evaluation-final.json"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "activity-evaluation-final.json.gz",
+      "result": "One supported primary light source compatible;79 identities unresolved. No music/audible-timing credit."
+    }
+  ],
+  "remaining_gaps": [
+    "Exact original260 callback/order unavailable; prior RPCS3 context is custom-server validation.",
+    "No coherent music waveform match above shuffled null; no audible compatibility claimed.",
+    "Hive announcement producer/count and native State556e3739 remain unresolved.",
+    "Numeric placement donors and boss support counts remain preservation choices."
+  ]
+}

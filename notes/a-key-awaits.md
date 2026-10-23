@@ -1,5 +1,14 @@
 # A Key Awaits cinematic dependency
 
+The [2026-10-22 offline audit](../progress_logs/2026-10-22-story-av-pass/key-awaits/README.md)
+retains the single owned F6 film and the October13 automatic192 admission,
+natural retirement and Orbit acceptance. Current policy publishes the common
+native activity result after its owned retirement and successful whole write;
+that result can advance an eligible owned current quest through the shared
+decision mechanism. The film script has no direct quest-credit command, and this
+audit establishes no additional XP, item or campaign reward. The earlier policy
+and reconstruction descriptions below preserve their historical scope.
+
 Installed node192 is `act_cinematic_queen_102`, hash `fcaa4806`, category
 `4d78882e`, selector `088690a9e50f10ae90e2eb04`. Eye of a Gate Lord190's actual
 post-Results Continue requested this node after its primary had departed. That

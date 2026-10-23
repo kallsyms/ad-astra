@@ -41,6 +41,18 @@ func worldsGraveSource(t *testing.T) worldsGraveSourceContract {
 	if err := json.Unmarshal(blob, &source); err != nil {
 		t.Fatal(err)
 	}
+	// The immutable older fixture deliberately selected fewer squads. New
+	// pool and late Cleaver identities come from an independently exported
+	// supplement with entity/component/interface initializer spans.
+	extra, err := os.ReadFile("../../../testdata/research/ps3/analysis/20261022-worlds-grave-av/source-contract.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var supplement worldsGraveSourceContract
+	if err := json.Unmarshal(extra, &supplement); err != nil {
+		t.Fatal(err)
+	}
+	source.Actors = append(source.Actors, supplement.Actors...)
 	return source
 }
 

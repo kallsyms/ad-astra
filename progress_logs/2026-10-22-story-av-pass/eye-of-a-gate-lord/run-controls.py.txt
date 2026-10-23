@@ -1,0 +1,35 @@
+import hashlib,json,pathlib,subprocess,os
+root=pathlib.Path('/tmp/d1-story-av-20261022/eye-of-a-gate-lord/source')
+base=pathlib.Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/eye-of-a-gate-lord')
+out=base/'controls-final';out.mkdir(exist_ok=True)
+script=root/'v2/internal/game/scripts/eye_gate_lord.js'
+population=root/'v2/internal/bap/eye_gate_lord_population.go'
+originals={p:p.read_bytes() for p in [script,population]}
+sha=lambda b:hashlib.sha256(b).hexdigest()
+controls=[
+ ('remove-supported-citadel-voice',script,'common.presentation(ctx, "md_vn07_010_30");','// Counterfactual removed source-supported Citadel voice.', 'TestEyeGateLordAVRuntimeDriver',0),
+ ('wrong-boss-music',script,'ctx.state.summoned ? 4 : 2','ctx.state.summoned ? 2 : 2','TestEyeGateLordAVFullWriterFlowPreservesIndependentGates',1),
+ ('restart-surviving-allocation',population,'commands[index].ResumeAllocation = resume && active','commands[index].Restart = resume && active\ncommands[index].ResumeAllocation = false','TestEyeGateLordAVRestoreKeepsSurvivorsAndMusicAge',1),
+ ('stop-on-cancellable-wipe',script,' && event.checkpointWipe === undefined','', 'TestEyeGateLordAVRestoreKeepsSurvivorsAndMusicAge',1),
+ ('skip-six-gate-terminals',script,'allGatesCleared() && ctx.state.clearedGroups["hydra"]','ctx.state.clearedGroups["hydra"]','TestEyeGateLordAVFullWriterFlowPreservesIndependentGates',1),
+ ('replay-finite-intro-on-return',script,'event.id === "headlands" && ctx.state.scene === "headlands" && ctx.state.presentationArrivalPending === true','event.id === "headlands"','TestEyeGateLordAVLegacyAndReturnCannotReplayFinitePresentation',1),
+]
+env=dict(os.environ,GOMAXPROCS='4',GOCACHE='/home/nickgregory/.cache/go-build',GOTMPDIR='/tmp/d1-story-av-20261022/eye-of-a-gate-lord/go-tmp')
+receipt=[]
+try:
+ for name,path,old,new,test,want in controls:
+  text=originals[path].decode()
+  assert old in text,(name,old)
+  changed=text.replace(old,new)
+  path.write_text(changed)
+  log=out/(name+'.tests.jsonl')
+  with log.open('wb') as stream:
+   result=subprocess.run(['go','test','./v2/internal/bap','-run','^'+test+'$','-count=1','-json'],cwd=root,env=env,stdout=stream,stderr=subprocess.STDOUT)
+  rows=[json.loads(line) for line in log.read_text().splitlines() if line.startswith('{')]
+  receipt.append(dict(name=name,path=str(path.relative_to(root)),candidate_sha256=sha(originals[path]),mutant_sha256=sha(path.read_bytes()),test=test,exit_code=result.returncode,expected_exit=want,log=str(log),log_sha256=sha(log.read_bytes()),failures=[row.get('Output','').strip() for row in rows if '.go:' in row.get('Output','') and 'D1_AUDIO_' not in row.get('Output','')]))
+  assert (result.returncode==0)==(want==0),(name,result.returncode)
+  path.write_bytes(originals[path])
+finally:
+ for path,data in originals.items():path.write_bytes(data)
+ (out/'receipt.json').write_text(json.dumps(dict(test_source_hashes={str(p.relative_to(root)):sha(p.read_bytes()) for p in [root/'v2/internal/bap/eye_gate_lord_av_test.go',root/'v2/internal/bap/eye_gate_lord_av_runtime_test.go']},controls=receipt,restored={str(p.relative_to(root)):sha(p.read_bytes()) for p in originals}),indent=2))
+print(json.dumps([dict(name=r['name'],exit_code=r['exit_code'],expected_exit=r['expected_exit']) for r in receipt]))

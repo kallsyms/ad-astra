@@ -1,0 +1,77 @@
+"""Independent bounded XML witnesses; run beside this mission's prepared assets."""
+import hashlib
+import json
+import pathlib
+import xml.etree.ElementTree as ET
+
+base = pathlib.Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/the-archive')
+xml_path = base / 'prepared/banks/banks.xml'
+xml = '\n'.join(line for line in xml_path.read_text().splitlines()
+                if not line.startswith('<?xml'))
+banks = ET.fromstring('<banks>' + xml + '</banks>')
+qualified = json.loads((base / 'voice-primary-event-paths-qualified.json').read_text())
+
+def bank_nodes(filename):
+    bank = next(bank for bank in banks if bank.get('filename') == filename)
+    nodes = {}
+    for node in bank.findall('.//list[@name="listLoadedItem"]/object'):
+        ident = node.find('field[@name="ulID"]')
+        if ident is not None:
+            nodes[int(ident.get('value'))] = node
+    return nodes
+
+voice = bank_nodes('80fe8124.bnk')
+event = voice[0xfc10ccc9]
+action_id = event.find('./object[@name="EventInitialValues"]/list[@name="actions"]/'
+                       'object[@name="Action"]/field[@name="ulActionID"]')
+assert int(action_id.get('value')) == 0x2918d70d
+play = voice[0x2918d70d]
+assert play.get('name') == 'CAkActionPlay'
+assert int(play.find('field[@name="ulActionType"]').get('value')) == 0x0403
+assert play.find('field[@name="idExt"]') is None
+target = play.find('./object[@name="ActionInitialValues"]/field[@name="idExt"]')
+assert int(target.get('value')) == 0x3fb20392
+sound = voice[0x3fb20392]
+assert sound.get('name') == 'CAkSound'
+source = sound.find('./object[@name="SoundInitialValues"]/object[@name="AkBankSourceData"]/'
+                    'object[@name="AkMediaInformation"]/field[@name="sourceID"]')
+assert int(source.get('value')) == 361403071
+assert any(row['descriptor'] == '80fe15f8' and row['event'] == 'fc10ccc9'
+           and row['play_action'] == '2918d70d' and row['source_id'] == '158a92bf'
+           for row in qualified)
+
+intro = bank_nodes('80fe1619.bnk')
+stop = intro[575756293]
+assert stop.get('name') == 'CAkActionStop'
+assert int(stop.find('field[@name="ulActionType"]').get('value')) == 0x0103
+stop_target = stop.find('./object[@name="ActionInitialValues"]/field[@name="idExt"]')
+assert int(stop_target.get('value')) == 216598846
+assert intro[216598846].get('name') == 'CAkMusicRanSeqCntr'
+assert any(node.get('name') == 'CAkActionPlay' for node in intro.values())
+assert not any(row['bank'] == '80fe1619' and row['play_action'] == f'{575756293:08x}'
+               for row in qualified)
+
+def fields(node):
+    return [{'name': field.get('name'), 'value': field.get('value'),
+             'offset': field.get('offset')} for field in node.iter('field')
+            if field.get('name') in ['ulID', 'ulActionType', 'idExt', 'sourceID']]
+
+receipt = {
+    'xml_sha256': hashlib.sha256(xml_path.read_bytes()).hexdigest(),
+    'qualified_paths_sha256': hashlib.sha256((base / 'voice-primary-event-paths-qualified.json').read_bytes()).hexdigest(),
+    'positive': {'bank': '80fe8124', 'descriptor': '80fe15f8', 'controller': 'a7fdba00:5:0',
+                 'event': 'fc10ccc9', 'play_action': '2918d70d', 'sound': '3fb20392',
+                 'media_id': '158a92bf', 'reference': '361403071.wav',
+                 'event_to_action_xpath': 'EventInitialValues/actions/Action/ulActionID',
+                 'action_target_xpath': 'ActionInitialValues/idExt',
+                 'sound_source_xpath': 'SoundInitialValues/AkBankSourceData/AkMediaInformation/sourceID',
+                 'fields': fields(play) + fields(sound), 'verified': True},
+    'negative': {'bank': '80fe1619', 'action': f'{575756293:08x}',
+                 'action_type': 'CAkActionStop', 'target': f'{216598846:08x}',
+                 'target_type': 'CAkMusicRanSeqCntr', 'fields': fields(stop),
+                 'play_action_siblings_present': True, 'qualified_as_start': False,
+                 'limit': 'The action class and target are read inside this exact indexed action; no sibling Play target is borrowed.'},
+}
+(base / 'qualified-path-witness.json').write_text(json.dumps(receipt, indent=2))
+print(json.dumps({'positive_verified': True, 'non_play_rejected': True,
+                  'qualified_primary_voice_paths': len(qualified)}))

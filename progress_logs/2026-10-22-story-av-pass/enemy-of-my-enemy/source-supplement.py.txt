@@ -1,0 +1,12 @@
+import json,sys
+from pathlib import Path
+s=Path('/tmp/d1-story-av-20261022/enemy-of-my-enemy/source');sys.path.insert(0,str(s/'tools'))
+from verify_package_tag_blocks import verify
+r=Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/enemy-of-my-enemy')
+g=json.load(open(r/'source-encounter-graph-current.json')); previous=set(json.load(open(r/'source-final-request.json')))
+cs={c['config_tag'] for c in g['controllers'] if c['variant'] in [3,5] and c['key'] in ['66bd8c9f','1c988963','14d44d70','c4a08a41','9368148a']}
+requested=sorted(cs-previous);(r/'source-supplement-request.json').write_text(json.dumps(requested,indent=2)+'\n')
+proof=verify(Path('/home/nickgregory/d1-nexus-population-20261016/packages'),requested)
+(r/'source-supplement-integrity.json').write_text(json.dumps(proof,indent=2)+'\n');assert not proof['issues']
+helper=(s.parent/'extract-final.py').read_text().replace('source-final-','source-supplement-')
+exec(compile(helper,'source-supplement-extraction','exec'))

@@ -1,0 +1,21 @@
+import hashlib,json,pathlib,subprocess
+from PIL import Image,ImageDraw
+media=pathlib.Path('/mnt/nas/srv/tmp/d1-story-av-20261022/media/the-dreadnaught')
+out=pathlib.Path('/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/media/the-dreadnaught')
+ff='/tmp/d1-audio-matching-20261021/python-libs/imageio_ffmpeg/binaries/ffmpeg-linux-x86_64-v7.0.2'
+windows=[('A-hall2','TKlBlBl3S4Y',300,444,2),('A-hall3','TKlBlBl3S4Y',450,605,2),('B-hall2','w1dgdQORcUs',1200,1315,2),('B-hall3','w1dgdQORcUs',1340,1465,2),('A-ammo','TKlBlBl3S4Y',740,825,1),('B-ammo','w1dgdQORcUs',1580,1640,1)]
+receipt=[]
+for name,rec,start,end,step in windows:
+ frames=[];frameout=out/name;frameout.mkdir(parents=True,exist_ok=True)
+ for second in range(start,end+1,step):
+  p=frameout/f'{second:04}.jpg'
+  subprocess.run([ff,'-hide_banner','-loglevel','error','-ss',str(second),'-i',str(media/f'{rec}.video.mp4'),'-frames:v','1','-vf','scale=448:-1','-q:v','3','-y',str(p)],check=True)
+  frames.append((second,p));receipt.append({'recording_id':rec,'second':second,'path':str(p),'sha256':hashlib.sha256(p.read_bytes()).hexdigest(),'window':name})
+ for page in range((len(frames)+35)//36):
+  part=frames[page*36:(page+1)*36]
+  w,h=448,276;sheet=Image.new('RGB',(w*6,h*((len(part)+5)//6)),(18,18,18));draw=ImageDraw.Draw(sheet)
+  for i,(second,p) in enumerate(part):
+   x=(i%6)*w;y=(i//6)*h;im=Image.open(p);sheet.paste(im,(x,y+24));draw.text((x+4,y+4),f'{rec} {second}s',fill='white')
+  sheet.save(out/f'{name}-{page+1}.jpg',quality=87)
+(out/'dense-review-frame-manifest.json').write_text(json.dumps({'windows':windows,'frames':receipt,'source_videos':[{'id':r,'sha256':hashlib.sha256((media/f'{r}.video.mp4').read_bytes()).hexdigest()}for r in ['TKlBlBl3S4Y','w1dgdQORcUs']]},indent=2)+'\n')
+print('frames',len(receipt))

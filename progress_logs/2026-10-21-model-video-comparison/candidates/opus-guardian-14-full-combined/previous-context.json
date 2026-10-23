@@ -1,0 +1,215 @@
+{
+  "evidence_status": "Previous chunk model output, not independently verified ground truth. Re-evaluate inferred map IDs and causal explanations against current imagery.",
+  "last_location": {
+    "time_seconds": 1409,
+    "region": "Tower \u2013 Hall of Guardians, Vanguard table near Commander Zavala (HUD label reads 'TOWER PLAZA')",
+    "map_bubble": null,
+    "visible_landmarks": [
+      "Vanguard table",
+      "Commander Zavala",
+      "Yellow banner pillar",
+      "Wooden tiered seating",
+      "Nav Mode 'GO TO ORBIT' prompt"
+    ],
+    "player_xyz": null,
+    "uncertainty": [
+      "There is no Tower geometry in the atlas.",
+      "We cannot tell whether the player goes to orbit next."
+    ]
+  },
+  "recent_events": [
+    {
+      "id": "e23",
+      "start_seconds": 1376,
+      "end_seconds": 1376,
+      "kind": "objective",
+      "description": "Back in the world facing 'Commander Zavala / Titan Vanguard', with the Approach prompt still showing. The tracker shows step 2, 'Restoration': return to the Cosmodrome, hunt for parts to restore interplanetary travel, and complete the mission 'Restoration'. The level indicator now reads 3, and a yellow rank emblem is shown above Zavala.",
+      "evidence_frames": [
+        1376
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e24",
+      "start_seconds": 1377,
+      "end_seconds": 1379,
+      "kind": "objective",
+      "description": "A 'LEVEL UP \u2013 LEVEL 3' banner shows while the player stands by the Vanguard table. The Restoration tracker is still on screen.",
+      "evidence_frames": [
+        1377,
+        1378,
+        1379
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The source of the XP that caused the level-up is not shown."
+      ]
+    },
+    {
+      "id": "e25",
+      "start_seconds": 1380,
+      "end_seconds": 1383,
+      "kind": "menu",
+      "description": "The player opens the Character menu: level 3, with a number readable as 3675 beneath it, and light 7. They hover the Striker subclass tooltip, which shows the Upgrade option.",
+      "evidence_frames": [
+        1380,
+        1381,
+        1382,
+        1383
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The meaning of 3675 (for example XP) is not labeled in the frame."
+      ]
+    },
+    {
+      "id": "e26",
+      "start_seconds": 1384,
+      "end_seconds": 1386,
+      "kind": "menu",
+      "description": "The player opens the Striker subclass detail screen and hovers Armor, then the 'Fist of Havoc' node and the 'Lift' node. Several nodes are unlocked; no selection is confirmed.",
+      "evidence_frames": [
+        1384,
+        1385,
+        1386
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e27",
+      "start_seconds": 1387,
+      "end_seconds": 1390,
+      "kind": "menu",
+      "description": "The player goes back to Character and scrolls down to the lower slots: emblem, shader and ship. They hover the new 'ARCADIA CLASS JUMPSHIP' in the ship slot, which confirms it is now owned.",
+      "evidence_frames": [
+        1387,
+        1388,
+        1389,
+        1390
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e28",
+      "start_seconds": 1391,
+      "end_seconds": 1398,
+      "kind": "menu",
+      "description": "On the Progress tab the Quests page shows 4/32: Nothing Left but the Fall (step 2, Restoration); Vanguard Elite (step 1, Elite Challenges); Variations on a Theme (step 1, Shadow Thief Reloaded); Legend of the Titan (step 1, Early Days: reach level 4, reward Armor Upgrade). A Titan Rises is no longer listed. The player reads the Restoration, Elite Challenges and Early Days tooltips, and all show Incomplete. Bounties shows 0/16.",
+      "evidence_frames": [
+        1391,
+        1392,
+        1393,
+        1395,
+        1397,
+        1398
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The moment Legend of the Titan was granted is not shown. It may have come with the A Titan Rises completion at 1307, or earlier."
+      ]
+    },
+    {
+      "id": "e29",
+      "start_seconds": 1399,
+      "end_seconds": 1406,
+      "kind": "menu",
+      "description": "The player returns to Character, hovers the Arcadia Class Jumpship again and opens its inspect screen. The 3D ship model loads at 1404, and the menu is hidden at 1405\u20131406 to view the model.",
+      "evidence_frames": [
+        1399,
+        1400,
+        1401,
+        1403,
+        1404,
+        1405,
+        1406
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e30",
+      "start_seconds": 1407,
+      "end_seconds": 1409,
+      "kind": "menu",
+      "description": "The menus close (1407\u20131408) and the player is back at the Vanguard table. At 1409 the player opens Nav Mode, with 'NAV MODE', a 'TOWER PLAZA' label, 'GO TO ORBIT', and 'No Tracked Items' shown in the tracked-items panel.",
+      "evidence_frames": [
+        1407,
+        1408,
+        1409
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "'No Tracked Items' refers to tracked quests/bounties, even though Restoration is the active quest step. The Restoration quest may need to be tracked explicitly.",
+        "We cannot tell whether the player went to orbit after 1409."
+      ]
+    }
+  ],
+  "recent_movement": [
+    {
+      "start_seconds": 1337,
+      "end_seconds": 1345,
+      "description": "Out through a red-walled gate onto the Tower Plaza, between the kiosk pillars, toward the big staircase and tree, then to the lower ramp at the right.",
+      "region": "Tower Plaza",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        1337,
+        1340,
+        1343,
+        1345
+      ],
+      "uncertainty": []
+    },
+    {
+      "start_seconds": 1346,
+      "end_seconds": 1358,
+      "description": "Down the ramp past the Vanguard emblem wall, through the antechamber with red banners and vendor desks, through the arch into the Vanguard room, and around the table to Zavala's side.",
+      "region": "Tower \u2013 Hall of Guardians",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        1346,
+        1349,
+        1353,
+        1355,
+        1358
+      ],
+      "uncertainty": [
+        "The HUD at 1409 labels the area 'TOWER PLAZA', so the native region label may differ from the room name."
+      ]
+    },
+    {
+      "start_seconds": 1359,
+      "end_seconds": 1409,
+      "description": "The player stays at the Vanguard table near Zavala during the dialogue, the level-up and the menus.",
+      "region": "Tower \u2013 Hall of Guardians, Vanguard table",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        1376,
+        1377,
+        1408,
+        1409
+      ],
+      "uncertainty": []
+    }
+  ],
+  "unresolved": [
+    "When Legend of the Titan was granted, and whether A Titan Rises completing triggered it.",
+    "The XP source for the level-up to 3.",
+    "Why Nav Mode shows 'No Tracked Items' while the Restoration step is active.",
+    "None of the supplied mission geometry or controllers apply to this Tower interval. Restoration (the next mission) is not a 'guardian' mission map, as far as the atlas shows."
+  ]
+}

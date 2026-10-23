@@ -1,0 +1,99 @@
+{
+  "format_version": 1,
+  "recordings_reference": "../../2026-10-22-story-av-pass/shrine-oryx/recordings.json",
+  "recordings_sha256": "5dcaaee1433e8226a6b0b9f829f4ce772905c64797420bf3d868d9283b4b736c",
+  "new_viewing": {
+    "receipt": "reviewed-frames.json.gz",
+    "frames": 187,
+    "windows": 7,
+    "method": "Exact deterministic contact sheets inspected at original resolution. Sampled review, not continuous full-frame playback. Complete media reused; no redownload, whole-mission extraction or fingerprint rescan."
+  },
+  "sources": [
+    {
+      "url": "https://primagames.com/eguides/destiny-signature-series-strategy-guide/moon/shrine-of-oryx",
+      "review_date": "2026-10-23",
+      "qualification": "Ordinary route and source races corroborated; Heroic substitutions separate. Boss-completes wording is an overbroad summary compared with the distinct later machine objective visible in both recordings and preserved native core oracle. No policy changed from that summary."
+    },
+    {
+      "url": "https://www.ishtar-collective.net/transcripts/shrine-of-oryx",
+      "review_date": "2026-10-23",
+      "qualification": "Recorded 2015-03-02. Distinguishes Sardok death, destroy instruction, Shrine destruction and ending speech. Narrative order only, not elapsed native timing."
+    }
+  ],
+  "windows": [
+    {
+      "name": "A-predeploy",
+      "seconds": [
+        1152,
+        1216
+      ],
+      "step": 4,
+      "observation": "Ghost prompt wait and deployment. Deploy prompt remains at 1204; deployed Ghost/VO12 follow near 1208–1209. Frame context does not itself identify music branch timing."
+    },
+    {
+      "name": "A-boss-machine",
+      "seconds": [
+        1216,
+        1308
+      ],
+      "step": 2,
+      "observation": "Boss combat, death near 1268–1270, Destroy Shrine HUD by 1274, machine shots around 1286–1294, explosion/completion around 1296–1298 and later ending speech."
+    },
+    {
+      "name": "B-boss-machine",
+      "seconds": [
+        1270,
+        1393
+      ],
+      "step": 3,
+      "observation": "Pre-TTK independent boss then Destroy Shrine transition around 1360–1369, machine shots around 1375–1381, explosion/completion 1384–1387 and later ending speech. Supports event order, not identical 1.24 callbacks."
+    },
+    {
+      "name": "A-skiff-context",
+      "seconds": [
+        135,
+        215
+      ],
+      "step": 5,
+      "observation": "Includes the existing menu pause 155–190; this gap is not transport or speech absence evidence."
+    },
+    {
+      "name": "B-skiff-context",
+      "seconds": [
+        150,
+        270
+      ],
+      "step": 6,
+      "observation": "Invasion subtitle near 156 and ensuing Fallen/Hive room combat; no unique transport task/activation join."
+    },
+    {
+      "name": "A-postmenu-skiff",
+      "seconds": [
+        215,
+        300
+      ],
+      "step": 5,
+      "observation": "Fallen/Hive and Servitor room context after menu pause. No source-bound visible deployment with a proven native callback."
+    },
+    {
+      "name": "B-invasion-subtitle",
+      "seconds": [
+        120,
+        168
+      ],
+      "step": 2,
+      "observation": "Separate VO4 subtitle near 134–140 and VO5 near 154–156. Spatial/video identity does not supply a safe installed 1.24 separation callback."
+    }
+  ],
+  "music_correction": "music-clock-correction.json",
+  "source_prerequisites": "approach-sequence-prerequisites.json",
+  "source_actions": "selected-sequence-source.json.gz",
+  "F40_source": "performance-source.json",
+  "inventory": "inventory-reconciliation.json",
+  "limits": [
+    "Primary A is 2015 TTK solo with level 33 UI and menu pause; platform/build/difficulty unproven.",
+    "Secondary B is 2014 pre-TTK solo; Ghost voice and revision differ from installed 1.24.",
+    "Media 0 equals YouTube 0; native/server clocks unregistered.",
+    "Complete typed core inputs are preserved; no F1 array absence claim or quota-as-death inference is made."
+  ]
+}

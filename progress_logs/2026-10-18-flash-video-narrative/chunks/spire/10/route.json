@@ -1,0 +1,425 @@
+{
+  "mission": "spire",
+  "chunk": 10,
+  "media_read": {
+    "video": true,
+    "audio": false
+  },
+  "atlas_files_read": [
+    "atlas/index.json",
+    "atlas/map-28.json",
+    "atlas/map-28.png"
+  ],
+  "segments": [
+    {
+      "start_seconds": 990,
+      "end_seconds": 1018,
+      "observation_event_ids": [
+        "spire-10-e01",
+        "spire-10-e02",
+        "spire-10-e03"
+      ],
+      "movement": "Player stands stationary on the elevated circular stone platform, facing the stone pillar mechanism while observing the deconstruction and energy beam activation sequence.",
+      "visible_landmarks": [
+        "Elevated circular stone platform overlooking a canyon courtyard",
+        "Two weathered stone pillar conduits connected by a continuous horizontal white-blue energy beam",
+        "Left stone pillar with levitating cubic blocks dissolving into glowing motes above an illuminated blue antenna"
+      ],
+      "region_hypothesis": "The Legion's Keep",
+      "map_bubble": 28,
+      "feature_candidates": [
+        {
+          "id": "S367",
+          "relationship": "near",
+          "reason": "Circular aperture conduit on left stone pillar matches package origin specops_warbase_key.o_minotaur_eye where the Vex eye mechanism is seated.",
+          "confidence": "high",
+          "alternatives": [
+            "S360",
+            "S361"
+          ]
+        },
+        {
+          "id": "S364",
+          "relationship": "near",
+          "reason": "Opposite stone pillar receiving the horizontal energy beam corresponds to specops_warbase_key.vex_pillar.",
+          "confidence": "high",
+          "alternatives": [
+            "S363",
+            "S366"
+          ]
+        },
+        {
+          "id": "S365",
+          "relationship": "near",
+          "reason": "Floating geometric blocks and upper spire antenna match specops_warbase_key.garden_key situated ~15m above pillar base.",
+          "confidence": "medium",
+          "alternatives": []
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        -33.329689025878906,
+        114.98857879638672,
+        122.76581573486328
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Exact player foot position on the platform is unmeasured due to absence of camera registration and collision mesh."
+      ]
+    },
+    {
+      "start_seconds": 1018,
+      "end_seconds": 1030,
+      "observation_event_ids": [
+        "spire-10-e04",
+        "spire-10-e05",
+        "spire-10-e06",
+        "spire-10-e07",
+        "spire-10-e08"
+      ],
+      "movement": "Player turns approximately 90 degrees left, steps forward along the platform edge, aims down sights across the courtyard walkway, and fires primary rifle bursts at Primus Sha'aull before taking incoming fire.",
+      "visible_landmarks": [
+        "Elevated walkway and central ramp leading toward fortified Cabal structures",
+        "Courtyard plaza between the elevated platform and enemy ramp",
+        "Primus Sha'aull flanked by Cabal Legionaries across the walkway"
+      ],
+      "region_hypothesis": "The Legion's Keep",
+      "map_bubble": 28,
+      "feature_candidates": [
+        {
+          "id": "S012",
+          "relationship": "near",
+          "reason": "Player targets Primus Sha'aull emerging from the boss encounter boundary tv_boss across the courtyard walkway.",
+          "confidence": "high",
+          "alternatives": [
+            "S014",
+            "S021"
+          ]
+        },
+        {
+          "id": "S011",
+          "relationship": "same_region",
+          "reason": "Accompanying Cabal Legionary squad occupies the combat zone bounded by tv_legionary_sq2.",
+          "confidence": "medium",
+          "alternatives": [
+            "S009"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        37.9208984375,
+        143.71868896484375,
+        120.46705627441406
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Player remains on the elevated platform edge while targets occupy the opposite walkway."
+      ]
+    },
+    {
+      "start_seconds": 1030,
+      "end_seconds": 1036,
+      "observation_event_ids": [
+        "spire-10-e09"
+      ],
+      "movement": "Player retreats rightward, leaps off the elevated platform edge, dropping downward into the entrance of a covered trench tunnel under heavy enemy fire.",
+      "visible_landmarks": [
+        "Elevated stone platform rim and descending rock/dirt drop",
+        "Cabal metal trench/tunnel entrance with overhead protective plating and orange interior lights",
+        "Thick black conduit cables running along the trench floor"
+      ],
+      "region_hypothesis": "The Legion's Keep",
+      "map_bubble": 28,
+      "feature_candidates": [
+        {
+          "id": "S015",
+          "relationship": "cross",
+          "reason": "Player drops from the elevated platform into the covered trench tunnel defined by tv_phalanx_trench, transitioning downward to trench elevation (~Z 102).",
+          "confidence": "high",
+          "alternatives": [
+            "S011",
+            "S014"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": null,
+      "confidence": "high",
+      "uncertainty": [
+        "Vertical drop trajectory and exact landing position within the trench threshold are unmeasured."
+      ]
+    },
+    {
+      "start_seconds": 1036,
+      "end_seconds": 1067,
+      "observation_event_ids": [
+        "spire-10-e10",
+        "spire-10-e11",
+        "spire-10-e12",
+        "spire-10-e13"
+      ],
+      "movement": "Player maneuvers within the covered trench tunnel, moving between the outer aperture and an interior partition wall for shield recovery, firing Arc grenade, primary rifle bursts, sniper critical shot, and melee strikes against enemies advancing at the threshold.",
+      "visible_landmarks": [
+        "Covered Cabal metal trench tunnel interior with dark ribbed ceiling and orange interior lighting",
+        "Vertical interior partition wall used as tactical cover",
+        "Floor-mounted heavy electrical conduits and cables",
+        "Tunnel portal opening looking out into the central courtyard"
+      ],
+      "region_hypothesis": "The Legion's Keep",
+      "map_bubble": 28,
+      "feature_candidates": [
+        {
+          "id": "S015",
+          "relationship": "cross",
+          "reason": "Player actively maneuvers, takes cover, and engages advancing enemies entirely within the subterranean trench volume tv_phalanx_trench.",
+          "confidence": "high",
+          "alternatives": [
+            "S011"
+          ]
+        },
+        {
+          "id": "S012",
+          "relationship": "near",
+          "reason": "Primus Sha'aull advances to the trench opening and is engaged from within the tunnel threshold.",
+          "confidence": "medium",
+          "alternatives": [
+            "S016"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": null,
+      "confidence": "high",
+      "uncertainty": [
+        "Exact interior partition layout and subterranean walkable floor mesh are not represented in authored trigger volumes."
+      ]
+    },
+    {
+      "start_seconds": 1067,
+      "end_seconds": 1074,
+      "observation_event_ids": [
+        "spire-10-e14"
+      ],
+      "movement": "Player turns 180 degrees away from the front combat threshold and sprints out through the rear exit of the trench tunnel, ascending an outdoor dirt slope surfaced with rectangular metal traction plates.",
+      "visible_landmarks": [
+        "Rear exit frame of the covered trench tunnel",
+        "Outdoor reddish dirt slope lined with blue/grey metal tread plates",
+        "Rocky slope borders and Cabal perimeter containers"
+      ],
+      "region_hypothesis": "The Legion's Keep",
+      "map_bubble": 28,
+      "feature_candidates": [
+        {
+          "id": "S015",
+          "relationship": "cross",
+          "reason": "Player exits the rear boundary of tv_phalanx_trench emerging onto the outdoor slope.",
+          "confidence": "high",
+          "alternatives": [
+            "S009",
+            "S014"
+          ]
+        },
+        {
+          "id": "S009",
+          "relationship": "cross",
+          "reason": "Player transitions out toward the bridge/courtyard approach volume tv_bridge_spawn.",
+          "confidence": "medium",
+          "alternatives": [
+            "S013"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": null,
+      "confidence": "high",
+      "uncertainty": [
+        "Outdoor terrain slope geometry is not modeled as walkable mesh in the atlas."
+      ]
+    },
+    {
+      "start_seconds": 1074,
+      "end_seconds": 1095,
+      "observation_event_ids": [
+        "spire-10-e15",
+        "spire-10-e16",
+        "spire-10-e17",
+        "spire-10-e18"
+      ],
+      "movement": "Player advances forward across the open courtyard, fires rifle bursts at Primus Sha'aull around concrete barriers, defeats an elevated Legionary, and ascends a metal ramp where Primus Sha'aull lands; executes point-blank sidearm rapid fire until the boss disintegrates.",
+      "visible_landmarks": [
+        "Open courtyard plaza with concrete barricades and utility lights",
+        "Metal ramp and walkway where Primus Sha'aull lands",
+        "HUD area banner displaying 'THE LEGION'S KEEP' upon boss defeat"
+      ],
+      "region_hypothesis": "The Legion's Keep",
+      "map_bubble": 28,
+      "feature_candidates": [
+        {
+          "id": "S021",
+          "relationship": "near",
+          "reason": "Player defeats Primus Sha'aull in the boss arena at the metal ramp, directly fulfilling phase_8_warbase.pf_kill_boss._nav_point.",
+          "confidence": "high",
+          "alternatives": [
+            "S012",
+            "S016"
+          ]
+        },
+        {
+          "id": "S016",
+          "relationship": "same_region",
+          "reason": "Combat engagement occurs within the overarching arena kill volume kv_boss_arena.",
+          "confidence": "high",
+          "alternatives": [
+            "S033"
+          ]
+        },
+        {
+          "id": "S012",
+          "relationship": "near",
+          "reason": "Final boss confrontation occurs on the ramp adjoining tv_boss.",
+          "confidence": "medium",
+          "alternatives": []
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        37.9208984375,
+        143.71868896484375,
+        120.46705627441406
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Exact path around courtyard barriers to the ramp is unmeasured."
+      ]
+    },
+    {
+      "start_seconds": 1095,
+      "end_seconds": 1108,
+      "observation_event_ids": [
+        "spire-10-e19",
+        "spire-10-e20",
+        "spire-10-e21"
+      ],
+      "movement": "Player turns toward the new objective waypoint ('CLAIM THE EYE'), collects dropped loot, sprints across the yard, jumps over rock ledges and ascends dirt and metal ramps returning to the elevated stone spire platform.",
+      "visible_landmarks": [
+        "Courtyard terrain with fallen Cabal combatants and dropped engrams/loot",
+        "Rock ledges and inclined ramps leading up to the elevated platform",
+        "Weathered stone pillars with objective marker aligned on the conduit"
+      ],
+      "region_hypothesis": "The Legion's Keep",
+      "map_bubble": 28,
+      "feature_candidates": [
+        {
+          "id": "S019",
+          "relationship": "approach",
+          "reason": "Player follows the 'CLAIM THE EYE' objective waypoint directing toward phase_8_warbase.pf_objective_button_b._nav_point at the pillar conduit.",
+          "confidence": "high",
+          "alternatives": [
+            "S023",
+            "S367"
+          ]
+        },
+        {
+          "id": "S367",
+          "relationship": "approach",
+          "reason": "Return path converges onto specops_warbase_key.o_minotaur_eye on the elevated stone platform.",
+          "confidence": "high",
+          "alternatives": [
+            "S361",
+            "S364"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        -33.9607048034668,
+        114.9898910522461,
+        121.85638427734375
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Ascent route over natural rock ledges and ramps is unmeasured in trigger-volume geometry."
+      ]
+    },
+    {
+      "start_seconds": 1108,
+      "end_seconds": 1110,
+      "observation_event_ids": [
+        "spire-10-e22"
+      ],
+      "movement": "Player halts directly in front of the circular aperture conduit on the stone pillar, bringing up the '[Square] Deploy Ghost' interaction prompt at clip conclusion.",
+      "visible_landmarks": [
+        "Circular metallic aperture iris on the weathered stone pillar",
+        "Horizontal energy beam connecting across to the right stone pillar",
+        "Deploy Ghost interaction prompt centered on the conduit mechanism"
+      ],
+      "region_hypothesis": "The Legion's Keep",
+      "map_bubble": 28,
+      "feature_candidates": [
+        {
+          "id": "S367",
+          "relationship": "interact",
+          "reason": "Player stands directly at the conduit face to deploy Ghost into specops_warbase_key.o_minotaur_eye.",
+          "confidence": "high",
+          "alternatives": [
+            "S361",
+            "S362"
+          ]
+        },
+        {
+          "id": "S361",
+          "relationship": "interact",
+          "reason": "Prompt corresponds directly to button placement object phase_8_warbase.pf_placement_button_b._object.",
+          "confidence": "high",
+          "alternatives": [
+            "S362",
+            "S019"
+          ]
+        },
+        {
+          "id": "S360",
+          "relationship": "near",
+          "reason": "Conduit cage housing corresponds to phase_8_warbase.o_minoeye_cage.",
+          "confidence": "medium",
+          "alternatives": [
+            "S364"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        -33.71501922607422,
+        114.98318481445312,
+        122.6373062133789
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Clip terminates exactly as the prompt appears before Ghost deployment animation executes."
+      ]
+    }
+  ],
+  "last_location": {
+    "at_seconds": 1110,
+    "region": "The Legion's Keep",
+    "map_bubble": 28,
+    "feature_ids": [
+      "S367",
+      "S361",
+      "S019",
+      "S360"
+    ],
+    "player_xyz_estimate": null,
+    "visible_landmarks": [
+      "Circular aperture conduit on weathered stone pillar with Deploy Ghost interaction prompt on elevated platform overlooking The Legion's Keep courtyard"
+    ],
+    "confidence": "high",
+    "basis": "Direct visual match to stone pillar aperture conduit with '[Square] Deploy Ghost' prompt at clip end, corresponding to package object origins specops_warbase_key.o_minotaur_eye (S367) and button placement (S361) in map bubble 28 within The Legion's Keep (confirmed by HUD banner at 1092s)."
+  },
+  "continuity_corrections": [],
+  "unresolved": [
+    "Player exact XYZ trajectory throughout the chunk remains unresolved as no camera registration, walkable navigation mesh, or continuous player tracking data is available; authored atlas volumes denote trigger/encounter boundaries and object origins rather than walkable floor surfaces.",
+    "Subterranean geometry and interior wall layout of the covered trench tunnel (S015 tv_phalanx_trench) are only represented by a coarse convex bounding volume in the atlas, leaving interior partition coordinates and subterranean floor elevation unmeshed.",
+    "Exact player positions across open courtyard terrain during boss combat (1074-1095s) and return transit (1095-1108s) cannot be resolved to precise coordinates without terrain collision data."
+  ]
+}

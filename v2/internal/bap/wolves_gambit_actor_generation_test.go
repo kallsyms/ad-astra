@@ -46,7 +46,7 @@ func prepareWolvesActorFinaleForTest(t *testing.T, runtime *game.Instance) {
 		send("strike.squad", map[string]any{"name": squad.name, "sequence": 1, "generation": 1,
 			"authorityGeneration": 1, "quota": squad.quota, "consumedByTemplate": squad.quota})
 	}
-	for _, name := range []string{"oracle-ti", "oracle-do", "oracle-fa", "oracle-re", "oracle-mi", "oracle-so"} {
+	for _, name := range []string{"oracle-do", "oracle-ti", "oracle-fa", "oracle-re", "oracle-mi", "oracle-so"} {
 		send("strike.object", map[string]any{"name": name, "sequence": 1, "generation": 1,
 			"authorityGeneration": 1, "boundDead": true, "hasLiveEntity": false})
 	}

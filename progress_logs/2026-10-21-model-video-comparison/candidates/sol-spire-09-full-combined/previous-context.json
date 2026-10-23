@@ -1,0 +1,231 @@
+{
+  "evidence_status": "Previous chunk model output, not independently verified ground truth. Re-evaluate inferred map IDs and causal explanations against current imagery.",
+  "last_location": {
+    "time_seconds": 909,
+    "region": "The Legion's Keep",
+    "map_bubble": 28,
+    "visible_landmarks": [
+      "Large dark cover crate immediately to the right of the forward sightline",
+      "Open upper metal platform",
+      "Lower combat area with dark blocks and a pale-topped cover block",
+      "Pale sloped structural supports",
+      "Tall central structure beyond the combat area"
+    ],
+    "player_xyz": null,
+    "uncertainty": [
+      "Map 28 follows provisional regional continuity and has no independent pose registration.",
+      "The player remains near the crate after reloading, with radar threats still present.",
+      "The surviving enemy count, current squad state and continuation after 909 are unresolved."
+    ]
+  },
+  "recent_events": [
+    {
+      "id": "e33",
+      "start_seconds": 888,
+      "end_seconds": 889,
+      "kind": "movement",
+      "description": "The player reloads and turns across the upper platform toward dark crates, pale sloped supports and additional armored opponents.",
+      "evidence_frames": [
+        888,
+        889
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e34",
+      "start_seconds": 890,
+      "end_seconds": 893,
+      "kind": "combat",
+      "description": "The player fires repeatedly at a shield-bearing Phalanx in front of a pale sloped support and tall central structure. Damage numbers and electrical impacts accompany a shrinking health bar; the target then disappears amid sparks.",
+      "evidence_frames": [
+        890,
+        891,
+        892,
+        893
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The sequence supports an individual defeat without establishing clearance of this platform."
+      ]
+    },
+    {
+      "id": "e35",
+      "start_seconds": 894,
+      "end_seconds": 895,
+      "kind": "enemy_appearance",
+      "description": "During a reload and rightward turn, a level-16 Psion becomes visible beside another pale angled support. Incoming projectiles cross the foreground.",
+      "evidence_frames": [
+        894,
+        895
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The Psion's prior location and spawn time are unseen."
+      ]
+    },
+    {
+      "id": "e36",
+      "start_seconds": 896,
+      "end_seconds": 897,
+      "kind": "combat",
+      "description": "The player aims at the Psion and fires while tracking it around the angled support. Muzzle flash and impacts obscure the target before the view turns away.",
+      "evidence_frames": [
+        896,
+        897
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The sampled final impacts do not independently establish the target's death."
+      ]
+    },
+    {
+      "id": "e37",
+      "start_seconds": 898,
+      "end_seconds": 902,
+      "kind": "movement",
+      "description": "The player returns toward a large dark crate on the open platform, looks down at an armored body, reloads behind the crate, and peeks toward lower cover ahead. A +41 ammunition indicator and increased reserve count appear while passing the body area.",
+      "evidence_frames": [
+        898,
+        899,
+        900,
+        901,
+        902
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The HUD change supports ammunition collection, but the pickup object and exact collection boundary are not visible."
+      ]
+    },
+    {
+      "id": "e38",
+      "start_seconds": 903,
+      "end_seconds": 904,
+      "kind": "combat",
+      "description": "The player fires aimed bursts at a Phalanx beside a pale-topped block on the lower deck ahead. Damage numbers appear around its exposed upper body.",
+      "evidence_frames": [
+        903,
+        904
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The target's final state is not clearly shown."
+      ]
+    },
+    {
+      "id": "e39",
+      "start_seconds": 905,
+      "end_seconds": 906,
+      "kind": "combat",
+      "description": "The sight shifts left to a Psion between dark cover blocks. The player fires, then lowers the sight as incoming fire and damage indicators continue.",
+      "evidence_frames": [
+        905,
+        906
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "HUD awards accompany the exchange, but they cannot securely be assigned to every visible opponent."
+      ]
+    },
+    {
+      "id": "e40",
+      "start_seconds": 907,
+      "end_seconds": 909,
+      "kind": "combat",
+      "description": "The player withdraws behind the tall dark crate and reloads, then peeks around it toward the same lower cover area. Threat sectors remain on the radar. The supplied sequence ends during this engagement.",
+      "evidence_frames": [
+        907,
+        908,
+        909
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "No encounter-clearance, mission-completion or subsequent transition is visible."
+      ]
+    }
+  ],
+  "recent_movement": [
+    {
+      "start_seconds": 890,
+      "end_seconds": 897,
+      "description": "Fight across the open upper platform toward the tall central structure and sloped supports. After engaging a Phalanx ahead, turn right during a reload and track a Psion around another support.",
+      "region": "The Legion's Keep",
+      "map_bubble": 28,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        890,
+        891,
+        892,
+        893,
+        894,
+        895,
+        896,
+        897
+      ],
+      "uncertainty": [
+        "The visible supports and tower lack an independent match to supplied origins or volume vertices."
+      ]
+    },
+    {
+      "start_seconds": 898,
+      "end_seconds": 902,
+      "description": "Return toward the large dark crate, glance down at a body, move behind the crate to reload, then peek toward the lower block-covered area.",
+      "region": "The Legion's Keep",
+      "map_bubble": 28,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        898,
+        899,
+        900,
+        901,
+        902
+      ],
+      "uncertainty": [
+        "Relative height is visible, but no measured elevation change or exact route length is available."
+      ]
+    },
+    {
+      "start_seconds": 903,
+      "end_seconds": 909,
+      "description": "Use the dark crate as cover while firing toward a Phalanx and Psion around lower blocks. Withdraw behind its face for a reload, then peek past its left side again.",
+      "region": "The Legion's Keep",
+      "map_bubble": 28,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        903,
+        904,
+        905,
+        906,
+        907,
+        908,
+        909
+      ],
+      "uncertainty": [
+        "The endpoint remains in active combat; no onward movement or accepted mission trigger is established."
+      ]
+    }
+  ],
+  "unresolved": [
+    "Previous-context.json extends through 809 despite preceding this chunk; its overlapping observations were re-evaluated against the current frames.",
+    "The prior association of sequence 3d68033c:5:26 with S037 must not be treated as a decoded link. The supplied controller lists a sensor-reference candidate to S038 instead. S037 is distinct map-28 volume 3d68033c:58:39/source 80d0bbad.",
+    "Sequence controllers retain placement map -1. Their map-28 scope records and matching subtitle resources do not establish mission producer wiring or request timing.",
+    "The airborne figures at 809\u2013810 cannot be securely assigned to bridge squad family 1/index 2, index 7 or another squad, nor to a specific spawn trigger.",
+    "S009, S010, S011 and S015 are distinct volumes with overlapping spatial context. The visible route does not discriminate their accepted reports.",
+    "Later enemies cannot securely be assigned to sq_bridge_b_a/b/c, sq_lastline variants, preboss squads or a numbered wave from names and visibility alone.",
+    "No visible global notice in this interval establishes an enemy transformation or classifies all actors. Earlier global notices must not be propagated as actor identity.",
+    "Individual apparent defeats, a body pile and player departure do not prove complete squad clearance.",
+    "The illuminated emblem-flanked aperture is traversed without a visible interaction or opening animation. Its object controller and any clearance-dependent collision condition remain unidentified.",
+    "The physical ascent at 879\u2013885 is not sufficient to identify phase_7_5_warbase.pf_trigger_ascend or pt_preboss acceptance.",
+    "Earlier gatehouse activation, scan completion, collision release and unresolved map -1 features remain outside this interval's ability to verify.",
+    "The ending is active combat, with no evidence of mission completion, a destination interaction or a transition into a subsequent phase."
+  ]
+}

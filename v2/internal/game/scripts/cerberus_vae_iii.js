@@ -4,6 +4,17 @@
     var approach = ["sq_repair_resident_anchor1"];
     function effect(id) { ctx.emit("encounter.activate", {id:id}); }
     function objective(id) { ctx.emit("objective.activate", {id:id}); }
+    function updateMusic(restore) {
+        // Video/music evidence supports the Valus encounter boundary. The
+        // Retained allowed bits 4 and 8 share one authored predicate. Native
+        // highest-eligible priority favours 8; allowing both does not request
+        // a playlist mix or establish a health transition.
+        var mode = !ctx.state.completed && !ctx.state.interrupted &&
+            ctx.state.scene === "land-tank" && ctx.state.phase === "valus" ? "valus" : "stop";
+        if (ctx.state.musicMode === mode && !restore) return;
+        ctx.state.musicMode = mode;
+        effect("music/" + mode);
+    }
     function startGoliath() {
         ctx.state.phase = "goliath";
         effect("goliath");
@@ -38,6 +49,7 @@
             effect("land-tank");
             objective("land-tank");
         }
+        updateMusic();
     }
     function observeDeath(name) {
         if (!common.actorDead(ctx.state, name)) return;
@@ -53,6 +65,7 @@
             ctx.state.completed = true;
             ctx.state.phase = "mission_complete";
             effect("valus-finished");
+            updateMusic();
             present("complete");
             ctx.emit("activity.complete", {id:"cerberus-vae-iii"});
         }
@@ -71,6 +84,7 @@
         ctx.state.goliathDead = false;
         ctx.state.reinforcementRound = 0;
         ctx.state.clearedApproach = {};
+        ctx.state.musicMode = "stop";
     });
     ctx.on("activity.ready", function() {
         if (ctx.state.phase !== "loading") return;
@@ -110,6 +124,7 @@
             ctx.state.phase = "valus";
             effect("valus");
             objective("valus");
+            updateMusic();
         } else if (typeof event.name === "string" && event.name.indexOf("optional:") === 0) {
             common.observeSquad(ctx, event);
         }
@@ -133,7 +148,10 @@
         common.observeKill(ctx.state, event);
         observeDeath(event.name);
     });
-    ctx.on("strike.observation.restarted", function() { common.restartObservations(ctx.state); });
+    ctx.on("strike.observation.restarted", function() {
+        common.restartObservations(ctx.state);
+        updateMusic(true);
+    });
     ctx.on("strike.checkpoint.retry", function(event) {
         if (ctx.state.completed || !ctx.state.interrupted || event.scene !== MissionCommon.checkpointScene(ctx.state) ||
             event.epoch !== ctx.state.sceneEpoch + 1) return;
@@ -147,14 +165,17 @@
             MissionCommon.emitCombat(ctx, event, MissionCommon.strikeCombat);
         if (MissionCommon.isCheckpointWipe(event) &&
             (["guards", "goliath", "clear-arena", "valus"].indexOf(ctx.state.phase) >= 0 ||
-                event.checkpointWipe === true && MissionCommon.checkpointScene(ctx.state, event) === "trenchworks" && ctx.state.phase === "travel" && ctx.state.goliathDead))
-            MissionCommon.interruptCheckpoint(ctx.state, event);
+                event.checkpointWipe === true && MissionCommon.checkpointScene(ctx.state, event) === "trenchworks" && ctx.state.phase === "travel" && ctx.state.goliathDead)) {
+            if (MissionCommon.interruptCheckpoint(ctx.state, event) && event.checkpointWipe !== true)
+                updateMusic(); // Modern proposals retain playback until the retry commits.
+        }
     });
     ctx.on("player.respawned", function(event) {
         if (event.checkpointCancelled === true) {
             if (event.scene === MissionCommon.checkpointScene(ctx.state) && event.epoch === ctx.state.sceneEpoch) {
                 MissionCommon.finishCheckpointCancellation(ctx.state, event);
                 ctx.state.interrupted = false;
+                updateMusic();
             }
             return;
         }
@@ -162,6 +183,7 @@
             MissionCommon.finishCheckpointCancellation(ctx.state, event);
             ctx.state.interrupted = false;
             common.restartObservations(ctx.state);
+            updateMusic();
         }
     });
     ctx.on("mission.countdown.elapsed", function() {

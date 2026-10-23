@@ -1,0 +1,150 @@
+{
+  "limits": [
+    "Production script/effects; admitted events are not native gameplay",
+    "Synthetic clocks are not registered to video",
+    "Playback and original callback remain separate"
+  ],
+  "presentation_emissions": [
+    {
+      "arguments": null,
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "controller_key": "7e8804eb:5:3",
+      "controller_name": "seq_vn02_010_s024",
+      "marker": 0,
+      "scene": "cliffs",
+      "source": "core",
+      "step_index": 7,
+      "time_us": 7000000
+    },
+    {
+      "arguments": null,
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "controller_key": "7e8804eb:5:11",
+      "controller_name": "seq_vn02_020_s040",
+      "marker": 0,
+      "scene": "campus",
+      "source": "analysis",
+      "step_index": 14,
+      "time_us": 14000000
+    },
+    {
+      "arguments": null,
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "controller_key": "7e8804eb:5:16",
+      "controller_name": "seq_vn02_020_s080",
+      "marker": 0,
+      "scene": "campus",
+      "source": "return",
+      "step_index": 23,
+      "time_us": 23000000
+    }
+  ],
+  "runtime_kind": "offline_contract_driver",
+  "steps": [
+    {
+      "id": "ready",
+      "phase": "cyclops",
+      "wave": 0
+    },
+    {
+      "id": "cliffs",
+      "phase": "cyclops",
+      "wave": 0
+    },
+    {
+      "id": "premature-return",
+      "phase": "cyclops",
+      "wave": 0
+    },
+    {
+      "id": "approach",
+      "phase": "cyclops",
+      "wave": 0
+    },
+    {
+      "id": "cyclops",
+      "phase": "collect_core",
+      "wave": 0
+    },
+    {
+      "id": "core",
+      "phase": "campus",
+      "wave": 0
+    },
+    {
+      "id": "ruins",
+      "phase": "campus",
+      "wave": 0
+    },
+    {
+      "id": "campus",
+      "phase": "clear_site",
+      "wave": 0
+    },
+    {
+      "id": "site-partial",
+      "phase": "clear_site",
+      "wave": 0
+    },
+    {
+      "id": "premature-analysis",
+      "phase": "clear_site",
+      "wave": 0
+    },
+    {
+      "id": "site-complete",
+      "phase": "analyze",
+      "wave": 0
+    },
+    {
+      "id": "analysis",
+      "phase": "defense",
+      "wave": 1
+    },
+    {
+      "id": "duplicate-analysis",
+      "phase": "defense",
+      "wave": 1
+    },
+    {
+      "id": "wave-one",
+      "phase": "defense",
+      "wave": 2
+    },
+    {
+      "id": "wave-two",
+      "phase": "defense",
+      "wave": 3
+    },
+    {
+      "id": "final-partial",
+      "phase": "defense",
+      "wave": 3
+    },
+    {
+      "id": "early-return",
+      "phase": "defense",
+      "wave": 3
+    },
+    {
+      "id": "final-complete",
+      "phase": "return_ghost",
+      "wave": 3
+    },
+    {
+      "id": "return",
+      "phase": "mission_complete",
+      "wave": 3
+    },
+    {
+      "id": "duplicate-return",
+      "phase": "mission_complete",
+      "wave": 3
+    },
+    {
+      "id": "results",
+      "phase": "postgame",
+      "wave": 3
+    }
+  ]
+}

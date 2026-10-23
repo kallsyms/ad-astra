@@ -1,0 +1,34 @@
+import hashlib,json,pathlib,subprocess,os,gzip
+root=pathlib.Path('/tmp/d1-story-av-20261022/black-garden/source')
+base=pathlib.Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/black-garden')
+out=base/'narrative-refresh-control';out.mkdir(exist_ok=False)
+script=root/'v2/internal/game/scripts/black_garden.js';population=root/'v2/internal/bap/black_garden_population.go';audio=root/'v2/internal/bap/black_garden_presentation.go'
+originals={p:p.read_bytes()for p in [script,population,audio]};sha=lambda b:hashlib.sha256(b).hexdigest()
+controls=[
+ ('restart-on-narrative-refresh',population,[('strings.HasPrefix(id, "resume/") || id == "refresh"','strings.HasPrefix(id, "resume/")')],'TestBlackGardenAVSpireRequiresOwnPublishedTriggerAfterAScan',1),
+]
+env=dict(os.environ,GOMAXPROCS='4',GOCACHE='/home/nickgregory/.cache/go-build',GOTMPDIR='/tmp/d1-story-av-20261022/black-garden/go-tmp');receipt=[]
+try:
+ for name,path,replacements,test,want in controls:
+  text=originals[path].decode()
+  for old,new in replacements:
+   assert text.count(old)==1,(name,old,text.count(old));text=text.replace(old,new)
+  path.write_text(text);log=out/(name+'.tests.jsonl')
+  with log.open('w')as stream:result=subprocess.run(['go','test','./v2/internal/bap','-run','^'+test+'$','-count=1','-json'],cwd=root,env=env,stdout=stream,stderr=subprocess.STDOUT,timeout=240)
+  rows=[json.loads(l)for l in log.read_text().splitlines()if l.startswith('{')]
+  failures=[r for r in rows if r.get('Action')=='fail'and r.get('Test')]
+  row=dict(name=name,source=str(path.relative_to(root)),test=test,exit_code=result.returncode,expected_exit=want,candidate_sha256=sha(originals[path]),mutant_sha256=sha(path.read_bytes()),failures=[r['Test']for r in failures])
+  if want==0:
+   output=''.join(r.get('Output','')for r in rows)
+   runtime=json.loads(output.split('D1_AUDIO_RUNTIME_JSON=',1)[1].split('\n',1)[0]);rpath=out/(name+'.runtime.json');rpath.write_text(json.dumps(runtime,indent=2)+'\n')
+   evaluation=out/(name+'.evaluation.json.gz')
+   subprocess.run(['python3',str(base/'tools/encounter_audio_evidence.py'),'evaluate','--ledger',str(base/'audio-ledger-with-context.json.gz'),'--candidate',str(rpath),'--coverage',str(base/'coverage.json'),'--out',str(evaluation)],check=True,capture_output=True,text=True)
+   row['audio_feedback']=json.loads(gzip.decompress(evaluation.read_bytes()))['controller_output_counts']
+  receipt.append(row);print(json.dumps(row),flush=True)
+  assert (result.returncode==0)==(want==0),(name,result.returncode)
+  if want:assert any(r['Test']==test for r in failures),(name,'No expected behavioral test failed')
+  (out/(name+'.tests.jsonl.gz')).write_bytes(gzip.compress(log.read_bytes(),mtime=0))
+  path.write_bytes(originals[path])
+finally:
+ for p,b in originals.items():p.write_bytes(b)
+ (out/'receipt.json').write_text(json.dumps(dict(controls=receipt,restored={str(p.relative_to(root)):sha(p.read_bytes())for p in originals}),indent=2)+'\n')

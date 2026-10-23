@@ -1,0 +1,291 @@
+{
+  "evidence_status": "Previous chunk model output, not independently verified ground truth. Re-evaluate inferred map IDs and causal explanations against current imagery.",
+  "last_location": {
+    "time_seconds": 309,
+    "region": "Cosmodrome highway outside wall",
+    "map_bubble": 14,
+    "visible_landmarks": [
+      "Upper portion of the massive panelled wall",
+      "Sky above the wall",
+      "Drone with separated shell pieces and a luminous blue central field"
+    ],
+    "player_xyz": null,
+    "uncertainty": [
+      "This is the depicted cinematic setting, not a registered player location.",
+      "The camera remains in letterboxed presentation without a gameplay HUD.",
+      "The opening effect has not visibly completed and no control handoff or revived body is shown.",
+      "No exact correspondence to G086 or another authored volume is established."
+    ]
+  },
+  "recent_events": [
+    {
+      "id": "e22",
+      "start_seconds": 287,
+      "end_seconds": 290,
+      "kind": "cinematic",
+      "description": "The presentation switches to a rounded rectangular optical view surrounded by black. Purple concentric graphics overlay the wreck-filled landscape as the view shifts across it.",
+      "evidence_frames": [
+        287,
+        288,
+        289,
+        290
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "A drone scanning viewpoint is plausible, but the viewpoint owner and any detected target are not explicitly identified."
+      ]
+    },
+    {
+      "id": "e23",
+      "start_seconds": 291,
+      "end_seconds": 292,
+      "kind": "enemy_appearance",
+      "description": "A cut reveals three armed nonhuman figures among the wrecks. A large armored figure with a spiked helmet, dark cape and rifle fills the foreground; two smaller armed figures stand or crouch behind.",
+      "evidence_frames": [
+        291,
+        292
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "This is their first clear appearance in the supplied interval, not evidence that they spawn here.",
+        "No combat HUD identifies their gameplay status, and no attack is visible."
+      ]
+    },
+    {
+      "id": "e24",
+      "start_seconds": 293,
+      "end_seconds": 296,
+      "kind": "cinematic",
+      "description": "The large armored figure rises into a more upright posture with its weapon held across the body and turns its head and upper body. The two companions also adjust their positions.",
+      "evidence_frames": [
+        293,
+        294,
+        295,
+        296
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "An alert or reaction is plausible; the stimulus and any native AI state change are unobserved."
+      ]
+    },
+    {
+      "id": "e25",
+      "start_seconds": 297,
+      "end_seconds": 299,
+      "kind": "cinematic",
+      "description": "The foreground figure continues looking around as the companions move toward the frame edges. At 299 the framing shifts rapidly away, leaving mostly sky and a tree with only part of the foreground figure at the right edge.",
+      "evidence_frames": [
+        297,
+        298,
+        299
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The samples do not resolve the exact camera transition or establish pursuit, firing or damage."
+      ]
+    },
+    {
+      "id": "e26",
+      "start_seconds": 300,
+      "end_seconds": 305,
+      "kind": "cinematic",
+      "description": "A cut returns to a low route through the wrecks beside the huge panelled wall on the left. The drone is visible ahead above the path and cars as the camera advances.",
+      "evidence_frames": [
+        300,
+        301,
+        302,
+        303,
+        304,
+        305
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "No playable movement, wall entry or continuous connection to the armed figures' position is established."
+      ]
+    },
+    {
+      "id": "e27",
+      "start_seconds": 306,
+      "end_seconds": 306,
+      "kind": "dialogue_subtitle",
+      "description": "A short subtitle asks whether something is possible while the drone remains ahead along the wall-side route.",
+      "evidence_frames": [
+        306
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "No audio is supplied.",
+        "The speaker and intended referent are not explicitly identified by the subtitle."
+      ]
+    },
+    {
+      "id": "e28",
+      "start_seconds": 307,
+      "end_seconds": 307,
+      "kind": "cinematic",
+      "description": "The subtitle is absent. The drone approaches and becomes larger as the camera tilts upward toward it and the sky above the wall.",
+      "evidence_frames": [
+        307
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The approach does not establish a player interaction or a resurrection trigger."
+      ]
+    },
+    {
+      "id": "e29",
+      "start_seconds": 308,
+      "end_seconds": 309,
+      "kind": "cinematic",
+      "description": "The drone's shell separates into floating angular pieces around a central sphere. A luminous blue field expands around the center while the pieces spread farther apart by 309.",
+      "evidence_frames": [
+        308,
+        309
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The effect is still developing at the last sample.",
+        "No revived body, control handoff, objective update or completed resurrection appears within coverage."
+      ]
+    }
+  ],
+  "recent_movement": [
+    {
+      "start_seconds": 291,
+      "end_seconds": 299,
+      "description": "The viewpoint faces three armed figures positioned among wrecks, with trees and distant tower forms behind them. Their posture changes are local to the shot; the camera then moves away toward sky and a tree.",
+      "region": "Cosmodrome highway outside wall",
+      "map_bubble": 14,
+      "feature_ids": [],
+      "controller_ids": [
+        "992bb471:6:1",
+        "992bb471:6:2"
+      ],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        291,
+        292,
+        294,
+        296,
+        298,
+        299
+      ],
+      "uncertainty": [
+        "No supplied actor placement is independently matched to these figures.",
+        "Their position relative to the van or drone cannot be measured across the cuts."
+      ]
+    },
+    {
+      "start_seconds": 300,
+      "end_seconds": 307,
+      "description": "The camera advances through the wreck field with the large wall on the left, a pale rocky path ahead, and cars and trees to the right. The drone hovers ahead and subsequently approaches as the camera tilts upward.",
+      "region": "Cosmodrome highway outside wall",
+      "map_bubble": 14,
+      "feature_ids": [],
+      "controller_ids": [
+        "992bb471:6:1",
+        "992bb471:6:2"
+      ],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        300,
+        301,
+        303,
+        305,
+        306,
+        307
+      ],
+      "uncertainty": [
+        "Facing along the wall does not establish crossing G087, G069 or any objective volume.",
+        "No playable viewpoint or input-driven movement is established."
+      ]
+    },
+    {
+      "start_seconds": 308,
+      "end_seconds": 309,
+      "description": "The upward-facing camera closes on the opening drone against the sky, with the upper wall behind and below it. Its separated shell pieces surround the luminous center.",
+      "region": "Cosmodrome highway outside wall",
+      "map_bubble": 14,
+      "feature_ids": [],
+      "controller_ids": [
+        "992bb471:6:1",
+        "992bb471:6:2"
+      ],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        308,
+        309
+      ],
+      "uncertainty": [
+        "The depicted location remains a cinematic setting association.",
+        "Neither the camera nor a player body is registered to the authored resurrection volume."
+      ]
+    }
+  ],
+  "unresolved": [
+    {
+      "issue": "Which intro cinematic controller owns the visible sequence remains unresolved.",
+      "source": "geometry/encounter-graph.json",
+      "controller_ids": [
+        "992bb471:6:1",
+        "992bb471:6:2"
+      ],
+      "details": "Both use key 992bb471, family cinematic/6, object 80cb8d51, phase_hash 00bc0bb1, and scope state_hash 00bc0bb1/map_bubble 14/state_index 1. Their placement map_bubble is -1, which remains unresolved. Index 1 is cosmo_m0_phase00_highway_intro.pf_104_res._cinematic, placed_tag 80cb8d52, definition 80cb8d56. Index 2 is cosmo_m0_phase00_highway_intro.pf_104_res_fp._cinematic, placed_tag 80cb8d53, definition 80cb8d57. Neither inspected definition contains resolved tag-reference candidates identifying these shots. The fp name does not establish a switch at any sampled timestamp."
+    },
+    {
+      "issue": "The van skeleton has a plausible authored correspondence, without exact registration.",
+      "source": "geometry/map-14.json",
+      "feature_ids": [
+        "G168"
+      ],
+      "controller_ids": [
+        "992bb471:4:0"
+      ],
+      "details": "G168 is cosmo_m0_phase00_highway_intro.skeleton_static_1, source_tag/config_tag 80cb8d66, template 80cb8d67, map_bubble 14. Its object controller has family object/4, key 992bb471, index 0, object 80cb8d51 and placed_tag 80cb8d54. Phase 00bc0bb1 and scope state_hash 00bc0bb1/map_bubble 14/state_index 1 align with the intro candidates. Its authored origin [340.1807861328125, -912.736083984375, 2.6950290203094482] is an object origin, not measured player XYZ."
+    },
+    {
+      "issue": "The resurrection volume does not prove a spatial trigger for the final effect.",
+      "source": "geometry/map-14.json",
+      "feature_ids": [
+        "G086"
+      ],
+      "details": "G086 is tv_player_rez, source_tag 80cb915b, source key 3c2f5ed5:58:72, map_bubble 14. Its authored bounds run from [370.8384704589844, -982.4210205078125, 6.649978160858154] to [388.5695495605469, -937.0755615234375, 24.512046813964844]. The record lists no linked controller. No sampled player, camera or target is registered inside it, and the final effect does not yet show resurrection."
+    },
+    {
+      "issue": "Gameplay Ghost controllers must remain separate from the cinematic association.",
+      "source": "geometry/encounter-graph.json",
+      "controller_ids": [
+        "ecf574b5:2:29",
+        "ecf574b5:40:30"
+      ],
+      "details": "sq_ghost__ghost is actor family 2/key ecf574b5/index 29, placed_tag 80cb8d09, definition 80cb8d16. perf_ghost is performance family 40/key ecf574b5/index 30, placed_tag 80cb8d0a, definition 80cb8d17, with bound_resource ecf574b5:2:29. Both belong to object 80cb8ce5, map 14, phase_hash 811c9dc5, scope state_hash da43c5ad/map_bubble 14/state_index 0. This differs from intro state 00bc0bb1/state_index 1. Their existence and names do not establish that they drive the cinematic drone."
+    },
+    {
+      "issue": "Wall-side travel is not evidence of entering authored navigation or objective volumes.",
+      "source": "geometry/map-14.json",
+      "feature_ids": [
+        "G057",
+        "G060",
+        "G069",
+        "G071",
+        "G087"
+      ],
+      "controller_ids": [
+        "992bb471:29:42",
+        "992bb471:29:30"
+      ],
+      "details": "G057 is the highway objective nav point, source_tag 80cb9124, key 992bb471:44:87. G060 tv_first_obj, source_tag 80cb9125/key 992bb471:58:48, links to player-trigger family 29/key 992bb471/index 42, phase 811c9dc5, scope da43c5ad/map 14/state_index 0. G071 is the objective trigger volume, source_tag 80cb9125/key 992bb471:58:77, linking to player-trigger family 29/key 992bb471/index 30, phase 65215be6, the same gameplay scope. G069 tv_in_wall is source_tag 80cb9125/key 992bb471:58:70; G087 tv_toward_wall is source_tag 80cb915b/key 3c2f5ed5:58:73. These map-14 records do not register the cinematic camera or player within their boundaries."
+    },
+    {
+      "issue": "The armed figures' production, alert state and subsequent behavior are unknown.",
+      "details": "Three figures become visible through a cut at 291. Their appearance does not establish a spawn, and their posture changes do not prove a perception report, combat activation or pursuit. No shots, damage, kills or player combat are visible."
+    },
+    {
+      "issue": "The interval ends before the cinematic's result or gameplay handoff.",
+      "details": "The shell-opening effect and nearby subtitle suggest a developing discovery beat, but the supplied interval shows no completed resurrection, first objective, interaction prompt, controllable movement, mission completion or death."
+    }
+  ]
+}

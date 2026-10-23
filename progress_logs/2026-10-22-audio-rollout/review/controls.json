@@ -1,0 +1,191 @@
+{
+  "format_version": 1,
+  "scope": "Independent small synthetic evaluator invariants and durable source-record parity; no playback validation",
+  "scorer_sha256": "08cda129c5d8d61c3eb93926eee7c7e97d5b3da385f4f1c4c1f3ecdc719021fd",
+  "checks": [
+    {
+      "id": "descriptor-membership-marker-0",
+      "passed": true,
+      "observed": "possible_binding_emitted_unresolved_action_role"
+    },
+    {
+      "id": "descriptor-membership-marker-255",
+      "passed": true,
+      "observed": "possible_binding_emitted_unresolved_action_role"
+    },
+    {
+      "id": "candidate-cannot-self-qualify-source-action",
+      "passed": true,
+      "observed": "possible_binding_emitted_unresolved_action_role"
+    },
+    {
+      "id": "known-key-name-only-emission",
+      "passed": true,
+      "observed": "unknown_runtime_coverage"
+    },
+    {
+      "id": "known-key-name-only-coverage",
+      "passed": true,
+      "observed": "unknown_runtime_coverage"
+    },
+    {
+      "id": "wrong-key-same-name",
+      "passed": true,
+      "observed": false
+    },
+    {
+      "id": "name-only-missing-scene",
+      "passed": true,
+      "observed": false
+    },
+    {
+      "id": "missing-waveform-hash",
+      "passed": true,
+      "observed": "unknown_unverified_source_binding"
+    },
+    {
+      "id": "conflicting-waveform-hash-fails",
+      "passed": true,
+      "observed": "reference WAV hash mismatch: r/472804627.wav"
+    },
+    {
+      "id": "trusted-qualified-stop-marker-0",
+      "passed": true,
+      "observed": "missing_compatible_controller_output"
+    },
+    {
+      "id": "trusted-qualified-stop-marker-255",
+      "passed": true,
+      "observed": "compatible_controller_emitted"
+    },
+    {
+      "id": "prior-match-parity-a",
+      "passed": true,
+      "observed": {
+        "recording": "video-a",
+        "query_sha256_identical": true,
+        "analyzer_sources_identical": true,
+        "parameters_identical": true,
+        "all_prior_reference_rows_identical": true
+      }
+    },
+    {
+      "id": "prior-match-parity-b",
+      "passed": true,
+      "observed": {
+        "recording": "video-b",
+        "query_sha256_identical": true,
+        "analyzer_sources_identical": true,
+        "parameters_identical": true,
+        "all_prior_reference_rows_identical": true
+      }
+    },
+    {
+      "id": "fourteen-mission-bundles-integrity",
+      "passed": false,
+      "observed": [
+        {
+          "strike": "blighted-chalice",
+          "references": 28,
+          "missing_waveform_hashes": 0,
+          "duplicate_reference_names": 5,
+          "source_role_explicitly_unresolved": true
+        },
+        {
+          "strike": "cerberus-vae-iii",
+          "references": 14,
+          "missing_waveform_hashes": 0,
+          "duplicate_reference_names": 0,
+          "source_role_explicitly_unresolved": true
+        },
+        {
+          "strike": "devils-lair",
+          "references": 39,
+          "missing_waveform_hashes": 0,
+          "duplicate_reference_names": 0,
+          "source_role_explicitly_unresolved": true
+        },
+        {
+          "strike": "dust-palace",
+          "references": 29,
+          "missing_waveform_hashes": 0,
+          "duplicate_reference_names": 0,
+          "source_role_explicitly_unresolved": true
+        },
+        {
+          "strike": "echo-chamber",
+          "references": 26,
+          "missing_waveform_hashes": 0,
+          "duplicate_reference_names": 3,
+          "source_role_explicitly_unresolved": true
+        },
+        {
+          "strike": "fallen-saber",
+          "references": 81,
+          "missing_waveform_hashes": 0,
+          "duplicate_reference_names": 6,
+          "source_role_explicitly_unresolved": true
+        },
+        {
+          "strike": "nexus",
+          "references": 18,
+          "missing_waveform_hashes": 0,
+          "duplicate_reference_names": 0,
+          "source_role_explicitly_unresolved": true
+        },
+        {
+          "strike": "shadow-thief",
+          "references": 39,
+          "missing_waveform_hashes": 0,
+          "duplicate_reference_names": 5,
+          "source_role_explicitly_unresolved": true
+        },
+        {
+          "strike": "shield-brothers",
+          "references": 59,
+          "missing_waveform_hashes": 0,
+          "duplicate_reference_names": 7,
+          "source_role_explicitly_unresolved": true
+        },
+        {
+          "strike": "summoning-pits",
+          "references": 37,
+          "missing_waveform_hashes": 0,
+          "duplicate_reference_names": 0,
+          "source_role_explicitly_unresolved": true
+        },
+        {
+          "strike": "sunless-cell",
+          "references": 56,
+          "missing_waveform_hashes": 0,
+          "duplicate_reference_names": 3,
+          "source_role_explicitly_unresolved": true
+        },
+        {
+          "strike": "undying-mind",
+          "references": 18,
+          "missing_waveform_hashes": 0,
+          "duplicate_reference_names": 0,
+          "source_role_explicitly_unresolved": true
+        },
+        {
+          "strike": "will-of-crota",
+          "references": 44,
+          "missing_waveform_hashes": 0,
+          "duplicate_reference_names": 3,
+          "source_role_explicitly_unresolved": true
+        },
+        {
+          "strike": "winters-run",
+          "references": 20,
+          "missing_waveform_hashes": 0,
+          "duplicate_reference_names": 1,
+          "source_role_explicitly_unresolved": true
+        }
+      ]
+    }
+  ],
+  "all_passed": false,
+  "test_command": "python3 -m unittest tools.tests.test_encounter_audio_evidence tools.tests.test_encounter_evidence tools.tests.test_package_audio_bundle tools.tests.test_wwise_music_semantics",
+  "test_result": "32 tests passed"
+}

@@ -1,0 +1,255 @@
+{
+  "evidence_status": "Previous chunk model output, not independently verified ground truth. Re-evaluate inferred map IDs and causal explanations against current imagery.",
+  "last_location": {
+    "time_seconds": 609,
+    "region": "Iron Line",
+    "map_bubble": 9,
+    "visible_landmarks": [
+      "Base of a broad metal ramp with parallel pale ribs",
+      "Pale equipment housing above the ramp",
+      "Large orange spherical tanks immediately behind the preceding route",
+      "Red-lit industrial structures around the rocky chamber"
+    ],
+    "player_xyz": null,
+    "uncertainty": [
+      "The player is still firing at an enemy; no ambush completion or subsequent gate-opening state is shown.",
+      "The ramp is not registered to a supplied feature origin or measured coordinate.",
+      "The final second through 610 is not supplied."
+    ]
+  },
+  "recent_events": [
+    {
+      "id": "e30",
+      "start_seconds": 588,
+      "end_seconds": 593,
+      "kind": "movement",
+      "description": "The player turns away from the panel and climbs an adjacent ramp toward the blue-pipe side. An airborne armored enemy becomes visible across the platform around 591\u2013592, and additional enemies are visible ahead by 593.",
+      "evidence_frames": [
+        588,
+        589,
+        590,
+        591,
+        592,
+        593
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The airborne actor may be an existing enemy repositioning; no spawn is demonstrated."
+      ]
+    },
+    {
+      "id": "e31",
+      "start_seconds": 594,
+      "end_seconds": 595,
+      "kind": "enemy_appearance",
+      "description": "The player approaches a cluster of enemies around low cover and the blue pipes. A Psion label is readable at 595.",
+      "evidence_frames": [
+        594,
+        595
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The cluster cannot be assigned to a numbered authored wave from appearance alone."
+      ]
+    },
+    {
+      "id": "e32",
+      "start_seconds": 596,
+      "end_seconds": 597,
+      "kind": "combat",
+      "description": "With the rifle briefly lowered, a blue-white area effect strikes enemies beyond low cover and several 357 damage numbers appear. The magazine remains at 24. An armored enemy is airborne above the platform at 597, with a reward increment also displayed.",
+      "evidence_frames": [
+        596,
+        597
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The sequence is consistent with an ability attack, but its exact activation and subtype are not fully sampled.",
+        "The airborne enemy and reward do not prove a new wave or complete group defeat."
+      ]
+    },
+    {
+      "id": "e33",
+      "start_seconds": 598,
+      "end_seconds": 601,
+      "kind": "combat",
+      "description": "The player resumes rifle fire and tracks an armored enemy toward the rock beneath the blue pipes. A Centurion label is readable at 600. Sustained hits are followed by the target dropping from the aim view and a larger reward increment by 601.",
+      "evidence_frames": [
+        598,
+        599,
+        600,
+        601
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "An individual defeat is supported; the target is not proven to be the authored miniboss or the final member of any wave."
+      ]
+    },
+    {
+      "id": "e34",
+      "start_seconds": 602,
+      "end_seconds": 603,
+      "kind": "combat",
+      "description": "The player reloads from nine to 24 rounds, then looks across the arena toward a large circular bulkhead framed by red light. A bright combat effect remains visible to the right.",
+      "evidence_frames": [
+        602,
+        603
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The bright effect's producer is not established."
+      ]
+    },
+    {
+      "id": "e35",
+      "start_seconds": 604,
+      "end_seconds": 605,
+      "kind": "combat",
+      "description": "Looking down between rock islands, the player fires at a labeled Legionary on the lower route. A hit number and reward increment appear as the target leaves the aim view.",
+      "evidence_frames": [
+        604,
+        605
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The sampled defeat does not establish encounter clearance."
+      ]
+    },
+    {
+      "id": "e36",
+      "start_seconds": 606,
+      "end_seconds": 608,
+      "kind": "movement",
+      "description": "The player turns toward a metal ramp and moves around a cluster of large orange spherical tanks, positioning below pale equipment cover.",
+      "evidence_frames": [
+        606,
+        607,
+        608
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e37",
+      "start_seconds": 609,
+      "end_seconds": 609,
+      "kind": "combat",
+      "description": "The player aims at a smaller enemy at the base of the metal ramp and fires. A 259 hit number is visible and the magazine reads 18.",
+      "evidence_frames": [
+        609
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The target's final state and subsequent encounter progress are outside supplied coverage."
+      ]
+    }
+  ],
+  "recent_movement": [
+    {
+      "start_seconds": 581,
+      "end_seconds": 587,
+      "description": "Turn from the pipe-side aisle to a red vertical panel and approach its circular fitting at close range. The clustered authored wall, door and button features provide candidate associations for this destination, not a confirmed panel registration.",
+      "region": "Iron Line",
+      "map_bubble": 9,
+      "feature_ids": [
+        "S020",
+        "S022",
+        "S029",
+        "S353",
+        "S359"
+      ],
+      "controller_ids": [
+        "db9e22b4:4:1",
+        "33ccb0f0:4:22",
+        "33ccb0f0:32:19",
+        "33ccb0f0:61:96"
+      ],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        581,
+        582,
+        583,
+        584,
+        585,
+        586,
+        587
+      ],
+      "uncertainty": [
+        "These authored origins cluster near the same wall destination across different phases.",
+        "There are multiple door-like structures in the chamber.",
+        "Proximity to the visible fitting does not prove button use or objective activation."
+      ]
+    },
+    {
+      "start_seconds": 588,
+      "end_seconds": 601,
+      "description": "Leave the panel, climb the adjacent ramp and move toward low cover beneath the blue pipes, tracking ground and airborne enemies across the upper platform and toward the rock below the pipes.",
+      "region": "Iron Line",
+      "map_bubble": 9,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        588,
+        589,
+        590,
+        591,
+        592,
+        593,
+        594,
+        595,
+        596,
+        597,
+        598,
+        599,
+        600,
+        601
+      ],
+      "uncertainty": [
+        "No visible enemy trajectory is registered to an authored squad entry point."
+      ]
+    },
+    {
+      "start_seconds": 602,
+      "end_seconds": 609,
+      "description": "Look back toward the red-framed circular bulkhead, fire down into the lower route, then turn around large orange spherical tanks toward the metal ramp. The final view aims up its base toward pale equipment cover.",
+      "region": "Iron Line",
+      "map_bubble": 9,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        602,
+        603,
+        604,
+        605,
+        606,
+        607,
+        608,
+        609
+      ],
+      "uncertainty": [
+        "The final ramp is identified visually, without an exact atlas coordinate or feature match."
+      ]
+    }
+  ],
+  "unresolved": [
+    "The blue-lit entrance mechanism is not proven to be the gate named by Open the Gate.",
+    "The cause and exact timing of entrance opening remain unknown; no manual interaction is visible.",
+    "S045 retains map -1, and neither its acceptance nor S046 acceptance is demonstrated by a registered trajectory.",
+    "S031 is a concrete wall-trigger candidate, but its crossing and acceptance time cannot be inferred from the rock gap or HUD transition alone.",
+    "The travel trigger 33ccb0f0:29:46 and wall trigger 33ccb0f0:29:47 reference different resources and must remain distinct.",
+    "Native phase and sequence execution may be armed before visible presentation; sensor reports need not coincide with apparent visual entry.",
+    "Red lighting and enemies are revealed by camera turns, preventing a precise activation or spawn timestamp.",
+    "No actor-to-squad registration establishes numbered wave membership, wave boundaries, miniboss identity or complete squad clearance.",
+    "The close visit to the red circular fitting provides no confirmed interaction or completed opening.",
+    "The authored wall, door, Ghost and button origins overlap closely across different phase resources; proximity does not establish which object or phase is active.",
+    "The global Taken notice does not classify the Legionaries, Psions, Centurion or other visible actors as Taken.",
+    "The blue-white attack at 596 is consistent with an ability, but its exact subtype and complete affected actor set remain unresolved.",
+    "Earlier continuity uncertainties about prior encounter clearance, terminal processing and route acceptance receive no new discriminating evidence here.",
+    "No mission completion, death, exit from Iron Line or transition to a later region is shown before coverage ends."
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "scope": "Explicit snapshot; primary named F1 opt-in only; Telthor sole consumer; default positive demand preserved",
+  "source_hashes": {
+    "v2/internal/bap/authored_strike.go": "ef444fb32db4a1b2c78f8fadffff78b5b551f4266377313a23471102db4fa207",
+    "v2/internal/bap/authored_strike_input.go": "683877bd687fb9d0a3c42c55f9647724ccf79e44ac44db3c48d836282c77be3b",
+    "v2/internal/bap/offline_mission_inventory.go": "98cf0d11cc473ecc276b0000952139b98e9a3f6276a00794b90a0b56b5341e61",
+    "v2/internal/bap/authored_strike_quest_after_quota_test.go": "290e5a8be900b83c1bdf34aa36e4bb3fad61c5e536ba6a50173ea68d52d68b52",
+    "v2/internal/bap/authored_strike_terminal_binding_test.go": "84ea131984aacfa2941b3c59e528ba6ef37ed7b87140c1a54df2cd2dfdb4b27d",
+    "v2/internal/bap/undying_quest_binding_test.go": "9d4528634ae2d8cf90300d71fc405c3a13b5bdcccb69dddc19785fa0f40a6c0b",
+    "v2/internal/bap/offline_exploration_producer_triage_test.go": "30817fdbe3c5d93a1dcfe51c45cfa4ab034c384e5f4d6e8699080ef6741f1fd4",
+    "v2/internal/bap/dread_patrol_test.go": "22463938b660e5c6032a3ac6b906a1d0ab8280fa3c15a3b1f8721e2819090f15",
+    "v2/internal/bap/dreadnaught_combatant_identity_test.go": "1067ba31c82d34831b142f4e649c0a2fbcc81447475d719d0a3b22df062436d9",
+    "v2/internal/bap/sunless_cell_wardens_test.go": "c35ca442ea795b117b4ff520599a5d9e90f3a9daaf2419a565998e576ab98975",
+    "v2/internal/bap/testdata/earth-moon-presentation-source.json": "c495980bacb95c4835b505a70778c51bcb8379f6beb9b65398dae2f79a9bfcf7",
+    "v2/internal/bap/earth_moon_presentation.go": "c9359ced5937926f1018a39c3a09951ba4e4ed66bdc04b3e6e09060702581060",
+    "v2/internal/bap/chamber_night.go": "98dcb7e374eb1298fdba0d931c7b3e42bac6b0fbe8f181a7d951116e1fe88482",
+    "v2/internal/bap/chamber_night_av_native_test.go": "63d8e91be430e2d3c8b4e4773446109dc714f754c335133e552bafe39e510cf0"
+  },
+  "positive_evidence": "Actual full-native quota-first and terminal-first Session/C06/C12 tests, actual published F1 generation and zeroed demand",
+  "pending_boundary": "Registered Mission.Input collector for failed-write differentiation; normal activity.input stops first at injected failed statistics publication, preserved in v7 log",
+  "witness": "Common validated completedGeneration, cleared, received/authority/completed generation equality and validpositive sequence; no duplicate quota parser",
+  "negative_controls": "Unit malformed/partial/stale/ambiguous proof, actual failed-write retired/new-generation/unrelated/prepared-only, actual observer reconnect replacement and duplicate restoration",
+  "shared_leases": "authored_strike.go;authored_strike_input.go;offline_mission_inventory.go;new shared regression plus six mechanical callers; root approval required for later generic edits",
+  "tested_trials": {
+    "focused-av-v8": {
+      "cases": 67,
+      "top_level": 16,
+      "status": "pass"
+    },
+    "final-focused-v2": {
+      "cases": 221,
+      "top_level": 56,
+      "status": "pass"
+    },
+    "final-focused-v3": {
+      "cases": 224,
+      "top_level": 57,
+      "status": "pass",
+      "last_change": "Opt-in only Published/PeerWithdrawn guard, actual registered negatives and positive restoration"
+    }
+  },
+  "test_receipt": "test-results.json.gz",
+  "published_guard": "Only opt-in binding maps to nil for unpublished/withdrawncore; otherbindings/capturehelper/outeradmission untouched. No pending-publication fence.",
+  "controls": "controls.json and control-log-hash.json: removal failed intended retirement/newgeneration/prepared-only assertions, unrelatedpending passed; trialpredates final opt-in Publishedguard, whose actual negatives pass in finalv3."
+}

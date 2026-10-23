@@ -54,6 +54,15 @@ policy assignment, selected groups and ordering are reconstructed. Two drop-B
 groups carry named choices without AI identity initializers; these and transport
 pilots are retained registrations but are not required actor kill quotas.
 
+Those two drop-B templates, `80cc0d88` and `80cc2b84`, do contain typed AI
+definition components (`80cc0d8a` and `80cc2b85`). Both reference compiled AI
+`80cc2d8d`, also used by the final Fang template. The missing placement-level
+identity overrides therefore do not establish that they are non-AI props. Their
+ordinary activation and selected identities remain unresolved; this correction
+does not activate them or add required kill quotas. The October23
+[source and recording review](../progress_logs/2026-10-23-mission-second-pass/the-silent-fang/README.md)
+preserves the earlier report and records the narrower evidence.
+
 The [historical retail guide](https://www.gamerguides.com/destiny/guide/dlc-house-of-wolves/missions-6/the-silent-fang)
 corroborates the Divide/Breach/exterior route and completion after the final
 exterior wave. Its normal Level26 and4000XP differ from installed rank18.
@@ -117,3 +126,26 @@ The immutable final snapshot7476c34c retains postgame1991/pending0. Independent
 confirms one4000XP award, history149 only, owned39121 selector902 credit once,
 and all prior game/receipt/award/quest facts preserved. Its accepted190 baseline
 comparison explicitly includes the separate initial typed-zero setup.
+
+## Current offline population and presentation reconstruction
+
+The October22 pass adds four optional Breach squads with installed category
+widths and valid AI routes; finite counts remain reconstruction. Whole-group
+clears persist, ordinary observer replacement retains surviving allocations,
+and committed checkpoint retries create fresh surviving lives. These groups do
+not add progression gates. Required captain and defense waves are unchanged.
+
+Breach exit now starts escape dialogue3 rather than traps dialogue2: the
+reportable exit volume overlaps the escape slab, while the traps slab is earlier
+on the route. Final-stage admission adds Fang dialogue5. Highway combat starts
+fixed music8; completion/departure/retry release it through its native ending
+event and45s Stop. There is no fitted server fade timer. The approach/traps
+producers, transport choreography, State selection and exact audible timing
+remain unresolved.
+
+The [combined report](../progress_logs/2026-10-22-story-av-pass/the-silent-fang/README.md)
+records189 offline cases, independent source/video/audio evidence, actual
+collector/writer completion and recovery, and three harmful controls. One wrong
+dialogue binding preserves the aggregate audio score, so event-specific source
+and writer assertions are required. These checks do not extend the earlier
+native gameplay acceptance to newly added presentation.

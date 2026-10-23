@@ -1,0 +1,107 @@
+{
+  "format_version": 1,
+  "activity": "undying-mind",
+  "ordinary_node": 303,
+  "date_utc": "2026-10-22T07:27:28.548672+00:00",
+  "status": "evidence-based no production change; existing narration preserved and music scheduling gap retained",
+  "production_changed": false,
+  "new_cues": [],
+  "preserved_cues": [
+    "arrival",
+    "complete"
+  ],
+  "unchanged_production_hashes": {
+    "v2/internal/game/scripts/undying_mind.js": "8194c4cfe0a3018f427d59def1e4304826032603310510a22ae60262486177ff",
+    "v2/internal/game/undying_mind_definition.go": "b79613eb23833a768c802d05dbf8370d5de089a79847e85ed7f60faae33f8344",
+    "v2/internal/bap/undying_mind.go": "99d3fe59d73ccb90417b0dae67e231abd0f6fa0627e40eabf5dc58872eeb2072",
+    "v2/internal/bap/undying_mind_population.go": "4807989855cab6e6bf05f55ab7f00850c31872dd58d2cafc2fd4d98c97babcfb"
+  },
+  "changed_files": {
+    "v2/internal/game/undying_mind_audio_presentation_test.go": "86d5e21a558adb21196624abb6cb778901d9082d9f6b6e7a9f0af8bcdfaf098c",
+    "v2/internal/bap/undying_mind_audio_presentation_test.go": "363b1aed3a6ef12c7f521a3071ae31d85fc3139973f64c427e3341185a56403b"
+  },
+  "shared_changes_requested": false,
+  "source_action_paths_verified": 18,
+  "reviewed_positive_observations": 12,
+  "explicit_weak_reviews": 2,
+  "candidate_observations": 348,
+  "before": {
+    "not_scored_identity_unresolved": 336,
+    "missing_compatible_controller_output": 10,
+    "compatible_controller_emitted": 2
+  },
+  "after": {
+    "not_scored_identity_unresolved": 336,
+    "missing_compatible_controller_output": 10,
+    "compatible_controller_emitted": 2
+  },
+  "feedback_scope": "All 14 primary-registry controllers declared for Ready-through-Results contract. Identical ledger, independent positive reviews and coverage for both trials. No video/runtime clock registration.",
+  "checks": {
+    "host": "a3950x",
+    "source_root": "/tmp/d1-strike-audio-repair-20261022-undying-mind/source",
+    "command": [
+      "go",
+      "test",
+      "./v2/internal/game",
+      "./v2/internal/bap",
+      "-run",
+      "Undying|OrdinaryStrikePresentationSourceAndColdRegistration",
+      "-count=1",
+      "-v"
+    ],
+    "exit_code": 0,
+    "top_level_passes": 13,
+    "new_top_level_checks": 3,
+    "shared_registration_subtests": 14,
+    "baseline_after_and_final_runtime_identical": true,
+    "extra_tracked_fixtures_beyond_go_tree": [],
+    "independent_native_fixture": {
+      "path": "testdata/research/rpcs3/analysis/20261009-undying-replay/mind-health-gates-terminal-getters.json",
+      "bytes": 57043,
+      "sha256": "52520d06294b3af8c084aa08f18475aff72a5bf3a375c08a9489b38de9ba2c3a",
+      "scope": "Retained eleven RPCS3 native C12/C06 frames. Earlier phases reconstructed by actual script. Existing native terminal test exercises real input adapter, outbox, persisted reward identity and duplicate handling."
+    },
+    "supporting_files": "Exact go.mod/go.sum/internal/v2/testdata copy; no captures or progress_logs needed by selected checks.",
+    "source_copy_recovery": "One concurrently written Devils Lair test file was copied mid-edit and lacked its helper; resynced that exact completed file. No production change or test guard weakening.",
+    "driver_recovery": "Initial synthetic actor premises omitted explicit retired=false. Added that declared bound getter premise; production actor-death policy remained unchanged.",
+    "bounds": "No RPCS3 run, native audible acceptance, source-clock timing or new retail producer proof.",
+    "diff_check": "passed"
+  },
+  "shared_files_used": {
+    "v2/internal/bap/strike_presentation.go": "140f973d971118222e690f58e4cc83d30c850198994e1bfadee306ada72cecdc",
+    "v2/internal/bap/strike_presentation_test.go": "081ee8508ac02afe4988ff045d25eb891a2b35a5a213e20727b3ebe54c4d0226",
+    "v2/internal/bap/testdata/strike-presentation-source.json": "72bb90094073f034c6f5c5b88f92a14bce81753b5fe6a728f09e6b235d9006d5"
+  },
+  "shared_snapshot_bindings": 67,
+  "shared_snapshot_limit": "Later parent integrations are outside this exact focused source copy; parent final combined checks validate the coherent final tree.",
+  "remaining_gaps": [
+    "Ten positively supported music observations lack compatible server output in the declared playing contract. Missing music is retained as a gap, not scored as success.",
+    "Cue0 has no exported F5 argument table. Cue2 exposes mask bits1/2 with null predicate refs and Wwise branch joins, but native/global State and event activation/retirement remain unjoined.",
+    "Positive final media361945765.wav is reached through value2f056c5d/node037ed2f7, absent from cue2\u2019s F5 argument choices. No additional phase bit, immediate stop or timer is invented.",
+    "Nine dialogue-named slots have empty authored action arrays in the inspected installed components. This limits new narration proposals; it does not prove every native/global speech producer absent.",
+    "Arrival fingerprints are weak in both recordings. The primary begins in rendered lower gameplay and the secondary is pre-TTK with older Ghost/version limits; existing arrival cue is preserved.",
+    "Camera/menu gaps, source clocks and synthetic/runtime/native capture clocks are not registered. No exact audible onset, playback, subtitle or retail predicate acceptance is claimed.",
+    "The retained RPCS3 native terminal fixture tests ownership/getter/reward policy, not an independent retail music or speech producer oracle. No live emulator was run."
+  ],
+  "native_trials": 0,
+  "commit_push": false,
+  "evidence_hashes": {
+    "bank-review.json": "03f4a45f883df6371b76649b2794d8674777f06d58b82a1f6913b991bbd3ed6a",
+    "audio-ledger.json.gz": "ec7461e47fe0cfbebc827a035fa206e4d282df813eb4d4b016619a250d20e158",
+    "feedback-after.json.gz": "b0041e37b15e4eba0d2e639e78e9a415477cd88eafcce9808a2e67e71bf49112",
+    "feedback-before.json.gz": "a0c5872430f7506d9dc47f75853fa1626134c2cfbf9dc87c1e11a1179b8ef8a9",
+    "trusted-playing-controller-coverage.json": "802cfb741cdeefac7c80dccaa849c5149848fbb4c4dcce95c057b0160da94d31",
+    "reviews.json": "d25ec76d5a0346de67c66718e4419cf7cb91a16e1453cda868c1eace75bbd039",
+    "event-path-review.json": "3d62892b2a46ce13b90bc623826b03307f5a0b5287e5b1735c4f3ad2acddc3c8",
+    "runtime-before.json": "4d55683edb93ae7ab4bc57d757f5c9edd3b14ece4c650d48496eca450f2c614b",
+    "source-bundle.json.gz": "9282a16373a7c3baee5ed36a65994a312839cb369e756afb28da25246ce7aa0a",
+    "hypotheses.json": "86c32c2110d63133a597b19adf3b769fa4fb02c3fffc0a8a7b72ff2e8882bbdc",
+    "narration-slot-review.json": "3ad0beb2308d24fd84a87bf1b4f17e7f06da5d9d858de727d8593c05a3df8ca8",
+    "shared-map-entries.json": "6205c40012e5d4b5f2fcfbc1d998d840046af7b7f7d10ee6d3ee321ae7b48513",
+    "baseline-checks.log.gz": "d7a1bea0834ab70b5d9f53fcccec1f2f4e932aa2adea97de64811c363986ea6c",
+    "runtime-after.json": "4d55683edb93ae7ab4bc57d757f5c9edd3b14ece4c650d48496eca450f2c614b",
+    "music-policy-review.json": "ed0114ac6e23dc984d2dbc970261c51f124e7f274ea44d911ecfe15ded5e06db",
+    "final-checks.log.gz": "9fc4fdc3e0f0496f58ec28e5a1255f6327cb115348fc668354e9cc50bafd14a1",
+    "music-verified.json.gz": "5fded66655e9c517c0cfc45229ad61350eeef6794a517c726a7dd183cd6436a4"
+  }
+}

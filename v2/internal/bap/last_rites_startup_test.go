@@ -13,6 +13,7 @@ import (
 // This fixture authenticates C03 and supplies only ordinary Current/load/F12
 // stimuli. It does not seed Current, readiness, script state or F4 authority.
 type lastRitesInputTrial struct {
+	main     *Session
 	primary  *Session
 	activity *activityInstance
 	core     *selectedAccountCore
@@ -26,7 +27,7 @@ func newLastRitesAbyssInputTrial(t *testing.T) lastRitesInputTrial {
 	return newLastRitesAbyssAdmissionTrial(t, true)
 }
 
-func newLastRitesAbyssAdmissionTrial(t *testing.T, started bool) lastRitesInputTrial {
+func newLastRitesAbyssAdmissionTrial(t *testing.T, started bool, observe ...func(*Session, *activityInstance)) lastRitesInputTrial {
 	t.Helper()
 	main := newPeerPublicationSession(t, NewRegistry(), nil, t.Name())
 	main.outbound = make(chan outboundBatch, 8)
@@ -47,6 +48,9 @@ func newLastRitesAbyssAdmissionTrial(t *testing.T, started bool) lastRitesInputT
 	}
 	activity := main.missionInstance()
 	primary, join := admitTriggerReporter(t, main, "souvenir-primary", 2651)
+	for _, attach := range observe {
+		attach(primary, activity)
+	}
 	advance := func(request SelectedAccountRequest) {
 		t.Helper()
 		runTriggerAdmissionRequest(t, primary, request)
@@ -89,7 +93,7 @@ func newLastRitesAbyssAdmissionTrial(t *testing.T, started bool) lastRitesInputT
 			t.Fatal("actual Started failed Abyss admission", activity.game.Snapshot())
 		}
 	}
-	return lastRitesInputTrial{primary: primary, activity: activity, core: core, advance: advance, current: current, join: join}
+	return lastRitesInputTrial{main: main, primary: primary, activity: activity, core: core, advance: advance, current: current, join: join}
 }
 
 func newLastRitesInputTrial(t *testing.T) lastRitesInputTrial {
@@ -157,7 +161,7 @@ func lastRitesMonitorRequest(t *testing.T, session *Session, sequence uint32, ec
 
 // Use the same ordinary encoded carry, acknowledgement and owned trigger
 // sequence in the scan and publication fixtures; never seed funeral state.
-func earnLastRitesFuneralInput(t *testing.T, trial lastRitesInputTrial) {
+func earnLastRitesFuneralInput(t *testing.T, trial lastRitesInputTrial, beforeBridge ...func()) {
 	t.Helper()
 	core, activity := trial.core, trial.activity
 	pickup := StorySensorKey{lastRitesMission, 4, 30}
@@ -178,6 +182,9 @@ func earnLastRitesFuneralInput(t *testing.T, trial lastRitesInputTrial) {
 	trial.advance(NewSelectedAccountRequest(trial.primary.serviceToken, SAKind06, body, 0))
 	if activity.game.Snapshot().State["huskDelivered"] != true {
 		t.Fatal("actual acknowledged deposit did not retain earned Husk")
+	}
+	for _, observe := range beforeBridge {
+		observe()
 	}
 	trigger := func(index int, serial uint32) {
 		t.Helper()

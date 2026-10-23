@@ -91,6 +91,9 @@ func TestShadowChaseRetreatOpensDepotBeforeFinalRoom(t *testing.T) {
 			primary.towerBubble.current = &bubbleReference{Index: 56, Hash: EmptyDefinitionHash}
 			primary.towerBubble.purgeReceived = true
 			activity.sockets[0] = primary
+			// This fixture begins after scene admission; the retained Walker
+			// capture starts inside combat and omits that earlier boundary.
+			admitStrikePresentationSceneForTest(t, primary)
 			if _, err := main.resourceActivity.selectActivity(selection); err != nil {
 				t.Fatal(err)
 			}
@@ -229,8 +232,8 @@ func TestShadowChaseRetreatOpensDepotBeforeFinalRoom(t *testing.T) {
 				t.Fatal(err)
 			}
 			state = runtime.Snapshot().State
-			finalActor = primary.selectedCore.MissionAuthority[StorySensorKey{shadowKetch, 2, 127}].(ActorSensorState)
-			if state["phase"] != "final" || state["finalEntered"] != true || !finalActor.Enabled || state["completed"] != false {
+			finalActor, finalPublished := primary.selectedCore.MissionAuthority[StorySensorKey{shadowKetch, 2, 127}].(ActorSensorState)
+			if state["phase"] != "final" || state["finalEntered"] != true || !finalPublished || !finalActor.Enabled || state["completed"] != false {
 				t.Fatal("actual final-room binding did not own final summon", state, finalActor)
 			}
 			if _, found, err := store.ActivityAwardReceipt(ctx, instanceID, "mission-complete", character.ID); err != nil || found {

@@ -1,0 +1,81 @@
+{
+  "catalog": "shadow-call",
+  "registry": "683d842a",
+  "family": 11,
+  "index": 0,
+  "name": "music",
+  "config_tag": "80cc1f43",
+  "config_sha256": "b68ad48c6e3f0f1fa140d94e0e2f4d94401daa597805c915c5a288e6d103565a",
+  "config_bytes": 742,
+  "definition_schema": "8080307e",
+  "runtime_schema": "808031e2",
+  "authority_schema": "80803116",
+  "parameters": [
+    {
+      "index": 0,
+      "name_hash": "a91a199e",
+      "declared_mask": 7,
+      "choices": [
+        {
+          "index": 0,
+          "mask_bit": 1,
+          "value_hash": "b7ef9e4a",
+          "predicate_reference": {
+            "key": "811c9dc5",
+            "packed": "ff00ffff"
+          },
+          "switch_group": "4a467c68",
+          "switch_value": "44ed3f6c",
+          "descriptor": "80cc1f4a",
+          "sets_music_active_state": true
+        },
+        {
+          "index": 1,
+          "mask_bit": 2,
+          "value_hash": "9c2ee618",
+          "predicate_reference": {
+            "key": "811c9dc5",
+            "packed": "ff00ffff"
+          },
+          "switch_group": "4a467c68",
+          "switch_value": "44ed3f6f",
+          "descriptor": "80cc1f4a",
+          "sets_music_active_state": true
+        },
+        {
+          "index": 2,
+          "mask_bit": 4,
+          "value_hash": "a1ed3a41",
+          "predicate_reference": {
+            "key": "811c9dc5",
+            "packed": "ff00ffff"
+          },
+          "switch_group": "4a467c68",
+          "switch_value": "44ed3f6e",
+          "descriptor": "80cc1f4a",
+          "sets_music_active_state": true
+        }
+      ]
+    }
+  ],
+  "native_initial_arguments": [
+    0
+  ],
+  "native_initial_basis": "Shared native00c8a078/00c8e6ac constructor zeros the complete configured vector.",
+  "active_flags": {
+    "offset": 464,
+    "value": 7,
+    "hex": "00000007"
+  },
+  "native_state_group": {
+    "offset": 468,
+    "id": "d72f1b3f"
+  },
+  "native_active_state": {
+    "offset": 472,
+    "id": "6277173e"
+  },
+  "native_inactive_state": "2ca33bdb",
+  "native_semantics_source": "progress_logs/2026-10-22-music-trigger-pass/shared-f11-native/native-contract.json",
+  "provenance": "progress_logs/2026-10-22-story-av-pass/shadow-call/f11-source.json.gz"
+}

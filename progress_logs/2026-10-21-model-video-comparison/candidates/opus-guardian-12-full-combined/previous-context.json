@@ -1,0 +1,202 @@
+{
+  "evidence_status": "Previous chunk model output, not independently verified ground truth. Re-evaluate inferred map IDs and causal explanations against current imagery.",
+  "last_location": {
+    "time_seconds": 1209,
+    "region": "Tower, Vanguard room next to Commander Zavala (inferred from labels; the HUD banner only named Tower Plaza earlier)",
+    "map_bubble": null,
+    "visible_landmarks": [
+      "Character screen open (at 1200: Zavala, the central table, the yellow banner and the stairs)"
+    ],
+    "player_xyz": null,
+    "uncertainty": [
+      "The Tower is not in the mission atlas, so no bubble or XYZ applies.",
+      "The Character screen is still open at the end of the interval."
+    ]
+  },
+  "recent_events": [
+    {
+      "id": "e16",
+      "start_seconds": 1184,
+      "end_seconds": 1186,
+      "kind": "objective",
+      "description": "After Continue, the tracker shows 'A Titan Rises \u2013 New Step!', then step 3, 'Accept the Titan's Cache from Zavala'. The card offers the cache with an armor icon.",
+      "evidence_frames": [
+        1184,
+        1185,
+        1186
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e17",
+      "start_seconds": 1187,
+      "end_seconds": 1188,
+      "kind": "interaction",
+      "description": "The 'TITAN'S FIELD ISSUE' tooltip appears with an Acquire option. It is followed by a reward toast showing +50 glimmer and 'Scoutmail'.",
+      "evidence_frames": [
+        1187,
+        1188
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e18",
+      "start_seconds": 1189,
+      "end_seconds": 1194,
+      "kind": "objective",
+      "description": "A 'NEW QUEST' card offers 'Complete \"The Shadow Thief\" Strike' with Accept/Decline. At 1190 an 'Equip New Armor' tutorial banner appears. At 1191 the card is titled 'VARIATIONS ON A THEME', and the tracker shows 'Legend of the Titan \u2013 New Step!', then 'Early Days: Reach Level 4'.",
+      "evidence_frames": [
+        1189,
+        1190,
+        1191,
+        1192,
+        1194
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "It is unclear whether the player pressed Accept or the quests were granted automatically; no cursor press is visible."
+      ]
+    },
+    {
+      "id": "e19",
+      "start_seconds": 1195,
+      "end_seconds": 1197,
+      "kind": "objective",
+      "description": "A second quest card appears, 'VANGUARD ELITE': complete a Vanguard Weekly Elite bounty in any Rise of Iron Strike playlist.",
+      "evidence_frames": [
+        1195,
+        1196,
+        1197
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e20",
+      "start_seconds": 1198,
+      "end_seconds": 1199,
+      "kind": "menu",
+      "description": "The full Zavala vendor inventory shows Titan armor ranks and 'Stock Refresh 57:29'. The tracker shows 'A Titan Rises \u2013 New Step!', then step 4, 'Equip Armor: equip the new piece of armor you received from Zavala'.",
+      "evidence_frames": [
+        1198,
+        1199
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e21",
+      "start_seconds": 1200,
+      "end_seconds": 1200,
+      "kind": "menu",
+      "description": "The vendor screen is closed and the view returns to the world next to Zavala. The Approach prompt, the 'Equip New Armor' tutorial and the step-4 tracker are visible.",
+      "evidence_frames": [
+        1200
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e22",
+      "start_seconds": 1201,
+      "end_seconds": 1204,
+      "kind": "menu",
+      "description": "The Character screen opens: level 2, light/defense +5, player 'OptimusPrimeDLG'. The tutorial changes to 'move to the indicated armor slot and press A'. The SCOUTMAIL chest armor tooltip (18 defense) shows with an Equip option. By 1204 the character model wears the new chest piece and the tracker shows 'Variations on a Theme \u2013 New Step!'.",
+      "evidence_frames": [
+        1201,
+        1202,
+        1203,
+        1204
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The exact equip press is not captured. It is inferred between 1203 and 1204."
+      ]
+    },
+    {
+      "id": "e23",
+      "start_seconds": 1205,
+      "end_seconds": 1209,
+      "kind": "menu",
+      "description": "The light value rises from +5 to +6, and the tutorial banner disappears. The tracker shows 'Variations on a Theme: 1 Shadow Thief Reloaded \u2013 Complete \"The Shadow Thief\" Strike'. The player browses the Khvostov 7G-02 auto rifle (5 attack) and Generalist Shell tooltips, then scrolls to the lower cosmetic slots.",
+      "evidence_frames": [
+        1205,
+        1206,
+        1207,
+        1208,
+        1209
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The step-4 'A Titan Rises' tracker is no longer shown, but no completion toast for that quest is visible."
+      ]
+    }
+  ],
+  "recent_movement": [
+    {
+      "start_seconds": 1143,
+      "end_seconds": 1159,
+      "description": "Down a crate-lined corridor with walking civilians, through the arch onto the balcony above the Vanguard room.",
+      "region": "Corridor to the Vanguard room",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        1144,
+        1148,
+        1152,
+        1156,
+        1159
+      ],
+      "uncertainty": []
+    },
+    {
+      "start_seconds": 1160,
+      "end_seconds": 1170,
+      "description": "Down into the room, past Ikora at the central table, ending beside Commander Zavala at the far side of the table.",
+      "region": "Vanguard room (inferred from the Ikora Rey and Commander Zavala labels)",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        1160,
+        1163,
+        1166,
+        1169,
+        1170
+      ],
+      "uncertainty": []
+    },
+    {
+      "start_seconds": 1171,
+      "end_seconds": 1209,
+      "description": "Stationary next to Zavala while the vendor and Character menus are open. At 1200 the world view confirms the player is still beside Zavala.",
+      "region": "Vanguard room",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        1172,
+        1200,
+        1209
+      ],
+      "uncertainty": [
+        "The world is hidden by menus except at 1200."
+      ]
+    }
+  ],
+  "unresolved": [
+    "Whether the follow-on quests were accepted by explicit Accept presses or granted automatically.",
+    "Whether 'A Titan Rises' fully completed on equipping Scoutmail; no completion toast was seen.",
+    "Which NPC the 1164 Approach prompt belongs to, Ikora or another.",
+    "Carried forward: what links mission completion to the 'A Titan Rises' quest steps (for example the tv_mission0x_complete records in map -1). Nothing in this interval discriminates."
+  ]
+}

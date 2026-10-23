@@ -1,0 +1,40 @@
+{
+  "production_changes": [],
+  "writer_emissions": 178,
+  "all_emissions_exactly_equal_to_prior": true,
+  "audio_feedback_substantively_equal": true,
+  "possible_audio_bindings": 24,
+  "supported_audio_identities": 25,
+  "frozen_original_replay_inputs": 1242,
+  "original_replay_final_phase": "reach-checkpoint",
+  "full_route_final_phase": "postgame",
+  "final_snapshot_differences": [
+    {
+      "case": "source_full_route_contract",
+      "fields": {
+        "actorCohortRecoveryRequests": {
+          "current": {},
+          "prior": null
+        },
+        "actorAvailability": {
+          "current": {},
+          "prior": null
+        }
+      }
+    },
+    {
+      "case": "original_post_retry_adapter_inputs",
+      "fields": {
+        "actorCohortRecoveryRequests": {
+          "current": {},
+          "prior": null
+        },
+        "actorAvailability": {
+          "current": {},
+          "prior": null
+        }
+      }
+    }
+  ],
+  "limits": "No new runtime improvement claimed; declared full route and native input replay retain separate clock/admission limits."
+}

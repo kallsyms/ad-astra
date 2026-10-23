@@ -1,0 +1,287 @@
+{
+  "evidence_status": "Previous chunk model output, not independently verified ground truth. Re-evaluate inferred map IDs and causal explanations against current imagery.",
+  "last_location": {
+    "time_seconds": 609,
+    "region": "The Divide, Old Russia, just outside the Breach exit tunnel",
+    "map_bubble": 12,
+    "visible_landmarks": [
+      "sphere-topped lattice tower with a red beacon",
+      "raised control building at right (seen 597\u2013600)",
+      "snow-covered ground and derelict tanks",
+      "fading blue-white warp disturbance over the distant skyline at left",
+      "tall antenna mast and a candelabra-like structure at mid-distance"
+    ],
+    "player_xyz": null,
+    "uncertainty": [
+      "map 12 is inferred from where G072/G103/G029 sit near the map-3 exit volumes, not from registration.",
+      "The player is probably near the tunnel mouth within the G029/G030 footprint, but this is not measured."
+    ]
+  },
+  "recent_events": [
+    {
+      "id": "e26",
+      "start_seconds": 587,
+      "end_seconds": 594,
+      "kind": "dialogue_subtitle",
+      "description": "A Ghost subtitle says the Fallen hold this place more firmly than expected, the exit is a little further, and hopefully something is left out there. It stays on screen while the player walks a wet tunnel past a large caged ventilation fan.",
+      "evidence_frames": [
+        587,
+        588,
+        589,
+        590,
+        591,
+        592,
+        593,
+        594
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The text matches catalogued seq_d_o3_20 (3c2f5ed5:5:22). No volume reference was found for its trigger."
+      ]
+    },
+    {
+      "id": "e27",
+      "start_seconds": 588,
+      "end_seconds": 594,
+      "kind": "movement",
+      "description": "The player crosses a drainage tunnel with standing water and flare sticks, goes past or around the big fan (589\u2013593), and heads into a dark concrete tunnel toward daylight (594).",
+      "evidence_frames": [
+        588,
+        589,
+        590,
+        591,
+        592,
+        593,
+        594
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e28",
+      "start_seconds": 594,
+      "end_seconds": 594,
+      "kind": "environment",
+      "description": "The white top-center bar seen since 533 is no longer visible as the player leaves the fan tunnel.",
+      "evidence_frames": [
+        593,
+        594
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The bar may simply have faded rather than been tied to an area boundary."
+      ]
+    },
+    {
+      "id": "e29",
+      "start_seconds": 595,
+      "end_seconds": 602,
+      "kind": "environment",
+      "description": "A location banner reads 'THE DIVIDE' (595) and later 'THE DIVIDE / OLD RUSSIA, EARTH' (597\u2013602) as the player leaves the tunnel into a snowy outdoor area.",
+      "evidence_frames": [
+        595,
+        596,
+        597,
+        598,
+        599,
+        600,
+        601,
+        602
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The banner timing need not match the native bubble or volume boundary."
+      ]
+    },
+    {
+      "id": "e30",
+      "start_seconds": 596,
+      "end_seconds": 603,
+      "kind": "movement",
+      "description": "The player walks out past rusted barrels into snow and looks over a compound with derelict tanks, a raised control building, and a tall lattice tower topped with spheres. A red beacon light sits on the tower.",
+      "evidence_frames": [
+        596,
+        597,
+        598,
+        599,
+        600,
+        601,
+        602,
+        603
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e31",
+      "start_seconds": 597,
+      "end_seconds": 604,
+      "kind": "dialogue_subtitle",
+      "description": "A Ghost subtitle says this was an old Cosmodrome and there must be something they can fly out of here.",
+      "evidence_frames": [
+        597,
+        598,
+        599,
+        600,
+        601,
+        602,
+        603,
+        604
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The text matches catalogued seq_d_o4_30 (3c2f5ed5:5:27)."
+      ]
+    },
+    {
+      "id": "e32",
+      "start_seconds": 604,
+      "end_seconds": 609,
+      "kind": "cinematic",
+      "description": "A red-pink haze and a bright crackling flash appear in the sky at left (604\u2013606), followed by a blue-white swirling warp disturbance (607\u2013608) that fades over the distant skyline (609). The player stays in first person with the HUD visible.",
+      "evidence_frames": [
+        604,
+        605,
+        606,
+        607,
+        608,
+        609
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "Reading this as a Fallen ship warping in is an inference. No ship hull is clearly visible by 609.",
+        "The red haze could be a screen effect rather than an in-world one."
+      ]
+    },
+    {
+      "id": "e33",
+      "start_seconds": 605,
+      "end_seconds": 607,
+      "kind": "dialogue_subtitle",
+      "description": "A Ghost subtitle reads 'Incoming!' during the warp effect.",
+      "evidence_frames": [
+        605,
+        606,
+        607
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The text matches catalogued seq_d_o4_40 (3c2f5ed5:5:28)."
+      ]
+    }
+  ],
+  "recent_movement": [
+    {
+      "start_seconds": 554,
+      "end_seconds": 586,
+      "description": "Onto a ledge overlooking a large red-lit space with a round hole, then into a big hall with teal and orange stripes, girders, white pods, an arched doorway and staircases. Vandals and Dregs are fought here. The player then climbs the stairs.",
+      "region": "The Breach, large striped hall (garage candidate)",
+      "map_bubble": 3,
+      "feature_ids": [
+        "G013",
+        "G010",
+        "G001",
+        "G014",
+        "G081",
+        "G114"
+      ],
+      "controller_ids": [
+        "fc0e45a3:29:117",
+        "fc0e45a3:29:106",
+        "fc0e45a3:29:107"
+      ],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        555,
+        560,
+        562,
+        567,
+        574,
+        576,
+        581,
+        585,
+        586
+      ],
+      "uncertainty": [
+        "G013 tv_garage_fallback (X 389\u2013469, Y -731..-696) and G010 tv_fallen_vandal_spawn (X 425\u2013446, Y -734..-683) are the authored candidates for a large room holding Vandals west of the tripwires. The match uses names and the order of events only.",
+        "G081 ap_ambush_finalroom (map -1, 428, -704, 10) has unresolved scope.",
+        "G014 tv_fallen_vandal_fallback is far to the south (Y -811..-788) and is listed only as a name collision. It is not a location claim."
+      ]
+    },
+    {
+      "start_seconds": 587,
+      "end_seconds": 594,
+      "description": "Through a dim grated pipe space into a wet drainage tunnel with flares, past a large caged ventilation fan, and into a dark concrete tunnel toward daylight.",
+      "region": "Breach exit tunnel",
+      "map_bubble": 3,
+      "feature_ids": [
+        "G015",
+        "G095"
+      ],
+      "controller_ids": [
+        "fc0e45a3:29:119",
+        "3c2f5ed5:29:50"
+      ],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        587,
+        589,
+        591,
+        593,
+        594
+      ],
+      "uncertainty": [
+        "G015 tv_exit (X 401\u2013421, Y -691..-681) and G095 tv_trans_graveyard (X 379\u2013405, Y -686..-671) sit at the northwest edge of map 3, toward the map-12 graveyard volumes. The tunnel would plausibly lie between them, but this is not registered."
+      ]
+    },
+    {
+      "start_seconds": 595,
+      "end_seconds": 609,
+      "description": "Out of the tunnel mouth, past barrels into a snowy compound with derelict tanks, a raised control building and the sphere-topped lattice tower. The player looks up at the tower and at the warp effect in the sky.",
+      "region": "The Divide, Old Russia (HUD banner)",
+      "map_bubble": 12,
+      "feature_ids": [
+        "G072",
+        "G103",
+        "G096",
+        "G029",
+        "G030"
+      ],
+      "controller_ids": [
+        "992bb471:29:38",
+        "3c2f5ed5:29:51",
+        "9243dffb:29:23",
+        "9243dffb:29:24"
+      ],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        595,
+        596,
+        597,
+        600,
+        602,
+        605,
+        607,
+        609
+      ],
+      "uncertainty": [
+        "G072 obj_goto_graveyard trigger volume and G103 tv_graveyard_reveal share a footprint (X 346\u2013367, Y -662..-643). G096 tv_ghost_scan overlaps it. That spot is just west of G095 and fits a tunnel mouth, but this is not registered.",
+        "G029 tv_ketch_cue and G030 tv_ketch (X 264\u2013392, Y -716..-576) cover the same general area and are candidates for the 'Incoming!' arrival.",
+        "map 12 is inferred from proximity between volumes, not from the banner."
+      ]
+    }
+  ],
+  "unresolved": [
+    "What the white top-center HUD bar (533\u2013593) is, and why it disappears around 594.",
+    "Whether the Dreg at 520 came out of the floor grate (G123/G124) or was already present.",
+    "What caused the explosions and flashes at 532, 541, 542, 563 and 565: tripmines, grenades or enemy abilities.",
+    "Whether every enemy in the hall group (560\u2013585) was killed before the player left.",
+    "What starts seq_d_o3_20 ('tighter hold'), since no volume reference was found.",
+    "Whether 'Incoming!' and the warp effect come from the pt_ketch_cue/pt_ketch volumes or a sequence chain, and what arrives, since no ship is visible by 609.",
+    "Whether G084/G083/G085 (_nux variants) or the base G094/G005/G004 volumes are active in this playthrough phase.",
+    "Whether the Preacher Mk. 20 is the shotgun-like weapon used from 509 on (likely, but not shown in a menu)."
+  ]
+}

@@ -1,0 +1,24 @@
+import pathlib,subprocess,os,json,hashlib,shutil
+p=pathlib.Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/buried-exclusion-eye-recovery');source=pathlib.Path('/tmp/d1-story-av-20261022/buried-exclusion-eye-recovery/source');baseline=p/'accepted-intake-source';candidate=p/'candidate-source';candidate.mkdir(exist_ok=True)
+assert not (source/'source').exists()
+rows=[]
+for f in baseline.rglob('*'):
+ if not f.is_file():continue
+ rel=f.relative_to(baseline);dst=candidate/rel;dst.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(source/rel,dst)
+ rows.append(dict(path=str(rel),intake_sha256=hashlib.sha256(f.read_bytes()).hexdigest(),candidate_sha256=hashlib.sha256(dst.read_bytes()).hexdigest()))
+assert len(rows)==9
+(p/'intake-source-hashes-v2.json').write_text(json.dumps(dict(immutable_source_base='/tmp/d1-story-av-20261022/integration-25/source',files=rows,quarantine='All earlier generic unique-actor-recovery tree/logs unaccepted and not used as passing evidence; this independent source reconstructed after root quarantine',new_source_no_nested_source=True),indent=2)+'\n')
+env=dict(os.environ,GOMAXPROCS='4',GOCACHE='/home/nickgregory/.cache/go-build',GOTMPDIR='/tmp/d1-story-av-20261022/buried-exclusion-eye-recovery/go-tmp')
+try:
+ for f in baseline.rglob('*'):
+  if f.is_file():shutil.copy2(f,source/f.relative_to(baseline))
+ cmd=['go','test','-json','./v2/internal/bap','-run','^TestBuriedExclusionEyeRequiredActorRecoveryNativeObserver$','-count=1']
+ with open(p/'clean-intake-repro-v2.tests.jsonl','w') as out:result=subprocess.run(cmd,cwd=source,env=env,stdout=out,stderr=subprocess.STDOUT)
+ rows=[json.loads(l) for l in open(p/'clean-intake-repro-v2.tests.jsonl') if l.startswith('{')]
+ failed=[r['Test'] for r in rows if r.get('Action')=='fail' and r.get('Test')];passed=[r['Test'] for r in rows if r.get('Action')=='pass' and r.get('Test')]
+ assert result.returncode!=0 and len([s for s in failed if s.endswith('retired=true')])==3 and len([s for s in passed if s.endswith('retired=false')])==3,(failed,passed)
+ (p/'clean-intake-repro-v2.json').write_text(json.dumps(dict(command=cmd,expected_unavailable_actor_failures=failed,live_native_terminal_controls=passed),indent=2)+'\n')
+ print(json.dumps({'intake_failures':failed,'live_controls':passed}))
+finally:
+ for f in candidate.rglob('*'):
+  if f.is_file():shutil.copy2(f,source/f.relative_to(candidate))

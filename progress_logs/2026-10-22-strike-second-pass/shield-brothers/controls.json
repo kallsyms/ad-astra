@@ -1,0 +1,60 @@
+{
+  "format_version": 1,
+  "controls": [
+    {
+      "name": "old-checkpoint-f11",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/game",
+        "-run",
+        "^TestShieldBrothersMusicRequiresFirstRevealAndRestoresEarnedTankRetry$",
+        "-count=1",
+        "-v"
+      ],
+      "status": "expected failure",
+      "expected": "earned tank checkpoint did not restore",
+      "exit_code": 1,
+      "source": "v2/internal/game/scripts/shield_brothers.js",
+      "candidate_sha256": "0b4e1c9adf32645988c5b4bb20c4b383d8b4e939466b148bbe41e22f2a0acbd0",
+      "control_sha256": "7bbfab4d5a9b1fd63132c691ff112d3b246bb6e43d6f7ddf5e221c06f7c7e3fa"
+    },
+    {
+      "name": "old-support-restart",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestShieldBrothers(SecondPassSupportSurvivorsKeepPublishedLives|AudioRuntimeDriver)$",
+        "-count=1",
+        "-v"
+      ],
+      "status": "expected failure",
+      "expected": "ordinary arena return recreated living support",
+      "exit_code": 1,
+      "source": "v2/internal/bap/shield_brothers_population.go",
+      "candidate_sha256": "7cda4e784a714aebbff8f3b1680b8dfc42a7f047cc2237dcd374b9a17eca9d4a",
+      "control_sha256": "b6cce919426d311b6d74eedac37dd9774e962fc8b7615a830635f15806151656"
+    },
+    {
+      "name": "misordered-brother-f11",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestShieldBrothers(MusicRegisteredEarnedStagesAndWire|AudioRuntimeDriver)$",
+        "-count=1",
+        "-v"
+      ],
+      "status": "expected failure",
+      "expected": "wrong retained music selection",
+      "exit_code": 1,
+      "source": "v2/internal/bap/shield_brothers.go",
+      "candidate_sha256": "f3b736b21df509be1c9e579db0135d0a972f9f816b613f8a8900324f37656361",
+      "control_sha256": "e8245f7bd8d5d0294669589876ca7a1738cdcc5b5b4a219e18c63880808ddba2"
+    }
+  ],
+  "restoration": "Each mutation restored exact pre-control bytes in finally; final focused/build runs are separate"
+}

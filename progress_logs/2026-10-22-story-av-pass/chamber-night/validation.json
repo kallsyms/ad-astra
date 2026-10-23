@@ -1,0 +1,113 @@
+{
+  "status": "ready_for_parent_review_offline",
+  "activity": 177,
+  "variant": "ordinary",
+  "source_manifest": "source-hashes.json",
+  "source_manifest_sha256": "da246376cf764d20ae9a50900ce1ac98424993db59926b30064702511d92139b",
+  "source_paths": 34,
+  "remote_source_comparison": "source-comparison.json",
+  "tests": {
+    "final_trial": "final-focused-v3",
+    "cases": 224,
+    "top_level": 57,
+    "all_pass": true,
+    "packages": [
+      "v2/internal/bap",
+      "v2/internal/game"
+    ],
+    "results": "test-results.json.gz",
+    "prior_green": [
+      {
+        "trial": "focused-av-v8",
+        "cases": 67,
+        "top_level": 16
+      },
+      {
+        "trial": "final-focused-v2",
+        "cases": 221,
+        "top_level": 56
+      }
+    ],
+    "quality": [
+      "gofmt on all pinned Go files clean",
+      "Scoped git diff --check clean",
+      "All report JSON parses",
+      "Source fixture insertion preserves every prior row and its serialized bytes"
+    ]
+  },
+  "independent_audio": {
+    "ledger": "audio-ledger.json.gz",
+    "ledger_sha256": "d07d2ff2590403636ea85516b88cadf8cf91bc38d94867df116bfac514d1f436",
+    "coverage": "covered-controllers.json",
+    "coverage_sha256": "50199c2c7f06dd4d930487dabbf94bf36aa1eb7e424e30fb910998a9e291582d",
+    "coverage_count": 24,
+    "reviewed_decisions": 17,
+    "all_observations": 260,
+    "weak_unscored": 243,
+    "before_reevaluation_identical": true,
+    "same12steps_and_indices": true,
+    "before_runtime": "before.json",
+    "after_runtime": "after-final.json",
+    "before": {
+      "not_scored_identity_unresolved": 243,
+      "missing_compatible_controller_output": 10,
+      "possible_binding_emitted_unresolved_action_role": 4,
+      "compatible_controller_emitted": 3
+    },
+    "after": {
+      "not_scored_identity_unresolved": 243,
+      "compatible_controller_emitted": 13,
+      "possible_binding_emitted_unresolved_action_role": 4
+    },
+    "removal_control": {
+      "not_scored_identity_unresolved": 243,
+      "compatible_controller_emitted": 12,
+      "possible_binding_emitted_unresolved_action_role": 4,
+      "missing_compatible_controller_output": 1
+    },
+    "timing": "unregistered, not audibly graded",
+    "music": "Four findings remain unresolved because action role and native eligibility are not graded; source branch, event policy and actual writer lifecycle are assessed separately."
+  },
+  "controls": {
+    "receipt": "controls.json",
+    "raw_log_hash": "control-log-hash.json",
+    "voice": "RemoveVO15 \u219212compatible/1missing; final13/0",
+    "constructor": "Disabledbaseline monitor fails actualencodedF29; enabledfinal passes",
+    "published_authority": "Removing the published lookup fails retirement, new-generation and prepared-only assertions (unwritten generation2); unrelated pending authority remains accepted.",
+    "music": "Prematuremusic at ritualentry fails actualcoldmarker assertion beforethreeWitches",
+    "source_restored_exact": true,
+    "final_publication_guard": "Addedaftercontroltrial; actualunpublished/withdrawnregisterednegatives and restoredpositive pass finalv3, no otheraudits expanded"
+  },
+  "lifecycle": [
+    "All3 distinctWitches requireactualpublishedlive/terminal/newerretired-zero; rejectedserial cannotupgrade",
+    "Both fullnativeTelthorterminal/quotaorders; correctsamegeneration, duplicateandfuture negatives",
+    "RealResume+VMreopen+freshStarted retains currentWitch, partialwave, approachsurvivor generation/seed/musicage",
+    "Coldlegacyearnedbossallocates; missingnewfields do notearn historicalfiniteVO",
+    "UnpairedTelthorquota+observerrestart replacesonlyboss once; supportsurvivorsandearnedclearsretained; oldgeneration/stalereportingsocketrejected",
+    "CompletionzerosdemandwithoutRestart/generation/seedreplacement; optionaladds do notblockGhost/rewards",
+    "Pending/cancelledwipe keepsmusic; committedretry/departure ownssecondary; capturedstartupPlaying+25 retained"
+  ],
+  "shared_lease_receipt": "shared-quest-after-quota-validation.json",
+  "insertion_receipt": "insertion-receipt.json",
+  "catalog_correction": "source-catalog-addendum.json",
+  "extra_tracked_fixtures_beyond_minimal_Go_tree": [
+    "captures/rpcs3/analysis/20261007-crota-review/crota-terminal-kill-feedback.jsonl"
+  ],
+  "failed_trials": "Preserved in test-results.json.gz and NAS logs: initial fixture compilation/admission premises; ignored appended trigger enables; wrong hardcoded boss index; retained refresh mistaken for new finite VO; original quota-first stall; pending statistics ingress boundary; six serving-catalog lookup failures. None count as acceptance.",
+  "resource_policy": {
+    "source": "/tmp/d1-story-av-20261022/chamber-night/source",
+    "assets": "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/chamber-night",
+    "media": "/mnt/nas/srv/tmp/d1-story-av-20261022/media/chamber-night",
+    "GOCACHE": "/home/nickgregory/.cache/go-build",
+    "GOTMPDIR": "/tmp/d1-story-av-20261022/chamber-night/go-tmp",
+    "bulk_local_download_or_build": false
+  },
+  "remaining_limits": [
+    "Original per-group activation/census and native f385:F55:36 eligibility remain unrecovered; the approved policy is a qualified reconstruction.",
+    "Synthetic intro publication is2ticks after Playing, so helper-to-landing is23ticks versus captured25; actual Playing-to-landing is25. The shared helper is unchanged.",
+    "Captured empty6 at+10ticks and weak VO11/13/21 remain explicit gaps; unmatched audio does not prove absence.",
+    "Both full recordings have build/platform limits and unregistered native clocks.",
+    "No new physical emulator/console validation; October12 native completion remains evidence for its older source."
+  ],
+  "no_rpcs3_commit_push": true
+}

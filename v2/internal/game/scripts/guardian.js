@@ -35,6 +35,21 @@
             MissionCommon.resumeSquad(group(i), "completedBeforeInterruption");
         }
     });
+    // The common quota consumer owns generation/sparse-counter semantics.
+    // Exhaustion earns presentation or a next cohort, never personal kill credit.
+    ctx.on("guardian.quota", function (event) {
+        if (ctx.state.encounterInterrupted ||
+            (ctx.state.phase !== "loading" && ctx.state.phase !== "dock_combat")) return;
+        var effects = {"first-vandal":"corridor-quota-finished", "dock-initial":"dock-initial-quota-finished"};
+        var effect = effects[event.name];
+        if (!effect) return;
+        if (!ctx.state.quotaGroups) ctx.state.quotaGroups = {};
+        var squad = ctx.state.quotaGroups[event.name];
+        if (!squad) squad = ctx.state.quotaGroups[event.name] = {};
+        if (squad.emitted || !MissionCommon.observeQuotaClear(squad, event)) return;
+        squad.emitted = true;
+        ctx.emit("guardian.effect", {id:effect});
+    });
     ctx.on("guardian.boss.started", function () {
         if (ctx.state.phase === "loading") ctx.state.phase = "dock_combat";
     });

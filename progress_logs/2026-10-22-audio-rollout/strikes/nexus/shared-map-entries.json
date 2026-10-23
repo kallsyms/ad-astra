@@ -1,0 +1,173 @@
+{
+  "format_version": 1,
+  "catalog": "nexus",
+  "map_entries": [
+    {
+      "cue": "dig-site",
+      "registry": "a8608b10",
+      "sequence": "md_s1_m2_d010"
+    },
+    {
+      "cue": "overlook",
+      "registry": "a8608b10",
+      "sequence": "md_s1_m3_d010_trigger._dialog_sequence"
+    }
+  ],
+  "source_fixture_rows": [
+    {
+      "catalog": "nexus",
+      "cue": "dig-site",
+      "registry": "a8608b10",
+      "family": 5,
+      "index": 9,
+      "name": "md_s1_m2_d010",
+      "authority_schema": "808029a1",
+      "config_tag": "80fec461",
+      "config_sha256": "9a51d8f4ea7f4011c1324cde4457418a152f6cdca8e01d74d1a2c1ee3ebcaa61",
+      "component_offset": 404,
+      "sequence_resource": "80fe1ef4",
+      "duration_seconds": 8.013999938964844,
+      "mode": 2,
+      "source_scene_indices": [
+        0,
+        8,
+        16,
+        24,
+        32,
+        40,
+        48,
+        56,
+        64,
+        72,
+        80,
+        88,
+        96,
+        104,
+        120,
+        128,
+        136,
+        144,
+        160,
+        168,
+        176,
+        184,
+        192,
+        200,
+        208,
+        216,
+        224
+      ],
+      "events": [
+        {
+          "index": 0,
+          "offset": 1144,
+          "schema": "808007aa",
+          "delay_seconds": [
+            0.0,
+            0.0
+          ],
+          "duration_seconds": [
+            8.013999938964844,
+            8.013999938964844
+          ],
+          "component": "80fe1f00",
+          "namespace": "one_shots",
+          "audio": [
+            {
+              "role": "primary",
+              "audio_resource": "80fe1f0a",
+              "string_bank": "80fe1f0e",
+              "string_hash": "72bd2a59",
+              "text_sha256": "03fea0c7e0a77870ff293eac6f1c5dee07b00e79c44e6a9e133a4b5f0765c043"
+            }
+          ]
+        }
+      ],
+      "provenance": {
+        "bundle": "progress_logs/2026-10-22-audio-rollout/assets/strikes/nexus/mission-bundle.json.gz",
+        "bank_review": "progress_logs/2026-10-22-audio-rollout/strikes/nexus/bank-review.json",
+        "positive_reference": "77019973.wav",
+        "source_recording": "ZkvKLTZVClw",
+        "predicate_limit": "First earned Dig Site admission is a reconstruction; exact retail producer remains unresolved."
+      }
+    },
+    {
+      "catalog": "nexus",
+      "cue": "overlook",
+      "registry": "a8608b10",
+      "family": 5,
+      "index": 11,
+      "name": "md_s1_m3_d010_trigger._dialog_sequence",
+      "authority_schema": "808029a1",
+      "config_tag": "80fec463",
+      "config_sha256": "ea5e636b6ebea77c16f92069ba5ecd025b8692f97450f9e0da8db6f5594b743e",
+      "component_offset": 404,
+      "sequence_resource": "80fe1ef5",
+      "duration_seconds": 4.8470001220703125,
+      "mode": 0,
+      "source_scene_indices": [
+        0,
+        8,
+        16,
+        24,
+        32,
+        40,
+        48,
+        56,
+        64,
+        72,
+        80,
+        88,
+        96,
+        104,
+        120,
+        128,
+        136,
+        144,
+        160,
+        168,
+        176,
+        184,
+        192,
+        200,
+        208,
+        216,
+        224
+      ],
+      "events": [
+        {
+          "index": 0,
+          "offset": 1144,
+          "schema": "808007aa",
+          "delay_seconds": [
+            0.0,
+            0.0
+          ],
+          "duration_seconds": [
+            4.8470001220703125,
+            4.8470001220703125
+          ],
+          "component": "80fe1f01",
+          "namespace": "one_shots",
+          "audio": [
+            {
+              "role": "primary",
+              "audio_resource": "80fe1f0b",
+              "string_bank": "80fe1f0e",
+              "string_hash": "37f2a5d6",
+              "text_sha256": "02761fe44e603943047a892585bdb43a5b3a639a51cb5184e5f4ca197c2a0171"
+            }
+          ]
+        }
+      ],
+      "provenance": {
+        "bundle": "progress_logs/2026-10-22-audio-rollout/assets/strikes/nexus/mission-bundle.json.gz",
+        "bank_review": "progress_logs/2026-10-22-audio-rollout/strikes/nexus/bank-review.json",
+        "positive_reference": "621546504.wav",
+        "source_recording": "ZkvKLTZVClw",
+        "predicate_limit": "Authored F29:12 player trigger shares md_s1_m3_d010_trigger path with this controller. Native serving producer uses the accepted owned trigger incident."
+      }
+    }
+  ],
+  "implementation_context": "Add two missing narration cues only. Existing cues retained; no script music changes without qualified event/state predicate."
+}

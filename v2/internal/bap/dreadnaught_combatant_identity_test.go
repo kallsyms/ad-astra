@@ -215,15 +215,15 @@ func TestSunlessWardenQuestIdentitiesMatchRawNativeInitializers(t *testing.T) {
 			generation := uint32(4)
 			demand := []int16{1}
 			authority := map[StorySensorKey]missionSensorState{key: SquadSensorState{Generation: &generation, DesiredMemberCounts: &demand}}
-			admitted, gotGeneration, found := authoredStrikeQuestCombatant(crypts, authority, identity)
+			admitted, gotGeneration, found := authoredStrikeQuestCombatant(crypts, authority, nil, identity)
 			if !found || admitted.ID != binding.ID || gotGeneration != generation {
 				t.Fatal("native Warden terminal did not resolve the admitted current squad")
 			}
-			if _, _, found := authoredStrikeQuestCombatant(crypts, authority, otherRole); found {
+			if _, _, found := authoredStrikeQuestCombatant(crypts, authority, nil, otherRole); found {
 				t.Fatal("distinct initializer+14 role admitted as a Warden terminal")
 			}
 			demand[0] = 0
-			if _, _, found := authoredStrikeQuestCombatant(crypts, authority, identity); found {
+			if _, _, found := authoredStrikeQuestCombatant(crypts, authority, nil, identity); found {
 				t.Fatal("retired Warden admitted a new terminal")
 			}
 		}

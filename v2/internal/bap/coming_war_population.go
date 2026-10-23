@@ -19,12 +19,58 @@ var comingWarEncounters = map[string]missionEncounter{
 		{"hall_phalanx_squad02", 8, 5, []int16{1}},
 		{"hall_psion_squad", 9, 6, []int16{3}},
 	}},
-	"airfield": {0, comingWarAirfield, "mission_darksnow_airfield_objective", []missionEncounterGroup{
+	// Each outdoor cohort is earned by its own source F29 spawn volume.
+	// AI selectors and attachment rows are authored; counts remain normal-mode
+	// reconstruction. In particular, candidate alternatives are not quotas.
+	"airfield": {0, comingWarAirfield, "mission_darksnow_airfield_objective", nil},
+	"airfield-upper": {0, comingWarAirfield, "mission_darksnow_airfield_objective", []missionEncounterGroup{
+		{"upper_phalanx_squad", 10, 9, []int16{1}},
+	}},
+	"airfield-elevator": {0, comingWarAirfield, "mission_darksnow_airfield_objective", []missionEncounterGroup{
 		{"elevator_psion_squad01", 1, 0, []int16{2}},
 		{"elevator_phalanx_squad01", 1, 0, []int16{1}},
+	}},
+	"airfield-bridge": {0, comingWarAirfield, "mission_darksnow_airfield_objective", []missionEncounterGroup{
 		{"lower_bridge_psion_squad01", 6, 5, []int16{3}},
 		{"lower_bridge_phalanx_squad01", 6, 5, []int16{1}},
 	}},
+	"airfield-exfil": {0, comingWarAirfield, "mission_darksnow_airfield_objective", []missionEncounterGroup{
+		{"bridge_anchor_squad", 9, 8, []int16{1}},
+		{"upper_bridge_phalanx_squad01", 7, 6, []int16{1}},
+	}},
+}
+
+var comingWarAirfieldWaves = []string{"upper", "elevator", "bridge", "exfil"}
+
+// Restoring earned intent keeps native cohort generations and retired clears.
+// A committed wipe instead retires every outdoor cohort before fresh volume
+// crossings earn their next generations. Neither path adds an objective gate.
+func comingWarAirfieldRecovery(state map[string]any, reset bool) ([]storySensorCommand, error) {
+	waves, _ := state["airfieldWaves"].(map[string]any)
+	clears, _ := state["airfieldClears"].(map[string]any)
+	var commands []storySensorCommand
+	for _, name := range comingWarAirfieldWaves {
+		if !reset && waves[name] != true {
+			continue
+		}
+		encounter := comingWarEncounters["airfield-"+name]
+		for _, group := range encounter.Groups {
+			single := encounter
+			single.Groups = []missionEncounterGroup{group}
+			batch, err := missionEncounterCommands("coming-war", single, reset || clears[group.Name] == true)
+			if err != nil {
+				return nil, err
+			}
+			for index := range batch {
+				batch[index].Restart = reset
+				if !reset && clears[group.Name] != true && batch[index].Family == 1 {
+					batch[index].ResumeAllocation = true
+				}
+			}
+			commands = append(commands, batch...)
+		}
+	}
+	return commands, nil
 }
 
 func comingWarPopulation(effect string) ([]storySensorCommand, error) {

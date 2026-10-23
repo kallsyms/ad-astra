@@ -110,12 +110,19 @@ func eyeGateLordSpec() authoredStrikeSpec {
 				authoredStrikeBinding{ID: "top-stairs", Registry: gateLordMission, Name: "phase_northern_tides_ascend_steps.pt_top_stairs", Family: 29},
 				authoredStrikeBinding{ID: "pillar", Registry: gateLordMission, Name: "phase_northern_tides_boss.pf_boss_pillar.pm_volume", Family: 28})
 		}
+		for _, trigger := range gateLordPresentationTriggers {
+			for _, mapBubble := range trigger.Maps {
+				if route.Map == mapBubble {
+					scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: trigger.ID, Registry: gateLordNarrative, Name: trigger.Name, Family: 29})
+				}
+			}
+		}
 		scenes = append(scenes, scene)
 	}
 	return authoredStrikeSpec{Catalog: "eye-of-a-gate-lord", Definition: game.EyeGateLordDefinition,
 		ResultsPhaseIndex: 4, Scenes: scenes,
 		ActorCohorts: []authoredStrikeActorCohort{{ID: "transfer-gates", Scene: "campus",
-			Actors: []string{"gate-pocket", "gate-01", "gate-02", "gate-03", "gate-05", "gate-06"}, TerminalClass: authoredStrikeActorCohortGateObject}},
+			Actors: []string{"gate-pocket", "gate-01", "gate-02", "gate-03", "gate-05", "gate-06"}, TerminalClass: authoredStrikeActorCohortGateObject, RecoverCancelledCheckpoint: true}},
 		Initialize: venusMarsPresentationInitializer(0x3854b365, gateLordInitialize), Effects: gateLordEffects}
 }
 
@@ -240,6 +247,9 @@ func gateLordApplyCheckpointSpawn(life *ActivityLifetimeState, state map[string]
 }
 
 func gateLordEffects(command game.Command, state map[string]any) ([]storySensorCommand, error) {
+	if commands, handled := gateLordAudioCommands(command, state); handled {
+		return commands, nil
+	}
 	if commands, handled, err := venusMarsPresentationCommands(0x3854b365, command); handled {
 		return commands, err
 	}

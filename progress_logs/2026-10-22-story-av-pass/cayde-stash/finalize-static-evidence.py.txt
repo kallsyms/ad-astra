@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""Reproduce bounded final source disposition and geometry from retained inputs.
+
+Run on a3950x with PYTHONPATH pointing at the accepted repository tools. Does
+not infer retail counts from candidate-array lengths or edit frozen audio data.
+"""
+import collections
+import gzip
+import hashlib
+import json
+from pathlib import Path
+
+from package_trigger_volumes import parse_volumes
+from verify_package_tag_blocks import verify
+
+ROOT = Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/cayde-stash')
+OLD = Path('/home/nickgregory/d1-cayde-stash-static-20261011-dread')
+SCOPE = {'4a0f2dd9': 'blast', '73410941': 'lair', '9d6d5f70': 'spire'}
+USED = {
+    '4a0f2dd9': set('initial_fallen_squad01 initial_fallen_squad02 initial_taken_squad01 initial_taken_squad02'.split()),
+    '73410941': set('sniper_left_squad sniper_back_squad psion_right_squad psion_left_squad anchor_left_squad anchor_right_squad'.split()),
+    '9d6d5f70': set('elevator_squad sniper_ambush_squad01 sniper_ambush_squad02 lower_ambush_squad taken_mid_squad01 taken_mid_squad02 sniper_mid_lower_squad sniper_mid_upper_squad anchor_mid_squad fallen_mid_squad fallen_ring_squad01 fallen_ring_squad02 sniper_ring_squad phalanx_ring_squad01 lift_squad boss_squad boss_squad__boss psion_boss_squad01 psion_boss_squad02 psion_boss_squad03'.split()),
+}
+
+
+def write(name, value):
+    path = ROOT / name
+    payload = (json.dumps(value, indent=2) + '\n').encode()
+    path.write_bytes(gzip.compress(payload, mtime=0) if path.suffix == '.gz' else payload)
+
+
+graph = json.loads((OLD / 'encounter.json').read_text())
+inventory = json.loads(gzip.decompress((ROOT / 'group-inventory-intake.json.gz').read_bytes()))
+for row in inventory['controllers']:
+    registry, name = row['key'], row['name']
+    row['source_scope'] = SCOPE.get(registry, 'other_catalogue_object')
+    if registry not in SCOPE:
+        row['disposition'] = 'outside_assigned_mission_owner'
+        row['reason'] = 'Retained complete catalogue evidence; no mission_elevator placement/AI ownership established for this object.'
+    elif name in USED[registry]:
+        row['disposition'] = 'used'
+        row['reason'] = 'Ground cohort or existing fixed Echo parent/actor; finite normal-route count and event policy are reconstructed independently of source candidate alternatives.'
+    elif name in {'dropship_fallen_squad', 'skiff_squad', 'skiff_squad__pilot'}:
+        row['disposition'] = 'unresolved_transport'
+        row['reason'] = 'Transport/pilot candidates. No passenger allocation or route timing proved; not emitted as a ground kill wave.'
+    elif registry == '4a0f2dd9' and 'blight' in name:
+        row['disposition'] = 'unresolved_native_blight'
+        row['reason'] = 'Blight object/anchor dependency; ordinary route visibly contains blights but no safe object/squad lifecycle join established in this pass.'
+    else:
+        row['disposition'] = 'unresolved_optional_or_alternate'
+        row['reason'] = 'Additional source placement/AI alternative lacks independent ordinary-route member/arrival attribution; not merged into the nearest observed fight.'
+inventory['scope_counts'] = dict(collections.Counter(row['source_scope'] for row in inventory['controllers']))
+inventory['disposition_counts'] = dict(collections.Counter(row['disposition'] for row in inventory['controllers']))
+inventory['limits'] = ['Finite counts are best-effort normal-route policy; authored alternatives and placement point counts are not quotas.', 'Outside-owner objects can include ambient/public/other mission content; their exact activation is not classified by absence in these two videos.']
+write('group-inventory-final.json.gz', inventory)
+write('mission-squad-spatial-final.json.gz', {'controllers': [row for row in inventory['controllers'] if row['key'] in SCOPE]})
+
+tags = {row['config_tag'] for row in inventory['controllers'] if row['key'] in SCOPE}
+tags.update(['80cc0e6c', '80cc0e87', '80cc0e6f', '80cc0e70', '80cc0e72', '80cc0e73', '80cc1155', '80cc11ac', '80cc1290', '80cc12e0'])
+volumes = []
+for tag in ['80cc1270', '80cc0e71', '80cc1291', '80cc1154', '80cc11ab']:
+    path = next((OLD / 'tags').glob(tag + '_*.bin'))
+    blob = path.read_bytes()
+    volumes.append({'tag': tag, 'sha256': hashlib.sha256(blob).hexdigest(), 'volumes': parse_volumes(blob)})
+    tags.add(tag)
+write('authored-volumes-final.json', {'format_version': 1, 'sources': volumes, 'scope': 'Authored geometry, not safe landings or native predicate admission.'})
+write('source-final-request.json', sorted(tags))
+write('source-final-integrity.json', verify(Path('/home/nickgregory/d1-nexus-population-20261016/packages'), sorted(tags)))
+definitions = {tag: graph['definitions'][tag] for tag in ['80cc0e6f', '80cc0e70', '80cc0e72', '80cc0e73', '80cc1155', '80cc11ac']}
+write('route-ai-source-final.json.gz', {'definitions': definitions})
+native = []
+for controller in graph['controllers']:
+    if controller['key'] == '9d6d5f70' and controller['variant'] in (6, 40):
+        path = next((OLD / 'tags').glob(controller['config_tag'] + '_*.bin'))
+        native.append({'controller': controller, 'definition': graph['definitions'][controller['config_tag']],
+                       'raw_hex': path.read_bytes().hex()})
+write('native-presentation-owner-review.json', {'controllers': native,
+    'limits': ['F40 binds the Echo actor; no direct narrative-registry reference is present in its raw config.',
+               'F5:24 includes unresolved component80aad783. Activating global F5 without resolving actor/performance/spatial ownership could duplicate or detach native speech.',
+               'The cinematic named dummy is not evidence of loading-flight VO ownership.']})
+print(json.dumps({'groups': inventory['scope_counts'], 'dispositions': inventory['disposition_counts'], 'volumes': sum(len(row['volumes']) for row in volumes), 'tags': len(tags)}))

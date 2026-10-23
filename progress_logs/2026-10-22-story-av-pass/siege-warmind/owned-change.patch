@@ -1,0 +1,1114 @@
+diff --git a/notes/siege-of-the-warmind-mission.md b/notes/siege-of-the-warmind-mission.md
+index 7ccd10a8..b6ff0bad 100644
+--- a/notes/siege-of-the-warmind-mission.md
++++ b/notes/siege-of-the-warmind-mission.md
+@@ -8,6 +8,19 @@ level12 remains unchanged. Initial Steppes56/default player group `2ea8fb98`
+ reuses a qualified starting approach before Mothyards48; this extra approach is
+ reconstructed, and no original206 startup capture is known.
+ 
++The [October22 combined offline review](../progress_logs/2026-10-22-story-av-pass/siege-warmind/README.md)
++adds inferred once-only landing, bunker music-warning and Vault Hive-warning
++producers while preserving existing dialogue and native sequence delays. The
++Rasputin score retains allowed mask7 through the bunker/hall, then31 at the earned
++console; native spatial predicates and null core branches remain client-owned.
++Observer replacement retains living F1/F2 generations and music age. An
++acknowledged current-generation retired unique actor without an earned terminal
++is refought only after its observation proof is invalidated; this awards no kill.
++Actual writer, failed-publication, cancellation, retry and new-primary controls
++are offline evidence, preserving the earlier native acceptance above. The two
++full2014 references show hard-mode enemies; finite counts, exact callbacks,
++remaining source alternatives and audible ordinary1.24 parity are not proved.
++
+ The [normal composition](../captures/rpcs3/analysis/20261011-siege-warmind-normal-composition/receipt.json)
+ pins source `790c716d`, server `5776f52d` and 60 distinct focused cases with two
+ semantic controls. The four two-category population widths are corrected.
+diff --git a/v2/internal/bap/siege_of_the_warmind.go b/v2/internal/bap/siege_of_the_warmind.go
+index 2c79966a..c28a3e43 100644
+--- a/v2/internal/bap/siege_of_the_warmind.go
++++ b/v2/internal/bap/siege_of_the_warmind.go
+@@ -171,6 +171,12 @@ func siegeOfTheWarmindObjective(id string) ([]storySensorCommand, error) {
+ }
+ 
+ func siegeOfTheWarmindEffects(command game.Command, snapshot map[string]any) ([]storySensorCommand, error) {
++	if command.Type == "encounter.activate" && (command.Objective == "recover-omnigul" || command.Objective == "recover-might") {
++		return siegeOfTheWarmindRecoverActor(command.Objective[len("recover-"):], snapshot)
++	}
++	if command.Type == "encounter.activate" && (command.Objective == "music-state" || command.Objective == "music-stop") {
++		return siegeOfTheWarmindMusicCommands(snapshot, command.Objective == "music-stop"), nil
++	}
+ 	if commands, handled := earthMoonPresentationCommands("siege-warmind", command); handled {
+ 		return commands, nil
+ 	}
+diff --git a/v2/internal/bap/siege_of_the_warmind_population.go b/v2/internal/bap/siege_of_the_warmind_population.go
+index c16dc46b..26665c7a 100644
+--- a/v2/internal/bap/siege_of_the_warmind_population.go
++++ b/v2/internal/bap/siege_of_the_warmind_population.go
+@@ -71,12 +71,17 @@ func siegeOfTheWarmindCohorts(id string, snapshot map[string]any, retire bool) (
+ 		if err != nil {
+ 			return nil, err
+ 		}
++		if !retire && state["cleared"] != true {
++			for i := range batch {
++				batch[i].Restart, batch[i].ResumeAllocation = false, true
++			}
++		}
+ 		commands = append(commands, batch...)
+ 	}
+ 	return commands, nil
+ }
+ 
+-func siegeOfTheWarmindFixed(id string, retire bool) ([]storySensorCommand, error) {
++func siegeOfTheWarmindFixed(id string, retire bool, snapshot map[string]any) ([]storySensorCommand, error) {
+ 	squad, actor, objective := "sq_omnigul", "sq_omnigul__wizard", "obj_rasputin_m6"
+ 	index, member, selector, attachment := 16, uint32(0xbee2e8f0), int32(1), int32(0)
+ 	if id == "watch" {
+@@ -95,11 +100,41 @@ func siegeOfTheWarmindFixed(id string, retire bool) ([]storySensorCommand, error
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	return missionSquadCommands(scene, missionSquadDefinition{
++	commands, err := missionSquadCommands(scene, missionSquadDefinition{
+ 		Registry: siegeWarmindBoss, Name: squad, Objective: objective, Selector: selector, Attachment: attachment, Members: members,
+ 		FixedActors: []missionFixedActorDefinition{{Name: actor, SquadIndex: index, MemberNameHash: member,
+ 			State: ActorSensorState{Enabled: !retire}}},
+ 	}, make([]int16, len(members)), true)
++	if err != nil || retire {
++		return commands, err
++	}
++	for i := range commands {
++		commands[i].Restart, commands[i].ResumeAllocation = false, true
++	}
++	return commands, nil
++}
++
++// The script emits this distinct durable command only after invalidating an
++// acknowledged current-generation retired zero without an earned terminal.
++// Command identity survives the final snapshot; an immediately cleared flag
++// cannot carry an allocation decision into the later outbox projector.
++func siegeOfTheWarmindRecoverActor(id string, snapshot map[string]any) ([]storySensorCommand, error) {
++	valid := id == "omnigul" && snapshot["phase"] == "intro" && snapshot["omnigulRetreated"] != true ||
++		id == "might" && snapshot["phase"] == "boss"
++	if !valid || snapshot["completed"] == true || snapshot["scene"] != "vault" {
++		return nil, fmt.Errorf("Siege unavailable actor recovery is outside its owned phase %q", id)
++	}
++	commands, err := siegeOfTheWarmindFixed(id, false, snapshot)
++	if err != nil {
++		return nil, err
++	}
++	for _, command := range commands {
++		if command.Family == 2 {
++			command.Restart, command.ResumeAllocation = true, false
++			return []storySensorCommand{command}, nil
++		}
++	}
++	return nil, fmt.Errorf("Siege recovery actor is absent %q", id)
+ }
+ 
+ func siegeOfTheWarmindWatch(invulnerable bool) []storySensorCommand {
+@@ -142,7 +177,7 @@ func siegeOfTheWarmindPopulation(id string, snapshot map[string]any) ([]storySen
+ 			return nil, err
+ 		}
+ 		if snapshot["omnigulRetreated"] != true {
+-			batch, err := siegeOfTheWarmindFixed("omnigul", false)
++			batch, err := siegeOfTheWarmindFixed("omnigul", false, snapshot)
+ 			if err != nil {
+ 				return nil, err
+ 			}
+@@ -151,11 +186,11 @@ func siegeOfTheWarmindPopulation(id string, snapshot map[string]any) ([]storySen
+ 		return append(commands, siegeOfTheWarmindActiveCore()...), nil
+ 	}
+ 	if id == "retreat" {
+-		commands, err := siegeOfTheWarmindFixed("omnigul", true)
++		commands, err := siegeOfTheWarmindFixed("omnigul", true, snapshot)
+ 		if err != nil {
+ 			return nil, err
+ 		}
+-		watch, err := siegeOfTheWarmindFixed("watch", false)
++		watch, err := siegeOfTheWarmindFixed("watch", false, snapshot)
+ 		return append(append(commands, watch...), siegeOfTheWarmindWatch(true)...), err
+ 	}
+ 	if id == "wave-1" || id == "wave-2" || id == "wave-3" {
+@@ -163,7 +198,7 @@ func siegeOfTheWarmindPopulation(id string, snapshot map[string]any) ([]storySen
+ 		return append(append(commands, siegeOfTheWarmindWatch(true)...), siegeOfTheWarmindActiveCore()...), err
+ 	}
+ 	if id == "boss" {
+-		commands, err := siegeOfTheWarmindFixed("might", false)
++		commands, err := siegeOfTheWarmindFixed("might", false, snapshot)
+ 		if err != nil {
+ 			return nil, err
+ 		}
+@@ -173,7 +208,7 @@ func siegeOfTheWarmindPopulation(id string, snapshot map[string]any) ([]storySen
+ 	if id == "finished" {
+ 		var commands []storySensorCommand
+ 		for _, actor := range []string{"omnigul", "watch", "might"} {
+-			batch, err := siegeOfTheWarmindFixed(actor, true)
++			batch, err := siegeOfTheWarmindFixed(actor, true, snapshot)
+ 			if err != nil {
+ 				return nil, err
+ 			}
+diff --git a/v2/internal/bap/siege_of_the_warmind_test.go b/v2/internal/bap/siege_of_the_warmind_test.go
+index 127a5c1c..794d8699 100644
+--- a/v2/internal/bap/siege_of_the_warmind_test.go
++++ b/v2/internal/bap/siege_of_the_warmind_test.go
+@@ -404,6 +404,17 @@ func TestSiegeOfTheWarmindStartsThroughFreshAuthenticatedAdmission(t *testing.T)
+ 		}
+ 	}
+ 	runTriggerAdmissionRequest(t, primary, startupPlayerSensorRequest(t, join, player, 7, 3, true, true))
++	// Startup's Started transition precedes ordinary authored scene admission.
++	// The next fresh native player observation earns the finite landing cue.
++	if activity.game.Snapshot().State["scene"] != "route-7" {
++		t.Fatal("fresh ordinary Current/Started scene was not admitted")
++	}
++	landing, ok := core.MissionAuthority[StorySensorKey{0xef78ad7a, 5, 3}].(SequenceSensorState)
++	if !ok || landing.Marker != 0 || landing.StartTick < 0 {
++		t.Fatal("first admitted ordinary arrival omitted its installed landing", landing)
++	}
++	snapshot = activity.game.Snapshot()
++	runTriggerAdmissionRequest(t, primary, startupPlayerSensorRequest(t, join, player, 7, 4, true, true))
+ 	if !reflect.DeepEqual(snapshot.State, activity.game.Snapshot().State) {
+ 		t.Fatal("duplicate Started manufactured stage progress")
+ 	}
+diff --git a/v2/internal/game/scripts/siege_of_the_warmind.js b/v2/internal/game/scripts/siege_of_the_warmind.js
+index bb8cc6f3..b46688c1 100644
+--- a/v2/internal/game/scripts/siege_of_the_warmind.js
++++ b/v2/internal/game/scripts/siege_of_the_warmind.js
+@@ -26,22 +26,46 @@
+             return ctx.state.squads[name] && ctx.state.squads[name].cleared === true;
+         });
+     }
++    function rememberUnavailableActor() {
++        var name = ctx.state.phase === "intro" && !ctx.state.omnigulRetreated ? "omnigul" :
++            ctx.state.phase === "boss" && !ctx.state.completed ? "might" : "";
++        var actor = name && ctx.state.actors[name];
++        if (!actor || !Number.isInteger(actor.generation) || actor.generation <= 0 ||
++            actor.generation !== actor.authorityGeneration || actor.retired !== true || actor.bodyVitality !== 0) return;
++        // Retired zero alone never earns death. If its proof is invalidated,
++        // refight this unavailable actor rather than retaining an exhausted life.
++        if (!ctx.state.actorRecoveryPending) ctx.state.actorRecoveryPending = {};
++        ctx.state.actorRecoveryPending[name] = true;
++    }
+     function restoreScene() {
++        if (ctx.state.scene === "bunker" || ctx.state.scene === "vault" && ctx.state.bunkerOpened) {
++            ctx.state.musicEarned = true;
++        }
+         if (ctx.state.scene === "bunker") {
+             ctx.state.phase = ctx.state.bunkerOpened ? "bunker-open" : "bunker";
+             effect(ctx.state.phase);
+             objective(ctx.state.bunkerOpened ? "vault" : "bunker");
++            common.presentation(ctx, "bunker-music");
+         } else if (ctx.state.scene === "vault" && ctx.state.bunkerOpened) {
+             ctx.state.phase = !ctx.state.hallCleared ? "hall" : !ctx.state.controlCleared ? "control" :
+                 !ctx.state.consoleActivated ? "console" : !ctx.state.introCleared ? "intro" :
+                 ctx.state.wavesCleared < 3 ? "wave-" + (ctx.state.wavesCleared + 1) : "boss";
++            if (!ctx.state.hallCleared) common.presentation(ctx, "hive-entry");
+             if (ctx.state.omnigulRetreated) effect("retreat");
+             effect(ctx.state.phase);
++            if (ctx.state.actorRecoveryPending) {
++                var recovery = ctx.state.phase === "intro" ? "omnigul" : ctx.state.phase === "boss" ? "might" : "";
++                if (recovery && ctx.state.actorRecoveryPending[recovery]) {
++                    effect("recover-" + recovery);
++                    delete ctx.state.actorRecoveryPending[recovery];
++                }
++            }
+             objective(ctx.state.phase === "boss" ? "might" : ctx.state.consoleActivated ? "defend" : "console");
+         } else {
+             ctx.state.phase = "travel";
+             objective(ctx.state.bunkerOpened ? "vault" : "bunker");
+         }
++        effect("music-state");
+     }
+     function advanceIntro() {
+         if (ctx.state.phase !== "intro" || !ctx.state.omnigulRetreated || !cleared("intro")) return;
+@@ -60,6 +84,7 @@
+         ctx.state.omnigulRetreated = false;
+         ctx.state.introCleared = false;
+         ctx.state.wavesCleared = 0;
++        ctx.state.musicEarned = false;
+     });
+     ctx.on("activity.ready", function() {
+         if (ctx.state.ready || ctx.state.completed) return;
+@@ -69,11 +94,15 @@
+     ctx.on("strike.scene.ready", function(event) {
+         if (ctx.state.completed || event.epoch !== ctx.state.sceneEpoch || event.observationEpoch !== ctx.state.observationEpoch ||
+             event.id === ctx.state.scene && !ctx.state.needsRestore) return;
++        var initialAdmission = !ctx.state.scene && ctx.state.sceneEpoch === 0;
+         if (ctx.state.needsRestore && event.id === ctx.state.sceneToRestore) ctx.state.scene = event.id;
+         else common.enterScene(ctx.state, event.id);
+         ctx.state.needsRestore = false;
+         ctx.state.sceneToRestore = "";
+         restoreScene();
++        if (initialAdmission && (event.id === "route-6" || event.id === "route-7") && !ctx.state.bunkerOpened) {
++            common.presentation(ctx, "landing");
++        }
+     });
+     ctx.on("strike.trigger", function(event) {
+         if (!common.accept(ctx.state, event)) return;
+@@ -86,6 +115,7 @@
+         } else if (ctx.state.scene === "vault" && ctx.state.phase === "console" &&
+                    ctx.state.controlCleared && event.name === "console_approach") {
+             ctx.state.consoleActivated = true;
++            effect("music-state");
+             common.presentation(ctx, "activate");
+             ctx.state.phase = "intro";
+             effect("intro");
+@@ -136,6 +166,7 @@
+         if (event.name !== "might" || ctx.state.scene !== "vault" || ctx.state.phase !== "boss" ||
+             ctx.state.wavesCleared !== 3 || !common.actorDead(ctx.state, "might")) return;
+         ctx.state.completed = true;
++        effect("music-stop");
+         ctx.state.phase = "mission_complete";
+         effect("finished");
+         common.presentation(ctx, "finished");
+@@ -144,6 +175,7 @@
+     ctx.on("strike.actor", function(event) { actor(event, false); });
+     ctx.on("strike.actor.killed", function(event) { actor(event, true); });
+     ctx.on("strike.observation.restarted", function() {
++        rememberUnavailableActor();
+         common.restartObservations(ctx.state);
+         ctx.state.needsRestore = true;
+         ctx.state.sceneToRestore = ctx.state.scene;
+@@ -153,11 +185,13 @@
+         if (ctx.state.completed) return;
+         if (MissionCommon.accountCombat(ctx.state, event, MissionCommon.strikeCombat))
+             MissionCommon.emitCombat(ctx, event, MissionCommon.strikeCombat);
+-        if (MissionCommon.isCheckpointWipe(event) && MissionCommon.checkpointScene(ctx.state, event) === "vault") MissionCommon.interruptCheckpoint(ctx.state, event);
++        if (MissionCommon.isCheckpointWipe(event) && MissionCommon.checkpointScene(ctx.state, event) === "vault" &&
++            MissionCommon.interruptCheckpoint(ctx.state, event) && event.checkpointWipe !== true) effect("music-stop");
+     });
+     ctx.on("strike.checkpoint.retry", function(event) {
+         if (!ctx.state.interrupted || ctx.state.completed || event.scene !== MissionCommon.checkpointScene(ctx.state) || event.epoch !== ctx.state.sceneEpoch + 1) return;
+         if (!MissionCommon.beginCheckpointRetry(ctx.state, event)) return;
++        effect("music-stop");
+         common.retry(ctx.state);
+         restoreScene();
+     });
+@@ -167,6 +201,7 @@
+         MissionCommon.finishCheckpointCancellation(ctx.state, event);
+         ctx.state.interrupted = false;
+         if (event.checkpointCancelled === true) return;
++        rememberUnavailableActor();
+         common.restartObservations(ctx.state);
+         restoreScene();
+     });
+diff --git a/v2/internal/game/siege_of_the_warmind_definition.go b/v2/internal/game/siege_of_the_warmind_definition.go
+index d34e5b20..2dd8b8a1 100644
+--- a/v2/internal/game/siege_of_the_warmind_definition.go
++++ b/v2/internal/game/siege_of_the_warmind_definition.go
+@@ -13,8 +13,8 @@ func SiegeOfTheWarmindDefinition() Definition {
+ 		Activity: "siege-warmind", Source: AuthoredStrikeScript(siegeOfTheWarmindSource),
+ 		Commands: []CommandCapability{
+ 			{Type: "objective.activate", Names: []string{"bunker", "vault", "console", "defend", "might"}},
+-			{Type: "encounter.activate", Names: []string{"bunker", "bunker-open", "hall", "control", "console", "intro", "retreat", "wave-1", "wave-2", "wave-3", "boss", "finished"}},
+-			{Type: "encounter.activate", Names: []string{"presentation/bunker-open", "presentation/controls", "presentation/activate", "presentation/omnigul", "presentation/finished"}},
++			{Type: "encounter.activate", Names: []string{"bunker", "bunker-open", "hall", "control", "console", "intro", "retreat", "wave-1", "wave-2", "wave-3", "boss", "finished", "music-state", "music-stop", "recover-omnigul", "recover-might"}},
++			{Type: "encounter.activate", Names: []string{"presentation/landing", "presentation/bunker-music", "presentation/hive-entry", "presentation/bunker-open", "presentation/controls", "presentation/activate", "presentation/omnigul", "presentation/finished"}},
+ 			{Type: "activity.stats", Names: []string{"current"}},
+ 			{Type: "activity.complete", Names: []string{"siege-warmind"}},
+ 			{Type: "activity.results", Names: []string{"siege-warmind"}},
+diff --git a/v2/internal/bap/siege_of_the_warmind_presentation.go b/v2/internal/bap/siege_of_the_warmind_presentation.go
+new file mode 100644
+index 00000000..85a09ac8
+--- /dev/null
++++ b/v2/internal/bap/siege_of_the_warmind_presentation.go
+@@ -0,0 +1,17 @@
++package bap
++
++// The five authored choices retain their native spatial predicates. Bits1/2
++// share the vendor score, bit4 selects its hall arrangement, and bits8/16 join
++// null branches in the Rasputin/core regions. The console change is a bounded
++// reconstruction, not a recovered retail callback or a server music timer.
++func siegeOfTheWarmindMusicCommands(snapshot map[string]any, stop bool) []storySensorCommand {
++	if stop || snapshot["completed"] == true || snapshot["musicEarned"] != true ||
++		snapshot["scene"] != "bunker" && snapshot["scene"] != "vault" {
++		return []storySensorCommand{stopSequenceCommand(0xef78ad7a, "seq_music_rasputin")}
++	}
++	mask := uint32(7)
++	if snapshot["consoleActivated"] == true {
++		mask = 31
++	}
++	return []storySensorCommand{primarySequenceCommand(0xef78ad7a, "seq_music_rasputin", 0, mask)}
++}
+diff --git a/v2/internal/bap/siege_of_the_warmind_av_test.go b/v2/internal/bap/siege_of_the_warmind_av_test.go
+new file mode 100644
+index 00000000..3c343edb
+--- /dev/null
++++ b/v2/internal/bap/siege_of_the_warmind_av_test.go
+@@ -0,0 +1,533 @@
++package bap
++
++import (
++	"context"
++	"encoding/hex"
++	"encoding/json"
++	"fmt"
++	"reflect"
++	"slices"
++	"testing"
++	"testing/synctest"
++	"time"
++
++	"github.com/kallsyms/ad-astra/internal/bapwire"
++	"github.com/kallsyms/ad-astra/v2/internal/game"
++)
++
++// These source-qualified schema probes are generated offline inputs, not a
++// retail206 capture. The registered script, admission, projector and successful
++// selected writer are real. Historical ordinary native acceptance stays separate.
++func siegeAVTrial(t *testing.T, scene int32, state map[string]any) *retailPresentationTrial {
++	t.Helper()
++	fixture := loadDarkbladeTerminalFixture(t)
++	body, err := hex.DecodeString(fixture.Frames[5].RequestBodyHex)
++	if err != nil {
++		t.Fatal(err)
++	}
++	incident, err := DecodeStoryIncident(body)
++	if err != nil {
++		t.Fatal(err)
++	}
++	terminal, err := DecodeCombatIncident(incident)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if state == nil {
++		state = map[string]any{}
++	}
++	state["ready"] = true
++	trial := newRetailPresentationTrial(t, retailPresentationOptions{
++		Kind: "siege-warmind", Selection: siegeOfTheWarmindSelection,
++		Scenes: map[int]int32{1: scene}, OwnerCharacterKey: terminal.Context.Header.Subject.Key,
++		CutoffState: state, CutoffEvidence: []string{"Declared ordinary scene admission; no encounter clear, actor terminal or presentation is seeded"},
++	})
++	siegeAVPlayer(t, trial)
++	trial.activity.startedAt = trial.origin
++	primary, main := trial.sessions[1], trial.main
++	primary.resourceJoinGeneration = main.resourceActivity.Generation
++	core := primary.selectedCore
++	main.resourceActivity.admit(primary.resourceJoinGeneration, core.Join.ServiceToken, core.Join.Identity.ConnectionIdentity)
++	main.resourceActivity.prepare(primary.resourceJoinGeneration, core.Join.ServiceToken)
++	account, character, err := main.accountProjectionState(t.Context())
++	if err != nil {
++		t.Fatal(err)
++	}
++	publishInitialMissionLevelForTest(t, main, account, character)
++	main.lifetime, main.outbound = trial.ctx, make(chan outboundBatch, 8)
++	main.crypto, main.cryptoReady = newSessionCryptoFromPlaintext(sessionPlaintext()), true
++	ctx, cancel := context.WithCancel(trial.ctx)
++	done := make(chan struct{})
++	go func() {
++		defer close(done)
++		for {
++			select {
++			case <-ctx.Done():
++				return
++			case batch := <-main.outbound:
++				err := main.writeMessages(batch.messages)
++				if batch.done != nil {
++					batch.done <- err
++				}
++			}
++		}
++	}()
++	t.Cleanup(func() { cancel(); <-done })
++	return trial
++}
++
++func siegeAVInput(t *testing.T, trial *retailPresentationTrial, request SelectedAccountRequest) error {
++	t.Helper()
++	session := trial.sessions[1]
++	if request.Kind == SAKind06 {
++		if _, err := session.destinationCoreSensorFeedback(request); err != nil {
++			return err
++		}
++	}
++	trial.activity.mu.Lock()
++	defer trial.activity.mu.Unlock()
++	return trial.activity.input(trial.ctx, session, request)
++}
++
++func siegeAVPlayer(t *testing.T, trial *retailPresentationTrial) {
++	t.Helper()
++	session := trial.sessions[1]
++	key := session.selectedCore.primaryPlayerSensorKey()
++	request := startupPlayerSensorRequest(t, SelectedAccountRequest{ServiceToken: session.serviceToken}, key,
++		session.restorationWire().current.Index/8, session.selectedCore.Senses[key].Sequence+1, true, true)
++	writeMSBUintBits(request.Body, 0, 10, uint64(session.restorationWire().sensorEpoch)<<1)
++	if err := siegeAVInput(t, trial, request); err != nil {
++		t.Fatal("canonical current-player admission", err)
++	}
++}
++
++func siegeAVSend(t *testing.T, trial *retailPresentationTrial, kind string, data map[string]any) {
++	t.Helper()
++	if data == nil {
++		data = map[string]any{}
++	}
++	state := trial.activity.game.Snapshot().State
++	data["scene"], data["epoch"], data["observationEpoch"] = state["scene"], state["sceneEpoch"], state["observationEpoch"]
++	trial.Dispatch(t, game.Event{ID: fmt.Sprintf("siege-av/%d/%s", trial.activity.game.Snapshot().Revision, kind), Type: kind, Data: data})
++}
++
++func siegeAVRequest(t *testing.T, session *Session, key StorySensorKey, fields bapwire.SchemaFields) SelectedAccountRequest {
++	t.Helper()
++	schemas, err := loadSensedSchemas()
++	if err != nil {
++		t.Fatal(err)
++	}
++	var writer SchemaBitWriter
++	writer.WriteUint(uint64(session.restorationWire().sensorEpoch)<<1, 10)
++	writer.WriteBit(true)
++	writer.WriteUint(uint64(key.Key), 32)
++	writer.WriteUint(uint64(key.Variant+1), 7)
++	writer.WriteUint(uint64(key.Index+32768), 16)
++	writer.WriteBit(true)
++	if err := (bapwire.SchemaRecord{Schema: bapwire.SchemaID(schemas[key.Variant]), Fields: fields}).WriteTo(&writer); err != nil {
++		t.Fatal(err)
++	}
++	writer.WriteUint(uint64(max(uint32(100), session.selectedCore.Senses[key].Sequence+1)), 32)
++	writer.WriteBit(false)
++	return NewSelectedAccountRequest(session.serviceToken, SAKind06, writer.Bytes(), 0)
++}
++
++func siegeAVClear(t *testing.T, trial *retailPresentationTrial, encounter, name string) {
++	t.Helper()
++	key, err := (storySensorCommand{Registry: siegeOfTheWarmindEncounters[encounter].Registry, Name: name, Family: 1}).sensorKey("siege-warmind")
++	if err != nil {
++		t.Fatal(err)
++	}
++	session := trial.sessions[1]
++	demand, ok := trial.activity.publishedStrikeCaptureAuthority(session, session.selectedCore, key).(SquadSensorState)
++	if !ok || demand.Generation == nil || demand.DesiredMemberCounts == nil {
++		t.Fatal("missing published finite demand", key)
++	}
++	for _, consume := range []bool{false, true} {
++		entries := map[int]bapwire.SchemaFields{}
++		for index, count := range *demand.DesiredMemberCounts {
++			if !consume {
++				count = 0
++			}
++			entries[index] = bapwire.SchemaFields{0: {Scalar: uint64(uint32(int32(count)) ^ 0x80000000)}}
++		}
++		fields := bapwire.SchemaFields{0: {Scalar: uint64(*demand.Generation)},
++			10: {Fields: bapwire.SchemaFields{0: {Scalar: uint64(len(entries))},
++				1: {Array: &bapwire.SchemaArray{Count: len(entries), Entries: entries}}}}}
++		if err := siegeAVInput(t, trial, siegeAVRequest(t, session, key, fields)); err != nil {
++			t.Fatal("canonical published-cohort feedback", name, err)
++		}
++	}
++}
++
++func siegeAVClearStage(t *testing.T, trial *retailPresentationTrial, id string) {
++	t.Helper()
++	for _, group := range siegeOfTheWarmindEncounters[id].Groups {
++		siegeAVClear(t, trial, id, group.Name)
++	}
++}
++
++func siegeAVTrigger(t *testing.T, trial *retailPresentationTrial, index int, serial uint32) error {
++	t.Helper()
++	siegeAVPlayer(t, trial)
++	session := trial.sessions[1]
++	body := triggerIncidentBody(t, session.selectedCore.Join.Identity.CharacterKey, StorySensorKey{siegeWarmindMission, 29, index})
++	body = authoredTriggerNewSerial(t, body, serial)
++	return siegeAVInput(t, trial, NewSelectedAccountRequest(session.serviceToken, SAIncident, body, 0))
++}
++
++func siegeAVActor(t *testing.T, trial *retailPresentationTrial, index int, body uint64, retired bool) {
++	t.Helper()
++	key := StorySensorKey{siegeWarmindBoss, 2, index}
++	session := trial.sessions[1]
++	actor := trial.activity.publishedStrikeCaptureAuthority(session, session.selectedCore, key).(ActorSensorState)
++	if actor.Generation == nil || !actor.Enabled {
++		t.Fatal("actor not actually published", key)
++	}
++	fields := bapwire.SchemaFields{0: {Scalar: uint64(*actor.Generation)}, 8: {Scalar: body}, 9: {Scalar: 15}, 10: {Scalar: 0}}
++	if retired {
++		fields[10] = bapwire.SchemaValue{Scalar: 1}
++	}
++	if err := siegeAVInput(t, trial, siegeAVRequest(t, session, key, fields)); err != nil {
++		t.Fatal("canonical actor current-life feedback", key, err)
++	}
++}
++
++func siegeAVTerminal(t *testing.T, trial *retailPresentationTrial) {
++	t.Helper()
++	fixture := loadDarkbladeTerminalFixture(t)
++	body, err := hex.DecodeString(fixture.Frames[5].RequestBodyHex)
++	if err != nil {
++		t.Fatal(err)
++	}
++	incident, err := DecodeStoryIncident(body)
++	if err != nil {
++		t.Fatal(err)
++	}
++	report, err := DecodeCombatIncident(incident)
++	if err != nil || report.Victim.Identity.CombatantNameHash == nil || report.Victim.Unknown10 == nil {
++		t.Fatal("independent native ordinary kill layout", err)
++	}
++	for _, word := range [][2]uint32{{*report.Victim.Identity.CombatantNameHash, 0xcf6ffc25}, {*report.Victim.Unknown10, 0xa1bf7f39}} {
++		count := 0
++		for bit := 0; bit+32 <= len(incident.Payload)*8; bit++ {
++			if readMSBUintBits(incident.Payload, bit, 32) == uint64(word[0]) {
++				writeMSBUintBits(incident.Payload, bit, 32, uint64(word[1]))
++				count++
++			}
++		}
++		if count != 1 {
++			t.Fatal("source terminal identity is not unique", count)
++		}
++	}
++	writeMSBUintBits(incident.Payload, 0, 32, 30000)
++	body, err = incident.Marshal()
++	if err != nil {
++		t.Fatal(err)
++	}
++	if err := siegeAVInput(t, trial, NewSelectedAccountRequest(trial.sessions[1].serviceToken, SAIncident, body, 0)); err != nil {
++		t.Fatal("rebound native terminal ingress", err)
++	}
++}
++
++func TestSiegeAVFullRegisteredFlowActualWriter(t *testing.T) {
++	synctest.Test(t, func(t *testing.T) {
++		trial := siegeAVTrial(t, 136, map[string]any{"bunkerOpened": true})
++		for _, id := range []string{"hall", "control"} {
++			siegeAVClearStage(t, trial, id)
++		}
++		if err := siegeAVTrigger(t, trial, 13, 20000); err != nil {
++			t.Fatal(err)
++		}
++		siegeAVActor(t, trial, 17, 15, false)
++		siegeAVActor(t, trial, 17, 10, false)
++		for _, id := range []string{"intro", "wave-1", "wave-2", "wave-3"} {
++			siegeAVClearStage(t, trial, id)
++		}
++		if trial.activity.game.Snapshot().State["phase"] != "boss" {
++			t.Fatal("finite current-life wave pipeline did not reach Might", trial.activity.game.Snapshot().State)
++		}
++		siegeAVActor(t, trial, 21, 0, true)
++		if trial.activity.game.Snapshot().State["completed"] == true {
++			t.Fatal("zero getter fabricated an independent Might terminal")
++		}
++		siegeAVActor(t, trial, 21, 15, false)
++		siegeAVTerminal(t, trial)
++		siegeAVActor(t, trial, 21, 0, true)
++		if trial.activity.game.Snapshot().State["completed"] != true {
++			t.Fatal("qualified unique Might terminal did not complete", trial.activity.game.Snapshot().State)
++		}
++		written := map[int]bool{}
++		for _, row := range trial.Observations() {
++			if row.Key.Key == 0xef78ad7a && row.Key.Variant == 5 && row.State.Marker == 0 {
++				written[row.Key.Index] = true
++			}
++		}
++		for _, index := range []int{1, 2, 10, 11, 12, 13, 14} {
++			if !written[index] {
++				t.Fatal("full earned writer flow omitted an independently sourced controller", index)
++			}
++		}
++		blob, err := json.Marshal(map[string]any{"runtime_kind": "registered_script_adapters_actual_selected_writer",
++			"observations": trial.Observations(), "population_observations": trial.PopulationObservations(),
++			"state":  trial.activity.game.Snapshot().State,
++			"limits": []string{"Generated native-schema probes, not an original206 capture", "Bunker approach covered independently; no native audible acceptance or timing parity"}})
++		if err != nil {
++			t.Fatal(err)
++		}
++		t.Logf("SIEGE_AV_RUNTIME %s", blob)
++	})
++}
++
++func TestSiegeAVObserverRetainsPublishedLivingCohort(t *testing.T) {
++	synctest.Test(t, func(t *testing.T) {
++		trial := siegeAVTrial(t, 136, map[string]any{"bunkerOpened": true})
++		key := StorySensorKey{siegeWarmindHall, 1, 2}
++		core := trial.sessions[1].selectedCore
++		before := core.MissionAuthority[key]
++		siegeAVClear(t, trial, "hall", siegeOfTheWarmindEncounters["hall"].Groups[1].Name)
++		trial.activity.mu.Lock()
++		err := trial.activity.resumeMissionScene(trial.ctx, game.Event{ID: "siege-observer-restart", Type: "strike.observation.restarted"})
++		trial.activity.mu.Unlock()
++		if err != nil {
++			t.Fatal(err)
++		}
++		siegeAVPlayer(t, trial)
++		if trial.activity.game.Snapshot().State["scene"] != "vault" {
++			t.Fatal("fresh observer did not restore the real current scene")
++		}
++		after := core.MissionAuthority[key]
++		if !reflect.DeepEqual(before, after) {
++			t.Fatal("ordinary observer replacement recreated a surviving cohort", before, after)
++		}
++		retired := core.MissionAuthority[StorySensorKey{siegeWarmindHall, 1, 3}].(SquadSensorState)
++		if retired.DesiredMemberCounts == nil || !slices.Equal(*retired.DesiredMemberCounts, []int16{0}) {
++			t.Fatal("observer refilled a cleared finite cohort", retired)
++		}
++		time.Sleep(time.Second)
++		trial.Refresh(t, 1)
++	})
++}
++
++func TestSiegeAVObserverDistinguishesLiveAndUnavailableUniqueMight(t *testing.T) {
++	for _, retired := range []bool{false, true} {
++		t.Run(fmt.Sprintf("retired=%v", retired), func(t *testing.T) {
++			synctest.Test(t, func(t *testing.T) {
++				trial := siegeAVTrial(t, 136, map[string]any{"bunkerOpened": true, "hallCleared": true,
++					"controlCleared": true, "consoleActivated": true, "introCleared": true, "wavesCleared": 3})
++				key, parent := StorySensorKey{siegeWarmindBoss, 2, 21}, StorySensorKey{siegeWarmindBoss, 1, 20}
++				core := trial.sessions[1].selectedCore
++				before := core.MissionAuthority[key].(ActorSensorState)
++				beforeParent := core.MissionAuthority[parent]
++				siegeAVActor(t, trial, 21, 15, false)
++				if retired {
++					siegeAVActor(t, trial, 21, 0, true)
++				}
++				trial.activity.mu.Lock()
++				err := trial.activity.resumeMissionScene(trial.ctx, game.Event{ID: "siege-actor-observer", Type: "strike.observation.restarted"})
++				trial.activity.mu.Unlock()
++				if err != nil {
++					t.Fatal(err)
++				}
++				siegeAVPlayer(t, trial)
++				after := core.MissionAuthority[key].(ActorSensorState)
++				if !after.Enabled || retired && *after.Generation <= *before.Generation ||
++					!retired && *after.Generation != *before.Generation || !reflect.DeepEqual(beforeParent, core.MissionAuthority[parent]) {
++					t.Fatal("observer lost the current-life retired distinction", before, after)
++				}
++				if trial.activity.game.Snapshot().State["completed"] == true {
++					t.Fatal("unpaired old retirement fabricated victory")
++				}
++				mark := trial.PopulationMark()
++				trial.Refresh(t, 1)
++				seen := false
++				for _, row := range trial.PopulationObservations()[mark:] {
++					if row.Key == key {
++						wire, err := readDevilsLairActorAuthority(row.Record)
++						if err != nil || wire.Field0 == nil || *wire.Field0 != *after.Generation {
++							t.Fatal("actual writer omitted current owned generation", wire, err)
++						}
++						seen = true
++					}
++				}
++				if !seen {
++					t.Fatal("refresh control never observed the unique actor")
++				}
++			})
++		})
++	}
++}
++
++func siegeAVMusic(t *testing.T, trial *retailPresentationTrial, mask uint32) retailPresentationObservation {
++	t.Helper()
++	for _, row := range slices.Backward(trial.Observations()) {
++		if row.Key != (StorySensorKey{0xef78ad7a, 5, 1}) {
++			continue
++		}
++		if row.State.Marker != 0 || !slices.Equal(row.State.Arguments, []uint32{mask}) {
++			t.Fatal("actual writer has another retained score selection", row, mask)
++		}
++		return row
++	}
++	t.Fatal("actual writer never published the earned score")
++	return retailPresentationObservation{}
++}
++
++func TestSiegeAVConsoleMusicRetainsAgeAndFrozenFailedWrite(t *testing.T) {
++	synctest.Test(t, func(t *testing.T) {
++		trial := siegeAVTrial(t, 136, map[string]any{"bunkerOpened": true})
++		before := siegeAVMusic(t, trial, 7)
++		for _, stage := range []string{"hall", "control"} {
++			siegeAVClearStage(t, trial, stage)
++		}
++		time.Sleep(time.Second)
++		mark := trial.Mark()
++		trial.connections[1].fail.Store(true)
++		if err := siegeAVTrigger(t, trial, 13, 21000); err == nil {
++			t.Fatal("writer control did not withhold the actual argument update")
++		}
++		trial.AssertNone(t, mark, StorySensorKey{0xef78ad7a, 5, 1})
++		session := trial.sessions[1]
++		published := trial.activity.publishedStrikeCaptureAuthority(session, session.selectedCore,
++			StorySensorKey{0xef78ad7a, 5, 1}).(SequenceSensorState)
++		if !slices.Equal(published.Arguments, []uint32{7}) || len(trial.activity.storyPending) == 0 {
++			t.Fatal("unwritten31 replaced the published7 baseline", published)
++		}
++		trial.connections[1].fail.Store(false)
++		trial.activity.mu.Lock()
++		err := trial.activity.drain(trial.ctx)
++		trial.activity.mu.Unlock()
++		if err != nil {
++			t.Fatal(err)
++		}
++		after := siegeAVMusic(t, trial, 31)
++		assertRetailPresentationRetainedAge(t, before, after)
++		mark = trial.Mark()
++		if err := siegeAVTrigger(t, trial, 13, 21000); err != nil {
++			t.Fatal(err)
++		}
++		trial.AssertNone(t, mark, StorySensorKey{0xef78ad7a, 5, 1}, StorySensorKey{0xef78ad7a, 5, 12})
++		trial.Refresh(t, 1)
++		assertRetailPresentationRetainedAge(t, after, siegeAVMusic(t, trial, 31))
++	})
++}
++
++func TestSiegeAVPendingCancelRetainsMusicAndAcceptedRespawnRestores(t *testing.T) {
++	synctest.Test(t, func(t *testing.T) {
++		trial := siegeAVTrial(t, 136, map[string]any{"bunkerOpened": true})
++		before := siegeAVMusic(t, trial, 7)
++		state := trial.activity.game.Snapshot().State
++		mark := trial.Mark()
++		siegeAVSend(t, trial, "combat.report", map[string]any{"kind": "death", "solo": true,
++			"checkpointWipe": true, "checkpointTarget": map[string]any{
++				"scene": "vault", "index": 136, "phase": state["phase"], "epoch": state["sceneEpoch"],
++			}})
++		if trial.activity.game.Snapshot().State["interrupted"] != true {
++			t.Fatal("control did not qualify the cancellable checkpoint")
++		}
++		siegeAVSend(t, trial, "player.respawned", map[string]any{"checkpointCancelled": true})
++		trial.AssertNone(t, mark, StorySensorKey{0xef78ad7a, 5, 1})
++		time.Sleep(time.Second)
++		trial.Refresh(t, 1)
++		assertRetailPresentationRetainedAge(t, before, siegeAVMusic(t, trial, 7))
++		mark = trial.Mark()
++		siegeAVSend(t, trial, "combat.report", map[string]any{"kind": "death", "solo": true})
++		stopped := false
++		for _, row := range trial.Observations()[mark:] {
++			stopped = stopped || row.Key == (StorySensorKey{0xef78ad7a, 5, 1}) && row.State.Marker == SequenceStoppedMarker
++		}
++		if !stopped {
++			t.Fatal("accepted legacy interruption omitted score release")
++		}
++		time.Sleep(time.Second)
++		siegeAVSend(t, trial, "player.respawned", nil)
++		after := siegeAVMusic(t, trial, 7)
++		if after.State.StartTick <= before.State.StartTick || after.Header < uint32(after.State.StartTick) {
++			t.Fatal("accepted resume lost its fresh clock/score", before, after)
++		}
++	})
++}
++
++func TestSiegeAVBunkerSpeechAndApproachRemainSeparateOnceOnly(t *testing.T) {
++	synctest.Test(t, func(t *testing.T) {
++		trial := siegeAVTrial(t, 144, nil)
++		seen := false
++		for _, row := range trial.Observations() {
++			if row.Key == (StorySensorKey{0xef78ad7a, 5, 8}) && row.State.Marker == 0 {
++				t.Fatal("room admission replaced the still-unearned door approach")
++			}
++			seen = seen || row.Key == (StorySensorKey{0xef78ad7a, 5, 7}) && row.State.Marker == 0
++		}
++		if !seen {
++			t.Fatal("first owned bunker admission omitted its source speech")
++		}
++		before := siegeAVMusic(t, trial, 7)
++		if err := siegeAVTrigger(t, trial, 12, 22000); err != nil {
++			t.Fatal(err)
++		}
++		mark := trial.Mark()
++		if err := siegeAVTrigger(t, trial, 12, 22000); err != nil {
++			t.Fatal(err)
++		}
++		trial.AssertNone(t, mark, StorySensorKey{0xef78ad7a, 5, 7}, StorySensorKey{0xef78ad7a, 5, 8})
++		time.Sleep(time.Second)
++		trial.Refresh(t, 1)
++		assertRetailPresentationRetainedAge(t, before, siegeAVMusic(t, trial, 7))
++	})
++}
++
++func TestSiegeAVActualNewPrimaryRetainsScoreClockWithoutNarrativeReplay(t *testing.T) {
++	synctest.Test(t, func(t *testing.T) {
++		trial := siegeAVTrial(t, 144, nil)
++		before := siegeAVMusic(t, trial, 7)
++		old := trial.sessions[1]
++		priorClock := old.restorationWire().sensorClock()
++		old.closed.Store(true)
++		replacement, _ := admitGeneratedMissionForTest(t, trial.main, "siege-av/new-primary", siegeOfTheWarmindSelection)
++		if err := replacement.attachGeneratedMission("siege-warmind"); err != nil {
++			t.Fatal(err)
++		}
++		if replacement.selectedCore == old.selectedCore || !replacement.selectedCore.ResumedMission || trial.activity.sockets[0] != replacement {
++			t.Fatal("actual C03 did not replace the primary owner")
++		}
++		scene, err := destinationPackageScene("siege-warmind", 144)
++		if err != nil {
++			t.Fatal(err)
++		}
++		if err := trial.activity.policy.Mission.InitializeScene(replacement.selectedCore, scene); err != nil {
++			t.Fatal(err)
++		}
++		replacement.selectedCore.Published, replacement.selectedCore.ClientSceneInitialized = true, true
++		replacement.restorationWire().current = &bubbleReference{Index: 144}
++		clock := replacement.restorationWire().sensorClock()
++		if clock.Sequence < priorClock.Sequence || clock.Frame < priorClock.Frame {
++			t.Fatal("actual C03 lost the retained publication clock", priorClock, clock)
++		}
++		admitStrikePresentationSceneForTest(t, replacement)
++		replacement.restorationWire().restoreSensorClock(clock)
++		replacement.conn = &storyPartialWriteConn{}
++		replacement.cryptoReady, replacement.crypto = true, newSessionCryptoFromPlaintext(sessionPlaintext())
++		replacement.lifetime, replacement.outbound = trial.ctx, make(chan outboundBatch, 8)
++		trial.sessions[1] = replacement
++		time.Sleep(time.Second)
++		trial.Refresh(t, 1)
++		assertRetailPresentationRetainedAge(t, before, siegeAVMusic(t, trial, 7))
++		mark := trial.Mark()
++		written, err := runCinematicStoryOperation(t, replacement, func(context.Context) error {
++			request := startupPlayerSensorRequest(t, SelectedAccountRequest{ServiceToken: replacement.serviceToken},
++				replacement.selectedCore.primaryPlayerSensorKey(), 18, replacement.selectedCore.Senses[replacement.selectedCore.primaryPlayerSensorKey()].Sequence+1, true, true)
++			writeMSBUintBits(request.Body, 0, 10, uint64(replacement.restorationWire().sensorEpoch)<<1)
++			return siegeAVInput(t, trial, request)
++		}, false)
++		if err != nil {
++			t.Fatal("actual replacement scene admission/writer", err)
++		}
++		for _, batch := range written {
++			if err := trial.record(1, batch.messages); err != nil {
++				t.Fatal(err)
++			}
++		}
++		trial.AssertNone(t, mark, StorySensorKey{0xef78ad7a, 5, 3}, StorySensorKey{0xef78ad7a, 5, 7})
++		assertRetailPresentationRetainedAge(t, before, siegeAVMusic(t, trial, 7))
++	})
++}
+diff --git a/v2/internal/bap/siege_of_the_warmind_av_source_test.go b/v2/internal/bap/siege_of_the_warmind_av_source_test.go
+new file mode 100644
+index 00000000..4dc7e696
+--- /dev/null
++++ b/v2/internal/bap/siege_of_the_warmind_av_source_test.go
+@@ -0,0 +1,71 @@
++package bap
++
++import (
++	"crypto/sha256"
++	"encoding/binary"
++	"encoding/hex"
++	"encoding/json"
++	"fmt"
++	"os"
++	"testing"
++)
++
++func TestSiegeAVPresentationCommandsMatchIndependentSource(t *testing.T) {
++	data, err := os.ReadFile("testdata/siege-warmind-av-source.json")
++	if err != nil {
++		t.Fatal(err)
++	}
++	var fixture struct {
++		Scenario    string
++		Controllers []struct {
++			Key, Name, Tag, SHA256 string
++			RawHex                 string `json:"raw_hex"`
++			Base                   int
++			Parameters             []struct {
++				Parameters []struct {
++					Offset   int
++					NameHash string `json:"name_hash"`
++					Choices  []struct {
++						Offset    int
++						MaskBit   uint32 `json:"mask_bit"`
++						ValueHash string `json:"value_hash"`
++					}
++				}
++			}
++		}
++	}
++	if err := json.Unmarshal(data, &fixture); err != nil || fixture.Scenario != "80cb8101" || len(fixture.Controllers) != 16 {
++		t.Fatal("incomplete independently exported source", err)
++	}
++	declared := map[int]uint32{}
++	for _, controller := range fixture.Controllers {
++		raw, err := hex.DecodeString(controller.RawHex)
++		if err != nil || fmt.Sprintf("%x", sha256.Sum256(raw)) != controller.SHA256 {
++			t.Fatal("source config changed", controller.Tag, err)
++		}
++		key, err := (storySensorCommand{Registry: 0xef78ad7a, Family: 5, Name: controller.Name}).sensorKey("siege-warmind")
++		if err != nil || fmt.Sprintf("%08x:5:%d", key.Key, key.Index) != controller.Key {
++			t.Fatal("runtime controller differs from independent source", controller.Key, key, err)
++		}
++		for _, table := range controller.Parameters {
++			for _, parameter := range table.Parameters {
++				if binary.BigEndian.Uint32(raw[parameter.Offset:]) != fistCrotaHex(t, parameter.NameHash) {
++					t.Fatal("parameter name differs from raw source")
++				}
++				for _, choice := range parameter.Choices {
++					if binary.BigEndian.Uint32(raw[choice.Offset:]) != fistCrotaHex(t, choice.ValueHash) {
++						t.Fatal("music choice differs from raw source")
++					}
++					declared[key.Index] |= choice.MaskBit
++				}
++			}
++		}
++	}
++	for _, active := range []bool{false, true} {
++		commands := siegeOfTheWarmindMusicCommands(map[string]any{"scene": "vault", "musicEarned": true, "consoleActivated": active}, false)
++		state := commands[0].State.(SequenceSensorState)
++		if len(state.Arguments) != 1 || state.Arguments[0] == 0 || state.Arguments[0]&^declared[1] != 0 {
++			t.Fatal("earned score invented an undeclared argument", state.Arguments, declared)
++		}
++	}
++}
+diff --git a/v2/internal/bap/siege_of_the_warmind_av_checkpoint_test.go b/v2/internal/bap/siege_of_the_warmind_av_checkpoint_test.go
+new file mode 100644
+index 00000000..258ecf7b
+--- /dev/null
++++ b/v2/internal/bap/siege_of_the_warmind_av_checkpoint_test.go
+@@ -0,0 +1,162 @@
++package bap
++
++import (
++	"encoding/binary"
++	"fmt"
++	"reflect"
++	"slices"
++	"testing"
++	"testing/synctest"
++
++	"github.com/kallsyms/ad-astra/v2/internal/game"
++)
++
++// The plans declare the existing unload/scene-load handshake cutoff. Delivery,
++// failed whole-write retry, Reset, fresh player qualification and final retry
++// are production code. This is not a hardware206 checkpoint replay.
++func siegeAVCommittedCheckpoint(t *testing.T, trial *retailPresentationTrial, cleared StorySensorKey) {
++	t.Helper()
++	activity, session := trial.activity, trial.sessions[1]
++	state := activity.game.Snapshot().State
++	definition, err := checkpointDefinitionFor(siegeOfTheWarmindDefinition(), "vault", state["phase"].(string))
++	if err != nil {
++		t.Fatal(err)
++	}
++	oldEpoch := session.restorationWire().sensorEpoch
++	checkpoint := &activity.checkpoint
++	checkpoint.definition = definition
++	checkpoint.state = &sceneCheckpoint{scene: "vault", sceneEpoch: uint64(state["sceneEpoch"].(float64)), epoch: oldEpoch + 1, oldEpoch: oldEpoch,
++		current: worldReference{bubbleReference: bubbleReference{Index: 136, Ordinal: 136, Kind: 1}}, step: 3}
++	checkpoint.generate = func(name string, _ byte) ([]byte, error) {
++		return siegeOfTheWarmindDefinition().Checkpoints.Generate(name)
++	}
++	body, err := checkpoint.ownedGenerator("vault", oldEpoch+1)
++	if err != nil {
++		t.Fatal(err)
++	}
++	next := *checkpoint.state
++	next.step = 4
++	plan := checkpointPlan{Next: next, Actions: []checkpointAction{{Kind: "scene", Scene: body, SensorEpoch: oldEpoch + 1}}}
++	live, err := checkpoint.live(activity, session)
++	if err != nil {
++		t.Fatal(err)
++	}
++	ready := true
++	if err := plan.membership(live, nil, 2, 3, true, &ready); err != nil {
++		t.Fatal(err)
++	}
++	before := session.selectedCore.MissionAuthority[cleared]
++	mark := trial.PopulationMark()
++	trial.connections[1].fail.Store(true)
++	activity.mu.Lock()
++	err = checkpoint.deliver(trial.ctx, activity, session, plan)
++	activity.mu.Unlock()
++	if err == nil || checkpoint.pending == nil || checkpoint.pending.wireDone || !reflect.DeepEqual(before, session.selectedCore.MissionAuthority[cleared]) || trial.PopulationMark() != mark {
++		t.Fatal("unwritten checkpoint scene cleared population", err)
++	}
++	trial.connections[1].fail.Store(false)
++	activity.mu.Lock()
++	err = checkpoint.flush(trial.ctx, activity, session)
++	activity.mu.Unlock()
++	if err != nil {
++		t.Fatal("actual scene retry/Reset", err)
++	}
++	if checkpoint.pending != nil || checkpoint.state.step != 4 || session.selectedCore.Senses[cleared].Sequence != 0 {
++		t.Fatal("successful scene did not retire old sensed allocation", checkpoint.state)
++	}
++	switch cold := session.selectedCore.MissionAuthority[cleared].(type) {
++	case nil:
++		// The generic constructor can carry a reset-only annotation rather
++		// than typed authority. Absence is a cold allocation, never the old
++		// quota or actor generation; ResumeAllocation must create it below.
++	case SquadSensorState:
++		if cold.Generation != nil && *cold.Generation != 0 || cold.DesiredMemberCounts != nil && slices.ContainsFunc(*cold.DesiredMemberCounts, func(n int16) bool { return n > 0 }) {
++			t.Fatal("reset retained exhausted squad", cold)
++		}
++	case ActorSensorState:
++		if cold.Enabled || cold.Generation != nil && *cold.Generation != 0 || cold.Commands != nil {
++			t.Fatal("reset retained retired actor lifetime", cold)
++		}
++	default:
++		t.Fatal("reset retained an unexpected authority type", cold)
++	}
++	// The declared new-load probe uses the existing independent native F12
++	// schema helper with this recipient's actual player key and loaded map.
++	// No readiness helper resets its publication clock or retained authority.
++	playerKey := session.selectedCore.primaryPlayerSensorKey()
++	request := startupPlayerSensorRequest(t, SelectedAccountRequest{ServiceToken: session.serviceToken}, playerKey, 17, 100, true, true)
++	writeMSBUintBits(request.Body, 0, 10, uint64(oldEpoch+1)<<1)
++	if _, err := session.destinationCoreSensorFeedback(request); err != nil {
++		t.Fatal(err)
++	}
++	var refresh [8]byte
++	binary.BigEndian.PutUint32(refresh[4:], uint32(17)^0x80000000)
++	checkpoint.player.observeEpoch(playerKey, SAActivityClientRequestRefresh, refresh[:], &checkpoint.state.epoch)
++	checkpoint.player.observeEpoch(playerKey, SAKind06, request.Body, &checkpoint.state.epoch)
++	if !checkpoint.playerReady() {
++		t.Fatal("fresh native-schema player admission did not qualify retry")
++	}
++	next = *checkpoint.state
++	next.step = 5
++	event := game.Event{ID: fmt.Sprintf("siege-actual-checkpoint/%d", next.epoch), Type: definition.RetryType,
++		Data: map[string]any{"scene": "vault", "epoch": state["sceneEpoch"].(float64) + 1}}
++	activity.mu.Lock()
++	resumePlan := checkpointPlan{Next: next}
++	live, err = checkpoint.live(activity, session)
++	if err == nil {
++		err = resumePlan.membership(live, nil, 3, 0, false, nil)
++	}
++	if err == nil {
++		resumePlan.Actions = append(resumePlan.Actions, checkpointAction{Kind: "retry", Retry: &event, SensorEpoch: next.epoch})
++		err = checkpoint.deliver(trial.ctx, activity, session, resumePlan)
++	}
++	activity.mu.Unlock()
++	if err != nil {
++		t.Fatal("actual checkpoint retry/script/projector", err)
++	}
++	if activity.game.Snapshot().State["interrupted"] != false || session.restorationWire().sensorEpoch != oldEpoch+1 {
++		t.Fatal("retry did not enter new owned epoch")
++	}
++}
++
++func TestSiegeAVCommittedCheckpointReconstructsPartialRequiredHall(t *testing.T) {
++	synctest.Test(t, func(t *testing.T) {
++		trial := siegeAVTrial(t, 136, map[string]any{"bunkerOpened": true})
++		first := siegeOfTheWarmindEncounters["hall"].Groups[0].Name
++		siegeAVClear(t, trial, "hall", first)
++		if trial.activity.game.Snapshot().State["phase"] != "hall" {
++			t.Fatal("control consumed an entire required stage")
++		}
++		key := StorySensorKey{siegeWarmindHall, 1, 2}
++		state := trial.activity.game.Snapshot().State
++		siegeAVSend(t, trial, "combat.report", map[string]any{"kind": "death", "solo": true,
++			"checkpointWipe": true, "checkpointTarget": map[string]any{
++				"scene": "vault", "index": 136, "phase": state["phase"], "epoch": state["sceneEpoch"],
++			}})
++		if trial.activity.game.Snapshot().State["interrupted"] != true {
++			t.Fatal("owned checkpoint interruption was not accepted")
++		}
++		siegeAVCommittedCheckpoint(t, trial, key)
++		published := trial.activity.publishedStrikeCaptureAuthority(trial.sessions[1], trial.sessions[1].selectedCore, key).(SquadSensorState)
++		if published.Generation == nil || published.DesiredMemberCounts == nil || !slices.Equal(*published.DesiredMemberCounts, []int16{1}) {
++			t.Fatal("committed retry retained an exhausted mandatory cohort", published)
++		}
++		for _, id := range []string{"hall", "control"} {
++			siegeAVClearStage(t, trial, id)
++		}
++		if err := siegeAVTrigger(t, trial, 13, 24000); err != nil {
++			t.Fatal(err)
++		}
++		siegeAVActor(t, trial, 17, 15, false)
++		siegeAVActor(t, trial, 17, 10, false)
++		for _, id := range []string{"intro", "wave-1", "wave-2", "wave-3"} {
++			siegeAVClearStage(t, trial, id)
++		}
++		siegeAVActor(t, trial, 21, 15, false)
++		siegeAVTerminal(t, trial)
++		siegeAVActor(t, trial, 21, 0, true)
++		if trial.activity.game.Snapshot().State["completed"] != true {
++			t.Fatal("new owned checkpoint cohort could not complete through actual adapters")
++		}
++	})
++}

@@ -1,0 +1,251 @@
+--- a/v2/internal/bap/worlds_grave.go
++++ b/v2/internal/bap/worlds_grave.go
+@@ -43,6 +43,18 @@
+ func worldsGraveDefinition() activityDefinition {
+ 	spec := worldsGraveSpec()
+ 	adapter := spec.adapter()
++	// Original primary1585 activates the music and three mode-2 spatial
++	// controllers together at Playing. Their native prerequisites own audible
++	// eligibility; travel reports must not replace this captured activation age.
++	// Landing3 follows at tick355, 25 ticks after this batch's tick330.
++	adapter.StartupPresentation = &missionStartupPresentationPolicy{AfterPlayingTicks: 25,
++		InitialCommands: []storySensorCommand{
++			primarySequenceCommand(worldsGraveHelper, "seq_music_intro", 0),
++			primarySequenceCommand(worldsGraveHelper, "seq_d_o1_s03", 0),
++			primarySequenceCommand(worldsGraveHelper, "seq_d_o1_s031", 0),
++			primarySequenceCommand(worldsGraveHelper, "seq_d_o1_s05", 0),
++		},
++		Commands: []storySensorCommand{primarySequenceCommand(worldsGraveHelper, "seq_d_o1_s01", 0)}}
+ 	adapter.Startup = &destinationStartupDefinition{
+ 		ObjectiveRegistry: worldsGraveMission, ObjectiveName: "phase_wisdom.pf_objective_goto._player_objective",
+ 		Playable:         WorldLoadReference{Unknown00: 1, Index: 8, Hash: EmptyDefinitionHash},
+--- a/v2/internal/bap/worlds_grave_av_test.go
++++ b/v2/internal/bap/worlds_grave_av_test.go
+@@ -653,7 +653,9 @@
+ 	trial := newWorldsGraveAVTrial(t)
+ 	trial.send(t, "activity.ready", nil)
+ 	trial.enter(t, "route-1", 8)
+-	landing := trial.sequence(t, 3, 0, 0, nil)
++	// This admitted-cutoff fixture skips the actual native startup. The
++	// independent original-input test owns its five positive activations.
++	trial.sequence(t, 3, SequenceStoppedMarker, 0, nil)
+ 	trial.enter(t, "wisdom", 104)
+ 	_, groups := trial.publication(t, 104)
+ 	if len(groups["sq_landing_wizard"]) != 0 && groups["sq_landing_wizard"][0] != 0 {
+@@ -662,15 +664,15 @@
+ 	trial.send(t, "strike.trigger", map[string]any{"name": "wisdom-landing", "epoch": -1})
+ 	trial.sequence(t, 5, SequenceStoppedMarker, 0, nil)
+ 	trial.send(t, "strike.trigger", map[string]any{"name": "wisdom-landing"})
+-	descent := trial.sequence(t, 5, 0, 0, nil)
++	trial.sequence(t, 5, SequenceStoppedMarker, 0, nil)
+ 	identity := trial.publishedCohorts["sq_landing_wizard"]
+ 	trial.send(t, "strike.trigger", map[string]any{"name": "wisdom-landing"})
+-	trial.sequence(t, 5, 0, 0, &descent)
++	trial.sequence(t, 5, SequenceStoppedMarker, 0, nil)
+ 	if trial.publishedCohorts["sq_landing_wizard"] != identity {
+ 		t.Fatal("duplicate approach restarted the finite Hall cohort")
+ 	}
+ 	trial.send(t, "strike.trigger", map[string]any{"name": "wisdom-bridge"})
+-	trial.sequence(t, 6, 0, 0, nil)
++	trial.sequence(t, 6, SequenceStoppedMarker, 0, nil)
+ 	_, groups = trial.publication(t, 104)
+ 	for _, name := range []string{"sq_landing_wizard", "sq_landing_trooper", "sq_hub_wizard", "sq_hub_trooper", "sq_bridge_wizard", "sq_bridge_thrall", "sq_bridge_trooper", "sq_bridge_nightmask"} {
+ 		if len(groups[name]) == 0 || groups[name][0] != 1 {
+@@ -680,7 +682,7 @@
+ 	// No unsupported full-Hall clear gate is imposed on the route onward.
+ 	trial.enter(t, "circle", 40)
+ 	trial.send(t, "strike.trigger", map[string]any{"name": "knight-near"})
+-	trial.sequence(t, 9, 0, 0, nil)
++	trial.sequence(t, 9, SequenceStoppedMarker, 0, nil)
+ 	trial.destroyCurrent(t, "kranox")
+ 	trial.send(t, "strike.pickup", map[string]any{"name": "key", "trusted": true, "target": worldsGraveKeyToken, "mapBubble": 5, "serial": 19})
+ 	trial.enter(t, "grave", 88)
+@@ -692,7 +694,7 @@
+ 	grave := trial.sequence(t, 13, 0, 0, nil)
+ 	worldsGraveAVResume(t, trial)
+ 	trial.sequence(t, 13, 0, 0, &grave)
+-	trial.sequence(t, 3, 0, 0, &landing)
++	trial.sequence(t, 3, SequenceStoppedMarker, 0, nil)
+ 	mark := trial.Mark()
+ 	trial.send(t, "strike.trigger", map[string]any{"name": "grave-objective"})
+ 	for _, row := range trial.Observations()[mark:] {
+--- /dev/null
++++ b/v2/internal/bap/worlds_grave_second_pass_test.go
+@@ -0,0 +1,126 @@
++package bap
++
++import (
++	"encoding/json"
++	"slices"
++	"testing"
++	"testing/synctest"
++	"time"
++)
++
++// The complete original S05 records independently qualify these activations.
++// Mode-2 spatial prerequisites retain their native elapsed age; this test does
++// not equate their early activation with audible speech at the landing site.
++func TestWorldsGraveSecondPassOriginalStartupBatch(t *testing.T) {
++	synctest.Test(t, func(t *testing.T) {
++		retail := loadRetailPresentationSegment(t, "earth-moon-july-brackets.json", "worlds-grave-startup")
++		ready := earthMoonRetailPlayerInput(t, retail, 1517)
++		started := earthMoonRetailPlayerInput(t, retail, 1583)
++		initial := earthMoonRetailAnchors(t, retail, 1585, worldsGraveHelper)
++		landing := earthMoonRetailAnchors(t, retail, 1610, worldsGraveHelper)
++		if len(initial) != 4 || len(landing) != 1 {
++			t.Fatal("independent original startup batch changed", initial, landing)
++		}
++		ticks := landing[0].Authority.StartTick - initial[0].Authority.StartTick
++		if time.Duration(ticks)*earthMoonRetailTickInterval(t, retail) != 2500*time.Millisecond {
++			t.Fatal("original owning-clock interval changed", ticks)
++		}
++		trial := newRetailPresentationTrial(t, retailPresentationOptions{
++			Kind: "worlds-grave", Selection: worldsGraveSelection,
++			Scenes: map[int]int32{1: 8}, Startup: true, OriginUS: ready.TimestampUS,
++		})
++		var coldScope []StorySensorKey
++		for _, anchor := range append(slices.Clone(initial), landing...) {
++			coldScope = append(coldScope, anchor.Resource.key(t))
++		}
++		// This bounded original fixture retains the activation outputs, but no
++		// complete earlier constructor. Check the generated cold wire as an
++		// invariant without claiming an absent original constructor oracle.
++		trial.Refresh(t, 1)
++		cold := make(map[StorySensorKey]bool)
++		for _, row := range trial.Observations() {
++			if !slices.Contains(coldScope, row.Key) {
++				continue
++			}
++			if row.State.Marker != SequenceStoppedMarker || row.State.StartTick != -1 {
++				t.Fatal("cold authority started captured presentation before readiness", row)
++			}
++			cold[row.Key] = true
++		}
++		if len(cold) != len(coldScope) {
++			t.Fatal("cold constructor omitted a captured startup controller", cold)
++		}
++		scope := earthMoonRetailScope(t, retail, worldsGraveHelper)
++		mark := trial.Mark()
++		trial.Input(t, 1, ready)
++		trial.AssertNone(t, mark, scope...)
++		trial.Input(t, 1, started)
++		trial.Assert(t, mark, scope, initial...)
++		earthMoonAssertRetailNativeAge(t, trial, mark, initial)
++		published := make(map[StorySensorKey]retailPresentationObservation)
++		for _, row := range trial.Observations()[mark:] {
++			published[row.Key] = row
++		}
++		if trial.activity.game.Snapshot().State["phase"] == "loading" {
++			t.Fatal("landing interval blocked gameplay startup")
++		}
++		deadline := startupPresentationDeadline(t, trial)
++		mark = trial.Mark()
++		time.Sleep(time.Until(deadline) - time.Nanosecond)
++		trial.AssertNone(t, mark, scope...)
++		time.Sleep(time.Nanosecond)
++		synctest.Wait()
++		trial.Assert(t, mark, scope, landing...)
++		earthMoonAssertRetailNativeAge(t, trial, mark, landing)
++		for _, row := range trial.Observations()[mark:] {
++			if row.Key == landing[0].Resource.key(t) {
++				if row.State.StartTick-published[initial[0].Resource.key(t)].State.StartTick != ticks {
++					t.Fatal("writer lost the original activation interval", published, row)
++				}
++				published[row.Key] = row
++			}
++		}
++		mark = trial.Mark()
++		trial.Input(t, 1, started)
++		time.Sleep(3 * time.Second)
++		synctest.Wait()
++		trial.AssertNone(t, mark, scope...)
++		trial.Refresh(t, 1)
++		retained := make(map[StorySensorKey]bool)
++		for _, row := range trial.Observations()[mark:] {
++			if prior, ok := published[row.Key]; ok && row.Refresh {
++				assertRetailPresentationRetainedAge(t, prior, row)
++				retained[row.Key] = true
++			}
++		}
++		if len(retained) != len(coldScope) {
++			t.Fatal("snapshot omitted a captured startup controller", retained)
++		}
++		output, err := json.Marshal(trial.Observations())
++		if err != nil {
++			t.Fatal(err)
++		}
++		t.Logf("D1_WORLDS_STARTUP_WRITER_JSON=%s", output)
++	})
++}
++
++func TestWorldsGraveSecondPassTravelCannotStartCapturedStartupControllers(t *testing.T) {
++	trial := newWorldsGraveAVTrial(t)
++	scope := []StorySensorKey{
++		{worldsGraveHelper, 5, 0}, {worldsGraveHelper, 5, 3}, {worldsGraveHelper, 5, 5},
++		{worldsGraveHelper, 5, 6}, {worldsGraveHelper, 5, 9},
++	}
++	mark := trial.Mark()
++	trial.send(t, "activity.ready", nil)
++	trial.enter(t, "route-1", 8)
++	trial.enter(t, "wisdom", 104)
++	trial.send(t, "strike.trigger", map[string]any{"name": "wisdom-landing"})
++	trial.send(t, "strike.trigger", map[string]any{"name": "wisdom-bridge"})
++	trial.enter(t, "circle", 40)
++	trial.send(t, "strike.trigger", map[string]any{"name": "knight-near"})
++	trial.AssertNone(t, mark, scope...)
++	// This admitted-cutoff fixture deliberately bypasses native startup. Its
++	// travel events must not manufacture finite startup audio during restore.
++	worldsGraveAVResume(t, trial)
++	trial.AssertNone(t, mark, scope...)
++}
+--- a/v2/internal/game/scripts/worlds_grave.js
++++ b/v2/internal/game/scripts/worlds_grave.js
+@@ -144,7 +144,6 @@
+         ctx.state.ghostDeployed = false;
+         ctx.state.defenseWave = 0;
+         ctx.state.travelCues = {};
+-        ctx.state.landingPending = true;
+         ctx.state.hallStages = {};
+         ctx.state.graveEntryEarned = false;
+         ctx.state.graveRearEarned = false;
+@@ -162,7 +161,6 @@
+             event.observationEpoch !== ctx.state.observationEpoch) return;
+         if (event.id === ctx.state.scene && !ctx.state.needsRestore) return;
+         var restoring = ctx.state.needsRestore === true;
+-        var initialAdmission = !restoring && ctx.state.scene === "" && ctx.state.sceneEpoch === 0 && ctx.state.observationEpoch === 0;
+         var previous = ctx.state.scene || ctx.state.sceneToRestore;
+         if (previous === "grave" && event.id !== "grave") music(0);
+         if (ctx.state.needsRestore && event.id === ctx.state.sceneToRestore) ctx.state.scene = event.id;
+@@ -176,10 +174,6 @@
+         ctx.state.needsRestore = false;
+         ctx.state.sceneToRestore = "";
+         restoreCurrentScene(restoring);
+-        if (ctx.state.landingPending === true) {
+-            ctx.state.landingPending = false;
+-            if (initialAdmission && event.id === "route-1") travelVoice("landing");
+-        }
+         if (!restoring && event.id === "grave" && ctx.state.keyEarned && !ctx.state.ghostDeployed) travelVoice("grave-route");
+     });
+     ctx.on("strike.trigger", function(event) {
+@@ -192,10 +186,8 @@
+             if (stage && !ctx.state.hallStages[stage]) {
+                 ctx.state.hallStages[stage] = true;
+                 effect("hall-" + stage);
+-                travelVoice(stage === "landing" ? "descent" : "necropolis");
+             }
+         }
+-        if (ctx.state.scene === "circle" && ctx.state.phase === "kranox" && event.name === "knight-near") travelVoice("knight-near");
+         if (ctx.state.scene !== "grave" || !ctx.state.keyEarned) return;
+         if (ctx.state.ghostDeployed) {
+             if (event.name === "defense-music" && ctx.state.phase === "defend" && ctx.state.defenseWave === 1) {
+--- a/v2/internal/game/worlds_grave_definition.go
++++ b/v2/internal/game/worlds_grave_definition.go
+@@ -15,7 +15,7 @@
+ 			{Type: "encounter.activate", Names: []string{"recover-actor/pool-thrall-a", "recover-actor/pool-thrall-b", "recover-actor/pool-thrall-c", "recover-actor/pool-thrall-d", "recover-actor/late-cleaver-1", "recover-actor/late-cleaver-2"}},
+ 			{Type: "objective.activate", Names: []string{"wisdom", "kranox", "key", "grave", "console", "defend"}},
+ 			{Type: "encounter.activate", Names: []string{"kranox", "key-earned", "grave-console", "defense-rear", "restore-rear", "defense-1", "defense-2", "defense-3", "grave-entry", "hall-landing", "hall-bridge", "restore-entry", "restore-hall-landing", "restore-hall-bridge", "restore-console", "restore-defense-1", "restore-defense-2", "restore-defense-3", "music/15", "music/31", "music/stop", "checkpoint-reset", "cleanup"}},
+-			{Type: "encounter.activate", Names: []string{"presentation/landing", "presentation/descent", "presentation/necropolis", "presentation/knight-near", "presentation/grave-route", "presentation/bekenstein", "presentation/key", "presentation/grave", "presentation/deploy", "presentation/finished"}},
++			{Type: "encounter.activate", Names: []string{"presentation/startup-landing", "presentation/landing", "presentation/descent", "presentation/necropolis", "presentation/knight-near", "presentation/grave-route", "presentation/bekenstein", "presentation/key", "presentation/grave", "presentation/deploy", "presentation/finished"}},
+ 			{Type: "activity.stats", Names: []string{"current"}},
+ 			{Type: "activity.complete", Names: []string{"worlds-grave"}},
+ 			{Type: "strike.quest.credit", Names: []string{"worlds-grave.complete"}},

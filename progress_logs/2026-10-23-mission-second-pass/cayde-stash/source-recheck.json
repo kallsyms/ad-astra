@@ -1,0 +1,3335 @@
+{
+  "evidence_id": "CS2-SOURCE-RECHECK",
+  "source_graph": {
+    "path": "/home/nickgregory/d1-cayde-stash-static-20261011-dread/encounter.json",
+    "sha256": "d43145a2c0fee27a2fa8a989fb439ff02520f1a96636cc8139d2e9d3488e180c",
+    "controllers": 2131,
+    "definitions": 4015
+  },
+  "all_scoped_f28_f29": [
+    {
+      "object": "80cc0dfc",
+      "scopes": [
+        {
+          "state_hash": "53e28c7e",
+          "map_bubble": 1,
+          "state_index": 0
+        }
+      ],
+      "phase_hash": "80aefcb4",
+      "name": "gantry_ball_phase.ball_monitor",
+      "placed_tag": "80cc0e02",
+      "key": "5bf0aa06",
+      "variant": 28,
+      "index": 35,
+      "config_tag": "80cc0e61",
+      "descriptor_offset": 352,
+      "component_class": "808006d5",
+      "map_bubble": 1,
+      "sense_schema": "808005c3",
+      "auth_schema": "808006eb",
+      "family_name": "occupancy_monitor",
+      "source_resource": "5bf0aa06:55:66",
+      "sensor_reference_candidates": [
+        {
+          "offset": 388,
+          "target": "5bf0aa06:28:35"
+        },
+        {
+          "offset": 420,
+          "target": "5bf0aa06:55:66"
+        }
+      ],
+      "source_geometry": [],
+      "config_sha256": "9cca1240530b4ecc0031094c8597371ec2045be1824b79fcf55d595b5ba21028"
+    },
+    {
+      "object": "80cc0dfc",
+      "scopes": [
+        {
+          "state_hash": "53e28c7e",
+          "map_bubble": 1,
+          "state_index": 0
+        }
+      ],
+      "phase_hash": "80aefcb4",
+      "name": "gantry_ball_phase.goto_ball._player_trigger",
+      "placed_tag": "80cc0e03",
+      "key": "5bf0aa06",
+      "variant": 29,
+      "index": 36,
+      "config_tag": "80cc0e62",
+      "descriptor_offset": 340,
+      "component_class": "808007e8",
+      "map_bubble": 1,
+      "sense_schema": null,
+      "auth_schema": "80800463",
+      "family_name": "player_trigger",
+      "source_resources": [
+        "5bf0aa06:58:61"
+      ],
+      "sensor_reference_candidates": [
+        {
+          "offset": 376,
+          "target": "5bf0aa06:29:36"
+        },
+        {
+          "offset": 448,
+          "target": "5bf0aa06:58:61"
+        }
+      ],
+      "source_geometry": [
+        {
+          "name": "gantry_ball_phase.goto_ball._trigger_volume",
+          "key": "5bf0aa06:58:61",
+          "map_bubble": 1,
+          "offset": 2336,
+          "minimum": [
+            -264.9803161621094,
+            -510.7003479003906,
+            20.154735565185547
+          ],
+          "maximum": [
+            -252.53431701660156,
+            -498.43798828125,
+            33.15473556518555
+          ],
+          "vertices": [
+            [
+              -264.1394958496094,
+              -498.43798828125,
+              20.154735565185547
+            ],
+            [
+              -264.9803161621094,
+              -510.5760803222656,
+              20.154735565185547
+            ],
+            [
+              -252.5736083984375,
+              -510.7003479003906,
+              20.154735565185547
+            ],
+            [
+              -252.53431701660156,
+              -498.7818298339844,
+              20.154735565185547
+            ]
+          ],
+          "transform": {
+            "quaternion": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "position": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "scale": 1.0
+          }
+        }
+      ],
+      "config_sha256": "043c105cfd699d82ac14a8a4d74dfc5021382d83f0f4c4604919bbd7f287cb12"
+    },
+    {
+      "object": "80cc0dfc",
+      "scopes": [
+        {
+          "state_hash": "53e28c7e",
+          "map_bubble": 1,
+          "state_index": 0
+        }
+      ],
+      "phase_hash": "80aefcb4",
+      "name": "gantry_ball_phase.goto_bridge._player_trigger",
+      "placed_tag": "80cc0e04",
+      "key": "5bf0aa06",
+      "variant": 29,
+      "index": 37,
+      "config_tag": "80cc0e63",
+      "descriptor_offset": 340,
+      "component_class": "808007e8",
+      "map_bubble": 1,
+      "sense_schema": null,
+      "auth_schema": "80800463",
+      "family_name": "player_trigger",
+      "source_resources": [
+        "5bf0aa06:58:50"
+      ],
+      "sensor_reference_candidates": [
+        {
+          "offset": 376,
+          "target": "5bf0aa06:29:37"
+        },
+        {
+          "offset": 448,
+          "target": "5bf0aa06:58:50"
+        }
+      ],
+      "source_geometry": [
+        {
+          "name": "gantry_ball_phase.goto_bridge._trigger_volume",
+          "key": "5bf0aa06:58:50",
+          "map_bubble": 1,
+          "offset": 2096,
+          "minimum": [
+            -252.5144500732422,
+            -509.541748046875,
+            308.3749084472656
+          ],
+          "maximum": [
+            -242.23175048828125,
+            -500.7139892578125,
+            314.3749084472656
+          ],
+          "vertices": [
+            [
+              -252.5144500732422,
+              -500.7139892578125,
+              308.3749084472656
+            ],
+            [
+              -252.5144500732422,
+              -509.541748046875,
+              308.3749084472656
+            ],
+            [
+              -242.23175048828125,
+              -509.541748046875,
+              308.3749084472656
+            ],
+            [
+              -242.23175048828125,
+              -500.7139892578125,
+              308.3749084472656
+            ]
+          ],
+          "transform": {
+            "quaternion": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "position": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "scale": 1.0
+          }
+        }
+      ],
+      "config_sha256": "3c5d96b46ceb6ac21aa5aeabfff2f9387c8863a7632718d5c5758ac9991e3dfa"
+    },
+    {
+      "object": "80cc0dfc",
+      "scopes": [
+        {
+          "state_hash": "53e28c7e",
+          "map_bubble": 1,
+          "state_index": 0
+        }
+      ],
+      "phase_hash": "80aefcb4",
+      "name": "gantry_ball_phase.skip_gantry_trigger",
+      "placed_tag": "80cc0e05",
+      "key": "5bf0aa06",
+      "variant": 29,
+      "index": 38,
+      "config_tag": "80cc0e64",
+      "descriptor_offset": 340,
+      "component_class": "808007e8",
+      "map_bubble": 1,
+      "sense_schema": null,
+      "auth_schema": "80800463",
+      "family_name": "player_trigger",
+      "source_resources": [
+        "5bf0aa06:58:73"
+      ],
+      "sensor_reference_candidates": [
+        {
+          "offset": 376,
+          "target": "5bf0aa06:29:38"
+        },
+        {
+          "offset": 448,
+          "target": "5bf0aa06:58:73"
+        }
+      ],
+      "source_geometry": [
+        {
+          "name": "gantry_ball_phase.skip_gantry_volume",
+          "key": "5bf0aa06:58:73",
+          "map_bubble": 1,
+          "offset": 3536,
+          "minimum": [
+            -175.12722778320312,
+            -507.6523742675781,
+            314.6898193359375
+          ],
+          "maximum": [
+            -171.94093322753906,
+            -503.02130126953125,
+            320.6898193359375
+          ],
+          "vertices": [
+            [
+              -171.94093322753906,
+              -507.6278381347656,
+              314.6898193359375
+            ],
+            [
+              -171.970458984375,
+              -503.0371398925781,
+              314.6898193359375
+            ],
+            [
+              -175.09893798828125,
+              -503.02130126953125,
+              314.6898193359375
+            ],
+            [
+              -175.12722778320312,
+              -507.6523742675781,
+              314.6898193359375
+            ]
+          ],
+          "transform": {
+            "quaternion": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "position": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "scale": 1.0
+          }
+        }
+      ],
+      "config_sha256": "36a7011ad221fe8aed623b79f1ac312de91dc3c6d1adf556c4a62c21fafd35ea"
+    },
+    {
+      "object": "80cc0dfc",
+      "scopes": [
+        {
+          "state_hash": "53e28c7e",
+          "map_bubble": 1,
+          "state_index": 0
+        }
+      ],
+      "phase_hash": "12e7bbcc",
+      "name": "climb_ball_phase.checkpoint_trigger_volume_objective._player_trigger",
+      "placed_tag": "80cc0e09",
+      "key": "5bf0aa06",
+      "variant": 29,
+      "index": 39,
+      "config_tag": "80cc0e66",
+      "descriptor_offset": 340,
+      "component_class": "808007e8",
+      "map_bubble": 1,
+      "sense_schema": null,
+      "auth_schema": "80800463",
+      "family_name": "player_trigger",
+      "source_resources": [
+        "5bf0aa06:58:74"
+      ],
+      "sensor_reference_candidates": [
+        {
+          "offset": 376,
+          "target": "5bf0aa06:29:39"
+        },
+        {
+          "offset": 448,
+          "target": "5bf0aa06:58:74"
+        }
+      ],
+      "source_geometry": [
+        {
+          "name": "climb_ball_phase.checkpoint_trigger_volume_objective._trigger_volume",
+          "key": "5bf0aa06:58:74",
+          "map_bubble": 1,
+          "offset": 3776,
+          "minimum": [
+            -157.39425659179688,
+            -523.4486083984375,
+            353.2491455078125
+          ],
+          "maximum": [
+            -127.45072174072266,
+            -508.0233459472656,
+            358.2491455078125
+          ],
+          "vertices": [
+            [
+              -146.07711791992188,
+              -509.7499084472656,
+              353.2491455078125
+            ],
+            [
+              -150.96751403808594,
+              -508.0233459472656,
+              353.2491455078125
+            ],
+            [
+              -157.39425659179688,
+              -519.7691650390625,
+              353.2491455078125
+            ],
+            [
+              -151.54598999023438,
+              -523.1915283203125,
+              353.2491455078125
+            ],
+            [
+              -143.418212890625,
+              -523.4486083984375,
+              353.2491455078125
+            ],
+            [
+              -132.64016723632812,
+              -522.1956787109375,
+              353.2491455078125
+            ],
+            [
+              -127.45072174072266,
+              -515.9961547851562,
+              353.2491455078125
+            ],
+            [
+              -135.92471313476562,
+              -510.47222900390625,
+              353.2491455078125
+            ],
+            [
+              -143.4828643798828,
+              -508.5630187988281,
+              353.2491455078125
+            ]
+          ],
+          "transform": {
+            "quaternion": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "position": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "scale": 1.0
+          }
+        }
+      ],
+      "config_sha256": "d0c9c222f0f7033e4cb522e186cd5bbb468c0cb5639f68060264713feefd81af"
+    },
+    {
+      "object": "80cc0dfc",
+      "scopes": [
+        {
+          "state_hash": "53e28c7e",
+          "map_bubble": 1,
+          "state_index": 0
+        }
+      ],
+      "phase_hash": "12e7bbcc",
+      "name": "climb_ball_phase.goto_boss_trigger_volume_objective._player_trigger",
+      "placed_tag": "80cc0e0a",
+      "key": "5bf0aa06",
+      "variant": 29,
+      "index": 40,
+      "config_tag": "80cc0e67",
+      "descriptor_offset": 340,
+      "component_class": "808007e8",
+      "map_bubble": 1,
+      "sense_schema": null,
+      "auth_schema": "80800463",
+      "family_name": "player_trigger",
+      "source_resources": [
+        "5bf0aa06:58:48"
+      ],
+      "sensor_reference_candidates": [
+        {
+          "offset": 376,
+          "target": "5bf0aa06:29:40"
+        },
+        {
+          "offset": 448,
+          "target": "5bf0aa06:58:48"
+        }
+      ],
+      "source_geometry": [
+        {
+          "name": "climb_ball_phase.goto_boss_trigger_volume_objective._trigger_volume",
+          "key": "5bf0aa06:58:48",
+          "map_bubble": 1,
+          "offset": 1856,
+          "minimum": [
+            -158.2835235595703,
+            -531.2454833984375,
+            508.58856201171875
+          ],
+          "maximum": [
+            -120.66227722167969,
+            -505.1419677734375,
+            524.5885620117188
+          ],
+          "vertices": [
+            [
+              -155.10679626464844,
+              -514.6231079101562,
+              508.58856201171875
+            ],
+            [
+              -158.2835235595703,
+              -531.2454833984375,
+              508.58856201171875
+            ],
+            [
+              -142.7277069091797,
+              -530.4246215820312,
+              508.58856201171875
+            ],
+            [
+              -130.26327514648438,
+              -524.525146484375,
+              508.58856201171875
+            ],
+            [
+              -120.66227722167969,
+              -513.276123046875,
+              508.58856201171875
+            ],
+            [
+              -135.6454315185547,
+              -505.1419677734375,
+              508.58856201171875
+            ]
+          ],
+          "transform": {
+            "quaternion": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "position": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "scale": 1.0
+          }
+        }
+      ],
+      "config_sha256": "cc56898e1933fb588975c9c79a3a0233663750936239a519d28c7d2b56e61417"
+    },
+    {
+      "object": "80cc0dfc",
+      "scopes": [
+        {
+          "state_hash": "53e28c7e",
+          "map_bubble": 1,
+          "state_index": 0
+        }
+      ],
+      "phase_hash": "12e7bbcc",
+      "name": "climb_ball_phase.pt_gantry_fall_a",
+      "placed_tag": "80cc0e0b",
+      "key": "5bf0aa06",
+      "variant": 29,
+      "index": 41,
+      "config_tag": "80cc0e68",
+      "descriptor_offset": 340,
+      "component_class": "808007e8",
+      "map_bubble": 1,
+      "sense_schema": null,
+      "auth_schema": "80800463",
+      "family_name": "player_trigger",
+      "source_resources": [
+        "5bf0aa06:58:69"
+      ],
+      "sensor_reference_candidates": [
+        {
+          "offset": 376,
+          "target": "5bf0aa06:29:41"
+        },
+        {
+          "offset": 448,
+          "target": "5bf0aa06:58:69"
+        }
+      ],
+      "source_geometry": [
+        {
+          "name": "climb_ball_phase.tv_gantry_fall_a",
+          "key": "5bf0aa06:58:69",
+          "map_bubble": 1,
+          "offset": 2816,
+          "minimum": [
+            -240.29518127441406,
+            -515.9847412109375,
+            300.05462646484375
+          ],
+          "maximum": [
+            -162.69813537597656,
+            -412.0562744140625,
+            320.05462646484375
+          ],
+          "vertices": [
+            [
+              -163.59628295898438,
+              -476.89532470703125,
+              300.05462646484375
+            ],
+            [
+              -184.97613525390625,
+              -429.6591796875,
+              300.05462646484375
+            ],
+            [
+              -215.3551788330078,
+              -412.0562744140625,
+              300.05462646484375
+            ],
+            [
+              -230.45314025878906,
+              -414.698486328125,
+              300.05462646484375
+            ],
+            [
+              -240.29518127441406,
+              -490.0122375488281,
+              300.05462646484375
+            ],
+            [
+              -234.43348693847656,
+              -491.7354736328125,
+              300.05462646484375
+            ],
+            [
+              -232.01388549804688,
+              -494.33856201171875,
+              300.05462646484375
+            ],
+            [
+              -229.75924682617188,
+              -498.7235107421875,
+              300.05462646484375
+            ],
+            [
+              -229.921630859375,
+              -502.901611328125,
+              300.05462646484375
+            ],
+            [
+              -229.93568420410156,
+              -508.5315856933594,
+              300.05462646484375
+            ],
+            [
+              -221.82049560546875,
+              -515.9847412109375,
+              300.05462646484375
+            ],
+            [
+              -162.69813537597656,
+              -515.4299926757812,
+              300.05462646484375
+            ]
+          ],
+          "transform": {
+            "quaternion": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "position": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "scale": 1.0
+          }
+        }
+      ],
+      "config_sha256": "4f2dcd265c0c6e4fdf1c38f55aa6a1ec45dfd70a6bba60b4cd5855abdacf2678"
+    },
+    {
+      "object": "80cc0dfc",
+      "scopes": [
+        {
+          "state_hash": "53e28c7e",
+          "map_bubble": 1,
+          "state_index": 0
+        }
+      ],
+      "phase_hash": "12e7bbcc",
+      "name": "climb_ball_phase.pt_gantry_fall_b",
+      "placed_tag": "80cc0e0c",
+      "key": "5bf0aa06",
+      "variant": 29,
+      "index": 42,
+      "config_tag": "80cc0e69",
+      "descriptor_offset": 340,
+      "component_class": "808007e8",
+      "map_bubble": 1,
+      "sense_schema": null,
+      "auth_schema": "80800463",
+      "family_name": "player_trigger",
+      "source_resources": [
+        "5bf0aa06:58:70"
+      ],
+      "sensor_reference_candidates": [
+        {
+          "offset": 376,
+          "target": "5bf0aa06:29:42"
+        },
+        {
+          "offset": 448,
+          "target": "5bf0aa06:58:70"
+        }
+      ],
+      "source_geometry": [
+        {
+          "name": "climb_ball_phase.tv_gantry_fall_b",
+          "key": "5bf0aa06:58:70",
+          "map_bubble": 1,
+          "offset": 3056,
+          "minimum": [
+            -236.448486328125,
+            -515.625,
+            300.05462646484375
+          ],
+          "maximum": [
+            -162.69813537597656,
+            -412.0562744140625,
+            320.05462646484375
+          ],
+          "vertices": [
+            [
+              -163.59628295898438,
+              -476.89532470703125,
+              300.05462646484375
+            ],
+            [
+              -184.97613525390625,
+              -429.6591796875,
+              300.05462646484375
+            ],
+            [
+              -215.3551788330078,
+              -412.0562744140625,
+              300.05462646484375
+            ],
+            [
+              -230.45314025878906,
+              -414.698486328125,
+              300.05462646484375
+            ],
+            [
+              -236.448486328125,
+              -476.3582763671875,
+              300.05462646484375
+            ],
+            [
+              -230.5867919921875,
+              -478.0815124511719,
+              300.05462646484375
+            ],
+            [
+              -221.9883575439453,
+              -484.59332275390625,
+              300.05462646484375
+            ],
+            [
+              -216.80015563964844,
+              -491.6362609863281,
+              300.05462646484375
+            ],
+            [
+              -216.7517547607422,
+              -503.22369384765625,
+              300.05462646484375
+            ],
+            [
+              -216.76580810546875,
+              -507.9559326171875,
+              300.05462646484375
+            ],
+            [
+              -207.46957397460938,
+              -515.625,
+              300.05462646484375
+            ],
+            [
+              -162.69813537597656,
+              -515.4299926757812,
+              300.05462646484375
+            ]
+          ],
+          "transform": {
+            "quaternion": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "position": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "scale": 1.0
+          }
+        }
+      ],
+      "config_sha256": "316051b1c75bec2a2ee38f0bc30910266fff88239171cab7f909559278c22cda"
+    },
+    {
+      "object": "80cc0dfc",
+      "scopes": [
+        {
+          "state_hash": "53e28c7e",
+          "map_bubble": 1,
+          "state_index": 0
+        }
+      ],
+      "phase_hash": "12e7bbcc",
+      "name": "climb_ball_phase.pt_gantry_fall_c",
+      "placed_tag": "80cc0e0d",
+      "key": "5bf0aa06",
+      "variant": 29,
+      "index": 43,
+      "config_tag": "80cc0e6a",
+      "descriptor_offset": 340,
+      "component_class": "808007e8",
+      "map_bubble": 1,
+      "sense_schema": null,
+      "auth_schema": "80800463",
+      "family_name": "player_trigger",
+      "source_resources": [
+        "5bf0aa06:58:71"
+      ],
+      "sensor_reference_candidates": [
+        {
+          "offset": 376,
+          "target": "5bf0aa06:29:43"
+        },
+        {
+          "offset": 448,
+          "target": "5bf0aa06:58:71"
+        }
+      ],
+      "source_geometry": [
+        {
+          "name": "climb_ball_phase.tv_gantry_fall_c",
+          "key": "5bf0aa06:58:71",
+          "map_bubble": 1,
+          "offset": 3296,
+          "minimum": [
+            -233.10052490234375,
+            -516.0460205078125,
+            300.05462646484375
+          ],
+          "maximum": [
+            -162.69813537597656,
+            -412.0562744140625,
+            320.05462646484375
+          ],
+          "vertices": [
+            [
+              -163.59628295898438,
+              -476.89532470703125,
+              300.05462646484375
+            ],
+            [
+              -184.97613525390625,
+              -429.6591796875,
+              300.05462646484375
+            ],
+            [
+              -215.3551788330078,
+              -412.0562744140625,
+              300.05462646484375
+            ],
+            [
+              -230.45314025878906,
+              -414.698486328125,
+              300.05462646484375
+            ],
+            [
+              -233.10052490234375,
+              -463.0313720703125,
+              300.05462646484375
+            ],
+            [
+              -227.23883056640625,
+              -464.7546081542969,
+              300.05462646484375
+            ],
+            [
+              -214.0559539794922,
+              -473.508056640625,
+              300.05462646484375
+            ],
+            [
+              -204.08970642089844,
+              -487.4582214355469,
+              300.05462646484375
+            ],
+            [
+              -202.58055114746094,
+              -502.8379821777344,
+              300.05462646484375
+            ],
+            [
+              -202.5946044921875,
+              -507.9132385253906,
+              300.05462646484375
+            ],
+            [
+              -193.1703338623047,
+              -516.0460205078125,
+              300.05462646484375
+            ],
+            [
+              -162.69813537597656,
+              -515.4299926757812,
+              300.05462646484375
+            ]
+          ],
+          "transform": {
+            "quaternion": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "position": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "scale": 1.0
+          }
+        }
+      ],
+      "config_sha256": "5f12aa9d70bb270267ec5929a22c483a7beab16805e3b6d37f0671171a8b1ba5"
+    },
+    {
+      "object": "80cc0dfe",
+      "scopes": [
+        {
+          "state_hash": "53e28c7e",
+          "map_bubble": 1,
+          "state_index": 0
+        }
+      ],
+      "phase_hash": "811c9dc5",
+      "name": "specops_ball_elevator_a.pm_bottom",
+      "placed_tag": "80cc0e4c",
+      "key": "9d6d5f70",
+      "variant": 28,
+      "index": 55,
+      "config_tag": "80cc0e81",
+      "descriptor_offset": 352,
+      "component_class": "808006d5",
+      "map_bubble": 1,
+      "sense_schema": "808005c3",
+      "auth_schema": "808006eb",
+      "family_name": "occupancy_monitor",
+      "source_resource": "9d6d5f70:58:146",
+      "sensor_reference_candidates": [
+        {
+          "offset": 388,
+          "target": "9d6d5f70:28:55"
+        },
+        {
+          "offset": 420,
+          "target": "9d6d5f70:58:146"
+        }
+      ],
+      "source_geometry": [
+        {
+          "name": "specops_ball_elevator_a.tv_bottom",
+          "key": "9d6d5f70:58:146",
+          "map_bubble": 1,
+          "offset": 6400,
+          "minimum": [
+            -261.7619323730469,
+            -509.43829345703125,
+            23.044816970825195
+          ],
+          "maximum": [
+            -253.77378845214844,
+            -506.63153076171875,
+            30.044816970825195
+          ],
+          "vertices": [
+            [
+              -253.77378845214844,
+              -509.43829345703125,
+              23.044816970825195
+            ],
+            [
+              -253.77590942382812,
+              -506.6455993652344,
+              23.044816970825195
+            ],
+            [
+              -261.7619323730469,
+              -506.63153076171875,
+              23.044816970825195
+            ],
+            [
+              -261.7586669921875,
+              -509.4044494628906,
+              23.044816970825195
+            ]
+          ],
+          "transform": {
+            "quaternion": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "position": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "scale": 1.0
+          }
+        }
+      ],
+      "config_sha256": "41060ff13f06bb7a6aaf505d119b8c9f68260f9590384bec5ccde2204979529a"
+    },
+    {
+      "object": "80cc0dfe",
+      "scopes": [
+        {
+          "state_hash": "53e28c7e",
+          "map_bubble": 1,
+          "state_index": 0
+        }
+      ],
+      "phase_hash": "811c9dc5",
+      "name": "specops_ball_elevator_a.pm_top",
+      "placed_tag": "80cc0e4d",
+      "key": "9d6d5f70",
+      "variant": 28,
+      "index": 56,
+      "config_tag": "80cc0e82",
+      "descriptor_offset": 352,
+      "component_class": "808006d5",
+      "map_bubble": 1,
+      "sense_schema": "808005c3",
+      "auth_schema": "808006eb",
+      "family_name": "occupancy_monitor",
+      "source_resource": "9d6d5f70:58:145",
+      "sensor_reference_candidates": [
+        {
+          "offset": 388,
+          "target": "9d6d5f70:28:56"
+        },
+        {
+          "offset": 420,
+          "target": "9d6d5f70:58:145"
+        }
+      ],
+      "source_geometry": [
+        {
+          "name": "specops_ball_elevator_a.tv_top",
+          "key": "9d6d5f70:58:145",
+          "map_bubble": 1,
+          "offset": 6160,
+          "minimum": [
+            -261.7619323730469,
+            -509.43829345703125,
+            310.02398681640625
+          ],
+          "maximum": [
+            -253.77378845214844,
+            -506.63153076171875,
+            317.02398681640625
+          ],
+          "vertices": [
+            [
+              -253.77378845214844,
+              -509.43829345703125,
+              310.02398681640625
+            ],
+            [
+              -253.77590942382812,
+              -506.6455993652344,
+              310.02398681640625
+            ],
+            [
+              -261.7619323730469,
+              -506.63153076171875,
+              310.02398681640625
+            ],
+            [
+              -261.7586669921875,
+              -509.4044494628906,
+              310.02398681640625
+            ]
+          ],
+          "transform": {
+            "quaternion": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "position": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "scale": 1.0
+          }
+        }
+      ],
+      "config_sha256": "2d9938d9a88986d7f6c06fb8336c410c0e865eca9f03fbde58c9d7391f0be594"
+    },
+    {
+      "object": "80cc0dfe",
+      "scopes": [
+        {
+          "state_hash": "53e28c7e",
+          "map_bubble": 1,
+          "state_index": 0
+        }
+      ],
+      "phase_hash": "811c9dc5",
+      "name": "specops_ball_elevator_b.pm_bottom",
+      "placed_tag": "80cc0e4e",
+      "key": "9d6d5f70",
+      "variant": 28,
+      "index": 57,
+      "config_tag": "80cc0e83",
+      "descriptor_offset": 352,
+      "component_class": "808006d5",
+      "map_bubble": 1,
+      "sense_schema": "808005c3",
+      "auth_schema": "808006eb",
+      "family_name": "occupancy_monitor",
+      "source_resource": "9d6d5f70:58:155",
+      "sensor_reference_candidates": [
+        {
+          "offset": 388,
+          "target": "9d6d5f70:28:57"
+        },
+        {
+          "offset": 420,
+          "target": "9d6d5f70:58:155"
+        }
+      ],
+      "source_geometry": [
+        {
+          "name": "specops_ball_elevator_b.tv_bottom",
+          "key": "9d6d5f70:58:155",
+          "map_bubble": 1,
+          "offset": 6880,
+          "minimum": [
+            -261.7619323730469,
+            -506.46856689453125,
+            23.044816970825195
+          ],
+          "maximum": [
+            -253.77378845214844,
+            -503.66180419921875,
+            30.044816970825195
+          ],
+          "vertices": [
+            [
+              -253.77378845214844,
+              -506.46856689453125,
+              23.044816970825195
+            ],
+            [
+              -253.77590942382812,
+              -503.6758728027344,
+              23.044816970825195
+            ],
+            [
+              -261.7619323730469,
+              -503.66180419921875,
+              23.044816970825195
+            ],
+            [
+              -261.7586669921875,
+              -506.4347229003906,
+              23.044816970825195
+            ]
+          ],
+          "transform": {
+            "quaternion": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "position": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "scale": 1.0
+          }
+        }
+      ],
+      "config_sha256": "ca47879b0b1f3b1ac810cb228bd0f923ed6079a0c204ce98881dcdd90c0052c3"
+    },
+    {
+      "object": "80cc0dfe",
+      "scopes": [
+        {
+          "state_hash": "53e28c7e",
+          "map_bubble": 1,
+          "state_index": 0
+        }
+      ],
+      "phase_hash": "811c9dc5",
+      "name": "specops_ball_elevator_b.pm_top",
+      "placed_tag": "80cc0e4f",
+      "key": "9d6d5f70",
+      "variant": 28,
+      "index": 58,
+      "config_tag": "80cc0e84",
+      "descriptor_offset": 352,
+      "component_class": "808006d5",
+      "map_bubble": 1,
+      "sense_schema": "808005c3",
+      "auth_schema": "808006eb",
+      "family_name": "occupancy_monitor",
+      "source_resource": "9d6d5f70:58:154",
+      "sensor_reference_candidates": [
+        {
+          "offset": 388,
+          "target": "9d6d5f70:28:58"
+        },
+        {
+          "offset": 420,
+          "target": "9d6d5f70:58:154"
+        }
+      ],
+      "source_geometry": [
+        {
+          "name": "specops_ball_elevator_b.tv_top",
+          "key": "9d6d5f70:58:154",
+          "map_bubble": 1,
+          "offset": 6640,
+          "minimum": [
+            -261.7619323730469,
+            -506.46856689453125,
+            310.02398681640625
+          ],
+          "maximum": [
+            -253.77378845214844,
+            -503.66180419921875,
+            317.02398681640625
+          ],
+          "vertices": [
+            [
+              -253.77378845214844,
+              -506.46856689453125,
+              310.02398681640625
+            ],
+            [
+              -253.77590942382812,
+              -503.6758728027344,
+              310.02398681640625
+            ],
+            [
+              -261.7619323730469,
+              -503.66180419921875,
+              310.02398681640625
+            ],
+            [
+              -261.7586669921875,
+              -506.4347229003906,
+              310.02398681640625
+            ]
+          ],
+          "transform": {
+            "quaternion": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "position": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "scale": 1.0
+          }
+        }
+      ],
+      "config_sha256": "fe2b3331502547575886b47c28d5c755e21f6f2739825188a4a57c507fa24c13"
+    },
+    {
+      "object": "80cc0dfe",
+      "scopes": [
+        {
+          "state_hash": "53e28c7e",
+          "map_bubble": 1,
+          "state_index": 0
+        }
+      ],
+      "phase_hash": "811c9dc5",
+      "name": "specops_ball_elevator_c.pm_bottom",
+      "placed_tag": "80cc0e50",
+      "key": "9d6d5f70",
+      "variant": 28,
+      "index": 59,
+      "config_tag": "80cc0e85",
+      "descriptor_offset": 352,
+      "component_class": "808006d5",
+      "map_bubble": 1,
+      "sense_schema": "808005c3",
+      "auth_schema": "808006eb",
+      "family_name": "occupancy_monitor",
+      "source_resource": "9d6d5f70:58:164",
+      "sensor_reference_candidates": [
+        {
+          "offset": 388,
+          "target": "9d6d5f70:28:59"
+        },
+        {
+          "offset": 420,
+          "target": "9d6d5f70:58:164"
+        }
+      ],
+      "source_geometry": [
+        {
+          "name": "specops_ball_elevator_c.tv_bottom",
+          "key": "9d6d5f70:58:164",
+          "map_bubble": 1,
+          "offset": 7360,
+          "minimum": [
+            -261.7619323730469,
+            -503.49310302734375,
+            23.044816970825195
+          ],
+          "maximum": [
+            -253.77378845214844,
+            -500.68634033203125,
+            30.044816970825195
+          ],
+          "vertices": [
+            [
+              -253.77378845214844,
+              -503.49310302734375,
+              23.044816970825195
+            ],
+            [
+              -253.77590942382812,
+              -500.7004089355469,
+              23.044816970825195
+            ],
+            [
+              -261.7619323730469,
+              -500.68634033203125,
+              23.044816970825195
+            ],
+            [
+              -261.7586669921875,
+              -503.4592590332031,
+              23.044816970825195
+            ]
+          ],
+          "transform": {
+            "quaternion": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "position": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "scale": 1.0
+          }
+        }
+      ],
+      "config_sha256": "a48a21ab5085ae23a18d881b9c7f8985f69f400ffaaef9b411c4b4542794e906"
+    },
+    {
+      "object": "80cc0dfe",
+      "scopes": [
+        {
+          "state_hash": "53e28c7e",
+          "map_bubble": 1,
+          "state_index": 0
+        }
+      ],
+      "phase_hash": "811c9dc5",
+      "name": "specops_ball_elevator_c.pm_top",
+      "placed_tag": "80cc0e51",
+      "key": "9d6d5f70",
+      "variant": 28,
+      "index": 60,
+      "config_tag": "80cc0e86",
+      "descriptor_offset": 352,
+      "component_class": "808006d5",
+      "map_bubble": 1,
+      "sense_schema": "808005c3",
+      "auth_schema": "808006eb",
+      "family_name": "occupancy_monitor",
+      "source_resource": "9d6d5f70:58:163",
+      "sensor_reference_candidates": [
+        {
+          "offset": 388,
+          "target": "9d6d5f70:28:60"
+        },
+        {
+          "offset": 420,
+          "target": "9d6d5f70:58:163"
+        }
+      ],
+      "source_geometry": [
+        {
+          "name": "specops_ball_elevator_c.tv_top",
+          "key": "9d6d5f70:58:163",
+          "map_bubble": 1,
+          "offset": 7120,
+          "minimum": [
+            -261.7619323730469,
+            -503.49310302734375,
+            310.02398681640625
+          ],
+          "maximum": [
+            -253.77378845214844,
+            -500.68634033203125,
+            317.02398681640625
+          ],
+          "vertices": [
+            [
+              -253.77378845214844,
+              -503.49310302734375,
+              310.02398681640625
+            ],
+            [
+              -253.77590942382812,
+              -500.7004089355469,
+              310.02398681640625
+            ],
+            [
+              -261.7619323730469,
+              -500.68634033203125,
+              310.02398681640625
+            ],
+            [
+              -261.7586669921875,
+              -503.4592590332031,
+              310.02398681640625
+            ]
+          ],
+          "transform": {
+            "quaternion": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "position": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "scale": 1.0
+          }
+        }
+      ],
+      "config_sha256": "fa2e46dfc6cf2ae64d16553453b3c271367d84ea44f4b75bfc456b01d46cb0cf"
+    },
+    {
+      "object": "80cc0dfe",
+      "scopes": [
+        {
+          "state_hash": "53e28c7e",
+          "map_bubble": 1,
+          "state_index": 0
+        }
+      ],
+      "phase_hash": "811c9dc5",
+      "name": "pt_ketch_peace_out",
+      "placed_tag": "80cc0e53",
+      "key": "9d6d5f70",
+      "variant": 29,
+      "index": 64,
+      "config_tag": "80cc0e88",
+      "descriptor_offset": 340,
+      "component_class": "808007e8",
+      "map_bubble": 1,
+      "sense_schema": null,
+      "auth_schema": "80800463",
+      "family_name": "player_trigger",
+      "source_resources": [
+        "9d6d5f70:58:126"
+      ],
+      "sensor_reference_candidates": [
+        {
+          "offset": 376,
+          "target": "9d6d5f70:29:64"
+        },
+        {
+          "offset": 448,
+          "target": "9d6d5f70:58:126"
+        }
+      ],
+      "source_geometry": [
+        {
+          "name": "tv_ketch_peace_out",
+          "key": "9d6d5f70:58:126",
+          "map_bubble": 1,
+          "offset": 4000,
+          "minimum": [
+            -163.4603271484375,
+            -522.0256958007812,
+            350.3285217285156
+          ],
+          "maximum": [
+            -153.13998413085938,
+            -513.6940307617188,
+            357.8285217285156
+          ],
+          "vertices": [
+            [
+              -159.04266357421875,
+              -513.6940307617188,
+              350.3285217285156
+            ],
+            [
+              -163.4603271484375,
+              -517.4183959960938,
+              350.3285217285156
+            ],
+            [
+              -160.64297485351562,
+              -520.4520263671875,
+              350.3285217285156
+            ],
+            [
+              -155.2312469482422,
+              -522.0256958007812,
+              350.3285217285156
+            ],
+            [
+              -153.24615478515625,
+              -519.5317993164062,
+              350.3285217285156
+            ],
+            [
+              -153.13998413085938,
+              -517.8668823242188,
+              350.3285217285156
+            ],
+            [
+              -154.54531860351562,
+              -516.2752685546875,
+              350.3285217285156
+            ],
+            [
+              -156.4351043701172,
+              -514.2256469726562,
+              350.3285217285156
+            ],
+            [
+              -157.47482299804688,
+              -515.1124267578125,
+              350.3285217285156
+            ]
+          ],
+          "transform": {
+            "quaternion": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "position": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "scale": 1.0
+          }
+        }
+      ],
+      "config_sha256": "4f5f979294629df0582160ea607e789776ed3ec56c9568db280349c092843b32"
+    },
+    {
+      "object": "80cc0dfe",
+      "scopes": [
+        {
+          "state_hash": "53e28c7e",
+          "map_bubble": 1,
+          "state_index": 0
+        }
+      ],
+      "phase_hash": "811c9dc5",
+      "name": "boss_trigger",
+      "placed_tag": "80cc0e54",
+      "key": "9d6d5f70",
+      "variant": 29,
+      "index": 65,
+      "config_tag": "80cc0e89",
+      "descriptor_offset": 340,
+      "component_class": "808007e8",
+      "map_bubble": 1,
+      "sense_schema": null,
+      "auth_schema": "80800463",
+      "family_name": "player_trigger",
+      "source_resources": [
+        "9d6d5f70:58:124"
+      ],
+      "sensor_reference_candidates": [
+        {
+          "offset": 376,
+          "target": "9d6d5f70:29:65"
+        },
+        {
+          "offset": 448,
+          "target": "9d6d5f70:58:124"
+        }
+      ],
+      "source_geometry": [
+        {
+          "name": "boss_volume",
+          "key": "9d6d5f70:58:124",
+          "map_bubble": 1,
+          "offset": 3520,
+          "minimum": [
+            -151.0,
+            -540.2515258789062,
+            507.31060791015625
+          ],
+          "maximum": [
+            -120.0179443359375,
+            -510.75,
+            528.3106079101562
+          ],
+          "vertices": [
+            [
+              -142.25140380859375,
+              -539.74853515625,
+              507.31060791015625
+            ],
+            [
+              -137.74859619140625,
+              -540.2515258789062,
+              507.31060791015625
+            ],
+            [
+              -129.48092651367188,
+              -534.1963500976562,
+              507.31060791015625
+            ],
+            [
+              -120.0179443359375,
+              -527.662841796875,
+              507.31060791015625
+            ],
+            [
+              -132.25,
+              -510.75,
+              507.31060791015625
+            ],
+            [
+              -140.25,
+              -519.0,
+              507.31060791015625
+            ],
+            [
+              -151.0,
+              -520.25,
+              507.31060791015625
+            ],
+            [
+              -146.8488311767578,
+              -531.6950073242188,
+              507.31060791015625
+            ]
+          ],
+          "transform": {
+            "quaternion": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "position": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "scale": 1.0
+          }
+        }
+      ],
+      "config_sha256": "00ad879d36615552b4ae29e54aa0ccf9b614fc44d10fbb9c142f0b28f4823342"
+    },
+    {
+      "object": "80cc0dfe",
+      "scopes": [
+        {
+          "state_hash": "53e28c7e",
+          "map_bubble": 1,
+          "state_index": 0
+        }
+      ],
+      "phase_hash": "811c9dc5",
+      "name": "elevator_spawn_trigger",
+      "placed_tag": "80cc0e55",
+      "key": "9d6d5f70",
+      "variant": 29,
+      "index": 66,
+      "config_tag": "80cc0e8a",
+      "descriptor_offset": 340,
+      "component_class": "808007e8",
+      "map_bubble": 1,
+      "sense_schema": null,
+      "auth_schema": "80800463",
+      "family_name": "player_trigger",
+      "source_resources": [
+        "9d6d5f70:58:118"
+      ],
+      "sensor_reference_candidates": [
+        {
+          "offset": 376,
+          "target": "9d6d5f70:29:66"
+        },
+        {
+          "offset": 448,
+          "target": "9d6d5f70:58:118"
+        }
+      ],
+      "source_geometry": [
+        {
+          "name": "elevator_spawn_volume",
+          "key": "9d6d5f70:58:118",
+          "map_bubble": 1,
+          "offset": 2080,
+          "minimum": [
+            -218.03350830078125,
+            -526.8213500976562,
+            17.91705894470215
+          ],
+          "maximum": [
+            -208.2432403564453,
+            -487.114013671875,
+            28.91705894470215
+          ],
+          "vertices": [
+            [
+              -208.31236267089844,
+              -487.1865539550781,
+              17.91705894470215
+            ],
+            [
+              -218.03350830078125,
+              -487.114013671875,
+              17.91705894470215
+            ],
+            [
+              -217.9563446044922,
+              -526.8213500976562,
+              17.91705894470215
+            ],
+            [
+              -208.2432403564453,
+              -526.71435546875,
+              17.91705894470215
+            ]
+          ],
+          "transform": {
+            "quaternion": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "position": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "scale": 1.0
+          }
+        }
+      ],
+      "config_sha256": "8c0894f0eb3ee6b928db04053096a63a35933bc513a6c2c2d71e21fabcb98756"
+    },
+    {
+      "object": "80cc0dfe",
+      "scopes": [
+        {
+          "state_hash": "53e28c7e",
+          "map_bubble": 1,
+          "state_index": 0
+        }
+      ],
+      "phase_hash": "811c9dc5",
+      "name": "ambush_trigger",
+      "placed_tag": "80cc0e56",
+      "key": "9d6d5f70",
+      "variant": 29,
+      "index": 67,
+      "config_tag": "80cc0e8b",
+      "descriptor_offset": 340,
+      "component_class": "808007e8",
+      "map_bubble": 1,
+      "sense_schema": null,
+      "auth_schema": "80800463",
+      "family_name": "player_trigger",
+      "source_resources": [
+        "9d6d5f70:58:119"
+      ],
+      "sensor_reference_candidates": [
+        {
+          "offset": 376,
+          "target": "9d6d5f70:29:67"
+        },
+        {
+          "offset": 448,
+          "target": "9d6d5f70:58:119"
+        }
+      ],
+      "source_geometry": [
+        {
+          "name": "ambush_volume",
+          "key": "9d6d5f70:58:119",
+          "map_bubble": 1,
+          "offset": 2320,
+          "minimum": [
+            -171.95504760742188,
+            -509.9867858886719,
+            315.98431396484375
+          ],
+          "maximum": [
+            -156.82296752929688,
+            -499.034912109375,
+            321.98431396484375
+          ],
+          "vertices": [
+            [
+              -156.82296752929688,
+              -499.034912109375,
+              315.98431396484375
+            ],
+            [
+              -171.95504760742188,
+              -500.9626159667969,
+              315.98431396484375
+            ],
+            [
+              -171.93881225585938,
+              -508.6273193359375,
+              315.98431396484375
+            ],
+            [
+              -157.02093505859375,
+              -509.9867858886719,
+              315.98431396484375
+            ]
+          ],
+          "transform": {
+            "quaternion": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "position": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "scale": 1.0
+          }
+        }
+      ],
+      "config_sha256": "65b0852b5d1288d20746909748ebb4c3f642807135102bf447269769355a064c"
+    },
+    {
+      "object": "80cc0dfe",
+      "scopes": [
+        {
+          "state_hash": "53e28c7e",
+          "map_bubble": 1,
+          "state_index": 0
+        }
+      ],
+      "phase_hash": "811c9dc5",
+      "name": "midsecton_spawn_trigger",
+      "placed_tag": "80cc0e57",
+      "key": "9d6d5f70",
+      "variant": 29,
+      "index": 68,
+      "config_tag": "80cc0e8c",
+      "descriptor_offset": 340,
+      "component_class": "808007e8",
+      "map_bubble": 1,
+      "sense_schema": null,
+      "auth_schema": "80800463",
+      "family_name": "player_trigger",
+      "source_resources": [
+        "9d6d5f70:58:120"
+      ],
+      "sensor_reference_candidates": [
+        {
+          "offset": 376,
+          "target": "9d6d5f70:29:68"
+        },
+        {
+          "offset": 448,
+          "target": "9d6d5f70:58:120"
+        }
+      ],
+      "source_geometry": [
+        {
+          "name": "midsecton_spawn_volume",
+          "key": "9d6d5f70:58:120",
+          "map_bubble": 1,
+          "offset": 2560,
+          "minimum": [
+            -163.8205108642578,
+            -482.8271179199219,
+            329.90081787109375
+          ],
+          "maximum": [
+            -137.65675354003906,
+            -465.47320556640625,
+            347.90081787109375
+          ],
+          "vertices": [
+            [
+              -137.65675354003906,
+              -475.4830017089844,
+              329.90081787109375
+            ],
+            [
+              -138.43362426757812,
+              -469.9811096191406,
+              329.90081787109375
+            ],
+            [
+              -148.88111877441406,
+              -470.06732177734375,
+              329.90081787109375
+            ],
+            [
+              -160.55447387695312,
+              -465.47320556640625,
+              329.90081787109375
+            ],
+            [
+              -163.8205108642578,
+              -469.60943603515625,
+              329.90081787109375
+            ],
+            [
+              -154.93544006347656,
+              -482.54620361328125,
+              329.90081787109375
+            ],
+            [
+              -139.2689208984375,
+              -482.8271179199219,
+              329.90081787109375
+            ]
+          ],
+          "transform": {
+            "quaternion": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "position": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "scale": 1.0
+          }
+        }
+      ],
+      "config_sha256": "9d15dc4f23652e1d1e136dcf0b55eb4851c3f9f47705eda4be56411d39ebbf64"
+    },
+    {
+      "object": "80cc0dfe",
+      "scopes": [
+        {
+          "state_hash": "53e28c7e",
+          "map_bubble": 1,
+          "state_index": 0
+        }
+      ],
+      "phase_hash": "811c9dc5",
+      "name": "spawn_ring_trigger",
+      "placed_tag": "80cc0e58",
+      "key": "9d6d5f70",
+      "variant": 29,
+      "index": 69,
+      "config_tag": "80cc0e8d",
+      "descriptor_offset": 340,
+      "component_class": "808007e8",
+      "map_bubble": 1,
+      "sense_schema": null,
+      "auth_schema": "80800463",
+      "family_name": "player_trigger",
+      "source_resources": [
+        "9d6d5f70:58:121"
+      ],
+      "sensor_reference_candidates": [
+        {
+          "offset": 376,
+          "target": "9d6d5f70:29:69"
+        },
+        {
+          "offset": 448,
+          "target": "9d6d5f70:58:121"
+        }
+      ],
+      "source_geometry": [
+        {
+          "name": "spawn_ring_volume",
+          "key": "9d6d5f70:58:121",
+          "map_bubble": 1,
+          "offset": 2800,
+          "minimum": [
+            -157.4080810546875,
+            -538.8710327148438,
+            351.03851318359375
+          ],
+          "maximum": [
+            -115.67353820800781,
+            -507.9251403808594,
+            357.03851318359375
+          ],
+          "vertices": [
+            [
+              -135.76829528808594,
+              -511.378662109375,
+              351.03851318359375
+            ],
+            [
+              -150.9250946044922,
+              -507.9251403808594,
+              351.03851318359375
+            ],
+            [
+              -157.4080810546875,
+              -519.8038330078125,
+              351.03851318359375
+            ],
+            [
+              -141.335205078125,
+              -538.8710327148438,
+              351.03851318359375
+            ],
+            [
+              -115.67353820800781,
+              -522.2322998046875,
+              351.03851318359375
+            ]
+          ],
+          "transform": {
+            "quaternion": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "position": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "scale": 1.0
+          }
+        }
+      ],
+      "config_sha256": "cdb54dc32f187d9d123050a2ac005afa5abc505a23b04db081e2a8d0b432d7e5"
+    },
+    {
+      "object": "80cc0dfe",
+      "scopes": [
+        {
+          "state_hash": "53e28c7e",
+          "map_bubble": 1,
+          "state_index": 0
+        }
+      ],
+      "phase_hash": "811c9dc5",
+      "name": "lift_spawn_trigger",
+      "placed_tag": "80cc0e59",
+      "key": "9d6d5f70",
+      "variant": 29,
+      "index": 70,
+      "config_tag": "80cc0e8e",
+      "descriptor_offset": 340,
+      "component_class": "808007e8",
+      "map_bubble": 1,
+      "sense_schema": null,
+      "auth_schema": "80800463",
+      "family_name": "player_trigger",
+      "source_resources": [
+        "9d6d5f70:58:122"
+      ],
+      "sensor_reference_candidates": [
+        {
+          "offset": 376,
+          "target": "9d6d5f70:29:70"
+        },
+        {
+          "offset": 448,
+          "target": "9d6d5f70:58:122"
+        }
+      ],
+      "source_geometry": [
+        {
+          "name": "lift_spawn_volume",
+          "key": "9d6d5f70:58:122",
+          "map_bubble": 1,
+          "offset": 3040,
+          "minimum": [
+            -160.51113891601562,
+            -518.639404296875,
+            356.6117858886719
+          ],
+          "maximum": [
+            -148.77029418945312,
+            -501.04913330078125,
+            364.6117858886719
+          ],
+          "vertices": [
+            [
+              -156.9971160888672,
+              -501.04913330078125,
+              356.6117858886719
+            ],
+            [
+              -160.51113891601562,
+              -503.011474609375,
+              356.6117858886719
+            ],
+            [
+              -152.91058349609375,
+              -518.639404296875,
+              356.6117858886719
+            ],
+            [
+              -148.77029418945312,
+              -516.921875,
+              356.6117858886719
+            ]
+          ],
+          "transform": {
+            "quaternion": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "position": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "scale": 1.0
+          }
+        }
+      ],
+      "config_sha256": "1b7cc2290712c62c35c2239a617b800ecc03e9f970b0d5277c45d74b0ab019ef"
+    },
+    {
+      "object": "80cc0dfe",
+      "scopes": [
+        {
+          "state_hash": "53e28c7e",
+          "map_bubble": 1,
+          "state_index": 0
+        }
+      ],
+      "phase_hash": "811c9dc5",
+      "name": "knight_ring_spawn_trigger",
+      "placed_tag": "80cc0e5a",
+      "key": "9d6d5f70",
+      "variant": 29,
+      "index": 71,
+      "config_tag": "80cc0e8f",
+      "descriptor_offset": 340,
+      "component_class": "808007e8",
+      "map_bubble": 1,
+      "sense_schema": null,
+      "auth_schema": "80800463",
+      "family_name": "player_trigger",
+      "source_resources": [
+        "9d6d5f70:58:123"
+      ],
+      "sensor_reference_candidates": [
+        {
+          "offset": 376,
+          "target": "9d6d5f70:29:71"
+        },
+        {
+          "offset": 448,
+          "target": "9d6d5f70:58:123"
+        }
+      ],
+      "source_geometry": [
+        {
+          "name": "knight_ring_spawn_volume",
+          "key": "9d6d5f70:58:123",
+          "map_bubble": 1,
+          "offset": 3280,
+          "minimum": [
+            -183.32138061523438,
+            -509.5015869140625,
+            354.48785400390625
+          ],
+          "maximum": [
+            -164.08157348632812,
+            -485.28497314453125,
+            365.48785400390625
+          ],
+          "vertices": [
+            [
+              -183.1416015625,
+              -494.05718994140625,
+              354.48785400390625
+            ],
+            [
+              -183.32138061523438,
+              -509.5015869140625,
+              354.48785400390625
+            ],
+            [
+              -167.66912841796875,
+              -506.9731140136719,
+              354.48785400390625
+            ],
+            [
+              -164.08157348632812,
+              -493.7872619628906,
+              354.48785400390625
+            ],
+            [
+              -176.87059020996094,
+              -485.28497314453125,
+              354.48785400390625
+            ]
+          ],
+          "transform": {
+            "quaternion": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "position": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "scale": 1.0
+          }
+        }
+      ],
+      "config_sha256": "cd1baa911eaf3161102b646703a77fd7993ffe8d55b4368f5a54466750cf9dd6"
+    },
+    {
+      "object": "80cc0dfe",
+      "scopes": [
+        {
+          "state_hash": "53e28c7e",
+          "map_bubble": 1,
+          "state_index": 0
+        }
+      ],
+      "phase_hash": "811c9dc5",
+      "name": "taken_ring_spawn_trigger",
+      "placed_tag": "80cc0e5b",
+      "key": "9d6d5f70",
+      "variant": 29,
+      "index": 72,
+      "config_tag": "80cc0e90",
+      "descriptor_offset": 340,
+      "component_class": "808007e8",
+      "map_bubble": 1,
+      "sense_schema": null,
+      "auth_schema": "80800463",
+      "family_name": "player_trigger",
+      "source_resources": [
+        "9d6d5f70:58:127"
+      ],
+      "sensor_reference_candidates": [
+        {
+          "offset": 376,
+          "target": "9d6d5f70:29:72"
+        },
+        {
+          "offset": 448,
+          "target": "9d6d5f70:58:127"
+        }
+      ],
+      "source_geometry": [
+        {
+          "name": "taken_ring_spawn_volume",
+          "key": "9d6d5f70:58:127",
+          "map_bubble": 1,
+          "offset": 4240,
+          "minimum": [
+            -145.5911102294922,
+            -540.6262817382812,
+            354.32501220703125
+          ],
+          "maximum": [
+            -127.40817260742188,
+            -521.7595825195312,
+            365.32501220703125
+          ],
+          "vertices": [
+            [
+              -136.95565795898438,
+              -521.7595825195312,
+              354.32501220703125
+            ],
+            [
+              -145.5911102294922,
+              -524.4426879882812,
+              354.32501220703125
+            ],
+            [
+              -141.7969512939453,
+              -540.6262817382812,
+              354.32501220703125
+            ],
+            [
+              -127.40817260742188,
+              -538.6870727539062,
+              354.32501220703125
+            ]
+          ],
+          "transform": {
+            "quaternion": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "position": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "scale": 1.0
+          }
+        }
+      ],
+      "config_sha256": "f341c02b0a8565e3e30b0390b2f525577e4b5441de34d45ad77ba9ebf3f22ae0"
+    },
+    {
+      "object": "80cc0dfe",
+      "scopes": [
+        {
+          "state_hash": "53e28c7e",
+          "map_bubble": 1,
+          "state_index": 0
+        }
+      ],
+      "phase_hash": "811c9dc5",
+      "name": "remove_elevator_squad_trigger",
+      "placed_tag": "80cc0e5c",
+      "key": "9d6d5f70",
+      "variant": 29,
+      "index": 73,
+      "config_tag": "80cc0e91",
+      "descriptor_offset": 340,
+      "component_class": "808007e8",
+      "map_bubble": 1,
+      "sense_schema": null,
+      "auth_schema": "80800463",
+      "family_name": "player_trigger",
+      "source_resources": [
+        "9d6d5f70:58:129"
+      ],
+      "sensor_reference_candidates": [
+        {
+          "offset": 376,
+          "target": "9d6d5f70:29:73"
+        },
+        {
+          "offset": 448,
+          "target": "9d6d5f70:58:129"
+        }
+      ],
+      "source_geometry": [
+        {
+          "name": "remove_elevator_squad_volume",
+          "key": "9d6d5f70:58:129",
+          "map_bubble": 1,
+          "offset": 4720,
+          "minimum": [
+            -276.533447265625,
+            -524.592529296875,
+            284.04205322265625
+          ],
+          "maximum": [
+            -240.49331665039062,
+            -484.8851623535156,
+            295.04205322265625
+          ],
+          "vertices": [
+            [
+              -240.56243896484375,
+              -484.90972900390625,
+              284.04205322265625
+            ],
+            [
+              -276.533447265625,
+              -484.8851623535156,
+              284.04205322265625
+            ],
+            [
+              -276.456298828125,
+              -524.592529296875,
+              284.04205322265625
+            ],
+            [
+              -240.49331665039062,
+              -524.4375,
+              284.04205322265625
+            ]
+          ],
+          "transform": {
+            "quaternion": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "position": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "scale": 1.0
+          }
+        }
+      ],
+      "config_sha256": "d6c4aa603edac6155299a2502bc6fda6e93f1e2758c1da89def69758d1247584"
+    },
+    {
+      "object": "80cc0dfe",
+      "scopes": [
+        {
+          "state_hash": "53e28c7e",
+          "map_bubble": 1,
+          "state_index": 0
+        }
+      ],
+      "phase_hash": "811c9dc5",
+      "name": "pm_ketch_entry",
+      "placed_tag": "80cc0e5d",
+      "key": "9d6d5f70",
+      "variant": 28,
+      "index": 74,
+      "config_tag": "80cc0e92",
+      "descriptor_offset": 352,
+      "component_class": "808006d5",
+      "map_bubble": 1,
+      "sense_schema": "808005c3",
+      "auth_schema": "808006eb",
+      "family_name": "occupancy_monitor",
+      "source_resource": "9d6d5f70:58:125",
+      "sensor_reference_candidates": [
+        {
+          "offset": 388,
+          "target": "9d6d5f70:28:74"
+        },
+        {
+          "offset": 420,
+          "target": "9d6d5f70:58:125"
+        }
+      ],
+      "source_geometry": [
+        {
+          "name": "tv_ketch_entry",
+          "key": "9d6d5f70:58:125",
+          "map_bubble": 1,
+          "offset": 3760,
+          "minimum": [
+            -153.85748291015625,
+            -534.4898681640625,
+            353.88018798828125
+          ],
+          "maximum": [
+            -116.8660888671875,
+            -507.9028625488281,
+            358.88018798828125
+          ],
+          "vertices": [
+            [
+              -142.16036987304688,
+              -507.9028625488281,
+              353.88018798828125
+            ],
+            [
+              -150.02847290039062,
+              -508.1686096191406,
+              353.88018798828125
+            ],
+            [
+              -153.85748291015625,
+              -514.7288818359375,
+              353.88018798828125
+            ],
+            [
+              -150.97279357910156,
+              -516.6981811523438,
+              353.88018798828125
+            ],
+            [
+              -148.21327209472656,
+              -511.97406005859375,
+              353.88018798828125
+            ],
+            [
+              -146.5181427001953,
+              -512.117919921875,
+              353.88018798828125
+            ],
+            [
+              -144.27584838867188,
+              -511.458984375,
+              353.88018798828125
+            ],
+            [
+              -133.11106872558594,
+              -534.4898681640625,
+              353.88018798828125
+            ],
+            [
+              -116.8660888671875,
+              -521.5816040039062,
+              353.88018798828125
+            ]
+          ],
+          "transform": {
+            "quaternion": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "position": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "scale": 1.0
+          }
+        }
+      ],
+      "config_sha256": "81c30ec80defe67a21542c7cd82df891ae0a71f0af3ef2785a14065da1f1b038"
+    },
+    {
+      "object": "80cc112a",
+      "scopes": [
+        {
+          "state_hash": "d0225655",
+          "map_bubble": 2,
+          "state_index": 0
+        }
+      ],
+      "phase_hash": "149b8fd1",
+      "name": "goto_ship_phase.goto_ship_trigger_volume_objective._player_trigger",
+      "placed_tag": "80cc112d",
+      "key": "5bf0aa06",
+      "variant": 29,
+      "index": 34,
+      "config_tag": "80cc1150",
+      "descriptor_offset": 340,
+      "component_class": "808007e8",
+      "map_bubble": 2,
+      "sense_schema": null,
+      "auth_schema": "80800463",
+      "family_name": "player_trigger",
+      "source_resources": [
+        "5bf0aa06:58:64"
+      ],
+      "sensor_reference_candidates": [
+        {
+          "offset": 376,
+          "target": "5bf0aa06:29:34"
+        },
+        {
+          "offset": 448,
+          "target": "5bf0aa06:58:64"
+        }
+      ],
+      "source_geometry": [
+        {
+          "name": "goto_ship_phase.goto_ship_trigger_volume_objective._trigger_volume",
+          "key": "5bf0aa06:58:64",
+          "map_bubble": 2,
+          "offset": 2576,
+          "minimum": [
+            -20.885297775268555,
+            -377.42822265625,
+            2.8456497192382812
+          ],
+          "maximum": [
+            6.358894348144531,
+            -349.7533874511719,
+            18.84564971923828
+          ],
+          "vertices": [
+            [
+              -2.8637170791625977,
+              -349.7533874511719,
+              2.8456497192382812
+            ],
+            [
+              -20.885297775268555,
+              -368.6692810058594,
+              2.8456497192382812
+            ],
+            [
+              -12.060993194580078,
+              -377.42822265625,
+              2.8456497192382812
+            ],
+            [
+              6.358894348144531,
+              -358.4081726074219,
+              2.8456497192382812
+            ]
+          ],
+          "transform": {
+            "quaternion": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "position": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "scale": 1.0
+          }
+        }
+      ],
+      "config_sha256": "1982aa849793d2514ce26e30e416498c5019edc0d87823670c004ef539fe9601"
+    },
+    {
+      "object": "80cc119c",
+      "scopes": [
+        {
+          "state_hash": "1abc7a8f",
+          "map_bubble": 21,
+          "state_index": 0
+        }
+      ],
+      "phase_hash": "811c9dc5",
+      "name": "psion_spawn_trigger",
+      "placed_tag": "80cc11a9",
+      "key": "73410941",
+      "variant": 29,
+      "index": 10,
+      "config_tag": "80cc11ae",
+      "descriptor_offset": 340,
+      "component_class": "808007e8",
+      "map_bubble": 21,
+      "sense_schema": null,
+      "auth_schema": "80800463",
+      "family_name": "player_trigger",
+      "source_resources": [
+        "73410941:58:27"
+      ],
+      "sensor_reference_candidates": [
+        {
+          "offset": 376,
+          "target": "73410941:29:10"
+        },
+        {
+          "offset": 448,
+          "target": "73410941:58:27"
+        }
+      ],
+      "source_geometry": [
+        {
+          "name": "psion_spawn_volume",
+          "key": "73410941:58:27",
+          "map_bubble": 21,
+          "offset": 1760,
+          "minimum": [
+            -19.430988311767578,
+            -371.5945129394531,
+            16.46734619140625
+          ],
+          "maximum": [
+            4.190051078796387,
+            -347.7312927246094,
+            32.46734619140625
+          ],
+          "vertices": [
+            [
+              -9.648634910583496,
+              -347.7312927246094,
+              16.46734619140625
+            ],
+            [
+              -19.430988311767578,
+              -357.5978088378906,
+              16.46734619140625
+            ],
+            [
+              -5.90681266784668,
+              -371.5945129394531,
+              16.46734619140625
+            ],
+            [
+              4.190051078796387,
+              -361.67578125,
+              16.46734619140625
+            ]
+          ],
+          "transform": {
+            "quaternion": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ],
+            "position": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "scale": 1.0
+          }
+        }
+      ],
+      "config_sha256": "a3dc108ea02f8d8752c1af73dbd9cf0dd47c7a07101ea83695b6bc1701e5f6cc"
+    }
+  ],
+  "selected_voice_controllers": [
+    {
+      "controller": "1142d37d:5:4",
+      "name": "cdm_ele_010_050_dialogue_sequence",
+      "source": {
+        "object_tag": "80cc1210",
+        "object_sha256": "76a90f28159360183f15e6a93926847dba78cbfa922c4af7d700b332946e14bf",
+        "config_tag": "80cc1275",
+        "config_sha256": "d07f9c91ad5975697e150bc6b79d8f4faf4cdbfaf6c1f4a8ac07172a3e7e1151",
+        "descriptor_offset": 404,
+        "component_class": "808026b9",
+        "placed_tag": "80cc1235",
+        "placement_map": -1,
+        "placement_phase_hash": "811c9dc5",
+        "placement_phase_names": [],
+        "sequence_definition": {
+          "component_base": 404,
+          "resource_field_offset": 68,
+          "resource_tag": "80cc129d",
+          "duration_field_offset": 72,
+          "duration": 5.184999942779541,
+          "mode_field_offset": 84,
+          "mode": 2,
+          "semantics_evidence": "progress_logs/2026-09-17-sequence-clock-consumer.md",
+          "target_in_verified_cohort": false,
+          "target_class": null,
+          "target_sha256": null,
+          "resource_word": "80cc129d",
+          "reference_state": "tag_reference_outside_verified_cohort"
+        }
+      },
+      "prerequisite_rows": [
+        {
+          "key": "1142d37d:58:42",
+          "offset": 528,
+          "raw_hex": "1142d37d3a00002a",
+          "geometry": {
+            "name": "cdm_ele_010_050_volume",
+            "key": "1142d37d:58:42",
+            "map_bubble": -1,
+            "offset": 4432,
+            "minimum": [
+              -109.43550109863281,
+              -474.3583068847656,
+              12.126068115234375
+            ],
+            "maximum": [
+              -59.198097229003906,
+              -424.1214294433594,
+              43.126068115234375
+            ],
+            "vertices": [
+              [
+                -70.69082641601562,
+                -474.3583068847656,
+                12.126068115234375
+              ],
+              [
+                -59.198097229003906,
+                -462.0722351074219,
+                12.126068115234375
+              ],
+              [
+                -97.00977325439453,
+                -424.1214294433594,
+                12.126068115234375
+              ],
+              [
+                -109.43550109863281,
+                -436.4246520996094,
+                12.126068115234375
+              ]
+            ],
+            "transform": {
+              "quaternion": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ],
+              "position": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "scale": 1.0
+            }
+          }
+        }
+      ],
+      "header_hex": "80cc12750000003c808026b9811c9dc5ffffffffffffffffffffffff00000000ffffffff1142d37d05000004ffffffff04000000811c9dc5ffffffff808029a1000000ac80cc129d40a5eb85000000010000001c02000000",
+      "action_windows": [
+        {
+          "delay": [
+            0.0,
+            0.0
+          ],
+          "duration": [
+            5.184999942779541,
+            5.184999942779541
+          ]
+        }
+      ]
+    },
+    {
+      "controller": "1142d37d:5:10",
+      "name": "cdm_ele_010_100_dialogue_sequence",
+      "source": {
+        "object_tag": "80cc1210",
+        "object_sha256": "76a90f28159360183f15e6a93926847dba78cbfa922c4af7d700b332946e14bf",
+        "config_tag": "80cc127b",
+        "config_sha256": "bf50204ebf39dcb5c72575a1d0039c55a95944cb1b9463f80cc37315639646e9",
+        "descriptor_offset": 404,
+        "component_class": "808026b9",
+        "placed_tag": "80cc123b",
+        "placement_map": -1,
+        "placement_phase_hash": "811c9dc5",
+        "placement_phase_names": [],
+        "sequence_definition": {
+          "component_base": 404,
+          "resource_field_offset": 68,
+          "resource_tag": "80cc12a3",
+          "duration_field_offset": 72,
+          "duration": 18.16900062561035,
+          "mode_field_offset": 84,
+          "mode": 2,
+          "semantics_evidence": "progress_logs/2026-09-17-sequence-clock-consumer.md",
+          "target_in_verified_cohort": false,
+          "target_class": null,
+          "target_sha256": null,
+          "resource_word": "80cc12a3",
+          "reference_state": "tag_reference_outside_verified_cohort"
+        }
+      },
+      "prerequisite_rows": [
+        {
+          "key": "1142d37d:58:46",
+          "offset": 528,
+          "raw_hex": "1142d37d3a00002e",
+          "geometry": {
+            "name": "cdm_ele_010_100_volume",
+            "key": "1142d37d:58:46",
+            "map_bubble": -1,
+            "offset": 5392,
+            "minimum": [
+              -264.9679870605469,
+              -512.0960693359375,
+              209.99948120117188
+            ],
+            "maximum": [
+              -250.35650634765625,
+              -497.5739440917969,
+              229.99948120117188
+            ],
+            "vertices": [
+              [
+                -264.9573974609375,
+                -512.086669921875,
+                209.99948120117188
+              ],
+              [
+                -250.35650634765625,
+                -512.0960693359375,
+                209.99948120117188
+              ],
+              [
+                -250.38955688476562,
+                -497.5739440917969,
+                209.99948120117188
+              ],
+              [
+                -264.9679870605469,
+                -497.62689208984375,
+                209.99948120117188
+              ]
+            ],
+            "transform": {
+              "quaternion": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ],
+              "position": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "scale": 1.0
+            }
+          }
+        }
+      ],
+      "header_hex": "80cc127b0000003c808026b9811c9dc5ffffffffffffffffffffffff00000000ffffffff1142d37d0500000affffffff04000000811c9dc5ffffffff808029a1000000ac80cc12a341915a1d000000010000001c02000000",
+      "action_windows": [
+        {
+          "delay": [
+            0.0,
+            0.0
+          ],
+          "duration": [
+            6.576000213623047,
+            6.576000213623047
+          ]
+        },
+        {
+          "delay": [
+            0.15000000596046448,
+            0.15000000596046448
+          ],
+          "duration": [
+            11.442999839782715,
+            11.442999839782715
+          ]
+        }
+      ]
+    },
+    {
+      "controller": "1142d37d:5:19",
+      "name": "cdm_ele_010_120_dialogue_sequence",
+      "source": {
+        "object_tag": "80cc1210",
+        "object_sha256": "76a90f28159360183f15e6a93926847dba78cbfa922c4af7d700b332946e14bf",
+        "config_tag": "80cc1284",
+        "config_sha256": "d0a03eaf96fed3f9cd477b43f1ca014c5b973f02cd82bb1d5d30b385a55a5d91",
+        "descriptor_offset": 404,
+        "component_class": "808026b9",
+        "placed_tag": "80cc1244",
+        "placement_map": -1,
+        "placement_phase_hash": "811c9dc5",
+        "placement_phase_names": [],
+        "sequence_definition": {
+          "component_base": 404,
+          "resource_field_offset": 68,
+          "resource_tag": "80cc12ac",
+          "duration_field_offset": 72,
+          "duration": 6.53000020980835,
+          "mode_field_offset": 84,
+          "mode": 0,
+          "semantics_evidence": "progress_logs/2026-09-17-sequence-clock-consumer.md",
+          "target_in_verified_cohort": false,
+          "target_class": null,
+          "target_sha256": null,
+          "resource_word": "80cc12ac",
+          "reference_state": "tag_reference_outside_verified_cohort"
+        }
+      },
+      "prerequisite_rows": [],
+      "header_hex": "80cc12840000003c808026b9811c9dc5ffffffffffffffffffffffff00000000ffffffff1142d37d05000013ffffffff04000000811c9dc5ffffffff808029a10000008c80cc12ac40d0f5c3000000000000000000000000",
+      "action_windows": [
+        {
+          "delay": [
+            0.0,
+            0.0
+          ],
+          "duration": [
+            6.53000020980835,
+            6.53000020980835
+          ]
+        }
+      ]
+    },
+    {
+      "controller": "1142d37d:5:20",
+      "name": "cdm_ele_010_130_dialogue_sequence",
+      "source": {
+        "object_tag": "80cc1210",
+        "object_sha256": "76a90f28159360183f15e6a93926847dba78cbfa922c4af7d700b332946e14bf",
+        "config_tag": "80cc1285",
+        "config_sha256": "0134ba8932b99a7803a1951868ffdf901dec68f29a51bf19cb204d5b8a9017f7",
+        "descriptor_offset": 404,
+        "component_class": "808026b9",
+        "placed_tag": "80cc1245",
+        "placement_map": -1,
+        "placement_phase_hash": "811c9dc5",
+        "placement_phase_names": [],
+        "sequence_definition": {
+          "component_base": 404,
+          "resource_field_offset": 68,
+          "resource_tag": "80cc12ad",
+          "duration_field_offset": 72,
+          "duration": 15.366000175476074,
+          "mode_field_offset": 84,
+          "mode": 2,
+          "semantics_evidence": "progress_logs/2026-09-17-sequence-clock-consumer.md",
+          "target_in_verified_cohort": false,
+          "target_class": null,
+          "target_sha256": null,
+          "resource_word": "80cc12ad",
+          "reference_state": "tag_reference_outside_verified_cohort"
+        }
+      },
+      "prerequisite_rows": [
+        {
+          "key": "1142d37d:58:47",
+          "offset": 528,
+          "raw_hex": "1142d37d3a00002f",
+          "geometry": {
+            "name": "cdm_ele_010_130_volume",
+            "key": "1142d37d:58:47",
+            "map_bubble": -1,
+            "offset": 5632,
+            "minimum": [
+              -273.3984375,
+              -522.557373046875,
+              315.6958312988281
+            ],
+            "maximum": [
+              -239.41644287109375,
+              -486.8895263671875,
+              345.6958312988281
+            ],
+            "vertices": [
+              [
+                -273.324462890625,
+                -522.5068359375,
+                315.6958312988281
+              ],
+              [
+                -239.41644287109375,
+                -522.557373046875,
+                315.6958312988281
+              ],
+              [
+                -239.46664428710938,
+                -486.8895263671875,
+                315.6958312988281
+              ],
+              [
+                -273.3984375,
+                -487.1070556640625,
+                315.6958312988281
+              ]
+            ],
+            "transform": {
+              "quaternion": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ],
+              "position": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "scale": 1.0
+            }
+          }
+        }
+      ],
+      "header_hex": "80cc12850000003c808026b9811c9dc5ffffffffffffffffffffffff00000000ffffffff1142d37d05000014ffffffff04000000811c9dc5ffffffff808029a1000000ac80cc12ad4175db23000000010000001c02000000",
+      "action_windows": [
+        {
+          "delay": [
+            0.0,
+            0.0
+          ],
+          "duration": [
+            4.3470001220703125,
+            4.3470001220703125
+          ]
+        },
+        {
+          "delay": [
+            0.0,
+            0.0
+          ],
+          "duration": [
+            2.615000009536743,
+            2.615000009536743
+          ]
+        },
+        {
+          "delay": [
+            0.0,
+            0.0
+          ],
+          "duration": [
+            1.906000018119812,
+            1.906000018119812
+          ]
+        }
+      ]
+    }
+  ],
+  "ring_phalanx_groups": [
+    {
+      "key": "9d6d5f70",
+      "variant": 1,
+      "index": 18,
+      "name": "phalanx_ring_squad01",
+      "config_tag": "80cc0ed9",
+      "component_class": "808007bc",
+      "scopes": [
+        {
+          "state_hash": "53e28c7e",
+          "map_bubble": 1,
+          "state_index": 0
+        }
+      ],
+      "controller_key": "9d6d5f70:1:18",
+      "source_sha256": "8bb71a85ccffcf07456c8daaec14afadfff57395b47047d48894566488de0ab5",
+      "squad_definitions": [
+        {
+          "tag": "80cc0eab",
+          "sha256": "6d3a5e8dd5a753e0a8ef6b9ccfd8ec1261557e344fc20ed27c5695cf037518ca",
+          "members": [
+            {
+              "name_hash": "5bf882fd",
+              "alternatives": [
+                [
+                  "80cc0ef4"
+                ],
+                [
+                  "80cc0ef5"
+                ],
+                [
+                  "80cc0ef5"
+                ]
+              ]
+            },
+            {
+              "name_hash": "8c5401f9",
+              "alternatives": [
+                [
+                  "80cc0ef4"
+                ],
+                [
+                  "80cc0ef5"
+                ],
+                [
+                  "80cc0ef5"
+                ]
+              ]
+            }
+          ],
+          "points": [
+            {
+              "offset": 1792,
+              "position": [
+                -157.08004760742188,
+                -531.1345825195312,
+                358.18572998046875
+              ],
+              "rotation": [
+                0.0,
+                0.0,
+                0.9762960076332092,
+                0.2164396494626999
+              ],
+              "unknown_0c": "ffffffff",
+              "unknown_20": "811c9dc5",
+              "unknown_24": "811c9dc5",
+              "unknown_28": "00000000",
+              "unknown_2c": "00000000"
+            },
+            {
+              "offset": 1840,
+              "position": [
+                -148.61373901367188,
+                -530.1678466796875,
+                358.1687927246094
+              ],
+              "rotation": [
+                -0.0,
+                0.0,
+                0.9990482330322266,
+                0.04361940920352936
+              ],
+              "unknown_0c": "ffffffff",
+              "unknown_20": "811c9dc5",
+              "unknown_24": "811c9dc5",
+              "unknown_28": "00000001",
+              "unknown_2c": "00000000"
+            }
+          ],
+          "regions": [],
+          "limits": "Authored candidates; population demand, selection, external placement overrides and activation must be resolved separately."
+        }
+      ],
+      "disposition": "used",
+      "source_scope": "spire",
+      "reason": "Ground cohort or existing fixed Echo parent/actor; finite normal-route count and event policy are reconstructed independently of source candidate alternatives."
+    },
+    {
+      "key": "9d6d5f70",
+      "variant": 1,
+      "index": 19,
+      "name": "phalanx_ring_squad02",
+      "config_tag": "80cc0eda",
+      "component_class": "808007bc",
+      "scopes": [
+        {
+          "state_hash": "53e28c7e",
+          "map_bubble": 1,
+          "state_index": 0
+        }
+      ],
+      "controller_key": "9d6d5f70:1:19",
+      "source_sha256": "d71bf3acdc38e46e3d362a5db4902c36d9180956b29c9e44e264116e0a275f05",
+      "squad_definitions": [
+        {
+          "tag": "80cc0eac",
+          "sha256": "e0a9ed9c8c647d5ecc5983630cd55ca1245f53ae7a3e250dbc46bcf18b2e00e7",
+          "members": [
+            {
+              "name_hash": "5bf882fd",
+              "alternatives": [
+                [
+                  "80cc0ef4"
+                ],
+                [
+                  "80cc0ef5"
+                ],
+                [
+                  "80cc0ef5"
+                ]
+              ]
+            },
+            {
+              "name_hash": "8c5401f9",
+              "alternatives": [
+                [
+                  "80cc0ef4"
+                ],
+                [
+                  "80cc0ef5"
+                ],
+                [
+                  "80cc0ef5"
+                ]
+              ]
+            }
+          ],
+          "points": [
+            {
+              "offset": 1792,
+              "position": [
+                -167.97808837890625,
+                -484.8231506347656,
+                357.982177734375
+              ],
+              "rotation": [
+                0.0,
+                0.0,
+                -0.30070579051971436,
+                -0.9537169337272644
+              ],
+              "unknown_0c": "ffffffff",
+              "unknown_20": "811c9dc5",
+              "unknown_24": "811c9dc5",
+              "unknown_28": "00000000",
+              "unknown_2c": "00000000"
+            },
+            {
+              "offset": 1840,
+              "position": [
+                -166.12913513183594,
+                -488.7882385253906,
+                357.982177734375
+              ],
+              "rotation": [
+                0.0,
+                0.0,
+                0.30070579051971436,
+                0.9537169337272644
+              ],
+              "unknown_0c": "ffffffff",
+              "unknown_20": "811c9dc5",
+              "unknown_24": "811c9dc5",
+              "unknown_28": "00000001",
+              "unknown_2c": "00000000"
+            }
+          ],
+          "regions": [],
+          "limits": "Authored candidates; population demand, selection, external placement overrides and activation must be resolved separately."
+        }
+      ],
+      "disposition": "unresolved_optional_or_alternate",
+      "source_scope": "spire",
+      "reason": "Additional source placement/AI alternative lacks independent ordinary-route member/arrival attribution; not merged into the nearest observed fight."
+    }
+  ],
+  "geometry_keys_unreferenced_by_scoped_f28_f29": [
+    "1142d37d:58:42",
+    "1142d37d:58:46",
+    "1142d37d:58:47"
+  ],
+  "limits": [
+    "Complete scoped F28/F29 census is bounded by mission/narrative/local registries, not every public-world producer in the2131-controller catalog.",
+    "A nearby or overlapping bounding box alone does not establish a native callback or safe landing.",
+    "F58 is an authored volume/prerequisite, not by itself an admitted report producer.",
+    "Existing installed payload and compressed-block qualification reused; no new extraction or native RE session."
+  ]
+}

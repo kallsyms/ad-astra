@@ -1,0 +1,52 @@
+[
+  {
+    "host": "a3950x",
+    "cwd": "/tmp/d1-mission-second-pass-20261023/exclusion-zone/source",
+    "command": "GOMAXPROCS=2 GOCACHE=/home/nickgregory/.cache/go-build GOTMPDIR=/tmp/d1-mission-second-pass-20261023/exclusion-zone/go-tmp go test ./v2/internal/game ./v2/internal/bap -run \"TestExclusionZone|TestPassengerSquad|TestBuriedExclusionEye\" -count=1 -json",
+    "exit_code": 0,
+    "result": "114 named cases/subcases,32 top-level tests;178 actual successful selected-writer emissions;full route postgame;1242 original post-retry inputs reach-checkpoint",
+    "output": "focused-tests.jsonl.gz"
+  },
+  {
+    "host": "a3950x",
+    "command": "GOMAXPROCS=2 GOCACHE=/home/nickgregory/.cache/go-build GOTMPDIR=/tmp/d1-mission-second-pass-20261023/exclusion-zone/go-tmp go build -o /tmp/d1-mission-second-pass-20261023/exclusion-zone/d1-v2-server ./v2/cmd/d1-v2-server",
+    "exit_code": 0,
+    "result": "plain production build, no stdout/stderr"
+  },
+  {
+    "host": "a3950x",
+    "command": "python3 tools/package_sensor_catalog.py --tags /home/nickgregory/d1-population-rollout-shared-20261017/verified-source --scenario 80d0000b --output /mnt/nas/srv/tmp/d1-mission-second-pass-20261023/assets/exclusion-zone/complete-sensor-catalog.json",
+    "exit_code": 0,
+    "result": "65objects,3810slots,1822descriptors,0missingtags;326uniqueF5,1F6,noF11/F40"
+  },
+  {
+    "host": "a3950x",
+    "command": "python3 tools/package_encounter_graph.py --tags /home/nickgregory/d1-population-rollout-shared-20261017/verified-source --tags /home/nickgregory/d1-mars-exclusion-ordinary-trial1-20261012/source-evidence/tags-verified --catalog /mnt/nas/srv/tmp/d1-mission-second-pass-20261023/assets/exclusion-zone/complete-sensor-catalog.json --root 80d13844 --depth 3 --output /mnt/nas/srv/tmp/d1-mission-second-pass-20261023/assets/exclusion-zone/monitor-graph-qualified.json",
+    "exit_code": 0,
+    "result": "bounded relevant entity/components copied in monitor-source-contract.json.gz; other catalog graph unresolveds remain outside that bounded closure"
+  },
+  {
+    "host": "a3950x",
+    "command": "python3 tools/verify_package_tag_blocks.py --packages /home/nickgregory/d1-nexus-population-20261016/packages --tags /mnt/nas/srv/tmp/d1-mission-second-pass-20261023/assets/exclusion-zone/monitor-tags.json",
+    "exit_code": 0,
+    "result": "1tag,1block,0issues; registered package/header/patch match independently checked",
+    "output": "monitor-package-verification.json"
+  },
+  {
+    "host": "local",
+    "command": "python3 tools/decode_bap_schema_bits.py --elf-image .d1/ps3-capture-update/ca/EBOOT.ps3capture.elf --handle 0x808007d9 --payload-hex <exact frame44498 or44650 record in wider-terminal-object-outputs.json> --start-bit 2 --max-depth 6 --full-body",
+    "exit_code": 0,
+    "result": "both authority records consumed through bit536; complete exact argv/stdout stored in monitor-authority-native-decode.json"
+  },
+  {
+    "host": "local",
+    "command": "encounter_audio_evidence.evaluate(unchanged prior audio-ledger.json.gz,current actual runtime,unchanged trusted-controller-coverage.json)",
+    "result": "substantively equal frozen feedback;24 possible bindings,1 supported identity with unknown action role"
+  },
+  {
+    "history": "Initial archive inspector compile used int for SelectedAccountKind; corrected the inspector type only and ran gofmt. Failed log preserved in inspection-build-failed.jsonl.gz."
+  },
+  {
+    "history": "First package graph CLI omitted required --catalog and exited2; corrected invocation above. First existing tag_meta extraction exited101 due unavailable Oodle loader; no extracted output used. Existing qualified native trial entity/components reused instead."
+  }
+]

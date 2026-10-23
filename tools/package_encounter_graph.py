@@ -22,6 +22,7 @@ from package_placement import placements
 from package_collectibles import component_root
 from package_trigger_volumes import parse_volumes
 from public_world_catalog import squad_members
+from package_squad_spatial import placement_sources
 
 
 FAMILIES = {
@@ -521,6 +522,7 @@ def inspect_tag(tag, entry, native_types=None):
     elif cls == 0x808012d9:
         result["members"] = squad_members(blob)
         result["candidate_placements"] = package_placement.squad_candidates(blob)
+        result["placement_sources"] = placement_sources(blob)
         for member in result["members"]:
             for alternatives in member["alternatives"]:
                 edges.extend((int(entity, 16), "squad_candidate", None) for entity in alternatives)
@@ -546,6 +548,8 @@ def inspect_tag(tag, entry, native_types=None):
                          for relation, value, offset in (
                              ("ai_interface", result["ai_definition"]["interface"], 0x190),
                              ("compiled_ai", result["ai_definition"]["compiled_ai"], 0x194)))
+        elif component == 0x80802324:
+            result["proximity_device"] = package_component_graph.proximity_device(blob, root)
         elif component == 0x808008f6:
             result["expressions"] = package_expression_vm.component(blob, root)
         elif component == 0x80800610:

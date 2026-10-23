@@ -1,0 +1,341 @@
+{
+  "evidence_status": "Previous chunk model output, not independently verified ground truth. Re-evaluate inferred map IDs and causal explanations against current imagery.",
+  "last_location": {
+    "time_seconds": 1409,
+    "region": "Hall of Guardians beside Commander Zavala and the central Vanguard table; broader HUD location Tower Plaza",
+    "map_bubble": null,
+    "visible_landmarks": [
+      "Commander Zavala beside the Guardian",
+      "Central table with documents, displays and tabletop objects",
+      "Hanging yellow-and-red banner",
+      "Broad interior steps and curved chamber structure",
+      "Nav Mode overlay with Go to Orbit and No Tracked Items"
+    ],
+    "player_xyz": null,
+    "uncertainty": [
+      "No supplied geometry registers this Tower chamber.",
+      "The Tower Plaza HUD label describes a broader region and does not establish an outdoor position.",
+      "No departure is visible, and the 1410 endpoint is unsampled."
+    ]
+  },
+  "recent_events": [
+    {
+      "id": "e30",
+      "start_seconds": 1395,
+      "end_seconds": 1396,
+      "kind": "menu",
+      "description": "The cursor highlights Vanguard Elite's Elite Challenges step. Its incomplete objective calls for a Vanguard Weekly Elite bounty in a Rise of Iron Strike playlist and identifies Zavala as the bounty source.",
+      "evidence_frames": [
+        1395,
+        1396
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Reading the tooltip does not accept a bounty or begin a Strike."
+      ]
+    },
+    {
+      "id": "e31",
+      "start_seconds": 1397,
+      "end_seconds": 1397,
+      "kind": "menu",
+      "description": "The Legend of the Titan tooltip shows Early Days, an incomplete requirement to reach level 4, and an Armor Upgrade reward.",
+      "evidence_frames": [
+        1397
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e32",
+      "start_seconds": 1398,
+      "end_seconds": 1398,
+      "kind": "menu",
+      "description": "The tooltip closes, leaving the four-quest overview visible without a displayed completion change.",
+      "evidence_frames": [
+        1398
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e33",
+      "start_seconds": 1399,
+      "end_seconds": 1400,
+      "kind": "menu",
+      "description": "The character equipment page returns and Arcadia Class Jumpship is highlighted again with its Preview option.",
+      "evidence_frames": [
+        1399,
+        1400
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e34",
+      "start_seconds": 1401,
+      "end_seconds": 1403,
+      "kind": "loading",
+      "description": "The Arcadia Class Jumpship preview opens with its title and description, but the model area remains empty with a loading indicator.",
+      "evidence_frames": [
+        1401,
+        1402,
+        1403
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "This is an item-preview loading state, not evidence of entering orbit."
+      ]
+    },
+    {
+      "id": "e35",
+      "start_seconds": 1404,
+      "end_seconds": 1406,
+      "kind": "menu",
+      "description": "The ship model resolves: a gray-and-orange craft with two large cylindrical side assemblies and a projecting central nose. The title and description disappear as the preview changes to a model-focused display with Show Menu available.",
+      "evidence_frames": [
+        1404,
+        1405,
+        1406
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The preview does not identify a world-space ship object or prove a launch."
+      ]
+    },
+    {
+      "id": "e36",
+      "start_seconds": 1407,
+      "end_seconds": 1408,
+      "kind": "menu",
+      "description": "The preview closes through the pale character-menu background, then the world returns with the Guardian still beside the Hall of Guardians' central table.",
+      "evidence_frames": [
+        1407,
+        1408
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e37",
+      "start_seconds": 1409,
+      "end_seconds": 1409,
+      "kind": "menu",
+      "description": "Nav Mode opens beside Zavala. The HUD displays Tower Plaza, Go to Orbit, and No Tracked Items, with guidance to select quests and bounties for tracking.",
+      "evidence_frames": [
+        1409
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Go to Orbit is an available action; no activation or subsequent departure is supplied."
+      ]
+    }
+  ],
+  "recent_movement": [
+    {
+      "start_seconds": 1376,
+      "end_seconds": 1379,
+      "description": "Remain beside Zavala and the table while the camera rotates to show the Guardian from the side and the opposite stairway beyond the tabletop.",
+      "region": "Hall of Guardians, central Vanguard table",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        1376,
+        1377,
+        1378,
+        1379
+      ],
+      "uncertainty": [
+        "Camera rotation does not establish a significant change in player position."
+      ]
+    },
+    {
+      "start_seconds": 1380,
+      "end_seconds": 1407,
+      "description": "Character, subclass, quest and ship-preview interfaces obscure the world. The subsequent world view returns beside the same table.",
+      "region": "Last world position: Hall of Guardians, central Vanguard table",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        1379,
+        1380,
+        1382,
+        1386,
+        1392,
+        1400,
+        1404,
+        1407,
+        1408
+      ],
+      "uncertainty": [
+        "Physical position during menus is carried from matching surrounding world views; the ship preview is not spatial movement."
+      ]
+    },
+    {
+      "start_seconds": 1408,
+      "end_seconds": 1409,
+      "description": "Stand beside the table, turn the view toward Zavala and open Nav Mode. The HUD labels the broader location Tower Plaza.",
+      "region": "Hall of Guardians, within the HUD-labeled Tower Plaza region",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        1408,
+        1409
+      ],
+      "uncertainty": [
+        "The broader HUD region label does not mean the Guardian has returned outdoors."
+      ]
+    }
+  ],
+  "unresolved": [
+    {
+      "issue": "Tower movement cannot be bound to the mission's similarly named hangar records.",
+      "details": "The current imagery explicitly identifies Tower Hangar and Tower Plaza. The inspected map-13 records and definitions belong to cosmo_m0_phase03_hangar. Their names and rendered volume arrangement provide no supported match to the Tower route, vendor workstations or region banners. The following are rejected associations, not movement anchors.",
+      "sources": [
+        "geometry/index.json",
+        "geometry/map-13.json",
+        "geometry/map-13.png",
+        "geometry/map-13-iso.png",
+        "geometry/encounter-graph.json"
+      ],
+      "candidate_records_not_associated": [
+        {
+          "feature_id": "G065",
+          "name": "cosmo_m0_phase03_hangar.obj_m0_m04a._trigger_volume",
+          "map_bubble": 13,
+          "resource_key": "992bb471:58:61",
+          "controller_id": "992bb471:29:41",
+          "controller_key": "992bb471",
+          "controller_family": 29,
+          "controller_family_name": "player_trigger",
+          "controller_index": 41,
+          "phase_hash": "420d62e9",
+          "scope": {
+            "state_hash": "194d9275",
+            "map_bubble": 13,
+            "state_index": 0
+          },
+          "source_ids": {
+            "volume_source_tag": "80cb9125",
+            "object": "80cb8683",
+            "placed_tag": "80cb8687",
+            "config_tag": "80cb86a0",
+            "definition_sha256": "f058a4cdbcc15a7ddc3f35c93cacef7db1df3be1bb04b182af0da6fcc8f7d16a"
+          }
+        },
+        {
+          "feature_id": "G101",
+          "name": "tv_hangar2",
+          "map_bubble": 13,
+          "resource_key": "3c2f5ed5:58:87",
+          "controller_id": "3c2f5ed5:29:54",
+          "controller_key": "3c2f5ed5",
+          "controller_family": 29,
+          "controller_family_name": "player_trigger",
+          "controller_index": 54,
+          "phase_hash": "811c9dc5",
+          "scope": {
+            "state_hash": "194d9275",
+            "map_bubble": 13,
+            "state_index": 0
+          },
+          "source_ids": {
+            "volume_source_tag": "80cb915b",
+            "object": "80cb8684",
+            "placed_tag": "80cb8689",
+            "config_tag": "80cb86a2",
+            "definition_sha256": "e248f81531bca7b9941cfe5ab4b4b247e45584df608c39e2d070e9038994860b"
+          }
+        }
+      ],
+      "needed_to_discriminate": "Tower-specific authored records and a supported spatial registration. Map -1 remains unresolved and cannot substitute for a Tower map."
+    },
+    {
+      "issue": "The acquired and previewed ship has no established binding to the mission ship origin.",
+      "details": "Acquisition at 1316 and the later inventory entry resolve the previous chunk's uncertainty about receiving the reward. They do not bind that inventory asset or its preview to the mission's placed o_ship object.",
+      "evidence_frames": [
+        1315,
+        1316,
+        1390,
+        1400,
+        1404,
+        1405,
+        1406
+      ],
+      "candidate_record_not_associated": {
+        "feature_id": "G137",
+        "name": "o_ship",
+        "map_bubble": 13,
+        "controller_id": "062dd95d:4:2",
+        "controller_key": "062dd95d",
+        "controller_family": 4,
+        "controller_family_name": "object",
+        "controller_index": 2,
+        "phase_hash": "811c9dc5",
+        "scope": {
+          "state_hash": "194d9275",
+          "map_bubble": 13,
+          "state_index": 0
+        },
+        "source_ids": {
+          "object": "80cb8685",
+          "placed_tag": "80cb868f",
+          "config_tag": "80cb86b8",
+          "template": "80cb8c7b",
+          "definition_sha256": "b66c0a016923f44d034a2970b94b34fc1f698153ad1855fec675e37997d9d87e"
+        }
+      },
+      "needed_to_discriminate": "An asset or reward binding connecting the inventory ship to this placed template; visual naming alone is insufficient."
+    },
+    {
+      "issue": "Quest advancement, reward commitment and notification playback are only temporally bounded.",
+      "details": "The reward and new-step notices follow Amanda's reward highlight; Restoration and the level-up follow Zavala's Continue transition. The samples do not determine whether state changes occur on panel entry, acknowledgement, dismissal or earlier queued processing.",
+      "evidence_frames": [
+        1307,
+        1315,
+        1316,
+        1318,
+        1363,
+        1373,
+        1374,
+        1375,
+        1376,
+        1377
+      ],
+      "needed_to_discriminate": "Registered input, reward and quest-state events, including notification queue timing."
+    },
+    {
+      "issue": "Subclass selection and subsequent travel remain unconfirmed.",
+      "details": "Lift is highlighted with Select available at 1386, but no definitive selection result is supplied. Restoration remains incomplete when inspected, and the final frame offers Go to Orbit without showing activation. No Tracked Items is visible at 1409.",
+      "evidence_frames": [
+        1385,
+        1386,
+        1393,
+        1394,
+        1409
+      ],
+      "needed_to_discriminate": "A subsequent subclass-state view or selection record, plus continuation after 1409 showing any orbit action or mission launch."
+    },
+    {
+      "issue": "Optional quest acceptance timing remains outside current evidence.",
+      "details": "The current Progress page confirms Vanguard Elite, Variations on a Theme and Legend of the Titan are present. It does not resolve their original acceptance inputs or earlier notification timing.",
+      "evidence_frames": [
+        1392,
+        1395,
+        1396,
+        1397,
+        1398
+      ],
+      "needed_to_discriminate": "Earlier acceptance transitions or quest-state records; the prior-context account is not independent verification."
+    }
+  ]
+}

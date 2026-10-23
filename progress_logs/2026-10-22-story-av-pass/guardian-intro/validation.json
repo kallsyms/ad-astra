@@ -1,0 +1,217 @@
+{
+  "status": "complete_scoped_offline_review_ready",
+  "source_files": [
+    {
+      "path": "v2/internal/bap/guardian.go",
+      "sha256": "eca27cab64d1c1c88a018fc5a009f2b0a2b34b5217c8af1df0cfc17ffa9c6bdb",
+      "bytes": 9640
+    },
+    {
+      "path": "v2/internal/bap/guardian_effect_commands.go",
+      "sha256": "8ea7dda3f68fd39e671806c80d9520cac3e54576049fd23b1edf74e9b0c6f8b8",
+      "bytes": 83739
+    },
+    {
+      "path": "v2/internal/bap/guardian_generation.go",
+      "sha256": "6b5737121becdea7ad198313388c8fddacfb4bb4752d172b5464d5f4a9e53a09",
+      "bytes": 11463
+    },
+    {
+      "path": "v2/internal/bap/guardian_presentation.go",
+      "sha256": "50992c57784e2d563bf3492eeb878d557b078c6290462707fcdf01f8d059e1c5",
+      "bytes": 1530
+    },
+    {
+      "path": "v2/internal/bap/guardian_presentation_test.go",
+      "sha256": "fd8e95fd049cc83fe2421498f049cf5cc2d4ad38651719e0d07f734d139abf74",
+      "bytes": 18550
+    },
+    {
+      "path": "v2/internal/bap/testdata/retail-presentation/guardian-av-volumes.json",
+      "sha256": "0807c74a8b52b6072a42d093f7aa1232741175b652bbffb2a3192db7358be489",
+      "bytes": 161538
+    }
+  ],
+  "source_archive": {
+    "archive": "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/guardian-intro/source-candidate-20261022.tar.gz",
+    "archive_sha256": "26add78e0f4036e1c11adaf86f38ebf318e6fd3bdddc70b1885151a35a7ab644",
+    "archive_bytes": 30588644,
+    "source": "/tmp/d1-story-av-20261022/guardian-intro/source",
+    "verified_members": 3984,
+    "verification": "Every regular file hash/size and symlink target matched streamed archive member; no extraction or source deletion.",
+    "source_retained": true
+  },
+  "final_checks": {
+    "log": "final-warm-guardian-tests.jsonl",
+    "sha256": "e0f7ded93cce7b5b7d3c8766b998f907d56ed35ea557c09eba5ed23869da811a",
+    "passed": [
+      "TestGuardianDeathCleanupAndResumedEncounter/legacy=false/reopen=false",
+      "TestGuardianDeathCleanupAndResumedEncounter/legacy=false/reopen=true",
+      "TestGuardianDeathCleanupAndResumedEncounter/legacy=true/reopen=false",
+      "TestGuardianDeathCleanupAndResumedEncounter/legacy=true/reopen=true",
+      "TestGuardianDeathCleanupAndResumedEncounter",
+      "TestGuardianRequiresAllShipRoomGroupsAndMovieRetirement",
+      "TestGuardianCommandRefreshRetainsOmittedNativeSlot",
+      "TestGuardianTutorialAndWakeningEarlyRecoveryStayUnrestricted",
+      "TestGuardianSelectionPublishesOwnedItemsOnceAndWorldBaseline",
+      "TestGuardianCinematicCommonStateUsesLiveIdentityAndCounters",
+      "TestGuardianHardwareCombatXP",
+      "TestGuardianCommonRecordDoesNotTerminateFollowingTimer",
+      "TestGuardianOutroCompletionResumesWithoutRepeatedIncident/failed_retirement",
+      "TestGuardianOutroCompletionResumesWithoutRepeatedIncident/late_retirement",
+      "TestGuardianOutroCompletionResumesWithoutRepeatedIncident/failed_retirement_replacement",
+      "TestGuardianOutroCompletionResumesWithoutRepeatedIncident/late_retirement_replacement",
+      "TestGuardianOutroCompletionResumesWithoutRepeatedIncident/failed_countdown_replacement",
+      "TestGuardianOutroCompletionResumesWithoutRepeatedIncident/late_countdown",
+      "TestGuardianOutroCompletionResumesWithoutRepeatedIncident/failed_results",
+      "TestGuardianOutroCompletionResumesWithoutRepeatedIncident/failed_results_replacement",
+      "TestGuardianOutroCompletionResumesWithoutRepeatedIncident",
+      "TestGuardianEmptyEffectLeavesNextEffectAndIdlePublicationLive",
+      "TestGuardianContinuationAndMixedSnapshotDemandSurviveReplacement",
+      "TestGuardianHardwareDropshipAcknowledgments",
+      "TestGuardianDropshipEarlyDeparturePathWaitsForPassengers",
+      "TestGuardianShipCinematicWaitsForMatchingContentAndDoesNotRestart",
+      "TestGuardianSceneReentryRetainsOwnedEncounterAndStatistics",
+      "TestGuardianCinematicsScopeSerialsToSensorAndAdmission",
+      "TestGuardianOwnedDeathCleanupCannotPublishDeparture/guardian-death-cleanup.json",
+      "TestGuardianOwnedDeathCleanupCannotPublishDeparture/guardian-death-20261004.json",
+      "TestGuardianOwnedDeathCleanupCannotPublishDeparture",
+      "TestGuardianInputDuringPendingPublicationKeepsConnection",
+      "TestGuardianRetailVolumeVoicesPublishOnceAndRetainAge/guardian-wall-above-warning",
+      "TestGuardianRetailVolumeVoicesPublishOnceAndRetainAge/guardian-mine-warning",
+      "TestGuardianRetailVolumeVoicesPublishOnceAndRetainAge",
+      "TestGuardianRetailVolumeVoiceRetriesFailedWriter",
+      "TestGuardianRetailMusicChoiceRetainsObservedAge",
+      "TestGuardianRetailSecondDropshipEarnsSourceSniper",
+      "TestGuardianEncounterSenseBatches",
+      "TestGuardianMovieAdmissionSenseCore",
+      "TestGuardianObservedMoviesSurviveReplacement/failed_movie",
+      "TestGuardianObservedMoviesSurviveReplacement/late_successful_movie",
+      "TestGuardianObservedMoviesSurviveReplacement/failed_movie_ended",
+      "TestGuardianObservedMoviesSurviveReplacement/late_successful_movie_ended",
+      "TestGuardianObservedMoviesSurviveReplacement",
+      "TestGuardianStartupCombinedAndSeparateFeedback/combined",
+      "TestGuardianStartupCombinedAndSeparateFeedback/separate",
+      "TestGuardianStartupCombinedAndSeparateFeedback",
+      "TestGuardianIntroRetirementWaitsForMovieWrite",
+      "TestGuardianSuccessorWaitsForRetirementReceipt/failed_retirement",
+      "TestGuardianSuccessorWaitsForRetirementReceipt/late_retirement",
+      "TestGuardianSuccessorWaitsForRetirementReceipt",
+      "TestGuardianGhostStateAcknowledgment",
+      "TestGuardianCombinedGhostAcknowledgment",
+      "TestGuardianSceneWaitsForLivePhase",
+      "TestGuardianActiveTrafficStatus",
+      "TestGuardianPickupIncidentDecoder",
+      "TestGuardianObjectReport",
+      "TestGuardianStatus20DoesNotInjectOrbitPreparation",
+      "TestGuardianGhostAcknowledgmentWithOnlyAuxiliaryRecord",
+      "TestGuardianAlternateAuxiliaryGhostAcknowledgment",
+      "TestGuardianWeaponGrantKeepsIdentityAndRetriesPublication",
+      "TestGuardianEffectPublishesSparseCohortAndRetainsResetCommands",
+      "TestGuardianRosterUsesOnlyStoredCharactersOnEveryRequest",
+      "TestGuardianObjectAcceptsMixedSenseBatches"
+    ],
+    "failed": [],
+    "command": "GOCACHE=/home/nickgregory/.cache/go-build GOTMPDIR=/tmp/d1-story-av-20261022/guardian-intro/go-tmp GOMAXPROCS=4 go test -json ./v2/internal/game ./v2/internal/bap -run TestGuardian -count=1 -v",
+    "passed_tests_and_subtests": 65,
+    "top_level_tests": 41
+  },
+  "sniper_removal_control": {
+    "log": "sniper-valid-removal-control-tests.jsonl",
+    "sha256": "e2e3546ead8518970af512c01b8033cee7e589305ebdb0ef68bed57a4797ac74",
+    "passed": [],
+    "failed": [
+      "TestGuardianRetailSecondDropshipEarnsSourceSniper"
+    ],
+    "command": "same environment; go test -overlay ../sniper-removal-overlay.json -json ./v2/internal/bap -run TestGuardianRetailSecondDropshipEarnsSourceSniper -count=1 -v",
+    "status": "expected_behavioral_failure_at_positive_demand",
+    "control_source_sha256": "32ba4166591f8a4b2703776e0ecb59cbb8eb753206b5828671d8e7f2fcd1ae86"
+  },
+  "voice_routing_removal_control": {
+    "log": "routing-removal-tests.jsonl",
+    "sha256": "b9778a4115dd09beec8259dba92d0cd5955c8e4bfb282c5356571a158985349b",
+    "passed": [
+      "TestGuardianAVExportVolumeRuntime"
+    ],
+    "failed": [
+      "TestGuardianRetailVolumeVoicesPublishOnceAndRetainAge/guardian-wall-above-warning",
+      "TestGuardianRetailVolumeVoicesPublishOnceAndRetainAge/guardian-mine-warning",
+      "TestGuardianRetailVolumeVoicesPublishOnceAndRetainAge"
+    ],
+    "status": "expected_behavioral_failure_both_positive_original_C12s; constructor and all preceding guards retained"
+  },
+  "audio": {
+    "immutable_verified_ledger_sha256": "70dee45a9b68b63b8e486e867bc510018b41e7e525427c7823e5d5a78234c591",
+    "trusted_coverage_sha256": "882fb9a2261d6ddba726c7623cc502081b91fc2bb9b7b506aa17f313f7f577bb",
+    "before_counts": {
+      "not_scored_identity_unresolved": 955,
+      "missing_compatible_controller_output": 4
+    },
+    "after_counts": {
+      "not_scored_identity_unresolved": 955,
+      "compatible_controller_emitted": 4
+    },
+    "unique_supported_cues": 2,
+    "supported_recording_occurrences": 4,
+    "source_play_path_raw_be32_checks": 20,
+    "timing_status": "No recording-to-packet/driver registration; ungraded.",
+    "native_audibility_status": "Not tested offline."
+  },
+  "squad_inventory": {
+    "unique_groups": 65,
+    "classifications": {
+      "unresolved_catalog_candidate_no_positive_retail_demand_witness": 28,
+      "implemented_member_demand_definition": 15,
+      "fixed_actor_definition_present_no_positive_retail_F1_witness": 20,
+      "missing_observed_retail_member_demand": 2
+    },
+    "decoded_definition_and_config_tags": 268
+  },
+  "unchanged_regressions": {
+    "original_firstweapon_fixture_sha256": "b17189987e371461845f8c15dd666c214144f7b3454ec8ffc6ef62b6b40010b3",
+    "firstweapon_grant_test_sha256": "42dd15db878f303f02de055118a7c137479bd5e6c5d7cb1c687d5af2c8574fe3",
+    "intake_owned_files_changed": [
+      "v2/internal/bap/guardian.go",
+      "v2/internal/bap/guardian_effect_commands.go",
+      "v2/internal/bap/guardian_generation.go"
+    ],
+    "firstweapon_actual_writer_test": "TestGuardianWeaponGrantKeepsIdentityAndRetriesPublication PASS; earthMoonAssertGuardianRetailPair validates original paired S05 authority."
+  },
+  "resource_incidents": [
+    {
+      "kind": "root_disk_full_link_failure",
+      "behavior_result": "not_counted",
+      "logs": [
+        "final-clean-guardian-tests.jsonl",
+        "sniper-removal-control-tests.jsonl"
+      ]
+    },
+    {
+      "kind": "unchanged_darkwithin_stall_on_NAS_temp_retry",
+      "duration_seconds": 195,
+      "behavior_result": "interrupted_diagnostic_not_candidate_pass_or_regression",
+      "stack": "unchanged-darkwithin-stall.txt",
+      "stage": "modernc SQLite connection PRAGMA inside unchanged synctest test; coordinator owns review."
+    },
+    {
+      "kind": "NAS_cold_cache_rebuild_discarded",
+      "behavior_result": "not_counted",
+      "coordinator_policy": "Revised to warm root cache plus private local GOTMPDIR after generated-cache cleanup.",
+      "owned_cache_copy_stopped": 3479065,
+      "ownership_proof": "Exact SSH connection matched local uniquely identified cache-copy client70799; no unrelated process signaled."
+    }
+  ],
+  "formatting": "gofmt -l owned Go files empty; targeted git diff --check clean.",
+  "not_run": [
+    "RPCS3/native visible spawn or audible acceptance",
+    "Historical tagged TestOfflineGuardianEncounterFromPriorState requires -tags offlineaudit and was not selected by final ordinary run",
+    "Full repository build/test/staticcheck reserved for coordinator coherent tree"
+  ],
+  "remaining_gaps": [
+    "garage_exit76 source volume107 versus qualified prior-cohort completion",
+    "Dock gating7 earlier phase arrival versus qualified initial5/6 completion",
+    "F5:21 and cue1 mask31 exact/new best-effort cause unresolved; no AlertState full-clear",
+    "Cue2 initial mask3 producer and native eligibility unresolved",
+    "Unobserved catalog/context groups, physical geometry/camera and extra variants"
+  ]
+}

@@ -1,0 +1,193 @@
+import collections
+import copy
+import gzip
+import hashlib
+import json
+import pathlib
+import sys
+
+ROOT = pathlib.Path('/tmp/d1-mission-second-pass-20261023/ruling-house')
+ASSETS = pathlib.Path('/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/assets/ruling-house')
+PRIOR = pathlib.Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/ruling-house')
+MEDIA = pathlib.Path('/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/media/ruling-house')
+
+
+def read(path):
+    return json.load(gzip.open(path) if str(path).endswith('.gz') else open(path))
+
+
+def write(path, value):
+    path.write_text(json.dumps(value, indent=2) + '\n')
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+catalog = read(ASSETS / 'complete-sensor-catalog.json')
+graph = read(ASSETS / 'selected-graph.json')
+frozen_inventory = read(ASSETS / 'source-controller-inventory.json.gz')
+unique = {(r['key'], r['variant'], r['index']) for r in catalog['descriptors']}
+prior_keys = {(r['key'], r['variant'], r['index']) for r in frozen_inventory['controllers']}
+ordinary_scope = {r for r in unique if r[1] not in (55, 56)}
+assert ordinary_scope == prior_keys
+cohorts = read(ASSETS / 'population-census.json.gz')
+controllers = graph['controllers']
+by_key = {}
+for row in controllers:
+    by_key.setdefault((row['key'], row['variant'], row['index']), row)
+for row in cohorts['cohorts']:
+    current = by_key[(row['key'], 1, row['index'])]
+    assert current['squad_definition'] == row['definition_tag']
+    assert graph['definitions'][row['definition_tag']]['members'] == row['members']
+family_review = {
+    'scenario': '80cb808d',
+    'source_catalog': {'path': str(ASSETS / 'complete-sensor-catalog.json'), 'sha256': sha(ASSETS / 'complete-sensor-catalog.json'), 'summary': catalog['summary']},
+    'catalog_unique_descriptors': len(unique),
+    'catalog_unique_family_counts': dict(sorted(collections.Counter(x[1] for x in unique).items())),
+    'prior_1823_scope_exactly_equal': ordinary_scope == prior_keys,
+    'extra_descriptor_families': {'55': 16, '56': 106},
+    'scoped_population_groups': len(cohorts['cohorts']),
+    'all_scoped_group_keys_definitions_and_member_tiers_equal': True,
+    'served_groups': cohorts['served'], 'unserved_groups': cohorts['unserved'],
+    'graph': {'path': str(ASSETS / 'selected-graph.json'), 'sha256': sha(ASSETS / 'selected-graph.json'), 'controllers': len(controllers), 'definitions': len(graph['definitions']), 'unresolved_deeper_references': len(graph['unresolved'])},
+    'no_families': [6, 11],
+    'limits': ['Catalog has no missing selected tags, but graph depth3 has208 unresolved deeper references; no full dependency-closure claim.', 'Shared Earth controllers are inventoried, not positive Ruling House demand.', 'Member tiers, fixed actors, performances, population quota and death credit remain separate. No original213 input replay is available.'],
+}
+write(ASSETS / 'complete-family-review.json', family_review)
+
+target_keys = [('99f4fbfa', 1, n) for n in (10, 11, 12, 13, 24, 25)]
+target_keys += [('99f4fbfa', 29, n) for n in (27, 28, 29, 30, 31)]
+target_keys += [('66c01eb9', 1, n) for n in (13, 15, 17)]
+target_keys += [('66c01eb9', 2, n) for n in (14, 16, 18)]
+target_keys += [('66c01eb9', 40, n) for n in (58, 59, 60)]
+selected_rows = [by_key[k] for k in target_keys]
+tag_keys = {r['config_tag'] for r in selected_rows}
+tag_keys.update(r['squad_definition'] for r in selected_rows if 'squad_definition' in r)
+selected_defs = {k: graph['definitions'][k] for k in sorted(tag_keys)}
+tag_dirs = [pathlib.Path('/home/nickgregory/d1-population-rollout-shared-20261017/verified-source'), pathlib.Path('/home/nickgregory/d1-ruling-house213-static-20261013-dread/tags-final'), PRIOR / 'source-tags']
+raw = []
+for tag, definition in selected_defs.items():
+    path = next(d / definition['filename'] for d in tag_dirs if (d / definition['filename']).exists())
+    data = path.read_bytes()
+    assert hashlib.sha256(data).hexdigest() == definition['sha256']
+    offset = definition.get('root_offset', 1792 if tag in ('80cc089a', '80cc089b') else 0)
+    raw.append({'tag': tag, 'source': str(path), 'sha256': sha(path), 'offset': offset, 'hex': data[offset:offset + 176].hex()})
+volumes = read(PRIOR / 'source-volumes.json.gz')['volumes']
+population = {
+    'source_graph_sha256': sha(ASSETS / 'selected-graph.json'), 'controllers': selected_rows,
+    'definitions': selected_defs, 'freshly_read_raw_spans': raw,
+    'cave_callback_volumes': [r for r in volumes if r['key'] in ('99f4fbfa:58:79', '99f4fbfa:58:80', '99f4fbfa:58:81')],
+    'limits': ['Distinct cave-left/right regions and equal two-category tier rosters are candidates. Separate cave-spawn/fallback/fallen04 callbacks do not encode a recovered group-selection or demand/count join.', 'Normal/compatible footage shows Knight/Acolyte crossfire but cannot uniquely assign those bodies to F1:24/25 or qualify repeated demand.', 'Baron F2 and F40 owners are linked to existing three F1 captain cohorts, not three additional actors or death credits.'],
+}
+assert len(population['cave_callback_volumes']) == 3
+write(ASSETS / 'population-owner-source.json', population)
+
+cue = read(ASSETS / 'cue15-complete-volume-review.json')
+cue['source_pins'] = []
+for tag, offset, count in [('80cc0c58', 404, 144), ('80cc0c5d', 5632, 240)]:
+    definition = graph['definitions'][tag]
+    path = next(d / definition['filename'] for d in tag_dirs if (d / definition['filename']).exists())
+    assert sha(path) == definition['sha256']
+    cue['source_pins'].append({'tag': tag, 'sha256': sha(path), 'source': str(path), 'offset': offset, 'hex': path.read_bytes()[offset:offset + count].hex()})
+cue['source_sequence_prerequisite'] = next(r for r in read(PRIOR / 'source-sequence-prerequisites.json.gz')['sequences'] if r['key'] == '0f0a7e94:5:15')
+cue['method'] = 'Join every unique selected F28/F29 owner to recognized source F58 polygons. Screen axis-aligned world bounds for overlap and complete containment inside cue15 bounds; retain all vertices/transforms and nonpolygon owners. Bounds overlap is only a necessary geometric candidate, not native predicate proof.'
+cue['limits'] = list(dict.fromkeys(cue['limits'] + ['This is a bounded screen over recognized source polygons, not proof that every native predicate is a polygon or every deeper dependency was recovered.']))
+write(ASSETS / 'cue15-complete-volume-review.json', cue)
+
+music = read(ASSETS / 'music-clip-review.json')
+matches = read(ASSETS / 'W42j2uI9SOY-matches.json.gz')
+refs = {'121122362.wav', '99462948.wav', '181810052.wav', '283928919.wav', '427419846.wav'}
+music['retained_match_support'] = [r for r in matches['references'] if r['reference'] in refs]
+music['match_file_sha256'] = sha(ASSETS / 'W42j2uI9SOY-matches.json.gz')
+music['additional_limits'] = ['Existing fingerprint support is retained unchanged; no new extraction, decoding, fingerprints or evaluator changes.', 'The late181810052 support does exclude its11.707s short alias, but the same choice4 playlist contains a140.488s clip. Both choice2 supported source intervals also fit full clips. This does not uniquely identify a server switch or invalidate all choice2 material.', 'Query/file zero offsets are not sequence activation clocks; the rendered arena frames supply event context only.']
+write(ASSETS / 'music-clip-review.json', music)
+
+manifest = read(MEDIA / 'viewing-manifest.json')
+notes = {
+    'normal-cave': 'Cave fighting includes Knight and Acolyte labels and Fallen bodies/Servitor objective. Camera occlusion and combat prevent a complete body/demand count or assignment to left/right source regions.',
+    'compatible-cave': 'Independent normal-compatible route shows Knight/Acolyte crossfire and combat before leaving the chamber. It does not expose selector, population lives or exact cohort counts.',
+    'normal-exit': 'Subtitles for Variks warning persist along the exit route at347.5–359.5; Kings Watch / darkness zone and Petra command-center speech appear around363.5. This confirms distinct speeches, not that the broad current enter producer safely supplies cue15 prerequisite.',
+    'compatible-exit': 'Variks speaker persists through exit approach, then Kings Watch/darkness boundary and Petra appear387.5–389.5. Subtitle visibility is inadequate for exact audible onset.',
+    'normal-music': 'The retained supported late-music window is active arena combat, not an empty travel region. Image-only samples cannot identify an audible arrangement switch or native State clock.',
+}
+for item in manifest['items']:
+    item['reviewed'] = True
+    item['review'] = notes[item['window']]
+    assert sha(pathlib.Path(item['contact_sheet'])) == item['contact_sha256']
+manifest['frames_reviewed'] = sum(len(r['frames']) for r in manifest['items'])
+write(MEDIA / 'viewing-manifest.json', manifest)
+
+sys.path.insert(0, str(ROOT / 'source/tools'))
+from offline_actor_record import schema_fields
+from verify_bubble_roundtrip import Bits
+
+current = read(ROOT / 'runtime-current.json')
+prior = read(ASSETS / 'runtime-after-final.json.gz')
+assert current['presentation_emissions'] == prior['presentation_emissions']
+assert current['stages'] == prior['stages']
+population_equal = 0
+seed_only = 0
+for a, b in zip(current['population_emissions'], prior['population_emissions'], strict=True):
+    if a == b:
+        population_equal += 1
+        continue
+    other_a, other_b = copy.deepcopy(a), copy.deepcopy(b)
+    del other_a['hex']; del other_b['hex']
+    assert other_a == other_b
+    assert a['controller_key'].split(':')[1] == '1'
+    decoded = []
+    for record in (a, b):
+        reader = Bits(bytes.fromhex(record['hex']))
+        prefix = reader.u(2)
+        fields = schema_fields(reader, 0x8080071e)
+        assert fields[6]['present']
+        fields[6]['value'] = 'fresh_SpawnSeed'
+        tail_bits = record['bits'] - reader.pos
+        tail = reader.u(tail_bits)
+        padding = reader.u(len(reader.data) * 8 - reader.pos)
+        decoded.append((prefix, fields, tail_bits, tail, padding))
+    assert decoded[0] == decoded[1]
+    seed_only += 1
+snapshot = copy.deepcopy(current['snapshot'])
+new_empty = {}
+for k in set(snapshot) - set(prior['snapshot']):
+    new_empty[k] = snapshot.pop(k)
+assert new_empty == {'actorAvailability': {}, 'actorCohortRecoveryRequests': {}}
+assert snapshot == prior['snapshot']
+feedback = {}
+for mode in ('original', 'qualified-v1'):
+    now = read(ROOT / f'audio-feedback-{mode}.json')
+    before = read(ASSETS / f'feedback-runtime-after-final-{mode}.json.gz')
+    ignored = {'candidate', 'candidate_sha256', 'provenance'}
+    differing = [k for k in set(now) | set(before) if now.get(k) != before.get(k)]
+    substantive = [k for k in differing if k not in ignored]
+    feedback[mode] = {'differing_keys': differing, 'substantive_differing_keys': substantive, 'controller_output_counts': now.get('controller_output_counts')}
+    assert not substantive, (mode, substantive)
+    assert 'provenance' not in before
+    assert [r['kind'] for r in now['provenance']] == ['immutable_audio_ledger', 'actual_runtime_output', 'trusted_runtime_coverage']
+    for row in now['provenance']:
+        assert sha(pathlib.Path(row['path'])) == row['sha256']
+    feedback[mode]['added_provenance_pins_verified'] = True
+rows = [json.loads(line) for line in open(ROOT / 'focused-tests.jsonl')]
+passed = [r for r in rows if r.get('Action') == 'pass' and 'Test' in r]
+test_counts = {}
+for label, match in [('RulingHouse', 'RulingHouse'), ('shared_installed_controller', 'VenusMars')]:
+    selected = [r for r in passed if match in r['Test']]
+    test_counts[label] = {'cases_and_subcases': len(selected), 'top_level': sum('/' not in r['Test'] for r in selected)}
+comparison = {
+    'production_changes': [], 'test_source_changes': [],
+    'archived_exporter_only': 'ruling_house_second_pass_export_test.go',
+    'presentation_records_exactly_equal': len(current['presentation_emissions']),
+    'distinct_presentation_keys': len({r['controller_key'] for r in current['presentation_emissions']}),
+    'presentation_nonrefresh_records': sum(not r['refresh'] for r in current['presentation_emissions']),
+    'presentation_nonrefresh_active_records': sum(not r['refresh'] and r['marker'] == 0 for r in current['presentation_emissions']),
+    'presentation_nonrefresh_inactive_records': sum(not r['refresh'] and r['marker'] == 255 for r in current['presentation_emissions']),
+    'population_records_exactly_equal': population_equal,
+    'population_records_differ_only_by_SpawnSeed_field6': seed_only,
+    'stages_exactly_equal': True, 'snapshot_equal_after_empty_shared_availability_fields': True,
+    'new_empty_shared_fields': new_empty, 'audio_feedback': feedback, 'tests': test_counts,
+    'limits': ['Synthetic semantic/native stage route through registered VM, adapters, projector and successful selected writer. No retail213 original full-input replay, native playback or population-body validation.', 'No new behavioral improvement is claimed. Existing seven meaningful mutation controls remain prior evidence, not newly rerun controls.'],
+}
+write(ROOT / 'comparison.json', comparison)
+print(json.dumps({'family_counts': family_review['catalog_unique_family_counts'], 'comparison': comparison}, indent=2))

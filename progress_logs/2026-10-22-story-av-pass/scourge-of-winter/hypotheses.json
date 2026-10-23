@@ -1,0 +1,48 @@
+{
+  "hypotheses": [
+    {
+      "id": "early-ship-objective",
+      "decision": "implemented",
+      "evidence": [
+        "A:dock-overlook",
+        "A:dock-combat",
+        "B:dock-overlook",
+        "B:live-dock-enemies"
+      ],
+      "cause": "Earned mission dock report, not complete dock enemy quota.",
+      "preserved": "Separate population/progression and boarding/door gates."
+    },
+    {
+      "id": "guard-clear-voice",
+      "decision": "implemented",
+      "evidence": [
+        "B:guard-terminal",
+        "B:optional-dreg-survives"
+      ],
+      "cause": "All three exact fixed Guard terminals; optional Dreg is not part of the cause."
+    },
+    {
+      "id": "spatial-music",
+      "decision": "best-effort source policy",
+      "cause": "Each source-owned F29 volume maps to a declared same-descriptor branch; no time fit.",
+      "limits": [
+        "Shared State556e3739 still unresolved.",
+        "Weak A/B music fingerprints do not establish silence or prove branches."
+      ]
+    },
+    {
+      "id": "supporting-population",
+      "decision": "retain finite source-backed intake quantities",
+      "cause": "Both recordings establish combat phases but mixed tiers, hidden actors and2014 co-op differences do not prove exact census/concurrency.",
+      "limits": [
+        "Unused source groups and tier alternatives remain inventoried rather than enabled."
+      ]
+    },
+    {
+      "id": "observation-restore",
+      "decision": "ResumeAllocation",
+      "cause": "Retain published generation/seed and partial clear evidence; only accepted retry restarts a remaining allocation."
+    }
+  ],
+  "source": "Source fixtures, two recording timelines and actual writer feedback; not a separate simulator."
+}

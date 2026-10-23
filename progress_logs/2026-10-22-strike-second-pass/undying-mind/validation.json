@@ -1,0 +1,79 @@
+{
+  "format_version": 1,
+  "host": "a3950x",
+  "source": "/tmp/d1-strike-second-pass-20261022/undying-mind/source",
+  "frozen_base": "/tmp/d1-story-av-20261022/integration-final/source",
+  "environment": {
+    "GOMAXPROCS": "2",
+    "GOTMPDIR": "/tmp/d1-strike-second-pass-20261022/undying-mind/go-tmp",
+    "GOCACHE": "/home/nickgregory/.cache/go-build"
+  },
+  "checks": [
+    {
+      "name": "frozen-intake",
+      "command": "go test ./v2/internal/bap -run '^TestUndyingMindSecondPass' -count=1 -v",
+      "result": "expected failure: classified modern proposal replaced active ascent with marker255/tick-1; legacy no-target interruption passed",
+      "log": "intake-focused.log.gz",
+      "qualification": "Initial four-test file only; final queued-delivery discriminator has a separate old-projector control. No production candidate overlaid for intake."
+    },
+    {
+      "name": "candidate-focused",
+      "command": "go test ./v2/internal/game ./v2/internal/bap -run 'TestUndyingMind|TestTakenUndyingMind|TestHungerPangs|TestOrdinaryStrikeArrivals' -count=1 -v",
+      "result": "pass",
+      "top_level_pass": 27,
+      "including_subtests_pass": 57,
+      "log": "candidate-focused-1.log.gz"
+    },
+    {
+      "name": "restored-focused",
+      "command": "go test ./v2/internal/game ./v2/internal/bap -run 'TestUndyingMind|TestTakenUndyingMind|TestHungerPangs|TestOrdinaryStrikeArrivals' -count=1 -v",
+      "result": "pass after exact restoration of all three controls",
+      "top_level_pass": 27,
+      "including_subtests_pass": 57,
+      "log": "final-restored-focused.log.gz"
+    },
+    {
+      "name": "queued-output-follow-up",
+      "command": "go test ./v2/internal/bap -run ^TestUndyingMindSecondPassPendingProposalPreservesQueuedProjection$ -count=1 -v",
+      "result": "candidate pass, guard-removed old projector expected failure, exact restored candidate pass",
+      "top_level_pass_per_candidate_run": 1,
+      "logs": [
+        "queued-candidate.log.gz",
+        "queued-old-projection.log.gz",
+        "queued-restored.log.gz"
+      ],
+      "control": "queued-control.json",
+      "rejected_fixture": "queued-fixture-unsequenced.log.gz: missing required squad sequence earned no transition or write; fixed test premise only."
+    },
+    {
+      "name": "plain-production-build",
+      "command": "go build -o /mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/undying-mind/d1-v2-server ./v2/cmd/d1-v2-server",
+      "result": "pass",
+      "log": "production-build.log.gz",
+      "qualification": "Later queued follow-up changes only the mission-specific test file; production source is unchanged."
+    },
+    {
+      "name": "audio-feedback",
+      "command": "python3 tools/encounter_audio_evidence.py evaluate --ledger progress_logs/2026-10-22-audio-rollout/strikes/undying-mind/audio-ledger.json.gz --candidate progress_logs/2026-10-22-strike-second-pass/undying-mind/runtime-candidate.json.gz --coverage progress_logs/2026-10-22-audio-rollout/strikes/undying-mind/trusted-playing-controller-coverage.json --out progress_logs/2026-10-22-strike-second-pass/undying-mind/feedback-candidate.json.gz",
+      "result": "unchanged12 compatible controller emissions /336 unscored; no registered timing score",
+      "log": "feedback-candidate.json.gz"
+    },
+    {
+      "name": "format-and-diff",
+      "command": "gofmt on changed Go files; git diff --check -- v2/internal/game/scripts/undying_mind.js v2/internal/game/undying_mind_definition.go v2/internal/bap/undying_mind.go v2/internal/bap/undying_mind_second_pass_test.go",
+      "result": "pass"
+    }
+  ],
+  "controls": "controls.json; queued-control.json records the bounded follow-up",
+  "runtime_output": [
+    "runtime-candidate.json.gz",
+    "runtime-modern-writer.json.gz"
+  ],
+  "existing_fixture_warnings": "Native terminal fixture retains known nonfatal foreign-key and app-sequence persistence warnings; assertions still verify health gates, postgame and exactly two ordinary reward items once.",
+  "limits": [
+    "No RPCS3, Ghidra, gameplay memory operation, commit or push.",
+    "No new audibility, retail callback registration, live allocation or full ordinary population parity claim.",
+    "Declared earned prefix and checkpoint events exercise actual registered runtime/persistence/adapter/projection/selected writer, not original retail checkpoint packets.",
+    "Generated primary replacement regression and repeated adapter Resume are distinct from full repeated serving C03 entry, which is outside this bounded change."
+  ]
+}

@@ -1,0 +1,471 @@
+{
+  "mission": "spire",
+  "chunk": 6,
+  "media_read": {
+    "video": true,
+    "audio": false
+  },
+  "atlas_files_read": [
+    "atlas/index.json",
+    "atlas/map-9.json",
+    "atlas/map-9.png"
+  ],
+  "segments": [
+    {
+      "start_seconds": 590,
+      "end_seconds": 606,
+      "observation_event_ids": [
+        "spire-06-e01",
+        "spire-06-e02",
+        "spire-06-e03",
+        "spire-06-e04",
+        "spire-06-e05"
+      ],
+      "movement": "Player strafes and aims on the elevated perimeter metal walkway, engaging hostiles on the walkway and near the lower doorway, defeating an advancing Psion, an airborne Centurion on the overhead blue piping, and a Legionary below.",
+      "visible_landmarks": [
+        "Elevated metal perimeter walkway",
+        "Overhead blue conduit pipelines",
+        "Lower circular tunnel opening",
+        "Central courtyard"
+      ],
+      "region_hypothesis": "Iron Line, Meridian Bay, Mars",
+      "map_bubble": 9,
+      "feature_candidates": [
+        {
+          "id": "S030",
+          "relationship": "same_region",
+          "reason": "Phase 6 gatehouse climax volume (phase_6_gatehouse.sv_mars_m5_gatehouse_climax_so) covering the gatehouse arena and walkway structures.",
+          "confidence": "high",
+          "alternatives": [
+            "S031",
+            "S003"
+          ]
+        },
+        {
+          "id": "S046",
+          "relationship": "near",
+          "reason": "Sequence volume (tv_seq_d_o2_s02) covering the southern elevated approach above the lower tunnel.",
+          "confidence": "medium",
+          "alternatives": []
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": null,
+      "confidence": "medium",
+      "uncertainty": [
+        "Player XYZ coordinates along the elevated walkway are unmeasured; the atlas does not contain walkable floor meshes."
+      ]
+    },
+    {
+      "start_seconds": 606,
+      "end_seconds": 619,
+      "observation_event_ids": [
+        "spire-06-e01",
+        "spire-06-e06",
+        "spire-06-e07",
+        "spire-06-e08"
+      ],
+      "movement": "Player moves along the perimeter walkway past rounded spherical fuel canisters, firing down the ramp to eliminate an enemy and shooting upward at a hostile on the overhead conduit piping.",
+      "visible_landmarks": [
+        "Rounded spherical fuel canisters",
+        "Inclined walkway ramp",
+        "Overhead conduit piping"
+      ],
+      "region_hypothesis": "Iron Line, Meridian Bay, Mars",
+      "map_bubble": 9,
+      "feature_candidates": [
+        {
+          "id": "S030",
+          "relationship": "same_region",
+          "reason": "Encounter climax volume enclosing the perimeter walkway and ramp structures.",
+          "confidence": "high",
+          "alternatives": [
+            "S031"
+          ]
+        },
+        {
+          "id": "S046",
+          "relationship": "near",
+          "reason": "Sequence volume (tv_seq_d_o2_s02) enclosing the southern walkway section by the spherical fuel canisters.",
+          "confidence": "medium",
+          "alternatives": [
+            "S001"
+          ]
+        },
+        {
+          "id": "S001",
+          "relationship": "near",
+          "reason": "Wave announce marker (ap_wave_announce2) at [28.25, -149.83, 67.12] in the southern platform sector.",
+          "confidence": "low",
+          "alternatives": []
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": null,
+      "confidence": "medium",
+      "uncertainty": [
+        "Spherical fuel canisters lack discrete authored landmark origins; player coordinates are unmeasured."
+      ]
+    },
+    {
+      "start_seconds": 619,
+      "end_seconds": 634,
+      "observation_event_ids": [
+        "spire-06-e01",
+        "spire-06-e09",
+        "spire-06-e10",
+        "spire-06-e11"
+      ],
+      "movement": "Player moves up an inclined metal ramp toward portable barriers and white utility crates on the upper deck, pausing to fire down into the circular tunnel at advancing Cabal reinforcements before retreating behind barrier cover to reload.",
+      "visible_landmarks": [
+        "Upper deck platform with portable barriers and white utility crates",
+        "Overlook railing facing the lower circular tunnel opening",
+        "Lower circular tunnel opening"
+      ],
+      "region_hypothesis": "Iron Line, Meridian Bay, Mars",
+      "map_bubble": 9,
+      "feature_candidates": [
+        {
+          "id": "S031",
+          "relationship": "same_region",
+          "reason": "Gatehouse trigger wall volume (phase_6_gatehouse.pf_trigger_wall._trigger_volume) encompassing the upper platform deck and overlook railing.",
+          "confidence": "high",
+          "alternatives": [
+            "S030"
+          ]
+        },
+        {
+          "id": "S030",
+          "relationship": "same_region",
+          "reason": "Master climax volume covering the gatehouse combat encounter.",
+          "confidence": "high",
+          "alternatives": []
+        },
+        {
+          "id": "S352",
+          "relationship": "near",
+          "reason": "Ambush logic origin (o_device_invis_ambush) at [67.62, -140.36, 56.32] in the central courtyard sector below.",
+          "confidence": "low",
+          "alternatives": [
+            "S000"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": null,
+      "confidence": "medium",
+      "uncertainty": [
+        "Upper deck platform surface and portable barrier cover are unmodeled floor geometry; player feet XYZ is unmeasured."
+      ]
+    },
+    {
+      "start_seconds": 634,
+      "end_seconds": 654,
+      "observation_event_ids": [
+        "spire-06-e01",
+        "spire-06-e12",
+        "spire-06-e13",
+        "spire-06-e14",
+        "spire-06-e15",
+        "spire-06-e16",
+        "spire-06-e17"
+      ],
+      "movement": "Player traverses across the upper deck past a white vertical support column, engages hostiles along the walkway (eliminating a Legionary and Phalanx), and leaps forward to trigger a Striker Titan Super (Fist of Havoc) ground slam onto the deck among clustered enemies near red canisters.",
+      "visible_landmarks": [
+        "White vertical support column",
+        "Circular deck hatch",
+        "Cluster of red cylindrical canisters",
+        "Upper deck platform"
+      ],
+      "region_hypothesis": "Iron Line, Meridian Bay, Mars",
+      "map_bubble": 9,
+      "feature_candidates": [
+        {
+          "id": "S031",
+          "relationship": "same_region",
+          "reason": "Trigger wall volume enclosing the upper platform combat zone.",
+          "confidence": "high",
+          "alternatives": [
+            "S030"
+          ]
+        },
+        {
+          "id": "S030",
+          "relationship": "same_region",
+          "reason": "Encounter climax volume enclosing the active combat encounter.",
+          "confidence": "high",
+          "alternatives": []
+        },
+        {
+          "id": "S000",
+          "relationship": "near",
+          "reason": "Wave announce marker (ap_wave_announce1) at [45.23, -98.28, 66.62] near the northern end of the upper platform.",
+          "confidence": "medium",
+          "alternatives": []
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": null,
+      "confidence": "medium",
+      "uncertainty": [
+        "Super impact point near red canisters is visually confirmed, but specific deck coordinates lack floor mesh registration."
+      ]
+    },
+    {
+      "start_seconds": 654,
+      "end_seconds": 672,
+      "observation_event_ids": [
+        "spire-06-e01",
+        "spire-06-e18",
+        "spire-06-e19",
+        "spire-06-e20"
+      ],
+      "movement": "Player maneuvers on the upper platform around barriers during the Level 17 level-up display, engaging a Legionary behind cover and eliminating a final Phalanx to clear the upper walkway.",
+      "visible_landmarks": [
+        "Upper platform deck and perimeter railings",
+        "Portable barricade",
+        "White utility crate"
+      ],
+      "region_hypothesis": "Iron Line, Meridian Bay, Mars",
+      "map_bubble": 9,
+      "feature_candidates": [
+        {
+          "id": "S031",
+          "relationship": "same_region",
+          "reason": "Trigger wall volume covering the upper deck where final hostiles are cleared.",
+          "confidence": "high",
+          "alternatives": [
+            "S030"
+          ]
+        },
+        {
+          "id": "S000",
+          "relationship": "near",
+          "reason": "Wave announce marker (ap_wave_announce1) at [45.23, -98.28, 66.62].",
+          "confidence": "medium",
+          "alternatives": []
+        },
+        {
+          "id": "S030",
+          "relationship": "same_region",
+          "reason": "Encounter climax volume encompassing the combat platform.",
+          "confidence": "high",
+          "alternatives": []
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": null,
+      "confidence": "medium",
+      "uncertainty": [
+        "Upper walkway surface coordinates are unmeasured."
+      ]
+    },
+    {
+      "start_seconds": 672,
+      "end_seconds": 684,
+      "observation_event_ids": [
+        "spire-06-e01",
+        "spire-06-e21",
+        "spire-06-e22",
+        "spire-06-e23",
+        "spire-06-e24",
+        "spire-06-e25"
+      ],
+      "movement": "Player runs down the ramp away from the elevated platform into the central ground plaza, runs over an item drop collecting Illyrian Type 0 gauntlets, and sprints across the courtyard toward the circular red blast door console as the OPEN THE GATE objective appears.",
+      "visible_landmarks": [
+        "Walkway exit ramp to ground level",
+        "Central courtyard ground plaza",
+        "Large red circular Cabal blast door",
+        "Door console waypoint"
+      ],
+      "region_hypothesis": "Iron Line, Meridian Bay, Mars",
+      "map_bubble": 9,
+      "feature_candidates": [
+        {
+          "id": "S031",
+          "relationship": "cross",
+          "reason": "Traversing across the courtyard interior enclosed by phase_6_gatehouse.pf_trigger_wall._trigger_volume toward the door wall.",
+          "confidence": "high",
+          "alternatives": [
+            "S030"
+          ]
+        },
+        {
+          "id": "S026",
+          "relationship": "approach",
+          "reason": "Navigation point (phase_5_gatehouse_goto.pf_objective_goto._nav_point) at [41.28, -91.48, 61.93] directing movement directly to the gate.",
+          "confidence": "high",
+          "alternatives": [
+            "S020",
+            "S022"
+          ]
+        },
+        {
+          "id": "S353",
+          "relationship": "approach",
+          "reason": "Main gatehouse blast door (ambush_door) at [41.22, -91.26, 64.03] approached by player across the courtyard.",
+          "confidence": "high",
+          "alternatives": [
+            "S359"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        41.21799850463867,
+        -91.25829315185547,
+        64.02711486816406
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Courtyard ground path trajectory is visually identified, but exact continuous coordinates are unmeasured."
+      ]
+    },
+    {
+      "start_seconds": 684,
+      "end_seconds": 704,
+      "observation_event_ids": [
+        "spire-06-e26",
+        "spire-06-e27",
+        "spire-06-e28",
+        "spire-06-e29",
+        "spire-06-e30",
+        "spire-06-e31"
+      ],
+      "movement": "Player stops at the central console on the red blast door, interacts to deploy Ghost, and waits stationary in front of the console while Ghost emits a blue scanning beam, the IRON LINE banner appears, and the blast door lock rotates.",
+      "visible_landmarks": [
+        "Circular red blast door console",
+        "Deploy Ghost prompt and scanning beam",
+        "Central rotating circular lock mechanism of the blast door",
+        "IRON LINE / MERIDIAN BAY, MARS HUD banner"
+      ],
+      "region_hypothesis": "Iron Line, Meridian Bay, Mars",
+      "map_bubble": 9,
+      "feature_candidates": [
+        {
+          "id": "S359",
+          "relationship": "interact",
+          "reason": "Gatehouse button door object (phase_6_gatehouse.pf_placement_button_door._object) at [41.09, -91.15, 63.08] directly activated by the player to deploy Ghost.",
+          "confidence": "high",
+          "alternatives": [
+            "S022"
+          ]
+        },
+        {
+          "id": "S358",
+          "relationship": "near",
+          "reason": "Ghost placement anchor (phase_6_gatehouse.o_m05_ghost) at [42.42, -89.75, 63.63] where Ghost hovers during the scanning sequence.",
+          "confidence": "high",
+          "alternatives": []
+        },
+        {
+          "id": "S353",
+          "relationship": "near",
+          "reason": "Main blast door entity (ambush_door) at [41.22, -91.26, 64.03] undergoing unlock rotation.",
+          "confidence": "high",
+          "alternatives": [
+            "S029",
+            "S020"
+          ]
+        },
+        {
+          "id": "S022",
+          "relationship": "near",
+          "reason": "Objective button nav point (phase_6_gatehouse.pf_objective_button_door._nav_point) at [41.46, -91.74, 61.92].",
+          "confidence": "high",
+          "alternatives": []
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        41.092830657958984,
+        -91.14633178710938,
+        63.07903289794922
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Player stands facing the console landmark within ~1m, but exact player feet coordinates are not independently instrumented."
+      ]
+    },
+    {
+      "start_seconds": 704,
+      "end_seconds": 710,
+      "observation_event_ids": [
+        "spire-06-e28",
+        "spire-06-e30",
+        "spire-06-e32",
+        "spire-06-e33"
+      ],
+      "movement": "As the massive red blast doors slide open, player retreats rightward from the doorway threshold to take defensive cover behind a metal barrier, aiming back toward the courtyard.",
+      "visible_landmarks": [
+        "Opened massive red blast doors",
+        "Defensive metal barrier to the right of the doorway threshold",
+        "Courtyard view"
+      ],
+      "region_hypothesis": "Iron Line, Meridian Bay, Mars",
+      "map_bubble": 9,
+      "feature_candidates": [
+        {
+          "id": "S353",
+          "relationship": "near",
+          "reason": "Blast door object (ambush_door) at [41.22, -91.26, 64.03] sliding open.",
+          "confidence": "high",
+          "alternatives": [
+            "S357",
+            "S355"
+          ]
+        },
+        {
+          "id": "S357",
+          "relationship": "near",
+          "reason": "Right door mechanism origin (mc_door_right) at [55.22, -81.72, 76.88] in the direction of the player's rightward retreat.",
+          "confidence": "medium",
+          "alternatives": [
+            "S355"
+          ]
+        },
+        {
+          "id": "S020",
+          "relationship": "near",
+          "reason": "Gatehouse wall trigger nav point (phase_6_gatehouse.pf_trigger_wall._nav_point) at [41.29, -91.46, 61.93].",
+          "confidence": "medium",
+          "alternatives": [
+            "S029"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        41.21799850463867,
+        -91.25829315185547,
+        64.02711486816406
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Defensive cover barrier on the right threshold is visible world geometry without an independent landmark origin in Map 9; exact player feet XYZ is unmeasured."
+      ]
+    }
+  ],
+  "last_location": {
+    "at_seconds": 710,
+    "region": "Iron Line, Meridian Bay, Mars",
+    "map_bubble": 9,
+    "feature_ids": [
+      "S353",
+      "S359",
+      "S358"
+    ],
+    "player_xyz_estimate": null,
+    "visible_landmarks": [
+      "Behind a vertical metal barricade to the right of the opened circular red blast door at the far end of the exterior courtyard."
+    ],
+    "confidence": "high",
+    "basis": "Direct visible observation of player taking cover beside the opening gatehouse blast door (ambush_door S353 / console S359 / ghost anchor S358) in Map 9, confirmed by on-screen IRON LINE / MERIDIAN BAY, MARS banner and STORM THE KEEP objective."
+  },
+  "continuity_corrections": [],
+  "unresolved": [
+    "Exact player world XYZ coordinates throughout the catwalk, ramp, and upper deck movements cannot be measured as the atlas contains package trigger volumes and landmark origins rather than full walkable floor geometry.",
+    "The physical barrier prop to the right of the blast door used for defensive cover at 704-710s is visible geometry without an independent authored object origin entry in Map 9.",
+    "Elevations of the catwalk network relative to the central courtyard ground floor are represented only by volume bounds (e.g., S030, S031, S046) rather than discrete navigable elevation layers."
+  ]
+}

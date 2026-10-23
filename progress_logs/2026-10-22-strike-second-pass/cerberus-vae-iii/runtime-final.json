@@ -1,0 +1,758 @@
+{
+  "checks": [
+    {
+      "basis": "Existing owned garage predicate",
+      "id": "garage-requires-own-interaction",
+      "passed": true
+    },
+    {
+      "basis": "Independent route ordering; source input is reconstructed",
+      "id": "guards-precede-goliath",
+      "passed": true
+    },
+    {
+      "basis": "Current-generation live/terminal/getter witnesses",
+      "id": "outdoor-progress-earned",
+      "passed": true
+    },
+    {
+      "basis": "Unadmitted future boss cannot finish activity",
+      "id": "no-premature-completion",
+      "passed": true
+    },
+    {
+      "basis": "Final required boss witness in admitted phase",
+      "id": "earned-completion",
+      "passed": true
+    },
+    {
+      "basis": "Duplicate terminals/countdown cannot duplicate activity rewards/results intent",
+      "id": "once-only-completion-results",
+      "passed": true
+    },
+    {
+      "basis": "Registered mission reaches results phase",
+      "id": "postgame",
+      "passed": true
+    }
+  ],
+  "commands": [
+    {
+      "objective": "garage",
+      "step": "ready",
+      "type": "objective.activate"
+    },
+    {
+      "objective": "garage",
+      "step": "enter-mesa",
+      "type": "encounter.activate"
+    },
+    {
+      "objective": "garage",
+      "step": "enter-mesa",
+      "type": "objective.activate"
+    },
+    {
+      "objective": "presentation/arrival",
+      "step": "enter-mesa",
+      "type": "encounter.activate"
+    },
+    {
+      "objective": "garage-finished",
+      "step": "garage",
+      "type": "encounter.activate"
+    },
+    {
+      "objective": "outpost",
+      "step": "garage",
+      "type": "objective.activate"
+    },
+    {
+      "objective": "iron-line",
+      "step": "enter-iron-line",
+      "type": "encounter.activate"
+    },
+    {
+      "objective": "outpost",
+      "step": "enter-iron-line",
+      "type": "objective.activate"
+    },
+    {
+      "objective": "first-guard",
+      "step": "enter-trenchworks",
+      "type": "encounter.activate"
+    },
+    {
+      "objective": "guards",
+      "step": "enter-trenchworks",
+      "type": "objective.activate"
+    },
+    {
+      "objective": "strike.retire-cleared",
+      "step": "first-guard",
+      "type": "encounter.activate"
+    },
+    {
+      "objective": "remaining-guards",
+      "step": "first-guard",
+      "type": "encounter.activate"
+    },
+    {
+      "objective": "goliath",
+      "step": "third-guard",
+      "type": "encounter.activate"
+    },
+    {
+      "objective": "goliath",
+      "step": "third-guard",
+      "type": "objective.activate"
+    },
+    {
+      "objective": "land-tank",
+      "step": "goliath",
+      "type": "objective.activate"
+    },
+    {
+      "objective": "land-tank",
+      "step": "enter-land-tank",
+      "type": "encounter.activate"
+    },
+    {
+      "objective": "land-tank",
+      "step": "enter-land-tank",
+      "type": "objective.activate"
+    },
+    {
+      "objective": "strike.retire-cleared",
+      "step": "arena-approach",
+      "type": "encounter.activate"
+    },
+    {
+      "objective": "valus",
+      "step": "arena-approach",
+      "type": "encounter.activate"
+    },
+    {
+      "objective": "valus",
+      "step": "arena-approach",
+      "type": "objective.activate"
+    },
+    {
+      "objective": "music/valus",
+      "step": "arena-approach",
+      "type": "encounter.activate"
+    },
+    {
+      "objective": "valus-finished",
+      "step": "valus-terminal",
+      "type": "encounter.activate"
+    },
+    {
+      "objective": "music/stop",
+      "step": "valus-terminal",
+      "type": "encounter.activate"
+    },
+    {
+      "objective": "presentation/complete",
+      "step": "valus-terminal",
+      "type": "encounter.activate"
+    },
+    {
+      "objective": "cerberus-vae-iii",
+      "step": "valus-terminal",
+      "type": "activity.complete"
+    },
+    {
+      "objective": "music/stop",
+      "step": "observation-restart-after-completion",
+      "type": "encounter.activate"
+    },
+    {
+      "objective": "cerberus-vae-iii",
+      "step": "result-deadline",
+      "type": "activity.results"
+    }
+  ],
+  "limits": [
+    "Admitted synthetic contract inputs; no independent retail F5 capture is available for this strike",
+    "Effect projection runs; selected-account delivery/clock serialization are covered separately by existing source tests",
+    "No waveform synthesis, audible playback, client physics or retail/video clock registration",
+    "Music event policy is reconstructed; native eligibility, State, audible timing and the untouched VO gap remain qualified"
+  ],
+  "presentation_emissions": [
+    {
+      "arguments": null,
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "context_source": {
+        "Registry": 2166136261,
+        "Family": -1,
+        "Index": -1
+      },
+      "controller_key": "83f52850:5:3",
+      "controller_name": "mss02_010_030_trigger._dialog_sequence",
+      "marker": 0,
+      "scene": "mesa",
+      "source": "enter-mesa",
+      "step_index": 3,
+      "time_us": 3000000
+    },
+    {
+      "arguments": [
+        12
+      ],
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "context_source": {
+        "Registry": 2166136261,
+        "Family": -1,
+        "Index": -1
+      },
+      "controller_key": "83f52850:5:1",
+      "controller_name": "cue1",
+      "marker": 0,
+      "scene": "land-tank",
+      "source": "arena-approach",
+      "step_index": 24,
+      "time_us": 24000000
+    },
+    {
+      "arguments": null,
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "context_source": {
+        "Registry": 2166136261,
+        "Family": -1,
+        "Index": -1
+      },
+      "controller_key": "83f52850:5:1",
+      "controller_name": "cue1",
+      "marker": 255,
+      "scene": "land-tank",
+      "source": "valus-terminal",
+      "step_index": 27,
+      "time_us": 27000000
+    },
+    {
+      "arguments": null,
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "context_source": {
+        "Registry": 2166136261,
+        "Family": -1,
+        "Index": -1
+      },
+      "controller_key": "83f52850:5:12",
+      "controller_name": "mss02_030_020_trigger._dialog_sequence",
+      "marker": 0,
+      "scene": "land-tank",
+      "source": "valus-terminal",
+      "step_index": 27,
+      "time_us": 27000000
+    },
+    {
+      "arguments": null,
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "context_source": {
+        "Registry": 2166136261,
+        "Family": -1,
+        "Index": -1
+      },
+      "controller_key": "83f52850:5:1",
+      "controller_name": "cue1",
+      "marker": 255,
+      "scene": "land-tank",
+      "source": "observation-restart-after-completion",
+      "step_index": 29,
+      "time_us": 29000000
+    }
+  ],
+  "runtime_kind": "offline_contract_driver",
+  "schema_version": 1,
+  "steps": [
+    {
+      "completed": false,
+      "data": {
+        "epoch": null,
+        "observationEpoch": null,
+        "scene": null
+      },
+      "event": "activity.created",
+      "id": "created",
+      "phase": "loading",
+      "scene": ""
+    },
+    {
+      "completed": false,
+      "data": {
+        "epoch": 0,
+        "observationEpoch": 0,
+        "scene": ""
+      },
+      "event": "activity.ready",
+      "id": "ready",
+      "phase": "travel",
+      "scene": ""
+    },
+    {
+      "completed": false,
+      "data": {
+        "epoch": 0,
+        "id": "mesa",
+        "observationEpoch": 0,
+        "scene": ""
+      },
+      "event": "strike.scene.ready",
+      "id": "enter-mesa",
+      "phase": "garage",
+      "scene": "mesa"
+    },
+    {
+      "completed": false,
+      "data": {
+        "epoch": 1,
+        "name": "another-console",
+        "observationEpoch": 0,
+        "scene": "mesa"
+      },
+      "event": "strike.interaction",
+      "id": "garage-wrong",
+      "phase": "garage",
+      "scene": "mesa"
+    },
+    {
+      "completed": false,
+      "data": {
+        "epoch": 1,
+        "name": "garage",
+        "observationEpoch": 0,
+        "scene": "mesa"
+      },
+      "event": "strike.interaction",
+      "id": "garage",
+      "phase": "travel",
+      "scene": "mesa"
+    },
+    {
+      "completed": false,
+      "data": {
+        "epoch": 1,
+        "name": "garage",
+        "observationEpoch": 0,
+        "scene": "mesa"
+      },
+      "event": "strike.interaction",
+      "id": "garage-duplicate",
+      "phase": "travel",
+      "scene": "mesa"
+    },
+    {
+      "completed": false,
+      "data": {
+        "epoch": 1,
+        "id": "iron-line",
+        "observationEpoch": 0,
+        "scene": "mesa"
+      },
+      "event": "strike.scene.ready",
+      "id": "enter-iron-line",
+      "phase": "travel",
+      "scene": "iron-line"
+    },
+    {
+      "completed": false,
+      "data": {
+        "epoch": 2,
+        "id": "trenchworks",
+        "observationEpoch": 0,
+        "scene": "iron-line"
+      },
+      "event": "strike.scene.ready",
+      "id": "enter-trenchworks",
+      "phase": "guards",
+      "scene": "trenchworks"
+    },
+    {
+      "completed": false,
+      "data": {
+        "authorityGeneration": 7,
+        "bodyVitality": 0,
+        "epoch": 3,
+        "generation": 7,
+        "name": "goliath",
+        "observationEpoch": 0,
+        "retired": false,
+        "scene": "trenchworks",
+        "sequence": 1
+      },
+      "event": "strike.actor",
+      "id": "goliath-premature",
+      "phase": "guards",
+      "scene": "trenchworks"
+    },
+    {
+      "completed": false,
+      "data": {
+        "authorityGeneration": 7,
+        "consumedByTemplate": [
+          1
+        ],
+        "epoch": 3,
+        "generation": 7,
+        "name": "guard-1",
+        "observationEpoch": 0,
+        "quota": [
+          1
+        ],
+        "scene": "trenchworks",
+        "sequence": 1
+      },
+      "event": "strike.squad",
+      "id": "first-guard",
+      "phase": "guards",
+      "scene": "trenchworks"
+    },
+    {
+      "completed": false,
+      "data": {
+        "authorityGeneration": 7,
+        "bodyVitality": 15,
+        "epoch": 3,
+        "generation": 7,
+        "name": "guard-2",
+        "observationEpoch": 0,
+        "retired": false,
+        "scene": "trenchworks",
+        "sequence": 1
+      },
+      "event": "strike.actor",
+      "id": "second-guard-live",
+      "phase": "guards",
+      "scene": "trenchworks"
+    },
+    {
+      "completed": false,
+      "data": {
+        "authorityGeneration": 7,
+        "epoch": 3,
+        "killed": true,
+        "name": "guard-2",
+        "observationEpoch": 0,
+        "requiresDeathWitness": true,
+        "scene": "trenchworks"
+      },
+      "event": "strike.actor.killed",
+      "id": "second-guard-kill",
+      "phase": "guards",
+      "scene": "trenchworks"
+    },
+    {
+      "completed": false,
+      "data": {
+        "authorityGeneration": 7,
+        "bodyVitality": 0,
+        "epoch": 3,
+        "generation": 7,
+        "name": "guard-2",
+        "observationEpoch": 0,
+        "retired": false,
+        "scene": "trenchworks",
+        "sequence": 2
+      },
+      "event": "strike.actor",
+      "id": "second-guard",
+      "phase": "guards",
+      "scene": "trenchworks"
+    },
+    {
+      "completed": false,
+      "data": {
+        "authorityGeneration": 7,
+        "bodyVitality": 15,
+        "epoch": 3,
+        "generation": 7,
+        "name": "guard-3",
+        "observationEpoch": 0,
+        "retired": false,
+        "scene": "trenchworks",
+        "sequence": 1
+      },
+      "event": "strike.actor",
+      "id": "third-guard-live",
+      "phase": "guards",
+      "scene": "trenchworks"
+    },
+    {
+      "completed": false,
+      "data": {
+        "authorityGeneration": 7,
+        "epoch": 3,
+        "killed": true,
+        "name": "guard-3",
+        "observationEpoch": 0,
+        "requiresDeathWitness": true,
+        "scene": "trenchworks"
+      },
+      "event": "strike.actor.killed",
+      "id": "third-guard-kill",
+      "phase": "guards",
+      "scene": "trenchworks"
+    },
+    {
+      "completed": false,
+      "data": {
+        "authorityGeneration": 7,
+        "bodyVitality": 0,
+        "epoch": 3,
+        "generation": 7,
+        "name": "guard-3",
+        "observationEpoch": 0,
+        "retired": false,
+        "scene": "trenchworks",
+        "sequence": 2
+      },
+      "event": "strike.actor",
+      "id": "third-guard",
+      "phase": "goliath",
+      "scene": "trenchworks"
+    },
+    {
+      "completed": false,
+      "data": {
+        "authorityGeneration": 7,
+        "bodyVitality": 15,
+        "epoch": 3,
+        "generation": 7,
+        "name": "goliath",
+        "observationEpoch": 0,
+        "retired": false,
+        "scene": "trenchworks",
+        "sequence": 1
+      },
+      "event": "strike.actor",
+      "id": "goliath-live",
+      "phase": "goliath",
+      "scene": "trenchworks"
+    },
+    {
+      "completed": false,
+      "data": {
+        "authorityGeneration": 7,
+        "epoch": 3,
+        "killed": true,
+        "name": "goliath",
+        "observationEpoch": 0,
+        "requiresDeathWitness": true,
+        "scene": "trenchworks"
+      },
+      "event": "strike.actor.killed",
+      "id": "goliath-kill",
+      "phase": "goliath",
+      "scene": "trenchworks"
+    },
+    {
+      "completed": false,
+      "data": {
+        "authorityGeneration": 7,
+        "bodyVitality": 0,
+        "epoch": 3,
+        "generation": 7,
+        "name": "goliath",
+        "observationEpoch": 0,
+        "retired": false,
+        "scene": "trenchworks",
+        "sequence": 2
+      },
+      "event": "strike.actor",
+      "id": "goliath",
+      "phase": "travel",
+      "scene": "trenchworks"
+    },
+    {
+      "completed": false,
+      "data": {
+        "epoch": 3,
+        "id": "land-tank",
+        "observationEpoch": 0,
+        "scene": "trenchworks"
+      },
+      "event": "strike.scene.ready",
+      "id": "enter-land-tank",
+      "phase": "clear-arena",
+      "scene": "land-tank"
+    },
+    {
+      "completed": false,
+      "data": {
+        "authorityGeneration": 7,
+        "bodyVitality": 15,
+        "epoch": 4,
+        "generation": 7,
+        "name": "valus",
+        "observationEpoch": 0,
+        "retired": false,
+        "scene": "land-tank",
+        "sequence": 1
+      },
+      "event": "strike.actor",
+      "id": "valus-before-arena-clear-live",
+      "phase": "clear-arena",
+      "scene": "land-tank"
+    },
+    {
+      "completed": false,
+      "data": {
+        "authorityGeneration": 7,
+        "epoch": 4,
+        "killed": true,
+        "name": "valus",
+        "observationEpoch": 0,
+        "requiresDeathWitness": true,
+        "scene": "land-tank"
+      },
+      "event": "strike.actor.killed",
+      "id": "valus-before-arena-clear-kill",
+      "phase": "clear-arena",
+      "scene": "land-tank"
+    },
+    {
+      "completed": false,
+      "data": {
+        "authorityGeneration": 7,
+        "bodyVitality": 0,
+        "epoch": 4,
+        "generation": 7,
+        "name": "valus",
+        "observationEpoch": 0,
+        "retired": false,
+        "scene": "land-tank",
+        "sequence": 2
+      },
+      "event": "strike.actor",
+      "id": "valus-before-arena-clear",
+      "phase": "clear-arena",
+      "scene": "land-tank"
+    },
+    {
+      "completed": false,
+      "data": {
+        "authorityGeneration": 7,
+        "consumedByTemplate": [
+          2
+        ],
+        "epoch": 4,
+        "generation": 7,
+        "name": "sq_repair_resident_anchor1",
+        "observationEpoch": 0,
+        "quota": [
+          2
+        ],
+        "scene": "land-tank",
+        "sequence": 1
+      },
+      "event": "strike.squad",
+      "id": "arena-approach",
+      "phase": "valus",
+      "scene": "land-tank"
+    },
+    {
+      "completed": false,
+      "data": {
+        "authorityGeneration": 7,
+        "bodyVitality": 15,
+        "epoch": 4,
+        "generation": 7,
+        "name": "valus",
+        "observationEpoch": 0,
+        "retired": false,
+        "scene": "land-tank",
+        "sequence": 1
+      },
+      "event": "strike.actor",
+      "id": "valus-terminal-live",
+      "phase": "valus",
+      "scene": "land-tank"
+    },
+    {
+      "completed": false,
+      "data": {
+        "authorityGeneration": 7,
+        "epoch": 4,
+        "killed": true,
+        "name": "valus",
+        "observationEpoch": 0,
+        "requiresDeathWitness": true,
+        "scene": "land-tank"
+      },
+      "event": "strike.actor.killed",
+      "id": "valus-terminal-kill",
+      "phase": "valus",
+      "scene": "land-tank"
+    },
+    {
+      "completed": true,
+      "data": {
+        "authorityGeneration": 7,
+        "bodyVitality": 0,
+        "epoch": 4,
+        "generation": 7,
+        "name": "valus",
+        "observationEpoch": 0,
+        "retired": false,
+        "scene": "land-tank",
+        "sequence": 2
+      },
+      "event": "strike.actor",
+      "id": "valus-terminal",
+      "phase": "mission_complete",
+      "scene": "land-tank"
+    },
+    {
+      "completed": true,
+      "data": {
+        "authorityGeneration": 7,
+        "epoch": 4,
+        "killed": true,
+        "name": "valus",
+        "observationEpoch": 0,
+        "scene": "land-tank"
+      },
+      "event": "strike.actor.killed",
+      "id": "valus-duplicate",
+      "phase": "mission_complete",
+      "scene": "land-tank"
+    },
+    {
+      "completed": true,
+      "data": {
+        "epoch": 4,
+        "observationEpoch": 0,
+        "scene": "land-tank"
+      },
+      "event": "strike.observation.restarted",
+      "id": "observation-restart-after-completion",
+      "phase": "mission_complete",
+      "scene": "land-tank"
+    },
+    {
+      "completed": true,
+      "data": {
+        "epoch": 4,
+        "observationEpoch": 1,
+        "scene": "land-tank"
+      },
+      "event": "mission.countdown.elapsed",
+      "id": "result-deadline",
+      "phase": "postgame",
+      "scene": "land-tank"
+    },
+    {
+      "completed": true,
+      "data": {
+        "epoch": 4,
+        "observationEpoch": 1,
+        "scene": "land-tank"
+      },
+      "event": "mission.countdown.elapsed",
+      "id": "result-deadline-duplicate",
+      "phase": "postgame",
+      "scene": "land-tank"
+    }
+  ]
+}

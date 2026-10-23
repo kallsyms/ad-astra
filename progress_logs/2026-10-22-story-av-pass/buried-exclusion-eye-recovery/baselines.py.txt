@@ -1,0 +1,20 @@
+import pathlib,hashlib,json,tarfile,difflib
+p=pathlib.Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/buried-exclusion-eye-recovery');source=pathlib.Path('/tmp/d1-story-av-20261022/buried-exclusion-eye-recovery/source');out=p/'accepted-intake-source';out.mkdir(exist_ok=True)
+archives=[('buried-city','buried_city','/mnt/nas/srv/tmp/d1-story-av-20261022/assets/buried-city/accepted-source-reviewed/accepted-source.tar.gz','0b7267a0fd205778c43b04615fd6eb2ab70a04f62c246048b64929ef7282a83a'),('exclusion-zone','exclusion_zone','/mnt/nas/srv/tmp/d1-story-av-20261022/assets/exclusion-zone/accepted-source-reviewed/accepted-source.tar.gz','4b36e8f007b3ef3d28d82ae092001fe7391400130a996148fa0ac2a0f0ba79ad'),('eye-of-a-gate-lord','eye_gate_lord','/mnt/nas/srv/tmp/d1-story-av-20261022/assets/eye-gate-recovery/closed-source-20261022.tar.gz','13d65178f765f932912e6802baedf5b1cf712489d7176b12fd52e216a0117d2b')]
+receipt=[];patch=[]
+for kind,stem,path,want in archives:
+ archive=pathlib.Path(path);sha=hashlib.sha256(archive.read_bytes()).hexdigest();assert sha==want
+ paths=[f'v2/internal/game/scripts/{stem}.js',f'v2/internal/game/{stem}_definition.go',f'v2/internal/bap/{stem}_population.go'];got={}
+ with tarfile.open(archive) as tar:
+  for member in tar:
+   if not member.isfile():continue
+   name=member.name.removeprefix('./')
+   for rel in paths:
+    if name not in [rel,'source/'+rel]:continue
+    assert rel not in got
+    data=tar.extractfile(member).read();target=out/rel;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(data);got[rel]=hashlib.sha256(data).hexdigest()
+    patch.extend(difflib.unified_diff(data.decode().splitlines(True),(source/rel).read_text().splitlines(True),fromfile='a/'+rel,tofile='b/'+rel))
+ assert set(got)==set(paths),(kind,got)
+ receipt.append(dict(kind=kind,archive=path,archive_sha256=sha,files=got))
+(p/'accepted-intake-source-receipt.json').write_text(json.dumps(dict(sources=receipt,limits=['Original accepted archives independently hashed; nine selected source files extracted without altering original manifests','Shared13 released cohort helper changes are a separately declared baseline dependency']),indent=2)+'\n')
+(p/'production-diff.patch').write_text(''.join(patch));print(json.dumps({'archives':3,'files':9,'diff_lines':len(patch)}))

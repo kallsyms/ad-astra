@@ -1,0 +1,63 @@
+{
+  "runs": [
+    {
+      "label": "constructor-route-removed-final",
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "./v2/internal/bap",
+        "-run",
+        "^TestLastArrayAVFiniteSourceCohortsAndEarnedOutdoorRelease$",
+        "-count=1",
+        "-v",
+        "-timeout=90s"
+      ],
+      "exit_code": 1,
+      "expected_failure": "private admission omitted constructor corridor cohort",
+      "expected_failure_observed": true,
+      "log_sha256": "38fcaabcd24b06afcba0b38fc421a86e5c9ca3b26c488a13e5a8bd1dec7e1ffd"
+    },
+    {
+      "label": "post-tap-rearm-removed-final",
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "./v2/internal/bap",
+        "-run",
+        "^TestLastArrayAVFiniteSourceCohortsAndEarnedOutdoorRelease$",
+        "-count=1",
+        "-v",
+        "-timeout=90s"
+      ],
+      "exit_code": 1,
+      "expected_failure": "pre-tap monitor occurrence borrowed later eligibility",
+      "expected_failure_observed": true,
+      "log_sha256": "cf8991d0104f402fb417e4bea610f8154761374ca26400dcdc8261287b5f7385"
+    },
+    {
+      "label": "fixed-actor-producer-removed-final",
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "./v2/internal/bap",
+        "-run",
+        "^TestLastArrayAVFiniteSourceCohortsAndEarnedOutdoorRelease$",
+        "-count=1",
+        "-v",
+        "-timeout=90s"
+      ],
+      "exit_code": 1,
+      "expected_failure": "actual writer omitted earned fixed actor",
+      "expected_failure_observed": true,
+      "log_sha256": "5131c02d76369bef076cc09465c1a21ad008d40cf53e2612db3029404a31664d"
+    }
+  ],
+  "source_restored_exact": true,
+  "restored_hashes": {
+    "v2/internal/game/scripts/last_array.js": "96291dbf4b1e68f9264d67a1b02556156efb88ddec6a83e4c60108baebd72779",
+    "v2/internal/bap/last_array_fixed_actors.go": "e065d66a91760bef2c41784b5ce01e73d7cee789ee5a4e301347a5195d76f08d"
+  }
+}

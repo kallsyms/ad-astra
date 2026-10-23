@@ -1,0 +1,43 @@
+{
+  "format_version": 1,
+  "source_root": "/tmp/d1-story-av-20261022/fist-of-crota/source",
+  "immutable_seed": "/tmp/d1-story-av-seed-20261022",
+  "owned": {
+    "v2/internal/game/scripts/fist_of_crota.js": "fd347bc49eaf26a822e89a0ef076cdb0bb047975f189370f9023ae58ab0e4b56",
+    "v2/internal/game/fist_of_crota_definition.go": "774c07acf25d64c701f80d11aa0a6fe31dd9f3b4153730ace2ab1f1195c54bf4",
+    "v2/internal/game/fist_of_crota_av_test.go": "8509e70c755989cbf36c57f8fd003e4361463a9fff094dedc76cec3a1fcfe1e7",
+    "v2/internal/bap/fist_of_crota.go": "3b64c3ed905d0951552e6f0dadad7910f2f6d65f63dc190ad060dfae1b673de3",
+    "v2/internal/bap/fist_of_crota_population.go": "8898aed40d601fc3d975b3523f445511ec8e41c88748b5dfa7c1ed0377909b0c",
+    "v2/internal/bap/fist_of_crota_ritual.go": "bb4eee598cf86a4f3d67c4398a84103173d660904ebb1bad6696653227605c4b",
+    "v2/internal/bap/fist_of_crota_av_test.go": "442a858745cc9c5aff2047447bc2379cf89c6ae5bd05dc33fd0c6d3fb9012d45",
+    "v2/internal/bap/testdata/fist-of-crota-av-source.json": "931adb15d5f57206da537ab0c4f7773339cffb4eb5289e84d472518f1b52fc3b"
+  },
+  "shared_dependencies": {
+    "v2/internal/bap/story_command_state.go": "b61bc0b32d71a7c63fdae503ce903215969e6b90acaf9f664f37bfc06cd33dd1",
+    "v2/internal/bap/story_projection.go": "c5cdb633d842c610dbc6a2a16b05598c1399f6f7a2ecbb7c4dfb94ca001e1e56",
+    "v2/internal/bap/story_resume_allocation_test.go": "313b95ba278e332fd7d302169d3458510e6cd5b9759adbbba3416ca369a0beda",
+    "v2/internal/bap/authored_strike_capture.go": "15760b57faab29c038c84d36f54c712c143729983b9d07756e7e8b92ee9c2d72",
+    "v2/internal/bap/authored_strike_input.go": "a797416049e48b2a82c81adf9d1549c3c51eb6bf31f866180fef3821f8329cf2",
+    "v2/internal/bap/player_monitor_state.go": "847e2de9cdc4cef85f34a5856e9ce7c0a09b482dad73619082c6909579d5ebe5",
+    "v2/internal/bap/mission_presentation_commands.go": "cb51189de7b17e8b97575fb2fbce516fc437d7e12ba57f4b3b50731de0afc687",
+    "v2/internal/bap/retail_presentation_harness_test.go": "9c623ec0a4e099768e448e84e219e2e4ccf4288819d7618b5e2a01838b755206",
+    "v2/internal/game/scripts/authored_strike.js": "8bd842530dfbecae82439f16f460c9f805f7b8eae14f3a7d671d359a8c92210e",
+    "v2/internal/game/scripts/mission_common.js": "c7673b325c2a608a5f1e8c60aff9d7cd2a955fdab96453c38267f62c2212840d",
+    "tools/encounter_audio_evidence.py": "cc2e126026e467c734e9ad88a1173d8c3fa167d27af9647626f8e1bba9e7c323",
+    "tools/wwise_music_semantics.py": "6770eca19c2cf82da84dde180e19b4c47c4494242902aafe1503a34dde70a976"
+  },
+  "existing_regressions": {
+    "v2/internal/game/fist_of_crota_test.go": "cbd9393d60c68fd8b427628d39c4af61cbd0982e4987ac93ca41a0e05e9bb6d6",
+    "v2/internal/bap/fist_of_crota_test.go": "fb2bfcf3d1a50748728caf1fa1e48ce37c0357c4be027d716ec5d254cb3d1246",
+    "v2/internal/bap/testdata/fist-of-crota-source-contract.json": "0c5e665d2a281ec59c4a9e79604e32c18bd6318b3306d51d72611186cdda5762"
+  },
+  "local_tested_variances": [
+    {
+      "section": "shared_dependencies",
+      "path": "tools/wwise_music_semantics.py",
+      "local": "d4d8413374069fcac2c5db8908c953d63c9f66d35d781e952dd90d9fc959724d",
+      "tested": "6770eca19c2cf82da84dde180e19b4c47c4494242902aafe1503a34dde70a976"
+    }
+  ],
+  "variance_explanation": "tools/wwise_music_semantics.py copied source differs only in report format_version1\u21922; descriptor/bank qualification, raw tree/event and choice-join implementation are identical. Reviewed by root."
+}

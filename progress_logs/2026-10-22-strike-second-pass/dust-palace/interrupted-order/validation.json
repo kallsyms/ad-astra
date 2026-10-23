@@ -1,0 +1,80 @@
+{
+  "scope": "Additive adversarial follow-up; original Dust acceptance and artifacts unchanged",
+  "final_run": "candidate-v4",
+  "tests_and_subtests": 139,
+  "top_level_tests": 32,
+  "package_results": 2,
+  "commands": [
+    {
+      "argv": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "./v2/internal/game",
+        "-run",
+        "DustPalace|TestAuthoredStrikePassiveActorAvailability|StrikeCheckpoint|StrikePresentation",
+        "-count=1",
+        "-json"
+      ],
+      "output": "candidate-v4.jsonl.gz",
+      "exit_code": 0
+    },
+    {
+      "argv": [
+        "go",
+        "build",
+        "-o",
+        "/mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/dust-palace/interrupted-order/d1-v2-server-final",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "output": "build-final.log on NAS",
+      "exit_code": 0
+    }
+  ],
+  "environment": {
+    "host": "a3950x",
+    "source": "/tmp/d1-strike-second-pass-20261022/dust-palace/source",
+    "GOMAXPROCS": 2,
+    "GOCACHE": "/home/nickgregory/.cache/go-build",
+    "GOTMPDIR": "/tmp/d1-strike-second-pass-20261022/dust-palace/go-tmp"
+  },
+  "controls": [
+    {
+      "name": "original accepted policy with new order",
+      "output": "intake.jsonl.gz",
+      "result": "living passes; retired core G1 seq30046 accepted while JS staysseq30043, cancel/duplicate/Resume stillG1; fresh getter+extraResumeG2"
+    },
+    {
+      "name": "shared passive binding omission",
+      "output": "passive-omission.jsonl.gz",
+      "receipt": "passive-omission-receipt.json",
+      "result": "living passes; retired fails; new legacy retirement producer stays disabled; exact source restoration"
+    },
+    {
+      "name": "shared implementation with old Dust interrupted guard",
+      "output": "resume-before-cancel-counterexample.jsonl.gz",
+      "result": "living passes; retired directResume fails; final exact-modern proposal guard fixes it"
+    }
+  ],
+  "source_pins": "final-source-pins.json",
+  "full_source_manifest": "final-source-manifest.json.gz",
+  "archive_receipt": "snapshot-receipt.json",
+  "shared_contract": "../../shared-actor-availability/README.md",
+  "intermediate_failures": [
+    {
+      "name": "candidate-v1 NAS log",
+      "classification": "service-token uint64/byte-array compilation typo and unit-event nil fixture; corrected, no production BAP run claimed"
+    },
+    {
+      "name": "candidate-v2 NAS log",
+      "classification": "actual twin+shared sparse/new-life pass; negative fixtures incorrectly required input error when manual pending writer had no durable game outbox. Replaced with direct published-generation/frozen-pending assertions; passive source semantics unchanged."
+    }
+  ],
+  "limits": [
+    "Classified modern checkpoint proposal uses existing event contract; F2 getter/admission, script, projector and writer are real registered paths with independently captured native-schema stimuli.",
+    "The generated fresh later getter is a discriminator; no native retransmission guarantee or audible/client proof is claimed.",
+    "No phase/kill credit is granted by passive evidence. Active actor admission and native sparse schema remain unchanged.",
+    "Other four owner integrations and broader full suite are root-owned; only Dust currently opted in this tested snapshot.",
+    "No RPCS3, commit or push; shared files frozen after release."
+  ]
+}

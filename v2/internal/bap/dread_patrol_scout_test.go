@@ -81,7 +81,7 @@ func TestDreadPatrolNormalInputRequiresPublishedCurrentScoutChallenge(t *testing
 		echo   int32
 	}{
 		{"old challenge", func() {}, func() {}, revision - 1},
-		{"unsettled publication", func() { core.MissionPublishing = true }, func() { core.MissionPublishing = false }, revision},
+		{"unsettled load", func() { core.Load.GoalPhase = 1 }, func() { core.Load.GoalPhase = 0 }, revision},
 		{"withdrawn peer", func() { core.PeerWithdrawn = true }, func() { core.PeerWithdrawn = false }, revision},
 		{"unowned stream", func() { session.selectedCoreOwned = false }, func() { session.selectedCoreOwned = true }, revision},
 		{"player not started", func() { core.Story.Started = false }, func() { core.Story.Started = true }, revision},
@@ -89,7 +89,13 @@ func TestDreadPatrolNormalInputRequiresPublishedCurrentScoutChallenge(t *testing
 		t.Run(test.name, func(t *testing.T) {
 			test.before()
 			defer test.after()
-			if err := adapter.Input(t.Context(), activity, session, request(test.echo, 1, 3)); err != nil {
+			input := request(test.echo, 1, uint32(3+len(test.name)))
+			update, err := DecodeStorySense(input.Body)
+			if err != nil {
+				t.Fatal(err)
+			}
+			core.Senses[key] = update.Records[0]
+			if err := adapter.Input(t.Context(), activity, session, input); err != nil {
 				t.Fatal(err)
 			}
 			if trial.runtime.Snapshot().State["scoutDeadline"] != float64(0) {
@@ -97,21 +103,27 @@ func TestDreadPatrolNormalInputRequiresPublishedCurrentScoutChallenge(t *testing
 			}
 		})
 	}
-	if err := adapter.Input(t.Context(), activity, session, request(revision, 0, 4)); err != nil {
-		t.Fatal(err)
+	apply := func(count uint32, sequence uint32) {
+		t.Helper()
+		input := request(revision, count, sequence)
+		update, err := DecodeStorySense(input.Body)
+		if err != nil {
+			t.Fatal(err)
+		}
+		core.Senses[key] = update.Records[0]
+		if err := adapter.Input(t.Context(), activity, session, input); err != nil {
+			t.Fatal(err)
+		}
 	}
+	apply(0, 104)
 	if trial.runtime.Snapshot().State["scoutDeadline"] != float64(0) {
 		t.Fatal("empty AllMatched monitor started scouting")
 	}
-	if err := adapter.Input(t.Context(), activity, session, request(revision, 1, 5)); err != nil {
-		t.Fatal(err)
-	}
+	apply(1, 105)
 	if trial.runtime.Snapshot().State["scoutDeadline"].(float64) <= 0 {
 		t.Fatal("normal owned current positive native monitor did not start deadline")
 	}
-	if err := adapter.Input(t.Context(), activity, session, request(revision, 0, 6)); err != nil {
-		t.Fatal(err)
-	}
+	apply(0, 106)
 	if trial.runtime.Snapshot().State["scoutDeadline"] != float64(0) {
 		t.Fatal("leaving the source volume did not cancel continuous scouting")
 	}

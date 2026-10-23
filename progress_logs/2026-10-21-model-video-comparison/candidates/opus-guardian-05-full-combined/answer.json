@@ -1,0 +1,1212 @@
+{
+  "events": [
+    {
+      "id": "e01",
+      "start_seconds": 490,
+      "end_seconds": 492,
+      "kind": "combat",
+      "description": "This is the end of the crate-hall fight from the previous chunk. The player reloads while a blue streak crosses the left of the view (490), and a damage number of 51 shows. At 491\u2013492 the auto rifle is back to 25/268 with a '+35' popup, and a red-bodied Fallen lies motionless by the crates and gas canisters.",
+      "evidence_frames": [
+        490,
+        491,
+        492
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The blue streak could be enemy fire or a visual effect.",
+        "A body is visible, but that does not prove every enemy in the group died."
+      ]
+    },
+    {
+      "id": "e02",
+      "start_seconds": 493,
+      "end_seconds": 494,
+      "kind": "dialogue_subtitle",
+      "description": "A Ghost subtitle tells the player there is more ahead and to keep it up. The player turns from the cleared crate area toward a red-lit passage with a floodlight.",
+      "evidence_frames": [
+        493,
+        494
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The text matches the catalogued seq_d_o3_10 (3c2f5ed5:5:21). Its start trigger is not identified, and the line suggests but does not prove that the group was cleared."
+      ]
+    },
+    {
+      "id": "e03",
+      "start_seconds": 495,
+      "end_seconds": 501,
+      "kind": "movement",
+      "description": "The player walks a long railed grated catwalk under orange-red Fallen tarps toward a floodlight (495\u2013500). At the far end, steps lead up to a platform with a Fallen loot cache, and an orange spherical object is visible beyond (501).",
+      "evidence_frames": [
+        495,
+        496,
+        497,
+        498,
+        499,
+        500,
+        501
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e04",
+      "start_seconds": 502,
+      "end_seconds": 504,
+      "kind": "dialogue_subtitle",
+      "description": "The player approaches a Fallen loot cache flanked by skull totems. A Ghost subtitle identifies it as a loot cache and suggests seeing what is inside (502\u2013504). The prompt 'Collect Loot' appears at 503\u2013504.",
+      "evidence_frames": [
+        502,
+        503,
+        504
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Seeing the prompt does not show the button press."
+      ]
+    },
+    {
+      "id": "e05",
+      "start_seconds": 505,
+      "end_seconds": 506,
+      "kind": "interaction",
+      "description": "The cache lid opens with a blue glow. Pickup notices show '+53' currency and the item 'Preacher Mk. 20', and they stay on screen until about 510.",
+      "evidence_frames": [
+        505,
+        506,
+        507,
+        508,
+        509,
+        510
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The opening implies Collect Loot was used, but the input itself is not visible."
+      ]
+    },
+    {
+      "id": "e06",
+      "start_seconds": 507,
+      "end_seconds": 509,
+      "kind": "menu",
+      "description": "The player switches weapons. A white/gray long gun with a circular reticle is drawn, and the ammo counter starts at 1 (509).",
+      "evidence_frames": [
+        507,
+        508,
+        509
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The new weapon is probably the Preacher Mk. 20 (see e08), but no inventory screen confirms it."
+      ]
+    },
+    {
+      "id": "e07",
+      "start_seconds": 509,
+      "end_seconds": 511,
+      "kind": "movement",
+      "description": "The player turns left off the cache platform and descends a grated passage toward a lit debris area containing an orange sphere.",
+      "evidence_frames": [
+        509,
+        510,
+        511
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e08",
+      "start_seconds": 509,
+      "end_seconds": 514,
+      "kind": "menu",
+      "description": "The magazine counter rises one round at a time (1\u21922\u21923\u21924\u21925) with reserve at 293. This is consistent with a shell-by-shell, shotgun-style reload of the new weapon while the player moves.",
+      "evidence_frames": [
+        509,
+        510,
+        511,
+        512,
+        513,
+        514
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The weapon class is inferred from the reload pattern and silhouette."
+      ]
+    },
+    {
+      "id": "e09",
+      "start_seconds": 512,
+      "end_seconds": 516,
+      "kind": "environment",
+      "description": "Red laser beams cross the corridor among pipes, a tripod lamp and debris (512\u2013515). At 516 the player looks at a red, wired drum-like device low against the wall, likely a tripmine emitter.",
+      "evidence_frames": [
+        512,
+        513,
+        514,
+        515,
+        516
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The device is identified as a mine by its look and the subtitle, not by a label.",
+        "A dark foreground shape at 512 is ambiguous: it could be a tarp, a body or geometry."
+      ]
+    },
+    {
+      "id": "e10",
+      "start_seconds": 513,
+      "end_seconds": 516,
+      "kind": "dialogue_subtitle",
+      "description": "A Ghost subtitle warns about tripmines and says not to touch them. It is faint at 513, partly legible at 514\u2013515 ('...touch them.'), and a fragment remains at 516.",
+      "evidence_frames": [
+        513,
+        514,
+        515,
+        516
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The legible fragment matches the catalogued seq_d_o3_40 text 'Tripmines! Don't touch them.'"
+      ]
+    },
+    {
+      "id": "e11",
+      "start_seconds": 517,
+      "end_seconds": 519,
+      "kind": "movement",
+      "description": "The player continues along the cluttered corridor toward a bright light, with orange Fallen pods on the right and pipes on the left.",
+      "evidence_frames": [
+        517,
+        518,
+        519
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e12",
+      "start_seconds": 520,
+      "end_seconds": 521,
+      "kind": "enemy_appearance",
+      "description": "A target labeled 'Dreg' appears at an opening in the grated floor directly in front of the player. Lasers are still visible ahead. At 521 the view swings, a '+20' popup appears, and the radar top shows red.",
+      "evidence_frames": [
+        520,
+        521
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The Dreg seems to come up through or from beneath the floor grate. This is an interpretation of one blurred frame, and its spawn time is unseen.",
+        "The '+20' is consistent with a kill, but the target of that kill is not certain."
+      ]
+    },
+    {
+      "id": "e13",
+      "start_seconds": 522,
+      "end_seconds": 527,
+      "kind": "combat",
+      "description": "The player advances through a dark passage into a room with Fallen graffiti and orange pods, and shotguns several Dregs there. Ammo drops 4\u21923\u21922, damage numbers show, and popups read +20/+40. At 526\u2013527 Dreg bodies lie on the floor.",
+      "evidence_frames": [
+        522,
+        523,
+        524,
+        525,
+        526,
+        527
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The enemy count is unknown."
+      ]
+    },
+    {
+      "id": "e14",
+      "start_seconds": 528,
+      "end_seconds": 531,
+      "kind": "combat",
+      "description": "The player ducks behind a quilted panel. Another Dreg approaches through the laser-crossed passage (529). The player fires (530, Dreg label with damage 9/9/10), and the shotgun reaches 0 (530\u2013531).",
+      "evidence_frames": [
+        528,
+        529,
+        530,
+        531
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e15",
+      "start_seconds": 532,
+      "end_seconds": 532,
+      "kind": "combat",
+      "description": "The player switches to the auto rifle (23 rounds) and aims down sights at an orange fireball/explosion near the lasers. A damage number of 53 appears.",
+      "evidence_frames": [
+        532
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The explosion could be a detonated tripmine, a player grenade or something else. Its source is not visible."
+      ]
+    },
+    {
+      "id": "e16",
+      "start_seconds": 533,
+      "end_seconds": 537,
+      "kind": "environment",
+      "description": "From 533 a white horizontal bar appears at top center and stays on screen until about 593. The player moves past graffiti-covered crate walls; a Dreg label shows behind a corner (534), and the player switches back to the shotgun (535\u2013537).",
+      "evidence_frames": [
+        533,
+        534,
+        535,
+        536,
+        537
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "What the white top-center bar means is unresolved. It could be an encounter/group indicator or some other HUD element."
+      ]
+    },
+    {
+      "id": "e17",
+      "start_seconds": 538,
+      "end_seconds": 542,
+      "kind": "combat",
+      "description": "Close-quarters fighting with Dregs, one of them holding a glowing blue blade (540). The screen washes out white with a hit marker while a Dreg health bar shows (541). At 542 a Fallen stands by orange pods at left while a magenta/red burst fills the right.",
+      "evidence_frames": [
+        538,
+        539,
+        540,
+        541,
+        542
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The white-out (541) and the magenta burst (542) could be explosions, grenades or melee effects. Their source is unknown."
+      ]
+    },
+    {
+      "id": "e18",
+      "start_seconds": 543,
+      "end_seconds": 547,
+      "kind": "combat",
+      "description": "The player moves through a room with white/orange Fallen pods and white ring graffiti, then into a pillared room. A Dreg walks toward the player (545) and takes shotgun fire (546, 'Dreg' label). Next comes a passage with rubble and a column (547).",
+      "evidence_frames": [
+        543,
+        544,
+        545,
+        546,
+        547
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e19",
+      "start_seconds": 548,
+      "end_seconds": 553,
+      "kind": "combat",
+      "description": "A red damage vignette with fire at the right shows the player taking damage (548). The player fights a Dreg in the pod room (549\u2013550), presses close to a wall (551), and then moves past an orange pod toward a door (552\u2013553). A '+20' popup appears.",
+      "evidence_frames": [
+        548,
+        549,
+        550,
+        551,
+        552,
+        553
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The damage source at 548 is not visible."
+      ]
+    },
+    {
+      "id": "e20",
+      "start_seconds": 554,
+      "end_seconds": 558,
+      "kind": "movement",
+      "description": "The player reaches a ledge or catwalk overlooking a large red-lit space with a round hole in a wall and teal pillars. They reload one shell at a time (2\u21925). At 558 a white-armored Fallen figure appears high on the right pillar.",
+      "evidence_frames": [
+        554,
+        555,
+        556,
+        557,
+        558
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The figure at 558 may be climbing or perched. Its first appearance is not a spawn time."
+      ]
+    },
+    {
+      "id": "e21",
+      "start_seconds": 559,
+      "end_seconds": 565,
+      "kind": "combat",
+      "description": "The player switches to the auto rifle (22) and engages a 'Vandal' with blue glow in a teal and orange-striped hall (560), then goes back to the shotgun (561\u2013562; damage numbers 32/14/15/13). The screen flashes white (563). The Vandal jumps (564) and is hit by a fiery explosion (565, damage 23), with '+35' popups.",
+      "evidence_frames": [
+        559,
+        560,
+        561,
+        562,
+        563,
+        564,
+        565
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The explosions and flashes may be player grenades or enemy effects.",
+        "Whether the Vandal died is not certain."
+      ]
+    },
+    {
+      "id": "e22",
+      "start_seconds": 566,
+      "end_seconds": 573,
+      "kind": "combat",
+      "description": "More melee-range fighting on grated platforms. A red-headed Fallen lunges from the left while a Dreg stands at right (567), and a Fallen moves on a raised platform (568). Popups climb +70 \u2192 +90 \u2192 +110 with a burst of damage numbers at 571. The player reloads behind cover (572\u2013573).",
+      "evidence_frames": [
+        566,
+        567,
+        568,
+        569,
+        570,
+        571,
+        572,
+        573
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Exact kill attribution and enemy count are unknown."
+      ]
+    },
+    {
+      "id": "e23",
+      "start_seconds": 574,
+      "end_seconds": 578,
+      "kind": "combat",
+      "description": "Bodies lie near an arched doorway in the striped wall (574). Through the doorway, a Dreg (575) and then a Vandal with damage numbers (576\u2013577) are engaged. At 578 a Fallen comes down a staircase toward the player.",
+      "evidence_frames": [
+        574,
+        575,
+        576,
+        577,
+        578
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The enemies may have come from beyond the doorway or been placed there. Spawn timing is unknown."
+      ]
+    },
+    {
+      "id": "e24",
+      "start_seconds": 579,
+      "end_seconds": 585,
+      "kind": "combat",
+      "description": "The shotgun reaches 0 and its HUD panel turns red (579). The player switches to the auto rifle at 25/293 (580). A red bar stays under the weapon panel through the end of the clip. They fire at remaining Fallen near white pods and stairs in the girder hall (581\u2013585), with popups of +75, +20 and bodies on the floor.",
+      "evidence_frames": [
+        579,
+        580,
+        581,
+        582,
+        583,
+        584,
+        585
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The persistent red bar probably means the special-ammo weapon is empty. That is an inference from the timing."
+      ]
+    },
+    {
+      "id": "e25",
+      "start_seconds": 585,
+      "end_seconds": 587,
+      "kind": "movement",
+      "description": "The radar is clear of red and no enemies are visible. The player crosses the debris floor, climbs a staircase (585\u2013586) and enters a dim grated, pipe-lined space (587).",
+      "evidence_frames": [
+        585,
+        586,
+        587
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Seeing no enemies does not prove the encounter was completed."
+      ]
+    },
+    {
+      "id": "e26",
+      "start_seconds": 587,
+      "end_seconds": 594,
+      "kind": "dialogue_subtitle",
+      "description": "A Ghost subtitle says the Fallen hold this place more firmly than expected, the exit is a little further, and hopefully something is left out there. It stays on screen while the player walks a wet tunnel past a large caged ventilation fan.",
+      "evidence_frames": [
+        587,
+        588,
+        589,
+        590,
+        591,
+        592,
+        593,
+        594
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The text matches catalogued seq_d_o3_20 (3c2f5ed5:5:22). No volume reference was found for its trigger."
+      ]
+    },
+    {
+      "id": "e27",
+      "start_seconds": 588,
+      "end_seconds": 594,
+      "kind": "movement",
+      "description": "The player crosses a drainage tunnel with standing water and flare sticks, goes past or around the big fan (589\u2013593), and heads into a dark concrete tunnel toward daylight (594).",
+      "evidence_frames": [
+        588,
+        589,
+        590,
+        591,
+        592,
+        593,
+        594
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e28",
+      "start_seconds": 594,
+      "end_seconds": 594,
+      "kind": "environment",
+      "description": "The white top-center bar seen since 533 is no longer visible as the player leaves the fan tunnel.",
+      "evidence_frames": [
+        593,
+        594
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The bar may simply have faded rather than been tied to an area boundary."
+      ]
+    },
+    {
+      "id": "e29",
+      "start_seconds": 595,
+      "end_seconds": 602,
+      "kind": "environment",
+      "description": "A location banner reads 'THE DIVIDE' (595) and later 'THE DIVIDE / OLD RUSSIA, EARTH' (597\u2013602) as the player leaves the tunnel into a snowy outdoor area.",
+      "evidence_frames": [
+        595,
+        596,
+        597,
+        598,
+        599,
+        600,
+        601,
+        602
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The banner timing need not match the native bubble or volume boundary."
+      ]
+    },
+    {
+      "id": "e30",
+      "start_seconds": 596,
+      "end_seconds": 603,
+      "kind": "movement",
+      "description": "The player walks out past rusted barrels into snow and looks over a compound with derelict tanks, a raised control building, and a tall lattice tower topped with spheres. A red beacon light sits on the tower.",
+      "evidence_frames": [
+        596,
+        597,
+        598,
+        599,
+        600,
+        601,
+        602,
+        603
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e31",
+      "start_seconds": 597,
+      "end_seconds": 604,
+      "kind": "dialogue_subtitle",
+      "description": "A Ghost subtitle says this was an old Cosmodrome and there must be something they can fly out of here.",
+      "evidence_frames": [
+        597,
+        598,
+        599,
+        600,
+        601,
+        602,
+        603,
+        604
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The text matches catalogued seq_d_o4_30 (3c2f5ed5:5:27)."
+      ]
+    },
+    {
+      "id": "e32",
+      "start_seconds": 604,
+      "end_seconds": 609,
+      "kind": "cinematic",
+      "description": "A red-pink haze and a bright crackling flash appear in the sky at left (604\u2013606), followed by a blue-white swirling warp disturbance (607\u2013608) that fades over the distant skyline (609). The player stays in first person with the HUD visible.",
+      "evidence_frames": [
+        604,
+        605,
+        606,
+        607,
+        608,
+        609
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "Reading this as a Fallen ship warping in is an inference. No ship hull is clearly visible by 609.",
+        "The red haze could be a screen effect rather than an in-world one."
+      ]
+    },
+    {
+      "id": "e33",
+      "start_seconds": 605,
+      "end_seconds": 607,
+      "kind": "dialogue_subtitle",
+      "description": "A Ghost subtitle reads 'Incoming!' during the warp effect.",
+      "evidence_frames": [
+        605,
+        606,
+        607
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The text matches catalogued seq_d_o4_40 (3c2f5ed5:5:28)."
+      ]
+    }
+  ],
+  "movement": [
+    {
+      "start_seconds": 490,
+      "end_seconds": 494,
+      "description": "In the crate hall after the fight, the player turns toward the red-lit passage with a floodlight.",
+      "region": "The Breach interior, crate hall",
+      "map_bubble": 3,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        492,
+        493,
+        494
+      ],
+      "uncertainty": [
+        "Carried over from the previous chunk. The previous candidates G005/G083/G080 are name-based only and are not cited again here."
+      ]
+    },
+    {
+      "start_seconds": 495,
+      "end_seconds": 509,
+      "description": "Along the railed catwalk under red tarps, up steps to the loot-cache platform. The player opens the cache, then turns left.",
+      "region": "The Breach, catwalk to loot cache",
+      "map_bubble": 3,
+      "feature_ids": [
+        "G006",
+        "G092",
+        "G093",
+        "G119"
+      ],
+      "controller_ids": [
+        "fc0e45a3:29:113",
+        "3c2f5ed5:5:23"
+      ],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        495,
+        497,
+        500,
+        501,
+        503,
+        505,
+        509
+      ],
+      "uncertainty": [
+        "G006 tv_bridge (X 528\u2013538, Y -772..-750), G092 tv_halfway (Y -780..-775) and G093 tv_lootcache (X 506\u2013544, Y -747..-726) line up roughly north\u2013south. The G119 o_chest_primary_weapon origin is at about (535, -737, 17).",
+        "seq_d_o3_30 lists 3c2f5ed5:58:79 (G093) as a reference candidate.",
+        "The player's position is not registered."
+      ]
+    },
+    {
+      "start_seconds": 509,
+      "end_seconds": 521,
+      "description": "Down the grated passage from the cache platform into a corridor crossed by red lasers, with pipes, a tripod lamp and a wired red mine device. The player continues toward a bright light and meets a Dreg at an opening in the floor grate.",
+      "region": "The Breach, tripmine corridor",
+      "map_bubble": 3,
+      "feature_ids": [
+        "G094",
+        "G084",
+        "G018",
+        "G007",
+        "G008",
+        "G123",
+        "G124",
+        "G130",
+        "G131"
+      ],
+      "controller_ids": [
+        "3c2f5ed5:29:49",
+        "fc0e45a3:29:104",
+        "fc0e45a3:29:114",
+        "fc0e45a3:29:115",
+        "3c2f5ed5:5:24"
+      ],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        510,
+        512,
+        514,
+        516,
+        518,
+        520
+      ],
+      "uncertainty": [
+        "G094 tv_mine (X 506\u2013544, Y -729..-709) sits right next to G093 on the north side and is referenced by seq_d_o3_40. Seeing lasers just after leaving the cache fits that layout.",
+        "The o_floor_grate_2a/2b origins (~508, -722, 14) fall inside G008 tv_corr_spawn_b_melee and could match the Dreg at the grate opening (520). That link is by name and position only.",
+        "Tripwire origins G130 (504, -724) and G131 (495, -718) mark the corridor heading west. Matching the specific beams seen is not possible."
+      ]
+    },
+    {
+      "start_seconds": 521,
+      "end_seconds": 553,
+      "description": "Westward (inferred) through dark passages into graffiti-covered crate rooms with orange and white Fallen pods and ring graffiti. The player fights Dregs, passes the pillared room, and moves on past orange pods.",
+      "region": "The Breach, Fallen-occupied rooms between the tripmine corridor and the large hall",
+      "map_bubble": 3,
+      "feature_ids": [
+        "G009",
+        "G125",
+        "G126",
+        "G127",
+        "G128",
+        "G129",
+        "G102"
+      ],
+      "controller_ids": [
+        "fc0e45a3:29:116",
+        "3c2f5ed5:29:55"
+      ],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        523,
+        526,
+        529,
+        534,
+        543,
+        545,
+        549,
+        552
+      ],
+      "uncertainty": [
+        "The tripwire origins G125\u2013G129 (X ~468\u2013480, Y -730..-718) and G009 tv_corr_spawn_b_rear (X 482\u2013497) mark a corridor west of the mine volume. Lasers are still visible at 529\u2013532, but the room-by-room match is not verified.",
+        "G102 tv_audio_drone_end (map -1, X 450\u2013460, Y -718..-705) has unresolved scope."
+      ]
+    },
+    {
+      "start_seconds": 554,
+      "end_seconds": 586,
+      "description": "Onto a ledge overlooking a large red-lit space with a round hole, then into a big hall with teal and orange stripes, girders, white pods, an arched doorway and staircases. Vandals and Dregs are fought here. The player then climbs the stairs.",
+      "region": "The Breach, large striped hall (garage candidate)",
+      "map_bubble": 3,
+      "feature_ids": [
+        "G013",
+        "G010",
+        "G001",
+        "G014",
+        "G081",
+        "G114"
+      ],
+      "controller_ids": [
+        "fc0e45a3:29:117",
+        "fc0e45a3:29:106",
+        "fc0e45a3:29:107"
+      ],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        555,
+        560,
+        562,
+        567,
+        574,
+        576,
+        581,
+        585,
+        586
+      ],
+      "uncertainty": [
+        "G013 tv_garage_fallback (X 389\u2013469, Y -731..-696) and G010 tv_fallen_vandal_spawn (X 425\u2013446, Y -734..-683) are the authored candidates for a large room holding Vandals west of the tripwires. The match uses names and the order of events only.",
+        "G081 ap_ambush_finalroom (map -1, 428, -704, 10) has unresolved scope.",
+        "G014 tv_fallen_vandal_fallback is far to the south (Y -811..-788) and is listed only as a name collision. It is not a location claim."
+      ]
+    },
+    {
+      "start_seconds": 587,
+      "end_seconds": 594,
+      "description": "Through a dim grated pipe space into a wet drainage tunnel with flares, past a large caged ventilation fan, and into a dark concrete tunnel toward daylight.",
+      "region": "Breach exit tunnel",
+      "map_bubble": 3,
+      "feature_ids": [
+        "G015",
+        "G095"
+      ],
+      "controller_ids": [
+        "fc0e45a3:29:119",
+        "3c2f5ed5:29:50"
+      ],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        587,
+        589,
+        591,
+        593,
+        594
+      ],
+      "uncertainty": [
+        "G015 tv_exit (X 401\u2013421, Y -691..-681) and G095 tv_trans_graveyard (X 379\u2013405, Y -686..-671) sit at the northwest edge of map 3, toward the map-12 graveyard volumes. The tunnel would plausibly lie between them, but this is not registered."
+      ]
+    },
+    {
+      "start_seconds": 595,
+      "end_seconds": 609,
+      "description": "Out of the tunnel mouth, past barrels into a snowy compound with derelict tanks, a raised control building and the sphere-topped lattice tower. The player looks up at the tower and at the warp effect in the sky.",
+      "region": "The Divide, Old Russia (HUD banner)",
+      "map_bubble": 12,
+      "feature_ids": [
+        "G072",
+        "G103",
+        "G096",
+        "G029",
+        "G030"
+      ],
+      "controller_ids": [
+        "992bb471:29:38",
+        "3c2f5ed5:29:51",
+        "9243dffb:29:23",
+        "9243dffb:29:24"
+      ],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        595,
+        596,
+        597,
+        600,
+        602,
+        605,
+        607,
+        609
+      ],
+      "uncertainty": [
+        "G072 obj_goto_graveyard trigger volume and G103 tv_graveyard_reveal share a footprint (X 346\u2013367, Y -662..-643). G096 tv_ghost_scan overlaps it. That spot is just west of G095 and fits a tunnel mouth, but this is not registered.",
+        "G029 tv_ketch_cue and G030 tv_ketch (X 264\u2013392, Y -716..-576) cover the same general area and are candidates for the 'Incoming!' arrival.",
+        "map 12 is inferred from proximity between volumes, not from the banner."
+      ]
+    }
+  ],
+  "causal_hypotheses": [
+    {
+      "effect_event_ids": [
+        "e04"
+      ],
+      "candidate_cause": "Player entry into G093 tv_lootcache starts seq_d_o3_30, the loot-cache line.",
+      "cause_event_ids": [
+        "e03"
+      ],
+      "evidence_frames": [
+        502,
+        503
+      ],
+      "feature_ids": [
+        "G093",
+        "G119"
+      ],
+      "controller_ids": [
+        "3c2f5ed5:5:23"
+      ],
+      "support": "static_supported",
+      "confidence": "medium",
+      "alternatives": [
+        "Line-of-sight or proximity to the cache object G119.",
+        "A chain from seq_d_o3_10 or tv_halfway G092."
+      ],
+      "needed_to_discriminate": "Decoded trigger\u2192sequence binding for 3c2f5ed5:58:79, and the registered player position when the subtitle first appears."
+    },
+    {
+      "effect_event_ids": [
+        "e10"
+      ],
+      "candidate_cause": "Player entry into G094 tv_mine fires pt_mine (3c2f5ed5:29:49), which starts seq_d_o3_40 ('Tripmines!'). seq_d_o3_40 lists 3c2f5ed5:58:80 (G094) as a reference candidate.",
+      "cause_event_ids": [
+        "e07"
+      ],
+      "evidence_frames": [
+        512,
+        513,
+        514
+      ],
+      "feature_ids": [
+        "G094",
+        "G084",
+        "G018"
+      ],
+      "controller_ids": [
+        "3c2f5ed5:29:49",
+        "3c2f5ed5:5:24",
+        "3c2f5ed5:29:57",
+        "fc0e45a3:29:104"
+      ],
+      "support": "static_supported",
+      "confidence": "medium",
+      "alternatives": [
+        "G084 tv_mine_nux (pt_mine_nux) is a variant that overlaps the same area. Which phase variant is active is unresolved.",
+        "fc0e45a3 pt_tripmines (G018) may be what enables the mines rather than the dialogue.",
+        "The line could be triggered by seeing the laser beams."
+      ]
+    },
+    {
+      "effect_event_ids": [
+        "e12"
+      ],
+      "candidate_cause": "Entering G007 tv_corr_spawn_b or G008 tv_corr_spawn_b_melee spawns Dregs. One of them emerges through the o_floor_grate_2a/2b opening in front of the player.",
+      "cause_event_ids": [
+        "e11"
+      ],
+      "evidence_frames": [
+        519,
+        520,
+        521
+      ],
+      "feature_ids": [
+        "G007",
+        "G008",
+        "G123",
+        "G124"
+      ],
+      "controller_ids": [
+        "fc0e45a3:29:114",
+        "fc0e45a3:29:115"
+      ],
+      "support": "static_supported",
+      "confidence": "low",
+      "alternatives": [
+        "The Dregs were placed or spawned earlier, for example by pt_tripmines or the loot-cache trigger, and only became visible here.",
+        "The grate opening is unrelated scenery."
+      ],
+      "needed_to_discriminate": "The actor spawn timeline and the floor grate's state changes, plus a registered player position at 518\u2013520."
+    },
+    {
+      "effect_event_ids": [
+        "e21",
+        "e22",
+        "e23"
+      ],
+      "candidate_cause": "Approaching the large hall triggers pt_fallen_vandal_spawn (G010) and/or pt_garage_fallback (G013), which brings in the Vandal and Dreg group fought from 560 to 578.",
+      "cause_event_ids": [
+        "e20"
+      ],
+      "evidence_frames": [
+        558,
+        560,
+        562,
+        575,
+        576
+      ],
+      "feature_ids": [
+        "G010",
+        "G013",
+        "G001"
+      ],
+      "controller_ids": [
+        "fc0e45a3:29:106",
+        "fc0e45a3:29:117",
+        "fc0e45a3:29:107"
+      ],
+      "support": "static_supported",
+      "confidence": "low",
+      "alternatives": [
+        "The enemies were spawned earlier by corridor triggers and fell back into the hall.",
+        "G081 ap_ambush_finalroom is an activity-point ambush on unresolved map -1."
+      ],
+      "needed_to_discriminate": "Spawn-point bindings for these triggers and actor first-spawn times. Confirmation that the striped hall falls inside G013/G010."
+    },
+    {
+      "effect_event_ids": [
+        "e26"
+      ],
+      "candidate_cause": "seq_d_o3_20 starts when the hall group is cleared or the player reaches the exit stairs or tunnel, perhaps via pt_exit (G015).",
+      "cause_event_ids": [
+        "e24",
+        "e25"
+      ],
+      "evidence_frames": [
+        585,
+        586,
+        587
+      ],
+      "feature_ids": [
+        "G015"
+      ],
+      "controller_ids": [
+        "3c2f5ed5:5:22",
+        "fc0e45a3:29:119"
+      ],
+      "support": "unresolved",
+      "confidence": "low",
+      "alternatives": [
+        "A combat-completion event for the final group.",
+        "pt_trans_graveyard (G095).",
+        "A timer after the last kill."
+      ],
+      "needed_to_discriminate": "Decoded producers for 3c2f5ed5:5:22 (no volume reference was found), and whether all enemies were dead at 585."
+    },
+    {
+      "effect_event_ids": [
+        "e29",
+        "e31"
+      ],
+      "candidate_cause": "Crossing G072, the obj_goto_graveyard player trigger, or G103 tv_graveyard_reveal at the tunnel mouth shows the region banner and starts seq_d_o4_30.",
+      "cause_event_ids": [
+        "e27",
+        "e30"
+      ],
+      "evidence_frames": [
+        595,
+        596,
+        597
+      ],
+      "feature_ids": [
+        "G072",
+        "G103",
+        "G096",
+        "G095"
+      ],
+      "controller_ids": [
+        "992bb471:29:38",
+        "3c2f5ed5:29:51",
+        "3c2f5ed5:29:50",
+        "3c2f5ed5:5:27"
+      ],
+      "support": "static_supported",
+      "confidence": "low",
+      "alternatives": [
+        "The banner is driven by the bubble or region change, while the dialogue is started separately by pt_trans_graveyard.",
+        "seq_d_o4_30 has no volume reference, so a sequence chain is also possible."
+      ],
+      "needed_to_discriminate": "Sequence producers for 3c2f5ed5:5:27 and objective-completion sequence contents (992bb471:5:16). Registered tunnel-mouth XYZ."
+    },
+    {
+      "effect_event_ids": [
+        "e32",
+        "e33"
+      ],
+      "candidate_cause": "pt_ketch_cue or pt_ketch (G029/G030), entered when the player steps out into the Divide, starts the Fallen ship warp-in and seq_d_o4_40 'Incoming!'.",
+      "cause_event_ids": [
+        "e30",
+        "e31"
+      ],
+      "evidence_frames": [
+        603,
+        604,
+        605,
+        606,
+        607
+      ],
+      "feature_ids": [
+        "G029",
+        "G030",
+        "G031"
+      ],
+      "controller_ids": [
+        "9243dffb:29:23",
+        "9243dffb:29:24",
+        "9243dffb:29:29",
+        "3c2f5ed5:5:28"
+      ],
+      "support": "static_supported",
+      "confidence": "low",
+      "alternatives": [
+        "seq_d_o4_40 is chained after seq_d_o4_30 ends (it starts about 1 s later).",
+        "The obj_goto_graveyard completion sequence drives both."
+      ],
+      "needed_to_discriminate": "Whether the player is inside G029/G030 at about 603. Decoded links from pt_ketch_cue to the sequence and ship spawn. Visible ship arrival in the next chunk."
+    }
+  ],
+  "coverage": {
+    "frames_inspected": [
+      490,
+      491,
+      492,
+      493,
+      494,
+      495,
+      496,
+      497,
+      498,
+      499,
+      500,
+      501,
+      502,
+      503,
+      504,
+      505,
+      506,
+      507,
+      508,
+      509,
+      510,
+      511,
+      512,
+      513,
+      514,
+      515,
+      516,
+      517,
+      518,
+      519,
+      520,
+      521,
+      522,
+      523,
+      524,
+      525,
+      526,
+      527,
+      528,
+      529,
+      530,
+      531,
+      532,
+      533,
+      534,
+      535,
+      536,
+      537,
+      538,
+      539,
+      540,
+      541,
+      542,
+      543,
+      544,
+      545,
+      546,
+      547,
+      548,
+      549,
+      550,
+      551,
+      552,
+      553,
+      554,
+      555,
+      556,
+      557,
+      558,
+      559,
+      560,
+      561,
+      562,
+      563,
+      564,
+      565,
+      566,
+      567,
+      568,
+      569,
+      570,
+      571,
+      572,
+      573,
+      574,
+      575,
+      576,
+      577,
+      578,
+      579,
+      580,
+      581,
+      582,
+      583,
+      584,
+      585,
+      586,
+      587,
+      588,
+      589,
+      590,
+      591,
+      592,
+      593,
+      594,
+      595,
+      596,
+      597,
+      598,
+      599,
+      600,
+      601,
+      602,
+      603,
+      604,
+      605,
+      606,
+      607,
+      608,
+      609
+    ],
+    "unseen_intervals": [
+      "The time between each 1 fps sample is unseen; fast combat actions (kills, grenades, melee) and short subtitles may fall between frames.",
+      "Nothing after 609."
+    ],
+    "audio_available": false,
+    "limitations": [
+      "No audio: weapon sounds, voice timing and music cues are unknown. Dialogue comes only from subtitles.",
+      "Combat frames are heavily blurred, so enemy labels and counts are partial.",
+      "No camera registration, so player XYZ is null throughout.",
+      "Several features (G081, G102, G089) are on unresolved map -1.",
+      "No physical walkable surface data; route links rely on volume layout and naming.",
+      "Three geometry images or frames were inspected beyond the attached set (map-3.png, map-12.png, frame 514/541 close-ups)."
+    ]
+  },
+  "last_location": {
+    "time_seconds": 609,
+    "region": "The Divide, Old Russia, just outside the Breach exit tunnel",
+    "map_bubble": 12,
+    "visible_landmarks": [
+      "sphere-topped lattice tower with a red beacon",
+      "raised control building at right (seen 597\u2013600)",
+      "snow-covered ground and derelict tanks",
+      "fading blue-white warp disturbance over the distant skyline at left",
+      "tall antenna mast and a candelabra-like structure at mid-distance"
+    ],
+    "player_xyz": null,
+    "uncertainty": [
+      "map 12 is inferred from where G072/G103/G029 sit near the map-3 exit volumes, not from registration.",
+      "The player is probably near the tunnel mouth within the G029/G030 footprint, but this is not measured."
+    ]
+  },
+  "unresolved": [
+    "What the white top-center HUD bar (533\u2013593) is, and why it disappears around 594.",
+    "Whether the Dreg at 520 came out of the floor grate (G123/G124) or was already present.",
+    "What caused the explosions and flashes at 532, 541, 542, 563 and 565: tripmines, grenades or enemy abilities.",
+    "Whether every enemy in the hall group (560\u2013585) was killed before the player left.",
+    "What starts seq_d_o3_20 ('tighter hold'), since no volume reference was found.",
+    "Whether 'Incoming!' and the warp effect come from the pt_ketch_cue/pt_ketch volumes or a sequence chain, and what arrives, since no ship is visible by 609.",
+    "Whether G084/G083/G085 (_nux variants) or the base G094/G005/G004 volumes are active in this playthrough phase.",
+    "Whether the Preacher Mk. 20 is the shotgun-like weapon used from 509 on (likely, but not shown in a menu)."
+  ]
+}

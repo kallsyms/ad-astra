@@ -1,0 +1,206 @@
+{
+  "format_version": 1,
+  "activity": {
+    "kind": "sword-crota",
+    "ordinary_activity": 175,
+    "activity_hash": "dd37b121",
+    "scope": "ordinary normal mission; public Taken event and broader alternative controllers not promoted"
+  },
+  "status": "ready_for_parent_review",
+  "environment": {
+    "host": "a3950x",
+    "source": "/tmp/d1-story-av-20261022/sword-crota/source",
+    "immutable_seed": "/tmp/d1-story-av-seed-20261022",
+    "bulk_media": "/mnt/nas/srv/tmp/d1-story-av-20261022/media/sword-crota",
+    "bulk_assets": "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/sword-crota",
+    "go_cache": "/home/nickgregory/.cache/go-build",
+    "go_tmp": "/tmp/d1-story-av-20261022/sword-crota/go-tmp",
+    "GOMAXPROCS": 4,
+    "no_local_build": true,
+    "no_RPCS3": true,
+    "no_commit_or_push": true
+  },
+  "checks": [
+    {
+      "command": "GOCACHE=/home/nickgregory/.cache/go-build GOTMPDIR=/tmp/d1-story-av-20261022/sword-crota/go-tmp GOMAXPROCS=4 go test ./v2/internal/game ./v2/internal/bap -run \"TestSwordCrota|TestSwordOfCrotaCompletionAwardsXPOnce|TestMoonWholeZoneRetryKeepsEarlierGatesAndReearnsLocalProgress/sword-crota|TestEarthMoonPresentationUsesInstalledSpeechAndColdStoppedAuthority/sword-crota|TestEarthMoonOutroHasNoGuessedMusicChoice|TestAuthoredStrikeActorLifecycleCapturedTerminals|TestAuthoredStrikeActorColdGeneration|TestAuthoredCarryRecovery|TestEarthMoonRestrictionBoundariesHaveActualRecovery/sword-crota\" -count=1 -v",
+      "result": "PASS",
+      "top_level": 32,
+      "all_pass_cases": 113,
+      "tests": [
+        "TestMoonWholeZoneRetryKeepsEarlierGatesAndReearnsLocalProgress",
+        "TestSwordCrotaBanukRequiresNamedTerminalAndCurrentCategoryInEitherOrder",
+        "TestSwordCrotaBanukRejectsQuotaOnlyAcolyteAndPriorGeneration",
+        "TestSwordCrotaClaimRejectsDeadForeignMissingAndStaleAttachments",
+        "TestSwordCrotaClaimPracticeThenEarnedPrinceTerminals",
+        "TestSwordCrotaResumeRetainsClaimAndClearsOnlyTransientObservationProof",
+        "TestSwordCrotaRecoveryRequiresPresentDeadGetterAfterLiveAndDoesNotUnclaim",
+        "TestAuthoredStrikeActorColdGenerationNativeLifecycle",
+        "TestAuthoredStrikeActorColdGenerationOmissionAndEpochControls",
+        "TestAuthoredStrikeActorLifecycleCapturedTerminals",
+        "TestAuthoredCarryRecoveryOnlyRequiresDeclaredPrimaryPickup",
+        "TestAuthoredCarryRecoveryOnlyPublishesPickupWithoutDeposit",
+        "TestAuthoredCarryRecoveryRestartsOnlyCurrentRequiredDeadPickup",
+        "TestEarthMoonRestrictionBoundariesHaveActualRecovery",
+        "TestEarthMoonPresentationUsesInstalledSpeechAndColdStoppedAuthority",
+        "TestEarthMoonOutroHasNoGuessedMusicChoice",
+        "TestSwordOfCrotaCompletionAwardsXPOnce",
+        "TestSwordCrotaAVRuntimeLedger",
+        "TestSwordCrotaAVSourceSeparatesPreSwordPracticeAndNumberedPrinceIdentities",
+        "TestSwordCrotaAVWriterPracticeAndCurrentPrinceGates",
+        "TestSwordCrotaAVWriterReconnectCancellationRetryAndDeparture",
+        "TestSwordCrotaAVTravelVoiceRequiresFreshLandingAndOwnedTriggers",
+        "TestSwordCrotaAVLateArrivalAndLegacyCompletionDoNotInventFiniteSpeech",
+        "TestSwordCrotaAVLegacyClaimedStateRebuildsPracticeWithoutInventingDeaths",
+        "TestSwordCrotaBanukRealInputPairsOwnedTerminalWithSourceWorldCategory",
+        "TestSwordCrotaInstalledPhasesAndDistinctFixedIdentities",
+        "TestSwordCrotaEveryDeclaredConstructorRespectsServiceScope",
+        "TestSwordCrotaFixedAndDynamicPopulationRemainSeparate",
+        "TestSwordCrotaColdResumeWaitsFreshStartedAndRetriesIdenticalWholePublication",
+        "TestSwordCrotaOrdinaryC03StartupConsumesReadyBeforeStarted",
+        "TestSwordCrotaRelicInputRequiresExactlyOneLiveSelectedParent",
+        "TestSwordCrotaRecoveryOnlyDoesNotAcceptDepositBindings"
+      ],
+      "packages": [
+        "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/game\t0.379s",
+        "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/bap\t2.763s"
+      ],
+      "log": "final-focused-4.log.gz",
+      "uncompressed_log_sha256": "87052ca0f9480b54fcfebbb863392356d22a1c4edf1810450ccab90fd384ec0e"
+    },
+    {
+      "result": "PASS",
+      "check": "gofmt -l on owned/leased Go files; empty output"
+    },
+    {
+      "result": "PASS",
+      "check": "git diff --check on owned/leased production/test/fixture files"
+    },
+    {
+      "result": "PASS",
+      "check": "18 local/remote tested source file hashes equal",
+      "receipt": "tested-source-hashes.json"
+    },
+    {
+      "result": "PASS",
+      "check": "shared ResumeAllocation API six top-level / 30 cases, root accepted",
+      "receipt": "shared-resume-validation.json"
+    }
+  ],
+  "audio_feedback": {
+    "runtime_kind": "registered_script_projector_selected_writer",
+    "intake": "before-full.json",
+    "candidate": "after-final.json",
+    "ledger": {
+      "path": "audio-ledger-v3.json.gz",
+      "sha256": "7b73b8952b676cfafc4631afea3ccab6c20cf7e48c20c520ac53a21b4bf128f7"
+    },
+    "coverage": {
+      "path": "covered-controllers.json",
+      "sha256": "e94f168a69c24b25d7970ccab0c748e043066a749bd13bb796dc2f61c58e57cc",
+      "exclusions": [
+        "landing controller861cc3e2:5:3 because driver starts in Hellmouth; independently tested fresh route admission"
+      ]
+    },
+    "driver": {
+      "path": "runtime-driver.go.txt",
+      "sha256": "9b28dfbb72e2755d04d516630bb3e84349a66a29806052088bce498c5aea6b7d"
+    },
+    "results": {
+      "before-full-evaluation.json.gz": {
+        "not_scored_identity_unresolved": 213,
+        "possible_binding_emitted_unresolved_action_role": 1,
+        "missing_compatible_controller_output": 3,
+        "compatible_controller_emitted": 4,
+        "unknown_runtime_coverage": 1
+      },
+      "after-final-evaluation.json.gz": {
+        "not_scored_identity_unresolved": 213,
+        "possible_binding_emitted_unresolved_action_role": 1,
+        "compatible_controller_emitted": 7,
+        "unknown_runtime_coverage": 1
+      },
+      "control-voice-removal-final-evaluation.json.gz": {
+        "not_scored_identity_unresolved": 213,
+        "possible_binding_emitted_unresolved_action_role": 1,
+        "missing_compatible_controller_output": 1,
+        "compatible_controller_emitted": 6,
+        "unknown_runtime_coverage": 1
+      },
+      "control-prince-misorder-evaluation.json.gz": {
+        "not_scored_identity_unresolved": 213,
+        "possible_binding_emitted_unresolved_action_role": 1,
+        "compatible_controller_emitted": 7,
+        "unknown_runtime_coverage": 1
+      }
+    },
+    "limits": [
+      "Source-qualified identity plus compatible emitted controller does not establish audible/native acceptance.",
+      "Music action role and native State remain ungraded by this evaluator; masks/age/native secondary checked separately through actual writer.",
+      "213 raw weak/unresolved identity candidates retained unscored.",
+      "No source-video clock registration to synthetic event steps or wall-clock StartTicks."
+    ]
+  },
+  "controls": [
+    {
+      "receipt": "control-voice-removal-final.receipt.json",
+      "patch": "control-voice-removal-final.patch",
+      "runtime": "control-voice-removal-final.json",
+      "expected_test_failure": "TestSwordCrotaAVTravelVoiceRequiresFreshLandingAndOwnedTriggers: ritual controller stopped instead of playing",
+      "audio_missing_compatible": 1
+    },
+    {
+      "receipt": "control-prince-misorder.receipt.json",
+      "patch": "control-prince-misorder.patch",
+      "runtime": "control-prince-misorder.json",
+      "expected_test_failure": "TestSwordCrotaAVWriterPracticeAndCurrentPrinceGates: all three Princes enabled at stage one",
+      "audio_feedback": "unchanged; audio compatibility does not grade population order"
+    }
+  ],
+  "failed_before_and_discarded_runs": [
+    {
+      "log": "final-focused-3.log.gz",
+      "result": "FAIL",
+      "reason": "Independent practice phase darkness row exposed missing production restriction branch; corrected under root lease."
+    },
+    {
+      "log": "final-checkpoint-rewards.log.gz",
+      "result": "game FAIL, reward test PASS",
+      "reason": "Existing same-attempt cancellation invariant exposed redundant forced music effect; corrected."
+    },
+    {
+      "remote_log": "candidate-6.log",
+      "result": "infrastructure failure; not acceptance",
+      "reason": "System disk full during compilation."
+    },
+    {
+      "remote_log": "candidate-nas-1.log",
+      "result": "discarded/interrupted; not acceptance",
+      "reason": "Cold CIFS metadata build latency; only owned process interrupted after root cache-policy revision."
+    }
+  ],
+  "additional_fixtures_beyond_minimal_go_tree": [
+    "captures/rpcs3/analysis/20261007-crota-review/crota-terminal-kill-feedback.jsonl"
+  ],
+  "leased_shared_files": [
+    "v2/internal/bap/earth_moon_presentation.go (Sword five rows only)",
+    "v2/internal/bap/testdata/earth-moon-presentation-source.json (Sword five rows only)",
+    "v2/internal/bap/earth_moon_darkness.go (Sword practice condition only)",
+    "v2/internal/bap/earth_moon_darkness_test.go (Sword practice row only)"
+  ],
+  "source_qualified_candidates": "candidate-insertions.json",
+  "remaining_gaps": [
+    "Exact original wave quotas, additional normal groups, entrance Knight census and unused variant/public producers remain unrecovered.",
+    "No exact1.24 ordinary Director footage or native gameplay acceptance; newer PS4 exact alias/build unverified; older source revisions differ.",
+    "Native F40 Wizard performance producer and unjoined intro/other speech/stinger predicates remain unknown; no duplicate producer added.",
+    "First3music anchors are inferred and State556e3739 producer is unforced; final media identity does not prove audible command acceptance.",
+    "No camera extrinsics or unambiguous selected placement point; native placement alternatives preserved."
+  ],
+  "source_hash_receipt": "tested-source-hashes.json",
+  "required_tracked_fixtures": [
+    "testdata/research/ps3/analysis/20261011-sword-crota-source/source-contract.json",
+    "testdata/research/ps3/analysis/20261022-sword-crota-av/source-contract.json",
+    "v2/internal/bap/testdata/earth-moon-presentation-source.json",
+    "v2/internal/bap/testdata/sword-crota-music-source.json",
+    "captures/rpcs3/analysis/20261007-crota-review/crota-terminal-kill-feedback.jsonl"
+  ]
+}

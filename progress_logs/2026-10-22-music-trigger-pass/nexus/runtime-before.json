@@ -1,0 +1,256 @@
+{
+  "activity": "nexus",
+  "format_version": 1,
+  "limits": [
+    "Registered JavaScript and production Nexus projection; synthetic admitted event premises, no retail clock registration, selected-account writer, physics or audible acceptance."
+  ],
+  "presentation_emissions": [
+    {
+      "arguments": null,
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "context_source": {
+        "Registry": 2166136261,
+        "Family": -1,
+        "Index": -1
+      },
+      "controller_key": "a8608b10:5:6",
+      "controller_name": "md_s1_m1_d020",
+      "marker": 0,
+      "scene": "commons",
+      "source": "enter-commons",
+      "step_index": 2,
+      "time_us": 2000000
+    },
+    {
+      "arguments": null,
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "context_source": {
+        "Registry": 2166136261,
+        "Family": -1,
+        "Index": -1
+      },
+      "controller_key": "a8608b10:5:7",
+      "controller_name": "md_s1_m1_d030",
+      "marker": 0,
+      "scene": "engineering",
+      "source": "enter-engineering",
+      "step_index": 4,
+      "time_us": 4000000
+    },
+    {
+      "arguments": null,
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "context_source": {
+        "Registry": 2166136261,
+        "Family": -1,
+        "Index": -1
+      },
+      "controller_key": "a8608b10:5:8",
+      "controller_name": "md_s1_m1_d040",
+      "marker": 0,
+      "scene": "engineering",
+      "source": "clear-servitor_3",
+      "step_index": 7,
+      "time_us": 7000000
+    },
+    {
+      "arguments": null,
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "context_source": {
+        "Registry": 2166136261,
+        "Family": -1,
+        "Index": -1
+      },
+      "controller_key": "a8608b10:5:9",
+      "controller_name": "md_s1_m2_d010",
+      "marker": 0,
+      "scene": "dig_site",
+      "source": "enter-dig_site",
+      "step_index": 8,
+      "time_us": 8000000
+    },
+    {
+      "arguments": null,
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "context_source": {
+        "Registry": 2166136261,
+        "Family": -1,
+        "Index": -1
+      },
+      "controller_key": "a8608b10:5:11",
+      "controller_name": "md_s1_m3_d010_trigger._dialog_sequence",
+      "marker": 0,
+      "scene": "ruins",
+      "source": "owned-overlook",
+      "step_index": 10,
+      "time_us": 10000000
+    },
+    {
+      "arguments": null,
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "context_source": {
+        "Registry": 2166136261,
+        "Family": -1,
+        "Index": -1
+      },
+      "controller_key": "a8608b10:5:2",
+      "controller_name": "md_s1_m3_d020",
+      "marker": 0,
+      "scene": "ruins",
+      "source": "clear-guard_6",
+      "step_index": 17,
+      "time_us": 17000000
+    },
+    {
+      "arguments": null,
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "context_source": {
+        "Registry": 2166136261,
+        "Family": -1,
+        "Index": -1
+      },
+      "controller_key": "a8608b10:5:4",
+      "controller_name": "md_s1_m4_d020",
+      "marker": 0,
+      "scene": "ruins",
+      "source": "boss-terminal",
+      "step_index": 21,
+      "time_us": 21000000
+    }
+  ],
+  "runtime_kind": "offline_contract_driver",
+  "steps": [
+    {
+      "event": "activity.ready",
+      "id": "ready",
+      "phase": "approach",
+      "scene": ""
+    },
+    {
+      "event": "strike.scene.ready",
+      "id": "enter-commons",
+      "phase": "approach",
+      "scene": "commons"
+    },
+    {
+      "event": "strike.trigger",
+      "id": "premature-overlook",
+      "phase": "approach",
+      "scene": "commons"
+    },
+    {
+      "event": "strike.scene.ready",
+      "id": "enter-engineering",
+      "phase": "servitors",
+      "scene": "engineering"
+    },
+    {
+      "event": "strike.squad",
+      "id": "clear-servitor_1",
+      "phase": "servitors",
+      "scene": "engineering"
+    },
+    {
+      "event": "strike.squad",
+      "id": "clear-servitor_2",
+      "phase": "servitors",
+      "scene": "engineering"
+    },
+    {
+      "event": "strike.squad",
+      "id": "clear-servitor_3",
+      "phase": "travel",
+      "scene": "engineering"
+    },
+    {
+      "event": "strike.scene.ready",
+      "id": "enter-dig_site",
+      "phase": "travel",
+      "scene": "dig_site"
+    },
+    {
+      "event": "strike.scene.ready",
+      "id": "enter-ruins",
+      "phase": "guards",
+      "scene": "ruins"
+    },
+    {
+      "event": "strike.trigger",
+      "id": "owned-overlook",
+      "phase": "guards",
+      "scene": "ruins"
+    },
+    {
+      "event": "strike.trigger",
+      "id": "duplicate-overlook",
+      "phase": "guards",
+      "scene": "ruins"
+    },
+    {
+      "event": "strike.squad",
+      "id": "clear-guard_1",
+      "phase": "guards",
+      "scene": "ruins"
+    },
+    {
+      "event": "strike.squad",
+      "id": "clear-guard_2",
+      "phase": "guards",
+      "scene": "ruins"
+    },
+    {
+      "event": "strike.squad",
+      "id": "clear-guard_3",
+      "phase": "guards",
+      "scene": "ruins"
+    },
+    {
+      "event": "strike.squad",
+      "id": "clear-guard_4",
+      "phase": "guards",
+      "scene": "ruins"
+    },
+    {
+      "event": "strike.squad",
+      "id": "clear-guard_5",
+      "phase": "guards",
+      "scene": "ruins"
+    },
+    {
+      "event": "strike.squad",
+      "id": "clear-guard_6",
+      "phase": "boss",
+      "scene": "ruins"
+    },
+    {
+      "event": "strike.actor",
+      "id": "boss-alive",
+      "phase": "boss",
+      "scene": "ruins"
+    },
+    {
+      "event": "strike.actor",
+      "id": "boss-first-health-gate",
+      "phase": "boss",
+      "scene": "ruins"
+    },
+    {
+      "event": "strike.actor",
+      "id": "boss-second-health-gate",
+      "phase": "boss",
+      "scene": "ruins"
+    },
+    {
+      "event": "strike.actor.killed",
+      "id": "boss-terminal",
+      "phase": "mission_complete",
+      "scene": "ruins"
+    },
+    {
+      "event": "mission.countdown.elapsed",
+      "id": "results",
+      "phase": "postgame",
+      "scene": "ruins"
+    }
+  ]
+}

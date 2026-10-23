@@ -23,6 +23,8 @@ func (core *selectedAccountCore) prepareMissionCommands() *missionCommandPrepara
 	prepared.core.MissionAuthority = maps.Clone(core.MissionAuthority)
 	prepared.core.checkpointObjectGenerations = maps.Clone(core.checkpointObjectGenerations)
 	prepared.core.Senses = maps.Clone(core.Senses)
+	prepared.core.passengerSquadWritten = maps.Clone(core.passengerSquadWritten)
+	prepared.core.passengerSquadProofs = maps.Clone(core.passengerSquadProofs)
 	prepared.core.squadGenerationProofs = maps.Clone(core.squadGenerationProofs)
 	prepared.core.freshSquadSenseGenerations = maps.Clone(core.freshSquadSenseGenerations)
 	prepared.core.actorGenerationProofs = maps.Clone(core.actorGenerationProofs)
@@ -47,6 +49,7 @@ func (p *missionCommandPreparation) apply(key StorySensorKey, command missionSen
 }
 
 func (p *missionCommandPreparation) retain(key StorySensorKey, state missionSensorState) {
+	state = p.core.preservePassengerSquadAllocation(key, state)
 	p.core.MissionAuthority[key] = state
 	p.changed[key] = state
 }
@@ -81,6 +84,7 @@ func (core *selectedAccountCore) retainMissionSensorStatesWithDeferredWorld(stat
 	for key, state := range states {
 		// Feedback can arrive after effect preparation. It wins over an older
 		// prepared fresh-sense annotation, including on a replacement core.
+		state = core.preservePassengerSquadAllocation(key, state)
 		state = core.preservePassengerSenseLifetime(key, state)
 		state = core.preserveGameplayClock(key, state)
 		core.invalidateSquadSenseGeneration(key, state)

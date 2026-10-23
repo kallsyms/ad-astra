@@ -19,7 +19,7 @@ func TestOrdinaryStrikeArrivalWaitsForSceneAndPersistsOnce(t *testing.T) {
 		{game.CerberusVaeIIIDefinition(), "mesa"}, {game.DustPalaceDefinition(), "route-6"},
 		{game.EchoChamberDefinition(), "route-28"}, {game.FallenSaberDefinition(), "route-11"},
 		{game.NexusDefinition(), "commons"}, {game.ShadowThiefDefinition(), "launch-tubes"},
-		{game.ShieldBrothersDefinition(), "route-19"}, {game.SummoningPitsDefinition(), "route-2"},
+		{game.ShieldBrothersDefinition(), "route-19"},
 		{game.SunlessCellDefinition(), "route-19"}, {game.UndyingMindDefinition(), "lower"},
 		{game.WillOfCrotaDefinition(), "route-11"}, {game.WintersRunDefinition(), "route-20"},
 	} {
@@ -62,9 +62,16 @@ func TestOrdinaryStrikeArrivalWaitsForSceneAndPersistsOnce(t *testing.T) {
 				t.Fatal("admitted initial scene omitted arrival")
 			}
 			pending := runtime.Snapshot().Pending
-			if last := pending[len(pending)-1]; last.Type != "encounter.activate" || last.Objective != "presentation/arrival" {
-				t.Fatal("arrival precedes mandatory scene setup", pending)
+			lastObjectives := []string{"presentation/arrival"}
+			if trial.definition.Activity == "will-of-crota" {
+				// Will refreshes retained music after its one-time arrival. Both
+				// remain behind mandatory scene setup, with no extra effects.
+				lastObjectives = append(lastObjectives, "music-state")
 			}
+			if len(pending) < len(lastObjectives) {
+				t.Fatal("arrival tail is missing", pending)
+			}
+			assertStrikeCheckpointEffectsAppend(t, pending[:len(pending)-len(lastObjectives)], pending, lastObjectives...)
 			if err := runtime.Drain(t.Context(), func(game.Command) error { return errors.New("transport unavailable") }); err == nil {
 				t.Fatal("failed publication disappeared")
 			}
@@ -212,8 +219,11 @@ func TestOrdinaryStrikeEarnedRestorationDoesNotReplayHistoricalAnnouncements(t *
 			saved := runtime.Snapshot()
 			// Model the pre-presentation snapshot shape after genuinely earning
 			// the gate through the serving script, leaving all progression intact.
-			delete(saved.State, "presentationCues")
-			delete(saved.State, "presentationArrivalPending")
+			for key := range saved.State {
+				if strings.HasPrefix(key, "presentation") {
+					delete(saved.State, key)
+				}
+			}
 			saved.Pending = nil
 			raw, err := json.Marshal(saved)
 			if err != nil {

@@ -86,6 +86,10 @@ func buriedCityMajorInputTrial(t *testing.T) (*actorCohortTrial, actorLifecycleC
 	old.session.outbound = make(chan outboundBatch, 8)
 	startTriggerAdmissionWriter(t, old.session)
 	old.session.restorationWire().current = &bubbleReference{Index: 136, Ordinal: 17}
+	// The newly earned machine line uses the normal admitted source scene.
+	// This actor-only fixture must supply that production readiness boundary.
+	core.Join.ServiceToken = 1951
+	admitStrikePresentationSceneForTest(t, old.session)
 	trial := &actorCohortTrial{activity: old.activity, primary: old.session, scene: policy.scenes[136],
 		scenes: policy.scenes, keys: []StorySensorKey{key}}
 	return trial, captured, old.key

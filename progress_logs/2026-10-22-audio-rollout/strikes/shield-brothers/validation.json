@@ -1,0 +1,286 @@
+{
+  "format_version": 1,
+  "activity": "shield-brothers",
+  "date": "2026-10-22",
+  "status": "offline_repair_complete",
+  "owned_files": [
+    "v2/internal/game/scripts/shield_brothers.js",
+    "v2/internal/game/shield_brothers_definition.go",
+    "v2/internal/game/shield_brothers_audio_presentation_test.go",
+    "v2/internal/bap/shield_brothers.go",
+    "v2/internal/bap/shield_brothers_audio_presentation_test.go",
+    "v2/internal/bap/testdata/strike-audio/shield-brothers.json"
+  ],
+  "shared_integration": "Coordinator integrated shared-map-entries.json; tested hashes in tested-source-hashes.json pin the source snapshot.",
+  "tested_source_manifest": "tested-source-hashes.json",
+  "focused_test_command": [
+    "go",
+    "test",
+    "./v2/internal/game",
+    "./v2/internal/bap",
+    "-run",
+    "Test(ShieldBrothers|AuthoredStrikeVehicleDestruction|OrdinaryStrikePresentationSourceAndColdRegistration)",
+    "-count=1",
+    "-v"
+  ],
+  "focused_test_returncode": 0,
+  "top_level_passes": [
+    "TestShieldBrothersAudioIntentSurvivesReopenAndOwnedCheckpointRetry",
+    "TestShieldBrothersRequiresTankScanBothRoundsAndDeaths",
+    "TestShieldBrothersSoloBurstWaitsForBoundTerminalWitness",
+    "TestShieldBrothersRejectsStaleSceneAndUnownedCheckpointRetry",
+    "TestAuthoredStrikeVehicleDestructionClassIsNarrow",
+    "TestAuthoredStrikeVehicleDestructionNeedsPriorLifetimeAndLaterRetirement",
+    "TestShieldBrothersAudioRuntimeDriver",
+    "TestShieldBrothersAudioRevealRequiresOwnedTriggerAndSurvivesRefresh",
+    "TestShieldBrothersAudioOrdinarySourceCannotAlterQuestPolicy",
+    "TestShieldBrothersHoldCheckpointRestoresEarnedTravel",
+    "TestShieldBrothersNativeTankDestructionOpensHoldOnceWithoutPlayerCredit",
+    "TestShieldBrothersPoliciesResolveAgainstAuthoredResources",
+    "TestShieldBrothersRetreatAndJointRetainActors",
+    "TestShieldBrothersJointHealthUsesExactActorsAndDoesNotRestart",
+    "TestOrdinaryStrikePresentationSourceAndColdRegistration"
+  ],
+  "new_audio_tests": [
+    "TestShieldBrothersAudioIntentSurvivesReopenAndOwnedCheckpointRetry",
+    "TestShieldBrothersAudioRuntimeDriver",
+    "TestShieldBrothersAudioRevealRequiresOwnedTriggerAndSurvivesRefresh",
+    "TestShieldBrothersAudioOrdinarySourceCannotAlterQuestPolicy"
+  ],
+  "runtime": {
+    "kind": "offline_contract_driver",
+    "emissions": 9,
+    "steps": 27,
+    "clock": "synthetic_contract_step_not_retail_time",
+    "final_matches_initial_repair_json": true
+  },
+  "feedback": {
+    "feedback-before-durable.json.gz": {
+      "audio_identity_counts": {
+        "candidate": 483,
+        "supported": 17,
+        "unmatched": 1
+      },
+      "controller_output_counts": {
+        "not_scored_identity_unresolved": 484,
+        "compatible_controller_emitted": 11,
+        "missing_compatible_controller_output": 5,
+        "unknown_runtime_coverage": 1
+      }
+    },
+    "feedback-final.json.gz": {
+      "audio_identity_counts": {
+        "candidate": 483,
+        "supported": 17,
+        "unmatched": 1
+      },
+      "controller_output_counts": {
+        "not_scored_identity_unresolved": 484,
+        "compatible_controller_emitted": 16,
+        "unknown_runtime_coverage": 1
+      }
+    },
+    "feedback-bridge-removed-durable.json.gz": {
+      "audio_identity_counts": {
+        "candidate": 483,
+        "supported": 17,
+        "unmatched": 1
+      },
+      "controller_output_counts": {
+        "not_scored_identity_unresolved": 484,
+        "compatible_controller_emitted": 14,
+        "missing_compatible_controller_output": 2,
+        "unknown_runtime_coverage": 1
+      }
+    }
+  },
+  "controls": {
+    "format_version": 1,
+    "records": [
+      {
+        "id": "old-scene-entry-reveal-rejected",
+        "returncode": 1,
+        "source_js_sha256": "196f56794436a9e1b0e72dfb5d3380cfd5a254f58d1ff01e150b749670e5d07e",
+        "log": "old-scene-entry-reveal-rejected.log.gz"
+      },
+      {
+        "id": "bridge-cue-removed",
+        "returncode": 0,
+        "source_js_sha256": "9b77c94c1a76bbbe395de4cdcd55334ddf63c030d3ffea95a1563331e795f462",
+        "log": "bridge-cue-removed.log.gz"
+      },
+      {
+        "id": "final-focused-regression",
+        "returncode": 0,
+        "source_js_sha256": "cdd9d15a163ee3505e107f097825ae19d8cf3b84e07314fa92b0cb37d65dd654",
+        "log": "final-focused-regression.log.gz"
+      }
+    ],
+    "final_source_restored": true,
+    "final_js_sha256": "cdd9d15a163ee3505e107f097825ae19d8cf3b84e07314fa92b0cb37d65dd654",
+    "limits": [
+      "Old production source is an independent wrong-trigger control; bridge removal is an intentionally defective local test variant.",
+      "No control source was copied back to the shared workspace."
+    ]
+  },
+  "local_checks": [
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "returncode": 0,
+      "stdout": ""
+    },
+    {
+      "command": [
+        "gofmt",
+        "-l",
+        "v2/internal/game/shield_brothers_definition.go",
+        "v2/internal/game/shield_brothers_audio_presentation_test.go",
+        "v2/internal/bap/shield_brothers.go",
+        "v2/internal/bap/shield_brothers_audio_presentation_test.go"
+      ],
+      "returncode": 0,
+      "stdout": ""
+    }
+  ],
+  "hypotheses_validation": "JSON parsed; required fields and status enums checked. jsonschema package unavailable locally; no full schema-validator claim.",
+  "artifacts": {
+    "progress_logs/2026-10-22-audio-rollout/strikes/shield-brothers/README.md": {
+      "sha256": "fae001fb30751bbc97382e68edd2b7ebc763093f80b053860e5ea3b77c610ef7",
+      "bytes": 2985
+    },
+    "progress_logs/2026-10-22-audio-rollout/strikes/shield-brothers/analysis.md": {
+      "sha256": "6edf23907b601bc62ae764779511420964cdcc0db65212009883a87d8f01d64d",
+      "bytes": 7195
+    },
+    "progress_logs/2026-10-22-audio-rollout/strikes/shield-brothers/audio-ledger-final.json.gz": {
+      "sha256": "8dd18ac324623c283e97b283c574d2354e56beecf10d4f45c89e0a825ada1a58",
+      "bytes": 81519
+    },
+    "progress_logs/2026-10-22-audio-rollout/strikes/shield-brothers/audio-ledger.json.gz": {
+      "sha256": "44ba9b07677c31bd866f78aa069a018a9c87f0fe82957602fa61198e185b4550",
+      "bytes": 81307
+    },
+    "progress_logs/2026-10-22-audio-rollout/strikes/shield-brothers/bank-review.json": {
+      "sha256": "e36cfcf9926be620b99ec80ae763b3b2a6dcd8fbca3979d7a51c80c2893e3943",
+      "bytes": 28736
+    },
+    "progress_logs/2026-10-22-audio-rollout/strikes/shield-brothers/controls/bridge-cue-removed.log.gz": {
+      "sha256": "35cc23cb54501c3385c401a0721d31f18538dda66cd990bca2a99a18f97c9965",
+      "bytes": 1048
+    },
+    "progress_logs/2026-10-22-audio-rollout/strikes/shield-brothers/controls/controls.json": {
+      "sha256": "ef3658e44448e04ebedd28598f29b3ecb2585b33b75c762b4efd5c16ec267f41",
+      "bytes": 1039
+    },
+    "progress_logs/2026-10-22-audio-rollout/strikes/shield-brothers/controls/final-focused-regression.log.gz": {
+      "sha256": "aac544b70b0dd6821e6135d777690f0724e15ca28ba6e2e6292be390b4a9c63a",
+      "bytes": 2309
+    },
+    "progress_logs/2026-10-22-audio-rollout/strikes/shield-brothers/controls/old-scene-entry-reveal-rejected.log.gz": {
+      "sha256": "c13eebcfaa88be4c422cfd3a84589a48380f6b39a4b7c7a136fe1e7b283c72c5",
+      "bytes": 313
+    },
+    "progress_logs/2026-10-22-audio-rollout/strikes/shield-brothers/feedback-after-final.json.gz": {
+      "sha256": "101bea870a44a3a0f82f38c63049c59b8aa5fa78c697a7dfa32e77e234afa1dc",
+      "bytes": 36057
+    },
+    "progress_logs/2026-10-22-audio-rollout/strikes/shield-brothers/feedback-after.json.gz": {
+      "sha256": "d1781dfff44f9d7cc4e6e45cd1b5ddf3c9059856d0c0a2a26b8388b69a5fe449",
+      "bytes": 35795
+    },
+    "progress_logs/2026-10-22-audio-rollout/strikes/shield-brothers/feedback-before-durable.json.gz": {
+      "sha256": "ad5b3d129bc6c4010bc7b265206fa5ba81a28cbb19f97482088f497ae68f6b6f",
+      "bytes": 35323
+    },
+    "progress_logs/2026-10-22-audio-rollout/strikes/shield-brothers/feedback-before-final.json.gz": {
+      "sha256": "9c7a44d803816a30ce7ffb4e36668db7f1a0c61c3bdc20f7374697e7d8a2436d",
+      "bytes": 35338
+    },
+    "progress_logs/2026-10-22-audio-rollout/strikes/shield-brothers/feedback-before.json.gz": {
+      "sha256": "c42e9dacc597225917ca4cd0ffaf90266befa897c82b4ae4fd1247fc8c83996b",
+      "bytes": 35077
+    },
+    "progress_logs/2026-10-22-audio-rollout/strikes/shield-brothers/feedback-bridge-removed-durable.json.gz": {
+      "sha256": "289d19e192e68f5da3974e3e2b9ce93425e658c307def287f054c685df8576c3",
+      "bytes": 35911
+    },
+    "progress_logs/2026-10-22-audio-rollout/strikes/shield-brothers/feedback-bridge-removed.json.gz": {
+      "sha256": "e922ea4055af1a59699a3a40a4487f6655252edb7a2c08666ea1b5543fe3f355",
+      "bytes": 35933
+    },
+    "progress_logs/2026-10-22-audio-rollout/strikes/shield-brothers/feedback-final.json.gz": {
+      "sha256": "d4d3e80778d5c14db8594dae882ad0de3bfab3f18abbb6632c7f9833f1eb2110",
+      "bytes": 36038
+    },
+    "progress_logs/2026-10-22-audio-rollout/strikes/shield-brothers/hypotheses.json": {
+      "sha256": "1f3bfd07515c05985a74c620c02b2fda3597959ee778497b9571b803ca614291",
+      "bytes": 8792
+    },
+    "progress_logs/2026-10-22-audio-rollout/strikes/shield-brothers/music-review.json": {
+      "sha256": "04e9acd87947d896952a1f142aa2fde3a0eca91485725c4e47a6f27165ff66aa",
+      "bytes": 120146
+    },
+    "progress_logs/2026-10-22-audio-rollout/strikes/shield-brothers/primary-catalog-matches.json.gz": {
+      "sha256": "b8213e2362041f9181a4ffd07846a9c638e7c59d36cbcdbca7824b7f2ec31e89",
+      "bytes": 2865
+    },
+    "progress_logs/2026-10-22-audio-rollout/strikes/shield-brothers/qualified-bundle.json.gz": {
+      "sha256": "f300ee03405d9ac012fd3428b5c4a1480a9332b418d16d1a033ae2ca22e0732b",
+      "bytes": 43504
+    },
+    "progress_logs/2026-10-22-audio-rollout/strikes/shield-brothers/reviews-initial.json": {
+      "sha256": "42e31d942fdb0bc9912b3b736ef9d2c8f729db8ed5737709c46c2d9e7c969f9a",
+      "bytes": 11547
+    },
+    "progress_logs/2026-10-22-audio-rollout/strikes/shield-brothers/reviews.json": {
+      "sha256": "267f9b8590f04552390a419c0b421d3afec9ffe80d0a8a717f2fe778a6d3be66",
+      "bytes": 11967
+    },
+    "progress_logs/2026-10-22-audio-rollout/strikes/shield-brothers/runtime-after.json.gz": {
+      "sha256": "5c5440dad4577de5827176022327403b17a9017dd9cd7c7a17581dd4dc17645b",
+      "bytes": 894
+    },
+    "progress_logs/2026-10-22-audio-rollout/strikes/shield-brothers/runtime-before.json.gz": {
+      "sha256": "1eb9fd5ae181ea55020276509df03e9dc3e5967579aacbeb019e1ea21408f4b5",
+      "bytes": 817
+    },
+    "progress_logs/2026-10-22-audio-rollout/strikes/shield-brothers/runtime-final.json.gz": {
+      "sha256": "5c5440dad4577de5827176022327403b17a9017dd9cd7c7a17581dd4dc17645b",
+      "bytes": 894
+    },
+    "progress_logs/2026-10-22-audio-rollout/strikes/shield-brothers/runtime-removed-bridge.json.gz": {
+      "sha256": "3ae23db9e9258d409edc8c2c34e295445f5614e8173bca09c6308d391c01e713",
+      "bytes": 875
+    },
+    "progress_logs/2026-10-22-audio-rollout/strikes/shield-brothers/secondary-catalog-matches.json.gz": {
+      "sha256": "33971d58d8a2381f7b1a5676ecabbb8845b3069590ee870226e3e14990997c1d",
+      "bytes": 3491
+    },
+    "progress_logs/2026-10-22-audio-rollout/strikes/shield-brothers/shared-map-entries.json": {
+      "sha256": "7979953a54cf4056c0e2ba37aa25bfa75118b96478813b69e76b844180099547",
+      "bytes": 9246
+    },
+    "progress_logs/2026-10-22-audio-rollout/strikes/shield-brothers/tested-source-hashes.json": {
+      "sha256": "da11f17cefb936dd501b058e8e8f4074e88aaf9f5a53797bf5baf96f61b534fc",
+      "bytes": 1865
+    },
+    "progress_logs/2026-10-22-audio-rollout/strikes/shield-brothers/trigger-source.json": {
+      "sha256": "ef61b530ed4ac3e1591d865e4545e33372a84488d29427f9bd5f92368dd8f924",
+      "bytes": 6705
+    },
+    "progress_logs/2026-10-22-audio-rollout/strikes/shield-brothers/trusted-controller-coverage.json": {
+      "sha256": "68a4c28f4b10692b95ab5e0919f07868f0ea4995e900f0633c568060e324050f",
+      "bytes": 1375
+    }
+  },
+  "limits": [
+    "Not a native retail replay or audible playback acceptance.",
+    "No RPCS3, live server, commit or push.",
+    "Source platform/build, alternative eligibility, exact retail callback causality and native music state remain qualified.",
+    "No full repository CI claim; coordinator owns combined-tree checks."
+  ]
+}

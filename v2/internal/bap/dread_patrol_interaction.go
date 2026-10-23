@@ -14,7 +14,7 @@ import (
 // effects and frozen publication retries retain the already issued challenge.
 func dreadPatrolInteractionProject(ordinary func(context.Context, *activityInstance, game.Command, map[string]any) error) func(context.Context, *activityInstance, game.Command, map[string]any) error {
 	return func(ctx context.Context, activity *activityInstance, command game.Command, state map[string]any) error {
-		if command.Type != "encounter.activate" || (command.Objective != "current" && command.Objective != "retry") {
+		if command.Type != "encounter.activate" || (command.Objective != "current" && command.Objective != "retry" && command.Objective != "committed-retry") {
 			return ordinary(ctx, activity, command, state)
 		}
 		id := command.Type + "/" + command.Objective + "/" + command.ID

@@ -89,7 +89,7 @@ func TestFallenSaberArcHallUsesExploderSourceAndColdAdmission(t *testing.T) {
 				for _, policy := range source.Objective.AI.Policies {
 					validPolicy = validPolicy || state.Unknown68 != nil && state.ObjectiveAttachment != nil && *state.Unknown68 == policy.Selector && *state.ObjectiveAttachment == policy.Row
 				}
-				if err != nil || actual != key || !command.Restart || !validPolicy || state.MemberSelection.CandidateSet != 0 ||
+				if err != nil || actual != key || command.Restart || !command.ResumeAllocation || !validPolicy || state.MemberSelection.CandidateSet != 0 ||
 					*state.AIObjective != (SensorReference{saberBunker, 3, int16(source.Objective.Index)}) || !slices.Equal(*state.DesiredMemberCounts, []int16{4}) {
 					t.Fatal("pickup population lost its exact source or finite reconstruction", node, command)
 				}

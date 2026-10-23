@@ -1,5 +1,6 @@
 (function(ctx, options) {
     function present(id) { if (!options.sleeperQuest) MissionCommon.presentation(ctx, id); }
+    function refreshMusic() { if (!options.sleeperQuest) ctx.emit("encounter.activate", {id:"music-state"}); }
     options = options || {};
     var common = AuthoredStrikeCommon;
     // Reconstructed occupied maximum budget, independent of native capture.
@@ -32,6 +33,7 @@
         objective("warsat_await_ghost", "warsat_deploy");
     }
     function beginWarsat(now) {
+        if (!options.sleeperQuest) ctx.state.musicIntroActive = false;
         if (!Number.isFinite(now)) return;
         var pending = ctx.state.pendingWarsatOccupancy;
         delete ctx.state.pendingWarsatOccupancy;
@@ -158,6 +160,7 @@
     function finishBoss() {
         if (ctx.state.phase !== "boss" || !common.actorDead(ctx.state, "saber")) return;
         ctx.state.completed = true;
+        if (!options.sleeperQuest) ctx.state.musicVictoryEarned = true;
         ctx.state.phase = "mission_complete";
         common.refreshCarryAuthorization(ctx);
         ctx.emit("objective.complete", {id:"saber"});
@@ -169,6 +172,11 @@
     ctx.on("activity.created", function() {
         common.initialize(ctx.state);
         ctx.state.phase = "loading";
+        if (!options.sleeperQuest) {
+            ctx.state.musicIntroStarted = false;
+            ctx.state.musicIntroActive = false;
+            ctx.state.musicVictoryEarned = false;
+        }
         ctx.state.warsatComplete = false;
         ctx.state.bunkerComplete = false;
         ctx.state.shoreScanComplete = false;
@@ -188,6 +196,11 @@
         pauseDownload();
         delete ctx.state.warsatSequence;
         delete ctx.state.shoreScanSequence;
+        // The finite intro belongs to this fresh admission, not ordinary
+        // reentry or a legacy already-arrived snapshot. Committed departure
+        // retires it; observer replacement alone does not.
+        if (!options.sleeperQuest && ctx.state.musicIntroActive &&
+            event.id !== ctx.state.musicIntroScene && event.id !== "warsat") ctx.state.musicIntroActive = false;
         common.enterScene(ctx.state, event.id);
         if (event.id === "warsat" && ctx.state.phase === "reach_warsat") prepareWarsat();
         else if (event.id === "warsat" && !ctx.state.warsatComplete &&
@@ -201,7 +214,14 @@
             if (ctx.state.arcHallStarted) ctx.emit("encounter.activate", {id:"arc_hall"});
         }
         else if (event.id === "arena" && ctx.state.phase === "reach_arena") beginArena();
+        refreshMusic();
         if (ctx.state.presentationArrivalPending) {
+            if (!options.sleeperQuest && !ctx.state.musicIntroStarted &&
+                (ctx.state.phase === "reach_warsat" || ctx.state.phase === "warsat_await_ghost")) {
+                ctx.state.musicIntroStarted = true;
+                ctx.state.musicIntroActive = true;
+                ctx.state.musicIntroScene = event.id;
+            }
             present("arrival");
             delete ctx.state.presentationArrivalPending;
         }
@@ -275,6 +295,7 @@
             if (guards.every(function(name) { return ctx.state.guardsCleared[name]; })) {
                 objective("boss", "saber");
                 ctx.emit("encounter.activate", {id:"saber"});
+                present("boss-intro");
             }
         }
     });
@@ -341,8 +362,10 @@
         delete ctx.state.shoreScanSequence;
         if (ctx.state.phase === "warsat") ctx.emit("objective.activate", {id:"warsat"});
         if (ctx.state.phase === "shore_scan" && !ctx.state.interrupted) prepareShoreScan();
+        refreshMusic();
     });
     ctx.on("combat.report", function(event) {
+        var wasInterrupted = ctx.state.interrupted;
         if (MissionCommon.accountCombat(ctx.state, event, MissionCommon.strikeCombat))
             MissionCommon.emitCombat(ctx, event, MissionCommon.strikeCombat);
         if (MissionCommon.isCheckpointWipe(event) && !ctx.state.completed) {
@@ -353,12 +376,17 @@
                 if (ctx.state.phase === "warsat") ctx.emit("objective.activate", {id:"warsat"});
             }
         }
+        if (!wasInterrupted && ctx.state.interrupted) {
+            if (!options.sleeperQuest) ctx.state.musicIntroActive = false;
+            refreshMusic();
+        }
     });
     ctx.on("player.respawned", function(event) {
         if (event.checkpointCancelled === true) {
             if (event.scene === MissionCommon.checkpointScene(ctx.state) && event.epoch === ctx.state.sceneEpoch) {
                 MissionCommon.finishCheckpointCancellation(ctx.state, event);
                 ctx.state.interrupted = false;
+                refreshMusic();
             }
             return;
         }
@@ -371,6 +399,7 @@
             delete ctx.state.warsatSequence;
             delete ctx.state.shoreScanSequence;
             if (ctx.state.phase === "warsat") ctx.emit("objective.activate", {id:"warsat"});
+            refreshMusic();
         }
     });
     ctx.on("strike.checkpoint.retry", function(event) {

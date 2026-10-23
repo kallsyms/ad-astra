@@ -11,6 +11,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import re
 import struct
 
 
@@ -26,11 +27,10 @@ def exact_read(path, offset, size):
 def verify(root, tags):
     latest = {}
     for path in root.glob('*.pkg'):
-        try:
-            _, package, patch = path.stem.rsplit('_', 2)
-            identifier, revision = int(package, 16), int(patch)
-        except ValueError:
+        match = re.search(r'_([0-9a-fA-F]{4})(?:_[a-z]+)?_(\d+)\.pkg$', path.name)
+        if match is None:
             continue
+        identifier, revision = int(match[1], 16), int(match[2])
         if identifier not in latest or revision > latest[identifier][0]:
             latest[identifier] = revision, path
     checked, issues = set(), []

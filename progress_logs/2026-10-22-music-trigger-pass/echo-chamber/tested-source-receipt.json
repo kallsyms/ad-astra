@@ -1,0 +1,91 @@
+{
+  "source_root": "/tmp/d1-music-trigger-20261022-echo-chamber/source",
+  "files": [
+    {
+      "path": "go.mod",
+      "sha256": "2df60de3dadefac2c91812ae0fe37e63fcce1f30748bd2deef61134cc18d6e7b"
+    },
+    {
+      "path": "go.sum",
+      "sha256": "4bc38a42eaa95319e1ef2bb337a2361768b50bd71d882be5cafe17c910aede69"
+    },
+    {
+      "path": "v2/internal/game/scripts/echo_chamber.js",
+      "sha256": "d9214923c632acab245d69cb4ed5b7d193bd6edb2ad56f5c09f61cf34d5f2f28"
+    },
+    {
+      "path": "v2/internal/game/echo_chamber_definition.go",
+      "sha256": "1727fd17d38929a813a4a2ba1ca2b616f37aecb1fa08a7f1e12eb3040f17cb50"
+    },
+    {
+      "path": "v2/internal/game/echo_chamber_music_test.go",
+      "sha256": "28d2ede9b8deab6c87aa5ee6fd3cae180e521c1e157a7f649da4685dfd6cf274"
+    },
+    {
+      "path": "v2/internal/bap/echo_chamber.go",
+      "sha256": "c2ef45338633f9b7a5df1f4a0b5f1cc5764fd358e11d7c4ac96da6a54a600fed"
+    },
+    {
+      "path": "v2/internal/bap/echo_chamber_music_test.go",
+      "sha256": "2b3c22ca2f1110fc3edf2c409478fa707855de000e074a83a198b21e125d11b7"
+    },
+    {
+      "path": "v2/internal/bap/testdata/strike-audio/echo-chamber-music.json",
+      "sha256": "a82912a0598a9c73f058fba1f490ec6f90932945e0a7c1439fe521fb1557f3bd"
+    },
+    {
+      "path": "v2/internal/bap/music_sensor_state.go",
+      "sha256": "fd68daf46854f9025e984bf60b8963d1ff0625f450106a7f7170fad351b6f40b"
+    },
+    {
+      "path": "v2/internal/bap/music_sensor_state_test.go",
+      "sha256": "11f745c3ed773e04fd7136ad2bfee0c8ed2d971288177eda2805946934ed53bd"
+    },
+    {
+      "path": "v2/internal/bap/mission_music_commands.go",
+      "sha256": "8fd4a20f094fd4262f9faa0c5bd0c1db1e14c9b0e3ee6f2c0b090bf2dbdf4e61"
+    },
+    {
+      "path": "v2/internal/bap/mission_sensor_state.go",
+      "sha256": "b37ea10c3c26003cc22c5681a93176657f5725a2da1975db67b5231efa7617d8"
+    },
+    {
+      "path": "v2/internal/bap/retail_presentation_harness_test.go",
+      "sha256": "9c623ec0a4e099768e448e84e219e2e4ccf4288819d7618b5e2a01838b755206"
+    },
+    {
+      "path": "v2/internal/bap/content/music_controllers.json",
+      "sha256": "14b34c38fedc33c22089b0378c3e1738f919bc702d3faacf3f2e396b1c730168"
+    },
+    {
+      "path": "v2/internal/bap/testdata/music-family11-schema.json",
+      "sha256": "edba083daa505cd337641cd59a9164dde0e18247cbcea7e425766f90ef14acab"
+    },
+    {
+      "path": "v2/internal/bap/strike_presentation.go",
+      "sha256": "1f6ad24967e1d9d210c8ba2f28901f38c7f1a924ae790faff5628ba78ac5478c"
+    },
+    {
+      "path": "v2/internal/bap/strike_presentation_test.go",
+      "sha256": "cea242b4bac512629ad0ca99bdea43b5e5e0ea20a2b658d364f8892188851bb0"
+    },
+    {
+      "path": "v2/internal/bap/testdata/strike-presentation-source.json",
+      "sha256": "9eb4923bee70bc9dcaa3acdeecc6b1f769cb55e37c899316c506e46aa68419fe"
+    },
+    {
+      "path": "v2/internal/bap/will_of_crota.go",
+      "sha256": "1e665722ce80447f5e0ecd3a6cfea57d1ad6be2ce7da3a9ee2cae17e6a797022"
+    }
+  ],
+  "validation_artifact": "qualified-scene-tests.jsonl.gz",
+  "shared_dependency_variance": [
+    {
+      "path": "v2/internal/bap/content/music_controllers.json",
+      "tested_sha256": "14b34c38fedc33c22089b0378c3e1738f919bc702d3faacf3f2e396b1c730168",
+      "current_sha256_at_closure": "d368b2c0b31099a2ff7396e9274be5fa0cb720bd16d6e99aae215137a99aade8",
+      "scope": "Shared owner updated native provenance metadata after this isolated test snapshot. Actual tested hash retained; parent coherent integration validates current shared file.",
+      "normalized_json_identical": false
+    }
+  ]
+}

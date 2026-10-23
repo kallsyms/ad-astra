@@ -1,0 +1,126 @@
+{
+  "windows": [
+    {
+      "label": "older-ending",
+      "recording": "B0yx2-zq4qQ",
+      "source": "/mnt/nas/srv/tmp/d1-story-av-20261022/media/black-garden/B0yx2-zq4qQ.video.mp4",
+      "sha256": "ab8a50365f958eac6f4ac3887de4e51ef8e710b16bf8b60858b8fb042b499780",
+      "seconds": [
+        1545,
+        1716
+      ],
+      "sample_interval": 3,
+      "frames": 57,
+      "contacts": [
+        {
+          "path": "/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/media/heroes-return/older-ending-1.jpg",
+          "sha256": "aaf9ad088e6d4b9cfa8a8f446b7dc0bee09aef3378e04929fc92d5d1317a9ea5"
+        },
+        {
+          "path": "/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/media/heroes-return/older-ending-2.jpg",
+          "sha256": "13a3b2743a7f2b77425f47d9a49f443aaf81efe01eab8482da84b08d0471dcb2"
+        },
+        {
+          "path": "/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/media/heroes-return/older-ending-3.jpg",
+          "sha256": "f168679d9c65e39eb3cbf7280d40ff3471c52ca19f61cc4b9d74585fe7c937a5"
+        }
+      ],
+      "command": [
+        "/tmp/d1-audio-matching-20261021/python-libs/imageio_ffmpeg/binaries/ffmpeg-linux-x86_64-v7.0.2",
+        "-nostdin",
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-ss",
+        "1545",
+        "-i",
+        "/mnt/nas/srv/tmp/d1-story-av-20261022/media/black-garden/B0yx2-zq4qQ.video.mp4",
+        "-t",
+        "171",
+        "-vf",
+        "fps=1/3,scale=800:-1",
+        "-q:v",
+        "3",
+        "/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/media/heroes-return/older-ending/%04d.jpg"
+      ]
+    },
+    {
+      "label": "updated-ending",
+      "recording": "_aJQ8uTCbjc",
+      "source": "/mnt/nas/srv/tmp/d1-story-av-20261022/media/black-garden/_aJQ8uTCbjc.video.mp4",
+      "sha256": "4c226e6ef221dd54c3596ccec073be5f50c3c6a202b84d0bd8beae9f2c2cc045",
+      "seconds": [
+        900,
+        1049
+      ],
+      "sample_interval": 2,
+      "frames": 75,
+      "contacts": [
+        {
+          "path": "/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/media/heroes-return/updated-ending-1.jpg",
+          "sha256": "e39ce42b14ed233f53c4e39d49a8377d769232ffe960ebc63759fefa43284245"
+        },
+        {
+          "path": "/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/media/heroes-return/updated-ending-2.jpg",
+          "sha256": "2023cdb8f0c41fff60cf0ef7b75143ac8fe7d7f3bfbb818e5644f8debb668bd3"
+        },
+        {
+          "path": "/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/media/heroes-return/updated-ending-3.jpg",
+          "sha256": "bce6c6868759008f6120864f4f43ba7a729a3fcf5072c277e99f5e49f5621fbe"
+        },
+        {
+          "path": "/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/media/heroes-return/updated-ending-4.jpg",
+          "sha256": "469ba8511cc95b6cf16a01f43a260bdfd2b313ecd7694c49f3a0ff150a482a4e"
+        }
+      ],
+      "command": [
+        "/tmp/d1-audio-matching-20261021/python-libs/imageio_ffmpeg/binaries/ffmpeg-linux-x86_64-v7.0.2",
+        "-nostdin",
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-ss",
+        "900",
+        "-i",
+        "/mnt/nas/srv/tmp/d1-story-av-20261022/media/black-garden/_aJQ8uTCbjc.video.mp4",
+        "-t",
+        "149",
+        "-vf",
+        "fps=1/2,scale=800:-1",
+        "-q:v",
+        "3",
+        "/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/media/heroes-return/updated-ending/%04d.jpg"
+      ]
+    }
+  ],
+  "clock": "Recording sample bins, not native activation/retirement ticks.",
+  "continuous_watch_claimed": false,
+  "soundtrack_fingerprint_claimed": false,
+  "total_frames_reviewed": 132,
+  "total_contact_pages_reviewed": 7,
+  "all_contacts_viewed": true,
+  "visual_findings": [
+    {
+      "recording": "B0yx2-zq4qQ",
+      "observations": [
+        "Two-player Black Garden Results1545-1563; loading1566-1599.",
+        "Ending fade1602, Traveler/Speaker/Tower1605-1629, Stranger1635-1686.",
+        "Guardian/ship1689-1707, Earth1710, black1713; no responsive Orbit UI before cutoff."
+      ]
+    },
+    {
+      "recording": "_aJQ8uTCbjc",
+      "observations": [
+        "Black Garden MissionEnd900-932, ending fade934 and Traveler/Tower936-960.",
+        "Hangar/Stranger962-1018, Guardian/ship1020-1038.",
+        "Earth/cloud1040-1044, black1046-1048; no responsive Orbit UI before cutoff."
+      ]
+    }
+  ],
+  "limits": [
+    "These are recording sample bins, not native F6 activation/retirement ticks or a fitted duration.",
+    "Older2014voice/build versus explicitly updated2015/Nolan recording remain separate; exact hardware/build unverified.",
+    "Film staging is not F1 population demand; depicted rifle handoff is not an independently proved inventory grant.",
+    "Earlier Black Garden event labels ending203 film and orbit are limited here to visible film/ship/Earth shots. Prior server-native responsive Orbit remains separate evidence."
+  ]
+}

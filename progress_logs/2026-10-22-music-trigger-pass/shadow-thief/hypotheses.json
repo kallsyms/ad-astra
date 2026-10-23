@@ -1,0 +1,56 @@
+{
+  "format_version": 1,
+  "scope": "ordinary305, one qualified PS3-labelled recording; event anchors reconstructed",
+  "policies": [
+    {
+      "event": "first admitted launch",
+      "controller": "music_intro",
+      "mask": null,
+      "confidence": "moderate",
+      "alternative": "earlier Playing/loading edge"
+    },
+    {
+      "event": "Warrens entry",
+      "controller": "music_cue1",
+      "mask": 3,
+      "confidence": "moderate source/spatial association; weaker direct media evidence",
+      "alternative": "engagement volume or earlier heavy choice4;499707020 is already matched97\u2013143"
+    },
+    {
+      "event": "complete earned Warrens cohort summons first Taniks",
+      "controller": "music_cue1",
+      "mask": 5,
+      "confidence": "strong phase/media, moderate callback",
+      "alternative": "first active actor or engagement edge"
+    },
+    {
+      "event": "earned committed Ketch entry",
+      "controller": "music_cue1",
+      "mask": 40,
+      "confidence": "moderate authored spatial, lower waveform support",
+      "alternative": "additional later bit64 Eye transition or512 chase update; no distinct event established"
+    },
+    {
+      "event": "earned Walker + chase retreat + final-room witness",
+      "controller": "music_cue1",
+      "mask": 1032,
+      "confidence": "strong final phase/media, moderate callback",
+      "alternative": "later2048 intensity/exit choice; overlapping references do not identify a threshold"
+    },
+    {
+      "event": "qualified final terminal or committed departure/interruption",
+      "controller": "music_cue1",
+      "marker": 255,
+      "confidence": "authored secondary exit path, reconstructed event boundary",
+      "alternative": "more precise native end producer; native45s Stop retained"
+    }
+  ],
+  "rejected_methods": [
+    "elapsed/fitted server delay",
+    "all4095bits/silent high-branch admission",
+    "invented health threshold or ending bit",
+    "music_outro name-only activation",
+    "candidate clocks treated as recording times",
+    "absent waveform used to delete an existing cue"
+  ]
+}

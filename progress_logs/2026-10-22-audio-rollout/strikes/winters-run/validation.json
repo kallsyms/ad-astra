@@ -1,0 +1,121 @@
+{
+  "format_version": 1,
+  "activity": "winters-run",
+  "ordinary_node": 307,
+  "date_utc": "2026-10-22T07:10:27.849709+00:00",
+  "status": "three supported narration cues added; bounded causal reconstruction and remaining gaps explicit",
+  "changed_files": {
+    "v2/internal/game/scripts/winters_run.js": "4394bcadeb4d87f7908584ec681dc48d8d9a3358467d0db7f241bd72a9d7954f",
+    "v2/internal/game/winters_run_definition.go": "7c5fc0fc738164fcc496c185b729b62384fa997184d313d8078beaeae8cca9ba",
+    "v2/internal/game/winters_run_audio_presentation_test.go": "d0df0fb0f4d9bd429503ccf0e0a4cbedc988003b20e155fcb103b1463b58c9c3",
+    "v2/internal/bap/winters_run_audio_presentation_test.go": "03534770f029ffda28ddb539175f9bb0842fec42d8d59a3a1fe7ef7d54ae3f66"
+  },
+  "shared_proposal": "shared-map-entries.json",
+  "shared_integration": "Parent integrated all three rows; tested65-row snapshot, subsequent activity integrations belong to parent final checks.",
+  "source_scope": "FJrs0Cdxd1M primary PS3 upload with actual build unverified; NoE3sRwYuIg TTK original secondary; Dvv-2Jwe37o pre-TTK music corroboration only. English installed WAV identity does not qualify all choreography.",
+  "source_action_paths_verified": 20,
+  "reviewed_positive_observations": 20,
+  "candidate_observations": 590,
+  "before": {
+    "not_scored_identity_unresolved": 570,
+    "missing_compatible_controller_output": 12,
+    "compatible_controller_emitted": 7,
+    "unknown_runtime_coverage": 1
+  },
+  "after": {
+    "not_scored_identity_unresolved": 570,
+    "missing_compatible_controller_output": 6,
+    "compatible_controller_emitted": 13,
+    "unknown_runtime_coverage": 1
+  },
+  "feedback_scope": "Same immutable audio ledger, reviewed positives and trusted playing coverage; synthetic event-step clock is not registered to video.",
+  "repaired_observations": [
+    "audio:FJrs0Cdxd1M:268326370.wav:0",
+    "audio:FJrs0Cdxd1M:318003401.wav:0",
+    "audio:FJrs0Cdxd1M:28161644.wav:0",
+    "audio:NoE3sRwYuIg:268326370.wav:0",
+    "audio:NoE3sRwYuIg:318003401.wav:0",
+    "audio:NoE3sRwYuIg:28161644.wav:0"
+  ],
+  "preserved_baseline_cues": [
+    "arrival",
+    "locked",
+    "open",
+    "cell",
+    "complete"
+  ],
+  "checks": {
+    "host": "a3950x",
+    "source_root": "/tmp/d1-strike-audio-repair-20261022-winters-run/source",
+    "command": [
+      "go",
+      "test",
+      "./v2/internal/game",
+      "./v2/internal/bap",
+      "-run",
+      "Winters|OrdinaryStrikePresentationSourceAndColdRegistration",
+      "-count=1",
+      "-v"
+    ],
+    "exit_code": 0,
+    "top_level_passes": 21,
+    "shared_registration_subtests": 14,
+    "final_runtime_equal_to_graded_after": true,
+    "extra_tracked_fixtures_beyond_go_tree": [],
+    "supporting_fixtures": "Existing testdata/ tree (including research fixture exports) copied exactly with go.mod/go.sum/internal/v2. No capture or progress-log directories required by selected checks.",
+    "permanent_test_export": "Prefixed compact t.Log JSON, no environment flag or filesystem writes.",
+    "retained_music": "Both cue controllers retain marker, mask arguments and StartTick under forced scene initialization. This fixture does not invent a new producer.",
+    "bounds": "No native physics, audio playback, source-clock timing or server reward inventory acceptance is claimed.",
+    "diff_check": "passed on exclusive files/report paths"
+  },
+  "remaining_gaps": [
+    "Approach F5:8 is positively matched during cave ascent before the Cinders banner. The exact spatial/event producer is unresolved; it was not relocated to a later dock admission just for controller credit.",
+    "Postkill Ghost F5:16 is supported in two modern recordings. Existing F5:17 ending remains; simultaneous activation, queue priority/deferral budget and native order are unproved, so no stacked line or arbitrary delay was added.",
+    "Music cue1/cue2 have verified Wwise89 trees and authored choice tables. Native F55:25/26 predicates, State eligibility and event-to-phase scheduling remain unjoined; no masks are guessed.",
+    "Breach and summon use existing earned mechanical gates supported by source context; comms uses disclosed first earned Ash Coves admission. Exact retail trigger volumes and native activation times remain unresolved.",
+    "Primary summon camera is obscured by inventory. Independent TTK secondary brackets the closed cell/release objective and subsequent opening, but does not recover an engine clock.",
+    "Intro/loading/native outro ownership is outside the Ready-through-Results server contract. One positively matched intro observation stays outside coverage; it is not treated as a missing playing cue.",
+    "Pre-TTK secondary Dvv-2Jwe37o corroborates matched shared music only; older Ghost voice, waves and encounter revisions cannot remove newer installed cues.",
+    "Weak or unmatched Vex-entry/Pike and other candidates remain preserved/unresolved. Fingerprint absence is not cue absence. Subtitles, native audible playback and exact retail timing were not accepted offline."
+  ],
+  "native_trials": 0,
+  "commit_push": false,
+  "shared_files_used": {
+    "v2/internal/bap/strike_presentation.go": "64434283f5dbb4c489f98c8a2251c172a0a31c70fd15076c3022cf1b2191ee96",
+    "v2/internal/bap/strike_presentation_test.go": "24c9a989954a81e8f9d730ff5393011f1310238a73ed3634050e78d64b6cb59a",
+    "v2/internal/bap/testdata/strike-presentation-source.json": "05d262a1a8ad432b5c7e02311e059de12d707fe2488533543b819d4aca62c2fc",
+    "v2/internal/game/strike_presentation_test.go": "2cab6ae22f9eebecb1b304825056ceeab85b066dd61a32d9b8107b9efee9e535"
+  },
+  "evidence_hashes": {
+    "bank-review.json": "1d20694c9ce0c1e30c49125fa69a835ded81ddb6a416194e9e83f86618c83b80",
+    "audio-ledger.json.gz": "dbc4c6d3124637dd71e134e5499850f74df7ba7dc657ef109f54706ee9064f20",
+    "feedback-after.json.gz": "c88c67225789a81c93d233d835d2396fdea84c6087a74b11c567090b2d91e9d6",
+    "feedback-before.json.gz": "0db4835521511fbd813cb7435a389107f71a81221bbbb37f030b7122bba504fd",
+    "trusted-playing-controller-coverage.json": "50f3126b0d51aed1cad0fc18608ebd102757e8841530a2210f576c8b322982af",
+    "reviews.json": "b220f56813ca0a9b2a015d814bf247fbc71296b8f7f483d330b2a6a28f74365d",
+    "event-path-review.json": "54ebc8c7d7f14e2b7c63771f472568f3bc3feb84d1f3ec1cd6d5d62a3743d7d8",
+    "runtime-before.json": "da90dc4fffe50be2fbf474b6b5232b43d23fba872138ab01b9b010fc50f55feb",
+    "source-bundle.json.gz": "d985e1373d0a4c1c1cc55cd2e23fd3da9c3c184e43f8120bb1445a779b35ed34",
+    "hypotheses.json": "33ca995b498ffd0d21e182c321acbe61bedb0dcacf2dd52b038b917261c0a723",
+    "shared-map-entries.json": "b6e3808dd9bc445f838707861102e01a5f83cf1de63caa7ec5ee41e3473d6cef",
+    "baseline-checks.log.gz": "a341c2357aacbe0e6f96b280b294af3fe3ff07d3f620fcf86b038f03aecca524",
+    "runtime-after.json": "f24395325f21383fb51e106a5053954d0128b5192b34e686402597838c25655b",
+    "music-policy-review.json": "d09798f23cb1f006b485fdc910d84b77e4131acc2e9ef0c6aec13a96257ed4e3",
+    "final-checks.log.gz": "d8940e12a9cbfe9e3cfc94c8683da0594f71077b0f7c7a15a3a9b1b5598464e7",
+    "music-verified.json.gz": "cbd63ce52b8181e466377600df8e1e80144cad9710f0f7986e0f8e38eb9999d9"
+  },
+  "retail_references": [
+    {
+      "url": "https://primagames.com/eguides/destiny-signature-series-strategy-guide/venus/strike-winters-run",
+      "qualification": "Original Signature Series ordinary strike guide: route/gates and Heroic/Epic separation, not numeric audio IDs or native scheduling."
+    },
+    {
+      "url": "https://www.ishtar-collective.net/transcripts/winters-run",
+      "qualification": "January2017 transcript corroborates narrative order only; later than PS3 content freeze."
+    },
+    {
+      "url": "https://www.destinypedia.com/Winter's_Run/Walkthrough",
+      "qualification": "Qualitative original route, three-wave defense and optional Pikes; modern maintained page, no exact trigger coordinates."
+    }
+  ]
+}

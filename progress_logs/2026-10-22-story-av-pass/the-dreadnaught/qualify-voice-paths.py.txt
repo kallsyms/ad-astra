@@ -1,0 +1,70 @@
+#!/usr/bin/env python3
+"""Qualify only direct Event->Play->Sound primary paths against raw BE bytes.
+
+Unsupported container paths remain unresolved. This does not infer a producer
+trigger, voice priority or sound position from catalogue membership.
+"""
+import copy
+import hashlib
+import json
+from pathlib import Path
+import struct
+
+ROOT = Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/the-dreadnaught')
+bundle = json.loads((ROOT / 'source-audio-bundle-full.json').read_text())
+banks = {row['bank']['filename']: row for row in json.loads((ROOT / 'audio/bank-summary.json').read_text())}
+descriptors = {row['resource']: row for row in bundle['descriptors']}
+paths = []
+
+
+def field(node, name):
+    return next(row for row in node['fields'] if row['name'] == name)
+
+
+def compact(node, blob):
+    result = dict(type=node['type'], id=node['id'], fields=[])
+    for row in node['fields']:
+        if row['type'] in ('tid', 'sid'):
+            assert struct.unpack_from('>I', blob, int(row['offset']))[0] == int(row['value'])
+            result['fields'].append(row)
+    return result
+
+
+for reference in bundle['references']:
+    for controller in reference['controllers']:
+        descriptor = descriptors[controller['descriptor']]
+        bank = descriptor['bank_tag']
+        summary = banks[bank + '.bnk']
+        assert not summary['parser_anomalies']
+        objects = {int(row['id']): row for row in summary['objects'] if row['id'] is not None}
+        event = objects[int(descriptor['event_id'], 16)]
+        assert event['type'] == 'CAkEvent'
+        blob = (ROOT / 'audio/banks' / (bank + '.bnk')).read_bytes()
+        for action_id in (int(row['value']) for row in event['fields'] if row['name'] == 'ulActionID'):
+            action = objects[action_id]
+            if action['type'] != 'CAkActionPlay':
+                continue
+            sound = objects[int(field(action, 'idExt')['value'])]
+            if sound['type'] != 'CAkSound' or int(field(sound, 'sourceID')['value']) != int(reference['media_id'], 16):
+                continue
+            path = dict(bank_tag=bank, bank_sha256=hashlib.sha256(blob).hexdigest(),
+                        descriptor=controller['descriptor'], event=compact(event, blob),
+                        action=compact(action, blob), sound=compact(sound, blob))
+            controller.update(media_event_path_verified=True, native_audio_transition='start',
+                              media_event_role_unresolved=False, media_event_path_provenance=path)
+            paths.append(dict(controller_key=controller['key'], media_id=reference['media_id'],
+                              reference=reference['reference'], descriptor=controller['descriptor'], path=path))
+            break
+
+
+def redact(value):
+    if isinstance(value, dict):
+        return {key: redact(child) for key, child in value.items() if key != 'text'}
+    if isinstance(value, list):
+        return [redact(child) for child in value]
+    return value
+
+
+(ROOT / 'voice-bank-review.json').write_text(json.dumps(paths, indent=2) + '\n')
+(ROOT / 'qualified-source-audio.json').write_text(json.dumps(redact(bundle), indent=2) + '\n')
+print('Verified primary direct voice paths', len(paths))

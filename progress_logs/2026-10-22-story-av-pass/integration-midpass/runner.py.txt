@@ -1,0 +1,20 @@
+import os, subprocess, json, hashlib, gzip, time
+from pathlib import Path
+source=Path('/tmp/d1-story-av-20261022/integration-midpass/source')
+out=Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/integration-midpass')
+env=os.environ.copy();env.update(GOMAXPROCS='4',GOCACHE='/home/nickgregory/.cache/go-build',GOTMPDIR='/tmp/d1-story-av-20261022/integration-midpass/go-tmp')
+files=[p for p in source.rglob('*') if p.is_file() and '.git' not in p.parts]
+def hashes():return {str(p.relative_to(source)):hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
+before=hashes()
+with gzip.open(out/'tested-source-manifest.json.gz','wt') as f:json.dump(before,f,sort_keys=True)
+checks=[]
+for name,cmd in [('go-tests',['go','test','./...','-count=1','-json']),('build',['go','build','-o','/tmp/d1-story-av-20261022/integration-midpass/d1-v2-server','./v2/cmd/d1-v2-server']),('staticcheck',['go','run','honnef.co/go/tools/cmd/staticcheck@v0.8.1','./...'])]:
+ start=time.time();log=out/(name+'.log')
+ with log.open('wb') as f:r=subprocess.run(cmd,cwd=source,env=env,stdout=f,stderr=subprocess.STDOUT)
+ entry={'name':name,'command':cmd,'exit_code':r.returncode,'seconds':time.time()-start,'log_sha256':hashlib.sha256(log.read_bytes()).hexdigest()}
+ checks.append(entry);(out/'checks.json').write_text(json.dumps(checks,indent=2)+'\n');print(json.dumps(entry),flush=True)
+ with log.open('rb') as src,gzip.open(out/(name+'.log.gz'),'wb') as dest:
+  import shutil;shutil.copyfileobj(src,dest)
+ if r.returncode:break
+changed=[p for p,h in before.items() if not (source/p).exists() or hashlib.sha256((source/p).read_bytes()).hexdigest()!=h]
+(out/'source-check.json').write_text(json.dumps({'source_files':len(before),'changed_during_run':changed,'scope':'Midpass combined snapshot; accepted18 plus frozen Dark Within tests; not final39mission tree'},indent=2)+'\n')

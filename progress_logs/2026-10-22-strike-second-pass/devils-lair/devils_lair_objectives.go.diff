@@ -1,0 +1,45 @@
+--- intake/v2/internal/bap/devils_lair_objectives.go
++++ final/v2/internal/bap/devils_lair_objectives.go
+@@ -150,7 +150,7 @@
+ 		}
+ 		var committedObjects map[committedObjectSenseKey]time.Time
+ 		if sceneID == "refinery" {
+-			committedObjects = a.legacyEarthCommittedObjects(s, in, b.index)
++			committedObjects = a.devilsLairCommittedObjects(s, in, b.index)
+ 		}
+ 		for recordIndex, r := range in.Records {
+ 			if retirement, known := b.meshRetirements[r.Sensor]; sceneID == "refinery" && known {
+@@ -287,6 +287,33 @@
+ 	return a.drain(ctx)
+ }
+ 
++// Mesh and Ghost feedback can be a one-shot while unrelated output is frozen.
++// Consume only this admitted player's newly committed records, and qualify
++// each object against whole-written authority before passing it to a producer.
++// The stricter legacy squad and other missions' object paths stay independent.
++func (a *activityInstance) devilsLairCommittedObjects(session *Session, update StorySenseUpdate, sceneIndex int32) map[committedObjectSenseKey]time.Time {
++	if session == nil || session.closed.Load() || a.sockets[0] != session || session.restorationSocket != 1 {
++		return nil
++	}
++	session.mu.Lock()
++	defer session.mu.Unlock()
++	core, wire := session.selectedCore, session.restorationWire()
++	if !session.selectedCoreOwned || core == nil || core.Catalog != "devils-lair" || core.Selection != a.selection ||
++		wire.current == nil || wire.current.Index != sceneIndex || core.Load.Epoch != wire.sensorEpoch ||
++		!missionAdmittedPlayerReady(core, wire) {
++		return nil
++	}
++	committed := core.committedStrikeObjectSenses(update)
++	for key := range committed {
++		record := update.Records[key.RecordIndex]
++		object, published := a.publishedObjectState(session, core, record.Sensor)
++		if !published || object.Generation <= 0 || object.Generation != record.State || record.LoadEpoch != wire.sensorEpoch {
++			delete(committed, key)
++		}
++	}
++	return committed
++}
++
+ // A missing live entity is not a completed animation. This accepts only the
+ // current published disabled object lifetime, matching original8399 and
+ // excluding original8395's still-enabled lifetime. The script owns the final

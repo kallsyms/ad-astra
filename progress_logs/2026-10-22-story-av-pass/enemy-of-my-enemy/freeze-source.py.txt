@@ -1,0 +1,82 @@
+"""Retain independently installed fields used by the Enemy candidate."""
+import hashlib
+import json
+from pathlib import Path
+from verify_package_tag_blocks import verify
+
+ROOT = Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/enemy-of-my-enemy')
+SOURCE = Path('/tmp/d1-story-av-20261022/enemy-of-my-enemy/source')
+OLD = Path('/home/nickgregory/d1-enemy-my-enemy-static-20261012-dread/tags-final')
+COMPLETE = Path('/home/nickgregory/d1-presentation-pass-20261017/presentation_assets/complete-v2/tags')
+graph = json.loads((ROOT/'source-encounter-graph-current.json').read_text())
+bundle = json.loads((ROOT/'qualified-source-audio.json').read_text())
+requested = set()
+
+def raw(tag):
+    requested.add(tag)
+    paths = [p for root in [ROOT/'source-tags', OLD, COMPLETE] for p in root.glob(tag+'_*')]
+    assert paths, tag
+    blob = paths[0].read_bytes()
+    return dict(tag=tag, sha256=hashlib.sha256(blob).hexdigest(), raw_hex=blob.hex())
+
+triggers = []
+select = {'c4a08a41': {56,61,63,64,65,66,67}, '1c988963': {15,16,17,18}, '14d44d70': {96}}
+seen = set()
+for c in graph['controllers']:
+    key = (c['key'], c['variant'], c['index'])
+    if key in seen or c['variant'] != 29 or c['index'] not in select.get(c['key'], set()):
+        continue
+    seen.add(key)
+    row = raw(c['config_tag'])
+    offset = c['descriptor_offset']+0x6c
+    blob = bytes.fromhex(row['raw_hex'])
+    row.update(registry=c['key'], index=c['index'], name=c['name'], volume_reference_offset=offset,
+               target_registry=blob[offset:offset+4].hex(), target_family=blob[offset+4], target_index=int.from_bytes(blob[offset+6:offset+8], 'big'))
+    triggers.append(row)
+sequences = []
+selected = {0,1,2,4,6,7,8,11,12,13,14,15,17,18,19,21,22,23,24}
+for c in bundle['controllers']:
+    if c['registry'] != '9368148a' or c['index'] not in selected:
+        continue
+    source = c['source_definitions'][0]
+    definition = source['sequence_definition']
+    row = raw(source['config_tag'])
+    requested.add(c['sequence_resource'])
+    row.update(registry=c['registry'], index=c['index'], name=c['name'], sequence=c['sequence_resource'],
+               resource_offset=source['descriptor_offset']+0x44, duration=definition['duration'],
+               events=[component.get('events') for component in c['components'] if component.get('events')])
+    sequences.append(row)
+names = {'sq_cabal_initial_center','sq_cabal_initial_left','sq_cabal_initial_right','sq_hive_initial_center_left',
+         'sq_hive_initial_center_right','sq_cabal_miniboss','sq_cabal_advance_fodder_left','sq_cabal_advance_fodder_right',
+         '_sq_front_room_floor_fodder','_sq_final_room_terminal_core','_sq_front_room_nook_fodder',
+         '_sq_mid_room_under_catwalk_fodder','_sq_mid_room_catwalk_legionary','_sq_final_room_terminal_psions',
+         '_sq_rocksteady_fodder_front','_sq_rocksteady_fodder_rear','_sq_hive_range_vs_rocksteady_a','_sq_hive_range_vs_rocksteady_b',
+         '_sq_hive_portal_thrall_bot','_sq_hive_portal_thrall_mid','_sq_hive_portal_thrall_top',
+         '_sq_hive_boss_fodder_taken_thrall_1','_sq_hive_boss_fodder_taken_thrall_2','_sq_echo'}
+squads = []
+for c in graph['controllers']:
+    if c['variant'] == 1 and c['name'] in names and c.get('squad_definition'):
+        definition = graph['definitions'][c['squad_definition']]
+        row = raw(c['squad_definition'])
+        row.update(registry=c['key'], index=c['index'], name=c['name'], members=definition['members'], placements=definition['placement_sources'])
+        squads.append(row)
+performance = next(c for c in graph['controllers'] if c['variant'] == 40)
+performance_raw = raw(performance['config_tag'])
+performance_raw.update(registry=performance['key'], index=performance['index'], bound_resource=performance['bound_resource'], bound_offset=performance['descriptor_offset']+0x44)
+fixture = dict(format_version=1, music=json.loads((ROOT/'f11-controller-proposal.json').read_text()),
+               raw_music=raw('812762e8'), triggers=triggers, sequences=sequences, squads=squads, performance=performance_raw,
+               limits=['Installed identity and geometry; activation/count/route reconstruction is separately qualified.',
+                       'Ta’aun F40 task/state admission is not recovered and no task is invented.'])
+def redact(value):
+    if isinstance(value, dict):
+        return {k:redact(v) for k,v in value.items() if k != 'text'}
+    if isinstance(value, list):
+        return [redact(v) for v in value]
+    return value
+fixture = redact(fixture)
+(SOURCE/'v2/internal/bap/testdata/enemy-of-my-enemy-av-source.json').write_text(json.dumps(fixture,indent=2)+'\n')
+(ROOT/'source-final-request.json').write_text(json.dumps(sorted(requested),indent=2)+'\n')
+proof = verify(Path('/home/nickgregory/d1-nexus-population-20261016/packages'), sorted(requested))
+(ROOT/'source-final-integrity.json').write_text(json.dumps(proof,indent=2)+'\n')
+assert not proof['issues']
+print('raw fixture',len(triggers),'triggers',len(sequences),'sequences',len(squads),'squads',len(requested),'tags')

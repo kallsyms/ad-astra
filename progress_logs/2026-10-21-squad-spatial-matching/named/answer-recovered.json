@@ -1,0 +1,79 @@
+{
+  "matches": [
+    {
+      "observation_window": "Initial encounter: enemies visible by 541\u2013542; fighting through 560. Further contacts at 566\u2013578 may be survivors or another arrival. Earliest creation and last prior death before 541 are unknown. Latest apparent kill before the first hatch episode is the Psion engagement at 576\u2013578, with reward feedback at 579; whole-group clear is unknown.",
+      "native_candidates": [
+        "sq_wave_1_a (db9e22b4:1:7)",
+        "sq_wave_1_b (db9e22b4:1:12)"
+      ],
+      "spatial_evidence": "Contacts occupy ramps, pillar-side lower ground and equipment platforms (541\u2013558). Both candidates have distributed WORLD points, unlike the clustered wave2/3 regions. No point-to-image correspondence is validated.",
+      "composition_evidence": "Legionary labels at 542/558 and Psion at 548 support the Psion/leg alternatives shared by both definitions. Psion and leg template labels derive from native fixed actor names, not independently recovered class metadata.",
+      "counterevidence": "Neither visible order nor numbers distinguish the two squads. The 566\u2013578 contacts cannot be declared a separate authored wave. Other squads or placement overrides remain possible; member arrays do not establish population.",
+      "confidence": "Moderate for the wave1 candidate family; low for a specific controller or division into arrival groups."
+    },
+    {
+      "observation_window": "First hatch episode: closed leaf visible at 568/574; open aperture and emerging/airborne contacts at 590\u2013592, followed by Psion at 595 and Centurion at 600. Opening occurs during incompletely observed intervening views. Last apparent preceding death: 576\u2013578, feedback 579. Creation may precede visibility. Legionary at 604 and contact killed around 616\u2013618 may be residual members; clear remains unknown.",
+      "native_candidates": [
+        "Primary hypothesis: sq_wave_2_a (db9e22b4:1:13) plus sq_wave_2_b (db9e22b4:1:14)",
+        "Alternative: sq_wave_3_a (db9e22b4:1:15) plus sq_wave_3_b (db9e22b4:1:16), or unlisted sources"
+      ],
+      "spatial_evidence": "Red circular entrance, approach ramp, cover and adjacent blue pipe bank appear across 590\u2013603. wave2-near offers a possible rock/rim/ramp relationship, but its aperture is peripheral and partly occluded; wave2-front is dominated by obstructing rock. Region identity is tentative.",
+      "composition_evidence": "Psion, Centurion and Legionary observations fit wave2_a's 80d1389d/80d130dc and wave2_b's 80d138f4-or-80d1333e plus 80d130dc. Only 80d138f4 has the supplied centurion name-hash support; 80d1333e is unlabeled.",
+      "counterevidence": "wave3_b also permits a centurion-name-hash template, leg and Psion. No actor provenance connects the 604/616 contacts to this hatch. Neither render registers the doorway and neighboring landmarks together.",
+      "confidence": "Moderate that this is an arrival episode; low-to-moderate for wave2 over wave3."
+    },
+    {
+      "observation_window": "Second hatch episode: leaf visible at 626, contact discernible near the opening at 627, open occupied aperture at 628; several contacts emerge/jump at 629\u2013630. Last apparent preceding death: contact shot at 616\u2013617, reward feedback 618. Whole-group clear and earliest creation remain unknown. Fighting through 675 need not represent additional arrivals.",
+      "native_candidates": [
+        "Primary hypothesis: sq_wave_3_a (db9e22b4:1:15) plus sq_wave_3_b (db9e22b4:1:16)",
+        "Alternative: sq_wave_2_a (db9e22b4:1:13) plus sq_wave_2_b (db9e22b4:1:14), or unlisted sources"
+      ],
+      "spatial_evidence": "Rock bounds the left approach; red wall/equipment flank the right (626\u2013631). A tall white pillar and nearby silver cabinets locate subsequent combat (635\u2013642). wave3-near/front show a full circular rim and straight inset walkway, compatible with this portal family, without validated surrounding correspondences.",
+      "composition_evidence": "Centurion label at 630, Legionary at 636 and Phalanx at 642 suggest a broader mixture. wave3_b supplies 80d0bf9b-or-80d0bf1f, 80d1389d and 80d130dc; wave3_a supplies 80d1389e and 80d1389d. Calling 80d1389e a Phalanx would be an unsupported identification; 80d0bf1f is also unlabeled.",
+      "counterevidence": "A Phalanx silhouette/label does not decode 80d1389e. The second group's apparent mixture could include survivors. Contacts at 644\u2013675 have no demonstrated fresh creation or separate entrance event. sq_miniboss (db9e22b4:1:17), sq_miniboss_backup (db9e22b4:1:18) and sq_miniboss_backup2 (db9e22b4:1:19) lack a specific visual/provenance match; their names alone cannot assign them here.",
+      "confidence": "Moderate for a second emergence episode; low-to-moderate for wave3 identity."
+    }
+  ],
+  "portal_comparison": {
+    "assessment": "different",
+    "confidence": "Moderate; provisional, not geometrically solved.",
+    "evidence": "First episode is viewed with raised red ramp/cover and the blue pipe bank to its side (590\u2013603). Second is approached past gray circular-faced equipment, with close left rock and a white pillar on the right side of the combat route (626\u2013636). These favor different entrances over circular-door resemblance alone. Camera movement, occlusion and repeated props prevent certainty; the pillar's exact relation to each rim is not continuously tracked. The close circular fixture at 584\u2013586 is insufficient to identify either troop portal."
+  },
+  "camera_review": {
+    "pose": "All supplied poses remain proposals: wave2-near eye [48,-137,65.5], yaw -111.45, pitch -0.95; wave2-front [42,-145,65], yaw -104.04, pitch 0; wave3-near [85,-101,62], yaw 31.61, pitch -1.88; wave3-front [95,-94,61], yaw 29.36, pitch 0. All use roll 0 and vertical FOV 55. Player XYZ is unknown.",
+    "anchors": "Candidate static anchors: rim contour/threshold, adjoining rock edges, ramp junctions and pillar base; compare gameplay below the external 26px strip.",
+    "mismatches": "wave2-front is rock-blocked; wave2-near lacks a full comparable opening. wave3 proposals supply generic rim/walkway compatibility, but do not align pillar, equipment and rock across multiple views. Missing dynamic leaves explain absent shutters, not every static mismatch. No refined renders attempted.",
+    "accepted_registration": false
+  },
+  "causal_hypotheses": [
+    {
+      "effect": "Initial combat activation by 541\u2013542",
+      "candidate_causes": [
+        "Proximity/arming on entry",
+        "Earlier mission event",
+        "Already active enemies becoming visible"
+      ],
+      "timing_evidence": "Objective appears by 531; first visible enemies follow camera movement at 541.",
+      "unresolved_alternatives": "No prior-clear or timer origin is observed; objective display is not a recovered spawn predicate.",
+      "discriminating_check": "Trace incoming activation dependencies for db9e22b4:1:7 and db9e22b4:1:12."
+    },
+    {
+      "effect": "First and second hatch-associated arrivals",
+      "candidate_causes": [
+        "Prior full clear",
+        "Partial kill threshold",
+        "Fixed timer after encounter arming",
+        "Player proximity/arming",
+        "Door locally opening for units already approaching"
+      ],
+      "timing_evidence": "Apparent prior kills at 578 and 617 precede emergence at 590\u2013592 and 627\u2013628. Player movement and off-camera intervals confound both sequences. These are visibility intervals, not measured spawn delays.",
+      "unresolved_alternatives": "Reward feedback proves neither squad membership nor full clear. A common progression gate is plausible, but thresholds and timers remain equally untested; door opening may follow creation.",
+      "discriminating_check": "Recover activation inputs for db9e22b4:1:13/:14/:15/:16, expanded as controllers db9e22b4:1:13, db9e22b4:1:14, db9e22b4:1:15 and db9e22b4:1:16: look for alive-count tests, threshold operands, timer starts and spatial-volume references. Independently identify the door controller and its unit-approach dependencies."
+    }
+  ],
+  "next_steps": [
+    "Validate multiple static correspondences spanning rim, rock and pillar/ramp before assigning either portal a WORLD region or estimating player XYZ.",
+    "If further observations become available, retain one known survivor while watching both entrances; separately vary waiting time and player approach. Observe unit creation behind the hatch separately from leaf motion. These distinguish clear, threshold, timer and proximity explanations.",
+    "Keep sq_exit_a (db9e22b4:1:20) and sq_exit_b (db9e22b4:1:21) unassigned: no demonstrated exit-region correspondence or distinct exit arrival occurs here."
+  ]
+}

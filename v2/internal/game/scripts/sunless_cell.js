@@ -25,6 +25,50 @@
         ctx.emit("objective.activate", {id:id});
     }
     function encounter(id) { ctx.emit("encounter.activate", {id:id}); }
+    function recoverUnavailableDarkblade() {
+        if (swordQuest || ctx.state.completed || ctx.state.scene !== "crypts" || ctx.state.phase !== "darkblade") return;
+        // A missing independent terminal must not strand this required life.
+        // Consume passive published proof before observation reset clears it;
+        // held feedback deliberately need not have updated the active actor.
+        // The old qualified receipt remains a persisted-journal fallback.
+        var proof = common.unavailableActorRecovery(ctx.state, "darkblade", ctx.state.darkbladeRecovery,
+            ctx.state.darkbladeRetiredProof);
+        if (proof) {
+            ctx.state.darkbladeRecovery = {generation:proof.generation, scene:proof.scene, epoch:proof.epoch, issued:true};
+            encounter("recover_darkblade");
+        }
+    }
+    function stopMusic() {
+        if (swordQuest) return;
+        ctx.state.musicMode = "stop";
+        encounter("music/stop");
+    }
+    function updateMusic(restore) {
+        if (swordQuest) return;
+        // A classified proposal may still be cancelled by resurrection. Keep
+        // the descriptor selected until the checkpoint retry is committed.
+        if (common.pendingCohortCheckpoint(ctx.state)) return;
+        var mode = "stop";
+        // The mission's F11 descriptor owns these playlist transitions. The
+        // gameplay anchors are reconstructed from source and both recordings.
+        if (ctx.state.completed) {
+            if (ctx.state.musicVictoryEarned) mode = "victory";
+        }
+        else if (!ctx.state.interrupted) {
+            if (ctx.state.scene === "crypts" && ctx.state.phase === "darkblade") mode = "boss";
+            else if (ctx.state.scene === "crypts" && ctx.state.phase === "cell_intro") mode = "combat";
+            else if (ctx.state.scene === "asylum" && ctx.state.phase === "defense") {
+                mode = ctx.state.wave === waves.length ? "defense-final" : "combat";
+            } else if (!ctx.state.fountsComplete &&
+                (ctx.state.scene === "mausoleum" || ctx.state.scene === "founts") &&
+                (ctx.state.presentationArrivalPending || ctx.state.musicMode === "arrival")) mode = "arrival";
+        }
+        if (ctx.state.musicMode === mode && !restore) return;
+        // Every row uses the same descriptor. Reassert its complete F11 vector;
+        // do not close/restart it when changing a Switch or restoring authority.
+        ctx.state.musicMode = mode;
+        encounter("music/" + mode);
+    }
     function startFounts() {
         encounter("founts_reset");
         encounter("founts");
@@ -38,6 +82,7 @@
         ctx.state.runes = {};
         ctx.state.wave = 0;
         objective("runes", "runes");
+        updateMusic();
         encounter("runes_arm");
         encounter("asylum_guards");
         if (!ctx.state.asylumVisited) {
@@ -57,6 +102,8 @@
         encounter("asylum_guards");
     }
     function startCell() {
+        delete ctx.state.darkbladeRecovery;
+        delete ctx.state.darkbladeRetiredProof;
         ctx.state.bossAdds = 0;
         ctx.state.enraged = false;
         ctx.state.descended = false;
@@ -67,6 +114,7 @@
         encounter("cell_reset");
         if (swordQuest) encounter("wardens_reset");
         objective("cell_intro", "cell_intro");
+        updateMusic();
     }
     function reconcileWarden(index) {
         var name = wardens[index].name;
@@ -135,6 +183,8 @@
         creditSwordQuest();
         ctx.state.completed = true;
         ctx.state.phase = "mission_complete";
+        if (!swordQuest) ctx.state.musicVictoryEarned = true;
+        updateMusic();
         encounter("finished");
         ctx.emit("strike.quest.credit", {id:"sunless.complete"});
         present("complete");
@@ -148,6 +198,7 @@
         ctx.state.asylumComplete = false;
         ctx.state.asylumGuardClears = {};
         ctx.state.presentationArrivalPending = true;
+        if (!swordQuest) ctx.state.musicMode = "stop";
         objective("approach", "approach");
     });
     ctx.on("strike.scene.ready", function(event) {
@@ -168,6 +219,7 @@
                 encounter("shriekers");
             }
         }
+        updateMusic();
         if (ctx.state.presentationArrivalPending) {
             present("arrival");
             delete ctx.state.presentationArrivalPending;
@@ -189,6 +241,7 @@
         encounter("runes_complete");
         objective("defense", "defense");
         encounter("wave_1");
+        updateMusic();
     });
     ctx.on("strike.squad", function(event) {
         if (asylumGuards.indexOf(event.name) >= 0) {
@@ -237,23 +290,31 @@
         if (ctx.state.wave < waves.length) {
             ctx.state.wave++;
             encounter("wave_" + ctx.state.wave);
+            updateMusic();
         } else {
             ctx.state.asylumComplete = true;
             objective("travel", "crypts");
             encounter("asylum_open");
             encounter("after_door");
+            updateMusic();
         }
     });
     ctx.on("strike.trigger", function(event) {
         if (!common.accept(ctx.state, event) || ctx.state.scene !== "crypts" || !ctx.state.asylumComplete) return;
-        if (event.name === "bridge" && !ctx.state.bridgeVisited) {
+        if (event.name === "crypts-entry" && ctx.state.phase === "cell_intro") {
+            present("crypts-entry");
+        } else if (event.name === "bridge" && !ctx.state.bridgeVisited) {
             ctx.state.bridgeVisited = true;
             encounter("bridge");
+            // The authored client sequence owns its dialogue alternatives.
+            // This route boundary is reconstructed, not a speech timer.
+            if (ctx.state.phase === "cell_intro") present("crypts-banter");
         } else if (event.name === "descended" && ctx.state.phase === "cell_intro") {
             ctx.state.descended = true;
             present("cell");
             objective("darkblade", "darkblade");
             encounter("darkblade");
+            updateMusic();
         }
     });
     ctx.on("strike.actor", function(event) {
@@ -301,8 +362,30 @@
         common.observeKill(ctx.state, event);
         finish();
     });
+    ctx.on("strike.darkblade.recovery.acknowledged", function(event) {
+        if (swordQuest || !common.accept(ctx.state, event)) return;
+        var request = ctx.state.darkbladeRecovery;
+        var actor = ctx.state.actors.darkblade;
+        if (request && request.epoch === ctx.state.sceneEpoch && actor &&
+            Number.isInteger(event.generation) && event.generation > 0 && event.generation !== request.generation &&
+            actor.generation === event.generation && actor.authorityGeneration === event.generation &&
+            actor.sequence === event.sequence) delete ctx.state.darkbladeRecovery;
+    });
+    ctx.on("strike.darkblade.retirement-qualified", function(event) {
+        if (swordQuest || !common.accept(ctx.state, event) || ctx.state.phase !== "darkblade") return;
+        var actor = ctx.state.actors.darkblade;
+        if (actor && actor.generation === event.generation && actor.authorityGeneration === event.generation &&
+            actor.sequence === event.sequence && actor.retired === true && actor.bodyVitality === 0)
+            ctx.state.darkbladeRetiredProof = {generation:event.generation, sequence:event.sequence,
+                epoch:ctx.state.sceneEpoch, observationEpoch:ctx.state.observationEpoch};
+    });
     ctx.on("strike.observation.restarted", function() {
-        if (ctx.state.ready) common.restartObservations(ctx.state);
+        if (ctx.state.ready) {
+            recoverUnavailableDarkblade();
+            delete ctx.state.darkbladeRetiredProof;
+            common.restartObservations(ctx.state);
+            updateMusic(true);
+        }
     });
     ctx.on("strike.checkpoint.retry", function(event) {
         // The shared checkpoint handshake publishes only scene and the next
@@ -310,6 +393,9 @@
         if (!ctx.state.ready || ctx.state.completed || !ctx.state.interrupted ||
             event.scene !== MissionCommon.checkpointScene(ctx.state) || event.epoch !== ctx.state.sceneEpoch + 1) return;
         if (!MissionCommon.beginCheckpointRetry(ctx.state, event)) return;
+        // Release the old attempt before reconstruction. In particular, an
+        // already-consumed finite arrival bed cannot become a fresh intro.
+        stopMusic();
         common.retry(ctx.state);
         ctx.state.sceneEpoch = event.epoch;
         if (ctx.state.scene === "founts") {
@@ -322,12 +408,16 @@
             }
             else restoreCompletedAsylum();
         } else if (ctx.state.scene === "crypts" && ctx.state.asylumComplete) startCell();
+        updateMusic();
     });
     ctx.on("combat.report", function(event) {
         if (!ctx.state.ready || ctx.state.completed) return;
         if (MissionCommon.isCheckpointWipe(event) &&
             (MissionCommon.checkpointScene(ctx.state, event) === "founts" || MissionCommon.checkpointScene(ctx.state, event) === "asylum" ||
-             MissionCommon.checkpointScene(ctx.state, event) === "crypts")) MissionCommon.interruptCheckpoint(ctx.state, event);
+             MissionCommon.checkpointScene(ctx.state, event) === "crypts")) {
+            if (MissionCommon.interruptCheckpoint(ctx.state, event) &&
+                (event.checkpointWipe !== true || !ctx.state.checkpointTarget)) stopMusic();
+        }
         if (MissionCommon.accountCombat(ctx.state, event, MissionCommon.strikeCombat))
             MissionCommon.emitCombat(ctx, event, MissionCommon.strikeCombat);
     });
@@ -336,13 +426,16 @@
             if (event.scene === MissionCommon.checkpointScene(ctx.state) && event.epoch === ctx.state.sceneEpoch) {
                 MissionCommon.finishCheckpointCancellation(ctx.state, event);
                 ctx.state.interrupted = false;
+                updateMusic();
             }
             return;
         }
         if (event.scene === MissionCommon.checkpointScene(ctx.state) && event.epoch === ctx.state.sceneEpoch && ctx.state.interrupted) {
             MissionCommon.finishCheckpointCancellation(ctx.state, event);
             ctx.state.interrupted = false;
+            recoverUnavailableDarkblade();
             common.restartObservations(ctx.state);
+            updateMusic();
         }
     });
     ctx.on("mission.countdown.elapsed", function() {

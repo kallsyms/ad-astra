@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+"""Export complete authored F11 rows, preserving non-null predicates.
+
+Usage: PYTHONPATH=/path/to/repo/tools python3 export-f11-config.py.txt \
+  --config /path/to/812a768c_ref-80800861_type-10_subtype-00.bin \
+  --catalog coming-war --registry 1702136e --index 16 --name music --out row.json
+The input must be separately block-verified. No eligibility/trigger is inferred.
+"""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import package_component_graph as component
+import package_sensor_catalog as package
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--config', type=Path, required=True)
+parser.add_argument('--catalog', required=True)
+parser.add_argument('--registry', required=True)
+parser.add_argument('--index', type=int, required=True)
+parser.add_argument('--name', required=True)
+parser.add_argument('--out', type=Path, required=True)
+args = parser.parse_args()
+blob = args.config.read_bytes()
+layout = component.layout(blob)
+base = layout['definition']['offset']
+assert layout['definition']['schema'] == '8080307e'
+assert layout['runtime']['schema'] == '808031e2'
+assert layout['initial_state'] is None
+bindings = package.descriptors(blob, int(args.config.name[:8],16), {(args.registry,11,args.index)})
+assert len(bindings) == 1 and bindings[0]['auth_schema'] == '80803116'
+parameters = package.array(blob, base + 0x44, 0x808030c9, 12)
+actions = package.array(blob, base + 0x4c, 0x80803184, 12)
+assert 1 <= len(parameters) <= 3
+cursor = 0
+rows = []
+for parameter_index, offset in enumerate(parameters):
+    choices = package.array(blob, offset + 4, 0x80803180, 12)
+    assert 1 <= len(choices) <= 32
+    choices_out = []
+    for index, choice in enumerate(choices):
+        action = actions[cursor]
+        packed = package.word(blob,choice+8)
+        choices_out.append(dict(index=index, mask_bit=1 << index,
+            value_hash=f'{package.word(blob,choice):08x}',
+            predicate_reference=dict(key=f'{package.word(blob,choice+4):08x}', packed=f'{packed:08x}'),
+            predicate_sensor=dict(registry=f'{package.word(blob,choice+4):08x}', family=packed>>24, index=packed&0xffff),
+            switch_group=f'{package.word(blob,action+4):08x}', switch_value=f'{package.word(blob,action+8):08x}',
+            descriptor=f'{package.word(blob,action):08x}', choice_offset=choice, action_offset=action))
+        cursor += 1
+    rows.append(dict(index=parameter_index, name_hash=f'{package.word(blob,offset):08x}',
+        declared_mask=(1 << len(choices))-1, choices=choices_out))
+assert cursor == len(actions)
+row = dict(catalog=args.catalog, registry=args.registry, family=11, index=args.index, name=args.name,
+    config_tag=args.config.name[:8], config_sha256=hashlib.sha256(blob).hexdigest(), config_bytes=len(blob),
+    definition_schema='8080307e', runtime_schema='808031e2', authority_schema='80803116', parameters=rows,
+    source_initial_state_view=None, native_initial_arguments=[0],
+    native_initial_basis='Shared native constructor contract; no serialized initial_state view. Preserve complete argument vectors.',
+    source_layout=layout, source_active_flags=dict(offset=base+0x54,value=package.word(blob,base+0x54)),
+    source_state_group=f'{package.word(blob,base+0x58):08x}', source_active_state=f'{package.word(blob,base+0x5c):08x}')
+args.out.write_text(json.dumps(row,indent=2)+'\n')
+print(args.out)

@@ -108,25 +108,70 @@
 };
     function effect(id) { ctx.emit("encounter.activate", {id: id}); }
     function objective(id) { ctx.emit("objective.activate", {id: id}); }
+    function speech(name) {
+        if (ctx.state.presentationFresh === true) common.presentation(ctx, name);
+    }
+    function music(owner, mask, refresh) {
+        if (!refresh && ctx.state.musicOwner === owner && ctx.state.musicMask === mask) return;
+        ctx.state.musicOwner = owner;
+        ctx.state.musicMask = mask;
+        effect("music/" + owner + (owner === "lower" ? "/" + mask : ""));
+    }
+    function refreshMusic() {
+        if (ctx.state.interrupted || !ctx.state.scene || ctx.state.completed) return;
+        if (ctx.state.movieRequested && !ctx.state.movieRetired) music("stop", 0);
+        else if (ctx.state.scene === "lower" && ctx.state.movieRetired) {
+            var mask = !ctx.state.bossReached ? 1 : !ctx.state.clearedActors["progeny-a"] ? 2 :
+                !ctx.state.clearedActors["progeny-b"] ? 4 : 8;
+            music("lower", mask, true);
+        } else if (["valley", "catacombs", "upper", "lower"].indexOf(ctx.state.scene) >= 0) {
+            // The native allowed-choice predicates cover Valley, the whole
+            // Garden and its overlapping Upper regions. They choose the
+            // highest eligible bit; these are not an ordinal wave counter.
+            music("garden", 15, true);
+        } else if (ctx.state.musicOwner !== "intro" || ctx.state.scene !== "barrens") music("stop", 0);
+        // Only fresh landing emits the finite intro. A constructor refresh
+        // without retained authority must not manufacture a new intro age.
+    }
     function cleared(stage) {
         return requiredGroups[stage].every(function(name) { return ctx.state.clearedGroups[name] === true; });
     }
-    function choose(phase, encounter, target, force) {
+    function rememberRetiredRequiredActor() {
+        var name = ctx.state.phase;
+        if (["cyclops", "hydra", "progeny-a", "progeny-b", "progeny-c"].indexOf(name) < 0 ||
+            ctx.state.clearedActors[name] === true) return;
+        var actor = ctx.state.actors[name];
+        if (!actor || !Number.isInteger(actor.generation) || actor.generation <= 0 ||
+            actor.generation !== actor.authorityGeneration || actor.retired !== true || actor.bodyVitality !== 0) return;
+        // A retired getter without the independent terminal earns no death.
+        // Once its proof is invalidated, retaining that unavailable lifetime
+        // cannot recover completion. Refight only this explicitly retired actor.
+        if (!ctx.state.actorRecoveryPending) ctx.state.actorRecoveryPending = {};
+        ctx.state.actorRecoveryPending[name] = true;
+    }
+    function choose(phase, encounter, target, force, restart) {
         if (!force && ctx.state.phase === phase) {
             effect("refresh");
             return;
         }
         ctx.state.phase = phase;
-        effect(encounter);
+        effect((restart ? "restart/" : "resume/") + encounter);
+        if (ctx.state.actorRecoveryPending && ctx.state.actorRecoveryPending[encounter]) {
+            if (!restart) effect("recover-actor/" + encounter);
+            // The durable emitted command owns delivery/frozen retries after
+            // this scheduling point; a duplicate scene refresh cannot restart it.
+            delete ctx.state.actorRecoveryPending[encounter];
+        }
         objective(target);
     }
-    function restore(force) {
-        function project(phase, encounter, target) { choose(phase, encounter, target, force); }
+    function restore(force, restart) {
+        function project(phase, encounter, target) { choose(phase, encounter, target, force, restart); }
         if (ctx.state.movieRequested && !ctx.state.movieRetired) {
             // The existing movie lifecycle owns load, Ready/Started, retirement
             // and actual return. A scene notification cannot substitute for it.
             ctx.state.phase = "heart-cinematic";
             effect("refresh");
+            refreshMusic();
             return;
         }
         if (ctx.state.scene === "valley" && !ctx.state.gateEntered) {
@@ -156,6 +201,7 @@
                 !ctx.state.hydraDefeated ? "upper" : "lower";
             project("travel", "travel", target);
         }
+        refreshMusic();
     }
     ctx.on("activity.created", function() {
         common.initialize(ctx.state);
@@ -165,6 +211,10 @@
             "movieRequested", "movieRetired", "worshippersCleared", "bossReached"].forEach(function(name) { ctx.state[name] = false; });
         ctx.state.clearedGroups = {};
         ctx.state.clearedActors = {};
+        ctx.state.presentationFresh = true;
+        ctx.state.presentationArrivalPending = true;
+        ctx.state.musicOwner = "stop";
+        ctx.state.musicMask = 0;
     });
     ctx.on("activity.ready", function() {
         if (ctx.state.phase === "loading") choose("valley", "travel", "valley");
@@ -173,13 +223,32 @@
         if (ctx.state.completed || event.epoch !== ctx.state.sceneEpoch || event.observationEpoch !== ctx.state.observationEpoch) return;
         if (event.id === ctx.state.scene && !ctx.state.needsRestore) return;
         if (ctx.state.needsRestore && event.id === ctx.state.sceneToRestore) ctx.state.scene = event.id;
-        else common.enterScene(ctx.state, event.id);
+        else {
+            rememberRetiredRequiredActor();
+            common.enterScene(ctx.state, event.id);
+        }
         ctx.state.needsRestore = false;
         ctx.state.sceneToRestore = "";
+        if (ctx.state.presentationArrivalPending === true) {
+            ctx.state.presentationArrivalPending = false;
+            if (event.id === "barrens") {
+                speech("seq_dialog_plains_intro");
+                music("intro", 0);
+            }
+        }
+        if (event.id === "valley" && !ctx.state.valleyReached && !ctx.state.gateEntered) {
+            speech("seq_dialog_checkpoint_valley_transition");
+        }
         restore(true);
     });
     ctx.on("strike.trigger", function(event) {
         if (!common.accept(ctx.state, event)) return;
+        if (ctx.state.scene === "lower" && event.name === "narrative-spire" && ctx.state.lowerReached &&
+            (ctx.state.westScanned || ctx.state.eastScanned) && !ctx.state.confluxScanned && !ctx.state.interrupted) {
+            speech("seq_dialog_lowergarden_spire");
+            effect("refresh");
+            return;
+        }
         var field = "";
         if (ctx.state.scene === "valley") {
             if (event.name === "valley" && !ctx.state.gateEntered) field = "valleyReached";
@@ -194,6 +263,8 @@
             else if (event.name === "heart" && ctx.state.confluxScanned && !ctx.state.movieRequested) {
                 ctx.state.movieRequested = true;
                 ctx.state.phase = "heart-cinematic";
+                speech("seq_dialog_lowergarden_door_open");
+                music("stop", 0);
                 effect("refresh");
                 ctx.emit("cinematic.activate", {id: "heart"});
                 return;
@@ -203,8 +274,11 @@
         }
         if (field && !ctx.state[field]) {
             ctx.state[field] = true;
-            if (field === "gateEntered") AuthoredStrikeCommon.presentation(ctx, "seq_dialog_valley_teleport");
-            else if (field === "catacombsReached") AuthoredStrikeCommon.presentation(ctx, "seq_dialog_catacombs_wander");
+            if (field === "gateEntered") speech("seq_dialog_catacombs_wander");
+            else if (field === "upperReached") speech("seq_dialog_uppergarden_ledge");
+            else if (field === "pitReached") speech("seq_dialog_uppergarden_kill");
+            else if (field === "lowerReached") speech("seq_dialog_lowergarden_arena");
+            else if (field === "bossReached") speech("seq_dialog_lowergarden_kill");
             restore();
         }
     });
@@ -234,7 +308,10 @@
         if (!stage || groups[stage].indexOf(event.name) < 0 || !common.observeSquad(ctx, event)) return;
         ctx.state.clearedGroups[event.name] = true;
         if (!requiredGroups[stage] || !cleared(stage)) return;
-        if (stage === "gate") ctx.state.gateGuardsCleared = true;
+        if (stage === "gate") {
+            ctx.state.gateGuardsCleared = true;
+            speech("seq_dialog_valley_teleport");
+        }
         else ctx.state.worshippersCleared = true;
         restore();
     });
@@ -245,6 +322,8 @@
         else common.observeActor(ctx.state, event);
         if (!common.actorDead(ctx.state, event.name) || ctx.state.clearedActors[event.name]) return;
         ctx.state.clearedActors[event.name] = true;
+        if (ctx.state.actorRecoveryPending) delete ctx.state.actorRecoveryPending[event.name];
+        if (event.name === "progeny-a") speech("seq_dialog_lowergarden_kill_progress");
         if (event.name === "cyclops") ctx.state.cyclopsDefeated = true;
         else if (event.name === "hydra") {
             ctx.state.hydraDefeated = true;
@@ -253,6 +332,9 @@
         else if (event.name === "progeny-c") {
             ctx.state.completed = true;
             ctx.state.phase = "mission_complete";
+            // The authored finite victory branch is a source-backed inferred
+            // trigger; no recording fingerprint proves its exact activation.
+            music("lower", 16);
             effect("finished");
             ctx.emit("activity.complete", {id: "black-garden"});
             ctx.emit("strike.quest.credit", {id: "black-garden.complete"});
@@ -263,6 +345,7 @@
     ctx.on("strike.actor", function(event) { actor(event, false); });
     ctx.on("strike.actor.killed", function(event) { actor(event, true); });
     ctx.on("strike.observation.restarted", function() {
+        rememberRetiredRequiredActor();
         common.restartObservations(ctx.state);
         ctx.state.needsRestore = true;
         ctx.state.sceneToRestore = ctx.state.scene;
@@ -271,20 +354,25 @@
     ctx.on("combat.report", function(event) {
         if (ctx.state.completed) return;
         if (MissionCommon.accountCombat(ctx.state, event, MissionCommon.strikeCombat)) MissionCommon.emitCombat(ctx, event, MissionCommon.strikeCombat);
-        if (MissionCommon.isCheckpointWipe(event) && ["upper", "lower"].indexOf(MissionCommon.checkpointScene(ctx.state, event)) >= 0) MissionCommon.interruptCheckpoint(ctx.state, event);
+        if (MissionCommon.isCheckpointWipe(event) && ["upper", "lower"].indexOf(MissionCommon.checkpointScene(ctx.state, event)) >= 0 &&
+            MissionCommon.interruptCheckpoint(ctx.state, event) && event.checkpointWipe === undefined) effect("music/stop");
     });
     ctx.on("strike.checkpoint.retry", function(event) {
         if (!ctx.state.interrupted || ctx.state.completed || event.scene !== MissionCommon.checkpointScene(ctx.state) || event.epoch !== ctx.state.sceneEpoch + 1) return;
         if (!MissionCommon.beginCheckpointRetry(ctx.state, event)) return;
+        effect("music/stop");
         common.retry(ctx.state);
-        restore(true);
+        restore(true, true);
     });
     ctx.on("player.respawned", function(event) {
         if (!ctx.state.interrupted || event.scene !== MissionCommon.checkpointScene(ctx.state) || event.epoch !== ctx.state.sceneEpoch) return;
         MissionCommon.finishCheckpointCancellation(ctx.state, event);
         ctx.state.interrupted = false;
-        if (event.checkpointCancelled === true) return;
+        if (event.checkpointCancelled === true) { refreshMusic(); return; }
+        rememberRetiredRequiredActor();
         common.restartObservations(ctx.state);
+        if (ctx.state.actorRecoveryPending && ctx.state.actorRecoveryPending[ctx.state.phase]) restore(true);
+        else refreshMusic();
     });
     ctx.on("mission.countdown.elapsed", function() {
         if (!ctx.state.completed || ctx.state.phase === "postgame") return;

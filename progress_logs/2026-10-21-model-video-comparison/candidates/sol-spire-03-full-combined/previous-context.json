@@ -1,0 +1,232 @@
+{
+  "evidence_status": "Previous chunk model output, not independently verified ground truth. Re-evaluate inferred map IDs and causal explanations against current imagery.",
+  "last_location": {
+    "time_seconds": 309,
+    "region": "Firebase Rubicon",
+    "map_bubble": 20,
+    "visible_landmarks": [
+      "Raised metal platform beneath a large dark rock overhang",
+      "Upright metal structures beside the targeted actor",
+      "Jagged tan rock outcrops bordering the platform",
+      "Sandy foreground and nearby equipment housings"
+    ],
+    "player_xyz": null,
+    "uncertainty": [
+      "Firebase Rubicon/map 20 remains a region-level continuity inference, not a measured camera-to-atlas match.",
+      "The final platform and overhang have no uniquely identified supplied feature.",
+      "The player is firing at the final sample; the target's outcome and subsequent progression are unseen."
+    ]
+  },
+  "recent_events": [
+    {
+      "id": "e32",
+      "start_seconds": 289,
+      "end_seconds": 290,
+      "kind": "environment",
+      "description": "The player reloads to 24 rounds. A Grimoire progress notice identifies Pulse Rifles kills, Rank I.",
+      "evidence_frames": [
+        289,
+        290
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The notice reflects accumulated progression; its exact triggering threshold is not supplied."
+      ]
+    },
+    {
+      "id": "e33",
+      "start_seconds": 291,
+      "end_seconds": 293,
+      "kind": "movement",
+      "description": "The player advances through grated and solid metal sections between low barriers and circular-faced machinery, then looks across another barrier toward an enemy near the opposite rocks.",
+      "evidence_frames": [
+        291,
+        292,
+        293
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "No objective update, door transition, or interaction is visible."
+      ]
+    },
+    {
+      "id": "e34",
+      "start_seconds": 294,
+      "end_seconds": 296,
+      "kind": "combat",
+      "description": "The player fires at the enemy partly exposed above the opposite barrier. Damage numbers and a bright blue-white impact obscure the target before the camera turns toward nearby machinery.",
+      "evidence_frames": [
+        294,
+        295,
+        296
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The target's final state is obscured; its disappearance from view alone does not prove death."
+      ]
+    },
+    {
+      "id": "e35",
+      "start_seconds": 297,
+      "end_seconds": 298,
+      "kind": "combat",
+      "description": "The player sights a close Psion beside a circular-faced equipment block and fires a burst. Damage numbers appear, the target drops out of its upright position, and a +36 increment is visible.",
+      "evidence_frames": [
+        297,
+        298
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The combined increment does not establish the number or identities of credited kills."
+      ]
+    },
+    {
+      "id": "e36",
+      "start_seconds": 299,
+      "end_seconds": 302,
+      "kind": "movement",
+      "description": "While reloading, the player moves between large equipment housings, follows the metal floor past canisters and fallen actors, and rounds two upright blocks with circular faces.",
+      "evidence_frames": [
+        299,
+        300,
+        301,
+        302
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e37",
+      "start_seconds": 303,
+      "end_seconds": 304,
+      "kind": "combat",
+      "description": "A Psion is visible in the sandy passage beside the rock wall and equipment block. The player fires first from the hip and then through the sight, reducing its health.",
+      "evidence_frames": [
+        303,
+        304
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Muzzle flash obscures the final hit; a subsequent +16 increment supports an apparent defeat without showing its complete animation."
+      ]
+    },
+    {
+      "id": "e38",
+      "start_seconds": 305,
+      "end_seconds": 308,
+      "kind": "movement",
+      "description": "The player reloads, pivots across the equipment area, and faces a raised metal platform under a large dark rock overhang. Another enemy is visible near the platform and upright structures.",
+      "evidence_frames": [
+        305,
+        306,
+        307,
+        308
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The enemy's activation and earlier movement are not visible."
+      ]
+    },
+    {
+      "id": "e39",
+      "start_seconds": 309,
+      "end_seconds": 309,
+      "kind": "combat",
+      "description": "The player aims and fires at the enemy near the raised platform under the overhang. Electrical-looking impacts and damage numbers are visible at the end of the supplied sequence.",
+      "evidence_frames": [
+        309
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The target's outcome and subsequent mission behavior are unseen."
+      ]
+    }
+  ],
+  "recent_movement": [
+    {
+      "start_seconds": 285,
+      "end_seconds": 293,
+      "description": "Aim upward along the right rock face at the higher platform, then move between low barriers and machinery across grated and solid metal sections. Finish looking across cover toward the opposite rocky side.",
+      "region": "Firebase Rubicon",
+      "map_bubble": 20,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        285,
+        287,
+        288,
+        289,
+        290,
+        291,
+        292,
+        293
+      ],
+      "uncertainty": [
+        "The static first-floor and second-floor squad names cannot establish which visible platform is intended."
+      ]
+    },
+    {
+      "start_seconds": 294,
+      "end_seconds": 302,
+      "description": "Fire across a low barrier, turn toward nearby circular-faced equipment, and engage a close Psion. Reload while threading between large housings and canisters, then round two upright equipment blocks toward the rock-side lane.",
+      "region": "Firebase Rubicon",
+      "map_bubble": 20,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        294,
+        296,
+        297,
+        298,
+        299,
+        300,
+        301,
+        302
+      ],
+      "uncertainty": [
+        "The equipment layout supports local visual continuity but no exact authored coordinate match."
+      ]
+    },
+    {
+      "start_seconds": 303,
+      "end_seconds": 309,
+      "description": "Fight a Psion in the sandy lane beside equipment and rocks, reload, and pivot toward a raised metal platform beneath a large dark rock overhang. Aim at the next enemy near upright structures on that platform.",
+      "region": "Firebase Rubicon",
+      "map_bubble": 20,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        303,
+        304,
+        305,
+        306,
+        307,
+        308,
+        309
+      ],
+      "uncertainty": [
+        "The dark overhang is a visible landmark, not an independently identified room or map boundary.",
+        "The final platform has no secure authored feature match."
+      ]
+    }
+  ],
+  "unresolved": [
+    "The supplied continuity's earlier Scablands actor assignments, regional boundary timing, and group-clear conditions remain unresolved; this chunk does not retroactively establish them.",
+    "Map 20 S024 is phase_1_rubicon_goto.pf_objective_goto._nav_point, key 33ccb0f0:44:83, source_tag 80d0bb84. Its authored position is not a measured player position or demonstrated arrival threshold.",
+    "The Rubicon travel player_trigger is 33ccb0f0:29:44, placed_tag 80d0069c/config_tag 80d0069e, referencing bubble_reference 33ccb0f0:55:87. The supplied map-20 scope is state 06c81f49/index 0, phase 2ce0643f. Its acceptance and relationship to visible mission progression are not established in this interval.",
+    "S302 tv_countdown is resource 21709520:58:56/source_tag 80d1a7e6, associated with player_trigger 21709520:29:46, placed_tag 80d1a7d9/config_tag 80d1a7eb, map 20/state 06c81f49/index 0/phase 811c9dc5. No registered crossing or visible countdown proves it fired.",
+    "S041 tv_seq_d_o1_s04 is map 20 resource 3d68033c:58:44/source_tag 80d0bbad. Sequence-family controller 3d68033c:5:7, seq_d_o1_s04, placed_tag 80d0bb34/config_tag 80d0bb8d, retains map_bubble -1 in its controller record despite broader placement scopes. No readable subtitle establishes playback here, and no audio is available.",
+    "The top-down and oblique map views show overlapping S301, S302, S303, and S041 volumes. No observed route segment can be assigned to an exact crossing, and overlapping geometry does not equate their controller roles or phases.",
+    "Any native sequence or encounter could have been armed before its visible effects or before this interval. Sensor report acceptance need not coincide with first visible enemy appearance or a guessed volume entry.",
+    "The earlier continuity's S040 remains map -1 and is not relocated by the current scenery or map-20 candidates.",
+    "Named bunker, defensive-wall, courtyard, first-floor, and second-floor squads remain candidate inventory. Actor membership, enable order, kill accounting, reinforcements, and phase transitions are not recoverable from names and camera visibility alone.",
+    "No objective change, mission completion, terminal interaction, door unlock, or complete encounter clearance is demonstrated between 190 and 309.",
+    "Loot ownership, exact ability identities, the obscured target outcomes at 229, 241, 255, and 295, and the final target's outcome remain unresolved."
+  ]
+}

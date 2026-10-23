@@ -17,18 +17,21 @@ type missionAdapter struct {
 	Definition          func() game.Definition
 	Startup             *destinationStartupDefinition
 	StartupPresentation *missionStartupPresentationPolicy
-	Cinematics          []missionCinematicDefinition
-	CombatInput         bool
-	Input               func(context.Context, *activityInstance, *Session, SelectedAccountRequest) error
-	ReconcileScene      func(context.Context, *activityInstance, *Session) error
-	WorldSceneRole      func(*selectedAccountCore, int32) int
-	Project             func(context.Context, *activityInstance, game.Command, map[string]any) error
-	Schedule            func(context.Context, *activityInstance)
-	Resume              func(context.Context, *activityInstance, string) error
-	PrepareResults      bool
-	CompletionRewards   func(instanceID, characterID, className string, level int) ([]uint16, error)
-	SceneGlobals        func(packageSceneDefinition) (packageSceneDefinition, error)
-	InitializeScene     func(*selectedAccountCore, packageSceneDefinition) error
+	// PassengerSquads opts exact source-qualified F1s into native carrier
+	// identity. Ordinary squad generation admission remains unchanged.
+	PassengerSquads   []missionPassengerSquadBinding
+	Cinematics        []missionCinematicDefinition
+	CombatInput       bool
+	Input             func(context.Context, *activityInstance, *Session, SelectedAccountRequest) error
+	ReconcileScene    func(context.Context, *activityInstance, *Session) error
+	WorldSceneRole    func(*selectedAccountCore, int32) int
+	Project           func(context.Context, *activityInstance, game.Command, map[string]any) error
+	Schedule          func(context.Context, *activityInstance)
+	Resume            func(context.Context, *activityInstance, string) error
+	PrepareResults    bool
+	CompletionRewards func(instanceID, characterID, className string, level int) ([]uint16, error)
+	SceneGlobals      func(packageSceneDefinition) (packageSceneDefinition, error)
+	InitializeScene   func(*selectedAccountCore, packageSceneDefinition) error
 }
 
 func (a *activityInstance) activityDefinition() (activityDefinition, bool) {

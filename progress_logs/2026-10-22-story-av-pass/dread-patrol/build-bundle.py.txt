@@ -1,0 +1,20 @@
+import pathlib,json,sys,hashlib
+r=pathlib.Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/dread-patrol');sys.path[:0]=[str(r/'tools'),'/tmp/d1-story-av-seed-20261022/tools']
+import package_audio_bundle as a,package_sequence_graph as s
+inv=s.read_json(pathlib.Path('/home/nickgregory/d1-presentation-pass-20261017/presentation_assets/binding-inventory.json.gz'));tags=a.tag_index([r/'source-tags',r/'mission-audio/tags'])
+b=a.build_bundle(json.load(open(r/'sequence-graph-owned.json')),inv,['dread-patrol'],tags=tags,wav_dir=r/'mission-audio/wav',bank_summaries=json.load(open(r/'mission-audio/bank-summary.json')))
+f11=json.load(open(r/'f11-source-unique.json'));proof=[]
+for x in f11:
+ for desc,d in x['descriptors'].items():
+  descriptor=dict(resource=desc,event_id=d['primary_event'],secondary_event_id=d['secondary_event'],bank_tag=d['bank_tag'],bank=a.payload_info(d['bank_tag'],tags,b'BKHD'),media_tags=d['media_tags'],media=[a.payload_info(t,tags,b'RIFX')for t in d['media_tags']]);b['descriptors'].append(descriptor)
+  for t in d['media_tags']:
+   payload=a.payload_info(t,tags,b'RIFX');reference=str(int(payload['reference'],16))+'.wav';wav=r/'mission-audio/wav'/reference
+   user=dict(key=x['key'],registry=x['controller']['key'],index=x['controller']['index'],name=x['controller']['name'],catalog='dread-patrol',descriptor=desc,event_id=d['primary_event'],secondary_event_id=d['secondary_event'],media_event_role_unresolved=True,media_tag=t)
+   b['references'].append(dict(reference=reference,sha256=a.file_sha256(wav),media_id=payload['reference'],media_tag=t,media_tags=[t],payload=payload,payloads=[payload],decode_status='decoded',controllers=[user],descriptors=[desc],event_ids=[d['primary_event']],secondary_event_ids=[d['secondary_event']],media_event_role_unresolved=True,provenance=[dict(relation='verified_F11_descriptor_stream_array',descriptor=desc,media_tag=t)],limits=['Family11 remains ungraded; descriptor membership is not audible action-role or activation proof.']))
+b['references']=a.merge_verified_aliases(b['references']);b['f11_source_receipt']=dict(path='f11-source-unique.json',sha256=a.file_sha256(r/'f11-source-unique.json'));(r/'mission-bundle-final.json').write_text(json.dumps(b,indent=2)+'\n')
+print('references',len(b['references']),'F5',len(b['controllers']))
+for x in f11:
+ print(x['key'])
+ for desc,d in x['descriptors'].items():
+  for t in d['media_tags']:
+   payload=a.payload_info(t,tags,b'RIFX');reference=str(int(payload['reference'],16))+'.wav';decoded=next(z for z in json.load(open(r/'mission-audio/decode.json'))if z['media_tag']==t);print(' ',t,reference,decoded['duration_seconds'])

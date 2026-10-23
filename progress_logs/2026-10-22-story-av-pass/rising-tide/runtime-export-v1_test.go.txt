@@ -1,0 +1,87 @@
+package bap
+
+// Export-only identical before/after driver. Semantic traversal and terminal
+// inputs are declared contracts, not original199 packets or physical driving.
+import (
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"testing"
+	"testing/synctest"
+	"time"
+)
+
+func TestRisingTideAVExport(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		a := newRisingTideAVTrial(t)
+		var stages []map[string]any
+		record := func(label string) {
+			a.trial.Refresh(t, 1)
+			a.admit()
+			state := a.trial.activity.game.Snapshot().State
+			stages = append(stages, map[string]any{"label": label, "phase": state["phase"], "scene": state["scene"], "driver_seconds": time.Since(a.trial.origin).Seconds()})
+		}
+		record("fresh_playing")
+		a.scene("battleground", 8)
+		s := a.trial.sessions[2]
+		r := dreadAVNativeMonitorRequest(t, s, risingTideNearConfluxMonitor, s.restorationWire().sensorEpoch, PlayerMonitorSense{AnyMatched: true, AllMatched: true, MatchedCount: 1, Unknown08: 1})
+		if _, err := s.destinationCoreSensorFeedback(r); err != nil {
+			t.Fatal(err)
+		}
+		a.trial.activity.mu.Lock()
+		err := a.trial.activity.input(a.trial.ctx, s, r)
+		a.trial.activity.mu.Unlock()
+		if err != nil {
+			t.Fatal(err)
+		}
+		record("near_conflux")
+		a.trigger("battleground")
+		a.clear("guards")
+		a.send("strike.interaction", map[string]any{"name": "scan"})
+		a.scene("lobby", 96)
+		a.trigger("lobby")
+		a.trigger("south")
+		record("south_before_source32")
+		for _, id := range []string{"south-cloud", "south-mid", "south-back", "north-platform", "north-entered", "north-pit", "north-mid"} {
+			a.trigger(id)
+			record(id)
+		}
+		a.trigger("north")
+		a.clear("north")
+		a.killCyclops()
+		a.scene("subway", 176)
+		a.trigger("platform")
+		record("platform_before_mission35")
+		a.trigger("subway")
+		record("first_gate")
+		for _, id := range []string{"tracks", "gate-two", "gate-resident", "gate-final"} {
+			a.trigger(id)
+			record(id)
+		}
+		a.send("strike.actor.cohort.dead", map[string]any{"id": "transfer-gates", "trusted": true})
+		record("gates_clear_vex_alive")
+		a.clear("platform")
+		a.clear("thin")
+		a.clear("gate-support")
+		record("all_clear")
+		a.send("strike.interaction", map[string]any{"name": "claim"})
+		record("final_scan")
+		a.send("mission.countdown.elapsed", nil)
+		if a.trial.activity.game.Snapshot().State["phase"] != "postgame" {
+			t.Fatal("driver did not reach postgame")
+		}
+		var emissions []map[string]any
+		for _, r := range a.trial.Observations() {
+			emissions = append(emissions, map[string]any{"controller_key": fmt.Sprintf("%08x:%d:%d", r.Key.Key, r.Key.Variant, r.Key.Index), "marker": r.State.Marker, "arguments": r.State.Arguments, "start_tick": r.State.StartTick, "driver_seconds": r.At.Seconds(), "refresh": r.Refresh, "runtime_role": r.Role, "source": "registered VM/projector and selected writer"})
+		}
+		var population []map[string]any
+		for _, r := range a.trial.PopulationObservations() {
+			population = append(population, map[string]any{"controller_key": fmt.Sprintf("%08x:%d:%d", r.Key.Key, r.Key.Variant, r.Key.Index), "header": r.Header, "driver_seconds": r.At.Seconds(), "refresh": r.Refresh, "bits": r.Record.Bits, "hex": hex.EncodeToString(r.Record.Data)})
+		}
+		b, err := json.Marshal(map[string]any{"format_version": 1, "runtime_kind": "registered_mission_vm_projector_selected_writer_offline", "presentation_emissions": emissions, "population_emissions": population, "stages": stages, "snapshot": a.trial.activity.game.Snapshot().State, "clock": "synthetic driver seconds, unregistered to video or original packets", "limits": []string{"Semantic movement, interactions and terminal facts are declared inputs; native monitor packet is constructed with independently known typed layout.", "No full original199 capture exists in the searched hardware corpus.", "Complete/results/stats projection is excluded; script postgame is checked, prior native serving acceptance remains separate.", "Writer output is not proof of native audible playback, polygon crossing or video timing."}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Log("RISING_TIDE_AV_RUNTIME " + string(b))
+	})
+}

@@ -1,0 +1,18 @@
+{
+  "command": [
+    "go",
+    "test",
+    "-json",
+    "./v2/internal/bap",
+    "-run",
+    "TestRestorationRetailNetworkTargetAcknowledgment|TestRestorationAVNetworkFeedbackExport",
+    "-count=1",
+    "-v"
+  ],
+  "expected_exit_code": 1,
+  "actual_exit_code": 1,
+  "candidate_sha256": "8028aa66ca522090e18fcaffd9a708581d099f48d8f5bba4c3b7f4daffb0c686",
+  "control_sha256": "ffca5f6ba55d1be25c677a00e97c5c1638eb69fdee614b001f7c3bd64bf33468",
+  "restored_sha256": "8028aa66ca522090e18fcaffd9a708581d099f48d8f5bba4c3b7f4daffb0c686",
+  "scope": "Removal of the acknowledged presentation effect in isolated source only; immutable fixture and assertions unchanged."
+}

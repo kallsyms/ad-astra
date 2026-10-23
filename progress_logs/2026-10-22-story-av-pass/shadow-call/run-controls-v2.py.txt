@@ -1,0 +1,31 @@
+import hashlib,json,os,pathlib,subprocess
+root=pathlib.Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/shadow-call')
+source=pathlib.Path('/tmp/d1-story-av-20261022/shadow-call/source')
+p=source/'v2/internal/game/scripts/shadow_call.js';final=p.read_bytes()
+before=(pathlib.Path('/tmp/d1-story-av-seed-20261022')/'v2/internal/game/scripts/shadow_call.js').read_bytes()
+assert hashlib.sha256(before).hexdigest()=='9bf0a99d16168013ba3016ed96b3fc1c48fda3727c7580c554ab2af1053f1ebb'
+removed=final.replace(b'ctx.emit("encounter.activate", {id:"music/" + stage});',b'ctx.emit("encounter.activate", {id:"music/0"});')
+early=final.replace(b'ctx.state.musicStage = 1;',b'ctx.state.musicStage = 4;')
+assert removed!=final and early!=final
+results=[]
+try:
+ for name,body in [('before',before),('removed',removed),('early',early),('final',final)]:
+  folder=root/'controls-v2'/name;folder.mkdir(parents=True,exist_ok=True)
+  p.write_bytes(body)
+  env=dict(os.environ,GOMAXPROCS='4',GOCACHE='/home/nickgregory/.cache/go-build',GOTMPDIR='/tmp/d1-story-av-20261022/shadow-call/go-tmp',D1_SHADOW_AV_EXPORT_DIR=str(folder))
+  with (folder/'tests.log').open('w')as log:
+   result=subprocess.run(['go','test','./v2/internal/bap','-run','TestShadowCallAVExportFullRegisteredAttempt|TestShadowCallAVThreeDeathsAndQuotaEarnVictoryThroughResults','-count=1','-v'],cwd=source,env=env,stdout=log,stderr=log)
+  runtime=json.load(open(folder/'runtime.json'))
+  words=[e['arguments'] for e in runtime['presentation_emissions']]
+  row=dict(variant=name,script_sha256=hashlib.sha256(body).hexdigest(),returncode=result.returncode,actual_vectors=words,gameplay_checks=runtime['gameplay_checks'])
+  assert all(row['gameplay_checks'].values())
+  assert (result.returncode==0)==(name=='final')
+  if name=='final':assert words==[[1],[2],[4],[0]],words
+  if name=='before':assert words==[[0]],words
+  if name=='removed':assert words==[[0]],words
+  if name=='early':assert words==[[4],[2],[4],[0]],words
+  results.append(row);print(json.dumps(row),flush=True)
+finally:
+ p.write_bytes(final)
+ assert p.read_bytes()==final
+(root/'controls-validation-v2.json').write_text(json.dumps(dict(format_version=1,controls=results,final_script_restored_sha256=hashlib.sha256(final).hexdigest(),limits=['Both selected tests run for each candidate. Full export always reaches Results; presentation assertions intentionally fail negative controls.','The same adapter/definition/ground truth are frozen; only owned JavaScript changes in isolated scratch.']),indent=2)+'\n')

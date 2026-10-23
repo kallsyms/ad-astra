@@ -1,0 +1,315 @@
+--- a/v2/internal/bap/buried_city_population.go
++++ b/v2/internal/bap/buried_city_population.go
+@@ -254,6 +254,25 @@
+ }
+ 
+ func buriedCityPopulation(id string, snapshot map[string]any) ([]storySensorCommand, error) {
++	if id == "recover-major" {
++		cleared, _ := snapshot["clearedActors"].(map[string]any)
++		if snapshot["scene"] != "penthouse" || snapshot["phase"] != "wave-3" || snapshot["majorEntered"] != true ||
++			snapshot["completed"] == true || cleared["major"] == true {
++			return nil, nil
++		}
++		commands, err := buriedCityMajor(true)
++		if err != nil {
++			return nil, err
++		}
++		for _, command := range commands {
++			if command.Family == 2 {
++				command.Restart, command.ResumeAllocation = true, false
++				return []storySensorCommand{command}, nil
++			}
++		}
++		return nil, fmt.Errorf("Buried City recovery lost its exact fixed actor")
++	}
++
+ 	mapBubble := buriedCitySceneMap(snapshot)
+ 	interactionID := ""
+ 	if id == "feed" && mapBubble == 6 || id == "machine" && mapBubble == 17 {
+--- a/v2/internal/game/buried_city_definition.go
++++ b/v2/internal/game/buried_city_definition.go
+@@ -13,7 +13,7 @@
+ 		Activity: "buried-city", Source: AuthoredStrikeScript(buriedCitySource),
+ 		Commands: []CommandCapability{
+ 			{Type: "objective.activate", Names: []string{"city", "signal", "feed", "skyscraper", "ascend", "overwatch", "recon", "cabal", "machine"}},
+-			{Type: "encounter.activate", Names: []string{"presentation/seq_m_intro_s01", "presentation/seq_d_plains_lz_s01", "presentation/seq_d_downtown_travel_s01", "presentation/seq_d_downtown_travel_s02", "presentation/seq_d_downtown_obj_s01", "presentation/seq_d_downtown_to_atrium_s01", "presentation/seq_d_atrium_to_penthouse_s01", "presentation/seq_d_atrium_to_penthouse_sfx01", "presentation/seq_d_penthouse_travel_s01", "music", "music-stop", "retry/office", "retry/atrium", "retry/room-1", "retry/room-2", "retry/wave-1", "retry/wave-2", "retry/wave-3", "presentation/seq_d_downtown_obj_s02", "presentation/seq_d_penthouse_obj_s03", "travel", "refresh", "city", "signal", "feed", "office", "atrium", "overwatch", "recon", "room-1", "room-2", "wave-1", "wave-2", "wave-3", "await-major", "machine", "finished"}},
++			{Type: "encounter.activate", Names: []string{"recover-major", "presentation/seq_m_intro_s01", "presentation/seq_d_plains_lz_s01", "presentation/seq_d_downtown_travel_s01", "presentation/seq_d_downtown_travel_s02", "presentation/seq_d_downtown_obj_s01", "presentation/seq_d_downtown_to_atrium_s01", "presentation/seq_d_atrium_to_penthouse_s01", "presentation/seq_d_atrium_to_penthouse_sfx01", "presentation/seq_d_penthouse_travel_s01", "music", "music-stop", "retry/office", "retry/atrium", "retry/room-1", "retry/room-2", "retry/wave-1", "retry/wave-2", "retry/wave-3", "presentation/seq_d_downtown_obj_s02", "presentation/seq_d_penthouse_obj_s03", "travel", "refresh", "city", "signal", "feed", "office", "atrium", "overwatch", "recon", "room-1", "room-2", "wave-1", "wave-2", "wave-3", "await-major", "machine", "finished"}},
+ 			{Type: "activity.stats", Names: []string{"current"}},
+ 			{Type: "activity.complete", Names: []string{"buried-city"}},
+ 			{Type: "activity.results", Names: []string{"buried-city"}},
+--- a/v2/internal/game/scripts/buried_city.js
++++ b/v2/internal/game/scripts/buried_city.js
+@@ -60,6 +60,25 @@
+             var target = !ctx.state.feedScanned ? "city" : !ctx.state.officeCleared || !ctx.state.atriumTraversed ? "skyscraper" : "overwatch";
+             project("travel", "travel", target);
+         }
++        recoverRetiredRequiredActor();
++    }
++    function rememberRetiredRequiredActor() {
++        if (ctx.state.completed || ctx.state.scene !== "penthouse" || ctx.state.phase !== "wave-3" ||
++            !(ctx.state.majorEntered) || ctx.state.clearedActors.major === true) return;
++        var actor = ctx.state.actors && ctx.state.actors.major;
++        // restartObservations removes generation/vitality, but a stale retired
++        // boolean may remain. Only an explicit current lifetime can request it.
++        if (actor && Number.isInteger(actor.generation) && actor.generation > 0 &&
++            actor.generation === actor.authorityGeneration && actor.retired === true && actor.bodyVitality === 0)
++            ctx.state.majorRecoveryPending = true;
++    }
++    function recoverRetiredRequiredActor() {
++        if (ctx.state.majorRecoveryPending !== true || ctx.state.completed || ctx.state.scene !== "penthouse" ||
++            ctx.state.phase !== "wave-3" || !(ctx.state.majorEntered) || ctx.state.clearedActors.major === true) return;
++        // The durable command owns intent after this transaction commits.
++        // Failed scheduling/writes retain its same immutable publication plan.
++        effect("recover-major");
++        delete ctx.state.majorRecoveryPending;
+     }
+     ctx.on("activity.created", function() {
+         common.initialize(ctx.state);
+@@ -92,7 +111,7 @@
+         if (ctx.state.completed || event.epoch !== ctx.state.sceneEpoch || event.observationEpoch !== ctx.state.observationEpoch) return;
+         if (event.id === ctx.state.scene && !ctx.state.needsRestore) return;
+         if (ctx.state.needsRestore && event.id === ctx.state.sceneToRestore) ctx.state.scene = event.id;
+-        else common.enterScene(ctx.state, event.id);
++        else { rememberRetiredRequiredActor(); common.enterScene(ctx.state, event.id); }
+         ctx.state.needsRestore = false;
+         ctx.state.sceneToRestore = "";
+         if (event.id === "barrens" && !ctx.state.feedScanned) {
+@@ -205,6 +224,7 @@
+     ctx.on("strike.actor", function(event) { actor(event, false); });
+     ctx.on("strike.actor.killed", function(event) { actor(event, true); });
+     ctx.on("strike.observation.restarted", function() {
++        rememberRetiredRequiredActor();
+         common.restartObservations(ctx.state);
+         ctx.state.needsRestore = true;
+         ctx.state.sceneToRestore = ctx.state.scene;
+@@ -228,6 +248,7 @@
+         if (!MissionCommon.beginCheckpointRetry(ctx.state, event)) return;
+         ctx.state.musicIntroRetired = true;
+         effect("music-stop");
++        delete ctx.state.majorRecoveryPending;
+         common.retry(ctx.state);
+         restoreScene(true, true);
+     });
+@@ -239,7 +260,9 @@
+             effect("music");
+             return;
+         }
++        rememberRetiredRequiredActor();
+         common.restartObservations(ctx.state);
++        recoverRetiredRequiredActor();
+     });
+     ctx.on("mission.countdown.elapsed", function() {
+         if (!ctx.state.completed || ctx.state.phase === "postgame") return;
+--- a/v2/internal/bap/exclusion_zone_population.go
++++ b/v2/internal/bap/exclusion_zone_population.go
+@@ -245,6 +245,25 @@
+ }
+ 
+ func exclusionZonePopulation(id string, snapshot map[string]any) ([]storySensorCommand, error) {
++	if id == "recover-bracus" {
++		cleared, _ := snapshot["clearedActors"].(map[string]any)
++		if snapshot["scene"] != "checkpoint" || snapshot["phase"] != "bracus" || snapshot["bracusDeployed"] != true ||
++			snapshot["keyEarned"] == true || snapshot["completed"] == true || cleared["bracus"] == true {
++			return nil, nil
++		}
++		commands, err := exclusionZoneBracus(true)
++		if err != nil {
++			return nil, err
++		}
++		for _, command := range commands {
++			if command.Family == 2 {
++				command.Restart, command.ResumeAllocation = true, false
++				return []storySensorCommand{command}, nil
++			}
++		}
++		return nil, fmt.Errorf("Exclusion recovery lost its exact fixed actor")
++	}
++
+ 	mapBubble := int32(-1)
+ 	switch snapshot["scene"] {
+ 	case "bunker":
+--- a/v2/internal/game/exclusion_zone_definition.go
++++ b/v2/internal/game/exclusion_zone_definition.go
+@@ -13,7 +13,7 @@
+ 		Activity: "exclusion-zone", Source: AuthoredStrikeScript(exclusionZoneSource),
+ 		Commands: []CommandCapability{
+ 			{Type: "objective.activate", Names: []string{"vent", "control", "assault", "checkpoint", "console", "key", "monitor"}},
+-			{Type: "encounter.activate", Names: []string{
++			{Type: "encounter.activate", Names: []string{"recover-bracus",
+ 				"vent",
+ 				"control",
+ 				"assault-1",
+--- a/v2/internal/game/scripts/exclusion_zone.js
++++ b/v2/internal/game/scripts/exclusion_zone.js
+@@ -139,6 +139,25 @@
+         }
+         effect("population-restore");
+         effect("music");
++        recoverRetiredRequiredActor();
++    }
++    function rememberRetiredRequiredActor() {
++        if (ctx.state.completed || ctx.state.scene !== "checkpoint" || ctx.state.phase !== "bracus" ||
++            !(ctx.state.bracusDeployed && !ctx.state.keyEarned) || ctx.state.clearedActors.bracus === true) return;
++        var actor = ctx.state.actors && ctx.state.actors.bracus;
++        // restartObservations removes generation/vitality, but a stale retired
++        // boolean may remain. Only an explicit current lifetime can request it.
++        if (actor && Number.isInteger(actor.generation) && actor.generation > 0 &&
++            actor.generation === actor.authorityGeneration && actor.retired === true && actor.bodyVitality === 0)
++            ctx.state.bracusRecoveryPending = true;
++    }
++    function recoverRetiredRequiredActor() {
++        if (ctx.state.bracusRecoveryPending !== true || ctx.state.completed || ctx.state.scene !== "checkpoint" ||
++            ctx.state.phase !== "bracus" || !(ctx.state.bracusDeployed && !ctx.state.keyEarned) || ctx.state.clearedActors.bracus === true) return;
++        // The durable command owns intent after this transaction commits.
++        // Failed scheduling/writes retain its same immutable publication plan.
++        effect("recover-bracus");
++        delete ctx.state.bracusRecoveryPending;
+     }
+     ctx.on("activity.created", function() {
+         AuthoredStrikeCommon.initialize(ctx.state);
+@@ -174,6 +193,7 @@
+         if (event.id === ctx.state.scene && !ctx.state.needsRestore) return;
+         if (ctx.state.needsRestore && event.id === ctx.state.sceneToRestore) ctx.state.scene = event.id;
+         else {
++            rememberRetiredRequiredActor();
+             discardPartialKey();
+             AuthoredStrikeCommon.enterScene(ctx.state, event.id);
+         }
+@@ -341,6 +361,7 @@
+         ensureState();
+         Object.keys(ctx.state.transports).forEach(function(name) {ctx.state.transports[name].sequence = 0;});
+         discardPartialKey();
++        rememberRetiredRequiredActor();
+         AuthoredStrikeCommon.restartObservations(ctx.state);
+         ctx.state.needsRestore = true;
+         ctx.state.sceneToRestore = ctx.state.scene;
+@@ -387,6 +408,7 @@
+             delete ctx.state.transports.boss;
+         }
+         discardPartialKey();
++        delete ctx.state.bracusRecoveryPending;
+         AuthoredStrikeCommon.retry(ctx.state);
+         effect("checkpoint-reset");
+         restoreCurrentScene();
+@@ -398,7 +420,9 @@
+         effect("music");
+         if (event.checkpointCancelled === true) return;
+         discardPartialKey();
++        rememberRetiredRequiredActor();
+         AuthoredStrikeCommon.restartObservations(ctx.state);
++        recoverRetiredRequiredActor();
+     });
+     ctx.on("mission.countdown.elapsed", function() {
+         if (!ctx.state.completed || ctx.state.phase === "postgame") return;
+--- a/v2/internal/bap/eye_gate_lord_population.go
++++ b/v2/internal/bap/eye_gate_lord_population.go
+@@ -149,6 +149,30 @@
+ }
+ 
+ func gateLordPopulation(id string, state map[string]any) ([]storySensorCommand, error) {
++	if id == "recover-zydron" {
++		cleared, _ := state["clearedActors"].(map[string]any)
++		if state["scene"] != "steps" || state["phase"] != "kill-gate-lord" || state["summoned"] != true ||
++			state["completed"] == true || cleared["zydron"] == true {
++			return nil, nil
++		}
++		for _, actor := range gateLordActors {
++			if actor.ID != "zydron" {
++				continue
++			}
++			commands, err := gateLordFixedCommands(actor, state, false)
++			if err != nil {
++				return nil, err
++			}
++			for _, command := range commands {
++				if command.Family == 2 {
++					command.Restart, command.ResumeAllocation = true, false
++					return []storySensorCommand{command}, nil
++				}
++			}
++		}
++		return nil, fmt.Errorf("Eye recovery lost its exact fixed Zydron")
++	}
++
+ 	resume := strings.HasPrefix(id, "resume/")
+ 	id = strings.TrimPrefix(strings.TrimPrefix(id, "resume/"), "restart/")
+ 	mapBubble := gateLordSceneMap(state)
+--- a/v2/internal/game/eye_gate_lord_definition.go
++++ b/v2/internal/game/eye_gate_lord_definition.go
+@@ -9,7 +9,7 @@
+ // pillar occupancy and fixed Zydron terminal as distinct earned boundaries.
+ func EyeGateLordDefinition() Definition {
+ 	encounters := []string{
+-		"travel", "citadel", "campus", "steps", "steps-mid", "steps-top", "summon", "boss", "finished",
++		"recover-zydron", "travel", "citadel", "campus", "steps", "steps-mid", "steps-top", "summon", "boss", "finished",
+ 		"presentation_triggers", "music/intro", "music/campus", "music/ascent", "music/boss", "music/stop",
+ 		"presentation/md_vn07_010_10", "presentation/md_vn07_010_30", "presentation/md_vn07_010_40",
+ 		"presentation/md_vn07_020_10", "presentation/md_vn07_020_20", "presentation/md_vn07_020_60",
+--- a/v2/internal/game/scripts/eye_gate_lord.js
++++ b/v2/internal/game/scripts/eye_gate_lord.js
+@@ -64,6 +64,7 @@
+         }
+         effect("presentation_triggers");
+         refreshMusic();
++        recoverRetiredRequiredActor();
+     }
+     function advance() {
+         if (ctx.state.scene === "campus" && ctx.state.phase === "clear-campus" &&
+@@ -86,6 +87,24 @@
+             ctx.emit("strike.quest.credit", {id: "eye-of-a-gate-lord.complete"});
+         }
+     }
++    function rememberRetiredRequiredActor() {
++        if (ctx.state.completed || ctx.state.scene !== "steps" || ctx.state.phase !== "kill-gate-lord" ||
++            !(ctx.state.summoned) || ctx.state.clearedActors.zydron === true) return;
++        var actor = ctx.state.actors && ctx.state.actors.zydron;
++        // restartObservations removes generation/vitality, but a stale retired
++        // boolean may remain. Only an explicit current lifetime can request it.
++        if (actor && Number.isInteger(actor.generation) && actor.generation > 0 &&
++            actor.generation === actor.authorityGeneration && actor.retired === true && actor.bodyVitality === 0)
++            ctx.state.zydronRecoveryPending = true;
++    }
++    function recoverRetiredRequiredActor() {
++        if (ctx.state.zydronRecoveryPending !== true || ctx.state.completed || ctx.state.scene !== "steps" ||
++            ctx.state.phase !== "kill-gate-lord" || !(ctx.state.summoned) || ctx.state.clearedActors.zydron === true) return;
++        // The durable command owns intent after this transaction commits.
++        // Failed scheduling/writes retain its same immutable publication plan.
++        effect("recover-zydron");
++        delete ctx.state.zydronRecoveryPending;
++    }
+     ctx.on("activity.created", function() {
+         common.initialize(ctx.state);
+         ctx.state.phase = "loading";
+@@ -118,7 +137,7 @@
+             music("intro", 0);
+         }
+         if (event.id === ctx.state.scene && !ctx.state.needsRestore) return;
+-        if (event.id !== ctx.state.scene) loseGateProof();
++        if (event.id !== ctx.state.scene) { rememberRetiredRequiredActor(); loseGateProof(); }
+         if (ctx.state.needsRestore && event.id === ctx.state.sceneToRestore) ctx.state.scene = event.id;
+         else common.enterScene(ctx.state, event.id);
+         ctx.state.needsRestore = false;
+@@ -238,6 +257,7 @@
+     });
+     ctx.on("strike.observation.restarted", function() {
+         loseGateProof();
++        rememberRetiredRequiredActor();
+         common.restartObservations(ctx.state);
+         ctx.state.monitorSequence = 0;
+         ctx.state.needsRestore = true;
+@@ -257,6 +277,7 @@
+         if (!ctx.state.interrupted || ctx.state.completed || event.scene !== MissionCommon.checkpointScene(ctx.state) || event.epoch !== ctx.state.sceneEpoch + 1) return;
+         if (!MissionCommon.beginCheckpointRetry(ctx.state, event)) return;
+         releaseMusicForRetry();
++        delete ctx.state.zydronRecoveryPending;
+         common.retry(ctx.state);
+         ctx.state.monitorSequence = 0;
+         restoreScene(true);
+@@ -267,6 +288,7 @@
+         ctx.state.interrupted = false;
+         if (event.checkpointCancelled === true) { refreshMusic(); return; }
+         loseGateProof();
++        rememberRetiredRequiredActor();
+         common.restartObservations(ctx.state);
+         ctx.state.monitorSequence = 0;
+         restoreScene();

@@ -1,0 +1,37 @@
+{
+  "checks": [
+    {
+      "log": "final-tests.jsonl",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "./v2/internal/game",
+        "-run",
+        "TestShadow|TestAuthoredStrikePassiveActorAvailability|TestNormalEarnedPendingReconnectKeepsResultsAfterPlayerReadmission|TestNormalUnfinishedReconnectRetriesPlayerAdmission|TestMissionRewardEncodingMatchesHardware|TestEarnedDirectorCheckpointControlsInitialAdmission",
+        "-count=1",
+        "-timeout=180s",
+        "-json"
+      ],
+      "exit_code": 0,
+      "sha256": "6ec9c0e1b3f2c65c7f6a9616d7f506f9818b4fcf1bc256170f9a4cf4ceb4ed2b"
+    },
+    {
+      "log": "final-build.log",
+      "command": [
+        "go",
+        "build",
+        "-o",
+        "/mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/shadow-thief/followup-passive-proof/final-server",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "exit_code": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "environment": {
+    "GOMAXPROCS": 2,
+    "GOTMPDIR": "/tmp/d1-strike-second-pass-20261022/shadow-thief/go-tmp",
+    "GOCACHE": "/home/nickgregory/.cache/go-build"
+  }
+}

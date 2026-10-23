@@ -1,0 +1,520 @@
+{
+  "mission": "spire",
+  "chunk": 5,
+  "media_read": {
+    "video": true,
+    "audio": false
+  },
+  "atlas_files_read": [
+    "atlas/index.json",
+    "atlas/map-9.json",
+    "atlas/map-9.png",
+    "atlas/map--1.json",
+    "atlas/map-20.json"
+  ],
+  "segments": [
+    {
+      "start_seconds": 490,
+      "end_seconds": 493,
+      "observation_event_ids": [
+        "spire-05-e01"
+      ],
+      "movement": "Player operates a Sparrow vehicle traveling forward through a curved industrial transit tunnel before dismounting at the base of an inclined metal ramp.",
+      "visible_landmarks": [
+        "Curved metallic transit tunnel with ribbed conduit walls",
+        "Base of inclined metal ramp platform"
+      ],
+      "region_hypothesis": "Iron Line transit tunnel, Meridian Bay, Mars",
+      "map_bubble": -1,
+      "feature_candidates": [
+        {
+          "id": "S045",
+          "relationship": "cross",
+          "reason": "Authored sequence volume tv_seq_d_o2_s01 in map -1 spans the approach transit conduit entering the Iron Line complex.",
+          "confidence": "medium",
+          "alternatives": [
+            "S003"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": null,
+      "confidence": "medium",
+      "uncertainty": [
+        "Transit conduit interior lacks explicit room floor mesh in atlas; precise player coordinates unresolved."
+      ]
+    },
+    {
+      "start_seconds": 493,
+      "end_seconds": 501,
+      "observation_event_ids": [
+        "spire-05-e02",
+        "spire-05-e03"
+      ],
+      "movement": "Player walks on foot up an inclined metal ramp with illuminated edge strips toward a closed circular bulkhead doorway.",
+      "visible_landmarks": [
+        "Inclined metal platform ramp with side floor lights",
+        "Sealed circular bulkhead archway with illuminated vertical center bar"
+      ],
+      "region_hypothesis": "Iron Line transit tunnel, Meridian Bay, Mars",
+      "map_bubble": -1,
+      "feature_candidates": [
+        {
+          "id": "S045",
+          "relationship": "cross",
+          "reason": "tv_seq_d_o2_s01 bounds cover the inclined ramp leading to the bulkhead gate.",
+          "confidence": "medium",
+          "alternatives": [
+            "S046",
+            "S003"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": null,
+      "confidence": "medium",
+      "uncertainty": [
+        "Ramp profile within conduit is not individually modeled as walkable mesh."
+      ]
+    },
+    {
+      "start_seconds": 501,
+      "end_seconds": 506,
+      "observation_event_ids": [
+        "spire-05-e03",
+        "spire-05-e04",
+        "spire-05-e05",
+        "spire-05-e06"
+      ],
+      "movement": "Player steps through the circular blast door threshold as a swirling Taken energy rift erupts across the archway, passing through the portal directly into the subterranean cavern.",
+      "visible_landmarks": [
+        "Breached circular blast door archway with illuminated perimeter",
+        "Swirling Taken energy rift portal",
+        "Threshold of large dark cavern"
+      ],
+      "region_hypothesis": "Iron Line, Meridian Bay, Mars",
+      "map_bubble": 9,
+      "feature_candidates": [
+        {
+          "id": "S046",
+          "relationship": "cross",
+          "reason": "Authored trigger volume tv_seq_d_o2_s02 encloses the southern threshold into map bubble 9.",
+          "confidence": "medium",
+          "alternatives": [
+            "S030",
+            "S031",
+            "S003"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": null,
+      "confidence": "high",
+      "uncertainty": [
+        "Transit portal position is visually confirmed at the bulkhead boundary, but exact player local XYZ coordinate is uncalibrated."
+      ]
+    },
+    {
+      "start_seconds": 506,
+      "end_seconds": 517,
+      "observation_event_ids": [
+        "spire-05-e06",
+        "spire-05-e07",
+        "spire-05-e08",
+        "spire-05-e09"
+      ],
+      "movement": "Player walks forward across the reddish-brown cavern floor toward the central Cabal bunker complex before turning leftward toward the cavern wall.",
+      "visible_landmarks": [
+        "Reddish-brown dirt cavern floor",
+        "Central Cabal bunker complex with elevated platforms and ramps",
+        "Twin floodlight stand marking the mouth of a rocky defile on the left"
+      ],
+      "region_hypothesis": "Iron Line, Meridian Bay, Mars",
+      "map_bubble": 9,
+      "feature_candidates": [
+        {
+          "id": "S046",
+          "relationship": "cross",
+          "reason": "tv_seq_d_o2_s02 covers the southern entry zone across the cavern floor.",
+          "confidence": "medium",
+          "alternatives": [
+            "S352",
+            "S031"
+          ]
+        },
+        {
+          "id": "S352",
+          "relationship": "approach",
+          "reason": "Authored entity o_device_invis_ambush sits at [67.62, -140.36, 56.32] in the central courtyard area ahead.",
+          "confidence": "medium",
+          "alternatives": [
+            "S030"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        67.62,
+        -140.36,
+        56.32
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Cavern dirt floor lacks explicit mesh coordinates."
+      ]
+    },
+    {
+      "start_seconds": 517,
+      "end_seconds": 531,
+      "observation_event_ids": [
+        "spire-05-e10"
+      ],
+      "movement": "Player turns left past the twin floodlight stand into a narrow rocky defile, ascending an earthen slope onto an elevated rock outcrop overlooking the bunker.",
+      "visible_landmarks": [
+        "Twin floodlight stand",
+        "Narrow natural rocky corridor / defile",
+        "Ascending earthen slope",
+        "Elevated rocky outcrop overlook above the central arena"
+      ],
+      "region_hypothesis": "Iron Line, Meridian Bay, Mars",
+      "map_bubble": 9,
+      "feature_candidates": [
+        {
+          "id": "S001",
+          "relationship": "near",
+          "reason": "Authored activity point ap_wave_announce2 sits on the elevated western rock flank at [28.25, -149.83, 67.12], matching the overlook elevation (Z ≈ 67).",
+          "confidence": "medium",
+          "alternatives": [
+            "S030",
+            "S031"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        28.25,
+        -149.83,
+        67.12
+      ],
+      "confidence": "medium",
+      "uncertainty": [
+        "Natural rock defile and overlook ledge boundaries are not discrete polygonal entities in atlas."
+      ]
+    },
+    {
+      "start_seconds": 531,
+      "end_seconds": 542,
+      "observation_event_ids": [
+        "spire-05-e11",
+        "spire-05-e12",
+        "spire-05-e13",
+        "spire-05-e14"
+      ],
+      "movement": "Player steps down from the rocky outcrop onto the metal walkway and drops down toward the lower ramp as multiple Taken blights erupt across the courtyard triggering the ambush.",
+      "visible_landmarks": [
+        "Elevated metal walkway",
+        "Central rock boulder / pillar",
+        "Taken spawn blights across the metal platform",
+        "Cabal banner on rear bulkhead"
+      ],
+      "region_hypothesis": "Iron Line, Meridian Bay, Mars",
+      "map_bubble": 9,
+      "feature_candidates": [
+        {
+          "id": "S031",
+          "relationship": "cross",
+          "reason": "pf_trigger_wall._trigger_volume encompasses the central bunker walkways and courtyard where the ambush begins.",
+          "confidence": "high",
+          "alternatives": [
+            "S030",
+            "S352"
+          ]
+        },
+        {
+          "id": "S352",
+          "relationship": "near",
+          "reason": "o_device_invis_ambush at [67.62, -140.36, 56.32] anchors the ambush trigger zone in the courtyard.",
+          "confidence": "medium",
+          "alternatives": [
+            "S000"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        67.62,
+        -140.36,
+        56.32
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Trigger volume spans multiple vertical tiers between the walkway and the lower courtyard."
+      ]
+    },
+    {
+      "start_seconds": 542,
+      "end_seconds": 564,
+      "observation_event_ids": [
+        "spire-05-e14",
+        "spire-05-e15",
+        "spire-05-e16",
+        "spire-05-e17"
+      ],
+      "movement": "Player maneuvers around the lower ramp and central rock barrier while fighting close-quarters Taken Legionaries and Psions.",
+      "visible_landmarks": [
+        "Central rock pillar",
+        "Lower platform ramp with side illumination",
+        "Low metal barricades / covers",
+        "Heavy industrial conduits along bunker wall"
+      ],
+      "region_hypothesis": "Iron Line, Meridian Bay, Mars",
+      "map_bubble": 9,
+      "feature_candidates": [
+        {
+          "id": "S030",
+          "relationship": "same_region",
+          "reason": "sv_mars_m5_gatehouse_climax_so encloses the active encounter arena.",
+          "confidence": "high",
+          "alternatives": [
+            "S031",
+            "S000"
+          ]
+        },
+        {
+          "id": "S000",
+          "relationship": "approach",
+          "reason": "ap_wave_announce1 at [45.23, -98.28, 66.62] marks the forward platform / ramp focus.",
+          "confidence": "medium",
+          "alternatives": [
+            "S352"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        45.23,
+        -98.28,
+        66.62
+      ],
+      "confidence": "medium",
+      "uncertainty": [
+        "Close-quarters combat maneuvers around central rock obstacle lack precise trajectory tracking."
+      ]
+    },
+    {
+      "start_seconds": 564,
+      "end_seconds": 572,
+      "observation_event_ids": [
+        "spire-05-e18",
+        "spire-05-e19"
+      ],
+      "movement": "Player ascends the metal walkway ramp and scrambles onto elevated industrial conduit pipes; after receiving a shield blast from a Taken Phalanx, player takes cover behind a red metal bunker wall section.",
+      "visible_landmarks": [
+        "Ascending metal ramp",
+        "Elevated blue/black conduit piping mounted to wall",
+        "Red bunker bulkhead wall section / barricade",
+        "Taken Phalanx with energy blast shield"
+      ],
+      "region_hypothesis": "Iron Line, Meridian Bay, Mars",
+      "map_bubble": 9,
+      "feature_candidates": [
+        {
+          "id": "S031",
+          "relationship": "same_region",
+          "reason": "pf_trigger_wall._trigger_volume covers the upper elevated ramps and pipe structures.",
+          "confidence": "medium",
+          "alternatives": [
+            "S030",
+            "S000"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": null,
+      "confidence": "medium",
+      "uncertainty": [
+        "Elevated pipe surface and barricade prop geometry are unrepresented in trigger volumes."
+      ]
+    },
+    {
+      "start_seconds": 572,
+      "end_seconds": 587,
+      "observation_event_ids": [
+        "spire-05-e20",
+        "spire-05-e21"
+      ],
+      "movement": "Player jumps across to the adjacent platform near orange storage canisters, eliminates the Taken Phalanx with rifle fire, then runs directly to the red bunker bulkhead wall to inspect a sealed circular blast door mechanism.",
+      "visible_landmarks": [
+        "Cluster of orange spherical fuel tanks / canisters",
+        "White generator unit",
+        "Red bunker bulkhead wall",
+        "Sealed circular blast door mechanism with console button and Taken corruption emblem"
+      ],
+      "region_hypothesis": "Iron Line, Meridian Bay, Mars",
+      "map_bubble": 9,
+      "feature_candidates": [
+        {
+          "id": "S353",
+          "relationship": "interact",
+          "reason": "ambush_door object origin at [41.22, -91.26, 64.03] directly corresponds to the sealed circular door inspected by the player.",
+          "confidence": "high",
+          "alternatives": [
+            "S359",
+            "S022",
+            "S026"
+          ]
+        },
+        {
+          "id": "S359",
+          "relationship": "interact",
+          "reason": "phase_6_gatehouse.pf_placement_button_door._object at [41.09, -91.15, 63.08] represents the console button at the sealed door.",
+          "confidence": "high",
+          "alternatives": [
+            "S358",
+            "S020"
+          ]
+        },
+        {
+          "id": "S022",
+          "relationship": "near",
+          "reason": "phase_6_gatehouse.pf_objective_button_door._nav_point at [41.46, -91.74, 61.92] anchors the door interaction nav point.",
+          "confidence": "high",
+          "alternatives": [
+            "S026",
+            "S029"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        41.22,
+        -91.26,
+        64.03
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Player is at point-blank proximity to the door console, but precise foot standoff distance is unmeasured."
+      ]
+    },
+    {
+      "start_seconds": 587,
+      "end_seconds": 603,
+      "observation_event_ids": [
+        "spire-05-e22",
+        "spire-05-e23",
+        "spire-05-e24"
+      ],
+      "movement": "Player turns 180 degrees away from the sealed door back toward the central arena, takes cover behind a low metal barrier on the platform edge, and engages advancing Taken Psions and an airborne Taken Centurion.",
+      "visible_landmarks": [
+        "Low metal barrier / railing on platform edge",
+        "Central open cavern courtyard",
+        "Elevated conduit pipes across arena",
+        "Airborne Taken Centurion maneuvering with thrusters"
+      ],
+      "region_hypothesis": "Iron Line, Meridian Bay, Mars",
+      "map_bubble": 9,
+      "feature_candidates": [
+        {
+          "id": "S000",
+          "relationship": "near",
+          "reason": "ap_wave_announce1 at [45.23, -98.28, 66.62] is positioned immediately adjacent to the upper platform edge where player holds defensive cover.",
+          "confidence": "medium",
+          "alternatives": [
+            "S002",
+            "S030"
+          ]
+        },
+        {
+          "id": "S002",
+          "relationship": "approach",
+          "reason": "ap_wave_announce3 at [95.98, -95.48, 62.72] marks the eastern spawn flank where Wave 3 enemies advance.",
+          "confidence": "medium",
+          "alternatives": [
+            "S031"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        45.23,
+        -98.28,
+        66.62
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Player holds defensive position behind cover on platform edge; exact foot position unmeasured."
+      ]
+    },
+    {
+      "start_seconds": 603,
+      "end_seconds": 610,
+      "observation_event_ids": [
+        "spire-05-e25",
+        "spire-05-e26"
+      ],
+      "movement": "Player advances off the upper defensive platform toward the center, eliminates a hostile on the ground, then sprints upward along the central inclined platform ramp past orange storage canisters while firing at enemies ahead as the clip ends.",
+      "visible_landmarks": [
+        "Central inclined metal platform ramp",
+        "Orange spherical fuel canisters along ramp flank",
+        "Circular tunnel aperture in far background",
+        "Cabal bunker superstructure"
+      ],
+      "region_hypothesis": "Iron Line, Meridian Bay, Mars",
+      "map_bubble": 9,
+      "feature_candidates": [
+        {
+          "id": "S030",
+          "relationship": "same_region",
+          "reason": "sv_mars_m5_gatehouse_climax_so covers the central platform ramp and ongoing combat encounter.",
+          "confidence": "high",
+          "alternatives": [
+            "S031",
+            "S000"
+          ]
+        },
+        {
+          "id": "S000",
+          "relationship": "cross",
+          "reason": "ap_wave_announce1 at [45.23, -98.28, 66.62] lies along the central platform ramp corridor traversed by the player.",
+          "confidence": "medium",
+          "alternatives": [
+            "S353"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        45.23,
+        -98.28,
+        66.62
+      ],
+      "confidence": "medium",
+      "uncertainty": [
+        "Final movement up the metal platform ramp continues across the clip boundary; terminal foot coordinates uncalibrated."
+      ]
+    }
+  ],
+  "last_location": {
+    "at_seconds": 610,
+    "region": "Iron Line, Meridian Bay, Mars",
+    "map_bubble": 9,
+    "feature_ids": [
+      "S030",
+      "S031",
+      "S000"
+    ],
+    "player_xyz_estimate": null,
+    "visible_landmarks": [
+      "Ascending inclined metal platform ramp past orange spherical fuel canisters in the Iron Line subterranean bunker complex, facing combatants on the upper platform."
+    ],
+    "confidence": "high",
+    "basis": "Continuous visual observation of player running up the central metal platform ramp within the Iron Line gatehouse bunker complex (map bubble 9), engaging remaining Taken ambush forces at clip termination."
+  },
+  "continuity_corrections": [],
+  "unresolved": [
+    "Precise player coordinates (XYZ): The atlas provides authored trigger volumes, activity points, and object origins, not walkable floor/navigation meshes or camera calibration data. Exact player XYZ coordinates are therefore left null across all segments.",
+    "Transit conduit tunnel geometry (490-503s): Handled in map -1 (tv_seq_d_o2_s01), but map -1 is an unresolved scope without distinct room geometry or floor heights, meaning the interior tunnel profile is not represented as an explicit room model.",
+    "Leftward rock defile / elevated outcrop path (517-531s): The natural rock ramp, winding defile, and elevated overlook ledge are not discrete polygonal entities in the atlas, only approximated near activity point ap_wave_announce2 (S001).",
+    "Elevated conduit pipes and dynamic props (564-572s): Props such as the overhead pipes, white generator boxes, and spherical fuel tanks are visual landmarks not fully captured in landmark volume geometry."
+  ]
+}

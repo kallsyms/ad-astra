@@ -1,0 +1,1616 @@
+--- a/v2/internal/bap/music_sensor_state.go
++++ b/v2/internal/bap/music_sensor_state.go
+@@ -0,0 +1,27 @@
++package bap
++
++import "fmt"
++
++// MusicSensorState is Family11/schema80803116: the mandatory80805cf5 vector
++// contains a two-bit count and at most three mandatory32-bit words80805c64.
++// These are authored music arguments, not a lifecycle enum, marker or clock.
++// Native00c8ead4 reads the configured argument slots regardless of the incoming
++// count. Empty vectors therefore cannot stop playback reliably; callers supply
++// every configured word, with explicit zero masks for a stop.
++type MusicSensorState struct {
++	Arguments []uint32
++}
++
++func (s MusicSensorState) record(reset bool) (initialSensorRecord, error) {
++	if len(s.Arguments) == 0 || len(s.Arguments) > 3 {
++		return initialSensorRecord{}, fmt.Errorf("music requires one to three explicit arguments")
++	}
++	var w SchemaBitWriter
++	w.WriteBit(reset)
++	w.WriteBit(true)
++	w.WriteUint(uint64(len(s.Arguments)), 2)
++	for _, argument := range s.Arguments {
++		w.WriteUint(uint64(argument), 32)
++	}
++	return initialSensorRecord{w.Bytes(), w.BitLen()}, nil
++}
+--- a/v2/internal/bap/music_sensor_state_test.go
++++ b/v2/internal/bap/music_sensor_state_test.go
+@@ -0,0 +1,159 @@
++package bap
++
++import (
++	"encoding/hex"
++	"encoding/json"
++	"fmt"
++	"os"
++	"slices"
++	"testing"
++)
++
++func TestMusicAuthorityMatchesIndependentNativeDescriptors(t *testing.T) {
++	raw, err := os.ReadFile("testdata/music-family11-schema.json")
++	if err != nil {
++		t.Fatal(err)
++	}
++	var fixture struct {
++		ELFSHA256 string `json:"elf_sha256"`
++		Schemas   []struct {
++			Handle string
++			Fields []struct {
++				TypeID       int    `json:"type_id"`
++				HasPresence  bool   `json:"has_presence"`
++				NestedHandle uint32 `json:"nested_handle"`
++				Aux0         uint32 `json:"aux0"`
++				BitWidth     int    `json:"bit_width"`
++			}
++			ArrayWrapper *struct {
++				Capacity    int `json:"capacity"`
++				ChildStride int `json:"child_stride"`
++			} `json:"array_wrapper"`
++		}
++	}
++	if err := json.Unmarshal(raw, &fixture); err != nil {
++		t.Fatal(err)
++	}
++	if fixture.ELFSHA256 != "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8" || len(fixture.Schemas) != 3 {
++		t.Fatal("independent original1.24 descriptor provenance missing")
++	}
++	authority, vector, elements := fixture.Schemas[0], fixture.Schemas[1], fixture.Schemas[2]
++	if authority.Handle != "80803116" || len(authority.Fields) != 1 || authority.Fields[0].TypeID != 1 ||
++		authority.Fields[0].HasPresence || authority.Fields[0].NestedHandle != 0x80805cf5 ||
++		vector.Handle != "80805cf5" || len(vector.Fields) != 2 || vector.Fields[0].TypeID != 5 ||
++		vector.Fields[0].HasPresence || vector.Fields[0].BitWidth != 2 || vector.Fields[1].HasPresence ||
++		vector.Fields[1].NestedHandle != 0x80805c64 || vector.Fields[1].Aux0 != 0x01000000 ||
++		elements.Handle != "80805c64" || len(elements.Fields) != 1 || elements.Fields[0].TypeID != 9 ||
++		elements.Fields[0].HasPresence || elements.Fields[0].BitWidth != 32 || elements.ArrayWrapper == nil ||
++		elements.ArrayWrapper.Capacity != 3 || elements.ArrayWrapper.ChildStride != 4 {
++		t.Fatal("typed music layout differs from the independently exported descriptors")
++	}
++	for _, arguments := range [][]uint32{{0}, {1, 0xffffffff}, {0x7fffffff, 0x80000000, 0xffffffff}} {
++		record, err := (MusicSensorState{Arguments: arguments}).record(false)
++		if err != nil {
++			t.Fatal(err)
++		}
++		// Decode with the independently exported widths. There is no optional
++		// argument/entry bit, signed bias, clock or marker to consume.
++		r := newBubbleReader(record.Data)
++		if r.bit() || !r.bit() {
++			t.Fatal("music authority lost its ordinary envelope")
++		}
++		count := int(r.u(vector.Fields[0].BitWidth))
++		var decoded []uint32
++		for range count {
++			decoded = append(decoded, uint32(r.u(elements.Fields[0].BitWidth)))
++		}
++		if r.err != nil || r.Position != record.Bits || count != len(arguments) ||
++			!slices.Equal(decoded, arguments) || !r.padding() {
++			t.Fatal("music record disagrees with the native schema", arguments, decoded, record)
++		}
++	}
++}
++
++func TestMusicAuthorityCountAndUnsignedWireBoundaries(t *testing.T) {
++	for _, test := range []struct {
++		arguments []uint32
++		bits      int
++		hex       string
++	}{
++		{[]uint32{0x12345678}, 36, "5123456780"},
++		{[]uint32{1, 0xffffffff}, 68, "600000001ffffffff0"},
++		{[]uint32{0x7fffffff, 0x80000000, 0xffffffff}, 100, "77fffffff80000000ffffffff0"},
++	} {
++		record, err := (MusicSensorState{Arguments: test.arguments}).record(false)
++		if err != nil || record.Bits != test.bits || hex.EncodeToString(record.Data) != test.hex {
++			t.Fatal("music count/unsigned representation changed", test, record, err)
++		}
++		reset, err := (MusicSensorState{Arguments: test.arguments}).record(true)
++		if err != nil || reset.Bits != record.Bits {
++			t.Fatal(err)
++		}
++		reset.Data[0] ^= 0x80
++		if !slices.Equal(record.Data, reset.Data) {
++			t.Fatal("reset policy changed the mandatory music vector")
++		}
++	}
++	for _, arguments := range [][]uint32{nil, {}, {0, 0, 0, 0}} {
++		if _, err := (MusicSensorState{Arguments: arguments}).record(false); err == nil {
++			t.Fatal("unsafe empty or oversized music vector accepted", arguments)
++		}
++	}
++
++}
++
++// readMusicSensorRecord also accepts a historical count-zero authority for
++// inspection. Such a record does not establish cleared native argument slots
++// and cannot be re-emitted through MusicSensorState.record as a stop.
++func readMusicSensorRecord(record initialSensorRecord) (MusicSensorState, error) {
++	r := newBubbleReader(record.Data)
++	r.bit()
++	if !r.bit() {
++		return MusicSensorState{}, fmt.Errorf("music authority absent")
++	}
++	count := int(r.u(2))
++	state := MusicSensorState{Arguments: make([]uint32, count)}
++	for index := range state.Arguments {
++		state.Arguments[index] = uint32(r.u(32))
++	}
++	if r.err != nil || r.Position != record.Bits || !r.padding() {
++		return MusicSensorState{}, fmt.Errorf("invalid music authority extent")
++	}
++	return state, nil
++}
++
++func TestMusicCompleteCommandsResetSchemaWithoutInventingPlaybackState(t *testing.T) {
++	// The family-independent initial_pending branch at001df820 redirects a
++	// non-reset first authority into throwaway storage. The September17 native
++	// reset fixture pins this path in the same original ELF as the F11 schema.
++	state := MusicSensorState{Arguments: []uint32{0}}
++	record, err := missionCommandRecord(state, false)
++	if err != nil || bitAt(record.Data, 0) != 1 {
++		t.Fatal("complete music command lost the common full authority reset", record, err)
++	}
++	decoded, err := readMusicSensorRecord(record)
++	if err != nil || !slices.Equal(decoded.Arguments, state.Arguments) {
++		t.Fatal("schema reset changed the configured vector", decoded, err)
++	}
++	// Count zero can be inspected, but cannot masquerade as an explicit stop.
++	empty, err := readMusicSensorRecord(initialSensorRecord{Data: []byte{0x40}, Bits: 4})
++	if err != nil || len(empty.Arguments) != 0 {
++		t.Fatal("historical zero count was misread as a lifecycle value", empty, err)
++	}
++	if _, err := empty.record(false); err == nil {
++		t.Fatal("historical empty vector was reused as a reliable stop")
++	}
++}
++
++func TestMusicInspectionRejectsAbsentTruncatedAndTrailingAuthority(t *testing.T) {
++	for _, record := range []initialSensorRecord{
++		{Data: []byte{0}, Bits: 2},
++		{Data: []byte{0x50}, Bits: 4},
++		{Data: []byte{0x50, 0, 0, 0, 0}, Bits: 37},
++		{Data: []byte{0x50, 0, 0, 0, 1}, Bits: 36},
++	} {
++		if _, err := readMusicSensorRecord(record); err == nil {
++			t.Fatal("invalid music record accepted", record)
++		}
++	}
++}
+--- a/v2/internal/bap/mission_music_commands.go
++++ b/v2/internal/bap/mission_music_commands.go
+@@ -0,0 +1,160 @@
++package bap
++
++import (
++	_ "embed"
++	"encoding/json"
++	"fmt"
++	"slices"
++	"strconv"
++	"sync"
++)
++
++// This compact metadata preserves the block-verified configured arity and
++// choice bits. Trigger policy and bank/media interpretation belong to missions.
++//
++//go:embed content/music_controllers.json
++var musicControllerJSON []byte
++
++type musicControllerDefinition struct {
++	Catalog         string
++	Registry        string
++	Family          int
++	Index           int
++	Name            string
++	AuthoritySchema string `json:"authority_schema"`
++	Parameters      []struct {
++		Index        int
++		DeclaredMask uint32 `json:"declared_mask"`
++		Choices      []struct {
++			Index   int
++			MaskBit uint32 `json:"mask_bit"`
++		}
++	}
++}
++
++var musicControllerDefinitions = sync.OnceValues(func() ([]musicControllerDefinition, error) {
++	var source struct {
++		Controllers []musicControllerDefinition
++	}
++	if err := json.Unmarshal(musicControllerJSON, &source); err != nil {
++		return nil, err
++	}
++	seen := map[string]bool{}
++	for _, controller := range source.Controllers {
++		identity := controller.Registry + "/" + controller.Name
++		if controller.Catalog == "" || controller.Name == "" || controller.Family != 11 || controller.Index < 0 ||
++			controller.AuthoritySchema != "80803116" || len(controller.Parameters) == 0 || len(controller.Parameters) > 3 || seen[identity] {
++			return nil, fmt.Errorf("invalid or duplicate authored music controller %s", identity)
++		}
++		if _, err := strconv.ParseUint(controller.Registry, 16, 32); err != nil {
++			return nil, fmt.Errorf("invalid music registry: %w", err)
++		}
++		seen[identity] = true
++		for index, parameter := range controller.Parameters {
++			if parameter.Index != index || len(parameter.Choices) == 0 || len(parameter.Choices) > 32 {
++				return nil, fmt.Errorf("invalid configured music parameter %s/%d", identity, index)
++			}
++			var mask uint32
++			for choiceIndex, choice := range parameter.Choices {
++				if choice.Index != choiceIndex || choice.MaskBit != uint32(1)<<choiceIndex {
++					return nil, fmt.Errorf("invalid configured music choice %s/%d/%d", identity, index, choiceIndex)
++				}
++				mask |= choice.MaskBit
++			}
++			if parameter.DeclaredMask != mask {
++				return nil, fmt.Errorf("music declared mask disagrees with authored choices %s/%d", identity, index)
++			}
++		}
++	}
++	return source.Controllers, nil
++})
++
++func musicControllerFor(registry uint32, name string) (musicControllerDefinition, error) {
++	controllers, err := musicControllerDefinitions()
++	if err != nil {
++		return musicControllerDefinition{}, err
++	}
++	registryName := fmt.Sprintf("%08x", registry)
++	for _, controller := range controllers {
++		if controller.Registry == registryName && controller.Name == name {
++			return controller, nil
++		}
++	}
++	return musicControllerDefinition{}, fmt.Errorf("music controller lacks configured argument evidence: %s/%s", registryName, name)
++}
++
++func validateMusicDefinition(source musicControllerDefinition, definition SensorInitialDefinition) error {
++	if definition.Key != source.Registry || definition.Name != source.Name || definition.Variant != 11 || definition.Index != source.Index ||
++		definition.AuthSchema == nil || *definition.AuthSchema != source.AuthoritySchema || definition.SenseSchema != nil ||
++		!sensorResourceScopeAllows(definition, SelectedAccountPrimaryStream) {
++		return fmt.Errorf("music controller %s/%s lacks its exact primary authority source", source.Registry, source.Name)
++	}
++	return nil
++}
++
++// primaryMusicCommand publishes the complete configured allowed-choice vector.
++// A bit permits an authored choice; native eligibility and highest admitted bit
++// select its row. Zero masks release playback. Empty vectors are rejected:
++// native00c8ead4 reads configured slots regardless of the transmitted count.
++// Same-descriptor row changes retain the native playing handle. There is no
++// sequence marker or server playback clock to generate or restore.
++func primaryMusicCommand(registry uint32, name string, arguments ...uint32) (storySensorCommand, error) {
++	source, err := musicControllerFor(registry, name)
++	if err != nil {
++		return storySensorCommand{}, err
++	}
++	if len(arguments) != len(source.Parameters) {
++		return storySensorCommand{}, fmt.Errorf("music %08x/%s requires exactly %d arguments", registry, name, len(source.Parameters))
++	}
++	for index, argument := range arguments {
++		if argument & ^source.Parameters[index].DeclaredMask != 0 {
++			return storySensorCommand{}, fmt.Errorf("music %08x/%s argument%d permits undeclared choices", registry, name, index)
++		}
++	}
++	catalogs, err := loadPackageScenes()
++	if err != nil {
++		return storySensorCommand{}, err
++	}
++	for _, scene := range catalogs[source.Catalog] {
++		definition, err := scene.sensorNamed(source.Registry, source.Name, 11)
++		if err != nil {
++			continue
++		}
++		if err := validateMusicDefinition(source, definition); err != nil {
++			return storySensorCommand{}, err
++		}
++		return primarySensorCommand(registry, name, 11, MusicSensorState{Arguments: slices.Clone(arguments)}), nil
++	}
++	return storySensorCommand{}, fmt.Errorf("music controller %08x/%s is not registered in %s", registry, name, source.Catalog)
++}
++
++// stoppedMusicInitialCommands opts only named, independently qualified music
++// controllers into explicit zero constructors. Later scene entry preserves their
++// current authority through the ordinary initializeMissionScene ownership path.
++func stoppedMusicInitialCommands(scene packageSceneDefinition, registry uint32, names ...string) ([]storySensorCommand, error) {
++	var commands []storySensorCommand
++	seen := map[string]bool{}
++	for _, name := range names {
++		if name == "" || seen[name] {
++			return nil, fmt.Errorf("invalid or duplicate stopped music name %q", name)
++		}
++		seen[name] = true
++		source, err := musicControllerFor(registry, name)
++		if err != nil {
++			return nil, err
++		}
++		definition, err := scene.sensorNamed(source.Registry, name, 11)
++		if err != nil {
++			return nil, err
++		}
++		if err := validateMusicDefinition(source, definition); err != nil {
++			return nil, err
++		}
++		command, err := primaryMusicCommand(registry, name, make([]uint32, len(source.Parameters))...)
++		if err != nil {
++			return nil, err
++		}
++		commands = append(commands, command)
++	}
++	return commands, nil
++}
+--- a/v2/internal/bap/mission_music_publication_test.go
++++ b/v2/internal/bap/mission_music_publication_test.go
+@@ -0,0 +1,226 @@
++package bap
++
++import (
++	"bytes"
++	"context"
++	"errors"
++	"io"
++	"reflect"
++	"testing"
++	"time"
++)
++
++func TestMusicCommandsRequireCompleteSourceQualifiedChoiceMasks(t *testing.T) {
++	for _, source := range []struct {
++		registry uint32
++		name     string
++		mask     uint32
++	}{
++		{0x0234f6c3, "music", 63},
++		{0xde6a20d5, "ms_music", 63},
++		{0x43d0e587, "music", 1023},
++		{0x822c64ec, "ms_pandora", 1023},
++		{0xd1edbe7a, "ms_overlord", 8191},
++	} {
++		t.Run(source.name, func(t *testing.T) {
++			for _, mask := range []uint32{0, 1, source.mask} {
++				arguments := []uint32{mask}
++				command, err := primaryMusicCommand(source.registry, source.name, arguments...)
++				if err != nil || command.Role != 1 || command.Family != 11 || command.Restart ||
++					!reflect.DeepEqual(command.State, MusicSensorState{Arguments: []uint32{mask}}) {
++					t.Fatal("qualified complete music vector rejected or changed", command, err)
++				}
++				arguments[0] ^= 1
++				if command.State.(MusicSensorState).Arguments[0] != mask {
++					t.Fatal("command aliases the caller's mutable argument slice")
++				}
++			}
++			for _, arguments := range [][]uint32{nil, {}, {0, 0}, {source.mask + 1}, {0xffffffff}} {
++				if _, err := primaryMusicCommand(source.registry, source.name, arguments...); err == nil {
++					t.Fatal("empty, wrong-arity or undeclared mask accepted", arguments)
++				}
++			}
++		})
++	}
++	for _, source := range []struct {
++		registry uint32
++		name     string
++	}{{0x43d0e587, "cue1"}, {0xde6a20d5, "missing"}, {0x12345678, "music"}} {
++		if _, err := primaryMusicCommand(source.registry, source.name, 1); err == nil {
++			t.Fatal("unqualified controller or independently owned F5 path accepted", source)
++		}
++	}
++}
++
++func TestStoppedMusicConstructorsRequireExactPrimarySourceAndRetainAuthority(t *testing.T) {
++	_, _, session := echoOptionalPublicationTrial(t)
++	scene, err := destinationPackageScene("echo-chamber", session.towerBubble.current.Index)
++	if err != nil {
++		t.Fatal(err)
++	}
++	constructors, err := stoppedMusicInitialCommands(scene, 0xde6a20d5, "ms_music")
++	if err != nil || len(constructors) != 1 || !reflect.DeepEqual(constructors[0].State, MusicSensorState{Arguments: []uint32{0}}) {
++		t.Fatal("music constructor did not explicitly zero its configured word", constructors, err)
++	}
++	key := StorySensorKey{0xde6a20d5, 11, 11}
++	core := session.selectedCore
++	if err := core.initializeMissionScene(scene, nil, constructors); err != nil {
++		t.Fatal(err)
++	}
++	if !reflect.DeepEqual(core.MissionAuthority[key], constructors[0].State) {
++		t.Fatal("cold music constructor not retained")
++	}
++	active, err := primaryMusicCommand(0xde6a20d5, "ms_music", 4)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if _, _, err := core.applyMissionSensorCommand(key, active.State, false, 100); err != nil {
++		t.Fatal(err)
++	}
++	if err := core.initializeMissionScene(scene, nil, constructors); err != nil || !reflect.DeepEqual(core.MissionAuthority[key], active.State) {
++		t.Fatal("scene refresh replaced already-owned music", core.MissionAuthority[key], err)
++	}
++	definition, err := scene.sensorNamed("de6a20d5", "ms_music", 11)
++	if err != nil {
++		t.Fatal(err)
++	}
++	for _, mutate := range []func(*SensorInitialDefinition){
++		func(definition *SensorInitialDefinition) { definition.ResourceGroups = []uint8{1} },
++		func(definition *SensorInitialDefinition) { definition.AuthSchema = nil },
++		func(definition *SensorInitialDefinition) { definition.AuthSchema = resourcePointer("808029a1") },
++		func(definition *SensorInitialDefinition) { definition.SenseSchema = resourcePointer("80800387") },
++		func(definition *SensorInitialDefinition) { definition.Key = "12345678" },
++		func(definition *SensorInitialDefinition) { definition.Index++ },
++		func(definition *SensorInitialDefinition) { definition.Variant = 5 },
++	} {
++		changed := definition
++		mutate(&changed)
++		if _, err := stoppedMusicInitialCommands(packageSceneDefinition{Sensors: []SensorInitialDefinition{changed}}, 0xde6a20d5, "ms_music"); err == nil {
++			t.Fatal("unqualified source received a music constructor", changed)
++		}
++	}
++	for _, names := range [][]string{{"missing"}, {"ms_music", "ms_music"}, {""}} {
++		if _, err := stoppedMusicInitialCommands(scene, 0xde6a20d5, names...); err == nil {
++			t.Fatal("missing or duplicate music source accepted", names)
++		}
++	}
++}
++
++func TestMusicSelectedWriterRetainsCompleteVectorsAndFreezesFailedRetry(t *testing.T) {
++	_, activity, session := echoOptionalPublicationTrial(t)
++	key := StorySensorKey{0xde6a20d5, 11, 11}
++	command := func(mask uint32) storySensorCommand {
++		t.Helper()
++		command, err := primaryMusicCommand(0xde6a20d5, "ms_music", mask)
++		if err != nil {
++			t.Fatal(err)
++		}
++		return command
++	}
++	project := func(id string, mask uint32) ([]orderedInitialSensorRecord, error) {
++		return runEchoOptionalPublication(t, session, func(ctx context.Context) error {
++			return activity.projectStoryCommands(ctx, id, []storySensorCommand{command(mask)})
++		})
++	}
++	musicRecord := func(records []orderedInitialSensorRecord, mask uint32) initialSensorRecord {
++		t.Helper()
++		var found []initialSensorRecord
++		for _, record := range records {
++			if record.Key == key {
++				state, err := readMusicSensorRecord(record.initialSensorRecord)
++				if err != nil || !reflect.DeepEqual(state.Arguments, []uint32{mask}) || record.Bits != 36 || bitAt(record.Data, 0) != 1 {
++					t.Fatal("selected writer did not deliver the exact complete vector", record, state, err)
++				}
++				found = append(found, record.initialSensorRecord)
++			}
++		}
++		if len(found) != 1 {
++			t.Fatal("selected writer omitted or duplicated music authority", records)
++		}
++		return found[0]
++	}
++	first, err := project("music-early", 2)
++	if err != nil {
++		t.Fatal(err)
++	}
++	initial := musicRecord(first, 2)
++	session.towerBubble.restoreSensorClock(sensorClockState{Sequence: 60000, Frame: 60000, At: time.Now()})
++	refreshed, err := project("music-refresh", 2)
++	if err != nil {
++		t.Fatal(err)
++	}
++	refresh := musicRecord(refreshed, 2)
++	if initial.Bits != refresh.Bits || !bytes.Equal(initial.Data, refresh.Data) {
++		t.Fatal("music refresh acquired a fabricated playback clock")
++	}
++	connection := session.conn.(*storyPartialWriteConn)
++	connection.fail = true
++	failed, err := project("music-branch", 32)
++	if !errors.Is(err, io.ErrClosedPipe) || len(activity.storyPending) != 1 || activity.storyApplied["music-branch"] {
++		t.Fatal("failed music publication lost its pending delivery", err)
++	}
++	frozen := musicRecord(failed, 32)
++	connection.fail = false
++	session.towerBubble.restoreSensorClock(sensorClockState{Sequence: 90000, Frame: 90000, At: time.Now()})
++	retried, err := runEchoOptionalPublication(t, session, session.resumePendingMissionPublications)
++	if err != nil || len(activity.storyPending) != 0 || !activity.storyApplied["music-branch"] {
++		t.Fatal("music retry did not acquire its successful receipt", err)
++	}
++	retry := musicRecord(retried, 32)
++	if frozen.Bits != retry.Bits || !bytes.Equal(frozen.Data, retry.Data) {
++		t.Fatal("music retry changed its frozen argument vector")
++	}
++	if _, err := project("music-branch", 32); err != nil || len(session.outbound) != 0 {
++		t.Fatal("duplicate intent replayed music", err)
++	}
++	stopped, err := project("music-owned-stop", 0)
++	if err != nil {
++		t.Fatal(err)
++	}
++	musicRecord(stopped, 0)
++	if !reflect.DeepEqual(session.selectedCore.MissionAuthority[key], MusicSensorState{Arguments: []uint32{0}}) {
++		t.Fatal("explicit stop did not replace retained music authority")
++	}
++	// A fresh/reset snapshot carries the complete vector, not an empty update
++	// that would leave old native backing slots available to the consumer.
++	body, err := session.selectedCore.buildDestinationSensorSnapshot(session.towerBubble.current.Index, true, true)
++	if err != nil {
++		t.Fatal(err)
++	}
++	records, err := readInitialSensorRecords(body)
++	if err != nil {
++		t.Fatal(err)
++	}
++	restored, err := readMusicSensorRecord(records[key])
++	if err != nil || bitAt(records[key].Data, 0) != 1 || !reflect.DeepEqual(restored.Arguments, []uint32{0}) {
++		t.Fatal("reset snapshot omitted the explicit stopped word", restored, err)
++	}
++}
++
++func TestMusicActualWriterObservationsAndRefreshHaveNoSequenceFields(t *testing.T) {
++	trial := newRetailPresentationTrial(t, retailPresentationOptions{
++		Kind: "echo-chamber", Selection: installedStrikeActivities[294].Selection, Scenes: map[int]int32{1: 80},
++	})
++	command, err := primaryMusicCommand(0xde6a20d5, "ms_music", 2)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if err := trial.activity.projectStoryCommands(t.Context(), "typed-music-authority", []storySensorCommand{command}); err != nil {
++		t.Fatal(err)
++	}
++	observations := trial.MusicObservations()
++	if len(observations) != 1 || observations[0].Key != (StorySensorKey{0xde6a20d5, 11, 11}) ||
++		!reflect.DeepEqual(observations[0].State.Arguments, []uint32{2}) || observations[0].Refresh || len(trial.Observations()) != 0 {
++		t.Fatal("actual writer mixed or lost Family11 authority", observations, trial.Observations())
++	}
++	observations[0].State.Arguments[0] = 0
++	if trial.MusicObservations()[0].State.Arguments[0] != 2 {
++		t.Fatal("music observation exposes the recorder's mutable vector")
++	}
++	mark := trial.MusicMark()
++	trial.Refresh(t, 1)
++	refreshed := trial.MusicObservations()[mark:]
++	if len(refreshed) != 1 || !refreshed[0].Refresh || !reflect.DeepEqual(refreshed[0].State.Arguments, []uint32{2}) {
++		t.Fatal("actual refresh omitted or restarted typed music authority", refreshed)
++	}
++}
+--- a/v2/internal/bap/mission_sensor_state.go
++++ b/v2/internal/bap/mission_sensor_state.go
+@@ -19,9 +19,13 @@
+ 	// Its complete retained predicate vector has no sensed state to rewind.
+ 	// Full player authorities likewise reset the authority schema, without
+ 	// touching the separately framed sensed buffer (July30 Patrol13742/13917).
++	// Family11 music also publishes a complete mandatory configured vector.
++	// The family-independent initial_pending branch001df820–830 discards a
++	// non-reset first authority; resetting this schema does not reset its
++	// separate native playing handle. See sensor-catalog-20260917 reset proof.
+ 	// Sparse optional-field controllers keep their caller's reset policy.
+ 	switch state.(type) {
+-	case missionPlayerState, ActivityLifetimeState, PassengerSensorState, SequenceSensorState, CinematicSensorState, ObjectFilterState, DeviceControllerState, GhostLinkState:
++	case missionPlayerState, ActivityLifetimeState, PassengerSensorState, SequenceSensorState, MusicSensorState, CinematicSensorState, ObjectFilterState, DeviceControllerState, GhostLinkState:
+ 		reset = true
+ 	}
+ 	return state.record(reset)
+--- a/v2/internal/bap/retail_presentation_harness_test.go
++++ b/v2/internal/bap/retail_presentation_harness_test.go
+@@ -193,6 +193,18 @@
+ 	Refresh bool
+ }
+ 
++// Family11 has a complete configured argument vector and no sequence marker
++// or StartTick. A historical count-zero body remains an empty observation,
++// distinct from an explicit zero-mask stop. Constructor-only bodies are absent.
++type retailPresentationMusicObservation struct {
++	Role    int
++	At      time.Duration
++	Header  uint32
++	Key     StorySensorKey
++	State   MusicSensorState
++	Refresh bool
++}
++
+ type retailPresentationTrial struct {
+ 	activity    *activityInstance
+ 	main        *Session
+@@ -203,6 +215,7 @@
+ 	originUS    int64
+ 	mu          sync.Mutex
+ 	observed    []retailPresentationObservation
++	music       []retailPresentationMusicObservation
+ 	refresh     bool
+ }
+ 
+@@ -388,6 +401,17 @@
+ 			return err
+ 		}
+ 		for _, record := range stream.Records {
++			if record.Key.Variant == 11 && record.Bits > 2 {
++				state, err := readMusicSensorRecord(record.initialSensorRecord)
++				if err != nil {
++					return err
++				}
++				trial.mu.Lock()
++				trial.music = append(trial.music, retailPresentationMusicObservation{Role: role, At: time.Since(trial.origin),
++					Header: stream.Header.Sequence, Key: record.Key, State: state, Refresh: trial.refresh})
++				trial.mu.Unlock()
++				continue
++			}
+ 			if record.Key.Variant != 5 || record.Bits <= 2 {
+ 				continue
+ 			}
+@@ -517,6 +541,22 @@
+ 	return slices.Clone(trial.observed)
+ }
+ 
++func (trial *retailPresentationTrial) MusicMark() int {
++	trial.mu.Lock()
++	defer trial.mu.Unlock()
++	return len(trial.music)
++}
++
++func (trial *retailPresentationTrial) MusicObservations() []retailPresentationMusicObservation {
++	trial.mu.Lock()
++	defer trial.mu.Unlock()
++	observations := slices.Clone(trial.music)
++	for index := range observations {
++		observations[index].State.Arguments = slices.Clone(observations[index].State.Arguments)
++	}
++	return observations
++}
++
+ // Assert compares the watched controller transitions, including ordering. It
+ // deliberately does not equate capture arrival delay with activation timing.
+ // Cases qualify native age and any causal timing window separately.
+--- a/v2/internal/bap/content/music_controllers.json
++++ b/v2/internal/bap/content/music_controllers.json
+@@ -0,0 +1,801 @@
++{
++  "format_version": 1,
++  "source": "Block-verified five configs, raw808030c9/3180/3184 arrays; native authority semantics separately verified by inventory owner",
++  "controllers": [
++    {
++      "catalog": "blighted-chalice",
++      "registry": "0234f6c3",
++      "family": 11,
++      "index": 10,
++      "name": "music",
++      "config_tag": "80d5807c",
++      "config_sha256": "7683c264439595b2d45dc1d711a28500376d7d0c366cec4c40720cb4d75d0108",
++      "config_bytes": 806,
++      "definition_schema": "8080307e",
++      "runtime_schema": "808031e2",
++      "authority_schema": "80803116",
++      "parameters": [
++        {
++          "index": 0,
++          "name_hash": "a91a199e",
++          "declared_mask": 63,
++          "choices": [
++            {
++              "index": 0,
++              "mask_bit": 1,
++              "value_hash": "b7ef9e4a",
++              "predicate_reference": {
++                "key": "811c9dc5",
++                "packed": "ff00ffff"
++              },
++              "switch_group": "4a467c68",
++              "switch_value": "44ed3f6c",
++              "descriptor": "80d5808e",
++              "sets_music_active_state": true
++            },
++            {
++              "index": 1,
++              "mask_bit": 2,
++              "value_hash": "6ba1c1ba",
++              "predicate_reference": {
++                "key": "811c9dc5",
++                "packed": "ff00ffff"
++              },
++              "switch_group": "4a467c68",
++              "switch_value": "44ed3f6f",
++              "descriptor": "80d5808e",
++              "sets_music_active_state": true
++            },
++            {
++              "index": 2,
++              "mask_bit": 4,
++              "value_hash": "e701c893",
++              "predicate_reference": {
++                "key": "811c9dc5",
++                "packed": "ff00ffff"
++              },
++              "switch_group": "4a467c68",
++              "switch_value": "44ed3f6e",
++              "descriptor": "80d5808e",
++              "sets_music_active_state": true
++            },
++            {
++              "index": 3,
++              "mask_bit": 8,
++              "value_hash": "fbf72244",
++              "predicate_reference": {
++                "key": "811c9dc5",
++                "packed": "ff00ffff"
++              },
++              "switch_group": "4a467c68",
++              "switch_value": "44ed3f69",
++              "descriptor": "80d5808e",
++              "sets_music_active_state": true
++            },
++            {
++              "index": 4,
++              "mask_bit": 16,
++              "value_hash": "0758a301",
++              "predicate_reference": {
++                "key": "811c9dc5",
++                "packed": "ff00ffff"
++              },
++              "switch_group": "4a467c68",
++              "switch_value": "44ed3f68",
++              "descriptor": "80d5808e",
++              "sets_music_active_state": true
++            },
++            {
++              "index": 5,
++              "mask_bit": 32,
++              "value_hash": "71633aeb",
++              "predicate_reference": {
++                "key": "811c9dc5",
++                "packed": "ff00ffff"
++              },
++              "switch_group": "4a467c68",
++              "switch_value": "44ed3f6b",
++              "descriptor": "80d5808e",
++              "sets_music_active_state": true
++            }
++          ]
++        }
++      ],
++      "source_initial_state_view": null,
++      "active_flags": {
++        "offset": 464,
++        "value": 63,
++        "hex": "0000003f"
++      },
++      "native_state_group": {
++        "offset": 468,
++        "id": "d72f1b3f"
++      },
++      "native_active_state": {
++        "offset": 472,
++        "id": "6277173e"
++      },
++      "native_inactive_state": "2ca33bdb",
++      "native_semantics_source": "progress_logs/2026-10-22-music-trigger-pass/shared-f11-native/native-contract.json",
++      "native_initial_arguments": [
++        0
++      ],
++      "native_initial_basis": "Native00c8a078\u219200c8a9a8\u219200c8e6ac sets configured argumentcount and zeroes argument masks; no separate lifecycle scalar."
++    },
++    {
++      "catalog": "echo-chamber",
++      "registry": "de6a20d5",
++      "family": 11,
++      "index": 11,
++      "name": "ms_music",
++      "config_tag": "80feb059",
++      "config_sha256": "212f3c43bc14a3d7245aa1562b7d015d3297e072accb7c24a6f94e1fb1d34672",
++      "config_bytes": 809,
++      "definition_schema": "8080307e",
++      "runtime_schema": "808031e2",
++      "authority_schema": "80803116",
++      "parameters": [
++        {
++          "index": 0,
++          "name_hash": "a91a199e",
++          "declared_mask": 63,
++          "choices": [
++            {
++              "index": 0,
++              "mask_bit": 1,
++              "value_hash": "b7ef9e4a",
++              "predicate_reference": {
++                "key": "811c9dc5",
++                "packed": "ff00ffff"
++              },
++              "switch_group": "4a467c68",
++              "switch_value": "44ed3f6c",
++              "descriptor": "80feb071",
++              "sets_music_active_state": false
++            },
++            {
++              "index": 1,
++              "mask_bit": 2,
++              "value_hash": "cad7f372",
++              "predicate_reference": {
++                "key": "811c9dc5",
++                "packed": "ff00ffff"
++              },
++              "switch_group": "4a467c68",
++              "switch_value": "44ed3f6f",
++              "descriptor": "80feb071",
++              "sets_music_active_state": true
++            },
++            {
++              "index": 2,
++              "mask_bit": 4,
++              "value_hash": "9639beb3",
++              "predicate_reference": {
++                "key": "811c9dc5",
++                "packed": "ff00ffff"
++              },
++              "switch_group": "4a467c68",
++              "switch_value": "44ed3f6e",
++              "descriptor": "80feb071",
++              "sets_music_active_state": true
++            },
++            {
++              "index": 3,
++              "mask_bit": 8,
++              "value_hash": "f8dff34e",
++              "predicate_reference": {
++                "key": "811c9dc5",
++                "packed": "ff00ffff"
++              },
++              "switch_group": "4a467c68",
++              "switch_value": "44ed3f69",
++              "descriptor": "80feb071",
++              "sets_music_active_state": true
++            },
++            {
++              "index": 4,
++              "mask_bit": 16,
++              "value_hash": "f8dff34f",
++              "predicate_reference": {
++                "key": "811c9dc5",
++                "packed": "ff00ffff"
++              },
++              "switch_group": "4a467c68",
++              "switch_value": "44ed3f68",
++              "descriptor": "80feb071",
++              "sets_music_active_state": true
++            },
++            {
++              "index": 5,
++              "mask_bit": 32,
++              "value_hash": "71633aeb",
++              "predicate_reference": {
++                "key": "811c9dc5",
++                "packed": "ff00ffff"
++              },
++              "switch_group": "4a467c68",
++              "switch_value": "44ed3f6b",
++              "descriptor": "80feb071",
++              "sets_music_active_state": true
++            }
++          ]
++        }
++      ],
++      "source_initial_state_view": null,
++      "active_flags": {
++        "offset": 464,
++        "value": 62,
++        "hex": "0000003e"
++      },
++      "native_state_group": {
++        "offset": 468,
++        "id": "d72f1b3f"
++      },
++      "native_active_state": {
++        "offset": 472,
++        "id": "6277173e"
++      },
++      "native_inactive_state": "2ca33bdb",
++      "native_semantics_source": "progress_logs/2026-10-22-music-trigger-pass/shared-f11-native/native-contract.json",
++      "native_initial_arguments": [
++        0
++      ],
++      "native_initial_basis": "Native00c8a078\u219200c8a9a8\u219200c8e6ac sets configured argumentcount and zeroes argument masks; no separate lifecycle scalar."
++    },
++    {
++      "catalog": "fallen-saber",
++      "registry": "43d0e587",
++      "family": 11,
++      "index": 45,
++      "name": "music",
++      "config_tag": "80cc2e60",
++      "config_sha256": "07d49d2792728c478115db869572801ea1e7f2bf37569ce92ab410a38d010a1f",
++      "config_bytes": 902,
++      "definition_schema": "8080307e",
++      "runtime_schema": "808031e2",
++      "authority_schema": "80803116",
++      "parameters": [
++        {
++          "index": 0,
++          "name_hash": "a91a199e",
++          "declared_mask": 1023,
++          "choices": [
++            {
++              "index": 0,
++              "mask_bit": 1,
++              "value_hash": "b7ef9e4a",
++              "predicate_reference": {
++                "key": "811c9dc5",
++                "packed": "ff00ffff"
++              },
++              "switch_group": "4a467c68",
++              "switch_value": "44ed3f6c",
++              "descriptor": "80cc2eb8",
++              "sets_music_active_state": true
++            },
++            {
++              "index": 1,
++              "mask_bit": 2,
++              "value_hash": "b7d0d9a8",
++              "predicate_reference": {
++                "key": "811c9dc5",
++                "packed": "ff00ffff"
++              },
++              "switch_group": "4a467c68",
++              "switch_value": "44ed3f6f",
++              "descriptor": "80cc2eb8",
++              "sets_music_active_state": true
++            },
++            {
++              "index": 2,
++              "mask_bit": 4,
++              "value_hash": "e5e3ffca",
++              "predicate_reference": {
++                "key": "811c9dc5",
++                "packed": "ff00ffff"
++              },
++              "switch_group": "4a467c68",
++              "switch_value": "44ed3f6e",
++              "descriptor": "80cc2eb8",
++              "sets_music_active_state": true
++            },
++            {
++              "index": 3,
++              "mask_bit": 8,
++              "value_hash": "78c2b864",
++              "predicate_reference": {
++                "key": "811c9dc5",
++                "packed": "ff00ffff"
++              },
++              "switch_group": "4a467c68",
++              "switch_value": "44ed3f69",
++              "descriptor": "80cc2eb8",
++              "sets_music_active_state": true
++            },
++            {
++              "index": 4,
++              "mask_bit": 16,
++              "value_hash": "d81b1fe7",
++              "predicate_reference": {
++                "key": "811c9dc5",
++                "packed": "ff00ffff"
++              },
++              "switch_group": "4a467c68",
++              "switch_value": "44ed3f68",
++              "descriptor": "80cc2eb8",
++              "sets_music_active_state": true
++            },
++            {
++              "index": 5,
++              "mask_bit": 32,
++              "value_hash": "273c2978",
++              "predicate_reference": {
++                "key": "811c9dc5",
++                "packed": "ff00ffff"
++              },
++              "switch_group": "4a467c68",
++              "switch_value": "44ed3f6b",
++              "descriptor": "80cc2eb8",
++              "sets_music_active_state": true
++            },
++            {
++              "index": 6,
++              "mask_bit": 64,
++              "value_hash": "281191aa",
++              "predicate_reference": {
++                "key": "811c9dc5",
++                "packed": "ff00ffff"
++              },
++              "switch_group": "4a467c68",
++              "switch_value": "44ed3f6a",
++              "descriptor": "80cc2eb8",
++              "sets_music_active_state": true
++            },
++            {
++              "index": 7,
++              "mask_bit": 128,
++              "value_hash": "5cfe4c22",
++              "predicate_reference": {
++                "key": "811c9dc5",
++                "packed": "ff00ffff"
++              },
++              "switch_group": "4a467c68",
++              "switch_value": "44ed3f65",
++              "descriptor": "80cc2eb8",
++              "sets_music_active_state": true
++            },
++            {
++              "index": 8,
++              "mask_bit": 256,
++              "value_hash": "9c15f425",
++              "predicate_reference": {
++                "key": "811c9dc5",
++                "packed": "ff00ffff"
++              },
++              "switch_group": "4a467c68",
++              "switch_value": "44ed3f64",
++              "descriptor": "80cc2eb8",
++              "sets_music_active_state": true
++            },
++            {
++              "index": 9,
++              "mask_bit": 512,
++              "value_hash": "71633aeb",
++              "predicate_reference": {
++                "key": "811c9dc5",
++                "packed": "ff00ffff"
++              },
++              "switch_group": "4a467c68",
++              "switch_value": "43ed3dfa",
++              "descriptor": "80cc2eb8",
++              "sets_music_active_state": true
++            }
++          ]
++        }
++      ],
++      "source_initial_state_view": null,
++      "active_flags": {
++        "offset": 464,
++        "value": 1023,
++        "hex": "000003ff"
++      },
++      "native_state_group": {
++        "offset": 468,
++        "id": "d72f1b3f"
++      },
++      "native_active_state": {
++        "offset": 472,
++        "id": "6277173e"
++      },
++      "native_inactive_state": "2ca33bdb",
++      "native_semantics_source": "progress_logs/2026-10-22-music-trigger-pass/shared-f11-native/native-contract.json",
++      "native_initial_arguments": [
++        0
++      ],
++      "native_initial_basis": "Native00c8a078\u219200c8a9a8\u219200c8e6ac sets configured argumentcount and zeroes argument masks; no separate lifecycle scalar."
++    },
++    {
++      "catalog": "sunless-cell",
++      "registry": "822c64ec",
++      "family": 11,
++      "index": 16,
++      "name": "ms_pandora",
++      "config_tag": "81276ab2",
++      "config_sha256": "21140698953a1af350af84f24b313da18c6a755f81f11d944a209e8e48f93175",
++      "config_bytes": 907,
++      "definition_schema": "8080307e",
++      "runtime_schema": "808031e2",
++      "authority_schema": "80803116",
++      "parameters": [
++        {
++          "index": 0,
++          "name_hash": "a91a199e",
++          "declared_mask": 1023,
++          "choices": [
++            {
++              "index": 0,
++              "mask_bit": 1,
++              "value_hash": "b7ef9e4a",
++              "predicate_reference": {
++                "key": "811c9dc5",
++                "packed": "ff00ffff"
++              },
++              "switch_group": "4a467c68",
++              "switch_value": "44ed3f6c",
++              "descriptor": "81276ad2",
++              "sets_music_active_state": false
++            },
++            {
++              "index": 1,
++              "mask_bit": 2,
++              "value_hash": "91f4c12a",
++              "predicate_reference": {
++                "key": "811c9dc5",
++                "packed": "ff00ffff"
++              },
++              "switch_group": "4a467c68",
++              "switch_value": "44ed3f6f",
++              "descriptor": "81276ad2",
++              "sets_music_active_state": true
++            },
++            {
++              "index": 2,
++              "mask_bit": 4,
++              "value_hash": "e701c893",
++              "predicate_reference": {
++                "key": "811c9dc5",
++                "packed": "ff00ffff"
++              },
++              "switch_group": "4a467c68",
++              "switch_value": "44ed3f6e",
++              "descriptor": "81276ad2",
++              "sets_music_active_state": true
++            },
++            {
++              "index": 3,
++              "mask_bit": 8,
++              "value_hash": "56a597b9",
++              "predicate_reference": {
++                "key": "811c9dc5",
++                "packed": "ff00ffff"
++              },
++              "switch_group": "4a467c68",
++              "switch_value": "44ed3f69",
++              "descriptor": "81276ad2",
++              "sets_music_active_state": true
++            },
++            {
++              "index": 4,
++              "mask_bit": 16,
++              "value_hash": "56a597b8",
++              "predicate_reference": {
++                "key": "811c9dc5",
++                "packed": "ff00ffff"
++              },
++              "switch_group": "4a467c68",
++              "switch_value": "44ed3f68",
++              "descriptor": "81276ad2",
++              "sets_music_active_state": true
++            },
++            {
++              "index": 5,
++              "mask_bit": 32,
++              "value_hash": "7ff373e6",
++              "predicate_reference": {
++                "key": "811c9dc5",
++                "packed": "ff00ffff"
++              },
++              "switch_group": "4a467c68",
++              "switch_value": "44ed3f6b",
++              "descriptor": "81276ad2",
++              "sets_music_active_state": true
++            },
++            {
++              "index": 6,
++              "mask_bit": 64,
++              "value_hash": "36cc9d5e",
++              "predicate_reference": {
++                "key": "811c9dc5",
++                "packed": "ff00ffff"
++              },
++              "switch_group": "4a467c68",
++              "switch_value": "44ed3f6a",
++              "descriptor": "81276ad2",
++              "sets_music_active_state": true
++            },
++            {
++              "index": 7,
++              "mask_bit": 128,
++              "value_hash": "fd9b0d35",
++              "predicate_reference": {
++                "key": "811c9dc5",
++                "packed": "ff00ffff"
++              },
++              "switch_group": "4a467c68",
++              "switch_value": "44ed3f65",
++              "descriptor": "81276ad2",
++              "sets_music_active_state": true
++            },
++            {
++              "index": 8,
++              "mask_bit": 256,
++              "value_hash": "6575e39e",
++              "predicate_reference": {
++                "key": "811c9dc5",
++                "packed": "ff00ffff"
++              },
++              "switch_group": "4a467c68",
++              "switch_value": "44ed3f64",
++              "descriptor": "81276ad2",
++              "sets_music_active_state": true
++            },
++            {
++              "index": 9,
++              "mask_bit": 512,
++              "value_hash": "a1ed3a41",
++              "predicate_reference": {
++                "key": "811c9dc5",
++                "packed": "ff00ffff"
++              },
++              "switch_group": "4a467c68",
++              "switch_value": "43ed3dfa",
++              "descriptor": "81276ad2",
++              "sets_music_active_state": true
++            }
++          ]
++        }
++      ],
++      "source_initial_state_view": null,
++      "active_flags": {
++        "offset": 464,
++        "value": 1022,
++        "hex": "000003fe"
++      },
++      "native_state_group": {
++        "offset": 468,
++        "id": "d72f1b3f"
++      },
++      "native_active_state": {
++        "offset": 472,
++        "id": "6277173e"
++      },
++      "native_inactive_state": "2ca33bdb",
++      "native_semantics_source": "progress_logs/2026-10-22-music-trigger-pass/shared-f11-native/native-contract.json",
++      "native_initial_arguments": [
++        0
++      ],
++      "native_initial_basis": "Native00c8a078\u219200c8a9a8\u219200c8e6ac sets configured argumentcount and zeroes argument masks; no separate lifecycle scalar."
++    },
++    {
++      "catalog": "shield-brothers",
++      "registry": "d1edbe7a",
++      "family": 11,
++      "index": 18,
++      "name": "ms_overlord",
++      "config_tag": "812777f9",
++      "config_sha256": "2bd343ed25b0c42cc1a0f178d5303b212ba33f4af1c4b1b8d24cf1760476fffc",
++      "config_bytes": 972,
++      "definition_schema": "8080307e",
++      "runtime_schema": "808031e2",
++      "authority_schema": "80803116",
++      "parameters": [
++        {
++          "index": 0,
++          "name_hash": "a91a199e",
++          "declared_mask": 8191,
++          "choices": [
++            {
++              "index": 0,
++              "mask_bit": 1,
++              "value_hash": "b7ef9e4a",
++              "predicate_reference": {
++                "key": "811c9dc5",
++                "packed": "ff00ffff"
++              },
++              "switch_group": "4a467c68",
++              "switch_value": "44ed3f6c",
++              "descriptor": "8127781f",
++              "sets_music_active_state": true
++            },
++            {
++              "index": 1,
++              "mask_bit": 2,
++              "value_hash": "2f8787e0",
++              "predicate_reference": {
++                "key": "811c9dc5",
++                "packed": "ff00ffff"
++              },
++              "switch_group": "4a467c68",
++              "switch_value": "44ed3f6f",
++              "descriptor": "8127781f",
++              "sets_music_active_state": true
++            },
++            {
++              "index": 2,
++              "mask_bit": 4,
++              "value_hash": "6d907794",
++              "predicate_reference": {
++                "key": "811c9dc5",
++                "packed": "ff00ffff"
++              },
++              "switch_group": "4a467c68",
++              "switch_value": "44ed3f6e",
++              "descriptor": "8127781f",
++              "sets_music_active_state": true
++            },
++            {
++              "index": 3,
++              "mask_bit": 8,
++              "value_hash": "7971c9de",
++              "predicate_reference": {
++                "key": "811c9dc5",
++                "packed": "ff00ffff"
++              },
++              "switch_group": "4a467c68",
++              "switch_value": "44ed3f69",
++              "descriptor": "8127781f",
++              "sets_music_active_state": true
++            },
++            {
++              "index": 4,
++              "mask_bit": 16,
++              "value_hash": "bf231591",
++              "predicate_reference": {
++                "key": "811c9dc5",
++                "packed": "ff00ffff"
++              },
++              "switch_group": "4a467c68",
++              "switch_value": "44ed3f68",
++              "descriptor": "8127781f",
++              "sets_music_active_state": true
++            },
++            {
++              "index": 5,
++              "mask_bit": 32,
++              "value_hash": "fcb16eea",
++              "predicate_reference": {
++                "key": "811c9dc5",
++                "packed": "ff00ffff"
++              },
++              "switch_group": "4a467c68",
++              "switch_value": "44ed3f6b",
++              "descriptor": "8127781f",
++              "sets_music_active_state": false
++            },
++            {
++              "index": 6,
++              "mask_bit": 64,
++              "value_hash": "baaa364e",
++              "predicate_reference": {
++                "key": "811c9dc5",
++                "packed": "ff00ffff"
++              },
++              "switch_group": "4a467c68",
++              "switch_value": "44ed3f6a",
++              "descriptor": "8127781f",
++              "sets_music_active_state": true
++            },
++            {
++              "index": 7,
++              "mask_bit": 128,
++              "value_hash": "b4b17a2c",
++              "predicate_reference": {
++                "key": "811c9dc5",
++                "packed": "ff00ffff"
++              },
++              "switch_group": "4a467c68",
++              "switch_value": "44ed3f65",
++              "descriptor": "8127781f",
++              "sets_music_active_state": true
++            },
++            {
++              "index": 8,
++              "mask_bit": 256,
++              "value_hash": "55bde16e",
++              "predicate_reference": {
++                "key": "811c9dc5",
++                "packed": "ff00ffff"
++              },
++              "switch_group": "4a467c68",
++              "switch_value": "44ed3f64",
++              "descriptor": "8127781f",
++              "sets_music_active_state": true
++            },
++            {
++              "index": 9,
++              "mask_bit": 512,
++              "value_hash": "b4b17a2f",
++              "predicate_reference": {
++                "key": "811c9dc5",
++                "packed": "ff00ffff"
++              },
++              "switch_group": "4a467c68",
++              "switch_value": "43ed3dfa",
++              "descriptor": "8127781f",
++              "sets_music_active_state": true
++            },
++            {
++              "index": 10,
++              "mask_bit": 1024,
++              "value_hash": "4368dd2b",
++              "predicate_reference": {
++                "key": "811c9dc5",
++                "packed": "ff00ffff"
++              },
++              "switch_group": "4a467c68",
++              "switch_value": "43ed3dfb",
++              "descriptor": "8127781f",
++              "sets_music_active_state": true
++            },
++            {
++              "index": 11,
++              "mask_bit": 2048,
++              "value_hash": "fa9764c8",
++              "predicate_reference": {
++                "key": "811c9dc5",
++                "packed": "ff00ffff"
++              },
++              "switch_group": "4a467c68",
++              "switch_value": "43ed3df8",
++              "descriptor": "8127781f",
++              "sets_music_active_state": true
++            },
++            {
++              "index": 12,
++              "mask_bit": 4096,
++              "value_hash": "60cd26c5",
++              "predicate_reference": {
++                "key": "811c9dc5",
++                "packed": "ff00ffff"
++              },
++              "switch_group": "4a467c68",
++              "switch_value": "43ed3df9",
++              "descriptor": "8127781f",
++              "sets_music_active_state": true
++            }
++          ]
++        }
++      ],
++      "source_initial_state_view": null,
++      "active_flags": {
++        "offset": 464,
++        "value": 8159,
++        "hex": "00001fdf"
++      },
++      "native_state_group": {
++        "offset": 468,
++        "id": "d72f1b3f"
++      },
++      "native_active_state": {
++        "offset": 472,
++        "id": "6277173e"
++      },
++      "native_inactive_state": "2ca33bdb",
++      "native_semantics_source": "progress_logs/2026-10-22-music-trigger-pass/shared-f11-native/native-contract.json",
++      "native_initial_arguments": [
++        0
++      ],
++      "native_initial_basis": "Native00c8a078\u219200c8a9a8\u219200c8e6ac sets configured argumentcount and zeroes argument masks; no separate lifecycle scalar."
++    }
++  ]
++}
+--- a/v2/internal/bap/testdata/music-family11-schema.json
++++ b/v2/internal/bap/testdata/music-family11-schema.json
+@@ -0,0 +1,138 @@
++{
++  "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
++  "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
++  "source": "tools/decode_bap_schema_bits.py ElfImageClient direct original124 metadata",
++  "schemas": [
++    {
++      "handle": "80803116",
++      "identity": "static-inline@0x011727d4",
++      "root": "011727d4",
++      "layout": "inline124",
++      "fields": [
++        {
++          "index": 0,
++          "type_id": 1,
++          "has_presence": false,
++          "nested_handle": 2155896053,
++          "aux0": 0,
++          "bit_width": 0,
++          "aux1": 0,
++          "aux2": 0,
++          "object_offset": 0,
++          "bit_or_hash": 0,
++          "tag": 0
++        }
++      ],
++      "header_words": [
++        "80803116",
++        "00000010",
++        "00000010",
++        "00000000",
++        "00000000",
++        "00000000",
++        "00000000",
++        "00000000"
++      ],
++      "array_wrapper": null
++    },
++    {
++      "handle": "80805cf5",
++      "identity": "static-inline@0x01188224",
++      "root": "01188224",
++      "layout": "inline124",
++      "fields": [
++        {
++          "index": 0,
++          "type_id": 5,
++          "has_presence": false,
++          "nested_handle": 4294967295,
++          "aux0": 0,
++          "bit_width": 2,
++          "aux1": 0,
++          "aux2": 0,
++          "object_offset": 0,
++          "bit_or_hash": 0,
++          "tag": 0
++        },
++        {
++          "index": 1,
++          "type_id": 1,
++          "has_presence": false,
++          "nested_handle": 2155895908,
++          "aux0": 16777216,
++          "bit_width": 0,
++          "aux1": 0,
++          "aux2": 0,
++          "object_offset": 4,
++          "bit_or_hash": 4,
++          "tag": 0
++        }
++      ],
++      "header_words": [
++        "80805cf5",
++        "00000010",
++        "00000010",
++        "00000000",
++        "00000000",
++        "00000000",
++        "00000000",
++        "00000000"
++      ],
++      "array_wrapper": null
++    },
++    {
++      "handle": "80805c64",
++      "identity": "static-inline@0x0116ebbc",
++      "root": "0116ebbc",
++      "layout": "inline124",
++      "fields": [
++        {
++          "index": 0,
++          "type_id": 9,
++          "has_presence": false,
++          "nested_handle": 4294967295,
++          "aux0": 0,
++          "bit_width": 32,
++          "aux1": 0,
++          "aux2": 0,
++          "object_offset": 4,
++          "bit_or_hash": 4,
++          "tag": 0
++        }
++      ],
++      "header_words": [
++        "80805c64",
++        "0000000c",
++        "0000000c",
++        "00000000",
++        "00000003",
++        "00000004",
++        "00000004",
++        "00000000"
++      ],
++      "array_wrapper": {
++        "capacity": 3,
++        "child_handle": null,
++        "child_stride": 4,
++        "child_field_count": 0,
++        "scalar_field": {
++          "index": 0,
++          "type_id": 9,
++          "has_presence": false,
++          "nested_handle": 4294967295,
++          "aux0": 0,
++          "bit_width": 32,
++          "aux1": 0,
++          "aux2": 0,
++          "object_offset": 4,
++          "bit_or_hash": 4,
++          "tag": 0
++        }
++      }
++    }
++  ],
++  "limits": [
++    "Initial2-bit scalar is followed by counted scalar-array; no independent lifecycle enum asserted.",
++    "Native consumer meaning still under separate review."
++  ]
++}

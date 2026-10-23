@@ -1,0 +1,25 @@
+from pathlib import Path
+import json,subprocess,os,hashlib
+src=Path('/tmp/d1-story-av-20261022/the-silent-fang/source');r=Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/the-silent-fang');names=['v2/internal/game/scripts/silent_fang.js','v2/internal/game/silent_fang_definition.go','v2/internal/bap/silent_fang.go','v2/internal/bap/silent_fang_population.go'];original={n:(src/n).read_bytes()for n in names};sha=lambda b:hashlib.sha256(b).hexdigest();env=os.environ|{'GOMAXPROCS':'4','GOCACHE':'/home/nickgregory/.cache/go-build','GOTMPDIR':'/tmp/d1-story-av-20261022/the-silent-fang/go-tmp'};results=[]
+script='v2/internal/game/scripts/silent_fang.js';bap='v2/internal/bap/silent_fang.go';pop='v2/internal/bap/silent_fang_population.go';definition='v2/internal/game/silent_fang_definition.go'
+def replace(name,a,b):
+ s=(src/name).read_text();assert s.count(a)==1,(name,a,s.count(a));(src/name).write_text(s.replace(a,b))
+def restore():
+ for n,b in original.items():(src/n).write_bytes(b)
+def run(label,tests):
+ env['D1_FANG_AV_EXPORT_DIR']=str(r/label);cmd=['go','test','./v2/internal/bap','-run','TestSilentFangAVExportWithoutPresentationAssertions|'+tests,'-count=1','-json'];p=subprocess.run(cmd,cwd=src,env=env,capture_output=True);(r/(label+'-tests.jsonl')).write_bytes(p.stdout);(r/(label+'-stderr.txt')).write_bytes(p.stderr);events=[json.loads(s)for s in p.stdout.decode().splitlines()if s.startswith('{')];fail=[x['Test']for x in events if x.get('Action')=='fail'and'Test'in x];gameplay=any(x.get('Action')=='pass'and x.get('Test')=='TestSilentFangAVExportWithoutPresentationAssertions'for x in events);assert p.returncode!=0 and fail and gameplay,(label,p.returncode,fail,p.stderr[-500:]);results.append(dict(control=label,command=cmd,exit_code=p.returncode,failed_tests=fail,ordinary_route_still_passed=gameplay,source_sha256={n:sha((src/n).read_bytes())for n in names}));print(label,fail,flush=True)
+try:
+ replace(script,'AuthoredStrikeCommon.presentation(ctx, "escape_dialog");','AuthoredStrikeCommon.presentation(ctx, "traps_dialog");')
+ replace(definition,'"presentation/escape_dialog",','"presentation/escape_dialog", "presentation/traps_dialog",')
+ run('wrong-escape-voice-control','TestSilentFangAVVoicesAndEarnedMusicUseActualWriter');restore()
+ replace(script,'        restore(true);\n    });\n    ctx.on("strike.trigger"','        if (event.id === "highway") music(true, false);\n        restore(true);\n    });\n    ctx.on("strike.trigger"')
+ # Keep the deliberately early publication active even though the correct selector would stop it.
+ replace(script,'music(ctx.state.scene === "highway" && ctx.state.highwayReached === true, force);','music(ctx.state.scene === "highway", force);')
+ replace(bap,'!highway || snapshot["highwayReached"] != true || snapshot["musicMode"] != "highway"','!highway || snapshot["musicMode"] != "highway"')
+ run('early-highway-music-control','TestSilentFangAVVoicesAndEarnedMusicUseActualWriter');restore()
+ replace(pop,'batch[index].Restart = false\n\t\t\t\tbatch[index].ResumeAllocation = true','batch[index].Restart = true\n\t\t\t\tbatch[index].ResumeAllocation = false')
+ run('resume-refill-control','TestSilentFangAVOptionalAndMandatorySurvivorsResumeColdAndRetry');restore()
+finally:
+ restore();assert all((src/n).read_bytes()==b for n,b in original.items());(r/'controls-source-restoration.json').write_text(json.dumps(dict(files={n:sha(b)for n,b in original.items()},exact_restoration=True,controls=results),indent=2)+'\n')
+for row in results:
+ cmd=['python3',str(r/'tools/encounter_audio_evidence.py'),'evaluate','--ledger',str(r/'audio-ledger.json'),'--candidate',str(r/row['control']/'runtime.json'),'--coverage',str(r/'trusted-coverage.json'),'--out',str(r/(row['control']+'-evaluation.json'))];subprocess.run(cmd,check=True)

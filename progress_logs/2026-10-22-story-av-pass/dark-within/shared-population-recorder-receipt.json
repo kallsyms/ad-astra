@@ -1,0 +1,18 @@
+{
+  "file": "v2/internal/bap/retail_presentation_harness_test.go",
+  "sha256": "c120cbe6d35adc1bc6aee9506496e52867be3ce5484944f42ee3e73115edd7fd",
+  "base_sha256": "f19f703e7e826a15b55e22eab9b92a99fdf2c2463100b40cd6de9d5c5e999af3",
+  "checks": [
+    "Actual failed selected write produces no F1/F2 observation",
+    "Retry same frozen publication records actual allocation",
+    "Getter deep-copies record bytes",
+    "Actual refresh records retain Refresh=true",
+    "Existing Results actual writer and earlier-phase negative remain passing"
+  ],
+  "result": "3 tests pass",
+  "remote_log": "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/dark-within/population-recorder-v3.jsonl",
+  "limits": [
+    "Test-only observer; does not infer allocation/visibility/native actor death from raw authority",
+    "Initial failed invocation and retry control attempt retained separately"
+  ]
+}

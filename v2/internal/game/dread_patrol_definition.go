@@ -28,8 +28,9 @@ func DreadPatrolDefinition() Definition {
 		Activity: "dread-patrol", Source: AuthoredStrikeScript(policy + dreadPatrolSource),
 		Commands: []CommandCapability{
 			{Type: "objective.activate", Names: []string{"current"}},
-			{Type: "encounter.activate", Names: []string{"current", "retry", "presentation/beacon-0", "presentation/beacon-1",
-				"presentation/beacon-2", "presentation/scout-complete", "presentation/race-complete", "presentation/hunt-complete"}},
+			{Type: "encounter.activate", Names: []string{"current", "retry", "committed-retry", "presentation/beacon-0", "presentation/beacon-1",
+				"presentation/beacon-2", "presentation/scout-complete", "presentation/race-complete", "presentation/hunt-complete",
+				"presentation/arrival", "scout-survey", "music/stop", "music/intro", "music/race", "music/hunt"}},
 			{Type: "activity.stats", Names: []string{"current"}},
 			{Type: "activity.complete", Names: []string{"dread-patrol"}},
 			{Type: "activity.results", Names: []string{"dread-patrol"}},

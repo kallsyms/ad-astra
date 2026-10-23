@@ -1,0 +1,37 @@
+{
+  "format_version": 1,
+  "status": "passed_offline",
+  "host": "a3950x",
+  "environment": {
+    "GOMAXPROCS": "2",
+    "GOTMPDIR": "/tmp/d1-mission-second-pass-20261023/eye-of-a-gate-lord/go-tmp",
+    "GOCACHE": "/home/nickgregory/.cache/go-build"
+  },
+  "focused_command": "go test ./v2/internal/bap ./v2/internal/game -run \"Test(EyeGateLord|AuthoredGateObject|AuthoredStrikeActorCohort|VenusMarsRetail|VenusMarsPresentation|RetailPresentationOriginalOracle|PublicPopulationMissionGenerationSurvivesNativeTerminal|StoryResumeAllocation|StoryPublishedAuthority|StoryPublishedObject|BuriedExclusionEyeRequiredActorRecovery)\" -count=1 -json",
+  "passing_named_cases": 370,
+  "top_level_tests": 65,
+  "plain_build": {
+    "command": "go build -o ../d1-v2-server ./v2/cmd/d1-v2-server",
+    "exit_code": 0
+  },
+  "old_normal_driver_exactly_equals_prior_accepted": true,
+  "complete_writer_counts": [
+    {
+      "label": "first-native-progress",
+      "sequences": 5,
+      "populations": 16
+    },
+    {
+      "label": "failed-earlier-writer",
+      "sequences": 5,
+      "populations": 16
+    }
+  ],
+  "controls": "controls.json",
+  "fixture_correction": "The failed-writer test must use the actual prefixed projection delivery ID; no production guard changed.",
+  "limits": [
+    "Original October native object inputs are from a custom server, not retail output.",
+    "July retail scan output ordering does not establish an unobserved callback.",
+    "No new RPCS3 acceptance, audible identity upgrade or native timing claim."
+  ]
+}

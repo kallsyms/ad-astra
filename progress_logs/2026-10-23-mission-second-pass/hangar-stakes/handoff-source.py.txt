@@ -1,0 +1,17 @@
+import hashlib
+import json
+from pathlib import Path
+
+seed=Path('/tmp/d1-strike-second-pass-20261022/integration-final/source')
+source=Path('/tmp/d1-mission-second-pass-20261023/hangar-stakes/source')
+out=Path('/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/assets/hangar-stakes')
+sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+manifest=lambda root:{str(p.relative_to(root)):dict(sha256=sha(p),size_bytes=p.stat().st_size)for p in root.rglob('*')if p.is_file()}
+a,b=manifest(seed),manifest(source);assert a==b
+for path in a:assert(seed/path).stat().st_ino!=(source/path).stat().st_ino
+(out/'source-delta.json').write_text(json.dumps(dict(immutable_seed=str(seed),source=str(source),seed_files=len(a),final_files=len(b),added=[],modified=[],removed=[],exact_immutable_baseline=True,no_seed_hardlinks=True,baseline_manifest='progress_logs/2026-10-22-strike-second-pass/integration-final/tested-source-manifest.json.gz',changed_file_bundle_required=False,reason='No production or test changes selected; immutable baseline plus exact zero-delta/full scoped pins is the tested source.'),indent=2)+'\n')
+paths={p for p in a if p.startswith('v2/')and('hangar_stakes'in p or'hangar-stakes'in p)}
+paths.update(['v2/internal/bap/single_film_cinematic.go', 'v2/internal/bap/mission_cinematic.go', 'v2/internal/bap/mission_cinematic_test.go', 'v2/internal/bap/mission_cinematic_readmission_test.go', 'v2/internal/bap/mission_cinematic_result.go', 'v2/internal/bap/mission_cinematic_result_test.go', 'v2/internal/bap/story_generation.go', 'v2/internal/bap/selected_account_core.go', 'v2/internal/bap/activity_definitions.go', 'v2/internal/bap/director_selection.go', 'v2/internal/bap/activity_global_definition.go', 'v2/internal/bap/authored_strike_input.go', 'v2/internal/bap/authored_strike_initial.go', 'v2/internal/game/authored_strike_definition.go', 'v2/internal/game/scripts/authored_strike.js', 'v2/internal/game/mission_cinematic_definition_test.go', 'tools/package_sensor_catalog.py'])
+pins=dict(scope='Identical intake/final mission and common film/readmission/writer dependencies over immutable full source',files=[dict(path=p,**a[p])for p in sorted(paths)])
+for label in('intake','final'):(out/(label+'-source-pins.json')).write_text(json.dumps(pins,indent=2)+'\n')
+print('zero delta',len(a),'files; scoped pins',len(paths))

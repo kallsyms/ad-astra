@@ -12,7 +12,13 @@ func RegicideDefinition() Definition {
 		Activity: "regicide", Source: AuthoredStrikeScript(regicideSource),
 		Commands: []CommandCapability{
 			{Type: "objective.activate", Names: []string{"wall", "wall-portal", "tower", "asylum", "henchmen", "tower-portal", "shroud", "orb", "oryx"}},
-			{Type: "encounter.activate", Names: []string{"restore", "finished", "presentation/henchmen-defeated"}},
+			{Type: "encounter.activate", Names: []string{
+				"restore", "finished", "presentation/henchmen-defeated",
+				"presentation/landing-briefing", "presentation/mausoleum-arrival", "presentation/rupture-entered",
+				"presentation/founts-arrival", "presentation/asylum-arrival", "presentation/henchmen-introduction",
+				"presentation/trenchway-arrival", "presentation/oryx-introduction",
+				"music/0", "music/1", "music/4", "music/64", "music/256", "music/512", "music/8192", "music/65536",
+			}},
 			{Type: "cinematic.activate", Names: []string{"outro"}},
 			{Type: "activity.stats", Names: []string{"current"}},
 			{Type: "activity.complete", Names: []string{"regicide"}},

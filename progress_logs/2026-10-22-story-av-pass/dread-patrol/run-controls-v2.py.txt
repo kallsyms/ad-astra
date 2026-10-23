@@ -1,0 +1,26 @@
+import pathlib,json,hashlib,subprocess,os
+r=pathlib.Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/dread-patrol');source=pathlib.Path('/tmp/d1-story-av-20261022/dread-patrol/source')
+paths=['v2/internal/game/scripts/dread_patrol.js','v2/internal/game/dread_patrol_definition.go','v2/internal/bap/dread_patrol_scout.go','v2/internal/bap/dread_patrol_population.go'];frozen={p:(source/p).read_bytes()for p in paths};env=dict(os.environ,GOMAXPROCS='4',GOCACHE='/home/nickgregory/.cache/go-build',GOTMPDIR='/tmp/d1-story-av-20261022/dread-patrol/go-tmp');results=[]
+def restore():
+ for p,b in frozen.items():(source/p).write_bytes(b)
+def run(name,pattern,expected):
+ env['D1_DREAD_AV_EXPORT_DIR']=str(r/name);command=['go','test','./v2/internal/bap','-run',pattern,'-count=1','-timeout=120s','-json']
+ with (r/(name+'-tests.jsonl')).open('w')as log:out=subprocess.run(command,cwd=source,env=env,stdout=log,stderr=log)
+ result=dict(name=name,command=command,expected_exit=expected,actual_exit=out.returncode,source_sha256={p:hashlib.sha256((source/p).read_bytes()).hexdigest()for p in paths});results.append(result);(r/'controls-validation-v2.json').write_text(json.dumps(results,indent=2)+'\n');assert (out.returncode==0)==(expected==0),result
+try:
+ for p in paths[:2]:(source/p).write_bytes((r/'intake-owned'/pathlib.Path(p).name).read_bytes())
+ run('v2-before','^TestDreadPatrolAVExportWithoutPresentationAssertions$',0)
+ restore()
+ p=source/paths[0];s=p.read_text();old='ctx.state.scene === "trench" && ctx.state.phase === "hunt" && ctx.state.musicHuntCombatEarned ? 2 : 1';assert old in s;s=s.replace(old,'ctx.state.scene === "trench" && ctx.state.phase === "hunt" ? 2 : 1');p.write_text(s)
+ run('v2-early-arena-control','^TestDreadPatrolAVArenaRearmRejectsEarlyStaleAndUnacceptedReports$',1)
+ restore()
+ p=source/paths[2];s=p.read_text();old='if activity.game == nil || session == nil || session.closed.Load() {';assert old in s;s=s.replace(old,'if activity.game == nil || session == nil || session.closed.Load() || len(activity.storyPending) != 0 {');p.write_text(s)
+ run('v2-pending-fence-control','^TestDreadPatrolAVArenaRearmRejectsEarlyStaleAndUnacceptedReports$',1)
+ restore()
+ p=source/paths[3];s=p.read_text();old='batch[index].Restart = false\n\t\t\t\tbatch[index].ResumeAllocation = true';assert old in s;s=s.replace(old,'batch[index].Restart = true\n\t\t\t\tbatch[index].ResumeAllocation = false');p.write_text(s)
+ run('v2-scout-generation-control','^TestDreadPatrolAVScoutResumeRetainsSurvivorAndColdAllocatesButCommittedRetryReplaces$',1)
+ restore()
+ run('v2-after','^TestDreadPatrolAVExportWithoutPresentationAssertions$',0)
+finally:
+ restore();assert all((source/p).read_bytes()==b for p,b in frozen.items())
+ (r/'controls-source-restoration-v2.json').write_text(json.dumps(dict(restored=True,source_sha256={p:hashlib.sha256(b).hexdigest()for p,b in frozen.items()}),indent=2)+'\n')

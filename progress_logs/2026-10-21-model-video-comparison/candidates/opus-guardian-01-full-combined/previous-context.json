@@ -1,0 +1,209 @@
+{
+  "evidence_status": "Previous chunk model output, not independently verified ground truth. Re-evaluate inferred map IDs and causal explanations against current imagery.",
+  "last_location": {
+    "time_seconds": 109,
+    "region": null,
+    "map_bubble": null,
+    "visible_landmarks": [
+      "close-up of an astronaut helmet with a bright reflection in the visor",
+      "dusty Mars ridge and boulder field (cinematic scenery, from 107\u2013108s)"
+    ],
+    "player_xyz": null,
+    "uncertainty": [
+      "Still inside the pre-rendered opening cinematic, so there is no player position.",
+      "Not mapped to map bubble 14 or any mission feature; the Mars cinematic scenery is not part of the mission's map scope."
+    ]
+  },
+  "recent_events": [
+    {
+      "id": "e16",
+      "start_seconds": 75,
+      "end_seconds": 77,
+      "kind": "cinematic",
+      "description": "An astronaut operates a wrist-mounted display showing a map and a colored globe or radar graphic.",
+      "evidence_frames": [
+        75,
+        76,
+        77
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The display contents are not readable."
+      ]
+    },
+    {
+      "id": "e17",
+      "start_seconds": 78,
+      "end_seconds": 81,
+      "kind": "cinematic",
+      "description": "Helmet visor close-up with reflected figures (78s). Seen through a visor-like frame, an astronaut gestures (79s). The three astronauts stand in front of the lander, which is partly hidden by dust (80\u201381s).",
+      "evidence_frames": [
+        78,
+        79,
+        80,
+        81
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e18",
+      "start_seconds": 82,
+      "end_seconds": 83,
+      "kind": "environment",
+      "description": "Empty wide landscape with wind-blown dust moving across the plain below the ridges.",
+      "evidence_frames": [
+        82,
+        83
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "It is inferred from the image alone that the dust is getting stronger."
+      ]
+    },
+    {
+      "id": "e19",
+      "start_seconds": 84,
+      "end_seconds": 88,
+      "kind": "cinematic",
+      "description": "The three astronauts walk away from the camera toward a sunlit ridge through blowing dust (84\u201386s). Extreme wide shots show three tiny figures on a far rise (87\u201388s).",
+      "evidence_frames": [
+        84,
+        85,
+        86,
+        87,
+        88
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e20",
+      "start_seconds": 89,
+      "end_seconds": 96,
+      "kind": "cinematic",
+      "description": "The astronauts cross a ridge in silhouette (89s), struggle up a rocky slope in heavy dust (90\u201394s), and one reaches a crest ahead (95s). At 96s that astronaut kneels on the high ground with a rifle raised and appears to signal the others.",
+      "evidence_frames": [
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The intent of the raised-rifle gesture is inferred."
+      ]
+    },
+    {
+      "id": "e21",
+      "start_seconds": 97,
+      "end_seconds": 101,
+      "kind": "cinematic",
+      "description": "Shot of a steep rocky mountain face (97s). From inside a helmet, the view looks across the slope with an astronaut at the left (98s), blurs in motion (99s), then looks down at rocks with arms or gloves in view, like a slip or scramble (100s). A boot slides in loose rocks and dust (101s).",
+      "evidence_frames": [
+        97,
+        98,
+        99,
+        100,
+        101
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "Reading 99\u2013101s as a slip or fall is inferred from the blur and the downward view."
+      ]
+    },
+    {
+      "id": "e22",
+      "start_seconds": 102,
+      "end_seconds": 106,
+      "kind": "cinematic",
+      "description": "Three small figures climb a steep ridge line (102s). Two astronauts approach while a third helmet fills the foreground (103\u2013104s). Wide shots show three figures on a long slope (105\u2013106s).",
+      "evidence_frames": [
+        102,
+        103,
+        104,
+        105,
+        106
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e23",
+      "start_seconds": 107,
+      "end_seconds": 109,
+      "kind": "cinematic",
+      "description": "The three astronauts come up over a boulder field toward the camera (107\u2013108s). Close-up of a helmet with a bright point reflected in the visor, perhaps something seen ahead or above (109s). The cinematic is still running at the last inspected frame.",
+      "evidence_frames": [
+        107,
+        108,
+        109
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "What the visor reflects cannot be identified.",
+        "Frame 110 is not available, so the end of the interval is unobserved."
+      ]
+    }
+  ],
+  "recent_movement": [
+    {
+      "start_seconds": 0,
+      "end_seconds": 14,
+      "description": "No game view. Black screens and a non-Destiny logo, probably the uploader's or channel's intro. No player character, camera control or world location.",
+      "region": null,
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        0,
+        1,
+        10,
+        11,
+        14
+      ],
+      "uncertainty": [
+        "Recording splice vs game boot cannot be told apart."
+      ]
+    },
+    {
+      "start_seconds": 15,
+      "end_seconds": 109,
+      "description": "A non-interactive, pre-rendered, letterboxed opening cinematic: publisher and developer logos in space, approach to Mars, entry, landing, then astronauts leaving the lander and climbing rocky ridges in a dust storm. No HUD, reticle, ammo counter, radar or Guardian is ever visible, so there is no player movement. The scenery is the cinematic's Mars, explicitly titled 'THE PLANET MARS / PRESENT DAY'. It does not match the mission's playable start, which the supplied index gives as the Cosmodrome highway outside the wall (map bubble 14), so I did not assign any mission map or feature.",
+      "region": null,
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        16,
+        22,
+        30,
+        49,
+        60,
+        66,
+        89,
+        96,
+        107,
+        109
+      ],
+      "uncertainty": [
+        "The cinematic's camera positions have no relation to the authored mission geometry.",
+        "The playable start (map bubble 14) is not reached within this interval."
+      ]
+    }
+  ],
+  "unresolved": [
+    "What follows the cinematic after 110s (more cinematic, a menu or character creation, or loading into map bubble 14) is unobserved.",
+    "Whether the 1\u201310s logo is the uploader's branding or a capture-tool splash.",
+    "Exact game launch path: whether the cinematic was triggered by starting a new character or mission, or was captured from attract mode.",
+    "The meaning of the partly legible 'EXPEDITION MODE' and 'NUMBER OF PERSONNEL' captions; the values are unreadable."
+  ]
+}

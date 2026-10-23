@@ -1,0 +1,39 @@
+{
+  "scope": "Read-only integration applicability preparation; not a final source snapshot or validation run",
+  "baseline_go_manifest": {
+    "path": "progress_logs/2026-10-22-story-av-pass/integration-final/tested-source-manifest.json.gz",
+    "sha256": "24ff493b5f64cbf4988a1f0b2bc29a98a667d4a7b6a08069b9678c567427d839"
+  },
+  "baseline_python_manifest": {
+    "path": "progress_logs/2026-10-22-story-av-pass/integration-final-python/source-manifest-after.json.gz",
+    "sha256": "767c78d560ca4ddedfa55260b78a0efb87e3506f559e46f47d726bd3bca8bbf0"
+  },
+  "workflow": {
+    "path": ".github/workflows/ci.yml",
+    "sha256": "194421208f378f34db11eabd06c752cbf323bc956649cc5e7c05a135f094b191",
+    "staticcheck": "v0.8.1",
+    "python_requirements": {
+      "numpy": "2.5.3",
+      "Pillow": "12.3.0"
+    },
+    "browser_playwright": "1.63.0"
+  },
+  "tool_ui_database_module_ci_comparison": {
+    "files_checked": 1136,
+    "changed": [],
+    "missing": [],
+    "new_files": []
+  },
+  "python_source_and_referenced_dependency_comparison": {
+    "files_checked": 1175,
+    "changed": [],
+    "missing": []
+  },
+  "decision": "No added Python, UI or PostgreSQL execution for this Go/BAP/game/mission-JS delta; recheck pins at final release and expand only if they change.",
+  "inherited_limits": [
+    "Story final Go integration used default database; PostgreSQL independent-writer check skipped.",
+    "Story final integration did not run inventory browser.",
+    "Prior Python discovery655run/641pass/14skips is inherited; no new test run here."
+  ],
+  "executed_checks": "Only file comparisons and CI/script reading; no snapshot of unfinished tree, compile, test suite, or service start."
+}

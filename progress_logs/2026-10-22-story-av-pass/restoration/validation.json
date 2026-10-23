@@ -1,0 +1,86 @@
+{
+  "activity": "restoration",
+  "node": 163,
+  "model": "gpt-6.1-sol xhigh",
+  "scope": "Offline combined full-source/recording review and bounded actual network writer repair; no new RPCS3",
+  "focused_command": "GOCACHE=/home/nickgregory/.cache/go-build GOTMPDIR=/tmp/d1-story-av-20261022/restoration/go-tmp GOMAXPROCS=4 go test -json ./v2/internal/game ./v2/internal/bap -run 'TestRestoration|TestEarthMoonRetailStartupSeparatesLandingPresentation/restoration|TestEarthMoonRetailRestoration|TestStoryPrivateLoadingExplicitAndCoalesced|TestStoryPublished|TestAuthoredStrikeCapture|TestCommittedObjectCapture|TestCheckpointObjectLifetime' -count=1 -v",
+  "focused_cases_passed": 257,
+  "focused_top_level_passed": 51,
+  "focused_failures": [],
+  "focused_output_sha256": "5d0e42969150168f21f563fd37297aefcb5471668f3086fab5f5297c21aec2e3",
+  "source_hash_manifest": "final-source-hashes.json",
+  "shared_dependencies": [
+    "v2/internal/bap/story_effect_commands.go",
+    "v2/internal/bap/authored_strike_capture.go",
+    "v2/internal/bap/checkpoint_object_lifetime.go",
+    "v2/internal/bap/story_published_authority_test.go"
+  ],
+  "controls": {
+    "intake": "final-intake-producer-control-receipt.json",
+    "removal": "final-presentation-removed-control-receipt.json",
+    "boundary_before_after": {
+      "intake": [
+        3,
+        0
+      ],
+      "candidate": [
+        0,
+        3
+      ],
+      "effect_removed": [
+        0,
+        0
+      ]
+    }
+  },
+  "audio_ledger_sha256": "ee359dbbc41ae39d0743df7ae36cf99bebb6317cc825e0a62323a8bfec6c58ed",
+  "audio_feedback": {
+    "final-candidate": {
+      "not_scored_identity_unresolved": 992,
+      "possible_binding_emitted_unresolved_action_role": 3,
+      "compatible_controller_emitted": 3,
+      "unknown_runtime_coverage": 6,
+      "missing_compatible_controller_output": 1
+    },
+    "final-intake-producers": {
+      "not_scored_identity_unresolved": 992,
+      "possible_binding_emitted_unresolved_action_role": 3,
+      "compatible_controller_emitted": 3,
+      "unknown_runtime_coverage": 6,
+      "missing_compatible_controller_output": 1
+    },
+    "final-presentation-removed": {
+      "not_scored_identity_unresolved": 992,
+      "unknown_audio_action_role": 3,
+      "missing_compatible_controller_output": 3,
+      "unknown_runtime_coverage": 6,
+      "compatible_controller_emitted": 1
+    }
+  },
+  "interpretation": "Compatible audio identity score unchanged; actual producer timing corrected.13 supported observations,1005 total; no synthetic/video clock registration. Missing11/14 identity remains explicit.",
+  "unresolved": [
+    "Return-to-ship F5:11 exact continuation with no recovered callback/source edge",
+    "Shared public ambush accumulation/cap/native timer follow-up",
+    "Unallocated private alternatives and public-event/other-map branches",
+    "Existing empirical ship-scan28/30/36s stages",
+    "Native audible playback, release delay/state/eligibility and complete camera/kill coverage"
+  ],
+  "process_policy": {
+    "no_rpcs3": true,
+    "no_commit_push": true,
+    "bulk_on_nas": true,
+    "warm_cache_owned_tmp": true,
+    "shared_helper_review": "Accepted by coordinator after186focusedcases; no further helper edits"
+  },
+  "source_archive_receipt": "source-archive-receipt.json",
+  "source_archive_sha256": "7e17d63f9f395bdbcfadb349fe318db41b7337f70b55aef01e9b9ad47773b83f",
+  "full_package_integrity": {
+    "tags": 4465,
+    "blocks": 54,
+    "issues": [],
+    "manifest_report_sha256": "0754a1a0b0939530defcbc7d5b9d3280ed12bed162e546c4a4e9be9762e73154"
+  },
+  "selection_context": "selection-context.json",
+  "ambush_shared_followup": "ambush-followup.json",
+  "no_pending_owned_processes": "All owned build/match/export/archive jobs completed; source retained pending coordinator acceptance."
+}

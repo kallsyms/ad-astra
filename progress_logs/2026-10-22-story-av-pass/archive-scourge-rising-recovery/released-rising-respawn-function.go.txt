@@ -1,0 +1,80 @@
+func TestRisingTideEarnedExitTunnelRetainsCurrentMapAndCheckpointRecovery(t *testing.T) {
+	trial := newEarnedCheckpointTrial(t, risingTideDefinition(), risingTideSpec())
+	trial.send("strike.scene.ready", map[string]any{"id": "battleground"})
+	trial.send("strike.trigger", map[string]any{"name": "battleground"})
+	venusStoryCheckpointQuota(trial, "cloud_d_dropship_encounter._squad[0]", 3, 1)
+	trial.send("strike.interaction", map[string]any{"name": "scan"})
+	trial.send("strike.scene.ready", map[string]any{"id": "lobby"})
+	trial.send("strike.trigger", map[string]any{"name": "lobby"})
+	if trial.runtime.Snapshot().State["phase"] != "reach-south" {
+		t.Fatal("source lobby occupancy did not expose the next ordinary passage")
+	}
+	if index, restricted := trial.activity.RespawnRestriction.Evaluate(restrictionSceneFixture(t, trial.activity, trial.runtime.Snapshot().State)); index != 96 || !restricted {
+		t.Fatal("restriction flickered off between the lobby and south passage")
+	}
+	if _, err := checkpointDefinitionFor(trial.activity, "lobby", "reach-south"); err != nil {
+		t.Fatal("restricted south passage has no safe recovery", err)
+	}
+	trial.send("strike.trigger", map[string]any{"name": "south"})
+	// Installed lobby F29:35/36/37/38 release the northern cohorts before the
+	// broad mission passage33. Supply those earned producers in this driver.
+	for _, name := range []string{"north-platform", "north-entered", "north-pit", "north-mid"} {
+		trial.send("strike.trigger", map[string]any{"name": name})
+	}
+	trial.send("strike.trigger", map[string]any{"name": "north"})
+	for name, count := range map[string]int{
+		"sq_n_plat_support1": 2, "sq_n_mezz_support1": 2, "sq_n_cloud1_support1": 2,
+		"sq_n_cloud1_support2": 2, "sq_n_cloud1_support3": 2, "sq_n_cloud2_support1": 1,
+		"sq_n_cloud2_support2": 1, "sq_n_cloud2_support3": 1, "sq_n_cloud2_support4": 1, "sq_n_pit_turret_support1": 2,
+	} {
+		venusStoryCheckpointQuota(trial, name, count)
+	}
+	trial.killFixed(96, "cyclops")
+	before := trial.runtime.Snapshot().State
+	if before["phase"] != "reach-subway" {
+		t.Fatal("actual northern clear did not earn the subway objective")
+	}
+	old, err := risingTideObjectiveCommands("subway")
+	if err != nil {
+		t.Fatal(err)
+	}
+	oldLife := old[0].State.(ActivityLifetimeState)
+	if oldLife.MapBubble != 22 {
+		t.Fatal("negative control no longer reproduces the old target-map mismatch")
+	}
+	commands, err := risingTideEffects(game.Command{Type: "objective.activate", Objective: "subway"}, before)
+	if err != nil {
+		t.Fatal(err)
+	}
+	newLife := commands[0].State.(ActivityLifetimeState)
+	if newLife.MapBubble != 12 {
+		t.Fatal("earned Freehold exit tunnel lost its current Playing map", newLife)
+	}
+	newLife.MapBubble = oldLife.MapBubble
+	if !reflect.DeepEqual(newLife, oldLife) || !reflect.DeepEqual(commands[1:], old[1:]) {
+		t.Fatal("current-map correction changed phase/hash, spawn fields or the Tharsis waypoint")
+	}
+	trial.send("combat.report", map[string]any{"kind": "death", "solo": true, "checkpointWipe": true})
+	core, _ := trial.resetRetry(96)
+	life := core.MissionAuthority[StorySensorKey{storyCommonRegistry, 16, 3}].(ActivityLifetimeState)
+	if life.MapBubble != 12 || trial.runtime.Snapshot().State["phase"] != "reach-subway" {
+		t.Fatal("same-scene checkpoint did not reconstruct the earned exit tunnel", life)
+	}
+	for _, key := range []string{"scanScanned", "northCleared", "cyclopsDefeated", "clearedGroups", "clearedActors"} {
+		if !reflect.DeepEqual(before[key], trial.runtime.Snapshot().State[key]) {
+			t.Fatal("exit tunnel recovery discarded a prior earned gate", key)
+		}
+	}
+	trial.send("strike.scene.ready", map[string]any{"id": "subway"})
+	if index, restricted := trial.activity.RespawnRestriction.Evaluate(restrictionSceneFixture(t, trial.activity, trial.runtime.Snapshot().State)); index != 176 || !restricted {
+		t.Fatal("Tharsis entry lost restriction before its next source volume")
+	}
+	if _, err := checkpointDefinitionFor(trial.activity, "subway", "reach-subway"); err != nil {
+		t.Fatal("restricted Tharsis approach has no recovery", err)
+	}
+	unmodified, err := risingTideEffects(game.Command{Type: "objective.activate", Objective: "subway"}, trial.runtime.Snapshot().State)
+	if err != nil || !reflect.DeepEqual(unmodified, old) {
+		t.Fatal("Freehold fix rewrote the later Tharsis map", err)
+	}
+}
+

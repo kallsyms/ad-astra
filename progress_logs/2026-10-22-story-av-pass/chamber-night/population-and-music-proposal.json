@@ -1,0 +1,206 @@
+{
+  "activity": 177,
+  "variant": "ordinary",
+  "candidate_file": "v2/internal/bap/content/chamber-night_mission_candidates.json",
+  "scope": [
+    {
+      "map_bubble": 3,
+      "state_index": 0,
+      "state_hash": "9fde5429",
+      "registry": "43f9e8c3",
+      "indices": [
+        12,
+        22,
+        24,
+        27,
+        28,
+        29,
+        36,
+        37
+      ]
+    },
+    {
+      "map_bubble": 11,
+      "state_index": 0,
+      "state_hash": "70837b3e",
+      "registry": "7da1d57e",
+      "indices": [
+        6,
+        7,
+        8,
+        11,
+        12,
+        13,
+        14
+      ]
+    }
+  ],
+  "stages": [
+    {
+      "id": "temple-gate",
+      "anchor": "actual owned gate film retirement+return",
+      "groups": [
+        "43f9e8c3:1:12"
+      ],
+      "counts": [
+        [
+          1
+        ]
+      ],
+      "routing": [
+        6,
+        5
+      ]
+    },
+    {
+      "id": "temple-court",
+      "anchor": "owned F29:56 source court volume; movieRetired, no clear prerequisite",
+      "groups": [
+        "43f9e8c3:1:22",
+        "43f9e8c3:1:24"
+      ],
+      "counts": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "routing": [
+        5,
+        4
+      ]
+    },
+    {
+      "id": "temple-tube",
+      "anchor": "owned F29:46 source tube volume; movieRetired",
+      "groups": [
+        "43f9e8c3:1:27",
+        "43f9e8c3:1:28",
+        "43f9e8c3:1:29"
+      ],
+      "counts": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "routing": [
+        11,
+        9
+      ]
+    },
+    {
+      "id": "temple-exit",
+      "anchor": "owned F29:55 exit volume; movieRetired",
+      "groups": [
+        "43f9e8c3:1:36",
+        "43f9e8c3:1:37"
+      ],
+      "counts": [
+        [
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "routing": [
+        14,
+        11
+      ]
+    },
+    {
+      "id": "grave-cave",
+      "anchor": "first earned Grave scene admission after film",
+      "groups": [
+        "7da1d57e:1:6",
+        "7da1d57e:1:7",
+        "7da1d57e:1:8"
+      ],
+      "counts": [
+        [
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "routing": [
+        3,
+        2
+      ]
+    },
+    {
+      "id": "grave-tower",
+      "anchor": "owned F29:22 source objective crossing",
+      "groups": [
+        "7da1d57e:1:12",
+        "7da1d57e:1:13"
+      ],
+      "counts": [
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          1
+        ]
+      ],
+      "routing": [
+        3,
+        2
+      ]
+    },
+    {
+      "id": "grave-guard",
+      "anchor": "owned F29:21 guard entry, before ritual",
+      "groups": [
+        "7da1d57e:1:11",
+        "7da1d57e:1:14"
+      ],
+      "counts": [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          1,
+          1
+        ]
+      ],
+      "routing": [
+        7,
+        6
+      ]
+    }
+  ],
+  "counts_qualification": "Conservative one-per-authored category, not recovered live census or derived from placement/alternative counts. Three source Cleaver categories separately corroborated by guide three Knights. No full-cohort death gates, no hidden-enemy softlock. All survivor cohorts retain current generation/seed on Resume; completion zeroes replenishment without Restart.",
+  "music": {
+    "controller": "f385d0ca:5:1",
+    "first_defense": 2,
+    "telthor_wave": 32,
+    "retain": "2 across first two waves;32 through current boss clear/shard eligibility",
+    "release": "native secondary4f456707 on final Ghost/committeddeparture/retry; no bare64/128 forced",
+    "basis": "Bits2/4/8/16 allsame own playlist2fb4a708; B6638023 positive during defense. Unique B167288291 at1219\u20131220 only own branch32 while Telthor still alive;140645919 shared32/64 cannotdiscriminate.128 nativeending release branch has no independent positive. Native secondarySwitch delay4000ms andtargetStop20000ms retained, not server timer."
+  }
+}

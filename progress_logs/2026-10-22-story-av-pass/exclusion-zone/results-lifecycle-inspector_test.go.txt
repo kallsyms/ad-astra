@@ -1,0 +1,43 @@
+package bap
+
+import (
+	"encoding/hex"
+	"encoding/json"
+	"testing"
+)
+
+// Independent original records; no candidate timing or policy is supplied.
+func TestExclusionZoneResultsOriginalLifecycleInspect(t *testing.T) {
+	source := exclusionZoneAVSource(t)
+	var rows []map[string]any
+	for _, raw := range source.Boundaries {
+		var row struct {
+			ID      string `json:"id"`
+			Frame   int    `json:"frame_order"`
+			TimeUS  int64  `json:"timestamp_us"`
+			Type    string `json:"type"`
+			Bits    int    `json:"bits"`
+			Payload string `json:"record_payload_hex"`
+		}
+		if err := json.Unmarshal(raw, &row); err != nil {
+			t.Fatal(err)
+		}
+		if row.Frame < 43900 || row.Type != "original_lifetime_record" {
+			continue
+		}
+		data, err := hex.DecodeString(row.Payload)
+		if err != nil {
+			t.Fatal(err)
+		}
+		life, err := readActivityLifetimeRecord(initialSensorRecord{Data: data, Bits: row.Bits})
+		if err != nil {
+			t.Fatal(err)
+		}
+		rows = append(rows, map[string]any{"id": row.ID, "frame": row.Frame, "timestamp_us": row.TimeUS, "phase": life.Phase, "phase_index": life.PhaseIndex, "phase_hash": life.PhaseHash, "map_bubble": life.MapBubble, "unknown01": life.Unknown01, "unknown02": life.Unknown02})
+	}
+	encoded, err := json.Marshal(rows)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Log("EXCLUSION_RESULTS_LIFECYCLE " + string(encoded))
+}

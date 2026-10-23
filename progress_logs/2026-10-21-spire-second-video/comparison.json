@@ -1,0 +1,33 @@
+{
+  "scope": "Compare observable evidence, not inferred server timestamps. Different recordings, same mission and region; exact builds and selected difficulties unverified.",
+  "video_a": {
+    "id": "6z7JGuC9hj8",
+    "ambush_hud_first_observed": 531,
+    "last_apparent_opening_combat_death_envelope": [577,579],
+    "portal_p_contact_observation_window": [590,591],
+    "portal_q_entry_observation_window": [627,630],
+    "source": "Prior report plus coordinator reinspection of source frames 530-545, 574, 576-580, 583, 586, 588-591."
+  },
+  "video_b": {
+    "id": "VCHnQnq8nRI",
+    "ambush_hud_first_observed": 470,
+    "airborne_initial_actors_visible": 469,
+    "last_apparent_opening_combat_death_envelope": [487,489],
+    "pipe_platform_contact_observation_window": [501,503],
+    "gameplay_obscured_by_menu": [516,530],
+    "later_actors_first_post_menu_contact": [534,536],
+    "later_portal_entry": null,
+    "source": "Source frames independently sampled at one second. First-pass Sol labels and timing reviewed by coordinator."
+  },
+  "comparison": {
+    "apparent_death_to_observed_contact_envelopes": {"a": [11,14], "b": [12,16]},
+    "observed_contact_minus_first_hud_seconds": {"a": [59,60], "b": [31,33]},
+    "limits": [
+      "The contact windows bound the reviewed observation, NOT actual spawn or first-ever possible visibility. Off-camera gaps can hide earlier arrivals.",
+      "The death windows are apparent local defeats, NOT independently verified full-group clears.",
+      "Overlapping elapsed ranges do not establish an exact timer, timer start event, or common activation predicate.",
+      "Different encounter-relative observations weaken a naive fixed-arrival narrative, but do not falsify a hidden fixed population activation time.",
+      "The second recording cannot independently corroborate the later portal entry because its arrival is obscured."
+    ]
+  }
+}

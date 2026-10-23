@@ -1,0 +1,32 @@
+{
+  "note": "Equivalent reproduction commands for the retained test-event cohorts; original JSONL records do not embed argv. Exact final invocation and actual mutation argv are separately pinned by validation.json.",
+  "commands": {
+    "shared-regressions-v2.jsonl": [
+      "go",
+      "test",
+      "./v2/internal/bap",
+      "-run",
+      "^(TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects|TestWolvesGambitPartyReviveRetainsPartialOracleWindowUntilCommittedRetry|TestStoryPublicationNilScopeRetainsOrdinaryWriterBehavior|TestAuthoredStrikeCanonicalInitializerPreservesDefaultAndErrors|TestAuthoredCheckpointGeneratedLifetimePreservesRulingHouseMap)$",
+      "-count=1",
+      "-json"
+    ],
+    "quest-regressions.jsonl": [
+      "go",
+      "test",
+      "./v2/internal/db",
+      "-run",
+      "TestMainStoryQuestCreditRequiresOwnedCompletedOrdinaryMission/wolves-gambit|TestMainStoryEmptyCreditDoesNotApplyToLaterQuestAcquisition|TestHouseWolvesNativeAcquisitionVisitsAndAbandonRetry",
+      "-count=1",
+      "-json"
+    ],
+    "spear-frozen-retry-v2-tests.jsonl": [
+      "go",
+      "test",
+      "./v2/internal/bap",
+      "-run",
+      "^(TestWolvesGambitAVActiveOracleDeadlineSurvivesActualNewCore|TestWolvesGambitAVRetiredSpearRefightFailedWriteFreezesGeneration)$",
+      "-count=1",
+      "-json"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+from pathlib import Path
+import json,hashlib,gzip,collections
+r=Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/regicide')
+def save(name,value):(r/name).write_text(json.dumps(value,indent=2)+'\n')
+bundle=json.loads((r/'mission-bundle-qualified.json').read_text());mapping={x['reference']:x for x in bundle['references']}
+reviews=[]
+for vid in ['hTvlzO9fO8w','PnBLxCwEng8','tU4_pFPn7uM']:
+ p=r/(vid+'-matches.json');d=json.loads(p.read_text())
+ for row in d['references']:
+  null=max((x['distinct_reference_landmarks']for x in row['shuffled_time_null']),default=0)
+  for peak in row['peaks']:
+   if peak['distinct_reference_landmarks']<8 or peak['supported_half_second_bins']<4 or peak['distinct_reference_landmarks']<3*max(1,null):continue
+   refs=mapping[row['reference']]
+   reviews.append(dict(id=f'{vid}/{row["reference"]}/{peak["frame_offset"]}',recording=vid,reference=row['reference'],reference_sha256=row['sha256'],query_sha256=d['query_sha256'],raw_matches_sha256=hashlib.sha256(p.read_bytes()).hexdigest(),shuffled_max=null,**peak,source_controllers=[x['key']for x in refs['controllers']],scope='Reviewed candidate asset identity; source owner compatibility and trigger remain separate.'))
+save('review-candidates.json',dict(format_version=1,thresholds=dict(distinct_landmarks=8,half_second_bins=4,null_ratio=3),candidates=reviews,limits=['All raw peaks/nulls retained; reference-zero offsets are not controller activation.','The recorded support interval, not extrapolated zero, determines visible context.','Music candidates are ungraded F11; repeated stems can match more than one source file/choice.']))
+config=json.loads((r/'f11-config.json').read_text());branches=json.loads((r/'f11-branch-media-map.json').read_text())
+selected={1:('fresh landing','1/2 share media; no recording discrimination'),4:('Mausoleum encounter','best-effort earned wall-arrival rather than observed delayed native callback'),64:('Founts/Asylum travel and outer combat','first earned Founts admission, continue outer Asylum'),256:('Ta\u2019aun encounter','source henchmen trigger'),512:('Baxx reinforcement','qualified approximate Ta\u2019aun damage/release'),8192:('Oryx initial fight','source Oryx line; intermediate native stages remain unclosed'),65536:('Oryx mist arrangement','guide approximate quarter-health; no new mist gameplay gate')}
+compact=[]
+for choice in branches['choices']:
+ bit=choice['mask_bit']
+ if bit not in selected:continue
+ refs=sorted({x for p in choice['paths']for x in p['references']})
+ exclusive=[x for x in refs if sum(x in {v for p in c['paths']for v in p['references']}for c in branches['choices'])==1]
+ evidence=[{k:x[k]for k in ['id','recording','reference','distinct_reference_landmarks','supported_half_second_bins','query_support_seconds','offset_seconds','shuffled_max']}for x in reviews if x['reference']in refs]
+ compact.append(dict(mask=bit,arrangement_context=selected[bit][0],policy_qualification=selected[bit][1],descriptor=choice['descriptor'],switch_group=choice['switch_group'],switch_value=choice['switch_value'],source_paths=[dict(keys=p['keys'],audio_node_id=p['audio_node_id'])for p in choice['paths']],source_references=refs,choice_exclusive_references=exclusive,evidence=evidence))
+save('f11-policy-evidence.json',dict(format_version=1,controller='a8d24bcb:11:47',config_sha256=config['config_sha256'],bank_sha256=branches['bank_sha256'],descriptor=branches['descriptor'],choices=compact,secondary=branches['secondary_event_actions'],limits=['Same descriptor for all19choices; never source ordinal as chronology.','State556e3739 native producer unknown.','Directly joined arrangement candidates are not proof of callback or exact mask.','Low-quarter guide20-25percent reconstructed as <=4/15, not extracted threshold.','Different native music files share musical stems; retain all competing candidate matches.']))
+print('reviewed candidates',len(reviews),'selected maps',len(compact))

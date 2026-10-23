@@ -1,0 +1,80 @@
+{
+  "format_version": 1,
+  "stage": "Final offline candidate; awaiting parent acceptance",
+  "checked_at_utc": "2026-10-22T23:17:37.137843+00:00",
+  "mission": {
+    "kind": "eye-of-a-gate-lord",
+    "node": 190,
+    "activity_hash": "caa57e4e",
+    "narrative_registry": "3854b365"
+  },
+  "test_summary": "final-test-summary.json",
+  "named_checks_passed": 230,
+  "failed": 0,
+  "source_manifest": "final-source-hashes.json",
+  "tested_snapshot": "tested-source-hashes.json",
+  "immutable_driver_and_ledger_unchanged": true,
+  "controls": {
+    "receipt": "controls/receipt.json",
+    "expected_outcomes": 6,
+    "observed_expected_outcomes": 6,
+    "removed_voice_evaluation": "controls/remove-supported-citadel-voice.evaluation.json.gz"
+  },
+  "audio_feedback": {
+    "before": {
+      "missing_compatible_controller_output": 8,
+      "not_scored_identity_unresolved": 788,
+      "compatible_controller_emitted": 2,
+      "unknown_audio_action_role": 1
+    },
+    "after": {
+      "missing_compatible_controller_output": 3,
+      "not_scored_identity_unresolved": 788,
+      "compatible_controller_emitted": 7,
+      "possible_binding_emitted_unresolved_action_role": 1
+    },
+    "removed_voice_control": {
+      "missing_compatible_controller_output": 4,
+      "not_scored_identity_unresolved": 788,
+      "compatible_controller_emitted": 6,
+      "possible_binding_emitted_unresolved_action_role": 1
+    },
+    "raw_observations": 799,
+    "supported_identity_reviews": 11,
+    "ungraded_observations": 788
+  },
+  "source_scope": {
+    "full_census_F5": 312,
+    "F6": 0,
+    "F11": 0,
+    "F40": 0,
+    "focused_controllers": 25,
+    "banks": 23,
+    "decoded_unique_WAVs": 47,
+    "parser_anomalies": 0,
+    "all_F1_F2_rows": 421,
+    "activated_parents_unchanged": 18
+  },
+  "population_counts_changed": false,
+  "native_audible_playback_verified": false,
+  "rpcs3_used": false,
+  "commit_or_push": false,
+  "checks": {
+    "immutable_hashes": "pass",
+    "mutation_source_restoration": "pass",
+    "compressed_test_and_control_log_hashes": "pass",
+    "owned_source_matches_remote_tested_tree": "pass",
+    "hypotheses_schema": "pass; jsonschema4.10.3 on a3950x",
+    "gofmt": "pass;13 Go source/test files",
+    "diff_check": "pass; scoped source, notes and report",
+    "json_artifacts": "pass;37JSON artifacts parsed",
+    "final_driver_matches_saved_after": "pass; exact decoded runtime JSON equality"
+  },
+  "limits": [
+    "Exact source/choice/vector compatibility is not native client audio acceptance.",
+    "State556e3739 producer and speech priority/budget are unresolved.",
+    "Three strongly identified missing controllers6/9/22 and other ungraded/ambiguous controllers have concrete competing-anchor assessments.",
+    "No new ordinary hidden enemy census or new complete gameplay run; Results/Reef continuation beyond recordings remains prior behavior.",
+    "Current primary input helper differs from the declared tested8e10 release; exact variance is recorded."
+  ]
+}

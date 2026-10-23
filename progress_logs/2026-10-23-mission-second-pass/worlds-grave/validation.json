@@ -1,0 +1,110 @@
+{
+  "format_version": 1,
+  "kind": "worlds-grave",
+  "activity_index": 173,
+  "selection": "dd37b126/648999f4",
+  "status": "offline_complete_pending_root_review",
+  "commands": [
+    {
+      "id": "baseline",
+      "command": "GOMAXPROCS=2 GOCACHE=/home/nickgregory/.cache/go-build GOTMPDIR=/tmp/d1-mission-second-pass-20261023/worlds-grave/go-tmp go test ./v2/internal/bap -run \"^TestWorldsGraveSecondPass\" -count=1 -v",
+      "source": "Immutable baseline plus unchanged new test file",
+      "log": "baseline-startup.log.gz",
+      "result": "Expected FAIL: initial1/4 and travel4/0."
+    },
+    {
+      "id": "candidate",
+      "command": "GOMAXPROCS=2 GOCACHE=/home/nickgregory/.cache/go-build GOTMPDIR=/tmp/d1-mission-second-pass-20261023/worlds-grave/go-tmp go test ./v2/internal/bap -run \"^TestWorldsGraveSecondPass\" -count=1 -v",
+      "log": "candidate-startup.log.gz",
+      "result": "PASS2 cases."
+    },
+    {
+      "id": "focused",
+      "command": "GOMAXPROCS=2 GOCACHE=/home/nickgregory/.cache/go-build GOTMPDIR=/tmp/d1-mission-second-pass-20261023/worlds-grave/go-tmp go test ./v2/internal/bap ./v2/internal/game ./v2/internal/db ./v2/internal/investment -run \"WorldsGrave|EarthMoonPresentation|EarthMoonRespawnRestriction|StartupPresentation|TestAllStoryMissionPoliciesAtCompletionBoundary/worlds-grave|TestMainStoryCreditsMatchIndependentExistingQuestObjectives/worlds-grave\" -count=1 -v",
+      "log": "final-focused.log.gz",
+      "result": "PASS155 cases/41top-level;0failure."
+    },
+    {
+      "id": "plain-build",
+      "command": "GOMAXPROCS=2 GOCACHE=/home/nickgregory/.cache/go-build GOTMPDIR=/tmp/d1-mission-second-pass-20261023/worlds-grave/go-tmp go build -o /tmp/d1-mission-second-pass-20261023/worlds-grave/d1-v2-server ./v2/cmd/d1-v2-server",
+      "log": "plain-build.log.gz",
+      "result": "PASS."
+    },
+    {
+      "id": "omit",
+      "command": "GOMAXPROCS=2 GOCACHE=/home/nickgregory/.cache/go-build GOTMPDIR=/tmp/d1-mission-second-pass-20261023/worlds-grave/go-tmp go test ./v2/internal/bap -run \"^TestWorldsGraveSecondPassOriginalStartupBatch$\" -count=1 -v",
+      "source": "Candidate with only seq_music_intro InitialCommands row removed",
+      "log": "control-omit-intro.log.gz",
+      "result": "Expected FAIL3/4;exact candidate restored."
+    },
+    {
+      "id": "old-js",
+      "command": "GOMAXPROCS=2 GOCACHE=/home/nickgregory/.cache/go-build GOTMPDIR=/tmp/d1-mission-second-pass-20261023/worlds-grave/go-tmp go test ./v2/internal/bap -run \"^TestWorldsGraveSecondPass\" -count=1 -v",
+      "source": "Candidate Go/definition with only immutable baseline JavaScript restored",
+      "log": "control-old-js.log.gz",
+      "result": "Expected FAIL5/4 startup and4/0travel;exact candidate restored."
+    },
+    {
+      "id": "restored",
+      "command": "GOMAXPROCS=2 GOCACHE=/home/nickgregory/.cache/go-build GOTMPDIR=/tmp/d1-mission-second-pass-20261023/worlds-grave/go-tmp go test ./v2/internal/bap -run \"^TestWorldsGraveSecondPass|^TestWorldsGraveAVWriterTravelUsesOwnedApproachesAndFiniteSpeech$|^TestWorldsGraveAVRetailBubbleRearmChangesMaskAtRetainedAge$\" -count=1 -v",
+      "log": "final-restored.log.gz",
+      "result": "PASS4cases after both exact restorations."
+    },
+    {
+      "id": "final-build",
+      "command": "GOMAXPROCS=2 GOCACHE=/home/nickgregory/.cache/go-build GOTMPDIR=/tmp/d1-mission-second-pass-20261023/worlds-grave/go-tmp go build -o /tmp/d1-mission-second-pass-20261023/worlds-grave/d1-v2-server ./v2/cmd/d1-v2-server",
+      "log": "final-plain-build.log.gz",
+      "result": "PASS after both exact restorations."
+    }
+  ],
+  "frozen_legacy_driver": {
+    "before": "before-ledger.json",
+    "after": "after-ledger.json",
+    "identical_eight_gameplay_steps": true,
+    "before_counts": {
+      "compatible": 13,
+      "missing": 0,
+      "unscored": 204
+    },
+    "after_counts": {
+      "compatible": 7,
+      "missing": 6,
+      "unscored": 204
+    },
+    "explanation": "Driver bypasses actual native startup. Four controllers formerly triggered by JS are now independently proven via original startup inputs; oracle/driver unchanged. This is not a continuous native or audible pass."
+  },
+  "original_startup_oracle": {
+    "fixture": "v2/internal/bap/testdata/retail-presentation/earth-moon-july-brackets.json",
+    "sha256": "7bd37a0c6936b0d61f4f5a2c32350f32540f8a7274b8ac4127949aef8c808910",
+    "fixed_before_after": "original-startup-comparison.json",
+    "unchanged": true,
+    "complete_actual_decoded_writer": "startup-writer.json"
+  },
+  "source_proof": "final-source-pins.json",
+  "bundle": "changed-files.tar.gz",
+  "patch": "changes.patch",
+  "limits": [
+    "No RPCS3/audible/native playback claim.",
+    "No new phases, variants, quotas, music masks, timers, FIFO or local announcement callback.",
+    "No full Director/C03 replay; admitted Current8 is declared cutoff.",
+    "Generated cold constructor invariant does not pretend absent original constructor output exists.",
+    "Source/video/synthetic input clocks remain separate.",
+    "Plain build/focused suite completed; root owns final coherent full suite/staticcheck."
+  ],
+  "fixture_dependencies": "All runtime fixtures/helpers are in immutable baseline; prior activity validation.json lists exact mission/capture source contracts. No live package/media/Ghidra dependency for Go tests.",
+  "initial_test_setup_failure": {
+    "log": "baseline-setup-failure.log.gz",
+    "cause": "Shared cold-original helper required stopped anchors not present in bounded fixture; no production/oracle modification."
+  },
+  "controls": {
+    "omit_intro": {
+      "before_sha256": "8f293fcad1587571cae3d6824fd2edc73855991587180a22210f806c731edd75",
+      "mutated_sha256": "63cdbb802275ef2a5d7176159109a2aee945e35aa4d2ac5e965a1dad19bb31f0"
+    },
+    "old_js": {
+      "candidate_sha256": "d91a0cfe64c619c81fa82c01da0440759f387f748dd27af56a215be2e827d456",
+      "old_sha256": "bf8c0fd6d21633941c77b126e9ba4b6d811bfaec0289bd1e703e131545a2c641"
+    }
+  },
+  "teardown": "No emulator/server/assist started. Go processes finished; build lane released. Owned scratch retained pending root acceptance."
+}

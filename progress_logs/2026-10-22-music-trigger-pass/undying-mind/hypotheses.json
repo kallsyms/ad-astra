@@ -1,0 +1,105 @@
+{
+  "format_version": 1,
+  "hypotheses": [
+    {
+      "id": "undying-ascent",
+      "claim": "Start cue1 at earned upper admission after lower waves; stop at Oculator completion/owned departure.",
+      "status": "supported",
+      "evidence_ids": [
+        "context-a.json",
+        "context-b.json",
+        "audio:CRiQ0OotXsA:865842882.wav:0",
+        "audio:Jj0CLizTUtA:865842882.wav:0",
+        "runtime-complete.json"
+      ],
+      "controller_candidates": [
+        "26b38439:5:0"
+      ],
+      "alternatives": [
+        "Lower gate clear or nearby ascent volume may be exact start.",
+        "Natural playlist end may precede Oculator completion."
+      ],
+      "discriminator": "Qualified native activation/release capture at lower gate, upper admission and Oculator would refine this supported best-effort policy.",
+      "candidate_change": "State-derived cue1 marker0 only in earned upper-residents/cyclops; stopped outside actual owned scene/stage."
+    },
+    {
+      "id": "undying-boss-playing",
+      "claim": "Start cue2 with allowed playing bit2 at earned boss admission, retain through health/support rounds.",
+      "status": "supported",
+      "evidence_ids": [
+        "context-a.json",
+        "context-b.json",
+        "../../2026-10-22-audio-rollout/strikes/undying-mind/music-policy-review.json",
+        "runtime-complete.json"
+      ],
+      "controller_candidates": [
+        "26b38439:5:2"
+      ],
+      "alternatives": [
+        "Arena approach or first-sight volume may precede exact callback.",
+        "Later fingerprint passages can be local playlist/segment selection rather than new server starts."
+      ],
+      "discriminator": "Align original native cue controller activation with arena clear/trigger/first Hydra visibility; no recording clock is assigned to synthetic steps.",
+      "candidate_change": "Marker0,args[2] only in phaseboss after both entryCleared+bossTrigger; no support-round mask changes."
+    },
+    {
+      "id": "undying-ending-release",
+      "claim": "Qualified boss death is a defensible cue2 stop/release boundary. Secondary native event selects the ending switch branch and owns its20s stop delay; no ending argument bit is exported or invented.",
+      "status": "supported",
+      "evidence_ids": [
+        "release-event-join.json",
+        "audio:CRiQ0OotXsA:361945765.wav:0",
+        "context-a.json"
+      ],
+      "controller_candidates": [
+        "26b38439:5:2"
+      ],
+      "alternatives": [
+        "Exact native State/secondary dispatch or beat transition may alter audible result."
+      ],
+      "discriminator": "Verify native descriptor secondary dispatch and required State556e3739 at death, then observe actual ending playback.",
+      "candidate_change": "Publish stopped marker255 at qualified completion; retain native release logic and no server delay."
+    }
+  ],
+  "runs": [
+    {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "./v2/internal/game",
+        "./v2/internal/bap",
+        "-run",
+        "TestUndyingMindMusic|TestUndyingMindAudioFullRuntime",
+        "-count=1",
+        "-v"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "feedback-before.json.gz",
+      "result": "Old-source control:2pass2expected music failures; full gameplay stillvalid;2compatible10missing."
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "./v2/internal/game",
+        "./v2/internal/bap",
+        "-run",
+        "TestUndyingMind|TestUndying|TestOrdinaryStrikeArrivals",
+        "-count=1",
+        "-v"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "feedback-complete.json.gz",
+      "result": "Final32tests/subcases pass; actual new-core retained age and separately stopped retry/newactivation verified.12compatible0missing,336unscored; presence only."
+    }
+  ],
+  "remaining_gaps": [
+    "Precise retail callbacks are inferred, not recovered.",
+    "Required Wwise State/secondary dispatch and actual audible music/ending timing unverified.",
+    "Oculator stop chosen as bounded cleanup after all earlier positive cue1 support.",
+    "Empty ascent event bank and unmatched lower-wave music are not additional identified command paths.",
+    "No native/RPCS3 audible acceptance or full original mission input replay."
+  ]
+}

@@ -1,0 +1,229 @@
+{
+  "evidence_status": "Previous chunk model output, not independently verified ground truth. Re-evaluate inferred map IDs and causal explanations against current imagery.",
+  "last_location": {
+    "time_seconds": 109,
+    "region": "Scablands industrial compound",
+    "map_bubble": 1,
+    "visible_landmarks": [
+      "Tall rounded industrial tower ahead",
+      "Low metal cover wall along the player's left",
+      "Sandy fighting area",
+      "Adjoining tall metal wall behind enemies",
+      "Close bulky armored enemy and farther Centurion"
+    ],
+    "player_xyz": null,
+    "uncertainty": [
+      "Region-level association follows the earlier Scablands banner and continuous local travel.",
+      "The exact compound subarea and authored encounter volume remain unresolved.",
+      "The rifle shows 24 rounds during the concluding reload, and enemies remain active ahead.",
+      "No position or outcome after the 109-second sample is observed."
+    ]
+  },
+  "recent_events": [
+    {
+      "id": "e28",
+      "start_seconds": 95,
+      "end_seconds": 96,
+      "kind": "combat",
+      "description": "The player fires through the sights at the shield-bearing enemy. Ammunition falls to 15, damage numbers appear, and the target is engulfed in a blue-white particle effect, consistent with its defeat.",
+      "evidence_frames": [
+        95,
+        96
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The target's complete death animation and encounter membership are not resolved. No encounter-completion message follows."
+      ]
+    },
+    {
+      "id": "e29",
+      "start_seconds": 97,
+      "end_seconds": 98,
+      "kind": "combat",
+      "description": "Another reload animation replenishes the rifle from 15 to 24 rounds as the player advances toward the roofed structure.",
+      "evidence_frames": [
+        97,
+        98
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e30",
+      "start_seconds": 98,
+      "end_seconds": 102,
+      "kind": "environment",
+      "description": "A blue item notification appears at upper right and is readable as Encrypted Engram by 99 seconds while the player moves through the compound.",
+      "evidence_frames": [
+        98,
+        99,
+        100,
+        101,
+        102
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The notification does not identify its source enemy, ground-drop position, or exact acquisition instant."
+      ]
+    },
+    {
+      "id": "e31",
+      "start_seconds": 99,
+      "end_seconds": 102,
+      "kind": "movement",
+      "description": "The player enters beneath a low metal canopy supported by cylindrical posts with dark red bands and bright overhead strip lights. The view follows the passage between barricade walls, then looks up toward the canopy and a tower.",
+      "evidence_frames": [
+        99,
+        100,
+        101,
+        102
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "No door opening or interaction is visible."
+      ]
+    },
+    {
+      "id": "e32",
+      "start_seconds": 103,
+      "end_seconds": 103,
+      "kind": "enemy_appearance",
+      "description": "The player emerges toward the sandy side of a tall rounded tower. Another armored enemy is visible ahead near the tower and adjoining wall.",
+      "evidence_frames": [
+        103
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Its spawn time and relationship to previously encountered enemies are unknown."
+      ]
+    },
+    {
+      "id": "e33",
+      "start_seconds": 104,
+      "end_seconds": 107,
+      "kind": "combat",
+      "description": "The player fires a sustained aimed burst at enemies in front of the tower and wall, tracking targets laterally. The magazine drops from 24 before this exchange to approximately empty. Enemy health bars remain visible, and a red edge flash during the exchange is consistent with incoming damage.",
+      "evidence_frames": [
+        103,
+        104,
+        105,
+        106,
+        107
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "Muzzle flashes obscure parts of the targets. No complete group defeat is established, and the source of incoming damage is not isolated."
+      ]
+    },
+    {
+      "id": "e34",
+      "start_seconds": 108,
+      "end_seconds": 109,
+      "kind": "enemy_appearance",
+      "description": "With the sights lowered, a bulky armored enemy is close ahead and another enemy farther back has a readable Centurion label and red health bar.",
+      "evidence_frames": [
+        108,
+        109
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "These may be actors already present during the preceding burst. Their first clear visibility is not a spawn event."
+      ]
+    },
+    {
+      "id": "e35",
+      "start_seconds": 108,
+      "end_seconds": 109,
+      "kind": "combat",
+      "description": "The player reloads while enemies remain ahead. The ammunition display reaches 24 at the final sample. Combat remains unresolved at the end of the supplied frames.",
+      "evidence_frames": [
+        108,
+        109
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "No sample at 110 seconds or subsequent combat outcome is supplied."
+      ]
+    }
+  ],
+  "recent_movement": [
+    {
+      "start_seconds": 92,
+      "end_seconds": 98,
+      "description": "While reloading, the player turns back toward the barricades, engages a close shield-bearing enemy beside the covered structure, and advances toward its illuminated canopy.",
+      "region": "Scablands industrial compound",
+      "map_bubble": 1,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98
+      ],
+      "uncertainty": [
+        "S062 and neighboring command/gate volumes are candidates only; their boundaries cannot be matched to these player positions."
+      ]
+    },
+    {
+      "start_seconds": 99,
+      "end_seconds": 102,
+      "description": "The player passes beneath the low canopy, moving between cylindrical banded supports and metal walls, with sand spilling into the structure. The camera briefly looks up at its roof edge and the tower above.",
+      "region": "Scablands industrial compound",
+      "map_bubble": 1,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        99,
+        100,
+        101,
+        102
+      ],
+      "uncertainty": [
+        "No supplied identifier securely identifies the canopy or a traversed doorway."
+      ]
+    },
+    {
+      "start_seconds": 103,
+      "end_seconds": 109,
+      "description": "The player reaches the sandy exterior beside a tall rounded tower and a low metal wall, then aims and fights toward the tower's adjoining wall. The final view remains near this cover with enemies directly ahead.",
+      "region": "Scablands industrial compound",
+      "map_bubble": 1,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        103,
+        104,
+        105,
+        106,
+        107,
+        108,
+        109
+      ],
+      "uncertainty": [
+        "No transition into Firebase Rubicon or later mission region is established."
+      ]
+    }
+  ],
+  "unresolved": [
+    "The native events that arm the opening briefing, arrival subtitle, and mission banner are not identified.",
+    "The first gameplay position cannot be reconstructed from the preceding spacecraft camera.",
+    "The precise Barrens-to-Scablands native map boundary and its relationship to the 80-second HUD banner are unknown.",
+    "No visible route segment is independently registered to exact source coordinates or a specific occupancy footprint.",
+    "The Scablands enemies cannot be assigned uniquely to command, gate, trench, shared, or other encounter controllers.",
+    "First enemy visibility at 86\u201388 seconds and later appearances do not establish spawn times.",
+    "The thrown action at 87 seconds and the source of the nearby bright effect are not conclusively identified.",
+    "The Encrypted Engram's originating actor and pickup point are unknown.",
+    "Individual apparent defeats do not demonstrate complete squad elimination. Further enemies remain at 109 seconds, and no objective completion is shown.",
+    "The static phase_1_rubicon_goto objective is a plausible initial travel-stage association, but its HUD-text binding, runtime activation, and completion condition are unverified."
+  ]
+}

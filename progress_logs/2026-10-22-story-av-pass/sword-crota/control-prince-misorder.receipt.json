@@ -1,0 +1,19 @@
+{
+  "control": "prince-misorder",
+  "file": "v2/internal/bap/sword_crota.go",
+  "before_sha256": "b14cfe0330ec94e6b715188e071c4f3f07240a37d185e5e24b7bf760a4af270b",
+  "mutant_sha256": "b412f7f177f1a2a1346d78e9b0ef4340fe56d0135f22b96e07fc522c4d23bd5f",
+  "restored_sha256": "b14cfe0330ec94e6b715188e071c4f3f07240a37d185e5e24b7bf760a4af270b",
+  "command": [
+    "go",
+    "test",
+    "./v2/internal/bap",
+    "-run",
+    "TestSwordCrotaAVRuntimeLedger|TestSwordCrotaAVWriterPracticeAndCurrentPrinceGates",
+    "-count=1",
+    "-v"
+  ],
+  "exit_code": 1,
+  "log": "/tmp/d1-story-av-20261022/sword-crota/control-prince-misorder.log",
+  "log_sha256": "f023e5e7c37931bcef38f8ae3c74de801b61182d5d559ffb1b48e86e21a2915d"
+}

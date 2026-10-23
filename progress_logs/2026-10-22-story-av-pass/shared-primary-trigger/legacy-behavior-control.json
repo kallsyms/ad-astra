@@ -1,0 +1,33 @@
+{
+  "command": [
+    "go",
+    "test",
+    "./v2/internal/bap",
+    "-run",
+    "TestAuthoredStrikePrimaryTriggerRequiresCurrentAdmission|TestAuthoredStrikePrimaryTriggerUsesWrittenController",
+    "-count=1",
+    "-json"
+  ],
+  "exit_code": 1,
+  "failed": [
+    "TestAuthoredStrikePrimaryTriggerRequiresCurrentAdmission/unpublished",
+    "TestAuthoredStrikePrimaryTriggerRequiresCurrentAdmission/withdrawn",
+    "TestAuthoredStrikePrimaryTriggerRequiresCurrentAdmission/unstarted",
+    "TestAuthoredStrikePrimaryTriggerRequiresCurrentAdmission/foreign_selection",
+    "TestAuthoredStrikePrimaryTriggerRequiresCurrentAdmission/pending_load",
+    "TestAuthoredStrikePrimaryTriggerRequiresCurrentAdmission/old_player_load",
+    "TestAuthoredStrikePrimaryTriggerRequiresCurrentAdmission/old_core_load",
+    "TestAuthoredStrikePrimaryTriggerRequiresCurrentAdmission/pre-respawn_getter",
+    "TestAuthoredStrikePrimaryTriggerRequiresCurrentAdmission",
+    "TestAuthoredStrikePrimaryTriggerUsesWrittenController/unwritten_enable",
+    "TestAuthoredStrikePrimaryTriggerUsesWrittenController"
+  ],
+  "passed": [
+    "TestAuthoredStrikePrimaryTriggerRequiresCurrentAdmission/owned",
+    "TestAuthoredStrikePrimaryTriggerRequiresCurrentAdmission/unowned",
+    "TestAuthoredStrikePrimaryTriggerUsesWrittenController/unrelated_VO"
+  ],
+  "before_sha256": "8e10f0c62c6a25b80c6fd10d8318b9adcd8b28283a68c8633180658bb664c71b",
+  "restored_sha256": "8e10f0c62c6a25b80c6fd10d8318b9adcd8b28283a68c8633180658bb664c71b",
+  "scope": "Isolated control removes only primary trigger admission and committed controller lookup; same permanent assertions, no evaluator changes."
+}

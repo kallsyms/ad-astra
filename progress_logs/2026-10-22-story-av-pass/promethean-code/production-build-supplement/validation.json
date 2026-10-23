@@ -1,0 +1,51 @@
+{
+  "format_version": 1,
+  "environment": {
+    "GOMAXPROCS": 4,
+    "GOCACHE": "/home/nickgregory/.cache/go-build",
+    "GOTMPDIR": "/tmp/d1-story-av-20261022/integration-promethean-fix/go-tmp",
+    "go_version": "go version go1.24.6 linux/amd64"
+  },
+  "build": {
+    "command": [
+      "go",
+      "build",
+      "-o",
+      "/tmp/d1-story-av-20261022/integration-promethean-fix/d1-v2-server",
+      "./v2/cmd/d1-v2-server"
+    ],
+    "exit_code": 0,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "binary_bytes": 162282826,
+    "binary_sha256": "219c1a4dc062d5eb144da16c83f38edb7490001a88993232a0fa3f8006026db7"
+  },
+  "tests": {
+    "command": [
+      "go",
+      "test",
+      "-json",
+      "./v2/internal/bap",
+      "./v2/internal/game",
+      "-run",
+      "PrometheanCode",
+      "-count=1"
+    ],
+    "exit_code": 0,
+    "pass_cases": 77,
+    "pass_top_level": 27,
+    "packages": [
+      "github.com/kallsyms/ad-astra/v2/internal/game",
+      "github.com/kallsyms/ad-astra/v2/internal/bap"
+    ],
+    "selected_recovery_checks": [
+      "TestPrometheanCodeAVMusicRetryCancellationAndHistoricalEnding",
+      "TestPrometheanCodeReadmissionRetainsEarnedClearAndRefreshesScanRevision",
+      "TestPrometheanCodeFinalScanRetryRetainsClearsAndRefreshesChallenge",
+      "TestPrometheanCodeAVActualCollectorsWriterAndResults",
+      "TestPrometheanCodeAVActualRetainedAndColdObserverRecovery",
+      "TestPrometheanCodeReentryDoesNotReplenishClearedCohort"
+    ],
+    "log_sha256": "1f15a139383c7058fc23cb97fc594e4827a8ff4f43597e878007a396677f961d"
+  },
+  "scope": "Only promethean_code_population.go changed; no test/helper promotion or error/Restart semantics changed"
+}

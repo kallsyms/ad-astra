@@ -1,0 +1,218 @@
+{
+  "evidence_status": "Previous chunk model output, not independently verified ground truth. Re-evaluate inferred map IDs and causal explanations against current imagery.",
+  "last_location": {
+    "time_seconds": 1309,
+    "region": "Tower Hangar \u2013 Amanda Holliday (Shipwright), upper deck",
+    "map_bubble": null,
+    "visible_landmarks": [
+      "Amanda Holliday vendor screen",
+      "'TOWER HANGAR \u2013 THE LAST CITY, EARTH' banner (1293\u20131300)",
+      "Upper deck reached by the right-hand hangar staircase"
+    ],
+    "player_xyz": null,
+    "uncertainty": [
+      "There is no Tower geometry in the atlas.",
+      "The vendor screen is still open with the Claim Your Ship reward unclaimed."
+    ]
+  },
+  "recent_events": [
+    {
+      "id": "e17",
+      "start_seconds": 1269,
+      "end_seconds": 1271,
+      "kind": "objective",
+      "description": "Back in world at Banshee's counter, the tracker shows 'A Titan Rises \u2013 New Step!' and then step 6, 'Equip Weapon: Equip the new weapon you received from Banshee-44'. An 'Equip New Weapon' tutorial banner appears. The player steps away from the counter, and the camera is facing the player character at 1271.",
+      "evidence_frames": [
+        1269,
+        1270,
+        1271
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e18",
+      "start_seconds": 1272,
+      "end_seconds": 1275,
+      "kind": "interaction",
+      "description": "The Character screen opens and the tutorial points to the weapon slot. The KHVOSTOV tooltip shows on the primary slot, then the primary slot changes and light rises from 6 to 7 at 1275. This indicates Psi Umbra I was equipped, and the Equip New Weapon banner disappears.",
+      "evidence_frames": [
+        1272,
+        1273,
+        1274,
+        1275
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The equip press is inferred from the slot change and the light increase."
+      ]
+    },
+    {
+      "id": "e19",
+      "start_seconds": 1276,
+      "end_seconds": 1278,
+      "kind": "objective",
+      "description": "The tracker shows 'A Titan Rises \u2013 New Step!' and then step 7, 'Retrieve Your Ship: Check on the status of your ship with Amanda Holliday in the Tower Hangar'. This toast comes within about 1\u20132 s of the weapon equip, a much shorter gap than after the armor equip.",
+      "evidence_frames": [
+        1276,
+        1277,
+        1278
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e20",
+      "start_seconds": 1279,
+      "end_seconds": 1284,
+      "kind": "movement",
+      "description": "The menu closes and the player runs from the gunsmith area along the railed edge of the plaza, past the tall wall and red pylons, to a red wall sign reading 'TOWER HANGAR'.",
+      "evidence_frames": [
+        1279,
+        1280,
+        1281,
+        1282,
+        1283,
+        1284
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e21",
+      "start_seconds": 1285,
+      "end_seconds": 1292,
+      "kind": "movement",
+      "description": "The player runs through a red-walled passage, then through service corridors and glass doorways past stacked crates and cargo.",
+      "evidence_frames": [
+        1285,
+        1286,
+        1287,
+        1288,
+        1289,
+        1290,
+        1291,
+        1292
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e22",
+      "start_seconds": 1293,
+      "end_seconds": 1300,
+      "kind": "environment",
+      "description": "A location banner, 'TOWER HANGAR \u2013 THE LAST CITY, EARTH', fades in as the player goes down steps into the hangar. They cross the floor under catwalks and cables and climb a staircase on the right.",
+      "evidence_frames": [
+        1293,
+        1294,
+        1295,
+        1296,
+        1297,
+        1298,
+        1299,
+        1300
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e23",
+      "start_seconds": 1301,
+      "end_seconds": 1303,
+      "kind": "movement",
+      "description": "At the top of the stairs on the upper hangar deck, an 'Amanda Holliday Shipwright' waypoint label appears (1302). The player walks up to her, and the frame darkens at 1303.",
+      "evidence_frames": [
+        1301,
+        1302,
+        1303
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "No Approach prompt is readable in these frames; the darkening at 1303 is probably the transition into the vendor screen."
+      ]
+    },
+    {
+      "id": "e24",
+      "start_seconds": 1304,
+      "end_seconds": 1309,
+      "kind": "objective",
+      "description": "The vendor screen loads (1304\u20131305) and Amanda Holliday appears (1306). A 'QUEST COMPLETE \u2013 Retrieve Your Ship' card follows, then 'A TITAN RISES' from 1308. Its text paraphrases as: Arcadia-class ships are resilient, a shame about the warp drive. It offers a 'Claim Your Ship' reward item. The clip ends with the card still open and unclaimed.",
+      "evidence_frames": [
+        1304,
+        1305,
+        1306,
+        1307,
+        1308,
+        1309
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "It is unknown whether the ship reward was claimed; that happens after 1309."
+      ]
+    }
+  ],
+  "recent_movement": [
+    {
+      "start_seconds": 1249,
+      "end_seconds": 1278,
+      "description": "The player stays at Banshee-44 for the vendor screen and Character menu, apart from a brief step away at 1270\u20131271.",
+      "region": "Tower \u2013 Gunsmith",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        1269,
+        1271
+      ],
+      "uncertainty": []
+    },
+    {
+      "start_seconds": 1279,
+      "end_seconds": 1292,
+      "description": "Along the railed walkway at the plaza edge to the 'TOWER HANGAR' sign, then through the red passage and service corridors full of crates.",
+      "region": "Tower \u2013 plaza edge to the hangar corridor",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        1281,
+        1284,
+        1288,
+        1291
+      ],
+      "uncertainty": []
+    },
+    {
+      "start_seconds": 1293,
+      "end_seconds": 1309,
+      "description": "Down into the Tower Hangar (confirmed by the location banner), across the floor, up the right-hand staircase to Amanda Holliday on the upper deck, then the vendor screen.",
+      "region": "Tower Hangar",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        1295,
+        1300,
+        1302,
+        1306
+      ],
+      "uncertainty": [
+        "The Cosmodrome feature G100 'tv_hangar1' (map -1) is a mission volume and does not refer to the Tower Hangar."
+      ]
+    }
+  ],
+  "unresolved": [
+    "The exact frames when Scoutmail and Psi Umbra I were equipped (both inferred from slot and light changes).",
+    "Why the step-5 toast came about 12 s after the armor equip while the step-7 toast came about 1 s after the weapon equip.",
+    "Whether the Shadow Thief and Vanguard Elite quests were accepted or granted automatically.",
+    "Whether Claim Your Ship was taken after 1309.",
+    "None of the supplied mission geometry or controllers apply to this Tower interval."
+  ]
+}

@@ -1,0 +1,36 @@
+from pathlib import Path
+import concurrent.futures
+import hashlib
+import json
+import subprocess
+from PIL import Image, ImageDraw
+
+root=Path('/mnt/nas/srv/tmp/d1-story-av-20261022/media/coming-war')
+ffmpeg='/tmp/d1-audio-matching-20261021/python-libs/imageio_ffmpeg/binaries/ffmpeg-linux-x86_64-v7.0.2'
+source_ids=['tonza33IBEU','v4HAQII9hbk']
+rows=[]
+for source_id in source_ids:
+    metadata=json.load(open(root/(source_id+'.metadata.ipv4.json')))
+    folder=root/'overview'/source_id
+    folder.mkdir(parents=True,exist_ok=True)
+    times=list(range(0,int(metadata['duration']),5))
+    tasks=[(source_id,seconds,folder/f'{seconds:04d}.jpg')for seconds in times]
+    def capture(task):
+        identifier,seconds,path=task
+        subprocess.run([ffmpeg,'-nostdin','-loglevel','error','-threads','2','-ss',str(seconds),'-i',str(root/(identifier+'.video.mp4')),
+            '-frames:v','1','-vf','scale=640:360','-y',str(path)],check=True)
+        return dict(recording_id=identifier,time_seconds=seconds,path=str(path),sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+    with concurrent.futures.ThreadPoolExecutor(max_workers=2)as pool:
+        own=list(pool.map(capture,tasks))
+    rows+=own
+    for start in range(0,len(own),18):
+        sheet=Image.new('RGB',(1920,2304),'black')
+        draw=ImageDraw.Draw(sheet)
+        for index,row in enumerate(own[start:start+18]):
+            x=(index%3)*640
+            y=(index//3)*384
+            sheet.paste(Image.open(row['path']),(x,y))
+            draw.text((x+8,y+363),f'{source_id} {row["time_seconds"]} seconds',fill='white')
+        sheet.save(folder/f'sheet-{start//18}.jpg',quality=78)
+(root/'overview-frame-manifest.json').write_text(json.dumps(rows,indent=2)+'\n')
+print(len(rows),'sampled frames')

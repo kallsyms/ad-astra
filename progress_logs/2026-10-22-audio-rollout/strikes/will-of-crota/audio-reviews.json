@@ -1,0 +1,71 @@
+{
+  "recordings": [
+    {
+      "id": "A",
+      "url": "https://www.youtube.com/watch?v=9i3btfPN3WI",
+      "version": "TTK source with level40 player and infused equipment; ordinary original Omnigul route; exact patch/console unverified",
+      "source_clock": "Original untrimmed media zero; no native game-clock registration"
+    },
+    {
+      "id": "B",
+      "url": "https://www.youtube.com/watch?v=MteuwLxAqLI",
+      "version": "Dark Below-era level32 original Omnigul route; exact patch/console unverified",
+      "source_clock": "Original untrimmed media zero; no native game-clock registration"
+    }
+  ],
+  "events": [
+    {
+      "id": "video:A:first-omnigul",
+      "recording_id": "A",
+      "interval_seconds": [
+        505,
+        550
+      ],
+      "observation": "Ghost operates closed Jovian door at510/515; Find Omnigul objective precedes first visible named Omnigul at535; Eris speaker icon during pursuit at540. Final Kill objective later at640.",
+      "source_context": "context-pursuit-a.json"
+    },
+    {
+      "id": "video:B:first-omnigul",
+      "recording_id": "B",
+      "interval_seconds": [
+        565,
+        600
+      ],
+      "observation": "Jovian doorway precedes pursuit room with named/visible Omnigul; matching short Eris subtitle at588/590. Subsequent hill combat at650/675 is before final arena.",
+      "source_context": "context-pursuit-b.json"
+    },
+    {
+      "id": "video:A:ending",
+      "recording_id": "A",
+      "interval_seconds": [
+        850,
+        895
+      ],
+      "observation": "Visible final Omnigul combat at850 precedes Mission End at875; same conclusion media independently supports B.",
+      "source_context": "context-full-a.json"
+    }
+  ],
+  "decisions": [
+    {
+      "recording_id": "B",
+      "reference": "558413737.wav",
+      "peak_index": 0,
+      "status": "supported",
+      "reason": "7 distributed landmarks at587.209\u2013588.579s agree with matching visible Eris subtitle588/590 during first pursuit Omnigul appearance, before later hill and final room. Identity supported; primary/secondary Wwise action reachability and activation clock unresolved."
+    },
+    {
+      "recording_id": "A",
+      "reference": "387562758.wav",
+      "peak_index": 0,
+      "status": "supported",
+      "reason": "21 landmarks span870.516\u2013879.827s in final Mission End context; same reference independently supported by stronger B26-landmark conclusion. Existing completion producer retained."
+    },
+    {
+      "recording_id": "B",
+      "reference": "387562758.wav",
+      "peak_index": 0,
+      "status": "supported",
+      "reason": "26 landmarks span1252.043\u20131262.376s corroborate same conclusion reference observed in A final-Mission-End context. No trigger timing or native action-role inference."
+    }
+  ]
+}

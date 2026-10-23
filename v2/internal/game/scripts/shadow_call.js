@@ -3,15 +3,29 @@
     function validTime(at) {
         return Number.isSafeInteger(at) && at > 0 && at <= Number.MAX_SAFE_INTEGER - ShadowCallDurationMillis;
     }
+    function restoreMusic() {
+        var stage = ctx.state.musicStage || 0;
+        if (ctx.state.scene !== "spire" || ctx.state.musicPaused === true ||
+            ctx.state.phase === "loading" || ctx.state.phase === "waiting" ||
+            ctx.state.phase === "failed" || ctx.state.phase === "postgame") stage = 0;
+        ctx.emit("encounter.activate", {id:"music/" + stage});
+    }
+    function music(stage) {
+        ctx.state.musicStage = stage;
+        restoreMusic();
+    }
     function project() {
         if (ctx.state.scene !== "spire" || ctx.state.phase === "loading") return;
         ctx.emit("objective.activate", {id:ctx.state.completed ? "complete" : ctx.state.phase === "failed" ? "failed" : "race"});
         ctx.emit("encounter.activate", {id:ctx.state.completed || ctx.state.phase === "failed" ? "finished" : "current"});
+        restoreMusic();
     }
     function start(at) {
         if (!validTime(at) || ctx.state.scene !== "spire" || ctx.state.phase !== "waiting") return;
         ctx.state.deadline = at + ShadowCallDurationMillis;
         ctx.state.phase = "ascent";
+        ctx.state.musicStage = 1;
+        ctx.state.musicPaused = false;
         project();
     }
     function expire(at) {
@@ -19,6 +33,7 @@
         ctx.state.phase = "failed";
         ctx.state.interrupted = true;
         ctx.state.checkpointRequired = true;
+        ctx.state.musicStage = 0;
         project();
         return true;
     }
@@ -33,6 +48,9 @@
         ctx.state.completed = true;
         ctx.state.phase = "mission_complete";
         ctx.state.deadline = 0;
+        // Source row4 is victory. Only this attempt's three deaths plus its
+        // exhausted allocation earn the ending; an old completed snapshot does not.
+        ctx.state.musicStage = 4;
         project();
         ctx.emit("activity.complete", {id:"shadow-call"});
     }
@@ -45,6 +63,8 @@
         common.initialize(ctx.state);
         ctx.state.phase = "loading";
         ctx.state.deadline = 0;
+        ctx.state.musicStage = 0;
+        ctx.state.musicPaused = false;
         resetWizardEvidence();
     });
     ctx.on("activity.ready",function() {
@@ -52,7 +72,13 @@
     });
     ctx.on("strike.shadow.start",function(event) { start(event.atUnixMilli); });
     ctx.on("strike.scene.ready",function(event) {
-        if (ctx.state.completed || event.epoch !== ctx.state.sceneEpoch || event.observationEpoch !== ctx.state.observationEpoch || event.id === ctx.state.scene) return;
+        if (event.epoch !== ctx.state.sceneEpoch || event.observationEpoch !== ctx.state.observationEpoch || event.id === ctx.state.scene) return;
+        if (event.id !== "spire") {
+            music(0);
+            if (!ctx.state.completed) common.enterScene(ctx.state,event.id);
+            return;
+        }
+        if (ctx.state.completed) return;
         var failed = ctx.state.phase === "failed";
         common.enterScene(ctx.state,event.id);
         // The checkpoint-required failure survives re-admission and cannot
@@ -61,9 +87,16 @@
         start(event.atUnixMilli);
         if (!expire(event.atUnixMilli)) project();
     });
+    ctx.on("strike.trigger",function(event) {
+        if (!accept(event) || ctx.state.phase !== "ascent" || event.name !== "floor00") return;
+        // The authored floor00 volume follows the bridge and first Taken
+        // entrance. This is a best-effort progression anchor, not a fitted delay.
+        if (ctx.state.musicStage !== 2) music(2);
+    });
     ctx.on("strike.collectible",function(event) {
         if (!accept(event) || ctx.state.phase !== "ascent" || event.name !== "chest") return;
         ctx.state.phase = "wizards";
+        ctx.state.musicStage = 2;
         resetWizardEvidence();
         project();
     });
@@ -109,25 +142,38 @@
         if (ctx.state.completed) return;
         if (MissionCommon.accountCombat(ctx.state,event,MissionCommon.strikeCombat))
             MissionCommon.emitCombat(ctx,event,MissionCommon.strikeCombat);
-        if (common.isCheckpointWipe(event)) MissionCommon.interruptCheckpoint(ctx.state, event);
+        var acceptedWipe = common.isCheckpointWipe(event) && MissionCommon.interruptCheckpoint(ctx.state, event);
+        // A proposed wipe may still be cancelled by a revive. Legacy immediate
+        // interruption stops playback, with its own qualified recovery below.
+        if (acceptedWipe && event.checkpointWipe !== true) {
+            ctx.state.musicPaused = true;
+            restoreMusic();
+        }
     });
     ctx.on("strike.checkpoint.retry",function(event) {
         if (ctx.state.completed || !ctx.state.interrupted || event.scene !== MissionCommon.checkpointScene(ctx.state) || event.epoch !== ctx.state.sceneEpoch + 1) return;
         if (!MissionCommon.beginCheckpointRetry(ctx.state, event)) return;
+        music(0);
         common.retry(ctx.state);
         ctx.state.checkpointRequired = false;
         ctx.state.phase = "waiting";
         ctx.state.deadline = 0;
+        ctx.state.musicPaused = false;
         resetWizardEvidence();
         // The scheduler starts the new clock only after owned play resumes.
     });
     ctx.on("player.respawned",function(event) {
         if (ctx.state.checkpointRequired || !ctx.state.interrupted || event.scene !== MissionCommon.checkpointScene(ctx.state) || event.epoch !== ctx.state.sceneEpoch) return;
+        var resumeStoppedMusic = ctx.state.musicPaused === true;
         MissionCommon.finishCheckpointCancellation(ctx.state, event);
         ctx.state.interrupted = false;
+        ctx.state.musicPaused = false;
         // A teammate revived before the shared reset committed. Keep current
         // populations, scanner challenges and earned attempt state intact.
-        if (event.checkpointCancelled === true) return;
+        if (event.checkpointCancelled === true) {
+            if (resumeStoppedMusic) restoreMusic();
+            return;
+        }
         common.restartObservations(ctx.state);
         resetWizardEvidence();
         // Projection restarts the final population. A consumed old quota
@@ -138,6 +184,7 @@
     ctx.on("mission.countdown.elapsed",function() {
         if (!ctx.state.completed || ctx.state.phase === "postgame") return;
         ctx.state.phase = "postgame";
+        music(0);
         ctx.emit("activity.results",{id:"shadow-call"});
     });
 })

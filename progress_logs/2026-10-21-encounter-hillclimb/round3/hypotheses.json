@@ -1,0 +1,395 @@
+{
+  "round": 3,
+  "status": "plateau",
+  "implementation_decision": "Keep all supplied source files byte-for-byte unchanged; no new evidence identifies a better release implementation.",
+  "scope": {
+    "execution": "bounded ordinary Iron Line candidate",
+    "video_B": "independent observation only; version/platform/difficulty unpinned; no packet trace or audio",
+    "clocks": "A source seconds, B source seconds and capture/replay time remain separate; no offsets inferred"
+  },
+  "confirmed_replay": {
+    "six_counts": {
+      "sq_wave_2_a": [
+        2,
+        2
+      ],
+      "sq_wave_2_b": [
+        1,
+        3
+      ],
+      "sq_wave_3_a": [
+        2,
+        2
+      ],
+      "sq_wave_3_b": [
+        1,
+        1,
+        2
+      ],
+      "sq_miniboss": [
+        1
+      ],
+      "sq_miniboss_backup": [
+        1,
+        1
+      ]
+    },
+    "strict_cross_cohort_relations": 12,
+    "final_phase": "gate",
+    "pending_positive_demand": []
+  },
+  "hypotheses": [
+    {
+      "id": "ordinary-demand-and-precedence",
+      "decision": "retained, capture-confirmed only",
+      "claim": "For the bounded ordinary capture, wave-2 requests precede wave-3 requests, which precede miniboss/backup requests. The six count vectors match. B does not independently recover these controller identities or quotas.",
+      "evidence": [
+        {
+          "path": "round2-feedback.json",
+          "time": "requests; ordering.findings; candidate_final_state",
+          "clock": "not aligned to video B",
+          "observation": "Six matches, 12 preserved strict cross-cohort precedences, phase gate, no pending positive demand. These are requests and quota receipts, not actor births/deaths."
+        },
+        {
+          "path": "evidence/video-b-observations.json",
+          "time": "(468,471]; [501,513]; (513,534]; [573,600]",
+          "clock": "B source seconds",
+          "observation": "Opening combat, later pipe-area combat, post-menu contacts and later gate interaction are broadly compatible; arrivals V1-V5 are visibility records, not squads."
+        }
+      ],
+      "discriminating_predictions": [
+        "In a separately pinned run, join controller identity and generation to each outgoing request: wave-3 demand before wave-2 requests, or miniboss demand before wave-3 requests, would contradict the retained precedence for that variant. No order within either paired request is inferred from the 12 relations."
+      ]
+    },
+    {
+      "id": "spatial-associations",
+      "decision": "retained provisionally",
+      "claim": "P/wave-2 and Q/wave-3 remain landmark-based associations. B pipe-area Centurion/Psion combat is compatible with P, but cannot register a camera or assign every actor to a squad.",
+      "evidence": [
+        {
+          "path": "evidence/video-a-spatial-observations.json",
+          "time": "A 590-600; A 626-642",
+          "clock": "not aligned to video B",
+          "observation": "Elevated platform P and later recessed rock passage Q; ledger episode B means the second episode of recording A, not recording B."
+        },
+        {
+          "path": "evidence/native-brief.json",
+          "time": "sq_wave_2_a/b.regions; sq_wave_3_a/b.regions; miniboss.points",
+          "clock": "not aligned to video B",
+          "observation": "Distinct authored candidate locations; no activation predicate or runtime quota."
+        },
+        {
+          "path": "evidence/video-b-detail-502.50.jpg",
+          "time": 502.5,
+          "clock": "B source seconds",
+          "observation": "Armored and glowing contacts around pipe-backed platform cover."
+        },
+        {
+          "path": "evidence/video-b-detail-506.75.jpg",
+          "time": 506.75,
+          "clock": "B source seconds",
+          "observation": "Living labeled Centurion in front of circular door."
+        }
+      ],
+      "discriminating_predictions": [
+        "Static landmark/camera registration plus native actor-to-squad joins would distinguish P contacts from actors moving in from another region. A Centurion label alone cannot distinguish wave-2_b from wave-3_b."
+      ]
+    },
+    {
+      "id": "both-quota-clears-release-successor",
+      "decision": "retained as implementation hypothesis; native cause unidentifiable",
+      "claim": "Keep both wave-2 earned quota receipts before wave-3 and both wave-3 receipts before the miniboss cohort. Immediate quota-based release is operationally compatible but not a recovered native activation predicate.",
+      "evidence": [
+        {
+          "path": "round2-feedback.json",
+          "time": "requests; controls.checks.withheld_prerequisite",
+          "clock": "not aligned to video B",
+          "observation": "Successor requests are early by 3947.094 ms and 24478.997 ms; withholding wave-3_a blocks miniboss under the declared policy, not an independent retail experiment."
+        },
+        {
+          "path": "v2/internal/game/scripts/gardens_spire.js",
+          "time": "thirdWaveCleared; strike.squad",
+          "clock": "not aligned to video B",
+          "observation": "Uses durable clearedGroups and forces projection after the second wave-3 receipt."
+        },
+        {
+          "path": "evidence/video-b-observations.json",
+          "time": "[489,513]; [516,534]; [561,573]",
+          "clock": "B source seconds",
+          "observation": "No complete clearance witness; menus conceal arrivals and possible defeats."
+        }
+      ],
+      "discriminating_predictions": [
+        "Join the first retail successor request to quota saturation, all-actor terminal witnesses, and available passage/sequence events on one clock. Release before either required quota receipt rejects the two-quota prerequisite for that pinned run.",
+        "If quota saturates while a joined actor is alive and retail waits until its terminal witness, full population/death clearance is favored over quota-only release. Release while that actor remains alive rejects all-actors-dead as necessary.",
+        "A native activation consumer or multiple existing pinned observations with different clear/movement times can separate a passage/sequence condition from a clearance condition. A stable delay from a decoded event, across those observations, is required before inferring a timer."
+      ],
+      "remaining_alternatives": [
+        "Full actor retirement/death clearance after quota exhaustion",
+        "Partial population threshold or a subset of squads",
+        "Passage/proximity event or presentation/native scheduling condition",
+        "Concurrent native activation with later observed outgoing demand; observation cadence uncertainty"
+      ]
+    },
+    {
+      "id": "quota-is-every-actor-dead",
+      "decision": "rejected",
+      "claim": "Consumed quota is not proof that every requested actor existed or died. Preserve the helper semantics and distinguish earned quota completion from death clearance.",
+      "evidence": [
+        {
+          "path": "v2/internal/game/scripts/mission_common.js",
+          "time": "observeQuotaClear, lines 202-230",
+          "clock": "not aligned to video B",
+          "observation": "Consumption includes unsuccessful placements and retired actors; checks acknowledged generation and per-template quota, not total live population."
+        },
+        {
+          "path": "v2/internal/bap/squad_population.go",
+          "time": "squadPopulationData",
+          "clock": "not aligned to video B",
+          "observation": "referenceMatchedMemberCount is forwarded but is not a total living count."
+        },
+        {
+          "path": "round2-feedback.json",
+          "time": "candidate_final_state.stats; actors; clearedGroups",
+          "clock": "not aligned to video B",
+          "observation": "Zero combat kills and no actors in the bounded replay coexist with six earned group receipts; this is missing combat evidence, not proof no kills occurred in retail."
+        }
+      ],
+      "discriminating_predictions": [
+        "An extraction joining each allocated actor lifetime to controller/generation, placement result and terminal reason can distinguish failed placement, non-death retirement and death. Reference-filtered member count or score alone cannot."
+      ]
+    },
+    {
+      "id": "visibility-or-apparent-last-defeat-is-boundary",
+      "decision": "rejected",
+      "claim": "First visibility is not spawn, and an apparent last defeat is not complete quota or death clearance. The A and B apparent gaps cannot calibrate either residual.",
+      "evidence": [
+        {
+          "path": "evidence/scope.md",
+          "time": "A 577-579 apparent defeat; 590-591 contacts",
+          "clock": "not aligned to video B",
+          "observation": "Approximately 11-14 s between local observations, with no complete-clear proof."
+        },
+        {
+          "path": "evidence/video-b-scope.md",
+          "time": "B 487-489 apparent defeat; 501-503 contacts",
+          "clock": "B source seconds",
+          "observation": "Approximately 12-16 s separates local observations, not proven full-clear delay."
+        },
+        {
+          "path": "evidence/video-b-observations.json",
+          "time": "V2, V3, V4; [516,531]; 570",
+          "clock": "B source seconds",
+          "observation": "Possible surviving Psion; Centurion birth unknown; post-menu contacts may be survivors. Black frame at 516 is associated with menu, not established death/respawn."
+        }
+      ],
+      "discriminating_predictions": [
+        "Continuous actor tracking through occlusion, with allocation/terminal joins, can establish whether later contacts are new or surviving. Denser images alone cannot establish an off-camera full clear."
+      ]
+    },
+    {
+      "id": "B-cover-is-opening-then-closing-hatch",
+      "decision": "rejected: object match contradicted",
+      "claim": "The small dark feature under the pipes is upright cover, not the later circular hatch. B establishes a solid hatch with a living Centurion, not open-to-closed motion, spawning through it, or closing while enemies live.",
+      "evidence": [
+        {
+          "path": "evidence/video-b-cover-audit.json",
+          "time": "500.50-503.75; 506.50-509.25",
+          "clock": "B source seconds",
+          "observation": "Independent correction identifies finite cover edges and distinct large circular door; no tracked crossing."
+        },
+        {
+          "path": "evidence/video-b-detail-502.50.jpg",
+          "time": 502.5,
+          "clock": "B source seconds",
+          "observation": "Small upright cover under pipes."
+        },
+        {
+          "path": "evidence/video-b-detail-505.00.jpg",
+          "time": 505,
+          "clock": "B source seconds",
+          "observation": "Psion beside cover during close combat."
+        },
+        {
+          "path": "evidence/video-b-detail-505.50.jpg",
+          "time": 505.5,
+          "clock": "B source seconds",
+          "observation": "Turn/electrical effects interrupt door continuity."
+        },
+        {
+          "path": "evidence/video-b-detail-506.75.jpg",
+          "time": 506.75,
+          "clock": "B source seconds",
+          "observation": "Recognizable solid circular face behind living Centurion."
+        }
+      ],
+      "discriminating_predictions": [
+        "A continuous view of the same identified door plane and tracked traversal is needed for any crossing or state-transition claim. A future demonstrated transition would add evidence; it would not validate the rejected cover identity."
+      ]
+    },
+    {
+      "id": "door-polarity-proves-release",
+      "decision": "rejected as an inference; physical independence retained as working policy",
+      "claim": "Do not use hatch appearance or authored hold=3 as a squad timer. Local proximity behavior does not prove that mission logic never influences doors.",
+      "evidence": [
+        {
+          "path": "evidence/door-proximity.json",
+          "time": "proximity_device",
+          "clock": "not aligned to video B",
+          "observation": "Native local bound-device query; hold value is not a measured mission delay."
+        },
+        {
+          "path": "evidence/video-b-cover-audit.json",
+          "time": "506.50-509.25",
+          "clock": "B source seconds",
+          "observation": "Solid door and living actor coexist, with no earlier open state established."
+        },
+        {
+          "path": "v2/internal/bap/gardens_spire_population.go",
+          "time": "gardensSpirePhysicalCommands",
+          "clock": "not aligned to video B",
+          "observation": "Existing policy targets all four mc doors from wallReached; does not model measured per-door proximity."
+        }
+      ],
+      "discriminating_predictions": [
+        "Join the visible hatch to its native device binding, then extract local query and motion state alongside squad demand. Solid hatch at B 507 challenges an always-open interpretation only if binding and motion polarity are established. No current evidence justifies editing the physical policy."
+      ]
+    },
+    {
+      "id": "backup2-universally-inactive",
+      "decision": "rejected as a universal claim; bounded ordinary inactivity retained",
+      "claim": "Keep zero backup2 demand for this bounded ordinary candidate. Neither B nor the absence of an observed positive request proves universal inactivity.",
+      "evidence": [
+        {
+          "path": "feedback.json",
+          "time": "additional_observation",
+          "clock": "not aligned to video B",
+          "observation": "No positive backup2 request in bounded capture; baseline had [1,1,1]."
+        },
+        {
+          "path": "round2-feedback.json",
+          "time": "requests; candidate_final_state",
+          "clock": "not aligned to video B",
+          "observation": "Gate reached with the six observed squads."
+        },
+        {
+          "path": "evidence/video-b-observations.json",
+          "time": "[516,534]",
+          "clock": "B source seconds",
+          "observation": "Menu occlusion and missing squad identities prevent an independent count or backup2 test."
+        }
+      ],
+      "discriminating_predictions": [
+        "A positive generation-scoped backup2 request in another pinned ordinary run or variant would refute universal zero demand and motivate a decoded variant condition, not reinstating a fabricated mandatory receipt."
+      ]
+    },
+    {
+      "id": "gate-follows-combat-and-Ghost",
+      "decision": "retained as broad sequence only",
+      "claim": "B supports combat, return of OPEN THE GATE, Ghost interaction, then opening. It does not prove the exact all-required-cohorts predicate or an interaction-to-motion delay.",
+      "evidence": [
+        {
+          "path": "evidence/video-b-0567.jpg",
+          "time": 567,
+          "clock": "B source seconds",
+          "observation": "Loot/score after probable close defeat; no complete-clear witness."
+        },
+        {
+          "path": "evidence/video-b-0573.jpg",
+          "time": 573,
+          "clock": "B source seconds",
+          "observation": "OPEN THE GATE, visibly closed red gate."
+        },
+        {
+          "path": "evidence/video-b-0579.jpg",
+          "time": 579,
+          "clock": "B source seconds",
+          "observation": "Deploy Ghost prompt/interaction indicator."
+        },
+        {
+          "path": "evidence/video-b-0591.jpg",
+          "time": 591,
+          "clock": "B source seconds",
+          "observation": "Gate still has solid central appearance; ledger does not pinpoint motion onset."
+        },
+        {
+          "path": "evidence/video-b-0600.jpg",
+          "time": 600,
+          "clock": "B source seconds",
+          "observation": "Open gate exposes combatants; no tracked crossing."
+        },
+        {
+          "path": "evidence/video-b-observations.json",
+          "time": "579-600",
+          "clock": "B source seconds",
+          "observation": "Ghost visible by 585-588, narrow opening by 597; no exact causal duration."
+        }
+      ],
+      "discriminating_predictions": [
+        "Joined gate-enable, accepted interaction and native motion events can distinguish availability prerequisites from physical motion. Exposed exit enemies may have waited behind the gate."
+      ]
+    },
+    {
+      "id": "passed-controls-prove-retail-equivalence",
+      "decision": "rejected",
+      "claim": "Passed controls verify bounded candidate invariants. They do not verify native death predicates, timed liveness, variant behavior, restore/transport or physical feasibility.",
+      "evidence": [
+        {
+          "path": "round2-feedback.json",
+          "time": "controls; candidate_coverage; limits",
+          "clock": "not aligned to video B",
+          "observation": "No-feedback probe is zero-duration; withheld prerequisite is declared by the candidate; 271 records and 100 projected commands are out of scope."
+        },
+        {
+          "path": "round2-feedback.json",
+          "time": "candidate_final_state",
+          "clock": "not aligned to video B",
+          "observation": "phase gate, gateScanned=false, completed=false; not gate traversal or mission completion."
+        }
+      ],
+      "discriminating_predictions": [
+        "Keep a separate pinned holdout and inspect all command families. Exercise existing-time progression with no inputs, both prerequisite withholding directions, miniboss withholding, epoch/generation changes and restore boundaries before claiming these capabilities. These would be coordinator checks, not evaluator-specific source branches."
+      ]
+    }
+  ],
+  "residual_timing": {
+    "wave3_candidate_minus_retail_ms": -3947.094,
+    "miniboss_candidate_minus_retail_ms": -24478.997,
+    "identifiable": false,
+    "reason": "Only aggregate request deltas supplied. Quota saturation, complete actor clearance, native activation, transport/observation cadence and other event times are not jointly observed. Miniboss delta may include upstream divergence; gaps are not separable native timers. The identical wave-3 delta before and after the wave-2 quota correction further prevents attributing it solely to that old mismatch."
+  },
+  "scope_audit": {
+    "round3_source_changes": [],
+    "historical_change_evidence": [
+      "prior-analysis.md",
+      "round2-analysis.md",
+      "feedback.json"
+    ],
+    "no_historical_source_snapshot": "Historical diffs cannot be independently certified from this workspace; audit uses supplied change reports and current call paths.",
+    "effects_beyond_single_ordinary_replay": [
+      "No variant discriminator guards changed quota/cohort policy; all consumers of this Gardens Spire path inherit it. Heroic198 remains declared unsupported, not implemented by this review.",
+      "Checkpoint/observation restoration selects delayed cohort from durable receipts; retries and re-entry are affected behavior, untested by supplied replay.",
+      "The extra forced encounter projection reissues interaction/token/trigger/physical commands via gardensSpirePopulation, despite unchanged helper bodies. Out-of-scope command cadence and physical effects are unverified."
+    ],
+    "preserved_by_inspection": [
+      "Opening fixed-actor gates, other encounter rows, selectors/attachments and fixed actor definitions",
+      "Shared quota/epoch/generation/sequence helpers and checkpoint phase name ambush-3",
+      "Later warbase/preboss/Primus handlers and physical helper bodies"
+    ],
+    "existing_unverified_policy": "wallReached drives all mc door motion targets; B solid hatch is a conditional challenge requiring binding/polarity identification, not proof of regression."
+  },
+  "next_smallest_useful_capability": {
+    "primary": "From existing local capture/native material, emit one bounded transition ledger around wave-2->wave-3 and wave-3->miniboss: controller/binding, direction, generation, sequence, desired and consumed vectors, first quota saturation, actor allocation/terminal reason with controller joins, and outgoing successor request on the same clock. Report missing joins explicitly. Do not collect new gameplay in this round.",
+    "fallback": "If actor joins cannot be extracted, identify the local native activation consumer and its predicate first. Denser B windows 529-538 and 564-574 can resolve visible continuity but cannot identify hidden quota/death state or solve the residual alone."
+  },
+  "source_sha256": {
+    "v2/internal/bap/gardens_spire.go": "e175b4483cf7531d6f8ae53c3916ef7f0798444aca28049b5eb39d1ea8bd20bc",
+    "v2/internal/bap/gardens_spire_population.go": "36538cce19c68000e5cce0afd2f95196420f4651efcda054162ed5bf6a365688",
+    "v2/internal/bap/squad_population.go": "809b0ce6a768b7d9cd341f9cbe63bd576eb3fbb32579ec9a36639b1be42552cc",
+    "v2/internal/game/authored_strike_definition.go": "884e8141455428df3df8ad4088a84c29cde34b4fd7764fa38f60e0292248ac33",
+    "v2/internal/game/gardens_spire_definition.go": "f3451d539f8715214f8987756be6dd33d7c272431f85634a7f77e2a4e87590a0",
+    "v2/internal/game/scripts/authored_strike.js": "8bd842530dfbecae82439f16f460c9f805f7b8eae14f3a7d671d359a8c92210e",
+    "v2/internal/game/scripts/gardens_spire.js": "2f38aa946830100bed549540c2430f1fed507f20ac8097ee0bc0b8bf017d119b",
+    "v2/internal/game/scripts/mission_common.js": "c7673b325c2a608a5f1e8c60aff9d7cd2a955fdab96453c38267f62c2212840d"
+  }
+}

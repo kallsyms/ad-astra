@@ -1,0 +1,193 @@
+--- intake/v2/internal/game/scripts/echo_chamber.js
++++ after/v2/internal/game/scripts/echo_chamber.js
+@@ -18,6 +18,9 @@
+         encounter(effect);
+     }
+     function encounter(id) { ctx.emit("encounter.activate", {id: id}); }
++    // F11 owns the music handle and native transitions. These refreshes derive
++    // allowed choices from earned state, separately from once-only narration.
++    function music() { encounter("music"); }
+     // The guides place moving walls in repeated relic runs, but provide no
+     // numeric health threshold or target schedule. This reconstruction starts
+     // after one earned combat delivery and renews from native endpoint reports.
+@@ -96,6 +99,7 @@
+         ctx.state.phase = phase;
+         common.refreshCarryAuthorization(ctx);
+         ctx.emit("objective.activate", {id: id});
++        music();
+     }
+     function startSouthernCharge() {
+         if (ctx.state.southernGate === 0) present("arc-source");
+@@ -157,13 +161,31 @@
+         closeBossWindow();
+         ctx.state.cleared = {};
+         ctx.state.presentationArrivalPending = true;
++        ctx.state.musicIntroPending = true;
+         objective("approach", "campus");
+     });
+     ctx.on("strike.scene.ready", function(event) {
+-        if (!ctx.state.ready || ctx.state.completed || ctx.state.interrupted || ctx.state.scene === event.id ||
++        if (!ctx.state.ready || ctx.state.interrupted || ctx.state.scene === event.id ||
+             event.epoch !== ctx.state.sceneEpoch || event.observationEpoch !== ctx.state.observationEpoch) return;
++        if (ctx.state.completed) {
++            // Keep the finite ending through Results. A fresh owned departure
++            // can close it without mutating completed gameplay progression.
++            if (["waking_ruins", "campus", "steps"].indexOf(event.id) >= 0) {
++                ctx.state.musicDeparted = true;
++                music();
++            }
++            return;
++        }
+         stopBossWallMotion();
+         common.enterScene(ctx.state, event.id);
++        if (ctx.state.musicIntroPending) {
++            // Fresh playable admission is an inferred startup edge. Do not
++            // add a historical intro to older ready snapshots.
++            ctx.state.musicIntroStarted = true;
++            delete ctx.state.musicIntroPending;
++        }
++        if (["waking_ruins", "campus", "steps"].indexOf(event.id) < 0 || ctx.state.northernGate)
++            ctx.state.musicIntroRetired = true;
+         if (event.id !== "tracker") closeBossWindow();
+         if (event.id === "campus") {
+             encounter("campus");
+@@ -189,6 +211,7 @@
+         } else if (event.id === "tracker" && ctx.state.northernGate) {
+             enterArena();
+         }
++        music();
+         if (ctx.state.presentationArrivalPending) {
+             present("arrival");
+             delete ctx.state.presentationArrivalPending;
+@@ -346,6 +369,7 @@
+         retireBossWalls();
+         closeBossWindow();
+         common.refreshCarryAuthorization(ctx);
++        music();
+         encounter("finished");
+         present("complete");
+         ctx.emit("activity.complete", {id: "echo-chamber"});
+@@ -368,6 +392,7 @@
+             closeBossWindow();
+             if (ctx.state.phase === "boss") encounter("boss_window");
+             if (ctx.state.phase === "boss") encounter("boss_adds_resume");
++            music();
+         }
+     });
+     ctx.on("strike.checkpoint.retry", function(event) {
+@@ -409,6 +434,7 @@
+             initial.forEach(function(name) { delete ctx.state.cleared[name]; });
+             enterArena();
+         }
++        music();
+     });
+     ctx.on("combat.report", function(event) {
+         if (!ctx.state.ready || ctx.state.completed) return;
+@@ -416,6 +442,8 @@
+             ["campus", "steps", "tracker"].indexOf(MissionCommon.checkpointScene(ctx.state, event)) >= 0) {
+             if (event.checkpointWipe !== true && !ctx.state.interrupted) retireBossWalls();
+             MissionCommon.interruptCheckpoint(ctx.state, event);
++            ctx.state.musicIntroRetired = true;
++            music();
+             if (event.checkpointWipe !== true) closeBossWindow();
+         }
+         if (MissionCommon.accountCombat(ctx.state, event, MissionCommon.strikeCombat))
+@@ -426,6 +454,7 @@
+             if (event.scene === MissionCommon.checkpointScene(ctx.state) && event.epoch === ctx.state.sceneEpoch) {
+                 MissionCommon.finishCheckpointCancellation(ctx.state, event);
+                 ctx.state.interrupted = false;
++                music();
+             }
+             return;
+         }
+@@ -434,6 +463,7 @@
+             ctx.state.interrupted = false;
+             common.restartObservations(ctx.state);
+             common.refreshCarryAuthorization(ctx);
++            music();
+         }
+     });
+     ctx.on("mission.countdown.elapsed", function() {
+--- intake/v2/internal/game/echo_chamber_definition.go
++++ after/v2/internal/game/echo_chamber_definition.go
+@@ -21,7 +21,7 @@
+ 			"var EchoBossWindowDurationMillis = %d;\n", EchoChamberBossWindowDurationMillis) + echoChamberSource),
+ 		Commands: []CommandCapability{
+ 			{Type: "objective.activate", Names: []string{"campus", "find_charge", "bring_charge", "steps", "tracker_door", "tracker", "arena", "disrupt", "boss"}},
+-			{Type: "encounter.activate", Names: []string{"presentation/arrival", "presentation/arc-source", "presentation/capacitor", "presentation/first-deposit", "presentation/complete", "campus", "charge_guards", "southern_charge", "southern_open", "steps", "north_charge", "north_open", "arena_initial", "initial_charge", "boss_summon", "boss", "boss_window", "boss_charge_delivered", "boss_charge_reset", "boss_initial_adds", "boss_pickup_adds_0", "boss_pickup_adds_1", "boss_pickup_adds_2", "boss_delivery_adds_0", "boss_delivery_adds_1", "boss_delivery_adds_2", "boss_adds_resume", "boss_wall_0", "boss_wall_1", "boss_walls_retire", "finished"}},
++			{Type: "encounter.activate", Names: []string{"presentation/arrival", "presentation/arc-source", "presentation/capacitor", "presentation/first-deposit", "presentation/complete", "music", "campus", "charge_guards", "southern_charge", "southern_open", "steps", "north_charge", "north_open", "arena_initial", "initial_charge", "boss_summon", "boss", "boss_window", "boss_charge_delivered", "boss_charge_reset", "boss_initial_adds", "boss_pickup_adds_0", "boss_pickup_adds_1", "boss_pickup_adds_2", "boss_delivery_adds_0", "boss_delivery_adds_1", "boss_delivery_adds_2", "boss_adds_resume", "boss_wall_0", "boss_wall_1", "boss_walls_retire", "finished"}},
+ 			{Type: "activity.stats", Names: []string{"current"}},
+ 			{Type: "activity.complete", Names: []string{"echo-chamber"}},
+ 			{Type: "activity.results", Names: []string{"echo-chamber"}},
+--- intake/v2/internal/bap/echo_chamber.go
++++ after/v2/internal/bap/echo_chamber.go
+@@ -17,6 +17,7 @@
+ 	echoTracker     uint32 = 0x9a907e17
+ 	echoTrackerDoor uint32 = 0x2b7394fe
+ 	echoBossCombat  uint32 = 0xeee69b93
++	echoMusic       uint32 = 0xde6a20d5
+ )
+ 
+ func echoChamberDefinition() activityDefinition {
+@@ -216,9 +217,14 @@
+ 		return nil, nil, err
+ 	}
+ 	commands, err = ordinaryStrikePresentationInitial("echo-chamber", scene, commands)
++	if err != nil {
++		return nil, nil, err
++	}
++	music, err := stoppedMusicInitialCommands(scene, echoMusic, "ms_music")
+ 	if err != nil {
+ 		return nil, nil, err
+ 	}
++	commands = append(commands, music...)
+ 	for _, charge := range echoChamberAllCharges() {
+ 		if charge.MapBubble == scene.MapBubble {
+ 			commands = append(commands, echoChamberChargeCommands(charge, false)...)
+@@ -269,10 +275,46 @@
+ 	case "objective.activate":
+ 		return echoChamberObjective(command.Objective, state)
+ 	case "encounter.activate":
++		if command.Objective == "music" {
++			return echoChamberMusicCommands(state)
++		}
+ 		return echoChamberPopulation(command.Objective, state)
+ 	default:
+ 		return nil, fmt.Errorf("unsupported Echo Chamber projection %s/%s", command.Type, command.Objective)
++	}
++}
++
++func echoChamberMusicCommands(snapshot map[string]any) ([]storySensorCommand, error) {
++	scene, _ := snapshot["scene"].(string)
++	switch scene {
++	case "waking_ruins", "campus", "steps", "tracker":
++	default:
++		return nil, nil // Missing or foreign observation is not an owned departure.
++	}
++	var allowed uint32
++	switch {
++	case snapshot["musicDeparted"] == true, snapshot["interrupted"] == true:
++		// Native F11 requires the complete configured vector. Explicit zero
++		// clears the selected row and releases its handle; empty is not stop.
++	case snapshot["completed"] == true && scene == "tracker":
++		allowed = 32 // Authored finite ending/stinger, retained through Results.
++	case snapshot["completed"] == true:
++	case scene == "tracker" && snapshot["bossAdmitted"] == true && snapshot["phase"] == "boss":
++		allowed = 4 // Source adds the second layer on earned boss admission.
++	case (scene == "steps" || scene == "tracker") && snapshot["northernGate"] == true:
++		allowed = 2 // Northern door/travel and initial arena: lower music layer.
++	case snapshot["musicIntroStarted"] == true && snapshot["musicIntroRetired"] != true &&
++		(scene == "waking_ruins" || scene == "campus" || scene == "steps"):
++		allowed = 1 // Finite native intro; identical updates do not replay it.
+ 	}
++	// Every row uses the same descriptor. The native F11 consumer changes its
++	// Switch while preserving the playing handle. No stop/start pair, clock,
++	// health escalation or server transition timer belongs here.
++	command, err := primaryMusicCommand(echoMusic, "ms_music", allowed)
++	if err != nil {
++		return nil, err
++	}
++	return []storySensorCommand{command}, nil
+ }
+ 
+ func echoChamberObjective(id string, mission map[string]any) ([]storySensorCommand, error) {

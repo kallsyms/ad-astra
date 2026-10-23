@@ -1,0 +1,162 @@
+{
+  "format_version": 1,
+  "hypotheses": [
+    {
+      "id": "Q1-bekenstein-anchor",
+      "claim": "The current defense-three activation of Bekenstein speech is too late relative to retail battle context.",
+      "status": "unresolved",
+      "evidence_ids": [
+        "prior-report:2026-10-22-story-av-pass/worlds-grave"
+      ],
+      "controller_candidates": [
+        "e2388efa:5:15 seq_d_o2_s04"
+      ],
+      "alternatives": [
+        "Retain qualified defense-three best-effort anchor",
+        "Use an earlier earned defense stage only if independently supported"
+      ],
+      "discriminator": "Dense primary/secondary subtitle and enemy-stage context plus installed prerequisite/action graph.",
+      "candidate_change": null,
+      "answer": "Dense1s source review supports late-defense context but cannot classify exact native waves/current-life terminals; retain existing earned third-defense anchor."
+    },
+    {
+      "id": "Q2-defense-population-local",
+      "claim": "Original output or source proves another ordinary defense allocation or actionable local announcement producer omitted by current policy.",
+      "status": "unresolved",
+      "evidence_ids": [
+        "prior-report:2026-10-22-story-av-pass/worlds-grave"
+      ],
+      "controller_candidates": [
+        "7da1d578:1:30 sq_m3_rear",
+        "7da1d578:1:41 sq_m3_thrall_a",
+        "952f313e:5:16 phase_strength_b announcement",
+        "952f313e:44:35"
+      ],
+      "alternatives": [
+        "Sparse omitted demand inherits prior state and proves no new quantity",
+        "F44 producer remains unresolved"
+      ],
+      "discriminator": "Reinspect original bounded S05 authority and typed source joins; no fitted census or invented task acknowledgement.",
+      "candidate_change": null,
+      "answer": "No new positive demand evidence beyond the existing native rear[3,1] and sparse pool routing. F44:35 remains an unresolved local producer; do not add invented quotas, transports or duplicate helper17."
+    },
+    {
+      "id": "Q3-terminal-batch",
+      "claim": "Current final-kill ending speech and outro coactivation contradict original terminal ordering.",
+      "status": "supported",
+      "evidence_ids": [
+        "prior-report:2026-10-22-story-av-pass/worlds-grave"
+      ],
+      "controller_candidates": [
+        "e2388efa:5:16 seq_d_o2_s05",
+        "e2388efa:5:2 seq_music_ascent"
+      ],
+      "alternatives": [
+        "Original terminal input may support separate speech and later outro boundary",
+        "No recovered later causal endpoint means retain existing producer"
+      ],
+      "discriminator": "Original input/output event-relative timing and actual registered writer batch; compare completion and countdown.",
+      "candidate_change": null,
+      "answer": "Prior original final authority separates music/outro9447 and speech9467; the later causal producer remains unresolved. Preserve established output pending an independently qualified endpoint; no fitted3.1s delay."
+    },
+    {
+      "id": "Q4-finite-speech",
+      "claim": "Minimally spaced earned inputs or ordinary restore replay finite speech or overlap source-owned actions under the current anchors.",
+      "status": "supported",
+      "evidence_ids": [
+        "prior-report:2026-10-22-story-av-pass/worlds-grave"
+      ],
+      "controller_candidates": [
+        "e2388efa:5:12 seq_d_o2_s01",
+        "e2388efa:5:13 seq_d_o2_s02",
+        "e2388efa:5:14 seq_d_o2_s03",
+        "e2388efa:5:15 seq_d_o2_s04"
+      ],
+      "alternatives": [
+        "Authored prerequisites/actions may already constrain behavior",
+        "Rapid synthetic events cannot measure physical minimum travel or combat time"
+      ],
+      "discriminator": "Actual registered ingress/projector/writer using bounded valid inputs and source action windows, retaining synthetic/video/native clocks separately.",
+      "candidate_change": null,
+      "answer": "Original startup ingress and travel-only cutoff demonstrate competing finite starts; removed landing and5/6/9 JS travel dispatch. Minimally spaced synthetic inputs are not a physical travel/combat duration measurement."
+    },
+    {
+      "id": "Q5-captured-startup",
+      "claim": "The prior travel-owned 5/6/9 activation and omitted intro0 contradict the ordinary173 original startup batch.",
+      "status": "supported",
+      "evidence_ids": [
+        "original:worlds-grave-startup:s0:c0:f1253:selection",
+        "original:s0:c1:f1585:i52:o39056:r0..r3",
+        "original:s0:c1:f1610:i54:o40025:r0",
+        "source:80d4c96d/80d4c96e/80d4c971 mode2 F58:21/23/25"
+      ],
+      "controller_candidates": [
+        "e2388efa:5:0 seq_intro_music",
+        "e2388efa:5:5 seq_d_o1_s03",
+        "e2388efa:5:6 seq_d_o1_s031",
+        "e2388efa:5:9 seq_d_o1_s05",
+        "e2388efa:5:3 seq_d_o1_s01"
+      ],
+      "alternatives": [
+        "Native spatial/prerequisite predicates determine audible timing after early activation; activation is not speech onset."
+      ],
+      "discriminator": "Original complete output oracle through actual fresh Ready-only then Started writer, 25-native-tick landing, no duplicate JS travel dispatch or historical resume start.",
+      "candidate_change": "Reuse registered StartupPresentation policy and named stopped constructor; remove competing finite JS startup/travel emitters.",
+      "answer": "Original ordinary173 Ready1517/Started1583 now produces original4-controller1585 batch; landing3 starts25native ticks later. Exact omission and oldJS controls fail; no audible equivalence is claimed."
+    }
+  ],
+  "runs": [
+    {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestWorldsGraveSecondPass",
+        "-count=1",
+        "-v"
+      ],
+      "runtime_kind": "original_input_replay",
+      "feedback_path": "baseline-startup.log.gz",
+      "result": "EXPECTED FAIL immutable baseline:initial1/4 and travel4/0."
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestWorldsGraveSecondPass",
+        "-count=1",
+        "-v"
+      ],
+      "runtime_kind": "original_input_replay",
+      "feedback_path": "candidate-startup.log.gz",
+      "result": "PASS two cases; exact4+1 independent activation oracle and absence of travel re-dispatch."
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "./v2/internal/game",
+        "./v2/internal/db",
+        "./v2/internal/investment",
+        "-run",
+        "WorldsGrave|EarthMoonPresentation|EarthMoonRespawnRestriction|StartupPresentation|TestAllStoryMissionPoliciesAtCompletionBoundary/worlds-grave|TestMainStoryCreditsMatchIndependentExistingQuestObjectives/worlds-grave",
+        "-count=1",
+        "-v"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "final-focused.log.gz",
+      "result": "PASS155cases/41top-level, no failures."
+    }
+  ],
+  "remaining_gaps": [
+    "F5 activation/source/age parity is not native audible timing or full-clip playback. Mode2 retains original elapsed seek.",
+    "Original startup cutoff uses actual Ready/Started with admitted Current8; no full flight/C03 or fresh checkpoint-free retail proof.",
+    "Bounded original fixture omits complete earlier cold constructor; generated cold wire is checked as an invariant only.",
+    "Exact ordinary/heroic live counts, dropship choreography, local F44:35 callback and distinct final speech cause remain unrecovered.",
+    "Frozen prior ledger driver bypasses the corrected Go startup; aggregate drops13compatible\u21927compatible/6missing by design. Four moved controllers are independently proven in original-startup-comparison.json; no timing/score oracle was changed."
+  ]
+}

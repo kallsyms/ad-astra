@@ -1,0 +1,81 @@
+import gzip, hashlib, json, pathlib, xml.etree.ElementTree as ET
+base = pathlib.Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/the-archive')
+bundle = json.load((base / 'narrative-bundle-full-text.json').open())
+xml = (base / 'prepared/banks/banks.xml').read_text()
+xml = '\n'.join(line for line in xml.splitlines() if not line.startswith('<?xml'))
+roots = ET.fromstring('<banks>' + xml + '</banks>')
+indices = {}
+for bank in roots:
+    nodes = {}
+    for node in bank.findall('.//list[@name="listLoadedItem"]/object'):
+        ident = node.find('field[@name="ulID"]')
+        if ident is not None:
+            nodes[int(ident.get('value'))] = node
+    indices[bank.get('filename').removesuffix('.bnk')] = nodes
+paths = []
+for descriptor in bundle['descriptors']:
+    nodes = indices.get(descriptor['bank_tag'], {})
+    event = nodes.get(int(descriptor['event_id'], 16))
+    if event is None:
+        continue
+    for field in event.iter('field'):
+        if field.get('name') != 'ulActionID':
+            continue
+        action = nodes.get(int(field.get('value')))
+        if action is None or action.get('name') != 'CAkActionPlay':
+            continue
+        target = action.find('.//field[@name="idExt"]')
+        sound = nodes.get(int(target.get('value'))) if target is not None else None
+        if sound is None or sound.get('name') != 'CAkSound':
+            continue
+        for source in sound.iter('field'):
+            if source.get('name') == 'sourceID':
+                action_id = int(action.find('field[@name="ulID"]').get('value'))
+                paths.append(dict(
+                    bank=descriptor['bank_tag'],
+                    bank_sha256=descriptor['bank']['sha256'],
+                    descriptor=descriptor['resource'],
+                    event=descriptor['event_id'],
+                    play_action=f'{action_id:08x}',
+                    sound=f"{int(target.get('value')):08x}",
+                    source_id=f"{int(source.get('value')):08x}"))
+for reference in bundle['references']:
+    for controller in reference['controllers']:
+        found = [row for row in paths if row['descriptor'] == controller['descriptor'] and int(row['source_id'], 16) == int(reference['media_id'], 16)]
+        if found:
+            controller.update(media_event_role_unresolved=False, media_event_path_verified=True, native_audio_transition='start', media_event_path_provenance=found)
+(base / 'voice-primary-event-paths-qualified.json').write_text(json.dumps(paths, indent=2))
+(base / 'narrative-bundle-full-text.json').write_text(json.dumps(bundle, indent=2))
+def strip(value):
+    if isinstance(value, dict):
+        return {key: strip(item) for key, item in value.items() if key not in ['text', 'full_text', 'subtitle_text']}
+    if isinstance(value, list):
+        return [strip(item) for item in value]
+    return value
+compact = strip(bundle)
+compact['includes_full_subtitle_text'] = False
+(base / 'narrative-bundle-qualified.json.gz').write_bytes(gzip.compress(json.dumps(compact).encode(), mtime=0))
+selected = [0, 2, 4, 7, 8, 20]
+rows = []
+for controller in bundle['controllers']:
+    if controller['registry'] != 'a7fdba00' or controller['index'] not in selected:
+        continue
+    definitions = []
+    for source in controller['source_definitions']:
+        definition = dict(config_tag=source['config_tag'], config_sha256=source['config_sha256'], sequence=source['sequence_definition'])
+        if definition not in definitions:
+            definitions.append(definition)
+    rows.append(dict(catalog='the-archive', registry='a7fdba00', family=5, index=controller['index'], name=controller['name'], auth_schema='808029a1', scene_indices=sorted({scope['map_bubble'] * 8 + scope['state_index'] for scope in controller['scopes']}), global_placement=True, definitions=definitions))
+(base / 'shared-fixture-additions.json').write_text(json.dumps(sorted(rows, key=lambda row: row['index']), indent=2))
+controllers = [dict(key=c['key'], name=c['name'], catalog=c['catalog'], sequence_resource=c['sequence_resource'], scopes=c['scopes'], source_definitions=c['source_definitions'], parameter_tables=c['parameter_tables']) for c in compact['controllers'] if c['registry'] == 'a7fdba00']
+fixture = dict(format_version=1, activity='the-archive', ordinary_node=186, heroic_node=187, scenario='80fe0055', controllers=controllers, volumes=json.load((base/'volumes.json').open()), source_hashes=json.load((base/'source-evidence/source-hashes.json').open()), music_banks={tag:dict(bank_sha256=json.load((base/(tag+'-verified.json')).open())['bank_sha256'], controller_choice_joins=json.load((base/(tag+'-verified.json')).open())['controller_choice_joins']) for tag in ['80fe1619','80fe161b','80fe161f']}, limits=['Controller source, not audible activation proof.', 'Masks, native predicates and clip trims retain exact source ownership; counts/grouping are reconstructed separately.'])
+(base / 'the-archive-av-source.json').write_text(json.dumps(fixture, indent=2))
+reviews = []
+positive = {'k2DCGdyzvTU':['1005203305.wav','112458377.wav','13149062.wav','296390913.wav','361403071.wav','386721420.wav','400999622.wav','566108210.wav','647845115.wav','732181152.wav','748329412.wav','750992913.wav','759992471.wav','864306165.wav','9082086.wav','948592356.wav'], '5AxBnno0kx8':['2758654.wav','296390913.wav','81421809.wav']}
+for recording, names in positive.items():
+    for name in names:
+        reviews.append(dict(recording_id=recording, reference=name, peak_index=0, status='supported', reason='Reviewed source-qualified distributed landmarks versus shuffled-time null and full recording context/subtitles; identity only, no exact activation timestamp.'))
+reviews.append(dict(recording_id='5AxBnno0kx8', reference='2758654.wav', peak_index=1, status='supported', reason='18 distributed landmarks in native ending source range271.88–275.32s, null maximum2; ending branch identity, not a fitted server stop timestamp.'))
+(base/'reviews.json').write_text(json.dumps(dict(decisions=reviews),indent=2))
+(base/'coverage.json').write_text(json.dumps([c['key'] for c in bundle['controllers'] if c['registry']=='a7fdba00'],indent=2))
+print('compact bundle, six shared rows, source fixture and frozen review decisions ready')

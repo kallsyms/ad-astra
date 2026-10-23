@@ -1,0 +1,106 @@
+{
+  "format_version": 1,
+  "status": "descriptor_bank_qualified_source_choice_map",
+  "controller": "da7309d3:5:5",
+  "controller_name": "seq_music_bonzo",
+  "sequence_resource": "80cc05f7",
+  "audio_descriptor": "80cc0602",
+  "bank_tag": "80cc0604",
+  "bank_sha256": "fb6f08b4d463a36a7b8c8101ff60dfa24007ddff4b11a8ec905e799340bb82ac",
+  "argument_index": 0,
+  "selection": "highest_eligible_allowed_bit",
+  "choices": [
+    {
+      "allowed_bit": 1,
+      "switch_value": "4c66e1f7",
+      "native_predicate_reference": {
+        "key": "811c9dc5",
+        "packed": "ff00ffff",
+        "family": 255,
+        "unknown_08": 0,
+        "index": 65535
+      },
+      "paths": [
+        {
+          "keys": [
+            "4c66e1f7",
+            "2ca33bdb"
+          ],
+          "audio_node_id": "206a0d6d",
+          "leaf_index": 8
+        }
+      ],
+      "media_ids": [
+        "04efed2f",
+        "094c0afe",
+        "0f3e3e46"
+      ],
+      "limit": "Descendant source membership under this playlist; retained/queued playback and unresolved State/eligibility prevent audible timing claims."
+    },
+    {
+      "allowed_bit": 2,
+      "switch_value": "419c2c76",
+      "native_predicate_reference": {
+        "key": "da7309d3",
+        "packed": "3700000a",
+        "family": 55,
+        "unknown_08": 0,
+        "index": 10
+      },
+      "paths": [
+        {
+          "keys": [
+            "419c2c76",
+            "2ca33bdb"
+          ],
+          "audio_node_id": "228f8158",
+          "leaf_index": 7
+        }
+      ],
+      "media_ids": [
+        "002120f4",
+        "00ff95cf",
+        "0114a5dc",
+        "014365cf",
+        "054eb80d",
+        "075c441a",
+        "07fb49d1",
+        "08df7b96",
+        "0b892941",
+        "0d6d97d9",
+        "0e0bee1c"
+      ],
+      "limit": "Descendant source membership under this playlist; retained/queued playback and unresolved State/eligibility prevent audible timing claims."
+    },
+    {
+      "allowed_bit": 4,
+      "switch_value": "bed9fdf0",
+      "native_predicate_reference": {
+        "key": "da7309d3",
+        "packed": "3700000a",
+        "family": 55,
+        "unknown_08": 0,
+        "index": 10
+      },
+      "paths": [],
+      "media_ids": [],
+      "limit": "Descendant source membership under this playlist; retained/queued playback and unresolved State/eligibility prevent audible timing claims."
+    }
+  ],
+  "requires_game_sync_state": {
+    "group_id": "556e3739",
+    "value_id": "2ca33bdb",
+    "producer": "unresolved"
+  },
+  "native_eligibility_predicate": "choice1 null; choices2/4 da7309d3:55:10; inner predicate unresolved",
+  "provenance": {
+    "raw_verified_report": "bonzo-music-semantics-scoped.json",
+    "raw_verified_sha256": "e33a2d809248f9c3a7a34d354dc40bcb86db3718e00d442c5d45919120e50b79",
+    "native_consumer": "notes/mission-presentation.md and progress_logs/2026-10-22-audio-rollout/music-semantics/native-argument-semantics.json"
+  },
+  "limits": [
+    "No trusted audio selection occurrence or State producer; all audible compatibility remains unknown.",
+    "Choice4 has no verified tree path and is not enabled by production.",
+    "Source-mapped playlist descendants do not prove which child played."
+  ]
+}

@@ -1,0 +1,1434 @@
+{
+  "format_version": 1,
+  "query": "/tmp/d1-audio-matching-20261021/video-a.wav",
+  "query_sha256": "19f66c61c337a1f7620b1f7db874be6374f89b5773366ad0c52eefabf20ceb3b",
+  "query_duration_seconds": 1157.421859410431,
+  "query_landmarks": 28242,
+  "parameters": {
+    "sample_rate": 11025,
+    "density": 30,
+    "hop_seconds": 0.023219954648526078,
+    "offset_tolerance_frames": 1,
+    "peaks": 5,
+    "separation_seconds": 3
+  },
+  "dependency_sources": {
+    "__init__.py": "7a867a19f89f6ea84c2cdce396a44356297ecb20643a654df6e8d280958d0656",
+    "audfprint.py": "039b5807386da29febc94707b428ad8a1ef03dca6e2d2bc0ca208a6175a371d9",
+    "audfprint_analyze.py": "46a9401e04cd31b1ffff1ce327c0dc84d852d3fb557e8195940e895d4391f9e1",
+    "audfprint_match.py": "58f609722a4623c56bb18ac28bd099ea7e29f0784cf5e4c86cf5813c484d016f",
+    "audio_read.py": "a09f1477115560aaf4c9fd85fc19e6d39ace8ad790f2c300759f17ae335f1cfa",
+    "comp_file_lines.py": "8c709771f484dec722f29f24acee6a8360e515eed1e5be75e0d4f0042cfe4b02",
+    "dpwe_builder.py": "52718a0f123afd6038878b5866b7e45c539b5b24afeae7edd36159d6ac1e029a",
+    "dpwe_matcher.py": "269ca9540162cedba3c9f32824858e1c9c9e6430fce17047d3cdcb0078c0caf2",
+    "hash_table.py": "6e112ece3298e2d1f20bb44e640b2a78d1f8a994c31b75f4df8a0449f1a4a201",
+    "stft.py": "bb865cfc8c1f5404e085fac9b108cdf312b1ba58e6fdfdb3037945269c0ede2a"
+  },
+  "references": [
+    {
+      "reference": "1013397168.wav",
+      "sha256": "4f7d559a0ca8e23d79840535d91d8780191f5de85ca72a99edd61c34ebcc4687",
+      "duration_seconds": 3.6320181405895693,
+      "reference_landmarks": 31,
+      "peaks": [
+        {
+          "frame_offset": 12342,
+          "offset_seconds": 286.58068027210885,
+          "distinct_reference_landmarks": 1,
+          "reference_support_seconds": [
+            0.5572789115646258,
+            0.5572789115646258
+          ],
+          "query_support_seconds": [
+            287.1379591836735,
+            287.1379591836735
+          ],
+          "supported_half_second_bins": 1
+        },
+        {
+          "frame_offset": 25226,
+          "offset_seconds": 585.7465759637188,
+          "distinct_reference_landmarks": 1,
+          "reference_support_seconds": [
+            0.06965986394557823,
+            0.06965986394557823
+          ],
+          "query_support_seconds": [
+            585.8162358276644,
+            585.8162358276644
+          ],
+          "supported_half_second_bins": 1
+        }
+      ],
+      "shuffled_time_null": [
+        {
+          "frame_offset": 12343,
+          "offset_seconds": 286.6039002267574,
+          "distinct_reference_landmarks": 1,
+          "reference_support_seconds": [
+            0.5340589569160998,
+            0.5340589569160998
+          ],
+          "query_support_seconds": [
+            287.1379591836735,
+            287.1379591836735
+          ],
+          "supported_half_second_bins": 1
+        }
+      ]
+    },
+    {
+      "reference": "117266954.wav",
+      "sha256": "eae63fff24964434b94369c845649243201263820791e22664871853c78cbfd8",
+      "duration_seconds": 1.909750566893424,
+      "reference_landmarks": 3,
+      "peaks": [],
+      "shuffled_time_null": []
+    },
+    {
+      "reference": "195351545.wav",
+      "sha256": "566458fe38b06ff6351384b2fa748a14aada411f61a2126fba5875b6ebe2c6fa",
+      "duration_seconds": 50.86294784580499,
+      "reference_landmarks": 1344,
+      "peaks": [
+        {
+          "frame_offset": 41997,
+          "offset_seconds": 975.1684353741497,
+          "distinct_reference_landmarks": 35,
+          "reference_support_seconds": [
+            8.196643990929706,
+            43.83927437641724
+          ],
+          "query_support_seconds": [
+            983.3650793650794,
+            1019.007709750567
+          ],
+          "supported_half_second_bins": 17
+        },
+        {
+          "frame_offset": 1078,
+          "offset_seconds": 25.031111111111112,
+          "distinct_reference_landmarks": 1,
+          "reference_support_seconds": [
+            31.068299319727892,
+            31.068299319727892
+          ],
+          "query_support_seconds": [
+            56.099410430839,
+            56.099410430839
+          ],
+          "supported_half_second_bins": 1
+        },
+        {
+          "frame_offset": 1422,
+          "offset_seconds": 33.01877551020408,
+          "distinct_reference_landmarks": 1,
+          "reference_support_seconds": [
+            24.125532879818593,
+            24.125532879818593
+          ],
+          "query_support_seconds": [
+            57.14430839002267,
+            57.14430839002267
+          ],
+          "supported_half_second_bins": 1
+        },
+        {
+          "frame_offset": 1576,
+          "offset_seconds": 36.5946485260771,
+          "distinct_reference_landmarks": 1,
+          "reference_support_seconds": [
+            42.353197278911566,
+            42.353197278911566
+          ],
+          "query_support_seconds": [
+            78.94784580498867,
+            78.94784580498867
+          ],
+          "supported_half_second_bins": 1
+        },
+        {
+          "frame_offset": 2276,
+          "offset_seconds": 52.848616780045354,
+          "distinct_reference_landmarks": 1,
+          "reference_support_seconds": [
+            20.94439909297052,
+            20.94439909297052
+          ],
+          "query_support_seconds": [
+            73.79301587301588,
+            73.79301587301588
+          ],
+          "supported_half_second_bins": 1
+        }
+      ],
+      "shuffled_time_null": [
+        {
+          "frame_offset": 42050,
+          "offset_seconds": 976.3990929705216,
+          "distinct_reference_landmarks": 2,
+          "reference_support_seconds": [
+            12.329795918367347,
+            47.67056689342404
+          ],
+          "query_support_seconds": [
+            988.728888888889,
+            1024.0696598639456
+          ],
+          "supported_half_second_bins": 2
+        }
+      ]
+    },
+    {
+      "reference": "274144981.wav",
+      "sha256": "b3f0e47199ed3829638bf16e01622c91f4ad533198c3113d9fa9900e75645adf",
+      "duration_seconds": 9.138231292517007,
+      "reference_landmarks": 254,
+      "peaks": [
+        {
+          "frame_offset": 1447,
+          "offset_seconds": 33.599274376417235,
+          "distinct_reference_landmarks": 1,
+          "reference_support_seconds": [
+            4.6439909297052155,
+            4.6439909297052155
+          ],
+          "query_support_seconds": [
+            38.24326530612245,
+            38.24326530612245
+          ],
+          "supported_half_second_bins": 1
+        },
+        {
+          "frame_offset": 4113,
+          "offset_seconds": 95.50367346938776,
+          "distinct_reference_landmarks": 1,
+          "reference_support_seconds": [
+            8.010884353741497,
+            8.010884353741497
+          ],
+          "query_support_seconds": [
+            103.51455782312927,
+            103.51455782312927
+          ],
+          "supported_half_second_bins": 1
+        },
+        {
+          "frame_offset": 4292,
+          "offset_seconds": 99.66004535147393,
+          "distinct_reference_landmarks": 1,
+          "reference_support_seconds": [
+            5.990748299319728,
+            5.990748299319728
+          ],
+          "query_support_seconds": [
+            105.65079365079366,
+            105.65079365079366
+          ],
+          "supported_half_second_bins": 1
+        },
+        {
+          "frame_offset": 4973,
+          "offset_seconds": 115.47283446712018,
+          "distinct_reference_landmarks": 1,
+          "reference_support_seconds": [
+            5.990748299319728,
+            5.990748299319728
+          ],
+          "query_support_seconds": [
+            121.46358276643991,
+            121.46358276643991
+          ],
+          "supported_half_second_bins": 1
+        },
+        {
+          "frame_offset": 5673,
+          "offset_seconds": 131.72680272108843,
+          "distinct_reference_landmarks": 1,
+          "reference_support_seconds": [
+            5.990748299319728,
+            5.990748299319728
+          ],
+          "query_support_seconds": [
+            137.71755102040817,
+            137.71755102040817
+          ],
+          "supported_half_second_bins": 1
+        }
+      ],
+      "shuffled_time_null": [
+        {
+          "frame_offset": 1389,
+          "offset_seconds": 32.25251700680272,
+          "distinct_reference_landmarks": 1,
+          "reference_support_seconds": [
+            5.990748299319728,
+            5.990748299319728
+          ],
+          "query_support_seconds": [
+            38.243265306122446,
+            38.243265306122446
+          ],
+          "supported_half_second_bins": 1
+        }
+      ]
+    },
+    {
+      "reference": "284387292.wav",
+      "sha256": "11ce93d0f0874b1c2fc1bbd89097b6b4c145eb9f61b9f824562dc730ee8b4b77",
+      "duration_seconds": 3.566077097505669,
+      "reference_landmarks": 40,
+      "peaks": [
+        {
+          "frame_offset": 24373,
+          "offset_seconds": 565.939954648526,
+          "distinct_reference_landmarks": 1,
+          "reference_support_seconds": [
+            0.46439909297052157,
+            0.46439909297052157
+          ],
+          "query_support_seconds": [
+            566.4043537414966,
+            566.4043537414966
+          ],
+          "supported_half_second_bins": 1
+        }
+      ],
+      "shuffled_time_null": [
+        {
+          "frame_offset": 24370,
+          "offset_seconds": 565.8702947845806,
+          "distinct_reference_landmarks": 1,
+          "reference_support_seconds": [
+            0.5340589569160998,
+            0.5340589569160998
+          ],
+          "query_support_seconds": [
+            566.4043537414966,
+            566.4043537414966
+          ],
+          "supported_half_second_bins": 1
+        }
+      ]
+    },
+    {
+      "reference": "288229705.wav",
+      "sha256": "7436caa11af6af11a79454f8138a1218f8321dea67161d63cd980f318edcaa40",
+      "duration_seconds": 10.30938775510204,
+      "reference_landmarks": 184,
+      "peaks": [
+        {
+          "frame_offset": 25134,
+          "offset_seconds": 583.6103401360544,
+          "distinct_reference_landmarks": 2,
+          "reference_support_seconds": [
+            0.06965986394557823,
+            0.09287981859410431
+          ],
+          "query_support_seconds": [
+            583.6800000000001,
+            583.7032199546486
+          ],
+          "supported_half_second_bins": 1
+        },
+        {
+          "frame_offset": 1524,
+          "offset_seconds": 35.38721088435374,
+          "distinct_reference_landmarks": 1,
+          "reference_support_seconds": [
+            5.363809523809524,
+            5.363809523809524
+          ],
+          "query_support_seconds": [
+            40.751020408163264,
+            40.751020408163264
+          ],
+          "supported_half_second_bins": 1
+        },
+        {
+          "frame_offset": 4520,
+          "offset_seconds": 104.95419501133787,
+          "distinct_reference_landmarks": 1,
+          "reference_support_seconds": [
+            6.130068027210885,
+            6.130068027210885
+          ],
+          "query_support_seconds": [
+            111.08426303854876,
+            111.08426303854876
+          ],
+          "supported_half_second_bins": 1
+        },
+        {
+          "frame_offset": 8541,
+          "offset_seconds": 198.32163265306122,
+          "distinct_reference_landmarks": 1,
+          "reference_support_seconds": [
+            3.6687528344671203,
+            3.6687528344671203
+          ],
+          "query_support_seconds": [
+            201.99038548752833,
+            201.99038548752833
+          ],
+          "supported_half_second_bins": 1
+        },
+        {
+          "frame_offset": 23322,
+          "offset_seconds": 541.5357823129252,
+          "distinct_reference_landmarks": 1,
+          "reference_support_seconds": [
+            6.013968253968254,
+            6.013968253968254
+          ],
+          "query_support_seconds": [
+            547.5497505668935,
+            547.5497505668935
+          ],
+          "supported_half_second_bins": 1
+        }
+      ],
+      "shuffled_time_null": [
+        {
+          "frame_offset": 1487,
+          "offset_seconds": 34.528072562358275,
+          "distinct_reference_landmarks": 1,
+          "reference_support_seconds": [
+            6.222947845804989,
+            6.222947845804989
+          ],
+          "query_support_seconds": [
+            40.751020408163264,
+            40.751020408163264
+          ],
+          "supported_half_second_bins": 1
+        }
+      ]
+    },
+    {
+      "reference": "299542695.wav",
+      "sha256": "38ddee3fcf2ecf9d4914fa27d9a864dbb996ada7a172bd57164ad6fdaca92aed",
+      "duration_seconds": 62.195192743764174,
+      "reference_landmarks": 1498,
+      "peaks": [
+        {
+          "frame_offset": 1624,
+          "offset_seconds": 37.70920634920635,
+          "distinct_reference_landmarks": 2,
+          "reference_support_seconds": [
+            21.24625850340136,
+            42.5621768707483
+          ],
+          "query_support_seconds": [
+            58.955464852607705,
+            80.27138321995466
+          ],
+          "supported_half_second_bins": 2
+        },
+        {
+          "frame_offset": 15462,
+          "offset_seconds": 359.0269387755102,
+          "distinct_reference_landmarks": 2,
+          "reference_support_seconds": [
+            49.0637641723356,
+            49.80680272108844
+          ],
+          "query_support_seconds": [
+            408.0907029478458,
+            408.83374149659863
+          ],
+          "supported_half_second_bins": 2
+        },
+        {
+          "frame_offset": -1063,
+          "offset_seconds": -24.68281179138322,
+          "distinct_reference_landmarks": 1,
+          "reference_support_seconds": [
+            45.069931972789114,
+            45.069931972789114
+          ],
+          "query_support_seconds": [
+            20.387120181405894,
+            20.387120181405894
+          ],
+          "supported_half_second_bins": 1
+        },
+        {
+          "frame_offset": -871,
+          "offset_seconds": -20.224580498866214,
+          "distinct_reference_landmarks": 1,
+          "reference_support_seconds": [
+            39.00952380952381,
+            39.00952380952381
+          ],
+          "query_support_seconds": [
+            18.7849433106576,
+            18.7849433106576
+          ],
+          "supported_half_second_bins": 1
+        },
+        {
+          "frame_offset": 43,
+          "offset_seconds": 0.9984580498866213,
+          "distinct_reference_landmarks": 1,
+          "reference_support_seconds": [
+            55.49569160997733,
+            55.49569160997733
+          ],
+          "query_support_seconds": [
+            56.49414965986395,
+            56.49414965986395
+          ],
+          "supported_half_second_bins": 1
+        }
+      ],
+      "shuffled_time_null": [
+        {
+          "frame_offset": -1023,
+          "offset_seconds": -23.75401360544218,
+          "distinct_reference_landmarks": 1,
+          "reference_support_seconds": [
+            42.53895691609977,
+            42.53895691609977
+          ],
+          "query_support_seconds": [
+            18.784943310657592,
+            18.784943310657592
+          ],
+          "supported_half_second_bins": 1
+        }
+      ]
+    },
+    {
+      "reference": "32257437.wav",
+      "sha256": "8b61d08b1c581f707166606c014ea0a9f977aac5dd52928fd9bf2c02855be347",
+      "duration_seconds": 293.8095238095238,
+      "reference_landmarks": 10259,
+      "peaks": [
+        {
+          "frame_offset": 44046,
+          "offset_seconds": 1022.7461224489796,
+          "distinct_reference_landmarks": 27,
+          "reference_support_seconds": [
+            11.981496598639456,
+            69.38122448979593
+          ],
+          "query_support_seconds": [
+            1034.727619047619,
+            1092.1273469387754
+          ],
+          "supported_half_second_bins": 14
+        },
+        {
+          "frame_offset": 3746,
+          "offset_seconds": 86.98195011337869,
+          "distinct_reference_landmarks": 3,
+          "reference_support_seconds": [
+            27.794285714285714,
+            28.630204081632655
+          ],
+          "query_support_seconds": [
+            114.77623582766441,
+            115.61215419501134
+          ],
+          "supported_half_second_bins": 2
+        },
+        {
+          "frame_offset": 8811,
+          "offset_seconds": 204.59102040816327,
+          "distinct_reference_landmarks": 3,
+          "reference_support_seconds": [
+            27.794285714285714,
+            157.26875283446714
+          ],
+          "query_support_seconds": [
+            232.38530612244898,
+            361.8597732426304
+          ],
+          "supported_half_second_bins": 3
+        },
+        {
+          "frame_offset": 35881,
+          "offset_seconds": 833.1551927437642,
+          "distinct_reference_landmarks": 3,
+          "reference_support_seconds": [
+            63.715555555555554,
+            212.0910657596372
+          ],
+          "query_support_seconds": [
+            896.8707482993198,
+            1045.2462585034014
+          ],
+          "supported_half_second_bins": 3
+        },
+        {
+          "frame_offset": 36324,
+          "offset_seconds": 843.4416326530612,
+          "distinct_reference_landmarks": 3,
+          "reference_support_seconds": [
+            170.27192743764172,
+            174.08
+          ],
+          "query_support_seconds": [
+            1013.7135600907029,
+            1017.5216326530613
+          ],
+          "supported_half_second_bins": 2
+        }
+      ],
+      "shuffled_time_null": [
+        {
+          "frame_offset": -6424,
+          "offset_seconds": -149.16498866213152,
+          "distinct_reference_landmarks": 2,
+          "reference_support_seconds": [
+            205.79845804988662,
+            255.2801814058957
+          ],
+          "query_support_seconds": [
+            56.6334693877551,
+            106.11519274376417
+          ],
+          "supported_half_second_bins": 2
+        }
+      ]
+    },
+    {
+      "reference": "344383712.wav",
+      "sha256": "52ab77741e9566a360a6c7808a3f7fd39242943be8da4779e3ef7164db1805d4",
+      "duration_seconds": 0.05142857142857143,
+      "reference_landmarks": 0,
+      "peaks": [],
+      "shuffled_time_null": []
+    },
+    {
+      "reference": "352461209.wav",
+      "sha256": "417d5bd3beb729871f7624dac60a2df70c4cdba83e38f3fbd7745f18b2a65b22",
+      "duration_seconds": 12.842721088435374,
+      "reference_landmarks": 310,
+      "peaks": [
+        {
+          "frame_offset": 22787,
+          "offset_seconds": 529.1131065759637,
+          "distinct_reference_landmarks": 17,
+          "reference_support_seconds": [
+            3.3436734693877552,
+            8.312743764172335
+          ],
+          "query_support_seconds": [
+            532.4567800453515,
+            537.425850340136
+          ],
+          "supported_half_second_bins": 9
+        },
+        {
+          "frame_offset": 26790,
+          "offset_seconds": 622.0625850340136,
+          "distinct_reference_landmarks": 8,
+          "reference_support_seconds": [
+            4.806530612244898,
+            6.246167800453515
+          ],
+          "query_support_seconds": [
+            626.8691156462585,
+            628.3087528344671
+          ],
+          "supported_half_second_bins": 4
+        },
+        {
+          "frame_offset": 43917,
+          "offset_seconds": 1019.7507482993198,
+          "distinct_reference_landmarks": 8,
+          "reference_support_seconds": [
+            0.301859410430839,
+            6.246167800453515
+          ],
+          "query_support_seconds": [
+            1020.0526077097506,
+            1025.9969160997732
+          ],
+          "supported_half_second_bins": 4
+        },
+        {
+          "frame_offset": 3204,
+          "offset_seconds": 74.39673469387755,
+          "distinct_reference_landmarks": 1,
+          "reference_support_seconds": [
+            3.297233560090703,
+            3.297233560090703
+          ],
+          "query_support_seconds": [
+            77.69396825396825,
+            77.69396825396825
+          ],
+          "supported_half_second_bins": 1
+        },
+        {
+          "frame_offset": 4069,
+          "offset_seconds": 94.48199546485262,
+          "distinct_reference_landmarks": 1,
+          "reference_support_seconds": [
+            5.61922902494331,
+            5.61922902494331
+          ],
+          "query_support_seconds": [
+            100.10122448979592,
+            100.10122448979592
+          ],
+          "supported_half_second_bins": 1
+        }
+      ],
+      "shuffled_time_null": [
+        {
+          "frame_offset": 22756,
+          "offset_seconds": 528.3932879818594,
+          "distinct_reference_landmarks": 2,
+          "reference_support_seconds": [
+            4.899410430839002,
+            4.899410430839002
+          ],
+          "query_support_seconds": [
+            533.2926984126984,
+            533.2926984126984
+          ],
+          "supported_half_second_bins": 1
+        }
+      ]
+    },
+    {
+      "reference": "376735933.wav",
+      "sha256": "c44c2e6d03afa9d9b3347670c5c1069969db4147b36ce765f7323381401050a1",
+      "duration_seconds": 3.515646258503401,
+      "reference_landmarks": 44,
+      "peaks": [
+        {
+          "frame_offset": 24723,
+          "offset_seconds": 574.0669387755103,
+          "distinct_reference_landmarks": 2,
+          "reference_support_seconds": [
+            0.3482993197278912,
+            0.5108390022675737
+          ],
+          "query_support_seconds": [
+            574.4152380952381,
+            574.5777777777779
+          ],
+          "supported_half_second_bins": 2
+        },
+        {
+          "frame_offset": 27316,
+          "offset_seconds": 634.2762811791383,
+          "distinct_reference_landmarks": 1,
+          "reference_support_seconds": [
+            0.3482993197278912,
+            0.3482993197278912
+          ],
+          "query_support_seconds": [
+            634.6245804988662,
+            634.6245804988662
+          ],
+          "supported_half_second_bins": 1
+        },
+        {
+          "frame_offset": 33182,
+          "offset_seconds": 770.4845351473923,
+          "distinct_reference_landmarks": 1,
+          "reference_support_seconds": [
+            0.626938775510204,
+            0.626938775510204
+          ],
+          "query_support_seconds": [
+            771.1114739229025,
+            771.1114739229025
+          ],
+          "supported_half_second_bins": 1
+        },
+        {
+          "frame_offset": 36832,
+          "offset_seconds": 855.2373696145125,
+          "distinct_reference_landmarks": 1,
+          "reference_support_seconds": [
+            0.5108390022675737,
+            0.5108390022675737
+          ],
+          "query_support_seconds": [
+            855.7482086167802,
+            855.7482086167802
+          ],
+          "supported_half_second_bins": 1
+        },
+        {
+          "frame_offset": 45107,
+          "offset_seconds": 1047.3824943310658,
+          "distinct_reference_landmarks": 1,
+          "reference_support_seconds": [
+            0.5108390022675737,
+            0.5108390022675737
+          ],
+          "query_support_seconds": [
+            1047.8933333333334,
+            1047.8933333333334
+          ],
+          "supported_half_second_bins": 1
+        }
+      ],
+      "shuffled_time_null": [
+        {
+          "frame_offset": 24712,
+          "offset_seconds": 573.8115192743765,
+          "distinct_reference_landmarks": 1,
+          "reference_support_seconds": [
+            0.603718820861678,
+            0.603718820861678
+          ],
+          "query_support_seconds": [
+            574.4152380952381,
+            574.4152380952381
+          ],
+          "supported_half_second_bins": 1
+        }
+      ]
+    },
+    {
+      "reference": "387286636.wav",
+      "sha256": "3a89072c772379052296c610a0cfb96b5c7154fe030ac0bd47544d1027c159ec",
+      "duration_seconds": 3.4770068027210885,
+      "reference_landmarks": 32,
+      "peaks": [],
+      "shuffled_time_null": []
+    },
+    {
+      "reference": "420785798.wav",
+      "sha256": "2b1b878e547ec560cf840d166f79a296d0a55a0e213dae548193d5e18b2b804b",
+      "duration_seconds": 3.5494784580498866,
+      "reference_landmarks": 14,
+      "peaks": [
+        {
+          "frame_offset": 11932,
+          "offset_seconds": 277.06049886621315,
+          "distinct_reference_landmarks": 1,
+          "reference_support_seconds": [
+            0.3250793650793651,
+            0.3250793650793651
+          ],
+          "query_support_seconds": [
+            277.3855782312925,
+            277.3855782312925
+          ],
+          "supported_half_second_bins": 1
+        },
+        {
+          "frame_offset": 45254,
+          "offset_seconds": 1050.7958276643992,
+          "distinct_reference_landmarks": 1,
+          "reference_support_seconds": [
+            0.301859410430839,
+            0.301859410430839
+          ],
+          "query_support_seconds": [
+            1051.09768707483,
+            1051.09768707483
+          ],
+          "supported_half_second_bins": 1
+        }
+      ],
+      "shuffled_time_null": [
+        {
+          "frame_offset": 11937,
+          "offset_seconds": 277.1765986394558,
+          "distinct_reference_landmarks": 1,
+          "reference_support_seconds": [
+            0.2089795918367347,
+            0.2089795918367347
+          ],
+          "query_support_seconds": [
+            277.3855782312925,
+            277.3855782312925
+          ],
+          "supported_half_second_bins": 1
+        }
+      ]
+    },
+    {
+      "reference": "434121284.wav",
+      "sha256": "778e4ee34b4760f0d111596eed68cee5d8a5078bc4807ecc59276e029becbd43",
+      "duration_seconds": 3.6666666666666665,
+      "reference_landmarks": 114,
+      "peaks": [
+        {
+          "frame_offset": 29051,
+          "offset_seconds": 674.5629024943311,
+          "distinct_reference_landmarks": 21,
+          "reference_support_seconds": [
+            0.23219954648526078,
+            3.250793650793651
+          ],
+          "query_support_seconds": [
+            674.7951020408163,
+            677.8136961451247
+          ],
+          "supported_half_second_bins": 7
+        },
+        {
+          "frame_offset": 11206,
+          "offset_seconds": 260.2028117913832,
+          "distinct_reference_landmarks": 1,
+          "reference_support_seconds": [
+            0.23219954648526078,
+            0.23219954648526078
+          ],
+          "query_support_seconds": [
+            260.4350113378685,
+            260.4350113378685
+          ],
+          "supported_half_second_bins": 1
+        },
+        {
+          "frame_offset": 21816,
+          "offset_seconds": 506.5665306122449,
+          "distinct_reference_landmarks": 1,
+          "reference_support_seconds": [
+            0.3947392290249433,
+            0.3947392290249433
+          ],
+          "query_support_seconds": [
+            506.9612698412698,
+            506.9612698412698
+          ],
+          "supported_half_second_bins": 1
+        },
+        {
+          "frame_offset": 36019,
+          "offset_seconds": 836.3595464852608,
+          "distinct_reference_landmarks": 1,
+          "reference_support_seconds": [
+            1.3699773242630386,
+            1.3699773242630386
+          ],
+          "query_support_seconds": [
+            837.7295238095238,
+            837.7295238095238
+          ],
+          "supported_half_second_bins": 1
+        }
+      ],
+      "shuffled_time_null": [
+        {
+          "frame_offset": 29050,
+          "offset_seconds": 674.5396825396825,
+          "distinct_reference_landmarks": 3,
+          "reference_support_seconds": [
+            1.5325170068027212,
+            1.9504761904761905
+          ],
+          "query_support_seconds": [
+            676.0721995464853,
+            676.4901587301587
+          ],
+          "supported_half_second_bins": 1
+        }
+      ]
+    },
+    {
+      "reference": "456461211.wav",
+      "sha256": "d0dc7b98a72f58bb1be4990dd8abe10e439093afdb8914778f3be682f88c31d1",
+      "duration_seconds": 11.904852607709751,
+      "reference_landmarks": 175,
+      "peaks": [
+        {
+          "frame_offset": 47039,
+          "offset_seconds": 1092.243446712018,
+          "distinct_reference_landmarks": 24,
+          "reference_support_seconds": [
+            3.7151927437641725,
+            7.500045351473923
+          ],
+          "query_support_seconds": [
+            1095.9586394557823,
+            1099.743492063492
+          ],
+          "supported_half_second_bins": 9
+        },
+        {
+          "frame_offset": 9792,
+          "offset_seconds": 227.36979591836734,
+          "distinct_reference_landmarks": 1,
+          "reference_support_seconds": [
+            5.828208616780046,
+            5.828208616780046
+          ],
+          "query_support_seconds": [
+            233.1980045351474,
+            233.1980045351474
+          ],
+          "supported_half_second_bins": 1
+        },
+        {
+          "frame_offset": 13450,
+          "offset_seconds": 312.3083900226757,
+          "distinct_reference_landmarks": 1,
+          "reference_support_seconds": [
+            5.944308390022676,
+            5.944308390022676
+          ],
+          "query_support_seconds": [
+            318.2526984126984,
+            318.2526984126984
+          ],
+          "supported_half_second_bins": 1
+        },
+        {
+          "frame_offset": 14975,
+          "offset_seconds": 347.718820861678,
+          "distinct_reference_landmarks": 1,
+          "reference_support_seconds": [
+            7.778684807256236,
+            7.778684807256236
+          ],
+          "query_support_seconds": [
+            355.49750566893425,
+            355.49750566893425
+          ],
+          "supported_half_second_bins": 1
+        },
+        {
+          "frame_offset": 18269,
+          "offset_seconds": 424.2053514739229,
+          "distinct_reference_landmarks": 1,
+          "reference_support_seconds": [
+            5.944308390022676,
+            5.944308390022676
+          ],
+          "query_support_seconds": [
+            430.1496598639456,
+            430.1496598639456
+          ],
+          "supported_half_second_bins": 1
+        }
+      ],
+      "shuffled_time_null": [
+        {
+          "frame_offset": 9821,
+          "offset_seconds": 228.0431746031746,
+          "distinct_reference_landmarks": 1,
+          "reference_support_seconds": [
+            5.154829931972789,
+            5.154829931972789
+          ],
+          "query_support_seconds": [
+            233.1980045351474,
+            233.1980045351474
+          ],
+          "supported_half_second_bins": 1
+        }
+      ]
+    },
+    {
+      "reference": "466814633.wav",
+      "sha256": "376ef034db3ba85b03fc1eb4e7707eb3451ee5f1fd1e704273211b02404dce11",
+      "duration_seconds": 3.8803628117913833,
+      "reference_landmarks": 47,
+      "peaks": [
+        {
+          "frame_offset": 18093,
+          "offset_seconds": 420.11863945578233,
+          "distinct_reference_landmarks": 1,
+          "reference_support_seconds": [
+            0.8126984126984127,
+            0.8126984126984127
+          ],
+          "query_support_seconds": [
+            420.93133786848074,
+            420.93133786848074
+          ],
+          "supported_half_second_bins": 1
+        },
+        {
+          "frame_offset": 30927,
+          "offset_seconds": 718.123537414966,
+          "distinct_reference_landmarks": 1,
+          "reference_support_seconds": [
+            0.8823582766439909,
+            0.8823582766439909
+          ],
+          "query_support_seconds": [
+            719.00589569161,
+            719.00589569161
+          ],
+          "supported_half_second_bins": 1
+        },
+        {
+          "frame_offset": 31117,
+          "offset_seconds": 722.5353287981859,
+          "distinct_reference_landmarks": 1,
+          "reference_support_seconds": [
+            0.5340589569160998,
+            0.5340589569160998
+          ],
+          "query_support_seconds": [
+            723.069387755102,
+            723.069387755102
+          ],
+          "supported_half_second_bins": 1
+        }
+      ],
+      "shuffled_time_null": [
+        {
+          "frame_offset": 18093,
+          "offset_seconds": 420.11863945578233,
+          "distinct_reference_landmarks": 1,
+          "reference_support_seconds": [
+            0.8126984126984127,
+            0.8126984126984127
+          ],
+          "query_support_seconds": [
+            420.93133786848074,
+            420.93133786848074
+          ],
+          "supported_half_second_bins": 1
+        }
+      ]
+    },
+    {
+      "reference": "472804627.wav",
+      "sha256": "53f2fb6576cdd33af2994c5e769f4083cdee02a5337a2ef55b9a1c715c3583a0",
+      "duration_seconds": 3.0171428571428573,
+      "reference_landmarks": 38,
+      "peaks": [
+        {
+          "frame_offset": 23936,
+          "offset_seconds": 555.7928344671202,
+          "distinct_reference_landmarks": 1,
+          "reference_support_seconds": [
+            0.4876190476190476,
+            0.4876190476190476
+          ],
+          "query_support_seconds": [
+            556.2804535147393,
+            556.2804535147393
+          ],
+          "supported_half_second_bins": 1
+        },
+        {
+          "frame_offset": 45324,
+          "offset_seconds": 1052.421224489796,
+          "distinct_reference_landmarks": 1,
+          "reference_support_seconds": [
+            0.06965986394557823,
+            0.06965986394557823
+          ],
+          "query_support_seconds": [
+            1052.4908843537416,
+            1052.4908843537416
+          ],
+          "supported_half_second_bins": 1
+        }
+      ],
+      "shuffled_time_null": [
+        {
+          "frame_offset": 23936,
+          "offset_seconds": 555.7928344671202,
+          "distinct_reference_landmarks": 1,
+          "reference_support_seconds": [
+            0.4876190476190476,
+            0.4876190476190476
+          ],
+          "query_support_seconds": [
+            556.2804535147393,
+            556.2804535147393
+          ],
+          "supported_half_second_bins": 1
+        }
+      ]
+    },
+    {
+      "reference": "543955042.wav",
+      "sha256": "8deea4b67b36e157eaa6b6906d5eff3f819ada03078d3c6a3eeade5aace0b6d3",
+      "duration_seconds": 4.392290249433106,
+      "reference_landmarks": 68,
+      "peaks": [
+        {
+          "frame_offset": 25576,
+          "offset_seconds": 593.873560090703,
+          "distinct_reference_landmarks": 2,
+          "reference_support_seconds": [
+            0.06965986394557823,
+            0.6733786848072563
+          ],
+          "query_support_seconds": [
+            593.9432199546486,
+            594.5469387755103
+          ],
+          "supported_half_second_bins": 2
+        }
+      ],
+      "shuffled_time_null": [
+        {
+          "frame_offset": 25533,
+          "offset_seconds": 592.8751020408164,
+          "distinct_reference_landmarks": 1,
+          "reference_support_seconds": [
+            1.0681179138321997,
+            1.0681179138321997
+          ],
+          "query_support_seconds": [
+            593.9432199546486,
+            593.9432199546486
+          ],
+          "supported_half_second_bins": 1
+        }
+      ]
+    },
+    {
+      "reference": "560155391.wav",
+      "sha256": "44544b01a37ba3ab01ae44cee21f485bfb1353d7172a26f52c48e80420081679",
+      "duration_seconds": 1.5667120181405896,
+      "reference_landmarks": 23,
+      "peaks": [
+        {
+          "frame_offset": 32740,
+          "offset_seconds": 760.2213151927438,
+          "distinct_reference_landmarks": 1,
+          "reference_support_seconds": [
+            0.16253968253968254,
+            0.16253968253968254
+          ],
+          "query_support_seconds": [
+            760.3838548752834,
+            760.3838548752834
+          ],
+          "supported_half_second_bins": 1
+        }
+      ],
+      "shuffled_time_null": [
+        {
+          "frame_offset": 32736,
+          "offset_seconds": 760.1284353741497,
+          "distinct_reference_landmarks": 1,
+          "reference_support_seconds": [
+            0.25541950113378686,
+            0.25541950113378686
+          ],
+          "query_support_seconds": [
+            760.3838548752835,
+            760.3838548752835
+          ],
+          "supported_half_second_bins": 1
+        }
+      ]
+    },
+    {
+      "reference": "591289366.wav",
+      "sha256": "e36272989f2fd2399010952997cb3dafd742010168f6fe094035dde3fc20895f",
+      "duration_seconds": 2.612063492063492,
+      "reference_landmarks": 20,
+      "peaks": [
+        {
+          "frame_offset": 22787,
+          "offset_seconds": 529.1131065759637,
+          "distinct_reference_landmarks": 3,
+          "reference_support_seconds": [
+            0.046439909297052155,
+            0.09287981859410431
+          ],
+          "query_support_seconds": [
+            529.1595464852608,
+            529.2059863945578
+          ],
+          "supported_half_second_bins": 1
+        },
+        {
+          "frame_offset": 32449,
+          "offset_seconds": 753.4643083900227,
+          "distinct_reference_landmarks": 1,
+          "reference_support_seconds": [
+            0.16253968253968254,
+            0.16253968253968254
+          ],
+          "query_support_seconds": [
+            753.6268480725623,
+            753.6268480725623
+          ],
+          "supported_half_second_bins": 1
+        }
+      ],
+      "shuffled_time_null": [
+        {
+          "frame_offset": 22783,
+          "offset_seconds": 529.0202267573696,
+          "distinct_reference_landmarks": 2,
+          "reference_support_seconds": [
+            0.16253968253968254,
+            0.16253968253968254
+          ],
+          "query_support_seconds": [
+            529.1827664399093,
+            529.1827664399093
+          ],
+          "supported_half_second_bins": 1
+        }
+      ]
+    },
+    {
+      "reference": "592913197.wav",
+      "sha256": "da3a398d4855404bfa6d88be00c8576b69fb725f93734be35add34cb5eb54650",
+      "duration_seconds": 10.104671201814059,
+      "reference_landmarks": 238,
+      "peaks": [
+        {
+          "frame_offset": -56,
+          "offset_seconds": -1.3003174603174603,
+          "distinct_reference_landmarks": 1,
+          "reference_support_seconds": [
+            3.8545124716553287,
+            3.8545124716553287
+          ],
+          "query_support_seconds": [
+            2.5541950113378684,
+            2.5541950113378684
+          ],
+          "supported_half_second_bins": 1
+        },
+        {
+          "frame_offset": 1297,
+          "offset_seconds": 30.116281179138323,
+          "distinct_reference_landmarks": 1,
+          "reference_support_seconds": [
+            0.8823582766439909,
+            0.8823582766439909
+          ],
+          "query_support_seconds": [
+            30.998639455782314,
+            30.998639455782314
+          ],
+          "supported_half_second_bins": 1
+        },
+        {
+          "frame_offset": 2737,
+          "offset_seconds": 63.55301587301587,
+          "distinct_reference_landmarks": 1,
+          "reference_support_seconds": [
+            1.2770975056689342,
+            1.2770975056689342
+          ],
+          "query_support_seconds": [
+            64.83011337868481,
+            64.83011337868481
+          ],
+          "supported_half_second_bins": 1
+        },
+        {
+          "frame_offset": 3974,
+          "offset_seconds": 92.27609977324263,
+          "distinct_reference_landmarks": 1,
+          "reference_support_seconds": [
+            3.4597732426303858,
+            3.4597732426303858
+          ],
+          "query_support_seconds": [
+            95.73587301587303,
+            95.73587301587303
+          ],
+          "supported_half_second_bins": 1
+        },
+        {
+          "frame_offset": 16161,
+          "offset_seconds": 375.25768707482996,
+          "distinct_reference_landmarks": 1,
+          "reference_support_seconds": [
+            6.478367346938776,
+            6.478367346938776
+          ],
+          "query_support_seconds": [
+            381.73605442176876,
+            381.73605442176876
+          ],
+          "supported_half_second_bins": 1
+        }
+      ],
+      "shuffled_time_null": [
+        {
+          "frame_offset": 62,
+          "offset_seconds": 1.4396371882086167,
+          "distinct_reference_landmarks": 1,
+          "reference_support_seconds": [
+            1.1145578231292517,
+            1.1145578231292517
+          ],
+          "query_support_seconds": [
+            2.5541950113378684,
+            2.5541950113378684
+          ],
+          "supported_half_second_bins": 1
+        }
+      ]
+    },
+    {
+      "reference": "759854701.wav",
+      "sha256": "a72ea75a23f7605c0b18d30a9c4b4a39eb57d457d4edaa6fb821b4e4e4a4aa70",
+      "duration_seconds": 3.3033106575963718,
+      "reference_landmarks": 41,
+      "peaks": [],
+      "shuffled_time_null": []
+    },
+    {
+      "reference": "812441642.wav",
+      "sha256": "c98c2af23b4b9fdc40fc64f057bc85cf06ce6f2fc6111af1e2e3d471e4699f72",
+      "duration_seconds": 3.629297052154195,
+      "reference_landmarks": 36,
+      "peaks": [
+        {
+          "frame_offset": 26100,
+          "offset_seconds": 606.0408163265306,
+          "distinct_reference_landmarks": 2,
+          "reference_support_seconds": [
+            0.2786394557823129,
+            0.4876190476190476
+          ],
+          "query_support_seconds": [
+            606.319455782313,
+            606.5284353741497
+          ],
+          "supported_half_second_bins": 1
+        },
+        {
+          "frame_offset": 46348,
+          "offset_seconds": 1076.1984580498865,
+          "distinct_reference_landmarks": 1,
+          "reference_support_seconds": [
+            0.4179591836734694,
+            0.4179591836734694
+          ],
+          "query_support_seconds": [
+            1076.61641723356,
+            1076.61641723356
+          ],
+          "supported_half_second_bins": 1
+        }
+      ],
+      "shuffled_time_null": [
+        {
+          "frame_offset": 26094,
+          "offset_seconds": 605.9014965986395,
+          "distinct_reference_landmarks": 1,
+          "reference_support_seconds": [
+            0.4179591836734694,
+            0.4179591836734694
+          ],
+          "query_support_seconds": [
+            606.319455782313,
+            606.319455782313
+          ],
+          "supported_half_second_bins": 1
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "No match is not proof of absence; mixing, pitch, versions and short clips affect recall.",
+    "An offset extrapolates reference sample zero; it does not prove playback began there.",
+    "Loops and shared stems can produce several valid alignments and ambiguous controllers.",
+    "The shuffled-time null is one diagnostic control, not a calibrated significance test.",
+    "Audible occurrence does not establish a server trigger or controller argument mask."
+  ]
+}

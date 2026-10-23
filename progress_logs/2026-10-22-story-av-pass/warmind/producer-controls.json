@@ -1,0 +1,27 @@
+{
+  "controls": [
+    {
+      "control": "arming-removed",
+      "effect": "encounter.activate/warmind_guards_room",
+      "source_before_sha256": "8635b3ab21261e372d7941904dc6a295bed7dd6fc9f2c3bd6b02c4bc284b7b2b",
+      "mutant_sha256": "bd8c29fcccd97ca02dd2aea309419016bf003014102273c2b9b086e6c57f2e10",
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "./v2/internal/bap",
+        "-run",
+        "^TestWarmindAVUpperGuardEntryArmsEmptyMusicBeforeTerminal$",
+        "-count=1",
+        "-v",
+        "-timeout=90s"
+      ],
+      "exit_code": 1,
+      "expected_failure": "real serving output count",
+      "expected_failure_observed": false,
+      "log_sha256": "ea3bc2e450839484f9a027981f301b3761c7bc41acde296d3951920a9856d105"
+    }
+  ],
+  "source_restored_sha256": "8635b3ab21261e372d7941904dc6a295bed7dd6fc9f2c3bd6b02c4bc284b7b2b",
+  "source_restored_exact": true
+}

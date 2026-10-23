@@ -1,0 +1,23 @@
+import json,pathlib,struct,sys,tempfile,xml.etree.ElementTree as ET
+p=pathlib.Path('/tmp/d1-shared-f11-audio-20261022');sys.path.insert(0,str(p/'tools'));import package_sensor_catalog as package;import wwise_music_semantics as music
+configs=json.load(open(p/'controller-configs.json'))['controllers'];rows=[]
+for c in configs:
+ blob=next((p/'tags').glob(c['config_tag']+'_*')).read_bytes();base=c['layout']['definition']['offset'];groups=package.array(blob,base+0x44,0x808030c9,12);assert len(groups)==1
+ choices=package.array(blob,groups[0]+4,0x80803180,12);actions=package.array(blob,base+0x4c,0x80803184,12);assert len(choices)==len(actions)==c['choice_count']
+ for a,b,expected in zip(choices,actions,c['choices']):assert package.word(blob,a)==int(expected['choice_hash'],16) and package.word(blob,b)==int(expected['descriptor'],16) and package.word(blob,b+4)==int(expected['switch_group'],16) and package.word(blob,b+8)==int(expected['switch_value'],16)
+ mutant=bytearray(blob);struct.pack_into('>I',mutant,base+0x44,2)
+ try:package.array(mutant,base+0x44,0x808030c9,12)
+ except ValueError as e:rows.append({'id':c['kind']+'-declared-array-count-mismatch','rejected':True,'error':str(e)})
+ else:raise AssertionError('array mutation accepted')
+for d in json.load(open(p/'descriptors.json')):
+ bank=p/'banks'/(d['bank_tag']+'.bnk');xml=p/'banks'/(d['bank_tag']+'.xml');report=music.build_report(bank,xml);assert report['bank_sha256']==d['bank_sha256'];order,_,objects=music.bank_objects(bank.read_bytes());assert order=='>'
+ with tempfile.TemporaryDirectory(dir=p)as tmp:
+  mutant=bytearray(bank.read_bytes());first=objects[int(report['trees'][0]['object_id'],16)];old=struct.unpack_from('>I',mutant,first['offset']+5)[0];struct.pack_into('>I',mutant,first['offset']+5,old^0x10000000);bad=pathlib.Path(tmp)/bank.name;bad.write_bytes(mutant)
+  try:music.build_report(bad,xml)
+  except ValueError as e:rows.append({'id':d['bank_tag']+'-played-music-tree-id-mismatch','rejected':True,'error':str(e)})
+  else:raise AssertionError('raw identity mutation accepted')
+ print('validated',d['bank_tag'],len(report['trees']),flush=True)
+joined=json.load(open(p/'branch-media-map.json'))['controllers'];assert sum(len(c['choices'])for c in joined)==45
+for c in joined:
+ assert all(m.get('wav_sha256')for choice in c['choices']for path in choice['paths']for m in path['media']);assert len({choice['descriptor']for choice in c['choices']})==1
+(p/'static-validation.json').write_text(json.dumps({'format_version':1,'raw_config_pointer_checks':5,'declared_choice_rows':45,'raw_banks_verified':5,'raw_banks_byte_order':'big','raw_bank_version':89,'decoded_unique_wavs':63,'same_descriptor_per_controller':True,'negative_controls':rows,'limits':['Source counts/arrays/IDs/trees checked, not native playback or activity event timing.','Native codec/constructor/selector/close interpretation owned by shared-f11-native and shared helper tests.']},indent=2)+'\n')

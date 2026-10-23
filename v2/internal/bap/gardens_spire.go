@@ -43,6 +43,17 @@ func gardensSpireLifetime(index int32) ActivityLifetimeState {
 func gardensSpireDefinition() activityDefinition {
 	spec := gardensSpireSpec()
 	adapter := spec.adapter()
+	// Original Playing tick316 arms intro/locate; landing starts341. The
+	// owning S02 is100ms/tick. Reuse the durable startup lifecycle instead of
+	// turning later audible subtitle visibility into another trigger/timer.
+	adapter.StartupPresentation = &missionStartupPresentationPolicy{
+		AfterPlayingTicks: 25,
+		InitialCommands: []storySensorCommand{
+			primarySequenceCommand(gardensSpireNarrative, "seq_music_intro", 0),
+			primarySequenceCommand(gardensSpireNarrative, "seq_d_o1_s03", 0),
+		},
+		Commands: []storySensorCommand{primarySequenceCommand(gardensSpireNarrative, "seq_d_o1_s01", 0)},
+	}
 	adapter.Startup = &destinationStartupDefinition{
 		ObjectiveRegistry:  gardensSpireMission,
 		ObjectiveName:      "phase_1_rubicon_goto.pf_objective_goto._player_objective",
@@ -86,6 +97,10 @@ var gardensSpireTriggers = []gardensSpireTrigger{
 	{"wall", "phase_6_gatehouse.pf_trigger_wall._player_trigger", gardensSpireMission, 9, 0},
 	{"warbase", "phase_7_warbase_goto.pf_objective_goto._player_trigger", gardensSpireMission, 28, 0},
 	{"ascend", "phase_7_5_warbase.pf_trigger_ascend._player_trigger", gardensSpireMission, 28, 0},
+	{"bridge-close", "pt_bridge_spawn_close", gardensSpireWarbase, 28, 0},
+	{"bridge-spawn", "pt_bridge_spawn", gardensSpireWarbase, 28, 0},
+	{"bridge-second", "pt_legionary_sq2", gardensSpireWarbase, 28, 0},
+	{"preboss", "pt_preboss", gardensSpireWarbase, 28, 0},
 }
 
 type gardensSpireInteraction struct {
@@ -183,6 +198,28 @@ func gardensSpireInitialize(scene packageSceneDefinition) ([]namedSensorInitialS
 	})
 	if err != nil {
 		return nil, nil, err
+	}
+	if scene.StateIndex == 0 {
+		names := append([]string{"seq_music_intro", "seq_music_warbase"}, gardensSpireAdditionalNarrative...)
+		stopped, err := stoppedSequenceInitialCommands(scene, gardensSpireNarrative, names...)
+		if err != nil {
+			return nil, nil, err
+		}
+		commands = append(commands, stopped...)
+		if scene.MapBubble == 9 {
+			stopped, err := stoppedSequenceInitialCommands(scene, gardensSpireGatehouse,
+				"seq_alarm", "seq_wave_announce1", "seq_wave_announce2", "seq_wave_announce3")
+			if err != nil {
+				return nil, nil, err
+			}
+			commands = append(commands, stopped...)
+		} else if scene.MapBubble == 28 {
+			stopped, err := stoppedSequenceInitialCommands(scene, gardensSpireWarbase, gardensSpireWarbaseAnnouncements...)
+			if err != nil {
+				return nil, nil, err
+			}
+			commands = append(commands, stopped...)
+		}
 	}
 	for _, actor := range gardensSpireFixedActors {
 		if actor.Map == scene.MapBubble {
@@ -291,6 +328,9 @@ func gardensSpireObjectiveCommands(id string) ([]storySensorCommand, error) {
 }
 
 func gardensSpireEffects(command game.Command, snapshot map[string]any) ([]storySensorCommand, error) {
+	if commands, handled := gardensSpirePresentationCommands(command); handled {
+		return commands, nil
+	}
 	if commands, handled, err := venusMarsPresentationCommands(0x3d68033c, command); handled {
 		return commands, err
 	}
@@ -298,19 +338,17 @@ func gardensSpireEffects(command game.Command, snapshot map[string]any) ([]story
 	case "objective.activate":
 		return gardensSpireObjectiveCommands(command.Objective)
 	case "encounter.activate":
+		if command.Objective == "music" {
+			return gardensSpireMusicCommands(snapshot), nil
+		}
+		if command.Objective == "music-stop" {
+			return gardensSpireStoppedMusicCommands(snapshot), nil
+		}
 		commands, err := gardensSpirePopulation(command.Objective, snapshot)
 		if err != nil {
 			return nil, err
 		}
-		if (command.Objective == "primus" || command.Objective == "claim" || command.Objective == "refresh") &&
-			snapshot["scene"] == "warbase" && snapshot["prebossCleared"] == true &&
-			snapshot["ascended"] == true && snapshot["wakeScanned"] == true {
-			// Ordinary197's owned wake input changes the existing music mask
-			// 1 to 3 without restarting it. The preceding mask1 start remains
-			// outside this bounded policy; restoration retains the earned mask.
-			commands = append([]storySensorCommand{primarySequenceCommand(gardensSpireNarrative, "seq_music_warbase", 0, 3)}, commands...)
-		}
-		return commands, nil
+		return append(gardensSpireMusicCommands(snapshot), commands...), nil
 	default:
 		return nil, nil
 	}

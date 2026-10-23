@@ -1,0 +1,23 @@
+{
+  "control": "drop-pending-classifier-v2",
+  "command": [
+    "go",
+    "test",
+    "./v2/internal/bap",
+    "-run",
+    "TestEchoSecondPassCancellable",
+    "-count=1",
+    "-timeout=60s",
+    "-json"
+  ],
+  "exit_code": 1,
+  "failed": [
+    "TestEchoSecondPassCancellableCheckpointRetainsMusicAndIntroHistory/intro",
+    "TestEchoSecondPassCancellableCheckpointRetainsMusicAndIntroHistory/north",
+    "TestEchoSecondPassCancellableCheckpointRetainsMusicAndIntroHistory/boss",
+    "TestEchoSecondPassCancellableCheckpointRetainsMusicAndIntroHistory"
+  ],
+  "log": "control-drop-pending-classifier-v2.jsonl",
+  "sha256": "574f47394442bf80fd02052ae1e770c8aa15fdb732a2c1d65cfff9258c06ba26",
+  "mutation": "Retain compile-valid scene-index/reference expression but force interrupted=true; actual queued registered refresh should close F11 and fail3stages."
+}

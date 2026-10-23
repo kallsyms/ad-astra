@@ -1,0 +1,404 @@
+{
+  "mission": "spire",
+  "chunk": 9,
+  "media_read": {
+    "video": true,
+    "audio": false
+  },
+  "atlas_files_read": [
+    "atlas/index.json",
+    "atlas/map-28.json",
+    "atlas/map-28.png",
+    "atlas/map-26.json",
+    "atlas/map-26.png"
+  ],
+  "segments": [
+    {
+      "start_seconds": 890.0,
+      "end_seconds": 898.0,
+      "observation_event_ids": [
+        "spire-09-e01",
+        "spire-09-e03"
+      ],
+      "movement": "Player maneuvers across the elevated metal walkway gantry, firing an arc pulse rifle around deployable metal barriers and containers to eliminate a Phalanx and a Psion.",
+      "visible_landmarks": [
+        "Elevated industrial metal walkway with grated floor and railings",
+        "Deployable Cabal metal half-wall barrier",
+        "Square metal containers and dark rock embankment backdrop",
+        "Distant Cabal spire structure silhouetted against the dark sky"
+      ],
+      "region_hypothesis": "Legion's Keep",
+      "map_bubble": 28,
+      "feature_candidates": [
+        {
+          "id": "S036",
+          "relationship": "near",
+          "reason": "Authored approach volume tv_seq_d_o3_s03 positioned along the entry gantry corridor leading to the warbase",
+          "confidence": "medium",
+          "alternatives": [
+            "S027",
+            "S010"
+          ]
+        },
+        {
+          "id": "S010",
+          "relationship": "approach",
+          "reason": "tv_bridge_spawn_close volume encompassing the near-bridge catwalk threshold",
+          "confidence": "medium",
+          "alternatives": [
+            "S013"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": null,
+      "confidence": "medium",
+      "uncertainty": [
+        "Exact player coordinates along the catwalk are unmeasured without floor mesh or camera registration",
+        "Authored trigger volumes overlap broadly along the walkway corridor"
+      ]
+    },
+    {
+      "start_seconds": 898.0,
+      "end_seconds": 918.0,
+      "observation_event_ids": [
+        "spire-09-e04",
+        "spire-09-e05",
+        "spire-09-e06",
+        "spire-09-e07"
+      ],
+      "movement": "Player advances forward along the metal platform past deployable cover, crouches behind a square crate to eliminate a shielded Phalanx, then sprints and jumps over a fallen Cabal body to melee two Psions stationed near containers at the end of the walkway.",
+      "visible_landmarks": [
+        "Square metal storage crates serving as waist-high cover",
+        "Corrugated metal walkway platform terminus",
+        "Rock wall opening leading toward the dirt trail"
+      ],
+      "region_hypothesis": "Legion's Keep",
+      "map_bubble": 28,
+      "feature_candidates": [
+        {
+          "id": "S037",
+          "relationship": "cross",
+          "reason": "Corridor volume tv_seq_d_o3_s04 spanning the transition from the walkway approach toward the interior base grounds",
+          "confidence": "medium",
+          "alternatives": [
+            "S004",
+            "S015"
+          ]
+        },
+        {
+          "id": "S004",
+          "relationship": "near",
+          "reason": "Activity point ap_wave_announce1 located near the gantry exit corridor",
+          "confidence": "medium",
+          "alternatives": [
+            "S010"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": null,
+      "confidence": "high",
+      "uncertainty": [
+        "Preceding chunk endpoint at 910s aligns with the crate cover, but exact player foot placement is unmeasured"
+      ]
+    },
+    {
+      "start_seconds": 919.0,
+      "end_seconds": 926.0,
+      "observation_event_ids": [
+        "spire-09-e08"
+      ],
+      "movement": "Player traverses an ascending dirt canyon pathway bounded by rocky hillsides and angled industrial Cabal metal struts, climbing toward an illuminated open plaza.",
+      "visible_landmarks": [
+        "Ascending red dirt trail flanked by rocky cliffs",
+        "Angled industrial Cabal wall struts and floodlight pylons",
+        "Archway opening looking into the illuminated courtyard"
+      ],
+      "region_hypothesis": "Legion's Keep",
+      "map_bubble": 28,
+      "feature_candidates": [
+        {
+          "id": "S015",
+          "relationship": "cross",
+          "reason": "Authored volume tv_phalanx_trench covering the transitional canyon/trench incline into the main base",
+          "confidence": "medium",
+          "alternatives": [
+            "S037",
+            "S009"
+          ]
+        },
+        {
+          "id": "S009",
+          "relationship": "approach",
+          "reason": "tv_bridge_spawn volume extending over the base entry boundary",
+          "confidence": "medium",
+          "alternatives": [
+            "S013"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": null,
+      "confidence": "high",
+      "uncertainty": [
+        "Slope gradient and elevation rise are visible on screen but not tied to exact world height coordinates"
+      ]
+    },
+    {
+      "start_seconds": 926.0,
+      "end_seconds": 938.0,
+      "observation_event_ids": [
+        "spire-09-e09",
+        "spire-09-e10",
+        "spire-09-e11",
+        "spire-09-e12",
+        "spire-09-e13"
+      ],
+      "movement": "Player emerges into the open illuminated plaza facing curved steps leading up to a fortified Cabal bunker; upon taking heavy concussive explosive fire from Legionaries, player retreats backward down the dirt slope to recover shields.",
+      "visible_landmarks": [
+        "Curved multi-tier concrete staircase leading to elevated bunker terrace",
+        "Fortified Cabal bunker facade with floodlights",
+        "Open courtyard dirt ground with stone pillar structures visible in the background",
+        "Objective notification HOLD OFF THE CABAL on HUD"
+      ],
+      "region_hypothesis": "Legion's Keep",
+      "map_bubble": 28,
+      "feature_candidates": [
+        {
+          "id": "S011",
+          "relationship": "cross",
+          "reason": "Combat encounter volume tv_legionary_sq2 covering the courtyard entry and staircase threshold",
+          "confidence": "high",
+          "alternatives": [
+            "S009",
+            "S034"
+          ]
+        },
+        {
+          "id": "S034",
+          "relationship": "near",
+          "reason": "phase_7_5_warbase.sv_mars_m5_climax_1_so volume enclosing the lower courtyard encounter space",
+          "confidence": "medium",
+          "alternatives": [
+            "S033"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": null,
+      "confidence": "high",
+      "uncertainty": [
+        "Exact retreat distance down the incline is observed relative to screen frame but uncalibrated in world meters"
+      ]
+    },
+    {
+      "start_seconds": 938.0,
+      "end_seconds": 956.0,
+      "observation_event_ids": [
+        "spire-09-e13",
+        "spire-09-e14",
+        "spire-09-e15",
+        "spire-09-e16",
+        "spire-09-e17"
+      ],
+      "movement": "Player equips a hand cannon and flanks upward along the left dirt embankment onto an elevated ledge, eliminating Legionaries, defeating a thruster-propelled Centurion at close range with gunshots and melee, and picking off a Psion behind a low concrete barrier before descending back to the plaza floor.",
+      "visible_landmarks": [
+        "Elevated left-flank dirt embankment and ridge overlooking the courtyard",
+        "Low concrete retaining wall barrier",
+        "Cabal bunker exterior and floodlights",
+        "HUD banner GRIMOIRE PROGRESS / Cabal Legionary - Kills Rank II"
+      ],
+      "region_hypothesis": "Legion's Keep",
+      "map_bubble": 28,
+      "feature_candidates": [
+        {
+          "id": "S014",
+          "relationship": "cross",
+          "reason": "tv_preboss volume encompassing the upper tiered flanking ledge and bunker forecourt",
+          "confidence": "medium",
+          "alternatives": [
+            "S008",
+            "S032"
+          ]
+        },
+        {
+          "id": "S008",
+          "relationship": "near",
+          "reason": "tv_hardpoint main encounter boundary volume covering the courtyard arena",
+          "confidence": "medium",
+          "alternatives": [
+            "S016"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": null,
+      "confidence": "high",
+      "uncertainty": [
+        "Height offset of the left embankment ledge relative to courtyard ground is estimated visually"
+      ]
+    },
+    {
+      "start_seconds": 957.0,
+      "end_seconds": 971.0,
+      "observation_event_ids": [
+        "spire-09-e19",
+        "spire-09-e20",
+        "spire-09-e21",
+        "spire-09-e22"
+      ],
+      "movement": "Player reloads weapon and walks across the open courtyard directly to a large stone pillar featuring a circular mechanical aperture, approaching within arm length and interacting to deploy Ghost into the central socket.",
+      "visible_landmarks": [
+        "Carved stone Vex conduit pillar with central circular mechanical iris aperture",
+        "Circular raised platform base beneath pillar",
+        "Heavy black industrial power cables connected to top of pillar",
+        "Matching secondary stone pillar situated to the right",
+        "HUD prompt [Square] Deploy Ghost / WAKE THE EYE"
+      ],
+      "region_hypothesis": "Legion's Keep",
+      "map_bubble": 28,
+      "feature_candidates": [
+        {
+          "id": "S364",
+          "relationship": "interact",
+          "reason": "specops_warbase_key.vex_pillar origin at [-4.77, 114.09, 122.65] directly matching the interacted stone conduit pillar",
+          "confidence": "high",
+          "alternatives": [
+            "S018",
+            "S366",
+            "S363"
+          ]
+        },
+        {
+          "id": "S018",
+          "relationship": "approach",
+          "reason": "phase_7_5_warbase.pf_trigger_ascend._nav_point at [-2.81, 115.15, 117.84] coincident with the pillar interaction point",
+          "confidence": "high",
+          "alternatives": [
+            "S364"
+          ]
+        },
+        {
+          "id": "S366",
+          "relationship": "near",
+          "reason": "specops_warbase_key.o_cable origin at [-2.79, 115.13, 114.72] representing the heavy cables attached to the pillar",
+          "confidence": "high",
+          "alternatives": [
+            "S363"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        -4.773347854614258,
+        114.08808135986328,
+        122.65443420410156
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Player standing position is closely adjacent to S364 within arm reach, but exact player foot XYZ is not tracked in package"
+      ]
+    },
+    {
+      "start_seconds": 971.0,
+      "end_seconds": 1009.0,
+      "observation_event_ids": [
+        "spire-09-e23",
+        "spire-09-e24",
+        "spire-09-e25",
+        "spire-09-e26",
+        "spire-09-e27",
+        "spire-09-e28",
+        "spire-09-e29",
+        "spire-09-e30",
+        "spire-09-e31"
+      ],
+      "movement": "Player steps back several paces from the stone pillar and remains stationary in the courtyard, looking upward while the pillar iris opens, emits a blinding flash, projects a horizontal laser beam to the adjacent matching pillar, disconnects cables, and fractures into floating geometric cubic blocks that levitate into rings before dissipating into motes, leaving an antenna spire atop the pillar.",
+      "visible_landmarks": [
+        "Activated stone pillar with opened circular iris aperture",
+        "Horizontal white-blue laser beam projecting from primary pillar to secondary pillar on the right",
+        "Secondary stone pillar receiving laser beam",
+        "Disconnected black cables whipping backward with steam and electrical sparks",
+        "Concentric rings of levitating geometric stone blocks orbiting a central energy lattice",
+        "Illuminated antenna spire structure left atop the masonry pillar under the night sky"
+      ],
+      "region_hypothesis": "Legion's Keep",
+      "map_bubble": 28,
+      "feature_candidates": [
+        {
+          "id": "S364",
+          "relationship": "near",
+          "reason": "Primary stone pillar specops_warbase_key.vex_pillar at [-4.77, 114.09, 122.65] undergoing physical deconstruction",
+          "confidence": "high",
+          "alternatives": [
+            "S363",
+            "S365"
+          ]
+        },
+        {
+          "id": "S363",
+          "relationship": "near",
+          "reason": "specops_warbase_key.o_laser origin at [-3.95, 114.99, 122.77] precisely matching the horizontal laser beam projector origin",
+          "confidence": "high",
+          "alternatives": [
+            "S367"
+          ]
+        },
+        {
+          "id": "S365",
+          "relationship": "near",
+          "reason": "specops_warbase_key.garden_key origin at [-3.28, 113.76, 137.91] representing the elevated spire antenna formed atop the pillar",
+          "confidence": "high",
+          "alternatives": [
+            "S364"
+          ]
+        },
+        {
+          "id": "S367",
+          "relationship": "near",
+          "reason": "specops_warbase_key.o_minotaur_eye at [-33.33, 114.99, 122.77] matching the laser target socket on the secondary pillar",
+          "confidence": "high",
+          "alternatives": [
+            "S360"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        -4.773347854614258,
+        114.08808135986328,
+        122.65443420410156
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Player position is stationary a few paces south/back from the pillar, but exact standing coordinates are unmeasured"
+      ]
+    }
+  ],
+  "last_location": {
+    "at_seconds": 1009.0,
+    "region": "Legion's Keep",
+    "map_bubble": 28,
+    "feature_ids": [
+      "S364",
+      "S363",
+      "S365",
+      "S366",
+      "S367"
+    ],
+    "player_xyz_estimate": null,
+    "visible_landmarks": [
+      "Stationary in open courtyard plaza several paces in front of the active Vex conduit pillar S364, observing the newly formed illuminated spire antenna structure atop the stone masonry under the night sky"
+    ],
+    "confidence": "high",
+    "basis": "Visual confirmation of player holding stationary position in front of landmark pillar S364 following Ghost deployment and the full spire activation/deconstruction sequence"
+  },
+  "continuity_corrections": [],
+  "unresolved": [
+    "Player XYZ feet coordinates across all segments remain unresolved as the atlas provides authored volumes and object origins without camera-to-world registration or walkable navigation mesh",
+    "Walkway to dirt canyon transition geometry is bounded by overlapping trigger envelopes (S036, S037, S010, S015) without explicit walkable path delineations",
+    "Player exact standing offset while facing the vex pillar (S364) is observed as a few paces back, but absolute coordinates cannot be derived without player position telemetry",
+    "Secondary stone pillar origin is tagged with laser target and minoeye features (S367, S360) rather than a distinct separate vex_pillar origin entry in map-28"
+  ]
+}

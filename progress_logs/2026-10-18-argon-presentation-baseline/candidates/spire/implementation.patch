@@ -1,0 +1,217 @@
+--- a/v2/internal/bap/gardens_spire.go
++++ b/v2/internal/bap/gardens_spire.go
+@@ -83,8 +83,10 @@
+ 	{"rubicon", "phase_1_rubicon_goto.pf_objective_goto._player_trigger", gardensSpireMission, 20, 0},
+ 	{"mesa", "phase_3_mesa_goto.pf_objective_goto._player_trigger", gardensSpireMission, 14, 2},
+ 	{"gatehouse", "phase_5_gatehouse_goto.pf_objective_goto._player_trigger", gardensSpireMission, 9, 0},
++	{"gatehouse-trap", "pt_bubble", gardensSpireGatehouse, 9, 0},
+ 	{"wall", "phase_6_gatehouse.pf_trigger_wall._player_trigger", gardensSpireMission, 9, 0},
+ 	{"warbase", "phase_7_warbase_goto.pf_objective_goto._player_trigger", gardensSpireMission, 28, 0},
++	{"bridge-spire", "pt_bridge_spawn", gardensSpireWarbase, 28, 0},
+ 	{"ascend", "phase_7_5_warbase.pf_trigger_ascend._player_trigger", gardensSpireMission, 28, 0},
+ }
+ 
+--- a/v2/internal/bap/gardens_spire_population.go
++++ b/v2/internal/bap/gardens_spire_population.go
+@@ -148,10 +148,14 @@
+ 		return snapshot["rubiconReached"] == true && snapshot["mesaReached"] != true && snapshot["towerScanned"] != true
+ 	case "gatehouse":
+ 		return snapshot["towerScanned"] == true && snapshot["gatehouseReached"] != true
++	case "gatehouse-trap":
++		return snapshot["gatehouseReached"] == true && snapshot["wallReached"] != true && snapshot["trapVoiced"] != true
+ 	case "wall":
+ 		return snapshot["gatehouseReached"] == true && snapshot["wallReached"] != true
+ 	case "warbase":
+ 		return snapshot["gateScanned"] == true && snapshot["warbaseReached"] != true
++	case "bridge-spire":
++		return snapshot["warbaseReached"] == true && snapshot["prebossCleared"] != true && snapshot["spireSpotted"] != true
+ 	case "ascend":
+ 		return snapshot["warbaseReached"] == true && snapshot["ascended"] != true
+ 	default:
+@@ -253,7 +257,20 @@
+ 		if err != nil {
+ 			return nil, err
+ 		}
+-		return append(commands, batch...), nil
++		commands = append(commands, batch...)
++		switch id {
++		case "ambush-1":
++			commands = append(commands,
++				primarySequenceCommand(gardensSpireGatehouse, "seq_alarm", 0),
++				primarySequenceCommand(gardensSpireGatehouse, "seq_wave_announce1", 0))
++		case "ambush-2":
++			commands = append(commands, primarySequenceCommand(gardensSpireGatehouse, "seq_wave_announce2", 0))
++		case "ambush-3":
++			commands = append(commands, primarySequenceCommand(gardensSpireGatehouse, "seq_wave_announce3", 0))
++		case "primus":
++			commands = append(commands, primarySequenceCommand(gardensSpireNarrative, "seq_music_warbase", 0))
++		}
++		return commands, nil
+ 	}
+ 	if id == "gate" && snapshot["gateScanned"] == true {
+ 		batch, err := gardensSpireCohortCommands("exit", snapshot)
+@@ -261,6 +278,9 @@
+ 			return nil, err
+ 		}
+ 		commands = append(commands, batch...)
++	}
++	if id == "claim" && snapshot["primusDefeated"] == true {
++		commands = append(commands, primarySequenceCommand(gardensSpireNarrative, "seq_music_warbase", SequenceStoppedMarker))
+ 	}
+ 	switch id {
+ 	case "travel", "refresh", "rubicon", "mesa", "tower", "gatehouse", "wall", "gate", "warbase", "ascend", "wake", "claim", "finished":
+--- a/v2/internal/bap/venus_mars_presentation.go
++++ b/v2/internal/bap/venus_mars_presentation.go
+@@ -93,7 +93,25 @@
+ 		"seq_d_downtown_obj_s02",
+ 		"seq_d_penthouse_obj_s03",
+ 	},
+-	0x3d68033c: {},
++	0x3d68033c: { // gardens-spire
++		"seq_alarm_mesa",
++		"seq_d_o1_s01",
++		"seq_d_o1_s03",
++		"seq_d_o1_s06",
++		"seq_d_o1_s08",
++		"seq_d_o1_s09",
++		"seq_d_o2_s01",
++		"seq_d_o2_s02",
++		"seq_d_o2_s065",
++		"seq_d_o3_s01",
++		"seq_d_o3_s03",
++		"seq_d_o3_s04",
++		"seq_d_o3_s06",
++		"seq_d_o3_s07",
++		"seq_d_o3_s08",
++		"seq_d_o3_s12",
++		"seq_music_ascent",
++	},
+ 	0x04e6ac69: { // rising-tide
+ 		"seq_d_bg_obj_s01",
+ 		"seq_d_lobby_dark_s01",
+--- a/v2/internal/game/scripts/gardens_spire.js
++++ b/v2/internal/game/scripts/gardens_spire.js
+@@ -40,8 +40,10 @@
+             if (!ctx.state.warbaseReached) project("warbase", "warbase", "warbase");
+             else if (!ctx.state.prebossCleared) project("preboss", "preboss", "preboss");
+             else if (!ctx.state.ascended) project("ascend", "ascend", "ascend");
+-            else if (!ctx.state.wakeScanned) project("wake", "wake", "wake");
+-            else if (!ctx.state.primusDefeated) {
++            else if (!ctx.state.wakeScanned) {
++                project("wake", "wake", "wake");
++                common.presentation(ctx, "seq_d_o3_s07");
++            } else if (!ctx.state.primusDefeated) {
+                 project("primus", "primus", "primus");
+                 if (force && ctx.state.bossWaveA) effect("boss-wave-a");
+                 if (force && ctx.state.bossWaveB) effect("boss-wave-b");
+@@ -55,6 +57,7 @@
+     function finishAmbush(stage) {
+         if (!allCleared(stage)) return;
+         ctx.state.clearedAmbushes[stage.substring(7)] = true;
++        if (stage === "ambush-3") common.presentation(ctx, "seq_d_o2_s065");
+         restoreScene();
+     }
+     ctx.on("activity.created", function() {
+@@ -64,9 +67,11 @@
+         ctx.state.mesaReached = false;
+         ctx.state.towerScanned = false;
+         ctx.state.gatehouseReached = false;
++        ctx.state.trapVoiced = false;
+         ctx.state.wallReached = false;
+         ctx.state.gateScanned = false;
+         ctx.state.warbaseReached = false;
++        ctx.state.spireSpotted = false;
+         ctx.state.ascended = false;
+         ctx.state.prebossCleared = false;
+         ctx.state.wakeScanned = false;
+@@ -80,7 +85,10 @@
+         ctx.state.clearedBridgePairs = {};
+     });
+     ctx.on("activity.ready", function() {
+-        if (ctx.state.phase === "loading") choose("rubicon", "travel", "rubicon");
++        if (ctx.state.phase === "loading") {
++            choose("rubicon", "travel", "rubicon");
++            common.presentation(ctx, "seq_d_o1_s01");
++        }
+     });
+     ctx.on("strike.scene.ready", function(event) {
+         if (ctx.state.completed || event.epoch !== ctx.state.sceneEpoch || event.observationEpoch !== ctx.state.observationEpoch) return;
+@@ -89,6 +97,9 @@
+         else common.enterScene(ctx.state, event.id);
+         ctx.state.needsRestore = false;
+         ctx.state.sceneToRestore = "";
++        if (ctx.state.scene === "route-26" && ctx.state.gateScanned && !ctx.state.warbaseReached) {
++            common.presentation(ctx, "seq_d_o3_s01");
++        }
+         restoreScene(true);
+     });
+     ctx.on("strike.trigger", function(event) {
+@@ -96,14 +107,21 @@
+         var changed = false;
+         if (ctx.state.scene === "rubicon" && ctx.state.phase === "rubicon" && event.name === "rubicon" && !ctx.state.rubiconReached) {
+             ctx.state.rubiconReached = true;
++            common.presentation(ctx, "seq_d_o1_s03");
+             changed = true;
+         } else if (ctx.state.scene === "mesa" && ctx.state.phase === "mesa" && event.name === "mesa" && ctx.state.rubiconReached && !ctx.state.mesaReached) {
+             ctx.state.mesaReached = true;
++            common.presentation(ctx, "seq_d_o1_s06");
+             changed = true;
+         } else if (ctx.state.scene === "gatehouse" && ctx.state.towerScanned && !ctx.state.gateScanned) {
+             if (ctx.state.phase === "gatehouse" && event.name === "gatehouse" && !ctx.state.gatehouseReached) {
+                 ctx.state.gatehouseReached = true;
+-                changed = true;
++                common.presentation(ctx, "seq_d_o2_s01");
++                changed = true;
++            } else if (event.name === "gatehouse-trap" && ctx.state.gatehouseReached && !ctx.state.wallReached && !ctx.state.trapVoiced) {
++                ctx.state.trapVoiced = true;
++                common.presentation(ctx, "seq_d_o2_s02");
++                effect("refresh");
+             } else if (ctx.state.phase === "wall" && event.name === "wall" && ctx.state.gatehouseReached && !ctx.state.wallReached) {
+                 ctx.state.wallReached = true;
+                 changed = true;
+@@ -111,13 +129,19 @@
+         } else if (ctx.state.scene === "warbase" && ctx.state.gateScanned) {
+             if (ctx.state.phase === "warbase" && event.name === "warbase" && !ctx.state.warbaseReached) {
+                 ctx.state.warbaseReached = true;
++                common.presentation(ctx, "seq_d_o3_s03");
+                 effect("bridge");
+                 changed = true;
++            } else if (event.name === "bridge-spire" && ctx.state.warbaseReached && !ctx.state.prebossCleared && !ctx.state.spireSpotted) {
++                ctx.state.spireSpotted = true;
++                common.presentation(ctx, "seq_d_o3_s04");
++                effect("refresh");
+             } else if (event.name === "ascend" && ctx.state.warbaseReached && !ctx.state.ascended &&
+                 ["preboss", "ascend"].indexOf(ctx.state.phase) >= 0) {
+                 // Keep the actual passage even if the preceding fight's last
+                 // retirement arrives later. It does not expose the Eye early.
+                 ctx.state.ascended = true;
++                if (!ctx.state.prebossCleared) common.presentation(ctx, "seq_d_o3_s06");
+                 changed = true;
+             }
+         }
+@@ -128,6 +152,9 @@
+         if (ctx.state.scene === "mesa" && ctx.state.phase === "tower" && event.name === "tower" &&
+             ctx.state.rubiconReached && ctx.state.mesaReached && !ctx.state.towerScanned) {
+             ctx.state.towerScanned = true;
++            common.presentation(ctx, "seq_d_o1_s08");
++            common.presentation(ctx, "seq_alarm_mesa");
++            common.presentation(ctx, "seq_d_o1_s09");
+             choose("reach-gatehouse", "travel", "gatehouse");
+         } else if (ctx.state.scene === "gatehouse" && ctx.state.phase === "gate" && event.name === "gate" &&
+             ctx.state.clearedAmbushes["1"] && ctx.state.clearedAmbushes["2"] && ctx.state.clearedAmbushes["3"] && !ctx.state.gateScanned) {
+@@ -137,12 +164,15 @@
+         } else if (ctx.state.scene === "warbase" && ctx.state.phase === "wake" && event.name === "wake" &&
+             ctx.state.prebossCleared && ctx.state.ascended && !ctx.state.wakeScanned) {
+             ctx.state.wakeScanned = true;
++            common.presentation(ctx, "seq_d_o3_s08");
++            common.presentation(ctx, "seq_music_ascent");
+             choose("primus", "primus", "primus");
+         } else if (ctx.state.scene === "warbase" && ctx.state.phase === "claim" && event.name === "claim" &&
+             ctx.state.wakeScanned && ctx.state.primusDefeated && !ctx.state.claimScanned) {
+             ctx.state.claimScanned = true;
+             ctx.state.completed = true;
+             ctx.state.phase = "mission_complete";
++            common.presentation(ctx, "seq_d_o3_s12");
+             effect("finished");
+             ctx.emit("activity.complete", {id: "gardens-spire"});
+         }

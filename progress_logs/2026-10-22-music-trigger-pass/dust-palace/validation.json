@@ -1,0 +1,77 @@
+{
+  "format_version": 1,
+  "outcome": "ordinary301_music_only_reconstruction",
+  "scope": "Dust Palace ordinary301; no Taken/alias policy transfer",
+  "owned_source": [
+    {
+      "path": "v2/internal/game/scripts/dust_palace.js",
+      "sha256": "1609ee1fae39e60b2e2cc89f6b48a7de199ac7bc4ac68015df84be9e1b33583c"
+    },
+    {
+      "path": "v2/internal/game/dust_palace_definition.go",
+      "sha256": "97cd4b08b55ded7a3a51375cbcc63ba9f8d0ac5987a2923e92fcb46c6cad0ed8"
+    },
+    {
+      "path": "v2/internal/bap/dust_palace.go",
+      "sha256": "2abf2211d3912a06d83d1590a3533253ebbe274d1c609bc2292c71f0251aeade"
+    },
+    {
+      "path": "v2/internal/game/dust_palace_music_test.go",
+      "sha256": "c410703821b1b146d5a0dbba847e68bd30043696492a7d2e48d2fbd5bd47fb93"
+    },
+    {
+      "path": "v2/internal/bap/dust_palace_music_test.go",
+      "sha256": "5d16e27b9fe43349c08f1addc757d0bc49d0f6c24a2471cd89bfffe40addcf33"
+    }
+  ],
+  "remote_source_files": 2358,
+  "commands": [
+    "GOMAXPROCS=4 go test ./v2/internal/game ./v2/internal/bap -run \"DustPalace|TestOrdinaryStrikePresentationSourceAndColdRegistration\" -count=1 -v",
+    "GOMAXPROCS=4 python3 ../removal_control.py; script restored in finally with exact SHA256, then focused cohort rerun",
+    "python3 tools/encounter_audio_evidence.py build/evaluate on frozen two-recording matcher input and explicit source-path qualification",
+    "gofmt -l owned Go files; git diff --check owned files/report"
+  ],
+  "checks": {
+    "game_top_level_tests": 7,
+    "bap_top_level_tests_including_report_driver": 12,
+    "all_pass_lines": 37,
+    "registered_full_walkthrough_gameplay_checks": 9,
+    "actual_projected_f5_commands_including_stops_and_voice": 35,
+    "active_music_commands": 4,
+    "new_dense_frames": 77,
+    "same_reviewed_observations": 283
+  },
+  "feedback": {
+    "prior_runtime_same_new_ledger": {
+      "not_scored_identity_unresolved": 277,
+      "missing_compatible_controller_output": 4,
+      "compatible_controller_emitted": 2
+    },
+    "final_runtime": {
+      "not_scored_identity_unresolved": 277,
+      "compatible_controller_emitted": 5,
+      "missing_compatible_controller_output": 1
+    },
+    "removed_music_runtime": {
+      "not_scored_identity_unresolved": 277,
+      "missing_compatible_controller_output": 4,
+      "compatible_controller_emitted": 2
+    }
+  },
+  "removal_control": {
+    "format_version": 1,
+    "mutation": "Disable only ordinary music opt-in inside owned scratch script; same source-backed capabilities/projector/mission inputs",
+    "gameplay_checks_passed": 9,
+    "expected_lifecycle_failure": "wrong retained music selection at first intro admission",
+    "test_process_exit": 1,
+    "sha256_before": "1609ee1fae39e60b2e2cc89f6b48a7de199ac7bc4ac68015df84be9e1b33583c",
+    "sha256_restored": "1609ee1fae39e60b2e2cc89f6b48a7de199ac7bc4ac68015df84be9e1b33583c"
+  },
+  "limits": [
+    "No RPCS3 or audible client playback; native State/eligibility/quantization and source/video clock registration remain unresolved.",
+    "Native-shaped Started feedback goes through real input adapter; combat/interaction event bodies are reconstructed admitted contract inputs, not captured retail packets.",
+    "Generic main fixture lacks persisted transport-session rows and logs nonfatal app/resource sequence-persistence warnings; real mission completion/reward/results and selected writer checks still finish successfully.",
+    "Executed source is the2358-file seed subset plus owned changes/report driver captured in runtime-source-sha256.json.gz; coordinator owns broader integration validation.",
+    "No claim that35 F5 commands are35 audible cues: they include explicit stops, one retained mask widening and preserved VO."
+  ]
+}

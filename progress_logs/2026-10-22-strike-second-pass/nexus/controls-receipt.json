@@ -1,0 +1,62 @@
+{
+  "controls": [
+    {
+      "label": "old-readmission-order-control",
+      "path": "v2/internal/bap/story_generation.go",
+      "mutation_sha256": "771b58c852139f44ddc1f9ac02297c1004823445e8083409d5501a1724d3d590",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestNexusRequiredActorRecoveryWaitsForActualC03Started$",
+        "-count=1",
+        "-v"
+      ],
+      "returncode": 1,
+      "expected_returncode": 1,
+      "log": "old-readmission-order-control.log"
+    },
+    {
+      "label": "old-nexus-policy-control",
+      "path": "v2/internal/game/scripts/nexus.js",
+      "mutation_sha256": "21b7e32b1a1ad2f664d54e6921dbaee6ee91b825a52195ad2501598004ee21f1",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "./v2/internal/game",
+        "-run",
+        "TestNexusMusicEarnedStagesAndLifecycleThroughSelectedWriter|TestNexusRequiredActorObserverRecoveryPreservesSurvivors|TestNexusRequiresItsThreeServitorsAndSixArenaGuards",
+        "-count=1",
+        "-v"
+      ],
+      "returncode": 1,
+      "expected_returncode": 1,
+      "log": "old-nexus-policy-control.log"
+    },
+    {
+      "label": "unpublished-ack-control",
+      "path": "v2/internal/bap/nexus_recovery.go",
+      "mutation_sha256": "b048309dac2028a167552615129d33e4fd324907af49b742c2f9e6f5fd597ce4",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestNexusRequiredActorRecoveryRetainsFailedWriteAndRejectsObsoleteIntent$",
+        "-count=1",
+        "-v"
+      ],
+      "returncode": 1,
+      "expected_returncode": 1,
+      "log": "unpublished-ack-control.log"
+    }
+  ],
+  "restored_candidate_hashes": {
+    "v2/internal/bap/story_generation.go": "2decb8258bc311424cefb428c64b3aeb948fecb0b6e3bc686f5cf88b206925b8",
+    "v2/internal/game/scripts/nexus.js": "e636d00ac05a8add0f478c491957a2766526461bd8f186166d74998e9a372864",
+    "v2/internal/bap/nexus_recovery.go": "448ebe4abbd47113606571194e9f72805206785e29888a3be8139ebf71fdf796"
+  },
+  "production_build_returncode": 0
+}

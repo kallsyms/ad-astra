@@ -1,0 +1,74 @@
+{
+  "format_version": 1,
+  "hypotheses": [
+    {
+      "id": "music-restoration-regression",
+      "claim": "Music is earned steady state, not durable one-shot narrative intent. Restore marker0 mask3 only in warbase after prebossCleared, ascended and wakeScanned.",
+      "status": "supported",
+      "evidence_ids": [
+        "evidence/mission-presentation.md#Durable one-shot intent",
+        "runs/before/prewake.json#earned-wake-refresh",
+        "runs/after/prewake.json#earned-wake-refresh",
+        "runs/after/runtime.json#checks"
+      ],
+      "controller_candidates": [
+        "3d68033c:5:1"
+      ],
+      "alternatives": [
+        "One-shot music intent suppresses earned restoration; baseline demonstrates this regression."
+      ],
+      "discriminator": "Before fails earned-wake-refresh; after passes all three production-effect projection cases with no other presentation.",
+      "candidate_change": "Remove music presentation call and capability; append ordinary music projection from earned snapshot state. Narrative durability and gameplay remain unchanged."
+    },
+    {
+      "id": "native-mask-and-age",
+      "claim": "Mask3 allows choices0+1 conditionally; retail mask1-to3 retains marker0/start_tick7652. Shared marker/retained-age policy is preserved.",
+      "status": "supported",
+      "evidence_ids": [
+        "evidence/native-argument-semantics.json",
+        "s0:c24:f59796:i1126:o341325:r1",
+        "s0:c24:f59857:i1138:o343387:r2"
+      ],
+      "controller_candidates": [
+        "3d68033c:5:1"
+      ],
+      "alternatives": [
+        "Native eligibility, Wwise state and retained playlist can change actual playback."
+      ],
+      "discriminator": "Native selection/state and clock traces are required for actual selected occurrence and playback age.",
+      "candidate_change": "Keep primarySequenceCommand marker0, arguments[3]; no timer, forced Wwise state or invented producer."
+    }
+  ],
+  "runs": [
+    {
+      "command": [
+        "python3",
+        "evaluate_candidate.py",
+        "--out",
+        "runs/before"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "runs/before/receipt.json",
+      "result": "Build passed; 23/24 checks; failed checks: ['earned-wake-refresh']. Main path 21/21; refresh probe is qualified counterfactual production-effect projection."
+    },
+    {
+      "command": [
+        "python3",
+        "evaluate_candidate.py",
+        "--out",
+        "runs/after"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "runs/after/receipt.json",
+      "result": "Build passed; 24/24 checks; failed checks: []. Main path 21/21; refresh probe is qualified counterfactual production-effect projection."
+    }
+  ],
+  "remaining_gaps": [
+    "Refresh snapshots are qualified counterfactual projection cases, not extra retail client inputs, native scene admission, or a proven cold transport reconnect.",
+    "Native eligibility3d68033c:55:54 and required Wwise State556e3739=2ca33bdb remain unresolved; mask3 does not force state or prove audible onset.",
+    "Playlist continuity and cold client playback age are unproven; shared retained-authority age policy remains unchanged.",
+    "Initial mask1 producer remains unresolved; no new producer or timer added.",
+    "Mask3 excludes bit4 for new selection of456461211.wav; audible occurrence compatibility remains unknown, including retained media.",
+    "Existing mission-wide producer gaps remain; this focused repair establishes synthetic runtime/projector behavior, not whole-mission retail or audible parity."
+  ]
+}

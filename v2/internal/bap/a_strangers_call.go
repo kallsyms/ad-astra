@@ -47,7 +47,7 @@ func aStrangersCallDefinitionFor(node int16, level uint8) activityDefinition {
 	definition.Checkpoints = spec.checkpointPolicy(DirectorSelection{ActivityHash: 0xcaa57e48, ActivityType: directorActivityTypeStory},
 		map[string]checkpointEncounter{
 			"academy": {Scene: checkpointScenePolicy{Index: 64, Registry: storyCommonRegistry, EntryPhaseIndex: 3},
-				Phases: []string{"entry_clear", "defense"}},
+				Phases: []string{"defense"}},
 		}, 4*time.Second, aStrangersCallLifetime)
 	return definition
 }
@@ -68,8 +68,13 @@ var aStrangersCallInteractions = []strangerInteraction{
 
 func aStrangersCallSpec() authoredStrikeSpec {
 	player := authoredStrikeBinding{ID: "player", Registry: storyCommonRegistry, Name: "players[0]", Family: 12}
-	coast := authoredStrikeScene{ID: "coast", Index: 160, Bindings: []authoredStrikeBinding{player}}
-	academy := authoredStrikeScene{ID: "academy", Index: 64, Bindings: []authoredStrikeBinding{player}}
+	coast := authoredStrikeScene{ID: "coast", Index: 160, Bindings: []authoredStrikeBinding{player,
+		{ID: "sensor-approach", ReportRole: 2, Registry: strangerNarrative, Name: "pt_vn01_010_70", Family: 29},
+		{ID: "music-approach", ReportRole: 2, Registry: strangerNarrative, Name: "pt_venus_m01_cue1_start", Family: 29},
+	}}
+	academy := authoredStrikeScene{ID: "academy", Index: 64, Bindings: []authoredStrikeBinding{player,
+		{ID: "academy-tunnel", Registry: strangerNarrative, Name: "pt_vn01_020_30", Family: 29},
+	}}
 	for _, interaction := range aStrangersCallInteractions {
 		binding := authoredStrikeBinding{ID: interaction.ID, Registry: interaction.Registry, Name: interaction.Name,
 			Family: 4, InteractionToken: interaction.Token, Role: interaction.Role}
@@ -85,7 +90,7 @@ func aStrangersCallSpec() authoredStrikeSpec {
 	// Keep deterministic ordering and one binding per actual controller even
 	// when a future effect reuses a group on the same Academy scene.
 	seen := map[string]bool{}
-	for _, id := range []string{"entry_clear", "wave_1", "wave_2", "wave_3"} {
+	for _, id := range []string{"wave_1", "wave_2", "wave_3"} {
 		for _, group := range aStrangersCallEncounters[id].Groups {
 			if !seen[group.Name] {
 				seen[group.Name] = true
@@ -98,7 +103,8 @@ func aStrangersCallSpec() authoredStrikeSpec {
 		Catalog: "a-strangers-call", Definition: game.AStrangersCallDefinition, ResultsPhaseIndex: 6,
 		Scenes: []authoredStrikeScene{{ID: "intro", Index: 161, Bindings: []authoredStrikeBinding{player}}, coast, academy,
 			{ID: "outro", Index: 65, Bindings: []authoredStrikeBinding{player}}},
-		Initialize: venusMarsPresentationInitializer(0x529d4bdc, aStrangersCallInitialize), Effects: aStrangersCallEffects,
+		Initialize:     venusMarsPresentationInitializer(0x529d4bdc, aStrangersCallInitialize),
+		InitializeCore: aStrangersCallRetireLegacyEntryAuthority, Effects: aStrangersCallEffects,
 	}
 }
 
@@ -143,12 +149,23 @@ func aStrangersCallInitialize(scene packageSceneDefinition) ([]namedSensorInitia
 		commands = append(commands, storySensorCommand{Role: 1, Registry: strangerAcademy,
 			Name: "o_vex_block_network_a", Family: 4, State: ObjectInitialState{Enabled: true}})
 	}
+	if scene.StateIndex == 0 {
+		stopped, err := stoppedSequenceInitialCommands(scene, strangerNarrative, "venus_m01_intro_music", "venus_m01_music_cue1")
+		if err != nil {
+			return nil, nil, err
+		}
+		commands = append(commands, stopped...)
+		commands = append(commands, aStrangersCallPresentationTriggers(nil)...)
+	}
 	return annotations, commands, nil
 }
 
-func aStrangersCallEffects(command game.Command, _ map[string]any) ([]storySensorCommand, error) {
+func aStrangersCallEffects(command game.Command, state map[string]any) ([]storySensorCommand, error) {
 	if commands, handled, err := venusMarsPresentationCommands(0x529d4bdc, command); handled {
 		return commands, err
+	}
+	if commands, handled := aStrangersCallAudioCommands(command, state); handled {
+		return commands, nil
 	}
 	switch command.Type {
 	case "objective.activate":

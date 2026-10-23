@@ -103,7 +103,7 @@ func wolvesGambitSpec() authoredStrikeSpec {
 		}
 		spec.Scenes = append(spec.Scenes, scene)
 	}
-	spec.ActorCohorts = []authoredStrikeActorCohort{{ID: "captains", Scene: "vault", Actors: []string{"captain-left", "captain-right"}}}
+	spec.ActorCohorts = []authoredStrikeActorCohort{{ID: "captains", Scene: "vault", Actors: []string{"captain-left", "captain-right"}, RecoverCancelledCheckpoint: true}}
 	return spec
 }
 
@@ -226,7 +226,21 @@ func wolvesGambitEffects(command game.Command, state map[string]any) ([]storySen
 	case "objective.activate":
 		return wolvesGambitObjective(state)
 	case "encounter.activate":
-		return wolvesGambitPopulation(state, command.Objective == "oracle-reset")
+		if command.Objective == "spear-restore" {
+			if state["phase"] != "finale" || state["spearCleared"] == true || state["completed"] == true || wolvesGambitCurrent(state) != 128 {
+				return nil, fmt.Errorf("unearned Wolves' Gambit Spear recovery")
+			}
+			batch, err := wolvesGambitFixedActor(wolvesGambitActors[2], true)
+			for i := range batch {
+				batch[i].Restart = true
+			}
+			return batch, err
+		}
+		switch command.Objective {
+		case "music/intro", "music/intro-stop", "music/vault", "music/finale", "music/vault-stop":
+			return wolvesGambitMusicCommands(command.Objective, state)
+		}
+		return wolvesGambitPopulationEffect(state, command.Objective)
 	default:
 		return nil, fmt.Errorf("unsupported Wolves' Gambit projection %s", command.Type)
 	}
@@ -248,4 +262,44 @@ func (activity *activityInstance) scheduleWolvesGambitWindow(ctx context.Context
 		Type: "strike.oracle.window.elapsed", Data: map[string]any{"scene": state["scene"], "epoch": state["sceneEpoch"],
 			"observationEpoch": state["observationEpoch"], "deadline": at, "revision": state["oracleWindowRevision"]},
 	}}, activity.scheduleWolvesGambitWindow)
+}
+
+// The complete cue1 mask preserves both source volumes and the native playlist.
+// Its finale choice is inferred policy, not an ordinal wave-bit interpretation.
+func wolvesGambitMusicCommands(id string, state map[string]any) ([]storySensorCommand, error) {
+	name := "music_cue1"
+	switch id {
+	case "music/intro-stop":
+		return []storySensorCommand{stopSequenceCommand(wolvesMission, "music_intro")}, nil
+	case "music/vault-stop":
+		return []storySensorCommand{stopSequenceCommand(wolvesMission, name)}, nil
+	}
+	scene, _ := state["scene"].(string)
+	if scene == "" && state["needsRestore"] == true {
+		scene, _ = state["sceneToRestore"].(string)
+	}
+	if state["completed"] == true || state["interrupted"] == true {
+		return nil, fmt.Errorf("unearned Wolves' Gambit music")
+	}
+	var arguments []uint32
+	switch id {
+	case "music/intro":
+		if scene != "headlands" || state["musicIntroActive"] != true || state["musicMode"] != "intro" {
+			return nil, fmt.Errorf("unearned Wolves' Gambit intro")
+		}
+		name = "music_intro"
+	case "music/vault", "music/finale":
+		mode := "vault"
+		arguments = []uint32{3}
+		if id == "music/finale" {
+			mode, arguments = "finale", []uint32{7}
+		}
+		if scene != "vault" || state["ruinsReached"] != true || state["musicMode"] != mode ||
+			mode == "finale" && state["oraclesCleared"] != true {
+			return nil, fmt.Errorf("unearned Wolves' Gambit vault music")
+		}
+	default:
+		return nil, fmt.Errorf("unknown Wolves' Gambit music %q", id)
+	}
+	return []storySensorCommand{primarySequenceCommand(wolvesMission, name, 0, arguments...)}, nil
 }

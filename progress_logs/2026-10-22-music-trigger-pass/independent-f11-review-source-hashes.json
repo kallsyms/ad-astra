@@ -1,0 +1,53 @@
+{
+  "date": "2026-10-22",
+  "reviewer": "audio_rollout_review",
+  "scope": "Read-only production review plus owner test/source receipt inspection; no independent broad test rerun",
+  "groups": {
+    "shared-codec": {
+      "v2/internal/bap/music_sensor_state.go": "fd68daf46854f9025e984bf60b8963d1ff0625f450106a7f7170fad351b6f40b",
+      "v2/internal/bap/music_sensor_state_test.go": "11f745c3ed773e04fd7136ad2bfee0c8ed2d971288177eda2805946934ed53bd",
+      "v2/internal/bap/mission_music_commands.go": "8fd4a20f094fd4262f9faa0c5bd0c1db1e14c9b0e3ee6f2c0b090bf2dbdf4e61",
+      "v2/internal/bap/mission_music_publication_test.go": "eeb15f9ee6fcc81badab69c1c6ce9b3c4447cc84dab31ee841039fb4d391204c",
+      "v2/internal/bap/mission_sensor_state.go": "b37ea10c3c26003cc22c5681a93176657f5725a2da1975db67b5231efa7617d8",
+      "v2/internal/bap/retail_presentation_harness_test.go": "9c623ec0a4e099768e448e84e219e2e4ccf4288819d7618b5e2a01838b755206",
+      "v2/internal/bap/content/music_controllers.json": "d368b2c0b31099a2ff7396e9274be5fa0cb720bd16d6e99aae215137a99aade8",
+      "v2/internal/bap/testdata/music-family11-schema.json": "edba083daa505cd337641cd59a9164dde0e18247cbcea7e425766f90ef14acab"
+    },
+    "shield-brothers": {
+      "v2/internal/game/scripts/shield_brothers.js": "8bfe3ff3e86782d15dfed03b273ed825f67f58d904a0713dcfdc62b2e847045c",
+      "v2/internal/game/shield_brothers_definition.go": "6bf9f6038a4455a295c1db0686afbeaf0a0864db11865acb05a578694deef4e3",
+      "v2/internal/bap/shield_brothers.go": "28078be116e238777620ef1b3a11fdd61ba3a9c8131f1aa5bc8cfa3afdce30f3",
+      "v2/internal/game/shield_brothers_music_test.go": "14276197077fd331b5e72e5143e3bfc337ad3d9ea3efd69098c0a28c70f3f074",
+      "v2/internal/bap/shield_brothers_music_test.go": "74add26aee0e3e91466c202cad24e0bb5ce099d7b9782f3a25a8f86985dda4e0"
+    },
+    "echo-chamber": {
+      "v2/internal/game/scripts/echo_chamber.js": "d9214923c632acab245d69cb4ed5b7d193bd6edb2ad56f5c09f61cf34d5f2f28",
+      "v2/internal/game/echo_chamber_definition.go": "1727fd17d38929a813a4a2ba1ca2b616f37aecb1fa08a7f1e12eb3040f17cb50",
+      "v2/internal/bap/echo_chamber.go": "c2ef45338633f9b7a5df1f4a0b5f1cc5764fd358e11d7c4ac96da6a54a600fed",
+      "v2/internal/game/echo_chamber_music_test.go": "28d2ede9b8deab6c87aa5ee6fd3cae180e521c1e157a7f649da4685dfd6cf274",
+      "v2/internal/bap/echo_chamber_music_test.go": "2b3c22ca2f1110fc3edf2c409478fa707855de000e074a83a198b21e125d11b7",
+      "v2/internal/bap/testdata/strike-audio/echo-chamber-music.json": "a82912a0598a9c73f058fba1f490ec6f90932945e0a7c1439fe521fb1557f3bd"
+    },
+    "blighted-chalice": {
+      "v2/internal/game/scripts/blighted_chalice.js": "dc8719895ef810ce0db90833c66073ca15652b2ba8660c6c1f543a35e4a11961",
+      "v2/internal/game/blighted_chalice_definition.go": "240877e4a9a6ab7fff97a5cec6060bbeea6dbb5c5f7c5edf2178daef3feadb96",
+      "v2/internal/bap/blighted_chalice.go": "654fc0d90a0c2b27075d1e13aa5ec9c38496bcc04c01cb338bae29af8d69c172",
+      "v2/internal/bap/blighted_chalice_effects.go": "ae53b14b55ad1eb277421dad18efe0e7bb93296070b810f60a7a05f4ea7e7b94",
+      "v2/internal/bap/blighted_chalice_music_test.go": "0723779f00a5a8cdbc84fe8ba5d72d404923a47f33c8d1bea15602e551b11340"
+    },
+    "fallen-saber": {
+      "v2/internal/bap/fallen_saber.go": "423c15f80355d048e91d90fbe15dd1173588b19b23a1efb49ccb25b598bbf69a",
+      "v2/internal/bap/fallen_saber_music_test.go": "5f408f8b95d40c056ada1f29eb7efbcf53ba3a4494924e6938df5508aeb3b7fa",
+      "v2/internal/bap/fallen_saber_audio_presentation_test.go": "524dc59abcf2122b5eb0019bcd4ce9b4578f6da979b083316f47da9860cef130",
+      "v2/internal/bap/fallen_saber_shore_scan_native_test.go": "415360e90126671a5bd8c0c57dd9acb334d92cf69992ee1485d5aa13f967061b",
+      "v2/internal/game/scripts/fallen_saber.js": "9a7a885339111e0f242311eee70b89b05821969179a170a2b8fb878487b89450",
+      "v2/internal/game/fallen_saber_definition.go": "f4e074fdc893f3dfe560e16e32c0e48e7237c32b6b59e1fc32297d2ea512d6a7"
+    },
+    "sunless-cell": {
+      "v2/internal/game/scripts/sunless_cell.js": "0b14f2352cd858e1f52fd452421a69b85b49208cc0ab16fc9775ba9b89baad88",
+      "v2/internal/game/sunless_cell_definition.go": "e0272d8c08911dbc01225796d924979c112b0ae6a469ecc4bb3b5cd199dd6032",
+      "v2/internal/bap/sunless_cell.go": "e5032456f0fcf31d71525d0581ccf27d7c6ad2615c207193e651ce58d4705e22",
+      "v2/internal/bap/sunless_cell_music_test.go": "8038209c688c73eb9827b3b41426b705e5fe51e4c4d1cf1719a225d131937288"
+    }
+  }
+}

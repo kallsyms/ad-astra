@@ -1,0 +1,245 @@
+{
+  "evidence_status": "Previous chunk model output, not independently verified ground truth. Re-evaluate inferred map IDs and causal explanations against current imagery.",
+  "last_location": {
+    "time_seconds": 1009,
+    "region": null,
+    "map_bubble": null,
+    "visible_landmarks": [],
+    "player_xyz": null,
+    "uncertainty": [
+      "The final sample is black loading with a geometric indicator.",
+      "The last visible Guardian location was the Tower plaza approach at the foot of broad steps, clearly shown through 996 and fading at 997.",
+      "The subsequent runtime player position and any playable Tower spawn are unobserved."
+    ]
+  },
+  "recent_events": [
+    {
+      "id": "e22",
+      "start_seconds": 976,
+      "end_seconds": 981,
+      "kind": "cinematic",
+      "description": "The camera continues closing on the Guardian from behind while the figure makes a small posture adjustment near the railing. The floating companion remains ahead and to the side. The first subtitle has cleared by 981.",
+      "evidence_frames": [
+        976,
+        978,
+        980,
+        981
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Apparent displacement is dominated by camera movement; a measurable walking route is not established."
+      ]
+    },
+    {
+      "id": "e23",
+      "start_seconds": 982,
+      "end_seconds": 987,
+      "kind": "dialogue_subtitle",
+      "description": "A second displayed subtitle says the City took centuries to build and expresses uncertainty about how long it will endure.",
+      "evidence_frames": [
+        982,
+        983,
+        984,
+        985,
+        986,
+        987
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "This is displayed narrative context, not evidence of an active survival timer or gameplay condition."
+      ]
+    },
+    {
+      "id": "e24",
+      "start_seconds": 982,
+      "end_seconds": 988,
+      "kind": "cinematic",
+      "description": "The camera arcs around the Guardian from the rear toward a side and front view. The City vista shifts offscreen while terrace steps, planted stone containers, red banners and the Tower's buildings come into view. The floating companion passes near the Guardian's shoulder.",
+      "evidence_frames": [
+        982,
+        984,
+        985,
+        986,
+        987,
+        988
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The camera orbit must not be interpreted as the Guardian traversing the same arc.",
+        "The second subtitle has cleared by 988."
+      ]
+    },
+    {
+      "id": "e25",
+      "start_seconds": 989,
+      "end_seconds": 990,
+      "kind": "cinematic",
+      "description": "The Guardian turns toward the interior plaza while the floating companion moves toward the stairs. Broad shallow steps and a tall white central structure become the focus of the shot.",
+      "evidence_frames": [
+        989,
+        990
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "No interaction prompt or accepted player action is visible."
+      ]
+    },
+    {
+      "id": "e26",
+      "start_seconds": 991,
+      "end_seconds": 993,
+      "kind": "dialogue_subtitle",
+      "description": "A displayed subtitle identifies the Tower as the place where Guardians live.",
+      "evidence_frames": [
+        991,
+        992,
+        993
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The statement does not classify every visible plaza figure as a Guardian."
+      ]
+    },
+    {
+      "id": "e27",
+      "start_seconds": 991,
+      "end_seconds": 996,
+      "kind": "cinematic",
+      "description": "The Guardian faces the stairs and makes a short forward movement before the composition settles. Several figures are visible near the upper landing, and a red-and-dark humanoid figure stands at the right side of the lower steps. The floating companion hovers ahead. The subtitle clears by 994.",
+      "evidence_frames": [
+        991,
+        992,
+        993,
+        994,
+        995,
+        996
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The figures enter the shot as the camera reveals the plaza; spawning is not established.",
+        "No combat, vendor interaction, objective prompt or transition to playable control is visible."
+      ]
+    },
+    {
+      "id": "e28",
+      "start_seconds": 997,
+      "end_seconds": 998,
+      "kind": "cinematic",
+      "description": "The plaza scene fades darker at 997 and reaches black at 998.",
+      "evidence_frames": [
+        997,
+        998
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The fade is consistent with a cinematic ending, but completion versus a skip or another transition cannot be determined from frames alone."
+      ]
+    },
+    {
+      "id": "e29",
+      "start_seconds": 999,
+      "end_seconds": 1009,
+      "kind": "loading",
+      "description": "The lower-right geometric loading indicator returns and changes shape over black through the final supplied frame. No playable Tower scene appears.",
+      "evidence_frames": [
+        999,
+        1000,
+        1001,
+        1002,
+        1003,
+        1004,
+        1005,
+        1006,
+        1007,
+        1008,
+        1009
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The destination or runtime player position after the cinematic remains hidden.",
+        "No frame at 1010 was supplied."
+      ]
+    }
+  ],
+  "recent_movement": [
+    {
+      "start_seconds": 982,
+      "end_seconds": 990,
+      "description": "The camera circles the Guardian toward the plaza-facing side, revealing steps, planters, red banners and white structural supports. The Guardian turns from the overlook toward the stairs while the companion moves inward.",
+      "region": "Tower terrace adjoining the central plaza",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        982,
+        984,
+        986,
+        988,
+        989,
+        990
+      ],
+      "uncertainty": [
+        "Camera orbit is distinct from actor translation.",
+        "No authored volume crossing or proximity report can be identified."
+      ]
+    },
+    {
+      "start_seconds": 991,
+      "end_seconds": 997,
+      "description": "The Guardian faces inward at the base of the broad steps and advances a short distance toward the central plaza. Other figures occupy the right side and upper landing. The view then fades.",
+      "region": "Tower central plaza approach",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        991,
+        992,
+        993,
+        994,
+        996,
+        997
+      ],
+      "uncertainty": [
+        "No traversal up the entire staircase is shown.",
+        "The apparent movement belongs to cinematic staging; player control remains unproven."
+      ]
+    },
+    {
+      "start_seconds": 998,
+      "end_seconds": 1009,
+      "description": "The world view is absent during black loading. The last visible location was the Tower plaza approach, but the current runtime position is unknown.",
+      "region": null,
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        998,
+        999,
+        1000,
+        1005,
+        1009
+      ],
+      "uncertainty": [
+        "A subsequent playable spawn or further transfer is not shown."
+      ]
+    }
+  ],
+  "unresolved": [
+    "No supplied controller or feature is positively associated with the current mountain-flight or Tower-arrival cinematics. Empty feature_ids and controller_ids preserve this lack of a verified binding.",
+    "The supplied mission outro candidate is controller 992bb471:6:29, family cinematic, name cosmo_m0_phase04_outro.pf_105_cto._cinematic, object 80cb8701, placed tag 80cb8702 and config/source 80cb8704. Its phase is 439d9d22; scope is state_hash 439d9d22/map 13/state_index 1; placement map is -1, unresolved. The inspected definition identifies the cinematic class and name but gives no verified resource or activation edge assigning it to the flight or Tower scenes here.",
+    "The earlier ship landmark G137 is object controller 062dd95d:4:2, source 80cb86b8, template 80cb8c7b, phase 811c9dc5, map 13, scope 194d9275/13/0. G138 is 062dd95d:4:3, source 80cb86b9, template 80cb8c7e, under the same phase and scope. The map-13 renders and records place these in the mission's authored ship cluster; they do not establish the identity or animated position of the current cinematic craft.",
+    "G139, obj_placement_m0_m05._object, is 062dd95d:4:13 with source 80cb86c2 and template 80ccb628, phase 811c9dc5, map 13, scope 194d9275/13/0. Its nearby object origin is not evidence of the Tower arrival point or a measured player position.",
+    "The focused supplied sequence-metadata search found no matching City/Tower subtitle text that could bind the visible lines to a controller. Catalog presence alone would still not establish runtime playback.",
+    "The earlier mission-completion prerequisite remains unresolved. The reward totals and later City arrival do not discriminate prior kill, proximity, objective-state or cinematic-completion requirements.",
+    "The ship reward's actual award time, inventory state and relationship to the specific cinematic ship instance remain unknown.",
+    "The 948\u2013954 loading interval may separate resources, activities or internal cinematic stages; the supplied evidence cannot select among them.",
+    "No player-driven movement, combat, death, accepted interaction or playable Tower HUD is visible in this interval.",
+    "Cinematic activation may precede visible playback. No sampled visual entry can be equated with a native sensor report, trigger-volume crossing or controller activation."
+  ]
+}

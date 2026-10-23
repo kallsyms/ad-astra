@@ -1,0 +1,646 @@
+--- accepted/v2/internal/bap/sword_crota.go
++++ candidate/v2/internal/bap/sword_crota.go
+@@ -2,6 +2,7 @@
+ 
+ import (
+ 	"fmt"
++	"strings"
+ 	"time"
+ 
+ 	"github.com/kallsyms/ad-astra/v2/internal/game"
+@@ -221,6 +222,9 @@
+ 	if command.Type != "encounter.activate" {
+ 		return nil, fmt.Errorf("unsupported Sword of Crota command %s", command.Type)
+ 	}
++	if strings.HasPrefix(command.Objective, "recover-actor/") {
++		return swordCrotaRecoverActorCommands(strings.TrimPrefix(command.Objective, "recover-actor/"), snapshot)
++	}
+ 	var commands []storySensorCommand
+ 	switch command.Objective {
+ 	case "music/2", "music/4", "music/8", "music/16":
+--- accepted/v2/internal/bap/sword_crota_population.go
++++ candidate/v2/internal/bap/sword_crota_population.go
+@@ -137,3 +137,38 @@
+ 	}
+ 	return commands, nil
+ }
++
++// Recover only an unavailable required F2 whose old observation proof was lost.
++// The mission outbox owns this one intent; its normal restore keeps the new life.
++// Zero-demand parents, healthy siblings and support cohorts are not restarted.
++func swordCrotaRecoverActorCommands(id string, snapshot map[string]any) ([]storySensorCommand, error) {
++	if id != "prince-1" && id != "prince-2" && id != "prince-3" {
++		return nil, fmt.Errorf("unknown Sword required actor %q", id)
++	}
++	cleared, _ := snapshot["clearedActors"].(map[string]any)
++	if snapshot["completed"] == true || cleared[id] == true {
++		return nil, nil
++	}
++	if snapshot["interrupted"] == true {
++		return nil, errStoryStreamPending
++	}
++	stage, _ := snapshot["princeStage"].(float64)
++	if snapshot["scene"] != "gatehouse" || snapshot["phase"] != "princes" || snapshot["swordClaimed"] != true || snapshot["practiceCleared"] != true || id != fmt.Sprintf("prince-%d", int(stage)) {
++		return nil, nil
++	}
++	batch, err := swordCrotaFixedCommands(id, snapshot, false)
++	if err != nil {
++		return nil, err
++	}
++	var recovered []storySensorCommand
++	for _, command := range batch {
++		if command.Family == 2 {
++			command.Restart, command.ResumeAllocation = true, false
++			recovered = append(recovered, command)
++		}
++	}
++	if len(recovered) != 1 {
++		return nil, fmt.Errorf("required actor recovery resolved %d F2 controllers", len(recovered))
++	}
++	return recovered, nil
++}
+--- accepted/v2/internal/game/sword_crota_definition.go
++++ candidate/v2/internal/game/sword_crota_definition.go
+@@ -11,6 +11,7 @@
+ 	return AuthoredStrikeDefinition(Definition{
+ 		Activity: "sword-crota", Source: AuthoredStrikeScript(swordCrotaSource),
+ 		Commands: []CommandCapability{
++			{Type: "encounter.activate", Names: []string{"recover-actor/prince-1", "recover-actor/prince-2", "recover-actor/prince-3"}},
+ 			{Type: "objective.activate", Names: []string{"hellmouth", "banuk", "gatehouse", "clear", "sword", "princes"}},
+ 			{Type: "encounter.activate", Names: []string{"banuk", "banuk-cleared", "intro", "sword", "practice", "prince-1", "prince-2", "prince-3", "restore-princes", "restore-legacy-practice", "checkpoint-reset", "cleanup"}},
+ 			{Type: "encounter.activate", Names: []string{"music/2", "music/4", "music/8", "music/16", "music/stop"}},
+--- accepted/v2/internal/game/scripts/sword_crota.js
++++ candidate/v2/internal/game/scripts/sword_crota.js
+@@ -6,6 +6,36 @@
+     var princeGroups = ["sq_chainroom_wave1_melee1", "sq_chainroom_wave2_support3", "sq_chainroom_wave3_melee3"];
+     function effect(id) { ctx.emit("encounter.activate", {id:id}); }
+     function objective(id) { ctx.emit("objective.activate", {id:id}); }
++    function requiredActors() {
++        if (ctx.state.scene !== "gatehouse" || ctx.state.phase !== "princes" ||
++            !ctx.state.swordClaimed || !ctx.state.practiceCleared) return [];
++        var stage = ctx.state.princeStage || 0;
++        return stage >= 1 && stage <= 3 ? [princes[stage - 1]] : [];
++    }
++    function rememberRequiredActors() {
++        if (ctx.state.completed) return;
++        var pending = ctx.state.requiredActorRecoveries || (ctx.state.requiredActorRecoveries = {});
++        requiredActors().forEach(function(name) {
++            var actor = ctx.state.actors[name];
++            if (!actor || ctx.state.clearedActors[name] === true || common.actorDead(ctx.state, name) ||
++                !Number.isInteger(actor.generation) || actor.generation <= 0 || actor.generation >= 2147483647 ||
++                actor.generation !== actor.authorityGeneration || !Number.isInteger(actor.sequence) || actor.sequence <= 0 ||
++                actor.retired !== true || actor.bodyVitality !== 0) return;
++            // Only a current unavailable life needs a refight. This diagnostic
++            // is not a death, and live siblings/earned clears stay untouched.
++            pending[name] = true;
++        });
++    }
++    function recoverRequiredActors() {
++        if (ctx.state.completed || ctx.state.interrupted) return;
++        var pending = ctx.state.requiredActorRecoveries || {};
++        requiredActors().forEach(function(name) {
++            if (pending[name] !== true || ctx.state.clearedActors[name] === true) return;
++            effect("recover-actor/" + name);
++            // The durable outbox now owns the single recovery intent.
++            delete pending[name];
++        });
++    }
+     function music(mask, force) {
+         if (ctx.state.swordMusicMask === mask && !force) return;
+         ctx.state.swordMusicMask = mask;
+@@ -112,6 +142,7 @@
+                     });
+                 }
+                 ctx.state.phase = ctx.state.practiceCleared ? "princes" : "practice";
++                recoverRequiredActors();
+                 effect(legacy ? "restore-legacy-practice" : "restore-princes");
+                 objective("princes");
+                 restoreMusic(true);
+@@ -128,6 +159,7 @@
+     }
+     ctx.on("activity.created", function() {
+         common.initialize(ctx.state);
++        ctx.state.requiredActorRecoveries = {};
+         ctx.state.phase = "loading";
+         ctx.state.banukDefeated = false;
+         ctx.state.banukTerminal = null;
+@@ -156,6 +188,7 @@
+         if (ctx.state.needsRestore && event.id === ctx.state.sceneToRestore) ctx.state.scene = event.id;
+         else {
+             if (!ctx.state.banukDefeated) ctx.state.banukTerminal = null;
++            rememberRequiredActors();
+             common.enterScene(ctx.state, event.id);
+         }
+         ctx.state.needsRestore = false;
+@@ -236,6 +269,7 @@
+             common.recoverRequiredCarry(ctx, event, "sword");
+     });
+     ctx.on("strike.observation.restarted", function() {
++        rememberRequiredActors();
+         common.restartObservations(ctx.state);
+         if (!ctx.state.banukDefeated) ctx.state.banukTerminal = null;
+         ctx.state.needsRestore = true;
+@@ -254,6 +288,7 @@
+         if (!ctx.state.interrupted || ctx.state.completed || event.scene !== MissionCommon.checkpointScene(ctx.state) ||
+             event.epoch !== ctx.state.sceneEpoch + 1) return;
+         if (!MissionCommon.beginCheckpointRetry(ctx.state, event)) return;
++        ctx.state.requiredActorRecoveries = {};
+         // A proposed wipe can still be cancelled by a revive. Retire the old
+         // playing occurrence only when the owned reload/retry commits.
+         music(0);
+@@ -275,7 +310,9 @@
+         // Pending wipes never stopped music; cancellation preserves the exact
+         // same occurrence without appending another presentation command.
+         if (event.checkpointCancelled === true) return;
++        rememberRequiredActors();
+         common.restartObservations(ctx.state);
++        recoverRequiredActors();
+         restoreMusic(true);
+     });
+     ctx.on("mission.countdown.elapsed", function() {
+--- accepted/v2/internal/bap/worlds_grave.go
++++ candidate/v2/internal/bap/worlds_grave.go
+@@ -246,6 +246,9 @@
+ 	if command.Type != "encounter.activate" {
+ 		return nil, fmt.Errorf("unsupported World's Grave command %s", command.Type)
+ 	}
++	if strings.HasPrefix(command.Objective, "recover-actor/") {
++		return worldsGraveRecoverActorCommands(strings.TrimPrefix(command.Objective, "recover-actor/"), state)
++	}
+ 	restoring := strings.HasPrefix(command.Objective, "restore-")
+ 	id := strings.TrimPrefix(command.Objective, "restore-")
+ 	if id == "entry" {
+--- accepted/v2/internal/bap/worlds_grave_population.go
++++ candidate/v2/internal/bap/worlds_grave_population.go
+@@ -100,3 +100,46 @@
+ 	}
+ 	return missionSquadCommands(scene, definition, make([]int16, len(definition.Members)), !retire)
+ }
++
++// Recover only an unavailable required F2 whose old observation proof was lost.
++// The mission outbox owns this one intent; its normal restore keeps the new life.
++// Zero-demand parents, healthy siblings and support cohorts are not restarted.
++func worldsGraveRecoverActorCommands(id string, snapshot map[string]any) ([]storySensorCommand, error) {
++	var selected *worldsGraveFixedActor
++	for i := range worldsGraveFixedActors {
++		actor := &worldsGraveFixedActors[i]
++		if actor.ID == id && (actor.Squad == "sq_m3_thrall_a" || actor.Squad == "sq_m3_push_b_b") {
++			selected = actor
++		}
++	}
++	if selected == nil {
++		return nil, fmt.Errorf("unknown Grave required actor %q", id)
++	}
++	cleared, _ := snapshot["clearedActors"].(map[string]any)
++	if snapshot["completed"] == true || cleared[id] == true {
++		return nil, nil
++	}
++	if snapshot["interrupted"] == true {
++		return nil, errStoryStreamPending
++	}
++	wave, _ := snapshot["defenseWave"].(float64)
++	active := (wave == 1 && (id == "pool-thrall-a" || id == "pool-thrall-b" || id == "pool-thrall-c" || id == "pool-thrall-d")) || (wave == 3 && (id == "late-cleaver-1" || id == "late-cleaver-2"))
++	if snapshot["scene"] != "grave" || snapshot["phase"] != "defend" || snapshot["ghostDeployed"] != true || !active {
++		return nil, nil
++	}
++	batch, err := worldsGraveFixedCommands(11, selected.Squad, snapshot, false)
++	if err != nil {
++		return nil, err
++	}
++	var recovered []storySensorCommand
++	for _, command := range batch {
++		if command.Family == 2 && command.Name == selected.Name {
++			command.Restart, command.ResumeAllocation = true, false
++			recovered = append(recovered, command)
++		}
++	}
++	if len(recovered) != 1 {
++		return nil, fmt.Errorf("required actor recovery resolved %d F2 controllers", len(recovered))
++	}
++	return recovered, nil
++}
+--- accepted/v2/internal/game/worlds_grave_definition.go
++++ candidate/v2/internal/game/worlds_grave_definition.go
+@@ -12,6 +12,7 @@
+ 	return AuthoredStrikeDefinition(Definition{
+ 		Activity: "worlds-grave", Source: AuthoredStrikeScript(worldsGraveSource),
+ 		Commands: []CommandCapability{
++			{Type: "encounter.activate", Names: []string{"recover-actor/pool-thrall-a", "recover-actor/pool-thrall-b", "recover-actor/pool-thrall-c", "recover-actor/pool-thrall-d", "recover-actor/late-cleaver-1", "recover-actor/late-cleaver-2"}},
+ 			{Type: "objective.activate", Names: []string{"wisdom", "kranox", "key", "grave", "console", "defend"}},
+ 			{Type: "encounter.activate", Names: []string{"kranox", "key-earned", "grave-console", "defense-rear", "restore-rear", "defense-1", "defense-2", "defense-3", "grave-entry", "hall-landing", "hall-bridge", "restore-entry", "restore-hall-landing", "restore-hall-bridge", "restore-console", "restore-defense-1", "restore-defense-2", "restore-defense-3", "music/15", "music/31", "music/stop", "checkpoint-reset", "cleanup"}},
+ 			{Type: "encounter.activate", Names: []string{"presentation/landing", "presentation/descent", "presentation/necropolis", "presentation/knight-near", "presentation/grave-route", "presentation/bekenstein", "presentation/key", "presentation/grave", "presentation/deploy", "presentation/finished"}},
+--- accepted/v2/internal/game/scripts/worlds_grave.js
++++ candidate/v2/internal/game/scripts/worlds_grave.js
+@@ -18,6 +18,34 @@
+     };
+     function effect(id) { ctx.emit("encounter.activate", {id:id}); }
+     function objective(id) { ctx.emit("objective.activate", {id:id}); }
++    function requiredActors() {
++        if (ctx.state.scene !== "grave" || ctx.state.phase !== "defend" || !ctx.state.ghostDeployed) return [];
++        return waveActors[(ctx.state.defenseWave || 0) - 1] || [];
++    }
++    function rememberRequiredActors() {
++        if (ctx.state.completed) return;
++        var pending = ctx.state.requiredActorRecoveries || (ctx.state.requiredActorRecoveries = {});
++        requiredActors().forEach(function(name) {
++            var actor = ctx.state.actors[name];
++            if (!actor || ctx.state.clearedActors[name] === true || AuthoredStrikeCommon.actorDead(ctx.state, name) ||
++                !Number.isInteger(actor.generation) || actor.generation <= 0 || actor.generation >= 2147483647 ||
++                actor.generation !== actor.authorityGeneration || !Number.isInteger(actor.sequence) || actor.sequence <= 0 ||
++                actor.retired !== true || actor.bodyVitality !== 0) return;
++            // Only a current unavailable life needs a refight. This diagnostic
++            // is not a death, and live siblings/earned clears stay untouched.
++            pending[name] = true;
++        });
++    }
++    function recoverRequiredActors() {
++        if (ctx.state.completed || ctx.state.interrupted) return;
++        var pending = ctx.state.requiredActorRecoveries || {};
++        requiredActors().forEach(function(name) {
++            if (pending[name] !== true || ctx.state.clearedActors[name] === true) return;
++            effect("recover-actor/" + name);
++            // The durable outbox now owns the single recovery intent.
++            delete pending[name];
++        });
++    }
+     function travelVoice(id) {
+         // Missing fields in an old journal do not earn historical travel VO.
+         if (!ctx.state.travelCues || ctx.state.travelCues[id]) return;
+@@ -39,6 +67,7 @@
+     function beginDefense(number, restoring) {
+         ctx.state.phase = "defend";
+         ctx.state.defenseWave = number;
++        recoverRequiredActors();
+         effect((restoring ? "restore-defense-" : "defense-") + number);
+         if (!restoring && number === 3) AuthoredStrikeCommon.presentation(ctx, "bekenstein");
+         restoreMusic(restoring);
+@@ -105,6 +134,7 @@
+     }
+     ctx.on("activity.created", function() {
+         AuthoredStrikeCommon.initialize(ctx.state);
++        ctx.state.requiredActorRecoveries = {};
+         ctx.state.phase = "loading";
+         ctx.state.clearedActors = {};
+         ctx.state.clearedGroups = {};
+@@ -138,6 +168,9 @@
+         if (ctx.state.needsRestore && event.id === ctx.state.sceneToRestore) ctx.state.scene = event.id;
+         else {
+             if (ctx.state.scene === "circle") resetUnfinishedKey();
++            // A committed crossing uses the existing fresh defense allocation
++            // on return. It does not need an additional old-life recovery.
++            ctx.state.requiredActorRecoveries = {};
+             AuthoredStrikeCommon.enterScene(ctx.state, event.id);
+         }
+         ctx.state.needsRestore = false;
+@@ -238,6 +271,7 @@
+         checkDefense();
+     });
+     ctx.on("strike.observation.restarted", function() {
++        rememberRequiredActors();
+         AuthoredStrikeCommon.restartObservations(ctx.state);
+         resetUnfinishedKey();
+         ctx.state.needsRestore = true;
+@@ -257,6 +291,7 @@
+         if (!ctx.state.interrupted || ctx.state.completed || event.scene !== MissionCommon.checkpointScene(ctx.state) ||
+             event.epoch !== ctx.state.sceneEpoch + 1) return;
+         if (!MissionCommon.beginCheckpointRetry(ctx.state, event)) return;
++        ctx.state.requiredActorRecoveries = {};
+         music(0);
+         effect("checkpoint-reset");
+         AuthoredStrikeCommon.retry(ctx.state);
+@@ -290,8 +325,10 @@
+         MissionCommon.finishCheckpointCancellation(ctx.state, event);
+         ctx.state.interrupted = false;
+         if (event.checkpointCancelled === true) return;
++        rememberRequiredActors();
+         AuthoredStrikeCommon.restartObservations(ctx.state);
+         resetUnfinishedKey();
++        recoverRequiredActors();
+         restoreMusic(true);
+     });
+     ctx.on("mission.countdown.elapsed", function() {
+--- accepted/v2/internal/bap/chamber_night.go
++++ candidate/v2/internal/bap/chamber_night.go
+@@ -347,6 +347,9 @@
+ 	if command.Type != "encounter.activate" {
+ 		return nil, fmt.Errorf("unsupported Chamber of Night command %s", command.Type)
+ 	}
++	if strings.HasPrefix(command.Objective, "recover-actor/") {
++		return chamberNightRecoverActorCommands(strings.TrimPrefix(command.Objective, "recover-actor/"), snapshot)
++	}
+ 	restoring := strings.HasPrefix(command.Objective, "restore-")
+ 	id := strings.TrimPrefix(command.Objective, "restore-")
+ 	if _, exists := chamberNightApproaches[id]; exists {
+--- accepted/v2/internal/bap/chamber_night_population.go
++++ candidate/v2/internal/bap/chamber_night_population.go
+@@ -161,3 +161,43 @@
+ 		}
+ 	}
+ }
++
++// Recover only an unavailable required F2 whose old observation proof was lost.
++// The mission outbox owns this one intent; its normal restore keeps the new life.
++// Zero-demand parents, healthy siblings and support cohorts are not restarted.
++func chamberNightRecoverActorCommands(id string, snapshot map[string]any) ([]storySensorCommand, error) {
++	name := ""
++	for _, witch := range chamberNightWitches {
++		if witch.ID == id {
++			name = witch.Name
++		}
++	}
++	if name == "" {
++		return nil, fmt.Errorf("unknown Chamber required actor %q", id)
++	}
++	cleared, _ := snapshot["clearedActors"].(map[string]any)
++	if snapshot["completed"] == true || cleared[id] == true {
++		return nil, nil
++	}
++	if snapshot["interrupted"] == true {
++		return nil, errStoryStreamPending
++	}
++	if snapshot["scene"] != "grave" || snapshot["phase"] != "kill-witches" || snapshot["ritualReached"] != true || snapshot["witchesCleared"] == true {
++		return nil, nil
++	}
++	batch, err := chamberNightWitchCommands(snapshot, false)
++	if err != nil {
++		return nil, err
++	}
++	var recovered []storySensorCommand
++	for _, command := range batch {
++		if command.Family == 2 && command.Name == name {
++			command.Restart, command.ResumeAllocation = true, false
++			recovered = append(recovered, command)
++		}
++	}
++	if len(recovered) != 1 {
++		return nil, fmt.Errorf("required actor recovery resolved %d F2 controllers", len(recovered))
++	}
++	return recovered, nil
++}
+--- accepted/v2/internal/game/chamber_night_definition.go
++++ candidate/v2/internal/game/chamber_night_definition.go
+@@ -12,6 +12,7 @@
+ 	return AuthoredStrikeDefinition(Definition{
+ 		Activity: "chamber-night", Source: AuthoredStrikeScript(chamberNightSource),
+ 		Commands: []CommandCapability{
++			{Type: "encounter.activate", Names: []string{"recover-actor/witch-a", "recover-actor/witch-b", "recover-actor/witch-c"}},
+ 			{Type: "objective.activate", Names: []string{"cracks", "temple", "gate", "grave", "ritual", "witches", "hive", "shard"}},
+ 			{Type: "encounter.activate", Names: []string{"cracks", "cracks-finished", "gate", "temple-open", "ritual-approach", "witches", "wave-1", "wave-2", "wave-3", "shard", "cleanup", "checkpoint-reset", "recover-telthor", "restore-shard", "restore-witches", "restore-wave-1", "restore-wave-2", "restore-wave-3", "routes-temple", "routes-grave", "temple-gate", "temple-court", "temple-tube", "temple-exit", "grave-cave", "grave-tower", "grave-guard", "restore-temple-gate", "restore-temple-court", "restore-temple-tube", "restore-temple-exit", "restore-grave-cave", "restore-grave-tower", "restore-grave-guard", "music/2", "music/32", "music/stop"}},
+ 			{Type: "cinematic.activate", Names: []string{"chamber-night-gate"}},
+--- accepted/v2/internal/game/scripts/chamber_night.js
++++ candidate/v2/internal/game/scripts/chamber_night.js
+@@ -10,6 +10,35 @@
+     ];
+     function effect(id) { ctx.emit("encounter.activate", {id:id}); }
+     function objective(id) { ctx.emit("objective.activate", {id:id}); }
++    function requiredActors() {
++        if (ctx.state.scene !== "grave" || ctx.state.phase !== "kill-witches" ||
++            !ctx.state.ritualReached || ctx.state.witchesCleared) return [];
++        return witches;
++    }
++    function rememberRequiredActors() {
++        if (ctx.state.completed) return;
++        var pending = ctx.state.requiredActorRecoveries || (ctx.state.requiredActorRecoveries = {});
++        requiredActors().forEach(function(name) {
++            var actor = ctx.state.actors[name];
++            if (!actor || ctx.state.clearedActors[name] === true || common.actorDead(ctx.state, name) ||
++                !Number.isInteger(actor.generation) || actor.generation <= 0 || actor.generation >= 2147483647 ||
++                actor.generation !== actor.authorityGeneration || !Number.isInteger(actor.sequence) || actor.sequence <= 0 ||
++                actor.retired !== true || actor.bodyVitality !== 0) return;
++            // Only a current unavailable life needs a refight. This diagnostic
++            // is not a death, and live siblings/earned clears stay untouched.
++            pending[name] = true;
++        });
++    }
++    function recoverRequiredActors() {
++        if (ctx.state.completed || ctx.state.interrupted) return;
++        var pending = ctx.state.requiredActorRecoveries || {};
++        requiredActors().forEach(function(name) {
++            if (pending[name] !== true || ctx.state.clearedActors[name] === true) return;
++            effect("recover-actor/" + name);
++            // The durable outbox now owns the single recovery intent.
++            delete pending[name];
++        });
++    }
+     function cracksDone() { return ctx.state.cracks["crack-a"] && ctx.state.cracks["crack-b"]; }
+     function travelVoice(id) {
+         // Missing journal fields do not earn historical finite travel speech.
+@@ -122,6 +151,7 @@
+             }
+             else if (ctx.state.ritualReached) {
+                 ctx.state.phase = "kill-witches";
++                recoverRequiredActors();
+                 effect("restore-witches");
+                 objective("witches");
+             } else {
+@@ -137,6 +167,7 @@
+     }
+     ctx.on("activity.created", function() {
+         common.initialize(ctx.state);
++        ctx.state.requiredActorRecoveries = {};
+         ctx.state.phase = "loading";
+         ctx.state.travelCues = {};
+         ctx.state.approachStages = {};
+@@ -169,6 +200,7 @@
+         if (ctx.state.needsRestore && event.id === ctx.state.sceneToRestore) ctx.state.scene = event.id;
+         else {
+             if (!ctx.state.telthorDefeated) ctx.state.telthorTerminal = null;
++            rememberRequiredActors();
+             common.enterScene(ctx.state, event.id);
+         }
+         ctx.state.needsRestore = false;
+@@ -278,6 +310,7 @@
+             delete ctx.state.clearedGroups.telthor;
+             delete ctx.state.squads.telthor;
+         }
++        rememberRequiredActors();
+         common.restartObservations(ctx.state);
+         if (!ctx.state.telthorDefeated) ctx.state.telthorTerminal = null;
+         ctx.state.needsRestore = true;
+@@ -296,6 +329,7 @@
+         if (!ctx.state.interrupted || ctx.state.completed || event.scene !== MissionCommon.checkpointScene(ctx.state) ||
+             event.epoch !== ctx.state.sceneEpoch + 1) return;
+         if (!MissionCommon.beginCheckpointRetry(ctx.state, event)) return;
++        ctx.state.requiredActorRecoveries = {};
+         music(0);
+         effect("checkpoint-reset");
+         common.retry(ctx.state);
+@@ -328,8 +362,10 @@
+         MissionCommon.finishCheckpointCancellation(ctx.state, event);
+         ctx.state.interrupted = false;
+         if (event.checkpointCancelled === true) return;
++        rememberRequiredActors();
+         common.restartObservations(ctx.state);
+         if (!ctx.state.telthorDefeated) ctx.state.telthorTerminal = null;
++        recoverRequiredActors();
+         restoreMusic(true);
+     });
+     ctx.on("mission.countdown.elapsed", function() {
+--- accepted/v2/internal/bap/shrine_oryx.go
++++ candidate/v2/internal/bap/shrine_oryx.go
+@@ -258,6 +258,9 @@
+ 	if command.Type != "encounter.activate" {
+ 		return nil, fmt.Errorf("unsupported Shrine of Oryx command %s", command.Type)
+ 	}
++	if strings.HasPrefix(command.Objective, "recover-actor/") {
++		return shrineOryxRecoverActorCommands(strings.TrimPrefix(command.Objective, "recover-actor/"), snapshot)
++	}
+ 	if commands, handled := shrineOryxMusicCommands(command.Objective, snapshot); handled {
+ 		return commands, nil
+ 	}
+--- accepted/v2/internal/bap/shrine_oryx_population.go
++++ candidate/v2/internal/bap/shrine_oryx_population.go
+@@ -91,3 +91,38 @@
+ 	}
+ 	return commands, nil
+ }
++
++// Recover only an unavailable required F2 whose old observation proof was lost.
++// The mission outbox owns this one intent; its normal restore keeps the new life.
++// Zero-demand parents, healthy siblings and support cohorts are not restarted.
++func shrineOryxRecoverActorCommands(id string, snapshot map[string]any) ([]storySensorCommand, error) {
++	if id != "frigoris" && id != "sardok" {
++		return nil, fmt.Errorf("unknown Shrine required actor %q", id)
++	}
++	cleared, _ := snapshot["clearedActors"].(map[string]any)
++	if snapshot["completed"] == true || cleared[id] == true {
++		return nil, nil
++	}
++	if snapshot["interrupted"] == true {
++		return nil, errStoryStreamPending
++	}
++	active := id == "frigoris" && snapshot["scene"] == "gatehouse" && snapshot["phase"] == "assassinate-baron" && snapshot["frigorisDefeated"] != true || id == "sardok" && snapshot["scene"] == "shrine" && snapshot["phase"] == "kill-sardok" && snapshot["ghostDeployed"] == true && snapshot["sardokDefeated"] != true
++	if !active {
++		return nil, nil
++	}
++	batch, err := shrineOryxFixed(id, false)
++	if err != nil {
++		return nil, err
++	}
++	var recovered []storySensorCommand
++	for _, command := range batch {
++		if command.Family == 2 {
++			command.Restart, command.ResumeAllocation = true, false
++			recovered = append(recovered, command)
++		}
++	}
++	if len(recovered) != 1 {
++		return nil, fmt.Errorf("required actor recovery resolved %d F2 controllers", len(recovered))
++	}
++	return recovered, nil
++}
+--- accepted/v2/internal/game/shrine_oryx_definition.go
++++ candidate/v2/internal/game/shrine_oryx_definition.go
+@@ -12,6 +12,7 @@
+ 	return AuthoredStrikeDefinition(Definition{
+ 		Activity: "shrine-oryx", Source: AuthoredStrikeScript(shrineOryxSource),
+ 		Commands: []CommandCapability{
++			{Type: "encounter.activate", Names: []string{"recover-actor/frigoris", "recover-actor/sardok"}},
+ 			{Type: "objective.activate", Names: []string{"hellmouth", "baron", "wisdom", "shrine", "hive", "ghost", "sardok", "core"}},
+ 			{Type: "encounter.activate", Names: []string{"baron", "baron-retired", "wisdom", "shrine-approach", "chamber", "ghost", "sardok", "reinforcements-1", "reinforcements-2", "core"}},
+ 			{Type: "encounter.activate", Names: []string{"presentation/baron", "presentation/shrine", "presentation/ghost", "presentation/deploy", "presentation/core", "presentation/finished"}},
+--- accepted/v2/internal/game/scripts/shrine_oryx.js
++++ candidate/v2/internal/game/scripts/shrine_oryx.js
+@@ -10,6 +10,37 @@
+     ];
+     function effect(id) { ctx.emit("encounter.activate", {id:id}); }
+     function objective(id) { ctx.emit("objective.activate", {id:id}); }
++    function requiredActors() {
++        if (ctx.state.scene === "gatehouse" && ctx.state.phase === "assassinate-baron" && !ctx.state.frigorisDefeated)
++            return ["frigoris"];
++        if (ctx.state.scene === "shrine" && ctx.state.phase === "kill-sardok" && ctx.state.ghostDeployed && !ctx.state.sardokDefeated)
++            return ["sardok"];
++        return [];
++    }
++    function rememberRequiredActors() {
++        if (ctx.state.completed) return;
++        var pending = ctx.state.requiredActorRecoveries || (ctx.state.requiredActorRecoveries = {});
++        requiredActors().forEach(function(name) {
++            var actor = ctx.state.actors[name];
++            if (!actor || ctx.state.clearedActors[name] === true || common.actorDead(ctx.state, name) ||
++                !Number.isInteger(actor.generation) || actor.generation <= 0 || actor.generation >= 2147483647 ||
++                actor.generation !== actor.authorityGeneration || !Number.isInteger(actor.sequence) || actor.sequence <= 0 ||
++                actor.retired !== true || actor.bodyVitality !== 0) return;
++            // Only a current unavailable life needs a refight. This diagnostic
++            // is not a death, and live siblings/earned clears stay untouched.
++            pending[name] = true;
++        });
++    }
++    function recoverRequiredActors() {
++        if (ctx.state.completed || ctx.state.interrupted) return;
++        var pending = ctx.state.requiredActorRecoveries || {};
++        requiredActors().forEach(function(name) {
++            if (pending[name] !== true || ctx.state.clearedActors[name] === true) return;
++            effect("recover-actor/" + name);
++            // The durable outbox now owns the single recovery intent.
++            delete pending[name];
++        });
++    }
+     var approaches = {
+         "gate-entry": ["sq_entry_trooper_a"],
+         "gate-ledge": ["sq_ledge_dreg_a", "sq_ledge_vandal_a"],
+@@ -61,6 +92,7 @@
+         if (!ctx.state.frigorisDefeated) {
+             if (ctx.state.scene === "gatehouse") {
+                 ctx.state.phase = "assassinate-baron";
++                recoverRequiredActors();
+                 activate("baron", restoring);
+                 objective("baron");
+             } else {
+@@ -92,6 +124,7 @@
+             restoreMusic(restoring);
+         } else if (!ctx.state.sardokDefeated) {
+             ctx.state.phase = "kill-sardok";
++            recoverRequiredActors();
+             activate("sardok", restoring);
+             objective("sardok");
+             restoreMusic(restoring);
+@@ -103,6 +136,7 @@
+     }
+     ctx.on("activity.created", function() {
+         common.initialize(ctx.state);
++        ctx.state.requiredActorRecoveries = {};
+         ctx.state.phase = "loading";
+         ctx.state.arrivalPresentationPending = true;
+         ctx.state.introPresentationActive = false;
+@@ -141,7 +175,10 @@
+             ctx.state.introPresentationActive = false;
+         }
+         if (ctx.state.needsRestore && event.id === ctx.state.sceneToRestore) ctx.state.scene = event.id;
+-        else common.enterScene(ctx.state, event.id);
++        else {
++            rememberRequiredActors();
++            common.enterScene(ctx.state, event.id);
++        }
+         ctx.state.needsRestore = false;
+         ctx.state.sceneToRestore = "";
+         ctx.state.coreLive = null;
+@@ -333,6 +370,7 @@
+         if (common.accept(ctx.state, event)) ctx.state.pendingCoreTerminal = null;
+     });
+     ctx.on("strike.observation.restarted", function() {
++        rememberRequiredActors();
+         common.restartObservations(ctx.state);
+         ctx.state.coreLive = null;
+         ctx.state.coreRemovalObserved = false;
+@@ -353,6 +391,7 @@
+         if (!ctx.state.interrupted || ctx.state.completed || event.scene !== MissionCommon.checkpointScene(ctx.state) ||
+             event.epoch !== ctx.state.sceneEpoch + 1) return;
+         if (!MissionCommon.beginCheckpointRetry(ctx.state, event)) return;
++        ctx.state.requiredActorRecoveries = {};
+         music(0);
+         effect("checkpoint-reset");
+         common.retry(ctx.state);
+@@ -388,10 +427,12 @@
+         MissionCommon.finishCheckpointCancellation(ctx.state, event);
+         ctx.state.interrupted = false;
+         if (event.checkpointCancelled === true) return;
++        rememberRequiredActors();
+         common.restartObservations(ctx.state);
+         ctx.state.coreLive = null;
+         ctx.state.coreRemovalObserved = false;
+         ctx.state.pendingCoreTerminal = null;
++        recoverRequiredActors();
+         restoreMusic(true);
+     });
+     ctx.on("mission.countdown.elapsed", function() {

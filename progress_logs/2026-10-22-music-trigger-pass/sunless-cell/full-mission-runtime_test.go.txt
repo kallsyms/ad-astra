@@ -1,0 +1,102 @@
+package bap
+
+import (
+	"encoding/json"
+	"fmt"
+	"strings"
+	"testing"
+)
+
+// Admitted contract events exercise the registered mission and production
+// effects. They are not retail packet replay; step time is not video time.
+func TestSunlessCellMusicFullMissionRuntime(t *testing.T) {
+	trial := newEarnedCheckpointTrial(t, sunlessCellDefinition(), sunlessCellSpec())
+	var emissions, steps []map[string]any
+	projected := 0
+	record := func(label string) {
+		t.Helper()
+		snapshot := trial.runtime.Snapshot()
+		expected := map[string]string{"second-battery": "defense", "defense-four": "travel", "enter-crypts": "cell_intro", "descended-owned": "darkblade", "darkblade-terminal": "mission_complete", "results": "postgame"}
+		if phase, exists := expected[label]; exists && snapshot.State["phase"] != phase {
+			t.Fatal("unchanged earned gameplay route failed", label, phase, snapshot.State["phase"])
+		}
+		steps = append(steps, map[string]any{"id": label, "scene": snapshot.State["scene"], "phase": snapshot.State["phase"]})
+		for _, command := range snapshot.Pending[projected:] {
+			if command.Type != "objective.activate" && command.Type != "encounter.activate" || strings.HasPrefix(command.Objective, "strike.") {
+				continue
+			}
+			commands, err := trial.spec.Effects(command, snapshot.State)
+			if err != nil {
+				t.Fatal(label, err)
+			}
+			for _, command := range commands {
+				if command.Family != 5 {
+					continue
+				}
+				state, ok := command.State.(SequenceSensorState)
+				if !ok {
+					t.Fatalf("F5 %s has state %T", command.Name, command.State)
+				}
+				key, err := command.sensorKey("sunless-cell")
+				if err != nil {
+					t.Fatal(err)
+				}
+				emissions = append(emissions, map[string]any{
+					"controller_name": command.Name, "controller_key": fmt.Sprintf("%08x:5:%d", key.Key, key.Index),
+					"scene": snapshot.State["scene"], "marker": state.Marker, "arguments": state.Arguments,
+					"source": label, "step_index": trial.serial, "time_us": trial.serial * 1_000_000,
+					"clock_kind": "synthetic_contract_step_not_retail_time",
+				})
+			}
+		}
+		projected = len(snapshot.Pending)
+	}
+	send := func(label, kind string, values map[string]any) {
+		t.Helper()
+		trial.send(kind, values)
+		record(label)
+	}
+	scene := func(name string) { send("enter-"+name, "strike.scene.ready", map[string]any{"id": name}) }
+	trigger := func(label, name string) { send(label, "strike.trigger", map[string]any{"name": name}) }
+	clear := func(label string, names ...string) { trial.clear(names...); record(label) }
+	rune := func(label, name string) {
+		send(label, "strike.object", map[string]any{"name": name, "generation": 3, "authorityGeneration": 3,
+			"authorityInteractionRevision": 1, "authorityInteractionActive": false, "interactionRevision": 1, "interactionActive": true})
+	}
+	record("ready")
+	scene("mausoleum")
+	trigger("crypts-before-route", "crypts-entry")
+	scene("founts")
+	clear("founts-wizards", "sq_wizard1", "sq_wizard2", "sq_anchor_wizard")
+	scene("asylum")
+	rune("first-battery", "rune_left")
+	rune("duplicate-battery", "rune_left")
+	rune("second-battery", "rune_right")
+	clear("defense-one", "sq_terrace_left", "sq_terrace_right")
+	clear("defense-two", "sq_suppress_left", "sq_suppress_right")
+	clear("defense-three", "sq_stormers_weak", "sq_stormers_strong")
+	clear("defense-four", "sq_door_bouncer", "sq_door_enforcer", "sq_door_guardian")
+	scene("crypts")
+	send("crypts-old-epoch", "strike.trigger", map[string]any{"name": "crypts-entry", "epoch": -1})
+	trigger("crypts-owned-entry", "crypts-entry")
+	trigger("crypts-duplicate-entry", "crypts-entry")
+	trigger("bridge-owned", "bridge")
+	trigger("bridge-duplicate", "bridge")
+	trigger("descended-owned", "descended")
+	send("darkblade-low-health", "strike.actor", map[string]any{"name": "darkblade", "generation": 4, "authorityGeneration": 4, "bodyVitality": 2, "retired": false})
+	trial.killFixed(24, "darkblade")
+	record("darkblade-terminal")
+	send("results", "mission.countdown.elapsed", nil)
+	if phase := trial.runtime.Snapshot().State["phase"]; phase != "postgame" {
+		t.Fatal("full registered flow did not reach Results", phase)
+	}
+	result := map[string]any{"schema_version": 1, "runtime_kind": "offline_contract_driver",
+		"presentation_emissions": emissions, "steps": steps, "checks": []string{"both Runes earned defense", "four defense groups earned travel", "route earned Crypts", "pit descent earned Darkblade", "qualified boss terminal earned completion", "countdown earned Results"},
+		"limits": []string{"Admitted contract events, not retail replay or native gameplay", "Production effects, not audible playback", "Step clock has no registration to source video", "Speech, exact audible playlist selection and native playback outside music-only trusted coverage"}}
+	data, err := json.Marshal(result)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("D1_MUSIC_RUNTIME_JSON=%s", data)
+	t.Logf("%d real-runtime F5 emissions across %d steps", len(emissions), len(steps))
+}

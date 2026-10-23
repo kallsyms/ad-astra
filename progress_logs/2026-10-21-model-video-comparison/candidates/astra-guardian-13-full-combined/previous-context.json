@@ -1,0 +1,224 @@
+{
+  "evidence_status": "Previous chunk model output, not independently verified ground truth. Re-evaluate inferred map IDs and causal explanations against current imagery.",
+  "last_location": {
+    "time_seconds": 1309,
+    "region": "Tower Hangar, Amanda Holliday's workstation; inferred while vendor interface is open",
+    "map_bubble": null,
+    "visible_landmarks": [
+      "Last world view at 1303: workstation reached from the broad metal stairs",
+      "Large orange display beside Amanda Holliday",
+      "Industrial framing and mesh structures around the raised work area",
+      "At 1309: Amanda's A Titan Rises ship-reward interface obscures the world"
+    ],
+    "player_xyz": null,
+    "uncertainty": [
+      "The latest physical location observation is 1303.",
+      "The ship reward is offered but not visibly claimed.",
+      "No Tower map identifier or registered player transform is supplied."
+    ]
+  },
+  "recent_events": [
+    {
+      "id": "e28",
+      "start_seconds": 1290,
+      "end_seconds": 1292,
+      "kind": "movement",
+      "description": "The Guardian continues along the slanted structural wall, passes stacked crates and turns right toward a brighter corridor. A navigation diamond is visible ahead or to the right as the camera turns.",
+      "evidence_frames": [
+        1290,
+        1291,
+        1292
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The diamond is a screen-space navigation cue, not a measured destination coordinate."
+      ]
+    },
+    {
+      "id": "e29",
+      "start_seconds": 1293,
+      "end_seconds": 1295,
+      "kind": "environment",
+      "description": "The Guardian descends between tall padded-looking wall panels into the industrial interior. The Tower Hangar location title appears, followed by The Last City, Earth, as the player reaches the lower landing and turns left.",
+      "evidence_frames": [
+        1293,
+        1294,
+        1295
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The location-title timing does not establish the exact native region boundary or trigger entry time."
+      ]
+    },
+    {
+      "id": "e30",
+      "start_seconds": 1296,
+      "end_seconds": 1300,
+      "kind": "movement",
+      "description": "The Guardian moves through the hangar past mesh barriers and suspended machinery, crosses toward a broad metal staircase beneath hanging red conduits, and begins climbing it.",
+      "evidence_frames": [
+        1296,
+        1297,
+        1298,
+        1299,
+        1300
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The supplied Cosmodrome hangar geometry is not registered to this Tower interior."
+      ]
+    },
+    {
+      "id": "e31",
+      "start_seconds": 1301,
+      "end_seconds": 1302,
+      "kind": "movement",
+      "description": "At the top of the stairs, the Guardian runs toward a workstation with a large orange display and the Amanda Holliday, Shipwright label.",
+      "evidence_frames": [
+        1301,
+        1302
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e32",
+      "start_seconds": 1303,
+      "end_seconds": 1303,
+      "kind": "interaction",
+      "description": "The Guardian reaches Amanda Holliday's workstation and the world view darkens immediately before the vendor interface loads, supporting initiation of an interaction.",
+      "evidence_frames": [
+        1302,
+        1303,
+        1304
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The interaction input and any prompt at its exact moment are not readable."
+      ]
+    },
+    {
+      "id": "e33",
+      "start_seconds": 1304,
+      "end_seconds": 1306,
+      "kind": "loading",
+      "description": "A pale vendor loading screen and spinner replace the world. Amanda Holliday's portrait appears at 1306 as an orange panel begins loading.",
+      "evidence_frames": [
+        1304,
+        1305,
+        1306
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "This is a vendor-interface transition, with no demonstrated physical relocation."
+      ]
+    },
+    {
+      "id": "e34",
+      "start_seconds": 1307,
+      "end_seconds": 1307,
+      "kind": "objective",
+      "description": "Amanda's interface displays Quest Complete above Retrieve Your Ship and offers Claim Your Ship with a ship reward icon.",
+      "evidence_frames": [
+        1307
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The completion banner does not establish that the displayed ship reward has been claimed."
+      ]
+    },
+    {
+      "id": "e35",
+      "start_seconds": 1308,
+      "end_seconds": 1309,
+      "kind": "menu",
+      "description": "The heading settles to A Titan Rises while Retrieve Your Ship and Claim Your Ship remain visible. Displayed vendor text describes the ship as resilient but its warp drive as damaged. No reward selection or acquisition notification is shown before coverage ends.",
+      "evidence_frames": [
+        1308,
+        1309
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The displayed text does not establish audible dialogue.",
+        "The 1310 frame is unavailable, so subsequent claiming or quest progression is unseen."
+      ]
+    }
+  ],
+  "recent_movement": [
+    {
+      "start_seconds": 1293,
+      "end_seconds": 1295,
+      "description": "The Guardian descends the short flight between tall wall panels, reaches the mesh-barrier landing and turns left. The Tower Hangar location title appears during the descent.",
+      "region": "Tower Hangar entrance",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        1293,
+        1294,
+        1295
+      ],
+      "uncertainty": [
+        "HUD-title presentation cannot locate the exact region sensor.",
+        "Tower Hangar is not assigned to the supplied mission's map 13."
+      ]
+    },
+    {
+      "start_seconds": 1296,
+      "end_seconds": 1302,
+      "description": "The route crosses the industrial hangar toward the broad staircase beneath red conduits, climbs to the raised work area and approaches Amanda Holliday beside the large orange display.",
+      "region": "Tower Hangar, route to Amanda Holliday's workstation",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        1296,
+        1297,
+        1298,
+        1299,
+        1300,
+        1301,
+        1302
+      ],
+      "uncertainty": [
+        "No supplied Tower feature or controller identifier can be justified for this route."
+      ]
+    },
+    {
+      "start_seconds": 1303,
+      "end_seconds": 1309,
+      "description": "The last world view is at Amanda Holliday's workstation. Her loading and reward interfaces then obscure the world; continued presence at the workstation is inferred.",
+      "region": "Tower Hangar, Amanda Holliday's workstation",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        1302,
+        1303,
+        1304,
+        1306,
+        1307,
+        1309
+      ],
+      "uncertainty": [
+        "The portrait and reward interface do not provide a world pose."
+      ]
+    }
+  ],
+  "unresolved": [
+    "Tower geometry and vendor controllers are absent from the justified associations. Similar words such as hangar or ship do not support assigning this route to the Cosmodrome mission atlas.",
+    "The inspected G101/tv_hangar2 is map 13, source tag 80cb915b, volume key 3c2f5ed5:58:87. Its associated pt_hangar2 controller is player_trigger family 29, key 3c2f5ed5, index 54, config 80cb86a2, object 80cb8684, placed tag 80cb8689, phase 811c9dc5, scope state_hash 194d9275/map 13/state_index 0. It is not linked to the Tower Hangar title or traversal.",
+    "The inspected G137/o_ship is object family 4, key 062dd95d, index 2, source/config 80cb86b8, object 80cb8685, placed tag 80cb868f, template 80cb8c7b, map 13, phase 811c9dc5, scope state_hash 194d9275/map 13/state_index 0. It is not identified with the sky craft or Amanda's offered ship.",
+    "The carried outro candidate 992bb471:6:29 was checked: cinematic family 6, key 992bb471, index 29, config 80cb8704, object 80cb8701, placed tag 80cb8702, phase 439d9d22, scope state_hash 439d9d22/map 13/state_index 1, placement map -1 unresolved. Nothing in these frames binds it to a vendor fade or Tower transition.",
+    "The exact acceptance times and prerequisites for Legend of the Titan, Variations on a Theme and Vanguard Elite remain unresolved. Their presence and later notifications establish displayed state, not transaction timing.",
+    "Whether Flashbang Grenade was selected at 1219 is unresolved.",
+    "The native distinction between item-specific equip predicates and broader equipment-change predicates cannot be inferred from this single successful progression.",
+    "Arrival, interaction, quest completion, reward availability and reward claiming may be separate conditions at Amanda. Only the completion/reward panel is visible by the end of coverage."
+  ]
+}

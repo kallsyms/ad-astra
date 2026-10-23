@@ -1,0 +1,147 @@
+{
+  "format_version": 1,
+  "activity": {
+    "ordinary_node": 300,
+    "catalog": "will-of-crota",
+    "scenario": "80cb8120",
+    "activity_hash": "fbfdf053"
+  },
+  "production_files": [
+    "v2/internal/game/scripts/will_of_crota.js",
+    "v2/internal/bap/will_of_crota.go"
+  ],
+  "test_files": [
+    "v2/internal/bap/will_of_crota_audio_presentation_test.go",
+    "v2/internal/bap/testdata/strike-audio/will-of-crota.json"
+  ],
+  "remote_workspace": "a3950x:/tmp/d1-strike-audio-repair-20261022-will-of-crota",
+  "commands": {
+    "before": [
+      "go",
+      "test",
+      "-json",
+      "./v2/internal/game",
+      "./v2/internal/bap",
+      "-run",
+      "TestWillAudio",
+      "-count=1",
+      "-v"
+    ],
+    "after": [
+      "go",
+      "test",
+      "-json",
+      "./v2/internal/game",
+      "./v2/internal/bap",
+      "-run",
+      "TestWill|TestOrdinaryStrikeArrivals|TestAuthoredStrike.*Trigger",
+      "-count=1",
+      "-v"
+    ],
+    "evaluate": [
+      "python3",
+      "tools/encounter_audio_evidence.py",
+      "evaluate",
+      "--ledger",
+      "audio-ledger-v2.json.gz",
+      "--candidate",
+      "runtime-{before,after}.json",
+      "--coverage",
+      "trusted-controller-coverage.json",
+      "--out",
+      "audio-feedback-v2-{before,after}.json.gz"
+    ]
+  },
+  "test_results": {
+    "before": {
+      "tests_and_subcases": {
+        "fail": 2,
+        "pass": 1
+      },
+      "packages": [
+        {
+          "package": "github.com/kallsyms/ad-astra/v2/internal/game",
+          "action": "pass"
+        },
+        {
+          "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+          "action": "fail"
+        }
+      ]
+    },
+    "after": {
+      "tests_and_subcases": {
+        "pass": 70
+      },
+      "packages": [
+        {
+          "package": "github.com/kallsyms/ad-astra/v2/internal/game",
+          "action": "pass"
+        },
+        {
+          "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+          "action": "pass"
+        }
+      ]
+    }
+  },
+  "runtime_kind": "offline_contract_driver",
+  "actual_controller_emission_counts": {
+    "before": 3,
+    "after": 3
+  },
+  "causal_check_runtime_results": {
+    "before": [
+      {
+        "actual_count": 0,
+        "id": "boss-not-at-door",
+        "passed": true
+      },
+      {
+        "actual_count": 0,
+        "id": "boss-at-first-reveal",
+        "passed": false
+      },
+      {
+        "actual_count": 1,
+        "id": "no-new-boss-cue-at-final-entry",
+        "passed": false
+      }
+    ],
+    "after": [
+      {
+        "actual_count": 0,
+        "id": "boss-not-at-door",
+        "passed": true
+      },
+      {
+        "actual_count": 1,
+        "id": "boss-at-first-reveal",
+        "passed": true
+      },
+      {
+        "actual_count": 0,
+        "id": "no-new-boss-cue-at-final-entry",
+        "passed": true
+      }
+    ]
+  },
+  "audio_feedback_counts": {
+    "before": {
+      "not_scored_identity_unresolved": 327,
+      "possible_binding_emitted_unresolved_action_role": 3
+    },
+    "after": {
+      "not_scored_identity_unresolved": 327,
+      "possible_binding_emitted_unresolved_action_role": 3
+    }
+  },
+  "limits": [
+    "No original retail F5/native playback, no independent clock alignment.",
+    "Native callback from existing boss controller to first-appearance volume unrecovered; concrete authored first-appearance trigger is explicit reconstruction corroborated by video order.",
+    "Secondary source is pre-TTK; only independently installed Eris waveform and matching original-route appearance corroborate this invariant. No Ghost performance, balance, wave or choreography transfer.",
+    "Same3 cue bindings before/after; sound evaluator presence unchanged. Runtime causal checks are declared observations, copied by evaluator rather than independently verified by it.",
+    "Music eligibility/state/argument masks and native speech-queue defaults remain unresolved.",
+    "Shared source scenario aliases retain launch/retry identity; no alternate/remastered/quest policy is introduced."
+  ]
+}

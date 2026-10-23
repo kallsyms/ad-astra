@@ -1,0 +1,81 @@
+package bap
+
+// Export-only identical intake/candidate/removal driver. Recording timestamps
+// are deliberately absent from these semantic/native constructed inputs.
+import (
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"testing"
+	"testing/synctest"
+	"time"
+)
+
+func TestRulingHouseAVExport(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		a := newRulingHouseAVTrial(t)
+		var stages []map[string]any
+		record := func(label string) {
+			a.trial.Refresh(t, 1)
+			a.admit()
+			state := a.trial.activity.game.Snapshot().State
+			stages = append(stages, map[string]any{"label": label, "phase": state["phase"], "scene": state["scene"], "driver_seconds": time.Since(a.trial.origin).Seconds()})
+		}
+		record("fresh_playing")
+		a.nativeTrigger(StorySensorKey{rulingHouseGrottos, 29, 27})
+		record("road_mid")
+		a.nativeTrigger(StorySensorKey{rulingHouseGrottos, 29, 28})
+		record("entrance")
+		a.nativeTrigger(StorySensorKey{rulingHouseMission, 29, 40})
+		record("servitor_a")
+		a.nativeClear(StorySensorKey{rulingHouseGrottos, 1, 9})
+		record("servitor_a_clear")
+		a.scene("refinery", 152)
+		record("refinery_entry")
+		a.nativeTrigger(StorySensorKey{rulingHouseRefinery, 29, 18})
+		record("refinery_faction")
+		a.nativeTrigger(StorySensorKey{rulingHouseRefinery, 29, 15})
+		record("refinery_approach")
+		a.nativeClear(StorySensorKey{rulingHouseRefinery, 1, 8})
+		record("servitor_b_clear")
+		s := a.trial.sessions[1]
+		// Candidate occurrence follows real scene entry plus earned clear. The
+		// intake has no monitor policy and cannot borrow this authored echo.
+		r := dreadAVNativeMonitorRequest(t, s, StorySensorKey{rulingHouseMission, 28, 48}, s.restorationWire().sensorEpoch,
+			PlayerMonitorSense{AnyMatched: true, AllMatched: true, MatchedCount: 1, Unknown08: 4})
+		dreadAVInput(t, a.trial, r, true)
+		record("refinery_exit")
+		a.scene("rocketyard", 160)
+		record("rocketyard")
+		a.scene("kings-watch", 32)
+		record("kings_entry")
+		for _, index := range []int{44, 45, 46, 47, 49} {
+			a.nativeTrigger(StorySensorKey{rulingHouseCommand, 29, index})
+			record(fmt.Sprintf("kings_source_%d", index))
+		}
+		a.nativeTrigger(StorySensorKey{rulingHouseMission, 29, 47})
+		record("barons")
+		for _, index := range []int{13, 15, 17} {
+			a.nativeClear(StorySensorKey{rulingHouseCommand, 1, index})
+			record(fmt.Sprintf("baron_%d_clear", index))
+		}
+		a.send("mission.countdown.elapsed", nil)
+		record("script_postgame")
+		if a.trial.activity.game.Snapshot().State["phase"] != "postgame" {
+			t.Fatal("driver did not reach postgame")
+		}
+		var emissions []map[string]any
+		for _, row := range a.trial.Observations() {
+			emissions = append(emissions, map[string]any{"controller_key": fmt.Sprintf("%08x:%d:%d", row.Key.Key, row.Key.Variant, row.Key.Index), "marker": row.State.Marker, "arguments": row.State.Arguments, "start_tick": row.State.StartTick, "driver_seconds": row.At.Seconds(), "refresh": row.Refresh, "runtime_role": row.Role, "source": "registered VM/projector and successful selected writer"})
+		}
+		var population []map[string]any
+		for _, row := range a.trial.PopulationObservations() {
+			population = append(population, map[string]any{"controller_key": fmt.Sprintf("%08x:%d:%d", row.Key.Key, row.Key.Variant, row.Key.Index), "header": row.Header, "driver_seconds": row.At.Seconds(), "refresh": row.Refresh, "bits": row.Record.Bits, "hex": hex.EncodeToString(row.Record.Data)})
+		}
+		blob, err := json.Marshal(map[string]any{"format_version": 1, "runtime_kind": "registered_mission_vm_projector_selected_writer_offline", "presentation_emissions": emissions, "population_emissions": population, "stages": stages, "snapshot": a.trial.activity.game.Snapshot().State, "clock": "synthetic driver seconds; unregistered to recording or original packet clocks", "limits": []string{"Declared semantic route with constructed source-bound F29/F28 and actual admitted F1 quota ingress; no original213 input replay.", "Service preparation/world-level/start clock are explicit test premises; no RPCS3 or physical polygon traversal.", "Completion projection is real; export's countdown call records script postgame while permanent whole-route test additionally serves Results.", "Successful writer presence does not prove native audible playback, full finite clip delivery or timing."}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Log("RULING_HOUSE_AV_RUNTIME " + string(blob))
+	})
+}

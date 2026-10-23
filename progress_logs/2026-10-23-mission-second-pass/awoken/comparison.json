@@ -1,0 +1,32 @@
+{
+  "production_delta": false,
+  "test_delta": false,
+  "note_delta": false,
+  "source_files": 3820,
+  "before_equals_after": true,
+  "final_equals_seed": true,
+  "top_level_passes": 18,
+  "total_passes": 27,
+  "failures": [],
+  "registered_handoff_marker": [
+    "AWOKEN_AV_HANDOFF first_retirement_retained=true frozen_load_retry=true independent_second_admission=true actual_second_playing=1 result_after_second_retirement=true"
+  ],
+  "frozen_handoff_marker_equals": true,
+  "readmission_passes": [
+    "TestMissionCinematicReadmissionThroughRepeatedC03/single-film",
+    "TestMissionCinematicReadmissionThroughRepeatedC03/two-film-successor",
+    "TestMissionCinematicReadmissionThroughRepeatedC03",
+    "TestMissionCinematicReadmissionFailedWriterRetries",
+    "TestMissionCinematicReadmissionRejectsUnqualifiedState/foreign-current",
+    "TestMissionCinematicReadmissionRejectsUnqualifiedState/foreign-player-ordinal",
+    "TestMissionCinematicReadmissionRejectsUnqualifiedState/mismatched-retained-movie",
+    "TestMissionCinematicReadmissionRejectsUnqualifiedState",
+    "TestMissionCinematicReadmissionAfterRetirementDoesNotReplay",
+    "TestMissionCinematicReadmissionPendingAckSurvivesReplacement"
+  ],
+  "limits": [
+    "Frozen marker represents actual tested successful-write handoff invariants, not complete deterministic raw packet output.",
+    "Repeated-C03 tests establish retained typed state/manager acknowledgement, not native film playhead continuity.",
+    "No new soundtrack decode, fingerprint, acoustic review or gameplay trial."
+  ]
+}

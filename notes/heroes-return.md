@@ -6,7 +6,10 @@ hash `55173a82`, category `4d78882e`, selector
 Its earned9053 completion, all twelve worshippers and three Progeny, and once
 4000XP/history54/owned39142 remain preserved by the
 [reward review](../captures/ps3/analysis/20261014-black-garden-native-completion/independent-root-reward-review.json).
-The ending is still pending.
+The later [native ending review](../captures/ps3/analysis/20261014-black-garden-native-completion/ending203/independent-ending-native-review.json)
+confirms that the ordinary successor played its own film, retired, and departed
+naturally to responsive Orbit. This was the retained October 14 custom-server
+trial, not a retail capture or a new gameplay run.
 
 The [source packet](../captures/ps3/analysis/20261014-heroes-return203-source/receipt.json)
 retains57 registered resources and all five declared slices0,8,16,17,24.
@@ -28,9 +31,21 @@ publishes the existing terminal lifetime. This noncompleting adapter emits no
 tests, two precise semantic controls, affected staticcheck and one server build
 passed with full source membership checks.
 
-Initial17/default Empty and terminal lifetime8 remain reconstructed conventions
-until native203 validates them. The single phase ordinal0 is literal source.
+The retained native trial validates Current17, separate content2 Ready/Started,
+the exact F6 movie, and terminal lifetime8 after its owned retirement. Started
+frame659 and newer Retired811 bracket about120.85 seconds of that playback;
+this observation is not a server timer. Retired authority812 and terminal
+lifetime813 precede natural C20/C0e/C1a departure818/823/827. The single phase
+ordinal0 is literal source; the default Empty spawn remains a reconstruction.
 Opaque config words `99e41606`/`01000000` establish no film duration or next
 destination. The newer public manifest's Story display label does not alias this
-installed cinematic category to ordinary Tower or CityArrival162. Actual movie
-playback, retirement and subsequent client departure remain required.
+installed cinematic category to ordinary Tower or CityArrival162. The ending
+adds no201 gameplay, reward replay or campaign-completion credit.
+
+The [October 22 bounded audit](../progress_logs/2026-10-22-story-av-pass/heroes-return/README.md)
+retains the source-owned film audio without parallel F5/F11 playback. All five
+slices contain their21 common globals, and only17 has the placed F6 movie;
+there are no authored population, F5, F11 or F40 producers in this activity.
+Current admission, retirement and failed-write checks pass. Shared active-film
+readmission work is tracked separately by the coordinating integration; this
+audit does not claim a new native replacement trial.

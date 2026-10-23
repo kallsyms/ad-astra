@@ -126,11 +126,11 @@ func TestLastArrayThreeDistinctPickupsRetainDedupAcrossObservationRestart(t *tes
 	before = len(trial.run.Snapshot().Pending)
 	trial.send("strike.scene.ready", map[string]any{"id": "array"})
 	for _, command := range trial.run.Snapshot().Pending[before:] {
-		if command.Type == "encounter.activate" && command.Objective == "station" {
+		if command.Type == "encounter.activate" && command.Objective == "route" {
 			return
 		}
 	}
-	t.Fatal("actual array entry did not start station combat")
+	t.Fatal("actual array entry did not start the source corridor cohort")
 }
 
 func TestLastArrayPickupsStationAndThreeWavesRequireFreshReturnApproach(t *testing.T) {
@@ -139,13 +139,19 @@ func TestLastArrayPickupsStationAndThreeWavesRequireFreshReturnApproach(t *testi
 		trial.pickup(serial, nil)
 	}
 	trial.send("strike.scene.ready", map[string]any{"id": "array"})
+	monitor := func(name string) {
+		trial.send("last-array.monitor", map[string]any{"name": name, "count": 1,
+			"revision": trial.run.Snapshot().State["arrayMonitorRevision"]})
+	}
 	clear := func(name string, quota []int) {
 		t.Helper()
 		trial.send("strike.squad", map[string]any{"name": name, "authorityGeneration": 1,
 			"generation": 1, "quota": quota, "consumedByTemplate": quota})
 	}
-	clear("sq_fallen_controlentrance01", []int{2, 1})
-	clear("sq_fallen_controlentrance_guards", []int{2, 1})
+	monitor("station")
+	clear("sq_fallen_controlentrance01", []int{3, 2})
+	clear("sq_fallen_controlentrance_shanks", []int{4})
+	clear("sq_fallen_controlentrance_guards", []int{1, 1})
 	if trial.run.Snapshot().State["phase"] != "terminal" {
 		t.Fatal("station cohort completion did not enable terminal")
 	}
@@ -154,17 +160,29 @@ func TestLastArrayPickupsStationAndThreeWavesRequireFreshReturnApproach(t *testi
 		t.Fatal("captured pre-defense console approach bypassed terminal and defense")
 	}
 	trial.send("strike.interaction", map[string]any{"name": "terminal"})
-	waves := [][2]string{
-		{"sq_hive_assault_thrall_first1", "sq_hive_assault_heavy01a"},
-		{"sq_hive_assault_trooper02a", "sq_hive_assault_heavy02a"},
-		{"sq_hive_assault_trooper03a", "sq_hive_assault_heavy03a"},
+	if trial.run.Snapshot().State["wave"] != float64(0) {
+		t.Fatal("console interaction released Hive before the owned outdoor monitor")
+	}
+	monitor("assault")
+	waves := [][]string{
+		{"sq_hive_assault_thrall_first1", "sq_hive_assault_thrall_first2", "sq_hive_assault_heavy01a"},
+		{"sq_hive_assault_trooper02a", "sq_hive_assault_trooper02b", "sq_hive_assault_heavy02a"},
+		{"sq_hive_assault_trooper03a", "sq_hive_assault_trooper03b", "sq_hive_assault_trooper03c", "sq_hive_assault_heavy03a"},
 	}
 	for index, wave := range waves {
 		if state := trial.run.Snapshot().State; state["phase"] != "defense" || state["wave"] != float64(index+1) {
 			t.Fatal("defense wave order changed", index, state)
 		}
-		clear(wave[0], []int{3})
-		clear(wave[1], []int{1})
+		for member, name := range wave {
+			count := 2
+			if index == 0 {
+				count = 3
+			}
+			if member == len(wave)-1 {
+				count = 1
+			}
+			clear(name, []int{count})
+		}
 	}
 	state := trial.run.Snapshot().State
 	if state["phase"] != "finish" || state["defenseComplete"] != true || state["completed"] == true {

@@ -1,0 +1,21 @@
+import concurrent.futures,hashlib,json,pathlib,subprocess,sys,wave
+p=pathlib.Path('/tmp/d1-shared-f11-audio-20261022');sys.path.insert(0,str(p/'tools'));import package_sensor_catalog as package
+kinds=['blighted-chalice','echo-chamber','fallen-saber','sunless-cell','shield-brothers'];descs=json.load(open(p/'descriptors.json'));tags=package.load_tags(p/'tags');wav=p/'wav';wav.mkdir(exist_ok=True);media=p/'media';media.mkdir(exist_ok=True);vgm=pathlib.Path('/tmp/d1-audio-matching-20261021/vgmstream-bin/vgmstream-cli');seen={};jobs=[]
+for kind,d in zip(kinds,descs):
+ refs=p/'references'/kind;refs.mkdir(parents=True,exist_ok=True)
+ for row in d['media']:
+  ref=row['reference'];identity=row['sha256'];old=seen.get(ref)
+  if old is not None:assert old==identity,('conflicting source media id',kind,ref)
+  else:seen[ref]=identity;jobs.append(row)
+def decode(row):
+ original=p/'tags'/tags[int(row['tag'],16)][2];source=media/(row['reference'][:-4]+'.wem');
+ if not source.exists():source.symlink_to(original)
+ out=wav/row['reference'];result=subprocess.run([str(vgm),'-i','-o',str(out),str(source)],capture_output=True,text=True);assert result.returncode==0,(row,result.stderr)
+ with wave.open(str(out))as pcm:stats=dict(sample_rate=pcm.getframerate(),channels=pcm.getnchannels(),samples=pcm.getnframes(),sample_width=pcm.getsampwidth(),duration_seconds=pcm.getnframes()/pcm.getframerate())
+ return dict(row,**stats,wav_sha256=hashlib.sha256(out.read_bytes()).hexdigest(),decoder_stdout=result.stdout,decoder_stderr=result.stderr)
+with concurrent.futures.ThreadPoolExecutor(max_workers=4)as pool:results=list(pool.map(decode,jobs))
+for kind,d in zip(kinds,descs):
+ for row in d['media']:
+  target=p/'references'/kind/row['reference']
+  if not target.exists():target.symlink_to(wav/row['reference'])
+(p/'decode.json').write_text(json.dumps({'format_version':1,'vgmstream_sha256':hashlib.sha256(vgm.read_bytes()).hexdigest(),'unique_references':len(results),'references':results},indent=2)+'\n');print('decoded',len(results),flush=True)

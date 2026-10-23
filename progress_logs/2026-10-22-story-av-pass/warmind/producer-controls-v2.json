@@ -1,0 +1,48 @@
+{
+  "controls": [
+    {
+      "control": "arming-removed",
+      "effect": "encounter.activate/warmind_guards_room",
+      "source_before_sha256": "8635b3ab21261e372d7941904dc6a295bed7dd6fc9f2c3bd6b02c4bc284b7b2b",
+      "mutant_sha256": "bd8c29fcccd97ca02dd2aea309419016bf003014102273c2b9b086e6c57f2e10",
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "./v2/internal/bap",
+        "-run",
+        "^TestWarmindAVUpperGuardEntryArmsEmptyMusicBeforeTerminal$",
+        "-count=1",
+        "-v",
+        "-timeout=90s"
+      ],
+      "exit_code": 1,
+      "expected_failure": "retail controller transition count",
+      "expected_failure_observed": true,
+      "log_sha256": "82f46516857f5df8fe4b39633cb5af0e59838fbfe145661fe1739326555cc7c9"
+    },
+    {
+      "control": "wave-removed",
+      "effect": "encounter.activate/warmind_wave_2",
+      "source_before_sha256": "8635b3ab21261e372d7941904dc6a295bed7dd6fc9f2c3bd6b02c4bc284b7b2b",
+      "mutant_sha256": "4ecf19d3fe494ce31be0911fe0b79a6d472d47a218a896d7f0c024bde091fc5a",
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "./v2/internal/bap",
+        "-run",
+        "^TestWarmindAVPrivateFlowCurrentGenerationProbesReachActualTapCompletion$",
+        "-count=1",
+        "-v",
+        "-timeout=90s"
+      ],
+      "exit_code": 1,
+      "expected_failure": "wave has no actually written allocation",
+      "expected_failure_observed": true,
+      "log_sha256": "0dd9afac1293e784114d7dec6895ad33defeacb3c776cc1f00fadb8b3d10ac3e"
+    }
+  ],
+  "source_restored_sha256": "8635b3ab21261e372d7941904dc6a295bed7dd6fc9f2c3bd6b02c4bc284b7b2b",
+  "source_restored_exact": true
+}

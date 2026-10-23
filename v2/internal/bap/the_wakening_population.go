@@ -123,12 +123,13 @@ func theWakeningCohorts(id string, snapshot map[string]any, retire bool) ([]stor
 		return nil, fmt.Errorf("unknown Wakening cohorts %q", id)
 	}
 	squads, _ := snapshot["squads"].(map[string]any)
+	clears, _ := snapshot["populationClears"].(map[string]any)
 	var commands []storySensorCommand
 	for _, group := range encounter.Groups {
 		state, _ := squads[group.Name].(map[string]any)
 		current := encounter
 		current.Groups = []missionEncounterGroup{group}
-		batch, err := missionEncounterCommands("the-wakening", current, retire || state["cleared"] == true)
+		batch, err := missionEncounterCommands("the-wakening", current, retire || state["cleared"] == true || clears[group.Name] == true)
 		if err != nil {
 			return nil, err
 		}
@@ -181,7 +182,11 @@ func theWakeningPopulation(id string, snapshot map[string]any) ([]storySensorCom
 		return err
 	}
 	if id == "temple" || id == "temple-open" {
+		stages, modern := snapshot["templeStages"].(map[string]any)
 		for _, name := range []string{"temple-bowl", "temple-tube", "temple-floor"} {
+			if modern && stages[name] != true {
+				continue
+			}
 			if err := appendCohorts(name, false); err != nil {
 				return nil, err
 			}

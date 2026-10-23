@@ -1,0 +1,1244 @@
+{
+  "events": [
+    {
+      "id": "e01",
+      "start_seconds": 690,
+      "end_seconds": 695,
+      "kind": "interaction",
+      "description": "This continues the Ghost scan from the previous chunk. The Ghost floats beside the red round-seal door and moves around it, sending a blue beam at the seal (690, 692, 695). It is dimmer or partly hidden at 691 and 693\u2013694. A waypoint diamond sits over the door, and the top-centre bar shows a diamond icon at its left end. The HUD bottom-left shows ammo 24 with reserve 456.",
+      "evidence_frames": [
+        690,
+        691,
+        692,
+        693,
+        694,
+        695
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Whether the scan began as the result of the hold prompt seen in the previous chunk (around 684\u2013685) is carried forward, not re-observed"
+      ]
+    },
+    {
+      "id": "e02",
+      "start_seconds": 696,
+      "end_seconds": 697,
+      "kind": "interaction",
+      "description": "The Ghost and the door waypoint disappear (696). At 697 the top bar is still there but has lost its diamond icon.",
+      "evidence_frames": [
+        696,
+        697
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The actual end of the scan falls somewhere between frames 695 and 696"
+      ]
+    },
+    {
+      "id": "e03",
+      "start_seconds": 697,
+      "end_seconds": 704,
+      "kind": "environment",
+      "description": "A location banner builds in at bottom-left: 'IRON LINE' (697), then 'IRON LINE / MERIDIAN BAY, MARS' (698\u2013704). It is gone by 705.",
+      "evidence_frames": [
+        697,
+        698,
+        700,
+        703,
+        704,
+        705
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e04",
+      "start_seconds": 698,
+      "end_seconds": 705,
+      "kind": "objective",
+      "description": "The objective panel 'STORM THE KEEP' ('for details') appears at upper left at 698. At 699\u2013702 a second diamond appears beside it, which may be a new-objective animation. The panel is still visible at 705 and gone at 706. The top-centre bar fades out over 699\u2013701 and is absent from 702.",
+      "evidence_frames": [
+        698,
+        699,
+        700,
+        702,
+        703,
+        705,
+        706
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Whether the top bar is a compass, an objective indicator or an encounter indicator is unresolved"
+      ]
+    },
+    {
+      "id": "e05",
+      "start_seconds": 699,
+      "end_seconds": 703,
+      "kind": "environment",
+      "description": "The pattern of lit/indented elements on the door's lower panel and round seal changes between frames. In the sampled frames the door does not visibly open.",
+      "evidence_frames": [
+        699,
+        700,
+        701,
+        702,
+        703
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The change may be door state animation, or partly a parallax effect from a small camera move",
+        "Whether this door or another door opened is not visible"
+      ]
+    },
+    {
+      "id": "e06",
+      "start_seconds": 698,
+      "end_seconds": 719,
+      "kind": "enemy_appearance",
+      "description": "From 698 a red marker shows in the upper-left radar arc and stays through most of 698\u2013719. This is well before any enemy is visible on screen (712).",
+      "evidence_frames": [
+        698,
+        700,
+        704,
+        707,
+        711,
+        715,
+        716,
+        719
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "Reading the red radar marker as hostile contacts is a HUD convention, not observation of actors",
+        "When the marker first appears is not a spawn time; enemies may have been present before and only come within radar range when the objective advanced or the player turned"
+      ]
+    },
+    {
+      "id": "e07",
+      "start_seconds": 704,
+      "end_seconds": 709,
+      "kind": "movement",
+      "description": "The player turns right toward a second round seal on the same red wall (704). They pass a grey sloped surface (705) and move through the red-lit girder structure, past a pillar with a small blue-lit round fixture (706\u2013707). They reach an opening at 708\u2013709 with grey barricade blocks, a tall white pylon with lights and red-glowing rock beyond.",
+      "evidence_frames": [
+        704,
+        705,
+        706,
+        707,
+        708,
+        709
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The route through the structure is only partly seen"
+      ]
+    },
+    {
+      "id": "e08",
+      "start_seconds": 709,
+      "end_seconds": 711,
+      "kind": "movement",
+      "description": "At the opening the player looks over a dark deck with a cluster of red barrels and a steam/vapour plume coming out of the structure at upper right. The grey barricades and white pylon are in the background.",
+      "evidence_frames": [
+        709,
+        710,
+        711
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Whether the red barrels are explosive props is inferred from appearance only"
+      ]
+    },
+    {
+      "id": "e09",
+      "start_seconds": 712,
+      "end_seconds": 714,
+      "kind": "enemy_appearance",
+      "description": "A group of green-armoured Cabal comes into view under a large dark overhang near a white structure (712\u2013713). At 714 a nameplate reads level 16 'Phalanx' with a red health bar. At least three figures are visible, some apparently with shields.",
+      "evidence_frames": [
+        712,
+        713,
+        714
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "First visibility is not proof of a spawn; the radar marker had been present since 698",
+        "Exact squad size is not determinable"
+      ]
+    },
+    {
+      "id": "e10",
+      "start_seconds": 714,
+      "end_seconds": 762,
+      "kind": "combat",
+      "description": "The left ability icon at bottom-left greys out from 714 and stays dim until it is bright again by 763. This is consistent with a grenade use around 714 and the cooldown that follows.",
+      "evidence_frames": [
+        713,
+        714,
+        738,
+        762,
+        763
+      ],
+      "observed_vs_inferred": "inferred",
+      "uncertainty": [
+        "No grenade throw is visible; which ability the dimmed icon stands for is a HUD-layout inference"
+      ]
+    },
+    {
+      "id": "e11",
+      "start_seconds": 715,
+      "end_seconds": 719,
+      "kind": "movement",
+      "description": "The player pulls back behind red bulkhead cover (715), looks out toward the pylon and barricades (716\u2013718), then peeks left. At 719 a green Cabal is partly visible at the left edge of the opening.",
+      "evidence_frames": [
+        715,
+        716,
+        717,
+        718,
+        719
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e12",
+      "start_seconds": 720,
+      "end_seconds": 735,
+      "kind": "combat",
+      "description": "The player aims down sights (gold ring reticle) and fires at Phalanxes from behind the red cover. Ammo goes 24\u219215 (722)\u219212 (723)\u2192about 3 (725)\u21920 (726\u2013727). After a reload it is 24 with reserve 432 (728), then 21\u219218\u219215\u219212\u219210. Phalanx nameplates show at 722, 724, 726 and 729\u2013730.",
+      "evidence_frames": [
+        720,
+        721,
+        722,
+        723,
+        724,
+        726,
+        727,
+        728,
+        729,
+        730,
+        731
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Individual hits and kills cannot be counted from 1 fps frames"
+      ]
+    },
+    {
+      "id": "e13",
+      "start_seconds": 723,
+      "end_seconds": 735,
+      "kind": "combat",
+      "description": "A top-centre bar with no icon is visible during the firefight (723\u2013735). It is a different presentation from the diamond bar seen at 690\u2013697.",
+      "evidence_frames": [
+        723,
+        726,
+        730,
+        735
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The meaning of the bar (combat compass or encounter indicator) is unresolved"
+      ]
+    },
+    {
+      "id": "e14",
+      "start_seconds": 725,
+      "end_seconds": 725,
+      "kind": "combat",
+      "description": "A large fiery explosion fills the screen in front of the player. A level-progress strip showing '17' and '+29' appears at the bottom from 725, which indicates an XP award, probably for a kill.",
+      "evidence_frames": [
+        725,
+        726,
+        727
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The source of the explosion (red barrels, grenade or enemy weapon) is not visible. The barrel cluster at right still looks intact at 726\u2013731",
+        "Reading '+29' as a kill XP award is a HUD interpretation"
+      ]
+    },
+    {
+      "id": "e15",
+      "start_seconds": 731,
+      "end_seconds": 735,
+      "kind": "combat",
+      "description": "The nameplate changes to 'Imperial Phalanx' with a yellow health bar, consistent with a major-tier enemy (731\u2013732). Arc-like electric bursts and bright impacts hit the target (732\u2013735).",
+      "evidence_frames": [
+        731,
+        732,
+        733,
+        734,
+        735
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The source of the arc effects (player weapon, ability or explosion) is uncertain"
+      ]
+    },
+    {
+      "id": "e16",
+      "start_seconds": 736,
+      "end_seconds": 737,
+      "kind": "combat",
+      "description": "At close range, three '125' damage numbers appear on an enemy (736) and a '+45' XP award shows. At 737 a Cabal body is down on the floor in a blue mist, a large dark figure fills the right foreground, and ammo has reset to 24 with reserve 408.",
+      "evidence_frames": [
+        736,
+        737
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Whether the foreground figure at 737 is a living enemy, a falling body or part of the player's view is unclear",
+        "A visible final kill does not prove the whole squad died"
+      ]
+    },
+    {
+      "id": "e17",
+      "start_seconds": 738,
+      "end_seconds": 740,
+      "kind": "movement",
+      "description": "With no live enemies visible, the player looks across an outdoor courtyard: sandy ground, the white pylon, slatted ramp panels and a small white hut. They walk past green-armoured Cabal corpses.",
+      "evidence_frames": [
+        738,
+        739,
+        740
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Encounter completion is inferred only from the lack of visible enemies; no completion notice is shown"
+      ]
+    },
+    {
+      "id": "e18",
+      "start_seconds": 741,
+      "end_seconds": 750,
+      "kind": "movement",
+      "description": "The player crosses the sandy courtyard past tyre/wheel stacks (741\u2013742) toward a grated ramp between white pylons (743\u2013744). They climb the ramp (745\u2013747) onto a metal walkway into a rock cave with amber edge lights (748\u2013750).",
+      "evidence_frames": [
+        741,
+        742,
+        743,
+        744,
+        745,
+        746,
+        747,
+        748,
+        749,
+        750
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e19",
+      "start_seconds": 751,
+      "end_seconds": 757,
+      "kind": "movement",
+      "description": "The player walks to a large round metal vault door set in the rock, with a crate and canisters beside it (751\u2013753). Close up, its central round seal has blue-lit segments (754, 756). By 757 the player is passing the seal, with a passage beyond.",
+      "evidence_frames": [
+        751,
+        752,
+        753,
+        754,
+        755,
+        756,
+        757
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Whether the door was already open, opened on proximity, or had been unlocked by an earlier objective is not visible",
+        "No interaction prompt is seen"
+      ]
+    },
+    {
+      "id": "e20",
+      "start_seconds": 758,
+      "end_seconds": 762,
+      "kind": "movement",
+      "description": "A dark corridor with amber floor-edge lights leads to a lit arched opening with overhead machinery.",
+      "evidence_frames": [
+        758,
+        759,
+        760,
+        761,
+        762
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e21",
+      "start_seconds": 760,
+      "end_seconds": 761,
+      "kind": "dialogue_subtitle",
+      "description": "A 'GHOST' speaker tag shows at upper right with a subtitle in which the Ghost says they are getting close.",
+      "evidence_frames": [
+        760,
+        761
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "No audio; the subtitle may have begun or ended between frames"
+      ]
+    },
+    {
+      "id": "e22",
+      "start_seconds": 763,
+      "end_seconds": 768,
+      "kind": "movement",
+      "description": "The player enters a tunnel room with a metal crate frame (763\u2013764) and a tyre stack (765). They cross a floor with bluish stains toward a framed doorway in a curved pale metal wall (766\u2013768). Both ability icons are bright again from 763.",
+      "evidence_frames": [
+        763,
+        764,
+        765,
+        766,
+        767,
+        768
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e23",
+      "start_seconds": 769,
+      "end_seconds": 773,
+      "kind": "movement",
+      "description": "The player follows another dark corridor with amber floor lights (769\u2013771) into a very dark chamber with railings and a large arch (772\u2013773).",
+      "evidence_frames": [
+        769,
+        770,
+        771,
+        772,
+        773
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e24",
+      "start_seconds": 774,
+      "end_seconds": 809,
+      "kind": "objective",
+      "description": "The top-centre bar with its diamond icon comes back at 774 and stays visible to the end of the chunk.",
+      "evidence_frames": [
+        774,
+        780,
+        790,
+        800,
+        809
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Meaning of the bar is unresolved"
+      ]
+    },
+    {
+      "id": "e25",
+      "start_seconds": 775,
+      "end_seconds": 782,
+      "kind": "environment",
+      "description": "A location banner builds in: 'THE LEGION'S KEEP' (775\u2013776), then 'THE LEGION'S KEEP / DARKNESS ZONE' (777\u2013782). It is gone at 783.",
+      "evidence_frames": [
+        775,
+        776,
+        777,
+        779,
+        782,
+        783
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e26",
+      "start_seconds": 779,
+      "end_seconds": 786,
+      "kind": "objective",
+      "description": "The objective panel changes to 'CAPTURE THE SPIRE' (779). It stays visible, partly blended with scenery, through 786 and is gone at 787.",
+      "evidence_frames": [
+        779,
+        780,
+        781,
+        782,
+        784,
+        785,
+        786,
+        787
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Whether the objective changed exactly at 779 or the panel was only redisplayed then"
+      ]
+    },
+    {
+      "id": "e27",
+      "start_seconds": 778,
+      "end_seconds": 791,
+      "kind": "movement",
+      "description": "The player moves through a blue-grey industrial Cabal interior with canisters, piping and ledges (778\u2013786), climbing over raised ledges. They head toward a wide window/opening onto a night exterior with distant structures (787\u2013791).",
+      "evidence_frames": [
+        778,
+        780,
+        782,
+        783,
+        784,
+        786,
+        787,
+        788,
+        789,
+        790,
+        791
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e28",
+      "start_seconds": 792,
+      "end_seconds": 793,
+      "kind": "dialogue_subtitle",
+      "description": "A GHOST tag and a subtitle in which the Ghost says they have to cross that bridge. On screen is an outdoor ledge looking toward a long elevated structure.",
+      "evidence_frames": [
+        792,
+        793
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Which visible structure is 'that bridge' is not determinable from the frames"
+      ]
+    },
+    {
+      "id": "e29",
+      "start_seconds": 794,
+      "end_seconds": 796,
+      "kind": "environment",
+      "description": "The player looks up and left at a very large angular, lit structure dominating the night sky.",
+      "evidence_frames": [
+        794,
+        795,
+        796
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The identity of the structure (ship, spire or other) is not established"
+      ]
+    },
+    {
+      "id": "e30",
+      "start_seconds": 797,
+      "end_seconds": 803,
+      "kind": "movement",
+      "description": "The player runs along a ledge or walkway beside the elevated structure toward a lit doorway with steps (797\u2013800). They go through it and climb the stairs, with a ridged slope on the left (801\u2013803).",
+      "evidence_frames": [
+        797,
+        798,
+        799,
+        800,
+        801,
+        802,
+        803
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e31",
+      "start_seconds": 804,
+      "end_seconds": 806,
+      "kind": "movement",
+      "description": "The player climbs long stairs outdoors with the moon overhead (804\u2013805) and reaches an upper deck with crates and cover blocks (806).",
+      "evidence_frames": [
+        804,
+        805,
+        806
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e32",
+      "start_seconds": 807,
+      "end_seconds": 809,
+      "kind": "dialogue_subtitle",
+      "description": "A GHOST tag and a subtitle in which the Ghost announces that the Spire is straight ahead. The view is across the upper deck toward a lit doorway or structure.",
+      "evidence_frames": [
+        807,
+        808,
+        809
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The subtitle may continue past 809"
+      ]
+    },
+    {
+      "id": "e33",
+      "start_seconds": 808,
+      "end_seconds": 809,
+      "kind": "enemy_appearance",
+      "description": "A red marker shows in the radar (808\u2013809). At 809 two small dark humanoid figures are airborne above the deck ahead.",
+      "evidence_frames": [
+        808,
+        809
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "That the airborne figures are jump-capable Cabal is an inference; they are small and unlabelled",
+        "This is first visibility, not a spawn"
+      ]
+    }
+  ],
+  "movement": [
+    {
+      "start_seconds": 690,
+      "end_seconds": 704,
+      "description": "Stationary facing the red round-seal door while the Ghost scans, then turns right toward a second round seal on the same wall.",
+      "region": "Iron Line gatehouse (banner confirms Iron Line, Meridian Bay)",
+      "map_bubble": 9,
+      "feature_ids": [
+        "S359",
+        "S353",
+        "S358",
+        "S022"
+      ],
+      "controller_ids": [
+        "33ccb0f0:4:22",
+        "33ccb0f0:4:12",
+        "33ccb0f0:32:19"
+      ],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        690,
+        695,
+        698,
+        704
+      ],
+      "uncertainty": [
+        "Matching the door to the button_door/ambush_door/o_m05_ghost cluster around (41,-91,62\u201364) relies on names and roles plus previous-chunk continuity, not geometric registration"
+      ]
+    },
+    {
+      "start_seconds": 704,
+      "end_seconds": 709,
+      "description": "Through the red girder structure to an opening facing grey barricades, a white pylon and red-lit rock.",
+      "region": "Iron Line gatehouse (inferred)",
+      "map_bubble": 9,
+      "feature_ids": [
+        "S003"
+      ],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        705,
+        707,
+        709
+      ],
+      "uncertainty": [
+        "Being inside bubble 9 (tv_bubble S003) is inferred from continuity only"
+      ]
+    },
+    {
+      "start_seconds": 709,
+      "end_seconds": 737,
+      "description": "Holds the opening and the red bulkhead cover beside it, with the red barrel cluster to the right, and fights the Phalanx squad out under the dark overhang near the white structure.",
+      "region": "Just beyond the gatehouse opening (inferred)",
+      "map_bubble": 9,
+      "feature_ids": [
+        "S003"
+      ],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        710,
+        714,
+        716,
+        720,
+        726,
+        737
+      ],
+      "uncertainty": [
+        "The Phalanx position cannot be registered to any supplied spawn record",
+        "Wave-announce activity points S000\u2013S002 exist in map 9 but no visual ties this fight to them"
+      ]
+    },
+    {
+      "start_seconds": 738,
+      "end_seconds": 750,
+      "description": "Crosses the sandy courtyard past Cabal corpses and wheel stacks, climbs a grated ramp between white pylons, and continues onto a metal walkway into a rock cave.",
+      "region": null,
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        738,
+        741,
+        743,
+        745,
+        748,
+        750
+      ],
+      "uncertainty": [
+        "No supplied feature can be matched to the courtyard or ramp"
+      ]
+    },
+    {
+      "start_seconds": 751,
+      "end_seconds": 757,
+      "description": "Walks through the large round vault door in the rock, past its blue-lit central seal.",
+      "region": null,
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        751,
+        754,
+        756,
+        757
+      ],
+      "uncertainty": [
+        "mc_door_a/b and mc_door_left/right (S354\u2013S357, z\u224876) are door-named origins near the gatehouse; nothing ties them to this vault door"
+      ]
+    },
+    {
+      "start_seconds": 758,
+      "end_seconds": 773,
+      "description": "Through amber-lit corridors and a tunnel room with crates and tyres, out through a doorway in a curved metal wall, and on into a dark railed chamber. The Ghost's 'getting close' subtitle shows at 760.",
+      "region": null,
+      "map_bubble": -1,
+      "feature_ids": [
+        "S047"
+      ],
+      "controller_ids": [
+        "3d68033c:5:23"
+      ],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        758,
+        760,
+        763,
+        766,
+        769,
+        772
+      ],
+      "uncertainty": [
+        "S047 (tv_seq_d_o3_s01, map -1 unresolved, x \u221235..\u22122, y \u221265..\u221232, z 66\u201396) is a candidate only because it is the first volume-linked o3 dialogue sequence and lies NW of the gate door at a higher elevation. It is not registered",
+        "Map -1 scope is unresolved"
+      ]
+    },
+    {
+      "start_seconds": 774,
+      "end_seconds": 791,
+      "description": "Into the Legion's Keep interior: a blue-grey industrial hall with ledges, climbing up toward a window/opening onto the night exterior.",
+      "region": "The Legion's Keep (displayed banner)",
+      "map_bubble": null,
+      "feature_ids": [
+        "S027"
+      ],
+      "controller_ids": [
+        "33ccb0f0:32:23",
+        "33ccb0f0:29:50"
+      ],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        775,
+        777,
+        779,
+        783,
+        787,
+        790
+      ],
+      "uncertainty": [
+        "S027 (phase_7_warbase_goto nav point, map 28, around (35.6,\u221247.6,97.6)) is a candidate goto point for 'Storm the Keep'. That is a name/role inference, not a match to visible geometry",
+        "The banner may be driven by a location volume that was not supplied"
+      ]
+    },
+    {
+      "start_seconds": 792,
+      "end_seconds": 803,
+      "description": "On an outdoor ledge looking at the elevated structure the Ghost calls a bridge; looks up at a huge structure; runs along the walkway to a lit stair doorway and climbs.",
+      "region": "Exterior beyond the Keep interior (inferred)",
+      "map_bubble": -1,
+      "feature_ids": [
+        "S048"
+      ],
+      "controller_ids": [
+        "3d68033c:5:24"
+      ],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        792,
+        794,
+        797,
+        800,
+        802
+      ],
+      "uncertainty": [
+        "S048 (tv_seq_d_o3_s02, x \u22125..28, y \u221245..\u221211, z 90\u2013115) is a candidate from sequence order only",
+        "Map 28 volumes for the bridge (S013, S009, S010) cover a much larger area further north; the player is not shown on the bridge"
+      ]
+    },
+    {
+      "start_seconds": 804,
+      "end_seconds": 809,
+      "description": "Climbs outdoor stairs under the moon to an upper deck with crates. The Ghost announces the Spire straight ahead, and airborne figures appear.",
+      "region": "Upper deck after the stairs, approaching the bridge/Spire (inferred)",
+      "map_bubble": 28,
+      "feature_ids": [
+        "S036",
+        "S038"
+      ],
+      "controller_ids": [
+        "3d68033c:5:25",
+        "3d68033c:5:26"
+      ],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        804,
+        806,
+        807,
+        809
+      ],
+      "uncertainty": [
+        "S036 (tv_seq_d_o3_s03, map 28, a diagonal strip from about (15,0) to (69,\u221229), z 90\u2013115) is the next volume-linked sequence after S048 and lies next to it, NE. The match is sequential inference only",
+        "seq_d_o3_s04 refers to volume 3d68033c:58:40, which is named tv_seq_d_o3_s05 (S038); the s04/s05 naming mismatch is unresolved"
+      ]
+    }
+  ],
+  "causal_hypotheses": [
+    {
+      "effect_event_ids": [
+        "e02",
+        "e03",
+        "e04"
+      ],
+      "candidate_cause": "The Ghost scan completes the phase_6_gatehouse button-door objective. Its completion sequence then brings in phase_7_warbase_goto's player objective ('STORM THE KEEP'), whose incoming sequence shows the banner and objective.",
+      "cause_event_ids": [
+        "e01"
+      ],
+      "evidence_frames": [
+        695,
+        696,
+        697,
+        698
+      ],
+      "feature_ids": [
+        "S359",
+        "S022",
+        "S027"
+      ],
+      "controller_ids": [
+        "33ccb0f0:32:19",
+        "33ccb0f0:5:21",
+        "33ccb0f0:32:23",
+        "33ccb0f0:5:24"
+      ],
+      "support": "static_supported",
+      "confidence": "medium",
+      "alternatives": [
+        "The banner and objective are separate events (e.g. a location-banner volume) that happened to coincide",
+        "The objective panel may be a redisplay"
+      ],
+      "needed_to_discriminate": "The decoded completion-sequence actions of 33ccb0f0:5:21 and the activation predicate of 33ccb0f0:32:23, or a capture that logs objective-state changes with timestamps"
+    },
+    {
+      "effect_event_ids": [
+        "e05"
+      ],
+      "candidate_cause": "The scan completion changes the state of the button-door object (S359) or the ambush door (S353), updating the lit pattern on the door.",
+      "cause_event_ids": [
+        "e01",
+        "e02"
+      ],
+      "evidence_frames": [
+        699,
+        701,
+        703
+      ],
+      "feature_ids": [
+        "S359",
+        "S353"
+      ],
+      "controller_ids": [
+        "33ccb0f0:4:22"
+      ],
+      "support": "unresolved",
+      "confidence": "low",
+      "alternatives": [
+        "Only an animation or parallax effect with no state change",
+        "Door state is driven by mc_door_a/b/left/right (S354\u2013S357) instead"
+      ],
+      "needed_to_discriminate": "A frame where the door visibly opens, or the object state machine for the S353/S359 templates"
+    },
+    {
+      "effect_event_ids": [
+        "e06",
+        "e09"
+      ],
+      "candidate_cause": "A post-gate Cabal squad (Phalanxes plus an Imperial Phalanx) was activated when the objective changed at around 697\u2013698. Radar showed it from 698, before it was visible at 712.",
+      "cause_event_ids": [
+        "e02",
+        "e04"
+      ],
+      "evidence_frames": [
+        698,
+        704,
+        712,
+        714
+      ],
+      "feature_ids": [
+        "S000",
+        "S001",
+        "S002"
+      ],
+      "controller_ids": [],
+      "support": "unresolved",
+      "confidence": "low",
+      "alternatives": [
+        "A squad placed earlier, only coming within radar range or line of sight as the player moved",
+        "Part of the earlier gatehouse ambush that had not been fully cleared"
+      ],
+      "needed_to_discriminate": "Spawn-point/encounter controller records for this area and a capture of enemy actor creation times compared with objective change"
+    },
+    {
+      "effect_event_ids": [
+        "e14",
+        "e16",
+        "e17"
+      ],
+      "candidate_cause": "Player fire and abilities killed at least two Cabal (XP +29 at about 725, +45 at about 736). After that no live enemies are visible and the player moves on freely.",
+      "cause_event_ids": [
+        "e12",
+        "e15"
+      ],
+      "evidence_frames": [
+        725,
+        736,
+        737,
+        738
+      ],
+      "feature_ids": [],
+      "controller_ids": [],
+      "support": "observation_only",
+      "confidence": "medium",
+      "alternatives": [
+        "Some squad members were killed off-screen or survived out of view",
+        "The 725 explosion came from an environmental barrel rather than a player action"
+      ],
+      "needed_to_discriminate": "Higher frame-rate video or a kill feed for 720\u2013737, plus an encounter completion signal"
+    },
+    {
+      "effect_event_ids": [
+        "e21"
+      ],
+      "candidate_cause": "Entering dialogue volume S047 (tv_seq_d_o3_s01) fires sequence seq_d_o3_s01, giving the Ghost's 'getting close' line.",
+      "cause_event_ids": [
+        "e20"
+      ],
+      "evidence_frames": [
+        758,
+        760,
+        761
+      ],
+      "feature_ids": [
+        "S047"
+      ],
+      "controller_ids": [
+        "3d68033c:5:23"
+      ],
+      "support": "static_supported",
+      "confidence": "low",
+      "alternatives": [
+        "A volume-less sequence (e.g. seq_d_o2_s03\u2013s08, 3d68033c:5:16\u201322) fired by a timer or objective",
+        "An o2 volume such as S045/S046 instead"
+      ],
+      "needed_to_discriminate": "Decoded dialogue-line identifiers for each seq_d_* sequence, or player XYZ registered at 760"
+    },
+    {
+      "effect_event_ids": [
+        "e25",
+        "e26"
+      ],
+      "candidate_cause": "Reaching the warbase region completes phase_7_warbase_goto through its player trigger (which references 33ccb0f0:55:99 'warbase'). That completion swaps the objective to 'CAPTURE THE SPIRE', with the Legion's Keep / Darkness Zone banner shown on region entry.",
+      "cause_event_ids": [
+        "e23"
+      ],
+      "evidence_frames": [
+        774,
+        775,
+        777,
+        779
+      ],
+      "feature_ids": [
+        "S027"
+      ],
+      "controller_ids": [
+        "33ccb0f0:29:50",
+        "33ccb0f0:55:99",
+        "33ccb0f0:5:25",
+        "33ccb0f0:32:26"
+      ],
+      "support": "static_supported",
+      "confidence": "low",
+      "alternatives": [
+        "The banner comes from a separate location volume, and the objective change belongs to a different phase",
+        "'Capture the Spire' corresponds to a later phase than phase_7_5"
+      ],
+      "needed_to_discriminate": "The objective string IDs bound to 33ccb0f0:32:23/26, and the geometry of the 55:99 region"
+    },
+    {
+      "effect_event_ids": [
+        "e28"
+      ],
+      "candidate_cause": "Entering S048 (tv_seq_d_o3_s02) fires seq_d_o3_s02, giving the 'cross that bridge' line as the player reaches the window or ledge facing outside.",
+      "cause_event_ids": [
+        "e27"
+      ],
+      "evidence_frames": [
+        790,
+        791,
+        792,
+        793
+      ],
+      "feature_ids": [
+        "S048"
+      ],
+      "controller_ids": [
+        "3d68033c:5:24"
+      ],
+      "support": "static_supported",
+      "confidence": "low",
+      "alternatives": [
+        "seq_d_o3_s03 (S036)",
+        "A sequence with no volume chained after the objective change"
+      ],
+      "needed_to_discriminate": "Dialogue line IDs per sequence and a registered player position at 792"
+    },
+    {
+      "effect_event_ids": [
+        "e32"
+      ],
+      "candidate_cause": "Entering S036 (tv_seq_d_o3_s03) at the top of the stairs fires seq_d_o3_s03, giving the 'Spire straight ahead' line.",
+      "cause_event_ids": [
+        "e31"
+      ],
+      "evidence_frames": [
+        805,
+        806,
+        807
+      ],
+      "feature_ids": [
+        "S036",
+        "S038"
+      ],
+      "controller_ids": [
+        "3d68033c:5:25",
+        "3d68033c:5:26"
+      ],
+      "support": "static_supported",
+      "confidence": "low",
+      "alternatives": [
+        "seq_d_o3_s04, which senses volume 3d68033c:58:40 (S038, a large bridge-area volume)",
+        "A line chained by time after the previous subtitle"
+      ],
+      "needed_to_discriminate": "Dialogue line IDs, an explanation of the s04/s05 volume naming mismatch, and the player position at 807"
+    },
+    {
+      "effect_event_ids": [
+        "e19"
+      ],
+      "candidate_cause": "The vault door was opened by an earlier state change (gate objective completion) and stayed open, so the player simply walked through.",
+      "cause_event_ids": [
+        "e02"
+      ],
+      "evidence_frames": [
+        751,
+        754,
+        756,
+        757
+      ],
+      "feature_ids": [],
+      "controller_ids": [],
+      "support": "unresolved",
+      "confidence": "low",
+      "alternatives": [
+        "The door opens automatically on proximity",
+        "The door is always open and only the seal is decorative"
+      ],
+      "needed_to_discriminate": "Frames showing the door before and after the player approached, or a door object record for this location"
+    }
+  ],
+  "coverage": {
+    "frames_inspected": [
+      690,
+      691,
+      692,
+      693,
+      694,
+      695,
+      696,
+      697,
+      698,
+      699,
+      700,
+      701,
+      702,
+      703,
+      704,
+      705,
+      706,
+      707,
+      708,
+      709,
+      710,
+      711,
+      712,
+      713,
+      714,
+      715,
+      716,
+      717,
+      718,
+      719,
+      720,
+      721,
+      722,
+      723,
+      724,
+      725,
+      726,
+      727,
+      728,
+      729,
+      730,
+      731,
+      732,
+      733,
+      734,
+      735,
+      736,
+      737,
+      738,
+      739,
+      740,
+      741,
+      742,
+      743,
+      744,
+      745,
+      746,
+      747,
+      748,
+      749,
+      750,
+      751,
+      752,
+      753,
+      754,
+      755,
+      756,
+      757,
+      758,
+      759,
+      760,
+      761,
+      762,
+      763,
+      764,
+      765,
+      766,
+      767,
+      768,
+      769,
+      770,
+      771,
+      772,
+      773,
+      774,
+      775,
+      776,
+      777,
+      778,
+      779,
+      780,
+      781,
+      782,
+      783,
+      784,
+      785,
+      786,
+      787,
+      788,
+      789,
+      790,
+      791,
+      792,
+      793,
+      794,
+      795,
+      796,
+      797,
+      798,
+      799,
+      800,
+      801,
+      802,
+      803,
+      804,
+      805,
+      806,
+      807,
+      808,
+      809
+    ],
+    "unseen_intervals": [
+      [
+        809,
+        810
+      ]
+    ],
+    "audio_available": false,
+    "limitations": [
+      "Sampling is 1 fps, so sub-second events (individual kills, door motion, exact subtitle onset/offset) can be missed",
+      "Frame 810 was not supplied",
+      "Geometry contains only volumes, origins and activity points, with no walkable mesh or camera registration; every location link is name/sequence inference",
+      "The dialogue-sequence-to-subtitle mapping has no decoded line IDs",
+      "Map -1 volumes (S045, S047, S048) have unresolved map scope"
+    ]
+  },
+  "last_location": {
+    "time_seconds": 809,
+    "region": "Upper outdoor deck after climbing the stairs beyond the Legion's Keep interior, facing toward the Spire/bridge (inferred)",
+    "map_bubble": null,
+    "visible_landmarks": [
+      "crates and cover blocks on the upper deck",
+      "lit doorway or structure ahead",
+      "moon in the night sky",
+      "large lit angular structure at upper right",
+      "two airborne figures above the deck"
+    ],
+    "player_xyz": null,
+    "uncertainty": [
+      "Map 28 / S036 is a candidate only, from dialogue-sequence order",
+      "Enemies appearing at 809 suggest combat is about to begin; not confirmed"
+    ]
+  },
+  "unresolved": [
+    "Which door physically opened after the Ghost scan (S353 vs S354\u2013S357), and whether the vault door at 751\u2013757 is related",
+    "When and how the Phalanx squad was activated relative to the 'Storm the Keep' objective (radar red from 698, first seen at 712)",
+    "Cause of the 725 explosion",
+    "Whether every Phalanx died; only two XP awards (+29, +45) are visible",
+    "What the top-centre bar means (diamond version at 690\u2013697 and 774\u2013809, icon-less version at 723\u2013735)",
+    "Which dialogue sequences produced the three subtitles at 760, 792 and 807 (candidates are seq_d_o3_s01\u2013s04)",
+    "Whether 'Capture the Spire' at 779 is phase_7_5_warbase or a later objective, and what drives the Legion's Keep banner",
+    "Naming mismatch: seq_d_o3_s04 senses 3d68033c:58:40, named tv_seq_d_o3_s05 (S038), while tv_seq_d_o3_s04 (S037) has no listed controller"
+  ]
+}

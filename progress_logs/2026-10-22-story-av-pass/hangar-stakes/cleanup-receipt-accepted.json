@@ -1,0 +1,31 @@
+{
+  "format_version": 1,
+  "scope": "Root-accepted Hangar226 and shared F6/player-readmission changes; accepted24-artifact manifest remains unchanged",
+  "archive": {
+    "path": "/mnt/nas/srv/tmp/d1-story-av-20261022/archives/hangar-stakes-accepted-20261022/scratch.tar.gz",
+    "bytes": 60033361,
+    "sha256": "beab77f53d8925332863e50eedc1ee5c31885d723b358444f29bfb8da93e0820"
+  },
+  "scratch_manifest": {
+    "path": "/mnt/nas/srv/tmp/d1-story-av-20261022/archives/hangar-stakes-accepted-20261022/scratch-manifest.json.gz",
+    "sha256": "ddc57afa36df62ffaa17b9015ccfa9fa699880f2ed7072fda3c56d6a92153c86"
+  },
+  "real_restore": {
+    "path": "/tmp/d1-story-av-20261022/hangar-stakes-restore-accepted/hangar-stakes",
+    "verified_files_and_symlinks": 2519,
+    "compared": "sha256/size/mode for every file and exact symlink targets",
+    "tested_source_files_verified": 2487,
+    "current_tested_source_still_matches": true,
+    "new_shared_test_verified": true,
+    "validated_tar_modes_restored_after_safe_extraction": 42
+  },
+  "nas_restore_limit": "CIFS exposes0755 for source0644. Interrupted only own archive.py process360539 during slow NAS extraction; repeated complete actual extraction on owned local filesystem for exact byte/mode validation. Archive/source were not changed. Python safe extraction removed group-write on42 restored files; verified each stored tar mode against original manifest and restored those modes before full comparison.",
+  "cleanup": [
+    "/tmp/d1-story-av-20261022/hangar-stakes/source",
+    "/tmp/d1-story-av-20261022/hangar-stakes/go-tmp",
+    "/tmp/d1-story-av-20261022/hangar-stakes/d1-v2-server",
+    "/tmp/d1-story-av-20261022/hangar-stakes-restore-accepted",
+    "/mnt/nas/srv/tmp/d1-story-av-20261022/archives/hangar-stakes-accepted-20261022/restore-verification"
+  ],
+  "preserved": "All scratch reports/logs and exact NAS archive; no shared/mixed scratch touched."
+}

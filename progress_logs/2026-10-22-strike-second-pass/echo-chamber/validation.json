@@ -1,0 +1,326 @@
+{
+  "format_version": 1,
+  "activity": "echo-chamber",
+  "ordinary_node": 294,
+  "selection": "4328fcca",
+  "scenario": "80fe014b",
+  "scope": "Fresh offline second pass; no RPCS3/commit/push",
+  "source_pins": {
+    "v2/internal/bap/echo_chamber.go": "92eca0e9c723095b4169cd5067cc0dfb969099ab72d863ccfe0d0120f9b83939",
+    "v2/internal/bap/echo_chamber_music_test.go": "4a5a4a8648acccb0f46d267e300c3e7e94dc1a1eae2021fb54c57d4f28c2f034",
+    "v2/internal/bap/echo_chamber_second_pass_test.go": "54f17c2881c78ba61dfeea7554e3038f0f4d15bb9d8412872d47e5a4c1cfe23f",
+    "v2/internal/game/scripts/echo_chamber.js": "df865ac00feeb3872f08d14fd7237d429c69c02c853845f70b4a79f48d94b964",
+    "v2/internal/game/echo_chamber_definition.go": "f44b5b0ecc278e75291cc8990dd80a6bc635f6411945a196eb72de1341af092e",
+    "v2/internal/bap/story_generation.go": "2decb8258bc311424cefb428c64b3aeb948fecb0b6e3bc686f5cf88b206925b8",
+    "v2/internal/bap/strike_presentation.go": "59483bab2d0687bf4abbb1886d825390a214f0a3f7f2b4f241096aae629de58d",
+    "v2/internal/bap/testdata/strike-presentation-source.json": "8a94b63e7539b51f0d6f56e9881e2f17ab0e0a0e495916ef7ab62753d70a52d5",
+    "v2/internal/bap/strike_presentation_test.go": "dddcbdb1e76936d9d795fdbb393d40d980bd80783d22ab27b720c872fbdda53c"
+  },
+  "build_and_tests": {
+    "checks": [
+      {
+        "log": "final-tests.jsonl",
+        "command": [
+          "go",
+          "test",
+          "./v2/internal/bap",
+          "./v2/internal/game",
+          "-run",
+          "TestEcho|TestOrdinaryStrikePresentationSourceAndColdRegistration|TestNormalEarnedPendingReconnectKeepsResultsAfterPlayerReadmission|TestNormalUnfinishedReconnectRetriesPlayerAdmission|TestMissionRewardEncodingMatchesHardware|TestEarnedDirectorCheckpointControlsInitialAdmission",
+          "-count=1",
+          "-timeout=180s",
+          "-json"
+        ],
+        "exit_code": 0,
+        "sha256": "d8f3dfd23cc8cff0b45fbfabe2bd298bb6777c89091f9b1a427664c450838c37"
+      },
+      {
+        "log": "final-build.log",
+        "command": [
+          "go",
+          "build",
+          "-o",
+          "/mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/echo-chamber/final-server",
+          "./v2/cmd/d1-v2-server"
+        ],
+        "exit_code": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "source_paths": {
+      "source": "/tmp/d1-strike-second-pass-20261022/echo-chamber/source",
+      "go_tmp": "/tmp/d1-strike-second-pass-20261022/echo-chamber/go-tmp"
+    },
+    "GOMAXPROCS": 2
+  },
+  "test_summary": {
+    "top_level": 72,
+    "cases": 150,
+    "failures": [],
+    "source_log": "final-tests.jsonl",
+    "source_log_sha256": "d8f3dfd23cc8cff0b45fbfabe2bd298bb6777c89091f9b1a427664c450838c37"
+  },
+  "harmful_behavioral_controls": [
+    {
+      "control": "original-policy",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "TestEchoSecondPassCancellable|TestEchoSecondPassNative|TestEchoSecondPassTravelNarrationUses|TestEchoSecondPassExport",
+        "-count=1",
+        "-timeout=60s",
+        "-json"
+      ],
+      "exit_code": 1,
+      "failed": [
+        "TestEchoSecondPassCancellableCheckpointRetainsMusicAndIntroHistory/intro",
+        "TestEchoSecondPassCancellableCheckpointRetainsMusicAndIntroHistory/north",
+        "TestEchoSecondPassCancellableCheckpointRetainsMusicAndIntroHistory/boss",
+        "TestEchoSecondPassCancellableCheckpointRetainsMusicAndIntroHistory",
+        "TestEchoSecondPassNativeDeathProducesCancellableMusicTarget",
+        "TestEchoSecondPassTravelNarrationUsesEarnedEventsAndRetainsOccurrence"
+      ],
+      "log": "control-original-policy.jsonl",
+      "sha256": "b0c350003d78505484d2113177e6346ff17ef5fbf31db53987a223059a8666dd",
+      "mutated_sha256": {
+        "v2/internal/game/scripts/echo_chamber.js": "d9214923c632acab245d69cb4ed5b7d193bd6edb2ad56f5c09f61cf34d5f2f28",
+        "v2/internal/bap/echo_chamber.go": "c2ef45338633f9b7a5df1f4a0b5f1cc5764fd358e11d7c4ac96da6a54a600fed"
+      }
+    },
+    {
+      "control": "retire-intro-on-proposal",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "TestEchoSecondPassCancellable",
+        "-count=1",
+        "-timeout=60s",
+        "-json"
+      ],
+      "exit_code": 1,
+      "failed": [
+        "TestEchoSecondPassCancellableCheckpointRetainsMusicAndIntroHistory/intro",
+        "TestEchoSecondPassCancellableCheckpointRetainsMusicAndIntroHistory/north",
+        "TestEchoSecondPassCancellableCheckpointRetainsMusicAndIntroHistory"
+      ],
+      "log": "control-retire-intro-on-proposal.jsonl",
+      "sha256": "d36b4f5f4186dc2d37c2821b1a266f90a7f43c2d18719ee3191382906271d1bd",
+      "mutated_sha256": {
+        "v2/internal/game/scripts/echo_chamber.js": "a416a1c7ef85b81ae57639535c0d00ed3dccece1e355b1349d6e4aa1b7ba6868",
+        "v2/internal/bap/echo_chamber.go": "92eca0e9c723095b4169cd5067cc0dfb969099ab72d863ccfe0d0120f9b83939"
+      }
+    },
+    {
+      "control": "organic-too-early",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "TestEchoSecondPassTravelNarrationUses",
+        "-count=1",
+        "-timeout=60s",
+        "-json"
+      ],
+      "exit_code": 1,
+      "failed": [
+        "TestEchoSecondPassTravelNarrationUsesEarnedEventsAndRetainsOccurrence"
+      ],
+      "log": "control-organic-too-early.jsonl",
+      "sha256": "9eabd54d3590cc0303eecba2089945bdd9655059f8054647b9c8ec873bdc1130",
+      "mutated_sha256": {
+        "v2/internal/game/scripts/echo_chamber.js": "f13bb18f62d668a70c924d27e586db4ddd5a2795d3950a6c421a532890213d2b",
+        "v2/internal/bap/echo_chamber.go": "92eca0e9c723095b4169cd5067cc0dfb969099ab72d863ccfe0d0120f9b83939"
+      }
+    },
+    {
+      "control": "omit-bridge",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "TestEchoSecondPassTravelNarrationUses",
+        "-count=1",
+        "-timeout=60s",
+        "-json"
+      ],
+      "exit_code": 1,
+      "failed": [
+        "TestEchoSecondPassTravelNarrationUsesEarnedEventsAndRetainsOccurrence"
+      ],
+      "log": "control-omit-bridge.jsonl",
+      "sha256": "258eb63296dbf43ed5d8852d407dba2d4d910722cf53303bc90e6e6f6381d932",
+      "mutated_sha256": {
+        "v2/internal/game/scripts/echo_chamber.js": "7d30cf2ab3767c65fa43c3a0874eb1b50ab5c0b9a359ff6a6a45a652bf1cc6e7",
+        "v2/internal/bap/echo_chamber.go": "92eca0e9c723095b4169cd5067cc0dfb969099ab72d863ccfe0d0120f9b83939"
+      }
+    },
+    {
+      "control": "swap-travel-cues",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "TestEchoSecondPassTravelNarrationUses|TestEchoSecondPassExport",
+        "-count=1",
+        "-timeout=60s",
+        "-json"
+      ],
+      "exit_code": 1,
+      "failed": [
+        "TestEchoSecondPassTravelNarrationUsesEarnedEventsAndRetainsOccurrence"
+      ],
+      "log": "control-swap-travel-cues.jsonl",
+      "sha256": "d2a3cd8c2c6cf82dfc1c0c4e421f7a9d9db8b57f438d70546e54ab64880bbd95",
+      "mutated_sha256": {
+        "v2/internal/game/scripts/echo_chamber.js": "369595e6d9a87614a85e837572437c1d371b73e08ed8883cd8acf5c6d9bb64d4",
+        "v2/internal/bap/echo_chamber.go": "92eca0e9c723095b4169cd5067cc0dfb969099ab72d863ccfe0d0120f9b83939"
+      }
+    },
+    {
+      "control": "drop-pending-classifier-v2",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "TestEchoSecondPassCancellable",
+        "-count=1",
+        "-timeout=60s",
+        "-json"
+      ],
+      "exit_code": 1,
+      "failed": [
+        "TestEchoSecondPassCancellableCheckpointRetainsMusicAndIntroHistory/intro",
+        "TestEchoSecondPassCancellableCheckpointRetainsMusicAndIntroHistory/north",
+        "TestEchoSecondPassCancellableCheckpointRetainsMusicAndIntroHistory/boss",
+        "TestEchoSecondPassCancellableCheckpointRetainsMusicAndIntroHistory"
+      ],
+      "log": "control-drop-pending-classifier-v2.jsonl",
+      "sha256": "574f47394442bf80fd02052ae1e770c8aa15fdb732a2c1d65cfff9258c06ba26",
+      "mutation": "Retain compile-valid scene-index/reference expression but force interrupted=true; actual queued registered refresh should close F11 and fail3stages."
+    }
+  ],
+  "invalid_or_corrected_experiments": [
+    {
+      "artifact": "artifacts/boundary-vo-baseline-v1.jsonl.gz",
+      "issue": "New fixture omitted primary lifetime context; corrected in v2 native pass."
+    },
+    {
+      "artifact": "artifacts/frozen-writer-v1.jsonl.gz",
+      "issue": "Test called Snapshot inside Drain and timed out; corrected captured pre-drain snapshot, v2/final pass."
+    },
+    {
+      "artifact": "artifacts/control-drop-pending-classifier.jsonl.gz",
+      "issue": "Deletion left unused local index and failed compilation; excluded from behavioral results, v2 is actual3-stage failure."
+    }
+  ],
+  "original_ledgers_unchanged": true,
+  "audio_feedback": {
+    "original-feedback-before": {
+      "identity_counts": {
+        "candidate": 224,
+        "supported": 2
+      },
+      "controller_output_counts": {
+        "not_scored_identity_unresolved": 224,
+        "possible_binding_emitted_unresolved_action_role": 2
+      },
+      "timing_status": "No video-to-capture or video-to-driver clock registration supplied; no timing score computed."
+    },
+    "original-feedback-after": {
+      "identity_counts": {
+        "candidate": 224,
+        "supported": 2
+      },
+      "controller_output_counts": {
+        "not_scored_identity_unresolved": 224,
+        "possible_binding_emitted_unresolved_action_role": 2
+      },
+      "timing_status": "No video-to-capture or video-to-driver clock registration supplied; no timing score computed."
+    },
+    "supplemental-feedback-before": {
+      "identity_counts": {
+        "candidate": 219,
+        "supported": 7
+      },
+      "controller_output_counts": {
+        "not_scored_identity_unresolved": 219,
+        "unknown_audio_action_role": 5,
+        "possible_binding_emitted_unresolved_action_role": 2
+      },
+      "timing_status": "No video-to-capture or video-to-driver clock registration supplied; no timing score computed."
+    },
+    "supplemental-feedback-after": {
+      "identity_counts": {
+        "candidate": 219,
+        "supported": 7
+      },
+      "controller_output_counts": {
+        "not_scored_identity_unresolved": 219,
+        "possible_binding_emitted_unresolved_action_role": 7
+      },
+      "timing_status": "No video-to-capture or video-to-driver clock registration supplied; no timing score computed."
+    },
+    "supplemental-feedback-swapped": {
+      "identity_counts": {
+        "candidate": 219,
+        "supported": 7
+      },
+      "controller_output_counts": {
+        "not_scored_identity_unresolved": 219,
+        "possible_binding_emitted_unresolved_action_role": 7
+      },
+      "timing_status": "No video-to-capture or video-to-driver clock registration supplied; no timing score computed."
+    }
+  },
+  "new_findings": [
+    "Actual modern pending checkpoint prematurely closed F11 and retired finite intro; actual native ingress and queued-output controls distinguish cancellation from committed reset.",
+    "Three omitted exact source F5 controllers now have supported earned-event reconstruction anchors from two retained recordings and source dependencies.",
+    "Identical aggregate post-route audio scores cannot distinguish the deliberately swapped cue anchors; actual event-level writer oracle rejects them."
+  ],
+  "corroboration": [
+    "Complete scoped source family census matches retained installed catalogue; no additional exact ordinary actor/wave activation established.",
+    "Existing optional wave admission/consumption/frozen-retry policy, boss windows/walls and carry/rewards/completion pass unchanged.",
+    "Existing broad music layers remain1/2/4/32; source evidence does not prove finer F11 activation clocks or bit8/16."
+  ],
+  "limits": [
+    "Actual writer and selected ingress fixtures do not establish native audible or gameplay acceptance.",
+    "Exact native VO callback volumes and interruption/voice-event role policy remain unresolved.",
+    "Admitted earned-event route fixtures are synthetic; native typed death/respawn rebinding is limited to protocol identity/serial.",
+    "Committed Reset tests use the registered boundary and constructor, not a complete native reset-handshake capture.",
+    "No broad recovery/actor/wave change or new timer inferred."
+  ],
+  "archive_receipt": "archive-receipt.json",
+  "cleanup": "No owned source/go-tmp removed before coordinator acceptance.",
+  "archive": {
+    "source": "/tmp/d1-strike-second-pass-20261022/echo-chamber/source",
+    "archive": "/mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/echo-chamber/final-tested-source.tar.gz",
+    "archive_sha256": "ba7fdbf5953817ca5a2fa639bde42f5186ae1842892c933c3b5924f625f7ed86",
+    "archive_bytes": 29820774,
+    "file_count": 3796,
+    "verified_actual_extraction": "/mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/echo-chamber/verified-extraction/source",
+    "verified_file_count": 3796,
+    "mismatches": [],
+    "source_seed": "/tmp/d1-story-av-20261022/integration-final/source",
+    "seed_difference_count": 9,
+    "source_manifest_sha256": "11d2b2d03011f0c27076a899f1a1e5238d3bdcae8ef9f3ee9f5952c1e05c0943"
+  },
+  "census_comparison": {
+    "fresh_roster_sha256": "c878005e7899e1e4dc5debc488ab15020edef603ff742c769f7f38d31fe8da4e",
+    "retained_catalogue_sha256": "dcd996488037c44af6e4ae7da4883d2e890f9e6b3d0bf6f5adc00bacf5ae425a",
+    "scope": "All six requested families in every scenario scene, including global placement repeated by map and exact source row fields",
+    "scoped_rows": 1786,
+    "mismatches": []
+  },
+  "local_format_and_diff_check": {
+    "gofmt_unformatted": [],
+    "scoped_diff_check_exit_code": 0
+  }
+}

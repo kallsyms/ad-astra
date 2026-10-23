@@ -1,0 +1,256 @@
+{
+  "evidence_status": "Previous chunk model output, not independently verified ground truth. Re-evaluate inferred map IDs and causal explanations against current imagery.",
+  "last_location": {
+    "time_seconds": 909,
+    "region": "The Legion's Keep, upper defended approach beyond the illuminated ramp passage",
+    "map_bubble": 28,
+    "visible_landmarks": [
+      "Large black rectangular crate immediately to the right",
+      "Low pale block and dark cover ahead",
+      "Central tall structure farther ahead-left",
+      "Slanted pale structural supports bordering the raised area",
+      "Fallen armored bodies on the approach"
+    ],
+    "player_xyz": null,
+    "uncertainty": [
+      "Map 28 is a regional association from supplied continuity, aliases, and the continuous visible route, not a registered location.",
+      "The player has reloaded and is peeking toward the ongoing encounter; complete enemy clearance is not established.",
+      "No exact relationship to S011, S015, or a later objective controller is demonstrated.",
+      "The next second and subsequent outcome are unavailable."
+    ]
+  },
+  "recent_events": [
+    {
+      "id": "e26",
+      "start_seconds": 876,
+      "end_seconds": 880,
+      "kind": "environment",
+      "description": "A second Upgrade Unlocked notice, this time with an equipment-shaped thumbnail, overlays the view while the player reloads the sidearm, moves out of cover, and switches back to the rifle.",
+      "evidence_frames": [
+        876,
+        877,
+        878,
+        879,
+        880
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The exact upgrade and its progress threshold are not displayed.",
+        "No mission-objective update accompanies the notice."
+      ]
+    },
+    {
+      "id": "e27",
+      "start_seconds": 879,
+      "end_seconds": 885,
+      "kind": "movement",
+      "description": "The player runs directly toward the illuminated low structure bearing paired dark emblems, passes through its opening, climbs an orange-walled ramp, and emerges onto a higher exterior platform beside a dark wall.",
+      "evidence_frames": [
+        879,
+        880,
+        881,
+        882,
+        883,
+        884,
+        885
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "No door-opening animation or interaction occurs in the supplied samples.",
+        "The interior ramp was already visible through the entrance during the approach; movement through it does not prove a combat-clearance gate was released."
+      ]
+    },
+    {
+      "id": "e28",
+      "start_seconds": 886,
+      "end_seconds": 888,
+      "kind": "combat",
+      "description": "Rounding the dark wall exposes a close Psion. The player fires a short rifle burst, producing a damage number and score increment, then reloads while turning toward the broader platform.",
+      "evidence_frames": [
+        886,
+        887,
+        888
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The Psion may have been present behind the wall before the player emerged."
+      ]
+    },
+    {
+      "id": "e29",
+      "start_seconds": 889,
+      "end_seconds": 894,
+      "kind": "combat",
+      "description": "The player faces a broader defended platform with a central tower, low cover, and slanted supports, then fires at a Phalanx near the left-center cover. Shield-like impacts, damage numbers, and a particle burst accompany the attack before another reload.",
+      "evidence_frames": [
+        889,
+        890,
+        891,
+        892,
+        893,
+        894
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The visible Phalanx does not by itself identify an authored trench squad or trigger."
+      ]
+    },
+    {
+      "id": "e30",
+      "start_seconds": 895,
+      "end_seconds": 898,
+      "kind": "combat",
+      "description": "The player turns toward a close Psion beside a slanted pale support on the right, tracks it with aimed rifle fire, and then returns the view toward the central platform. A score increment appears.",
+      "evidence_frames": [
+        895,
+        896,
+        897,
+        898
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e31",
+      "start_seconds": 899,
+      "end_seconds": 902,
+      "kind": "movement",
+      "description": "The player advances around a large black crate, looks down past a fallen body, and reloads behind the crate. The reserve-ammunition display increases near the body, then the player peeks back toward low cover ahead.",
+      "evidence_frames": [
+        899,
+        900,
+        901,
+        902
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The ammunition increase is consistent with an automatic pickup, but the collected object is not isolated clearly."
+      ]
+    },
+    {
+      "id": "e32",
+      "start_seconds": 903,
+      "end_seconds": 906,
+      "kind": "combat",
+      "description": "The player fires at a Phalanx beside a pale rectangular block, then shifts aim left to a labeled Psion. Damage numbers and score increments appear while incoming fire continues from the right side of the view.",
+      "evidence_frames": [
+        903,
+        904,
+        905,
+        906
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The images do not establish the full surviving population beyond the cover."
+      ]
+    },
+    {
+      "id": "e33",
+      "start_seconds": 907,
+      "end_seconds": 909,
+      "kind": "combat",
+      "description": "The player retreats behind the large black crate, reloads to 24 rounds, and peeks out again toward the same defended platform. A Psion label is visible during the retreat. No completion, loading, death, or objective transition appears before the last frame.",
+      "evidence_frames": [
+        907,
+        908,
+        909
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Combat outcome after 909 is outside the supplied imagery."
+      ]
+    }
+  ],
+  "recent_movement": [
+    {
+      "start_seconds": 879,
+      "end_seconds": 885,
+      "description": "Cross the open deck toward the brightly lit structure with paired emblems, enter its existing opening, climb the orange-walled interior ramp, and turn onto the higher exterior platform beside a dark wall.",
+      "region": "The Legion's Keep, passage from bridge deck to upper approach",
+      "map_bubble": 28,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        879,
+        880,
+        881,
+        882,
+        883,
+        884,
+        885
+      ],
+      "uncertainty": [
+        "The rise is visible but is not a measured source-Z change.",
+        "No supplied feature securely identifies this opening as an interaction gate or clearance-controlled barrier."
+      ]
+    },
+    {
+      "start_seconds": 886,
+      "end_seconds": 898,
+      "description": "Round the wall past a close Psion and face a broader platform containing a central tower, slanted pale supports, black crates, and low gray cover. Pivot between a Phalanx ahead and a Psion beside the right-hand support.",
+      "region": "The Legion's Keep, upper defended approach",
+      "map_bubble": 28,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        886,
+        887,
+        888,
+        889,
+        890,
+        893,
+        895,
+        897,
+        898
+      ],
+      "uncertainty": [
+        "The region remains consistent with the uninterrupted Keep route, but exact correspondence to S011 or S015 is unresolved.",
+        "The central tower is not securely matched to a particular authored object origin."
+      ]
+    },
+    {
+      "start_seconds": 899,
+      "end_seconds": 909,
+      "description": "Advance toward the large black crate, pass a fallen body, and use the crate for repeated reloads and peeks toward the pale block and lower cover ahead. End facing the same combat area from beside the crate.",
+      "region": "The Legion's Keep, upper defended approach",
+      "map_bubble": 28,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        899,
+        900,
+        901,
+        902,
+        903,
+        906,
+        907,
+        908,
+        909
+      ],
+      "uncertainty": [
+        "The player's exact side of an authored trigger boundary is unknown.",
+        "No further movement is visible after 909."
+      ]
+    }
+  ],
+  "unresolved": [
+    "The prior context's S037-to-sequence-26 association cannot be accepted as a verified trigger binding. The supplied controller instead lists a candidate reference to S038; the matching subtitle establishes sequence content more strongly than spatial activation.",
+    "Earlier unseen prerequisites remain possible causes of dialogue, actor activation, or progression. Sequence arming, sensor reports, visible entry, and playback onset must remain separate milestones.",
+    "The initial airborne enemies cannot be assigned securely to sq_bridge_a_a, sq_bridge_a_b, or another squad. These family-1 controllers exist in map 28, but visible actor membership and runtime activation are absent.",
+    "The overhead vessel's presence does not prove arrival, motion, deployment, or a causal connection to the airborne figures.",
+    "Repeated enemies entering view during turns and peeks cannot be divided confidently into authored waves.",
+    "Visible score increments, particle bursts, and fallen bodies support individual combat outcomes but do not establish an all-members-dead predicate.",
+    "The Colossus engagement does not identify a boss phase or mission-clearance controller.",
+    "The illuminated emblem-bearing passage is visibly traversed, but no interaction, opening animation, or kill-dependent release is demonstrated.",
+    "Later Phalanx and Psion fighting cannot be localized to S015 solely from the native name tv_phalanx_trench.",
+    "Equipment upgrade and acquisition notices are HUD events, not objective transitions or classifications of the actors in view.",
+    "Earlier continuity uncertainties concerning gate activation and the Iron Line-to-Keep boundary remain unresolved by this interval.",
+    "The clip ends during continued tactical combat; no final mission state can be inferred."
+  ]
+}

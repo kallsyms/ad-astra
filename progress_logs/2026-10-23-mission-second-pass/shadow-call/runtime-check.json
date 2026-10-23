@@ -1,0 +1,21 @@
+{
+  "command": [
+    "go",
+    "test",
+    "./v2/internal/bap",
+    "-run",
+    "^TestShadowCallAVExportFullRegisteredAttempt$",
+    "-count=1",
+    "-json"
+  ],
+  "env": {
+    "GOMAXPROCS": "2",
+    "GOCACHE": "/home/nickgregory/.cache/go-build",
+    "GOTMPDIR": "/tmp/d1-mission-second-pass-20261023/shadow-call/go-tmp",
+    "D1_TEST_POSTGRES": "",
+    "D1_SHADOW_AV_EXPORT_DIR": "/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/assets/shadow-call/runtime"
+  },
+  "exit_code": 0,
+  "elapsed_seconds": 3.598,
+  "log_sha256": "a8a6eab686dc9ffbfd63105d6cbdcc71774e389d99ae287888712287ec96a670"
+}

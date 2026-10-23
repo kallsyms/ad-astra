@@ -1,0 +1,343 @@
+--- intake/v2/internal/bap/devils_lair_audio_presentation_test.go
++++ final/v2/internal/bap/devils_lair_audio_presentation_test.go
+@@ -3,7 +3,9 @@
+ import (
+ 	"bytes"
+ 	"encoding/json"
++	"errors"
+ 	"fmt"
++	"io"
+ 	"os"
+ 	"slices"
+ 	"testing"
+@@ -447,7 +449,7 @@
+ 	return trial, retail, prior, devilsLairRetailAnchor(t, retail, updateID), devilsLairRetailInput(t, retail, ackID)
+ }
+ 
+-func devilsLairPublishMeshRetirement(t *testing.T, trial *retailPresentationTrial, wave int) {
++func devilsLairMeshRetirementCommands(t *testing.T, trial *retailPresentationTrial, wave int) ([]storySensorCommand, map[StorySensorKey]initialSensorRecord) {
+ 	t.Helper()
+ 	fixture, err := devilsLairProjectionCache()
+ 	if err != nil {
+@@ -494,7 +496,14 @@
+ 	if len(commands) != len(native) {
+ 		t.Fatal("production omitted original mesh retirement requests", len(commands), len(native))
+ 	}
+-	receipt := fmt.Sprintf("test.original-mesh-retirement/%d", row.frame)
++	return commands, native
++}
++
++func devilsLairPublishMeshRetirement(t *testing.T, trial *retailPresentationTrial, wave int) {
++	t.Helper()
++	commands, native := devilsLairMeshRetirementCommands(t, trial, wave)
++	session := trial.sessions[1]
++	receipt := fmt.Sprintf("test.original-mesh-retirement/wave%d", wave)
+ 	for range 2 {
+ 		if err := trial.activity.projectStoryCommands(trial.ctx, receipt, commands); err != nil {
+ 			t.Fatal(err)
+@@ -521,10 +530,13 @@
+ 	for _, wave := range []int{1, 2} {
+ 		t.Run(fmt.Sprint(wave), func(t *testing.T) {
+ 			synctest.Test(t, func(t *testing.T) {
+-				trial, _, prior, update, ack := devilsLairMeshRetirementTrial(t, wave)
++				trial, retail, prior, update, ack := devilsLairMeshRetirementTrial(t, wave)
++				voice := devilsLairRetailAnchor(t, retail, "s0:c1:f5187:i520:o141076:r1")
++				scope := []StorySensorKey{update.Resource.key(t), voice.Resource.key(t)}
++				expected := []retailPresentationAnchor{update}
+ 				mark := trial.Mark()
+ 				devilsLairPublishMeshRetirement(t, trial, wave)
+-				trial.AssertNone(t, mark, update.Resource.key(t))
++				trial.AssertNone(t, mark, scope...)
+ 				// An unchanged original primary object packet is outside the
+ 				// other role's authored scope, and the source adapter also ignores
+ 				// it. Keep that decoder rejection visible instead of skipping it.
+@@ -535,9 +547,9 @@
+ 				if err := trial.activity.devilsObjectiveInput(trial.ctx, other, request); err != nil {
+ 					t.Fatal(err)
+ 				}
+-				trial.AssertNone(t, mark, update.Resource.key(t))
++				trial.AssertNone(t, mark, scope...)
+ 				trial.Input(t, 1, ack)
+-				trial.Assert(t, mark, []StorySensorKey{update.Resource.key(t)}, update)
++				trial.Assert(t, mark, scope, expected...)
+ 				for _, observation := range trial.Observations()[mark:] {
+ 					if observation.Key == prior.Key {
+ 						assertRetailPresentationRetainedAge(t, prior, observation)
+@@ -545,7 +557,7 @@
+ 				}
+ 				mark = trial.Mark()
+ 				trial.Input(t, 1, ack)
+-				trial.AssertNone(t, mark, update.Resource.key(t))
++				trial.AssertNone(t, mark, scope...)
+ 				snapshot := trial.activity.game.Snapshot()
+ 				definition := game.DevilsLairDefinition()
+ 				definition.ActivityHash = trial.activity.selection.ActivityHash
+@@ -555,47 +567,233 @@
+ 				}
+ 				trial.activity.game = reopened
+ 				trial.Dispatch(t, game.Event{ID: "test/reopened-mesh", Type: "strike.refinery.mesh.retired", Data: map[string]any{"epoch": 1, "wave": wave, "name": "laser", "generation": 4, "sequence": 99}})
+-				trial.AssertNone(t, mark, update.Resource.key(t))
+-				devilsLairAssertRetainedRefresh(t, trial, update)
+-				devilsLairAssertReplacementMusic(t, trial, update)
++				trial.AssertNone(t, mark, scope...)
++				devilsLairAssertRetainedRefresh(t, trial, expected...)
++				devilsLairAssertReplacementMusic(t, trial, expected...)
+ 			})
+ 		})
+ 	}
+ }
+ 
+-func devilsLairAssertReplacementMusic(t *testing.T, trial *retailPresentationTrial, update retailPresentationAnchor) {
++func TestDevilsLairAudioMeshMusicRetriesFrozenWrite(t *testing.T) {
++	synctest.Test(t, func(t *testing.T) {
++		trial, retail, _, music, ack := devilsLairMeshRetirementTrial(t, 1)
++		voice := devilsLairRetailAnchor(t, retail, "s0:c1:f5187:i520:o141076:r1")
++		scope := []StorySensorKey{music.Resource.key(t), voice.Resource.key(t)}
++		devilsLairPublishMeshRetirement(t, trial, 1)
++		mark := trial.Mark()
++		trial.connections[1].fail.Store(true)
++		session, request := trial.request(t, 1, ack)
++		if _, err := session.destinationCoreSensorFeedback(request); err != nil {
++			t.Fatal(err)
++		}
++		if err := trial.activity.devilsObjectiveInput(trial.ctx, session, request); !errors.Is(err, io.ErrClosedPipe) {
++			t.Fatal("mesh music did not reach the failing selected writer", err)
++		}
++		trial.AssertNone(t, mark, scope...)
++		prepared, ok := session.selectedCore.MissionAuthority[music.Resource.key(t)].(SequenceSensorState)
++		if !ok || prepared.Marker != 0 || len(trial.activity.storyPending) == 0 {
++			t.Fatal("failed whole write lost its prepared music and outbox", prepared)
++		}
++		trial.connections[1].fail.Store(false)
++		if err := trial.activity.drain(trial.ctx); err != nil {
++			t.Fatal(err)
++		}
++		trial.Assert(t, mark, scope, music)
++		for _, observation := range trial.Observations()[mark:] {
++			if observation.Key == music.Resource.key(t) && !equalRetailPresentationState(observation.State, prepared, true) {
++				t.Fatal("frozen retry resampled mesh music", prepared, observation)
++			}
++		}
++		if path := os.Getenv("D1_DEVILS_LAIR_MESH_WRITER"); path != "" {
++			encoded, err := json.MarshalIndent(trial.Observations(), "", "  ")
++			if err != nil {
++				t.Fatal(err)
++			}
++			if err := os.WriteFile(path, append(encoded, '\n'), 0600); err != nil {
++				t.Fatal(err)
++			}
++		}
++		mark = trial.Mark()
++		trial.Input(t, 1, ack)
++		trial.AssertNone(t, mark, scope...)
++	})
++}
++
++func TestDevilsLairAudioMeshRetirementSurvivesUnrelatedPendingOutput(t *testing.T) {
++	synctest.Test(t, func(t *testing.T) {
++		trial, retail, _, music, ack := devilsLairMeshRetirementTrial(t, 1)
++		voice := devilsLairRetailAnchor(t, retail, "s0:c1:f5187:i520:o141076:r1")
++		scope := []StorySensorKey{music.Resource.key(t), voice.Resource.key(t)}
++		devilsLairPublishMeshRetirement(t, trial, 1)
++		command := primarySequenceCommand(0xc65adeef, "music_intro01", SequenceStoppedMarker, 0)
++		command.Role = 1
++		commands := []storySensorCommand{command}
++		trial.connections[1].fail.Store(true)
++		if err := trial.activity.projectStoryCommands(trial.ctx, "test/unrelated-output", commands); !errors.Is(err, io.ErrClosedPipe) {
++			t.Fatal("unrelated output did not fail at the selected writer", err)
++		}
++		mark := trial.Mark()
++		session, request := trial.request(t, 1, ack)
++		if _, err := session.destinationCoreSensorFeedback(request); err != nil {
++			t.Fatal(err)
++		}
++		inputErr := trial.activity.devilsObjectiveInput(trial.ctx, session, request)
++		retirements, _ := trial.activity.game.Snapshot().State["refineryMeshRetirements"].(map[string]any)
++		cohort, _ := retirements["wave1"].(map[string]any)
++		if cohort["applied"] != true {
++			t.Fatal("published mesh proof was discarded behind unrelated output")
++		}
++		if !errors.Is(inputErr, errStoryStreamPending) {
++			t.Fatal("input did not retain unrelated frozen output", inputErr)
++		}
++		trial.AssertNone(t, mark, scope...)
++		trial.connections[1].fail.Store(false)
++		if err := trial.activity.projectStoryCommands(trial.ctx, "test/unrelated-output", commands); err != nil {
++			t.Fatal(err)
++		}
++		if err := trial.activity.drain(trial.ctx); err != nil {
++			t.Fatal(err)
++		}
++		trial.Assert(t, mark, scope, music)
++	})
++}
++
++func TestDevilsLairAudioMeshAckDoesNotCoarmUnsequencedDialogue(t *testing.T) {
++	synctest.Test(t, func(t *testing.T) {
++		trial, retail, _, music, ack := devilsLairMeshRetirementTrial(t, 1)
++		voice := devilsLairRetailAnchor(t, retail, "s0:c1:f5187:i520:o141076:r1")
++		preceding := devilsLairRetailAnchor(t, retail, "s0:c1:f5174:i517:o140698:r1")
++		// Install the independent prior object lifetimes, then run the real
++		// complete-wave producer, including xx60 and the retirement requests.
++		devilsLairMeshRetirementCommands(t, trial, 1)
++		mark := trial.Mark()
++		if err := trial.activity.projectDevilsLairState(trial.ctx, game.Command{
++			ID: "test/minimal-wave-complete", Type: "objective.complete", Objective: "devils_lair_refinery_wave_1",
++		}, trial.activity.game.Snapshot().State); err != nil {
++			t.Fatal(err)
++		}
++		// A valid receiver may acknowledge immediately. Do not inject the
++		// original capture's extra delay or a synthetic driver's step spacing.
++		session, request := trial.request(t, 1, ack)
++		if _, err := session.destinationCoreSensorFeedback(request); err != nil {
++			t.Fatal(err)
++		}
++		if err := trial.activity.devilsObjectiveInput(trial.ctx, session, request); err != nil {
++			t.Fatal(err)
++		}
++		if path := os.Getenv("D1_DEVILS_LAIR_MINIMAL_ACK_WRITER"); path != "" {
++			encoded, err := json.MarshalIndent(trial.Observations(), "", "  ")
++			if err != nil {
++				t.Fatal(err)
++			}
++			if err := os.WriteFile(path, append(encoded, '\n'), 0600); err != nil {
++				t.Fatal(err)
++			}
++		}
++		trial.Assert(t, mark, []StorySensorKey{preceding.Resource.key(t), music.Resource.key(t)}, preceding, music)
++		trial.AssertNone(t, mark, voice.Resource.key(t))
++	})
++}
++
++func TestDevilsLairAudioMeshRetirementKeepsCurrentPlayerAndPublicationGuards(t *testing.T) {
++	for _, negative := range []string{"foreign-selection", "load-epoch", "unstarted", "stale-player", "pending-scene", "unpublished-core", "prepared-only"} {
++		t.Run(negative, func(t *testing.T) {
++			synctest.Test(t, func(t *testing.T) {
++				trial, retail, _, music, ack := devilsLairMeshRetirementTrial(t, 1)
++				voice := devilsLairRetailAnchor(t, retail, "s0:c1:f5187:i520:o141076:r1")
++				if negative == "prepared-only" {
++					commands, _ := devilsLairMeshRetirementCommands(t, trial, 1)
++					trial.connections[1].fail.Store(true)
++					if err := trial.activity.projectStoryCommands(trial.ctx, "test/unwritten-mesh", commands); !errors.Is(err, io.ErrClosedPipe) {
++						t.Fatal("prepared-only control did not reach its failing writer", err)
++					}
++				} else {
++					devilsLairPublishMeshRetirement(t, trial, 1)
++				}
++				session, request := trial.request(t, 1, ack)
++				session.mu.Lock()
++				core, wire := session.selectedCore, session.restorationWire()
++				switch negative {
++				case "foreign-selection":
++					core.Selection.ActivityHash ^= 1
++				case "load-epoch":
++					core.Load.Epoch++
++				case "unstarted":
++					core.Story.Started = false
++				case "stale-player":
++					core.respawnRestrictionFloor = core.Senses[core.primaryPlayerSensorKey()].Sequence
++					core.respawnRestrictionReady = nil
++				case "pending-scene":
++					wire.pendingScene = []byte{1}
++				case "unpublished-core":
++					core.Published = false
++				}
++				session.mu.Unlock()
++				mark := trial.Mark()
++				if _, err := session.destinationCoreSensorFeedback(request); err != nil {
++					if negative != "unpublished-core" || err.Error() != "destination observation before publication" {
++						t.Fatal(err)
++					}
++					trial.AssertNone(t, mark, music.Resource.key(t), voice.Resource.key(t))
++					return // The actual collector rejected the unpublished source.
++				}
++				if err := trial.activity.devilsObjectiveInput(trial.ctx, session, request); err != nil {
++					t.Fatal(err)
++				}
++				trial.AssertNone(t, mark, music.Resource.key(t), voice.Resource.key(t))
++				retirements, _ := trial.activity.game.Snapshot().State["refineryMeshRetirements"].(map[string]any)
++				if len(retirements) != 0 {
++					t.Fatal("unqualified input earned mesh proof", retirements)
++				}
++			})
++		})
++	}
++}
++
++func devilsLairAssertReplacementMusic(t *testing.T, trial *retailPresentationTrial, updates ...retailPresentationAnchor) {
+ 	t.Helper()
+-	old := trial.sessions[1]
+-	key := update.Resource.key(t)
+-	before, exists := old.selectedCore.MissionAuthority[key].(SequenceSensorState)
+-	if !exists {
+-		t.Fatal("earned music authority missing before replacement")
+-	}
+-	old.closed.Store(true)
+-	replacement, _ := admitGeneratedMissionForTest(t, trial.main, t.Name()+"/replacement", devilsLairActivity, 5678)
+-	core := replacement.selectedCore
+-	if !core.ResumedMission || core == old.selectedCore || core.ResumedScene != 152 {
+-		t.Fatal("test did not enter the production primary replacement path")
+-	}
+-	defer core.Publication.stop()
+-	// Admission calls resumeGeneratedMission before constructing replacement
+-	// membership. Its retained authority is then used by the actual snapshot
+-	// constructor; this does not rerun one-shot script effects or duplicate VO.
+-	body, err := core.buildDestinationSensorSnapshot(152, true, true)
+-	if err != nil {
+-		t.Fatal(err)
+-	}
+-	records, err := readInitialSensorRecords(body)
+-	if err != nil {
+-		t.Fatal(err)
+-	}
+-	record, found := records[key]
+-	if !found {
+-		t.Fatal("replacement constructor omitted retained global music")
+-	}
+-	after, err := decodeRetailPresentationSequence(record)
+-	if err != nil || !equalRetailPresentationState(after, before, true) || !equalRetailPresentationState(after, update.Authority.state(t), false) {
+-		t.Fatal("new primary constructor lost earned music selection or activation age", before, after, err)
++	for occurrence := range 2 {
++		old := trial.sessions[1]
++		previous := map[StorySensorKey]SequenceSensorState{}
++		for _, update := range updates {
++			key := update.Resource.key(t)
++			before, exists := old.selectedCore.MissionAuthority[key].(SequenceSensorState)
++			if !exists {
++				t.Fatal("earned presentation authority missing before replacement", key)
++			}
++			previous[key] = before
++		}
++		old.closed.Store(true)
++		replacement, _ := admitGeneratedMissionForTest(t, trial.main, fmt.Sprintf("%s/replacement/%d", t.Name(), occurrence), devilsLairActivity, uint64(5678+occurrence))
++		core := replacement.selectedCore
++		if !core.ResumedMission || core == old.selectedCore || core.ResumedScene != 152 {
++			t.Fatal("test did not enter the production primary replacement path")
++		}
++		defer core.Publication.stop()
++		// Admission calls resumeGeneratedMission before constructing replacement
++		// membership. Its retained authority is then used by the actual snapshot
++		// constructor; this does not rerun one-shot script effects or duplicate VO.
++		body, err := core.buildDestinationSensorSnapshot(152, true, true)
++		if err != nil {
++			t.Fatal(err)
++		}
++		records, err := readInitialSensorRecords(body)
++		if err != nil {
++			t.Fatal(err)
++		}
++		for _, update := range updates {
++			key := update.Resource.key(t)
++			record, found := records[key]
++			if !found {
++				t.Fatal("replacement constructor omitted retained global presentation", key)
++			}
++			after, err := decodeRetailPresentationSequence(record)
++			if err != nil || !equalRetailPresentationState(after, previous[key], true) || !equalRetailPresentationState(after, update.Authority.state(t), false) {
++				t.Fatal("new primary constructor lost earned selection or activation age", previous[key], after, err)
++			}
++		}
++		trial.sessions[1] = replacement
+ 	}
+ }
+ 

@@ -1,0 +1,40 @@
+{
+  "format_version": 1,
+  "mission": "dread-patrol234",
+  "accepted_artifact_manifest_sha256": "0696b3c465b57420058e58fb5d3a9fadfbbb73a0985f2a027d24b4e59c24020e",
+  "archive": "a3950x:/mnt/nas/srv/tmp/d1-story-av-20261022/assets/dread-patrol/source-archive-final/source.tar.gz",
+  "archive_sha256": "13d284305f0bb71dec7f1f5cdba3d6cfed0a5eedf4a20315763342def723a9c8",
+  "archive_bytes": 18413553,
+  "files_verified": 2389,
+  "source_inventory_sha256": "172887be8a40c09b23c9f5471f684a6ba81d1b330293dd22092a509e07c431d4",
+  "restore_verified": true,
+  "verification_location": "Owned local remote scratch, after slow CIFS extraction was interrupted. No original source deleted before successful full restore/hash equality.",
+  "cleanup": [
+    {
+      "path": "a3950x:/tmp/d1-story-av-20261022/dread-patrol/source",
+      "removed": true,
+      "role": "owned regenerable source/temp/verification copy"
+    },
+    {
+      "path": "a3950x:/tmp/d1-story-av-20261022/dread-patrol/go-tmp",
+      "removed": true,
+      "role": "owned regenerable source/temp/verification copy"
+    },
+    {
+      "path": "a3950x:/tmp/d1-story-av-20261022/dread-patrol/archive-verify-local",
+      "removed": true,
+      "role": "owned regenerable source/temp/verification copy"
+    },
+    {
+      "path": "a3950x:/mnt/nas/srv/tmp/d1-story-av-20261022/assets/dread-patrol/source-archive-final/verify-restored",
+      "removed": true,
+      "role": "owned regenerable source/temp/verification copy"
+    }
+  ],
+  "preserved": [
+    "NAS research assets/media and archive",
+    "immutable seed",
+    "all other worker scratch",
+    "accepted81-artifact manifest unchanged"
+  ]
+}

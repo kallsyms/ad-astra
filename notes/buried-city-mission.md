@@ -1,5 +1,14 @@
 # The Buried City
 
+The [October22 unique-actor recovery supplement](../progress_logs/2026-10-22-story-av-pass/buried-exclusion-eye-recovery/README.md)
+renews only the required Major’s unearned current retired-zero lifetime when a
+real observation/join/scene or legacy-respawn reset loses its independent death
+proof. It publishes one fresh F2 lifetime; the zero-demand parent, live supports
+and earned clears stay separate. A live Major, completed death and cancellable
+checkpoint proposal do not request that refight. This recovery trades an
+unproved past death for a recoverable fight and creates no synthetic kill or
+mission progress. Original source/audio/capture claims below remain unchanged.
+
 Ordinary195 (`53ad8486/648999f4`, level 17, `act_mars_m03_penthouse`) has an owned
 normal implementation. Node196 is excluded. The assisted native run completed
 both Ghost scans, office, the actual middle-floor trigger, both rooms, all three
@@ -85,3 +94,22 @@ Original600s helper expiry/refusals, recording gaps and the inactivity helper's
 automatic restoration before wire withdrawal remain explicit. The initial
 Triangle.12s tap did not depart; heldTriangle4s/release produced actual C20 and
 Orbit. No unaided-travel or invincibility claim is made.
+
+The October22 combined offline pass moves room0/1 allocation to earned
+Overwatch entry before the broad recon volume. Actual writer controls distinguish
+observer survivor retention from committed retry generations while retaining the
+existing stage/partial-clear policy; its exact retail reset remains unresolved.
+Landing/travel/climax music and final-clear machine speech now have source-qualified
+producers. New public overlook33→volume72 is an optional speech anchor with
+primary authority and world reporting; its polygon overlaps, rather than exactly
+contains, the native speech volume. Cue8 uses best-effort Atrium entry, without
+borrowing another mission's startup delay. The ascent ambient owner releases
+through its native secondary when leaving the Atrium.
+
+The [combined report](../progress_logs/2026-10-22-story-av-pass/buried-city/README.md)
+keeps two continuous pre-TTK recordings, an edited modern transcript montage,
+source/wave census and actual before/after controls separate. Its independently
+VO-qualified score measures emitted controller compatibility, not audible or
+timing acceptance. Ending14→17→15 remains a concrete gap: native mode2 waits for
+a predecessor handle but retains elapsed seek, so blanket coarming can skip the
+later clips. Existing15 remains; no fitted timer or assumed speech FIFO was added.

@@ -1,0 +1,40 @@
+[
+  {
+    "name": "go-tests",
+    "command": [
+      "go",
+      "test",
+      "./...",
+      "-count=1",
+      "-json"
+    ],
+    "exit_code": 0,
+    "seconds": 425.4756979942322,
+    "log_sha256": "e238410ef2fae03f9d145d21345dd1160df5cebd0ea8f4157d511bd6298cb06e"
+  },
+  {
+    "name": "build",
+    "command": [
+      "go",
+      "build",
+      "-o",
+      "/tmp/d1-story-av-20261022/integration-final/d1-v2-server",
+      "./v2/cmd/d1-v2-server"
+    ],
+    "exit_code": 0,
+    "seconds": 1.8429217338562012,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "name": "staticcheck",
+    "command": [
+      "go",
+      "run",
+      "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+      "./..."
+    ],
+    "exit_code": 1,
+    "seconds": 82.88944935798645,
+    "log_sha256": "3c252b5db7348d91e0734c7cdd018fdc34733b90f7720871252690e415389e64"
+  }
+]

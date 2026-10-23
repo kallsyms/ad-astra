@@ -1,0 +1,51 @@
+{
+  "checks": [
+    {
+      "id": "duplicate",
+      "passed": true
+    },
+    {
+      "id": "reopen",
+      "passed": true
+    },
+    {
+      "id": "clock-shift",
+      "passed": true
+    },
+    {
+      "id": "recorded_action_admitted",
+      "passed": false,
+      "basis": "The candidate must admit the actual owned recorded action and react; this does not establish physical execution."
+    },
+    {
+      "id": "without-action",
+      "passed": false,
+      "violations": [
+        "sq_miniboss",
+        "sq_miniboss_backup"
+      ],
+      "basis": "Declared post-interaction dependency; not proof every such squad is action-gated in retail."
+    },
+    {
+      "id": "early-action",
+      "passed": false,
+      "violations": [
+        "sq_miniboss",
+        "sq_miniboss_backup"
+      ],
+      "basis": "Declared post-interaction dependency; not proof every such squad is action-gated in retail."
+    },
+    {
+      "id": "late-action",
+      "passed": false,
+      "basis": "Moving only the interaction must move its declared dependent release; raw payloads are unchanged."
+    }
+  ],
+  "all_declared_checks_pass": false,
+  "limits": [
+    "Early/late action streams are explicit counterfactuals, not physically validated alternative playthroughs.",
+    "VM reopen retains the admitted core; it is not a transport reconnect, scene reset or checkpoint wipe.",
+    "Dependent names are declared hypotheses; passing these controls does not prove their retail causality."
+  ],
+  "quota_probe_plan": {}
+}

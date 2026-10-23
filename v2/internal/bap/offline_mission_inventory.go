@@ -95,6 +95,7 @@ type OfflineMissionBinding struct {
 	SenseSchema             *string         `json:"sense_schema,omitempty"`
 	InteractionToken        string          `json:"interaction_token,omitempty"`
 	PickupToken             string          `json:"pickup_token,omitempty"`
+	QuestTerminalAfterQuota bool            `json:"quest_terminal_after_quota,omitempty"`
 	QuestCombatantHash      string          `json:"quest_combatant_hash,omitempty"`
 	CollectibleTarget       string          `json:"collectible_target,omitempty"`
 	CombatantHash           string          `json:"combatant_hash,omitempty"`
@@ -133,11 +134,12 @@ type OfflineMissionCarry struct {
 }
 
 type OfflineMissionActorCohort struct {
-	ID                   string   `json:"id"`
-	Scene                string   `json:"scene"`
-	Actors               []string `json:"actors"`
-	TerminalClass        uint8    `json:"terminal_class"`
-	RequireDisabledPeers bool     `json:"require_disabled_peers"`
+	ID                         string   `json:"id"`
+	Scene                      string   `json:"scene"`
+	Actors                     []string `json:"actors"`
+	TerminalClass              uint8    `json:"terminal_class"`
+	RequireDisabledPeers       bool     `json:"require_disabled_peers"`
+	RecoverCancelledCheckpoint bool     `json:"recover_cancelled_checkpoint,omitempty"`
 }
 
 type OfflineMissionSource struct {
@@ -390,9 +392,9 @@ func offlineAuthoredInventory(entry *OfflineMission, spec authoredStrikeSpec) er
 				Index: binding.key.Index, Name: binding.Name, ResourceGroups: offlineResourceGroups(sensor.ResourceGroups),
 				Global: sensor.Global, AuthSchema: offlineCopyPointer(sensor.AuthSchema), SenseSchema: offlineCopyPointer(sensor.SenseSchema),
 				InteractionToken: offlineNonzeroHash(binding.InteractionToken), PickupToken: offlineNonzeroHash(binding.PickupToken),
-				QuestCombatantHash: offlineNonzeroHash(binding.QuestCombatantHash),
-				CollectibleTarget:  offlineCollectibleTarget(binding.Collectible),
-				CombatantHash:      offlineNonzeroHash(binding.CombatantHash), MemberNameHash: offlineNonzeroHash(binding.MemberNameHash),
+				QuestCombatantHash: offlineNonzeroHash(binding.QuestCombatantHash), QuestTerminalAfterQuota: binding.QuestTerminalAfterQuota,
+				CollectibleTarget: offlineCollectibleTarget(binding.Collectible),
+				CombatantHash:     offlineNonzeroHash(binding.CombatantHash), MemberNameHash: offlineNonzeroHash(binding.MemberNameHash),
 				ObjectToken: offlineNonzeroHash(binding.ObjectToken), RequireDeathWitness: binding.RequireDeathWitness,
 				ObjectDestructionReport: binding.ObjectDestructionReport, Collectible: binding.Collectible != nil, CaptureFilter: offlineCopyPointer(binding.CaptureFilter),
 			})
@@ -407,7 +409,7 @@ func offlineAuthoredInventory(entry *OfflineMission, spec authoredStrikeSpec) er
 	}
 	for _, cohort := range spec.ActorCohorts {
 		entry.ActorCohorts = append(entry.ActorCohorts, OfflineMissionActorCohort{cohort.ID, cohort.Scene,
-			slices.Clone(cohort.Actors), uint8(cohort.TerminalClass), cohort.RequireDisabledPeers})
+			slices.Clone(cohort.Actors), uint8(cohort.TerminalClass), cohort.RequireDisabledPeers, cohort.RecoverCancelledCheckpoint})
 	}
 	if len(spec.Carries) > 0 {
 		entry.Unresolved = append(entry.Unresolved, "Carry active predicates and holder/deposit physics require separate analysis; declaration alone grants no deposit.")

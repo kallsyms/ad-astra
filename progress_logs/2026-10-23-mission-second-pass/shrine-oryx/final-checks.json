@@ -1,0 +1,32 @@
+{
+  "format_version": 1,
+  "runs": [
+    {
+      "name": "final-focused",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "./v2/internal/game",
+        "./v2/internal/db",
+        "./v2/internal/investment",
+        "-run",
+        "ShrineOryx|EarthMoonPresentation|EarthMoonRespawnRestriction|TestAllStoryMissionPoliciesAtCompletionBoundary/shrine-oryx|TestMainStoryCreditsMatchIndependentExistingQuestObjectives/shrine-oryx",
+        "-count=1",
+        "-v"
+      ],
+      "returncode": 0
+    },
+    {
+      "name": "plain-build",
+      "command": [
+        "go",
+        "build",
+        "-o",
+        "/tmp/d1-mission-second-pass-20261023/shrine-oryx/d1-v2-server",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "returncode": 0
+    }
+  ]
+}

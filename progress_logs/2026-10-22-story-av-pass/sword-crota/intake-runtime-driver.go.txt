@@ -1,0 +1,276 @@
+package bap
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"testing"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/game"
+)
+
+// The complete registered policy, projection and selected writer run below.
+// Gameplay events are admitted decoder-boundary premises, not retail packets
+// or a claim that the client traversed the physical room.
+type swordCrotaAVTrial struct {
+	*retailPresentationTrial
+	serial int
+}
+
+func newSwordCrotaAVTrial(t *testing.T) *swordCrotaAVTrial {
+	t.Helper()
+	trial := &swordCrotaAVTrial{retailPresentationTrial: newRetailPresentationTrial(t, retailPresentationOptions{
+		Kind: "sword-crota", Selection: swordCrotaSelection, Scenes: map[int]int32{1: 16, 2: 16},
+	})}
+	trial.activity.selection = swordCrotaSelection
+	trial.activity.startedAt = time.Now()
+	// Full completion needs the normal persisted launch identity, which the
+	// bounded presentation fixture ordinarily omits.
+	snapshot := trial.activity.game.Snapshot()
+	prior := snapshot.Revision
+	snapshot.ActivityHash = swordCrotaSelection.ActivityHash
+	definition, _ := trial.activity.policy.gameDefinition()
+	definition.ActivityHash = snapshot.ActivityHash
+	launch, err := game.OpenDefinition(t.Context(), trial.activity.id, trial.activity.owner, definition, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	snapshot.DefinitionHash = launch.Snapshot().DefinitionHash
+	snapshot.Revision++
+	encoded, err := json.Marshal(snapshot)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := trial.main.server.Store.CommitGameState(t.Context(), trial.activity.id, prior, encoded, []byte(`{"type":"test.normal-director-launch"}`)); err != nil {
+		t.Fatal(err)
+	}
+	trial.activity.game, err = game.OpenDefinition(t.Context(), trial.activity.id, trial.activity.owner, definition, trial.main.server.Store)
+	if err != nil {
+		t.Fatal(err)
+	}
+	primary := trial.sessions[1]
+	trial.main.resourceActivity.prepare(primary.resourceJoinGeneration, primary.selectedCore.Join.ServiceToken)
+	account, character, err := trial.main.accountProjectionState(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	publishInitialMissionLevelForTest(t, trial.main, account, character)
+	trial.main.outbound = make(chan outboundBatch, 8)
+	trial.main.crypto, trial.main.cryptoReady = newSessionCryptoFromPlaintext(sessionPlaintext()), true
+	ctx, cancel := context.WithCancel(t.Context())
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case batch := <-trial.main.outbound:
+				err := trial.main.writeMessages(batch.messages)
+				if batch.done != nil {
+					batch.done <- err
+				}
+			}
+		}
+	}()
+	t.Cleanup(func() { cancel(); <-done })
+	return trial
+}
+
+func (trial *swordCrotaAVTrial) send(t *testing.T, kind string, values map[string]any) {
+	t.Helper()
+	trial.serial++
+	data := map[string]any{}
+	for key, value := range values {
+		data[key] = value
+	}
+	state := trial.activity.game.Snapshot().State
+	for key, stateKey := range map[string]string{"scene": "scene", "epoch": "sceneEpoch", "observationEpoch": "observationEpoch"} {
+		if _, exists := data[key]; !exists {
+			data[key] = state[stateKey]
+		}
+	}
+	if _, exists := data["sequence"]; !exists {
+		data["sequence"] = trial.serial
+	}
+	trial.Dispatch(t, game.Event{ID: fmt.Sprintf("sword-av/%d", trial.serial), Type: kind, Data: data})
+}
+
+func (trial *swordCrotaAVTrial) enter(t *testing.T, name string, index int32) {
+	t.Helper()
+	session := trial.sessions[1]
+	core := session.selectedCore
+	session.restorationWire().current = &bubbleReference{Index: index, Ordinal: index, Kind: 1}
+	core.PhaseScenes.observeCurrent(*session.restorationWire().current)
+	if _, err := core.buildDestinationSensorSnapshot(index, true, true); err != nil {
+		t.Fatal(err)
+	}
+	request := startupPlayerSensorRequest(t, NewSelectedAccountRequest(session.serviceToken, SAKind06, nil, 0), core.primaryPlayerSensorKey(), index>>3, uint32(10001+trial.serial), true, true)
+	if _, err := session.destinationCoreSensorFeedback(request); err != nil {
+		t.Fatal(err)
+	}
+	trial.activity.mu.Lock()
+	err := trial.activity.input(trial.ctx, session, request)
+	trial.activity.mu.Unlock()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if trial.activity.game.Snapshot().State["scene"] != name {
+		t.Fatal("fresh Started did not admit source scene", name, trial.activity.game.Snapshot().State)
+	}
+}
+
+func (trial *swordCrotaAVTrial) clear(t *testing.T, name string, counts []int) {
+	t.Helper()
+	trial.send(t, "strike.squad", map[string]any{"name": name, "generation": 1, "authorityGeneration": 1, "quota": counts, "consumedByTemplate": counts})
+}
+
+func (trial *swordCrotaAVTrial) destroy(t *testing.T, name string) {
+	t.Helper()
+	trial.send(t, "strike.actor", map[string]any{"name": name, "generation": 1, "authorityGeneration": 1, "bodyVitality": 14, "retired": false})
+	trial.send(t, "strike.actor.killed", map[string]any{"name": name, "authorityGeneration": 1, "killed": true, "requiresDeathWitness": true, "allowsRetiredDeathWitness": true})
+	trial.send(t, "strike.actor", map[string]any{"name": name, "generation": 1, "authorityGeneration": 1, "bodyVitality": 0, "retired": true})
+}
+
+func (trial *swordCrotaAVTrial) claim(t *testing.T) {
+	t.Helper()
+	trial.send(t, "strike.object", map[string]any{"name": "sword", "generation": 1, "authorityGeneration": 1, "hasLiveEntity": true, "hasParent": true, "parentIsSelectedCharacter": true, "parentCharacterKey": "2000000000000009", "parentPlayerSensor": map[string]any{"registry": uint32(0x4786c0e0), "family": 12, "index": 5}})
+}
+
+func (trial *swordCrotaAVTrial) publication(t *testing.T) (map[string]bool, map[string][]int16) {
+	t.Helper()
+	session := trial.sessions[1]
+	rows, err := session.destinationCoreSensorSnapshot(NewSelectedAccountRequest(session.serviceToken, SAActivityClientRequestRefresh, nil, 0))
+	if err != nil {
+		t.Fatal(err)
+	}
+	messages := selectedAccountResponseBatch(rows)
+	if err := session.writeMessages(messages); err != nil {
+		t.Fatal(err)
+	}
+	if err := trial.record(1, messages); err != nil {
+		t.Fatal(err)
+	}
+	actors, groups := map[string]bool{}, map[string][]int16{}
+	scene, err := destinationPackageScene("sword-crota", 96)
+	if err != nil {
+		t.Fatal(err)
+	}
+	actorNames := map[int]string{}
+	for _, actor := range swordCrotaFixedActors {
+		binding, err := scene.sensorNamed("502ef696", actor.Name, 2)
+		if err != nil {
+			t.Fatal(err)
+		}
+		actorNames[binding.Index] = actor.ID
+	}
+	for _, message := range messages {
+		row, err := ParseSelectedAccountResponse(message.payload)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if row.RowKind != SASensorAuthUpdate {
+			continue
+		}
+		stream, err := parseSensorInitializationRecords(row.Body)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, record := range stream.Records {
+			if record.Key.Key != swordCrotaRoom || record.Bits <= 2 {
+				continue
+			}
+			if record.Key.Variant == 2 && actorNames[record.Key.Index] != "" {
+				r := newBubbleReader(record.Data)
+				r.bit()
+				if !r.bit() {
+					t.Fatal("missing published actor authority")
+				}
+				// Read the independently recovered80800868 authority prefix:
+				// optional31-bit generation, biased2/3-bit enums, Enabled.
+				// The existing actor fixture reader validates the whole body.
+				if _, err := readDevilsLairActorAuthority(record.initialSensorRecord); err != nil {
+					t.Fatal(err)
+				}
+				if r.bit() {
+					r.u(31)
+				}
+				r.u(2)
+				r.u(3)
+				actors[actorNames[record.Key.Index]] = r.bit()
+			}
+			if record.Key.Variant == 1 {
+				r := newBubbleReader(record.Data)
+				r.bit()
+				if !r.bit() {
+					continue
+				}
+				fields, err := scanSelectedSchemaState(r, 0x8080071e, -1, 0, true)
+				if err != nil {
+					t.Fatal("independent squad schema scan", err)
+				}
+				if !fields[3].Present {
+					continue
+				}
+				for _, sensor := range scene.Sensors {
+					if sensor.Key == "502ef696" && sensor.Variant == 1 && sensor.Index == record.Key.Index {
+						groups[sensor.Name] = feedbackSquadCounts(t, record.initialSensorRecord)
+						break
+					}
+				}
+			}
+		}
+	}
+	if len(actors) != 5 {
+		t.Fatal("forced selected writer omitted fixed actor authorities", actors)
+	}
+	return actors, groups
+}
+
+func TestSwordCrotaAVRuntimeLedger(t *testing.T) {
+	trial := newSwordCrotaAVTrial(t)
+	var steps []map[string]any
+	record := func(label string) {
+		t.Helper()
+		actors, groups := trial.publication(t)
+		state := trial.activity.game.Snapshot().State
+		steps = append(steps, map[string]any{"id": label, "phase": state["phase"], "actors": actors, "groups": groups, "step_index": trial.serial})
+	}
+	trial.send(t, "activity.ready", nil)
+	trial.enter(t, "hellmouth", 16)
+	trial.send(t, "strike.quest.kill", map[string]any{"name": "banuk", "combatantHash": swordCrotaBanuk, "authorityGeneration": 1})
+	trial.clear(t, "banuk", []int{2, 1})
+	trial.enter(t, "gatehouse", 96)
+	record("gatehouse-entry")
+	trial.destroy(t, "overlook-knight")
+	trial.destroy(t, "wizard")
+	trial.clear(t, "sq_chainroom_melee1", []int{1, 1})
+	trial.clear(t, "sq_chainroom_support1", []int{1})
+	// The intake had the wave0 groups here. Keep those attempted observations
+	// in the common driver so the before/after ledger shows the changed gate.
+	trial.clear(t, "sq_chainroom_wave0_melee3", []int{1, 1})
+	trial.clear(t, "sq_chainroom_wave0_support2", []int{1, 1})
+	record("sword-available")
+	trial.claim(t)
+	record("sword-held")
+	trial.clear(t, "sq_chainroom_wave0_melee3", []int{1, 1})
+	trial.clear(t, "sq_chainroom_wave0_support2", []int{1, 1})
+	record("practice-complete")
+	for _, prince := range []string{"prince-1", "prince-2", "prince-3"} {
+		trial.destroy(t, prince)
+		record(prince + "-terminal")
+	}
+	if trial.activity.game.Snapshot().State["completed"] != true {
+		t.Fatal("three earned actual terminal witnesses did not complete", trial.activity.game.Snapshot().State)
+	}
+	var emissions []map[string]any
+	for _, row := range trial.Observations() {
+		emissions = append(emissions, map[string]any{"controller_key": fmt.Sprintf("%08x:5:%d", row.Key.Key, row.Key.Index), "marker": row.State.Marker, "arguments": row.State.Arguments, "start_tick": row.State.StartTick, "refresh": row.Refresh, "clock_kind": "unregistered_contract_clock"})
+	}
+	data, err := json.Marshal(map[string]any{"runtime_kind": "registered_script_projector_selected_writer", "steps": steps, "presentation_emissions": emissions, "limits": []string{"Admitted decoder-boundary gameplay premises; no native movement or audible acceptance", "Contract steps have no video clock registration"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("D1_AUDIO_RUNTIME_JSON=%s", data)
+}

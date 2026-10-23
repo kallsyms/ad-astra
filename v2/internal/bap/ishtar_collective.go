@@ -57,6 +57,8 @@ func ishtarCollectiveDefinition() activityDefinition {
 func ishtarCollectiveSpec() authoredStrikeSpec {
 	player := authoredStrikeBinding{ID: "player", Registry: storyCommonRegistry, Name: "players[0]", Family: 12}
 	cliffs := authoredStrikeScene{ID: "cliffs", Index: 80, Bindings: []authoredStrikeBinding{player,
+		{ID: "mind-core-approach", ReportRole: 2, Registry: 0x7e8804eb,
+			Name: "pt_vn02_010_s022", Family: 29},
 		{ID: "core_pickup", Role: 1, ReportRole: 2, Registry: ishtarMission,
 			Name: "phase00.ch2m2_collect_loot._loot", Family: 35, PickupToken: ishtarCorePickupToken},
 		{ID: "cyclops", Role: 2, Catalog: "venus_world", Registry: ishtarCliffs,
@@ -82,7 +84,7 @@ func ishtarCollectiveSpec() authoredStrikeSpec {
 	}
 	return authoredStrikeSpec{
 		Catalog: "ishtar-collective", Definition: game.IshtarCollectiveDefinition, ResultsPhaseIndex: 4,
-		Scenes:     []authoredStrikeScene{cliffs, campus},
+		Scenes:     []authoredStrikeScene{cliffs, {ID: "ruins", Index: 224, Bindings: []authoredStrikeBinding{player}}, campus},
 		Initialize: venusMarsPresentationInitializer(0x7e8804eb, ishtarCollectiveInitialize), Effects: ishtarCollectiveEffects,
 	}
 }
@@ -145,6 +147,14 @@ func ishtarCollectiveInitialize(scene packageSceneDefinition) ([]namedSensorInit
 	// Cold initialization applies State directly. PlayerTokens belongs to
 	// serving phase projection after the current player has been admitted.
 	commands = append(commands, ishtarCollectiveLoot(false))
+	music, err := stoppedSequenceInitialCommands(scene, 0x7e8804eb, "seq_act_venus_m2_cue1_music")
+	if err != nil {
+		return nil, nil, err
+	}
+	commands = append(commands, music...)
+	if scene.MapBubble == 10 && scene.StateIndex == 0 {
+		commands = append(commands, ishtarCollectiveApproachTrigger(false))
+	}
 	if scene.MapBubble == 21 && scene.StateIndex == 0 {
 		commands = append(commands, ishtarCollectiveAnalyze(false)...)
 		commands = append(commands, ishtarCollectiveReturnTrigger(false))
@@ -162,10 +172,26 @@ func ishtarCollectiveEffects(command game.Command, _ map[string]any) ([]storySen
 	case "objective.activate":
 		return ishtarCollectiveObjective(command.Objective)
 	case "encounter.activate":
-		return ishtarCollectivePopulation(command.Objective)
+		switch command.Objective {
+		case "music/defense":
+			return []storySensorCommand{primarySequenceCommand(0x7e8804eb, "seq_act_venus_m2_cue1_music", 0, 4|8)}, nil
+		case "music/stop":
+			// Its secondary event selects the ending and owns the 20s tail.
+			return []storySensorCommand{stopSequenceCommand(0x7e8804eb, "seq_act_venus_m2_cue1_music")}, nil
+		}
+		commands, err := ishtarCollectivePopulation(command.Objective)
+		if err == nil && (command.Objective == "cyclops" || command.Objective == "collect_core" || command.Objective == "campus") {
+			commands = append(commands, ishtarCollectiveApproachTrigger(command.Objective == "cyclops"))
+		}
+		return commands, err
 	default:
 		return nil, fmt.Errorf("unsupported Ishtar projection %s/%s", command.Type, command.Objective)
 	}
+}
+
+func ishtarCollectiveApproachTrigger(enabled bool) storySensorCommand {
+	return storySensorCommand{Role: 1, Registry: 0x7e8804eb, Name: "pt_vn02_010_s022",
+		Family: 29, State: TriggerInitialState{Enabled: enabled}}
 }
 
 func ishtarCollectiveObjective(id string) ([]storySensorCommand, error) {

@@ -1,0 +1,548 @@
+{
+  "mission": "guardian",
+  "chunk": 5,
+  "media_read": {
+    "video": true,
+    "audio": false
+  },
+  "atlas_files_read": [
+    "atlas/index.json",
+    "atlas/map-3.json",
+    "atlas/map-3.png",
+    "atlas/map-12.json",
+    "atlas/map-12.png",
+    "atlas/map--1.json",
+    "atlas/map--1.png"
+  ],
+  "segments": [
+    {
+      "start_seconds": 490,
+      "end_seconds": 502,
+      "observation_event_ids": [
+        "guardian-05-e01",
+        "guardian-05-e02",
+        "guardian-05-e03"
+      ],
+      "movement": "Player finishes combat in corridor, reloads auto rifle, and sprints forward along an elevated metal grating catwalk beneath hanging red fabric drapes toward an elevated landing platform.",
+      "visible_landmarks": [
+        "elevated metal grating catwalk with railings",
+        "hanging red fabric drapes suspended above catwalk",
+        "raised landing platform at catwalk terminus",
+        "closed loot chest container visible ahead on platform"
+      ],
+      "region_hypothesis": "The Breach, bridge catwalk approaching loot platform, Old Russia, Earth",
+      "map_bubble": 3,
+      "feature_candidates": [
+        {
+          "id": "G006",
+          "relationship": "cross",
+          "reason": "Player traverses elevated metal bridge catwalk corridor leading toward loot platform",
+          "confidence": "high",
+          "alternatives": [
+            "G092"
+          ]
+        },
+        {
+          "id": "G092",
+          "relationship": "cross",
+          "reason": "Intermediate hallway volume along the bridge catwalk",
+          "confidence": "medium",
+          "alternatives": [
+            "G006"
+          ]
+        },
+        {
+          "id": "G093",
+          "relationship": "approach",
+          "reason": "Catwalk leads directly toward the loot cache platform",
+          "confidence": "high",
+          "alternatives": []
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        534.86,
+        -736.80,
+        16.51
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Exact player foot position along catwalk length is unmeasured; landmark reference is authored chest origin G119 ahead."
+      ]
+    },
+    {
+      "start_seconds": 502,
+      "end_seconds": 511,
+      "observation_event_ids": [
+        "guardian-05-e04",
+        "guardian-05-e05",
+        "guardian-05-e06",
+        "guardian-05-e07"
+      ],
+      "movement": "Player steps onto the raised landing platform, stands directly before the loot chest to interact and collect loot, equips the newly awarded Preacher Mk. 20 shotgun while loading shells into the magazine tube, and walks down the narrow adjoining walkway past the chest.",
+      "visible_landmarks": [
+        "opened metallic loot cache chest with glowing blue luminescence",
+        "skull totem staff mounted on vertical pole beside loot chest",
+        "raised platform landing under red canvas canopy",
+        "narrow walkway connecting past chest toward next corridor"
+      ],
+      "region_hypothesis": "The Breach, loot cache platform at catwalk terminus, Old Russia, Earth",
+      "map_bubble": 3,
+      "feature_candidates": [
+        {
+          "id": "G119",
+          "relationship": "interact",
+          "reason": "Direct player interaction opening the authored primary weapon loot chest",
+          "confidence": "high",
+          "alternatives": []
+        },
+        {
+          "id": "G093",
+          "relationship": "cross",
+          "reason": "Player occupies the authored loot cache volume platform during chest opening and reload",
+          "confidence": "high",
+          "alternatives": []
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        534.86,
+        -736.80,
+        16.51
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Precise player feet coordinates on the platform are unmeasured; authored chest origin G119 provides anchor reference."
+      ]
+    },
+    {
+      "start_seconds": 511,
+      "end_seconds": 520,
+      "observation_event_ids": [
+        "guardian-05-e08",
+        "guardian-05-e09"
+      ],
+      "movement": "Player turns right off the platform walkway into an enclosed industrial corridor lined with large horizontal pipes and active red laser tripwires, moving cautiously forward past wall conduits and debris.",
+      "visible_landmarks": [
+        "active wall-mounted tripmines projecting intersecting red laser tripwires across walkway",
+        "large green/orange wall-mounted horizontal conduits and piping",
+        "industrial corridor deck plates and construction rubble"
+      ],
+      "region_hypothesis": "The Breach, tripmine corridor, Old Russia, Earth",
+      "map_bubble": 3,
+      "feature_candidates": [
+        {
+          "id": "G018",
+          "relationship": "near",
+          "reason": "Authored volume defining the tripmine corridor section",
+          "confidence": "high",
+          "alternatives": [
+            "G094",
+            "G084"
+          ]
+        },
+        {
+          "id": "G094",
+          "relationship": "cross",
+          "reason": "Authored mine volume covering the entrance to the corridor",
+          "confidence": "high",
+          "alternatives": [
+            "G018"
+          ]
+        },
+        {
+          "id": "G130",
+          "relationship": "approach",
+          "reason": "First visible tripwire explosive mounted at corridor threshold [503.56, -724.38, 16.56]",
+          "confidence": "medium",
+          "alternatives": [
+            "G131",
+            "G129"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        503.56,
+        -724.38,
+        16.56
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Multiple tripwire devices are spaced along corridor; exact longitudinal position is approximate."
+      ]
+    },
+    {
+      "start_seconds": 520,
+      "end_seconds": 536,
+      "observation_event_ids": [
+        "guardian-05-e10",
+        "guardian-05-e11",
+        "guardian-05-e12"
+      ],
+      "movement": "Player advances along corridor engaging advancing Fallen Dregs with shotgun fire, then shoots down the corridor detonating a tripmine explosive that engulfs the hallway in a fireball and clears hostiles.",
+      "visible_landmarks": [
+        "corridor fireball explosion detonating tripmines and containers",
+        "corrugated wall panels and overhead pipes",
+        "floor grating panels and scattered enemy corpses"
+      ],
+      "region_hypothesis": "The Breach, tripmine corridor and ambush passage, Old Russia, Earth",
+      "map_bubble": 3,
+      "feature_candidates": [
+        {
+          "id": "G007",
+          "relationship": "cross",
+          "reason": "Corridor enemy spawn volume along middle corridor stretch",
+          "confidence": "high",
+          "alternatives": [
+            "G008",
+            "G009"
+          ]
+        },
+        {
+          "id": "G009",
+          "relationship": "cross",
+          "reason": "Corridor rear spawn volume toward which player fires to trigger explosion",
+          "confidence": "high",
+          "alternatives": [
+            "G007"
+          ]
+        },
+        {
+          "id": "G125",
+          "relationship": "near",
+          "reason": "Down-corridor tripwire explosive origin near the detonation blast area",
+          "confidence": "medium",
+          "alternatives": [
+            "G126",
+            "G127"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        470.80,
+        -717.98,
+        15.95
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Combat movement involves dodging and stutter-stepping along corridor; precise coordinates remain unmeasured."
+      ]
+    },
+    {
+      "start_seconds": 536,
+      "end_seconds": 551,
+      "observation_event_ids": [
+        "guardian-05-e13",
+        "guardian-05-e14",
+        "guardian-05-e15"
+      ],
+      "movement": "Player maneuvers around a corrugated partition wall marked with white glyph graffiti while under fire, passes through doorway into an adjacent storage room containing large spherical tanks, and eliminates Dregs with shotgun blasts while shields recover.",
+      "visible_landmarks": [
+        "partition wall panel with prominent white painted Fallen graffiti glyph",
+        "large spherical industrial storage tanks mounted on concrete saddles",
+        "portable halogen worklight on tripod stand",
+        "connecting doorway leading toward the hangar"
+      ],
+      "region_hypothesis": "The Breach, spherical tank storage room and partition bypass, Old Russia, Earth",
+      "map_bubble": 3,
+      "feature_candidates": [
+        {
+          "id": "G013",
+          "relationship": "cross",
+          "reason": "Large garage fallback volume covering the storage room and partition bypass",
+          "confidence": "high",
+          "alternatives": [
+            "G010"
+          ]
+        },
+        {
+          "id": "G010",
+          "relationship": "approach",
+          "reason": "Vandal spawn volume extending from tank storage room toward hangar",
+          "confidence": "medium",
+          "alternatives": [
+            "G013"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": null,
+      "confidence": "high",
+      "uncertainty": [
+        "Interior room partitions and spherical tank clutter are not represented as geometric meshes in atlas volumes."
+      ]
+    },
+    {
+      "start_seconds": 551,
+      "end_seconds": 561,
+      "observation_event_ids": [
+        "guardian-05-e16",
+        "guardian-05-e17"
+      ],
+      "movement": "Player walks through connecting corridor past spherical containers reloading shotgun, arriving at an elevated metal catwalk overlooking a large hangar bay with torn fabric and an exterior wall breach, observing a Vandal crawling down an angled structural beam.",
+      "visible_landmarks": [
+        "elevated metal catwalk with railing overlooking open hangar floor",
+        "massive angled steel structural girder with crawling Vandal",
+        "hanging torn red drapery across hangar ceiling",
+        "large wall breach at far end of hangar showing exterior daylight",
+        "metal staircase descending along right side of bay"
+      ],
+      "region_hypothesis": "The Breach, hangar bay upper catwalk overlook, Old Russia, Earth",
+      "map_bubble": 3,
+      "feature_candidates": [
+        {
+          "id": "G010",
+          "relationship": "cross",
+          "reason": "Authored Vandal spawn volume matching the hostile crawling down the girder",
+          "confidence": "high",
+          "alternatives": [
+            "G001",
+            "G013"
+          ]
+        },
+        {
+          "id": "G001",
+          "relationship": "cross",
+          "reason": "Upper catwalk spawn volume overlooking the hangar floor",
+          "confidence": "medium",
+          "alternatives": [
+            "G010"
+          ]
+        },
+        {
+          "id": "G081",
+          "relationship": "same_region",
+          "reason": "Activity point ap_ambush_finalroom in map--1 covering this final hangar chamber",
+          "confidence": "medium",
+          "alternatives": []
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        428.06,
+        -703.99,
+        9.77
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Player stands on elevated catwalk prior to vertical drop to lower floor."
+      ]
+    },
+    {
+      "start_seconds": 561,
+      "end_seconds": 582,
+      "observation_event_ids": [
+        "guardian-05-e18",
+        "guardian-05-e19",
+        "guardian-05-e20",
+        "guardian-05-e21"
+      ],
+      "movement": "Player drops down from the high catwalk to the lower hangar floor (vertical descent), engages and defeats the Vandal with shotgun fire, backpedals while firing at charging Dregs, shoots into an arched perimeter doorway on the right wall, and executes a melee strike on a Dreg leaping from the metal staircase.",
+      "visible_landmarks": [
+        "lower hangar concrete deck floor with industrial clutter",
+        "metal staircase leading up to catwalk",
+        "arched doorway with yellow/orange hazard-striped frame on right wall",
+        "distant hangar wall breach opening to exit conduit"
+      ],
+      "region_hypothesis": "The Breach, hangar bay lower floor, Old Russia, Earth",
+      "map_bubble": 3,
+      "feature_candidates": [
+        {
+          "id": "G013",
+          "relationship": "cross",
+          "reason": "Garage fallback volume spanning the lower hangar floor",
+          "confidence": "high",
+          "alternatives": [
+            "G010"
+          ]
+        },
+        {
+          "id": "G010",
+          "relationship": "cross",
+          "reason": "Volume where Vandal lands and combat occurs",
+          "confidence": "high",
+          "alternatives": [
+            "G013"
+          ]
+        },
+        {
+          "id": "G081",
+          "relationship": "near",
+          "reason": "Final room combat activity point on lower floor level",
+          "confidence": "medium",
+          "alternatives": []
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        428.06,
+        -703.99,
+        9.77
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Vertical travel involves dropping approximately 8 meters from catwalk down to floor level."
+      ]
+    },
+    {
+      "start_seconds": 582,
+      "end_seconds": 595,
+      "observation_event_ids": [
+        "guardian-05-e22",
+        "guardian-05-e23",
+        "guardian-05-e24"
+      ],
+      "movement": "Player fires rifle burst across bay, moves through jagged wall breach in hangar, descends into a flooded circular pipe duct, and wades through water past the right side of a massive rotating industrial fan into an exit conduit.",
+      "visible_landmarks": [
+        "jagged concrete and rebar wall breach in hangar perimeter",
+        "flooded cylindrical drainage tunnel with shallow water",
+        "massive rotating multi-blade ventilation fan in circular housing",
+        "curved conduit ribs and wire fencing inside pipe"
+      ],
+      "region_hypothesis": "The Breach, wall breach and ventilation fan drainage tunnel, Old Russia, Earth",
+      "map_bubble": 3,
+      "feature_candidates": [
+        {
+          "id": "G015",
+          "relationship": "cross",
+          "reason": "Exit volume from the hangar bay toward the exterior tunnel",
+          "confidence": "high",
+          "alternatives": [
+            "G095"
+          ]
+        },
+        {
+          "id": "G095",
+          "relationship": "cross",
+          "reason": "Transition volume into the graveyard drainage pipe in map bubble 3",
+          "confidence": "high",
+          "alternatives": [
+            "G015"
+          ]
+        },
+        {
+          "id": "G072",
+          "relationship": "approach",
+          "reason": "Objective trigger volume for reaching graveyard located at conduit exit in bubble 12",
+          "confidence": "medium",
+          "alternatives": [
+            "G095",
+            "G103"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        347.43,
+        -646.29,
+        9.20
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "The drainage tunnel transitions across the boundary between map bubble 3 and map bubble 12."
+      ]
+    },
+    {
+      "start_seconds": 595,
+      "end_seconds": 610,
+      "observation_event_ids": [
+        "guardian-05-e25",
+        "guardian-05-e26",
+        "guardian-05-e27",
+        "guardian-05-e28"
+      ],
+      "movement": "Player exits the drainage tunnel portal into the open snowy yard of The Divide, surveys the launch towers and industrial yard under an open sky, and looks upward as an arc electrical warp flash heralds an incoming Fallen craft overhead.",
+      "visible_landmarks": [
+        "circular concrete drainage tunnel exit portal",
+        "expansive snow-covered yard with rusted outbuildings and red shipping containers",
+        "towering rocket launch gantry with three stacked spherical pods",
+        "purple arc electrical shockwave and warp rift flare in sky"
+      ],
+      "region_hypothesis": "The Divide, Cosmodrome rocket yard, Old Russia, Earth",
+      "map_bubble": 12,
+      "feature_candidates": [
+        {
+          "id": "G103",
+          "relationship": "cross",
+          "reason": "Graveyard reveal volume positioned directly at the tunnel mouth stepping into The Divide",
+          "confidence": "high",
+          "alternatives": [
+            "G072",
+            "G096"
+          ]
+        },
+        {
+          "id": "G072",
+          "relationship": "cross",
+          "reason": "Authored trigger volume for reaching the graveyard at the tunnel exit threshold",
+          "confidence": "high",
+          "alternatives": [
+            "G103"
+          ]
+        },
+        {
+          "id": "G097",
+          "relationship": "cross",
+          "reason": "Audio volume covering the exterior yard where Ghost speaks regarding the Cosmodrome",
+          "confidence": "high",
+          "alternatives": [
+            "G030",
+            "G031"
+          ]
+        },
+        {
+          "id": "G031",
+          "relationship": "same_region",
+          "reason": "Dropship arrival volume matching the incoming craft warp event at 605s",
+          "confidence": "medium",
+          "alternatives": [
+            "G029",
+            "G030"
+          ]
+        },
+        {
+          "id": "G058",
+          "relationship": "near",
+          "reason": "Authored nav point cosmo_m0_phase01b_breach.obj_goto_graveyard._nav_point at tunnel threshold",
+          "confidence": "medium",
+          "alternatives": []
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        347.43,
+        -646.29,
+        9.20
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Player remains near the tunnel exit apron in the expansive outdoor yard; precise position in open snow is unmeasured."
+      ]
+    }
+  ],
+  "last_location": {
+    "at_seconds": 610,
+    "region": "The Divide, Cosmodrome rocket yard outside drainage tunnel portal, Old Russia, Earth",
+    "map_bubble": 12,
+    "feature_ids": [
+      "G103",
+      "G072",
+      "G097",
+      "G031",
+      "G058"
+    ],
+    "player_xyz_estimate": null,
+    "visible_landmarks": [
+      "snowy Cosmodrome yard (The Divide)",
+      "circular drainage tunnel exit portal",
+      "rocket launch gantry tower with three stacked spherical pods",
+      "purple arc warp disturbance in the sky from incoming Fallen craft"
+    ],
+    "confidence": "high",
+    "basis": "Player stands in the open snowy yard of The Divide outside the drainage tunnel mouth, verified by on-screen HUD text 'THE DIVIDE, OLD RUSSIA, EARTH' and incoming Fallen craft warp event matching map bubble 12 authored triggers G103, G072, G097, and G031."
+  },
+  "continuity_corrections": [],
+  "unresolved": []
+}

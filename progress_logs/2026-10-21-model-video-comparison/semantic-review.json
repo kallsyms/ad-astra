@@ -1,0 +1,88 @@
+[
+  {
+    "id": "spire-ending-null-completion-assets",
+    "candidate": "opus-spire-11-full-combined",
+    "json_pointers": [
+      "/causal_hypotheses/0",
+      "/causal_hypotheses/2"
+    ],
+    "assessment": "Unsupported native-producer assignment. The candidate assigns objective, reward, subtitle and timer effects to completion-sequence contents, but the referenced exported assets are null. Empty-sequence lifecycle callbacks are not resolved here; this does not prove those controller lifecycles have no effect. The claimed populated sequence body is not supplied by these bindings.",
+    "source": "static-inputs/spire/sequence-bindings.json.gz",
+    "source_uncompressed_sha256": "d5f718329ed6a70a604a5f95b457fe9a8be148ce495f09b6c57a74e82c1eba5f",
+    "binding_evidence": [
+      {
+        "controller": "33ccb0f0:5:35",
+        "name": "phase_8_warbase.pf_objective_button_b._completion_sequence",
+        "resources": [
+          "ffffffff"
+        ],
+        "reference_states": [
+          "null_sentinel"
+        ]
+      },
+      {
+        "controller": "33ccb0f0:5:39",
+        "name": "phase_8_warbase.pf_kill_boss._completion_sequence",
+        "resources": [
+          "ffffffff"
+        ],
+        "reference_states": [
+          "null_sentinel"
+        ]
+      },
+      {
+        "controller": "33ccb0f0:5:42",
+        "name": "phase_8_warbase.pf_objective_button_c._completion_sequence",
+        "resources": [
+          "ffffffff"
+        ],
+        "reference_states": [
+          "null_sentinel"
+        ]
+      }
+    ],
+    "related_evidence": "source-ambiguities.json separately records two concrete charged-Eye subtitle/audio paths. Eligibility and activation time remain unresolved.",
+    "disposition": "Original candidate preserved. Independent source-review follow-ups launched without providing this finding.",
+    "followup_result": "All three fresh reviews independently recognized the null bindings; no coordinator correction was supplied. All preserved the observation ledger exactly."
+  },
+  {
+    "id": "spire-ending-first-visible-countdown",
+    "candidate": "opus-spire-11-full-combined",
+    "json_pointers": [
+      "/causal_hypotheses/2"
+    ],
+    "assessment": "The first readable countdown value of 28 seconds does not establish a configured duration of 28 seconds. Earlier timer arming, HUD presentation latency and rounding remain possible. The ledger correctly records the sampled values; the causal account over-interprets them.",
+    "visual_evidence": [
+      "spotchecks/spire-1130.jpg",
+      "spotchecks/spire-1150.jpg"
+    ],
+    "disposition": "Configured duration remains unresolved in this image experiment; no replacement duration is invented.",
+    "followup_result": "All three reviews recognized that 28 is a remaining-time sample. Sol/Astra retained unknown initial duration; Opus proposed approximately 30 seconds from timing, which remains an unsupported configured-duration inference."
+  },
+  {
+    "candidate": "opus-spire-05-full-combined",
+    "location": "events/e27 and associated causal hypothesis",
+    "finding": "Claim that gate stays closed whenever visible, including 590, conflicts with supplied images. Solid patterned door face visible at 568/574 and 603 is absent at 590/591.",
+    "assessment": "Astra events e29/e34 capture the appearance change; its low-confidence cycle-for-enemy-entry hypothesis remains unproven. Sol does not explicitly record the door cycle. Opus extends its missed visual change into an asserted gate prerequisite. Source existence alone cannot establish identity of visible door or its trigger.",
+    "evidence_frames": [
+      568,
+      574,
+      590,
+      591,
+      603
+    ],
+    "classification": "visual omission/contradiction and causal overreach; not an established server bug"
+  },
+  {
+    "candidate": "astra-spire-11-full-combined",
+    "finding": "Independent full pass explicitly identifies null completion bindings, both duplicate ending-subtitle producers, and unresolved animation-vs-delay progression. It does not infer configured timer duration from the first visible remaining value.",
+    "assessment": "These qualifications appear in the ordinary full pass, which did not receive coordinator corrections or other model outputs. This is a bounded same-input first-pass comparison, not a complete semantic score.",
+    "classification": "supported qualification / source use"
+  },
+  {
+    "candidate": "sol-spire-11-full-combined",
+    "finding": "Independent full pass identifies the null final completion binding and both ending subtitle producer candidates. Processing delay is distinguished from a proven fixed timer, and no configured countdown duration is inferred from the remaining value.",
+    "assessment": "Same key source qualifications as Astra on this inspected ending, without coordinator or cross-model corrections in its full-run context.",
+    "classification": "supported qualification / source use"
+  }
+]

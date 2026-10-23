@@ -91,6 +91,7 @@ func lastRitesRestore(state map[string]any, finished bool) ([]storySensorCommand
 		lastRitesHolder(lastRitesFuneral, "teleport_hop_on", active && phase == "extract" && state["survivalElapsed"] == true),
 		primarySensorCommand(lastRitesMission, "lens_bridge_phase.end_trigger", 29, TriggerInitialState{Enabled: active && delivered && phase == "bridge"}),
 		primarySensorCommand(lastRitesMission, "lens_hallway_phase.end_trigger", 29, TriggerInitialState{Enabled: active && delivered && phase == "hallway"}),
+		primarySensorCommand(lastRitesMission, "lens_bridge_phase.door_trigger", 29, TriggerInitialState{Enabled: active && delivered && phase == "bridge" && state["bridgeDoorReached"] != true}),
 		lastRitesDevice(lastRitesBridge, "bridge_device", delivered),
 		lastRitesDevice(lastRitesBridge, "door_device", delivered),
 		lastRitesCoffin(active && delivered && (phase == "funeral" || phase == "survive" || phase == "extract")),
@@ -131,6 +132,17 @@ func lastRitesRestore(state map[string]any, finished bool) ([]storySensorCommand
 			batch, err := missionEncounterCommands("last-rites", one, !stageActive || cleared[stage+":"+group.Name] == true)
 			if err != nil {
 				return nil, err
+			}
+			// Another quota, interaction or observer reconstruction must not
+			// replenish survivors. A committed retry owns a fresh allocation;
+			// zero-demand retirement still disposes the prior cohort.
+			if stageActive && cleared[stage+":"+group.Name] != true && state["populationRetry"] != true {
+				for index := range batch {
+					if _, ok := batch[index].State.(SquadSensorState); ok {
+						batch[index].Restart = false
+						batch[index].ResumeAllocation = true
+					}
+				}
 			}
 			commands = append(commands, batch...)
 		}

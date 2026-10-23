@@ -1,0 +1,20 @@
+from pathlib import Path
+import subprocess,json,hashlib,os
+S=Path('/tmp/d1-story-av-20261022/the-wakening/source');R=Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/the-wakening/shared-controls');R.mkdir(exist_ok=True)
+paths=[S/'v2/internal/bap/authored_strike_cohort_recovery.go',S/'v2/internal/bap/the_wakening.go',S/'v2/internal/bap/authored_strike_actor_cohort.go']
+original={p:p.read_bytes() for p in paths}
+variants=[('consume-unready',paths[0],'return nil, errStoryStreamPending','return nil, nil','^TestAuthoredCohortCheckpointCancellationWaitsForCurrentReadyOrUnrelatedWrite/current-not-started$'),('no-opt-in',paths[1],'RecoverCancelledCheckpoint: true','RecoverCancelledCheckpoint: false','^TestWakeningAVNativeCancelledWipePartialProof$'),('repeat-retired-refight',paths[2],'&& !knownRetired {','&& (knownRetired || !knownRetired) {','^TestAuthoredCohortCheckpointPausePreservesProvenPartialGroup/known-retired$')]
+runs=[]
+try:
+ for name,path,old,new,regex in variants:
+  for p,b in original.items():p.write_bytes(b)
+  text=path.read_text();assert text.count(old)==1,(name,text.count(old));path.write_text(text.replace(old,new))
+  cmd=['go','test','./v2/internal/bap','-run',regex,'-count=1','-timeout','120s','-json']
+  result=subprocess.run(cmd,cwd=S,env=dict(os.environ,GOMAXPROCS='4',GOCACHE='/home/nickgregory/.cache/go-build',GOTMPDIR='/tmp/d1-story-av-20261022/the-wakening/go-tmp'),capture_output=True)
+  log=R/(name+'.jsonl');log.write_bytes(result.stdout+result.stderr)
+  out=''.join(json.loads(line).get('Output','') for line in result.stdout.splitlines() if line.startswith(b'{'))
+  runs.append(dict(variant=name,command=cmd,returncode=result.returncode,mutated_file=str(path.relative_to(S)),mutated_sha256=hashlib.sha256(path.read_bytes()).hexdigest(),log=str(log),log_sha256=hashlib.sha256(log.read_bytes()).hexdigest(),assertion_output=[s for s in out.splitlines() if '.go:' in s]))
+  print(name,result.returncode,flush=True)
+finally:
+ for p,b in original.items():p.write_bytes(b)
+ (R/'receipt.json').write_text(json.dumps(dict(runs=runs,restored={str(p.relative_to(S)):hashlib.sha256(p.read_bytes()).hexdigest() for p in original}),indent=2)+'\n')

@@ -1,0 +1,51 @@
+{
+  "format_version": 1,
+  "results": [
+    {
+      "name": "queued-candidate",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestUndyingMindSecondPassPendingProposalPreservesQueuedProjection$",
+        "-count=1",
+        "-v"
+      ],
+      "exit_code": 0,
+      "source_sha256": "0b435d94320da3d9004ad5d3582b349c57ffcf193e8b5b8f4265e12f18af2647",
+      "test_sha256": "c133a7e3166fa292b1652eeb2a9a46e4ab1ef12fe981986a389028f3e99f7911"
+    },
+    {
+      "name": "queued-old-projection",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestUndyingMindSecondPassPendingProposalPreservesQueuedProjection$",
+        "-count=1",
+        "-v"
+      ],
+      "exit_code": 1,
+      "source_sha256": "c49d4ef37f6b48081b2d8745734ed50321c748fd67a3fb818c206e64f6ca8dae",
+      "test_sha256": "c133a7e3166fa292b1652eeb2a9a46e4ab1ef12fe981986a389028f3e99f7911"
+    },
+    {
+      "name": "queued-restored",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestUndyingMindSecondPassPendingProposalPreservesQueuedProjection$",
+        "-count=1",
+        "-v"
+      ],
+      "exit_code": 0,
+      "source_sha256": "0b435d94320da3d9004ad5d3582b349c57ffcf193e8b5b8f4265e12f18af2647",
+      "test_sha256": "c133a7e3166fa292b1652eeb2a9a46e4ab1ef12fe981986a389028f3e99f7911"
+    }
+  ],
+  "restoration": "Exact bytes restored in finally; restored registered-runtime/actual-writer test passed"
+}

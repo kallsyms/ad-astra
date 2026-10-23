@@ -1,0 +1,143 @@
+{
+  "format_version": 1,
+  "hypotheses": [
+    {
+      "id": "temple-staging",
+      "claim": "Installed bowl/door/floor reporters stage the existing optional Temple cohorts without a clear gate.",
+      "status": "supported",
+      "evidence_ids": [
+        "qualified-volumes",
+        "population-source-definitions",
+        "A-middle",
+        "B-middle"
+      ],
+      "controller_candidates": [
+        "52f0f353:29:36",
+        "52f0f353:29:37",
+        "52f0f353:29:40"
+      ],
+      "alternatives": [
+        "Actors might be dormant before visible; no retail allocation capture covers these new releases."
+      ],
+      "discriminator": "Actual current published F29 reports; future groups stay cold and surviving groups retain generation."
+    },
+    {
+      "id": "speech-anchors",
+      "claim": "Fresh landing, first Temple entry, selection-dialog source volume, deck approach and Temple-inner roar add five source-owned sequences.",
+      "status": "supported",
+      "evidence_ids": [
+        "reviewed-positives",
+        "native-controller-prerequisites",
+        "qualified-volumes"
+      ],
+      "controller_candidates": [
+        "995fbd7f:5:5",
+        "995fbd7f:5:7",
+        "995fbd7f:5:9",
+        "995fbd7f:5:10",
+        "995fbd7f:5:14"
+      ],
+      "alternatives": [
+        "Temple entry is a qualified coarse anchor; exact native producer is unrecovered.",
+        "Roar14 native dispatch26 is unresolved; do not independently queue15."
+      ],
+      "discriminator": "Registered runtime plus actual writer once-only, early/foreign/stale trigger controls."
+    },
+    {
+      "id": "ritual-at-grave",
+      "claim": "Grave admission is a valid finite ritual speech8 start.",
+      "status": "contradicted",
+      "evidence_ids": [
+        "temple-exit-final-corridor01",
+        "qualified-volumes"
+      ],
+      "controller_candidates": [
+        "995fbd7f:5:8"
+      ],
+      "alternatives": [
+        "An earlier entry to required F58:38 may be the native start; reporter is unjoined."
+      ],
+      "discriminator": "Original native corridor points are already outside F58:38 at Current88; no late emitter."
+    },
+    {
+      "id": "music-progression",
+      "claim": "Launch music1\u21922 and selection1\u21922\u21924 follow earned optional-route and required Ogre/whole-Waker boundaries.",
+      "status": "supported",
+      "evidence_ids": [
+        "music-branch-paths",
+        "native-controller-prerequisites",
+        "A-final",
+        "B-final"
+      ],
+      "controller_candidates": [
+        "995fbd7f:5:2",
+        "995fbd7f:5:3"
+      ],
+      "alternatives": [
+        "Exact native callbacks and global State556e3739 are unrecovered.",
+        "Observed fingerprints do not establish these music branches."
+      ],
+      "discriminator": "Real writer retains age across masks; reached same-bank bit4 normal arrangement, never unsupported8."
+    },
+    {
+      "id": "recovery",
+      "claim": "Resume retains live allocations; lost partial four-Waker proof refights whole cohort, and unique retired/unpaired bosses refight only when proof is discarded.",
+      "status": "supported",
+      "evidence_ids": [
+        "native-acceptance-20261013",
+        "source-fixed-actor-contract",
+        "shared-resume-actor-commands"
+      ],
+      "controller_candidates": [
+        "1bf75a33:2:33",
+        "1bf75a33:2:37",
+        "1bf75a33:2:39",
+        "1bf75a33:2:41",
+        "1bf75a33:2:43",
+        "1bf75a33:2:112"
+      ],
+      "alternatives": [
+        "A durable native terminal receipt could avoid a refight but is not implemented."
+      ],
+      "discriminator": "Actual collector/writer generation and fresh terminal proofs across scope invalidation, cancel, retry and duplicate restore."
+    }
+  ],
+  "runs": [
+    {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestWakeningAVRuntimeLedger$",
+        "-count=1",
+        "-json"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "before.json",
+      "result": "PASS23steps;3compatible,11missing,1unknown coverage;540 weak retained"
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "./v2/internal/game",
+        "-run",
+        "Wakening|AuthoredCohort|AuthoredActorCohort|AuthoredGateObject|AuthoredStrikeCommonCapabilities|EyeGateLord|EyeOfAGateLord|RisingTide|FirstFirewall|WolvesGambit|StoryResumeAllocation|StoryResumeActor",
+        "-count=1",
+        "-json"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "after-final.json",
+      "result": "PASS591 named cases/196 top-level; fixed23step audio11compatible/3missing/1unknowncoverage;540weak retained.7assertion mutations fail and1nonasserting removal loses2positives."
+    }
+  ],
+  "remaining_gaps": [
+    "Finite travel6 source event unjoined.",
+    "Ritual8 native producer unjoined; late Grave anchor contradicted.",
+    "Music state/callback unjoined; no reviewed music positive.",
+    "Optional category counts retain conservative prior reconstruction, not retail live census.",
+    "New native gameplay acceptance excluded; historical Oct13 acceptance retained."
+  ]
+}

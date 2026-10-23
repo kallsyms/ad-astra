@@ -1,0 +1,495 @@
+{
+  "file": "v2/internal/bap/venus_mars_story_respawn_test.go",
+  "tested_file_sha256": "4f7e07c6cac688f64dbc9a2ecf75a8af2d921bd35c19a0173d5846ffe2c5653f",
+  "leased_function": "TestWolvesGambitPartyReviveRetainsPartialOracleWindowUntilCommittedRetry",
+  "leased_function_sha256": "ba1e88298d8a3cb9da3896470c6065cc092282fe1c0f69d0b8b979d64c51a16a",
+  "changed_functions_versus_released_base": [
+    "TestRisingTideEarnedExitTunnelRetainsCurrentMapAndCheckpointRecovery",
+    "TestWolvesGambitPartyReviveRetainsPartialOracleWindowUntilCommittedRetry"
+  ],
+  "nonleased_differences_are_inherited": true,
+  "limited_patch_note": "Only leased Wolves function changed by this lane; the inherited Rising Tide test delta versus integration25 remains untouched.",
+  "map": {
+    "tested_sha256": "3d480521683a083bbed1826fc8076c135eed5705750b3e060d4fb8035a11e538",
+    "only_wolves_registry_changed": false,
+    "before_names": [
+      "landing_dialog",
+      "warp_ruins_enter_dialog",
+      "raid_bridge_enter_dialog",
+      "fallen_kill_dialog",
+      "mission_done_dialog"
+    ],
+    "after_names": [
+      "oracle_1_dialog",
+      "oracle_2_dialog",
+      "oracle_3_dialog",
+      "oracle_last_dialog",
+      "landing_dialog",
+      "warp_ruins_enter_dialog",
+      "raid_bridge_enter_dialog",
+      "fallen_kill_dialog",
+      "mission_done_dialog"
+    ],
+    "added_names": [
+      "oracle_1_dialog",
+      "oracle_2_dialog",
+      "oracle_3_dialog",
+      "oracle_last_dialog"
+    ],
+    "inherited_non_wolves_delta": "Two accepted SilentFang names and nine root-owned BlackGarden names versus older intake snapshot; narrow Wolves edit retains those current rows."
+  },
+  "fixture": {
+    "tested_sha256": "6a123d7060199ae058cdb7cf1400598c77ac970d39b2d3640dbe22dadc240566",
+    "old_rows": 99,
+    "new_rows": 114,
+    "existing_rows_prefix_equal": true,
+    "other_fields_equal": true,
+    "added_wolves_rows": [
+      {
+        "catalog": "wolves-gambit",
+        "registry": "38ad3280",
+        "family": 5,
+        "index": 5,
+        "name": "oracle_1_dialog",
+        "auth_schema": "808029a1",
+        "scene_indices": [
+          0,
+          8,
+          16,
+          24,
+          32,
+          40,
+          48,
+          56,
+          64,
+          72,
+          80,
+          88,
+          96,
+          104,
+          120,
+          128,
+          136,
+          144,
+          160,
+          168,
+          176,
+          184,
+          192,
+          200,
+          208,
+          216,
+          224
+        ],
+        "global_placement": true,
+        "definitions": [
+          {
+            "config_tag": "80fe7bb8",
+            "config_sha256": "5b4e4a2c47abd0feff6655d715d4953fb040e19f3a48f52ceeafaa8868305ffb",
+            "sequence": {
+              "component_base": 404,
+              "resource_field_offset": 68,
+              "resource_tag": "80fe7bc8",
+              "duration_field_offset": 72,
+              "duration": 14.03600025177002,
+              "mode_field_offset": 84,
+              "mode": 1,
+              "semantics_evidence": "progress_logs/2026-09-17-sequence-clock-consumer.md",
+              "target_in_verified_cohort": false,
+              "target_class": null,
+              "target_sha256": null,
+              "resource_word": "80fe7bc8",
+              "reference_state": "tag_reference_outside_verified_cohort"
+            }
+          },
+          {
+            "config_tag": "80fe7bb8",
+            "config_sha256": "5b4e4a2c47abd0feff6655d715d4953fb040e19f3a48f52ceeafaa8868305ffb",
+            "sequence": {
+              "component_base": 404,
+              "resource_field_offset": 68,
+              "resource_tag": "80fe7bc8",
+              "duration_field_offset": 72,
+              "duration": 14.03600025177002,
+              "mode_field_offset": 84,
+              "mode": 1,
+              "semantics_evidence": "progress_logs/2026-09-17-sequence-clock-consumer.md",
+              "target_in_verified_cohort": false,
+              "target_class": null,
+              "target_sha256": null,
+              "resource_word": "80fe7bc8",
+              "reference_state": "tag_reference_outside_verified_cohort"
+            }
+          },
+          {
+            "config_tag": "80fe7bb8",
+            "config_sha256": "5b4e4a2c47abd0feff6655d715d4953fb040e19f3a48f52ceeafaa8868305ffb",
+            "sequence": {
+              "component_base": 404,
+              "resource_field_offset": 68,
+              "resource_tag": "80fe7bc8",
+              "duration_field_offset": 72,
+              "duration": 14.03600025177002,
+              "mode_field_offset": 84,
+              "mode": 1,
+              "semantics_evidence": "progress_logs/2026-09-17-sequence-clock-consumer.md",
+              "target_in_verified_cohort": false,
+              "target_class": null,
+              "target_sha256": null,
+              "resource_word": "80fe7bc8",
+              "reference_state": "tag_reference_outside_verified_cohort"
+            }
+          }
+        ]
+      },
+      {
+        "catalog": "wolves-gambit",
+        "registry": "38ad3280",
+        "family": 5,
+        "index": 6,
+        "name": "oracle_2_dialog",
+        "auth_schema": "808029a1",
+        "scene_indices": [
+          0,
+          8,
+          16,
+          24,
+          32,
+          40,
+          48,
+          56,
+          64,
+          72,
+          80,
+          88,
+          96,
+          104,
+          120,
+          128,
+          136,
+          144,
+          160,
+          168,
+          176,
+          184,
+          192,
+          200,
+          208,
+          216,
+          224
+        ],
+        "global_placement": true,
+        "definitions": [
+          {
+            "config_tag": "80fe7bb9",
+            "config_sha256": "39587f5a047f4c61259d598d9453ff81a63c55ed8766321a20645c7cdfd1133d",
+            "sequence": {
+              "component_base": 404,
+              "resource_field_offset": 68,
+              "resource_tag": "80fe7bc9",
+              "duration_field_offset": 72,
+              "duration": 3.135999917984009,
+              "mode_field_offset": 84,
+              "mode": 1,
+              "semantics_evidence": "progress_logs/2026-09-17-sequence-clock-consumer.md",
+              "target_in_verified_cohort": false,
+              "target_class": null,
+              "target_sha256": null,
+              "resource_word": "80fe7bc9",
+              "reference_state": "tag_reference_outside_verified_cohort"
+            }
+          },
+          {
+            "config_tag": "80fe7bb9",
+            "config_sha256": "39587f5a047f4c61259d598d9453ff81a63c55ed8766321a20645c7cdfd1133d",
+            "sequence": {
+              "component_base": 404,
+              "resource_field_offset": 68,
+              "resource_tag": "80fe7bc9",
+              "duration_field_offset": 72,
+              "duration": 3.135999917984009,
+              "mode_field_offset": 84,
+              "mode": 1,
+              "semantics_evidence": "progress_logs/2026-09-17-sequence-clock-consumer.md",
+              "target_in_verified_cohort": false,
+              "target_class": null,
+              "target_sha256": null,
+              "resource_word": "80fe7bc9",
+              "reference_state": "tag_reference_outside_verified_cohort"
+            }
+          },
+          {
+            "config_tag": "80fe7bb9",
+            "config_sha256": "39587f5a047f4c61259d598d9453ff81a63c55ed8766321a20645c7cdfd1133d",
+            "sequence": {
+              "component_base": 404,
+              "resource_field_offset": 68,
+              "resource_tag": "80fe7bc9",
+              "duration_field_offset": 72,
+              "duration": 3.135999917984009,
+              "mode_field_offset": 84,
+              "mode": 1,
+              "semantics_evidence": "progress_logs/2026-09-17-sequence-clock-consumer.md",
+              "target_in_verified_cohort": false,
+              "target_class": null,
+              "target_sha256": null,
+              "resource_word": "80fe7bc9",
+              "reference_state": "tag_reference_outside_verified_cohort"
+            }
+          }
+        ]
+      },
+      {
+        "catalog": "wolves-gambit",
+        "registry": "38ad3280",
+        "family": 5,
+        "index": 7,
+        "name": "oracle_3_dialog",
+        "auth_schema": "808029a1",
+        "scene_indices": [
+          0,
+          8,
+          16,
+          24,
+          32,
+          40,
+          48,
+          56,
+          64,
+          72,
+          80,
+          88,
+          96,
+          104,
+          120,
+          128,
+          136,
+          144,
+          160,
+          168,
+          176,
+          184,
+          192,
+          200,
+          208,
+          216,
+          224
+        ],
+        "global_placement": true,
+        "definitions": [
+          {
+            "config_tag": "80fe7bba",
+            "config_sha256": "e615e880602d7d8bbdfe6466c5a541f7c03e37f0ba90224dcac92d1a02b8cb5d",
+            "sequence": {
+              "component_base": 404,
+              "resource_field_offset": 68,
+              "resource_tag": "80fe7bca",
+              "duration_field_offset": 72,
+              "duration": 3.486999988555908,
+              "mode_field_offset": 84,
+              "mode": 1,
+              "semantics_evidence": "progress_logs/2026-09-17-sequence-clock-consumer.md",
+              "target_in_verified_cohort": false,
+              "target_class": null,
+              "target_sha256": null,
+              "resource_word": "80fe7bca",
+              "reference_state": "tag_reference_outside_verified_cohort"
+            }
+          },
+          {
+            "config_tag": "80fe7bba",
+            "config_sha256": "e615e880602d7d8bbdfe6466c5a541f7c03e37f0ba90224dcac92d1a02b8cb5d",
+            "sequence": {
+              "component_base": 404,
+              "resource_field_offset": 68,
+              "resource_tag": "80fe7bca",
+              "duration_field_offset": 72,
+              "duration": 3.486999988555908,
+              "mode_field_offset": 84,
+              "mode": 1,
+              "semantics_evidence": "progress_logs/2026-09-17-sequence-clock-consumer.md",
+              "target_in_verified_cohort": false,
+              "target_class": null,
+              "target_sha256": null,
+              "resource_word": "80fe7bca",
+              "reference_state": "tag_reference_outside_verified_cohort"
+            }
+          },
+          {
+            "config_tag": "80fe7bba",
+            "config_sha256": "e615e880602d7d8bbdfe6466c5a541f7c03e37f0ba90224dcac92d1a02b8cb5d",
+            "sequence": {
+              "component_base": 404,
+              "resource_field_offset": 68,
+              "resource_tag": "80fe7bca",
+              "duration_field_offset": 72,
+              "duration": 3.486999988555908,
+              "mode_field_offset": 84,
+              "mode": 1,
+              "semantics_evidence": "progress_logs/2026-09-17-sequence-clock-consumer.md",
+              "target_in_verified_cohort": false,
+              "target_class": null,
+              "target_sha256": null,
+              "resource_word": "80fe7bca",
+              "reference_state": "tag_reference_outside_verified_cohort"
+            }
+          }
+        ]
+      },
+      {
+        "catalog": "wolves-gambit",
+        "registry": "38ad3280",
+        "family": 5,
+        "index": 8,
+        "name": "oracle_last_dialog",
+        "auth_schema": "808029a1",
+        "scene_indices": [
+          0,
+          8,
+          16,
+          24,
+          32,
+          40,
+          48,
+          56,
+          64,
+          72,
+          80,
+          88,
+          96,
+          104,
+          120,
+          128,
+          136,
+          144,
+          160,
+          168,
+          176,
+          184,
+          192,
+          200,
+          208,
+          216,
+          224
+        ],
+        "global_placement": true,
+        "definitions": [
+          {
+            "config_tag": "80fe7bbb",
+            "config_sha256": "9a53e385373585acf58f3bea93eb5b5bab0c938080ae3122eeb558d298e621d9",
+            "sequence": {
+              "component_base": 404,
+              "resource_field_offset": 68,
+              "resource_tag": "80fe7bcb",
+              "duration_field_offset": 72,
+              "duration": 1.1449999809265137,
+              "mode_field_offset": 84,
+              "mode": 1,
+              "semantics_evidence": "progress_logs/2026-09-17-sequence-clock-consumer.md",
+              "target_in_verified_cohort": false,
+              "target_class": null,
+              "target_sha256": null,
+              "resource_word": "80fe7bcb",
+              "reference_state": "tag_reference_outside_verified_cohort"
+            }
+          },
+          {
+            "config_tag": "80fe7bbb",
+            "config_sha256": "9a53e385373585acf58f3bea93eb5b5bab0c938080ae3122eeb558d298e621d9",
+            "sequence": {
+              "component_base": 404,
+              "resource_field_offset": 68,
+              "resource_tag": "80fe7bcb",
+              "duration_field_offset": 72,
+              "duration": 1.1449999809265137,
+              "mode_field_offset": 84,
+              "mode": 1,
+              "semantics_evidence": "progress_logs/2026-09-17-sequence-clock-consumer.md",
+              "target_in_verified_cohort": false,
+              "target_class": null,
+              "target_sha256": null,
+              "resource_word": "80fe7bcb",
+              "reference_state": "tag_reference_outside_verified_cohort"
+            }
+          },
+          {
+            "config_tag": "80fe7bbb",
+            "config_sha256": "9a53e385373585acf58f3bea93eb5b5bab0c938080ae3122eeb558d298e621d9",
+            "sequence": {
+              "component_base": 404,
+              "resource_field_offset": 68,
+              "resource_tag": "80fe7bcb",
+              "duration_field_offset": 72,
+              "duration": 1.1449999809265137,
+              "mode_field_offset": 84,
+              "mode": 1,
+              "semantics_evidence": "progress_logs/2026-09-17-sequence-clock-consumer.md",
+              "target_in_verified_cohort": false,
+              "target_class": null,
+              "target_sha256": null,
+              "resource_word": "80fe7bcb",
+              "reference_state": "tag_reference_outside_verified_cohort"
+            }
+          }
+        ]
+      }
+    ],
+    "inherited_appends": [
+      {
+        "catalog": "the-silent-fang",
+        "registry": "a1506a45",
+        "index": 3
+      },
+      {
+        "catalog": "the-silent-fang",
+        "registry": "a1506a45",
+        "index": 5
+      },
+      {
+        "catalog": "black-garden",
+        "registry": "e44359c7",
+        "index": 7
+      },
+      {
+        "catalog": "black-garden",
+        "registry": "e44359c7",
+        "index": 8
+      },
+      {
+        "catalog": "black-garden",
+        "registry": "e44359c7",
+        "index": 13
+      },
+      {
+        "catalog": "black-garden",
+        "registry": "e44359c7",
+        "index": 14
+      },
+      {
+        "catalog": "black-garden",
+        "registry": "e44359c7",
+        "index": 16
+      },
+      {
+        "catalog": "black-garden",
+        "registry": "e44359c7",
+        "index": 19
+      },
+      {
+        "catalog": "black-garden",
+        "registry": "e44359c7",
+        "index": 23
+      },
+      {
+        "catalog": "black-garden",
+        "registry": "e44359c7",
+        "index": 24
+      },
+      {
+        "catalog": "black-garden",
+        "registry": "e44359c7",
+        "index": 25
+      }
+    ]
+  }
+}

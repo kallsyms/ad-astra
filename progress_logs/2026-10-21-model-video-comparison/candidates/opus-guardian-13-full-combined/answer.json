@@ -1,0 +1,870 @@
+{
+  "events": [
+    {
+      "id": "e01",
+      "start_seconds": 1290,
+      "end_seconds": 1292,
+      "kind": "movement",
+      "description": "The player runs through dim Tower service corridors toward the hangar. They pass a glass-walled room, a doorway lit red and stacked cargo crates. An NPC is visible at the left edge at 1292. The HUD is minimal and no tracker text can be read.",
+      "evidence_frames": [
+        1290,
+        1291,
+        1292
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "It is unclear whether the NPC at 1292 is a vendor, an ambient NPC or another player."
+      ]
+    },
+    {
+      "id": "e02",
+      "start_seconds": 1293,
+      "end_seconds": 1295,
+      "kind": "environment",
+      "description": "The player goes down a straight, walled ramp toward a mesh-gated opening. The location banner 'TOWER HANGAR' fades in at 1293\u20131294 and gains the subtitle 'THE LAST CITY, EARTH' at 1295, as the player enters the hangar floor.",
+      "evidence_frames": [
+        1293,
+        1294,
+        1295
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The banner timing does not have to match a native region boundary."
+      ]
+    },
+    {
+      "id": "e03",
+      "start_seconds": 1296,
+      "end_seconds": 1300,
+      "kind": "movement",
+      "description": "The player crosses the hangar floor under catwalks, a lit upper office and a large bundle of red cables. An NPC stands on an upper ledge at 1298\u20131299. The player turns right and climbs a wide staircase at 1300.",
+      "evidence_frames": [
+        1296,
+        1297,
+        1298,
+        1299,
+        1300
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e04",
+      "start_seconds": 1301,
+      "end_seconds": 1302,
+      "kind": "movement",
+      "description": "At the top of the stairs the player approaches the shipwright area: workbenches, red canisters, a large orange-tinted display panel and a waypoint diamond. The NPC label 'Amanda Holliday / Shipwright' appears with a vendor icon at 1302.",
+      "evidence_frames": [
+        1301,
+        1302
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e05",
+      "start_seconds": 1303,
+      "end_seconds": 1305,
+      "kind": "interaction",
+      "description": "The screen darkens at 1303 and changes to a blank grey vendor-style screen with a cursor. The footer reads 'Open Character' / 'Dismiss' at 1304, then 'Open Character' / 'Not Now' at 1305. This indicates the player interacted with Amanda Holliday.",
+      "evidence_frames": [
+        1303,
+        1304,
+        1305
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The interact button press is inferred from the screen transition. No 'Approach' prompt was captured in this chunk before the fade."
+      ]
+    },
+    {
+      "id": "e06",
+      "start_seconds": 1306,
+      "end_seconds": 1307,
+      "kind": "objective",
+      "description": "Amanda Holliday's portrait loads with an orange quest banner. At 1307 the banner reads 'QUEST COMPLETE', for step 'Retrieve Your Ship'. The flavor text comments that the Arcadia-class ship is resilient but its warp drive is a problem. The reward line reads 'Claim Your Ship' and shows a ship icon.",
+      "evidence_frames": [
+        1306,
+        1307
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e07",
+      "start_seconds": 1308,
+      "end_seconds": 1313,
+      "kind": "waiting",
+      "description": "The banner changes to the quest name 'A TITAN RISES' and stays on screen with the same step text and reward. The cursor does not move.",
+      "evidence_frames": [
+        1308,
+        1309,
+        1310,
+        1311,
+        1312,
+        1313
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e08",
+      "start_seconds": 1314,
+      "end_seconds": 1315,
+      "kind": "interaction",
+      "description": "The cursor moves to the reward. At 1315 a tooltip appears: 'ARCADIA CLASS JUMPSHIP \u2013 Ship', with the description saying the Tower shipyard serviced it, and the options Acquire, Preview and Compare.",
+      "evidence_frames": [
+        1314,
+        1315
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e09",
+      "start_seconds": 1316,
+      "end_seconds": 1317,
+      "kind": "objective",
+      "description": "The vendor screen changes to Holliday's normal inventory (currency 698 / 150 / 0, Vehicles and Ship Blueprints rows). Two toasts appear: 'Nothing Left but the Fall \u2013 New Step!' and the item 'Arcadia Class Jumpship'. The ship was acquired and a new quest started. At 1317 the screen is black, with only the toasts still showing, while the vendor UI closes.",
+      "evidence_frames": [
+        1316,
+        1317
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The Acquire press itself is not seen; it is inferred from the item toast."
+      ]
+    },
+    {
+      "id": "e10",
+      "start_seconds": 1318,
+      "end_seconds": 1319,
+      "kind": "objective",
+      "description": "Back in the world beside Holliday, the tracker shows 'Nothing Left but the Fall', step 1, 'Talk to Zavala: Speak to Zavala in the Hall of Guardians at the Tower.' The 'Arcadia Class Jumpship' toast is still showing. The player's level indicator reads 2.",
+      "evidence_frames": [
+        1318,
+        1319
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e11",
+      "start_seconds": 1319,
+      "end_seconds": 1323,
+      "kind": "movement",
+      "description": "The player turns away from Holliday and heads back down through the hangar. They pass a wall of ordnance racks, with other players' nameplates visible, and come down the stairs to the hangar floor.",
+      "evidence_frames": [
+        1319,
+        1320,
+        1321,
+        1322,
+        1323
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The nameplates show other players in a shared social space. They are not mission actors."
+      ]
+    },
+    {
+      "id": "e12",
+      "start_seconds": 1324,
+      "end_seconds": 1327,
+      "kind": "movement",
+      "description": "The player crosses the hangar floor, climbs a wooden staircase, runs along a railed exterior walkway overlooking the city at dusk, and turns into an interior stairwell.",
+      "evidence_frames": [
+        1324,
+        1325,
+        1326,
+        1327
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "This may be a different exit route from the one used to enter."
+      ]
+    },
+    {
+      "id": "e13",
+      "start_seconds": 1328,
+      "end_seconds": 1336,
+      "kind": "movement",
+      "description": "The player climbs a long staircase toward tall barred doors and runs through high-walled corridors, passing another player at 1330. They go through an orange-lit angled tunnel with glass door frames (1332\u20131335) and pass a grey wall with green edge lights (1336).",
+      "evidence_frames": [
+        1328,
+        1329,
+        1330,
+        1331,
+        1332,
+        1333,
+        1334,
+        1335,
+        1336
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e14",
+      "start_seconds": 1337,
+      "end_seconds": 1340,
+      "kind": "environment",
+      "description": "The player comes out through a red-walled opening onto the plaza. The banner 'TOWER PLAZA / THE LAST CITY, EARTH' appears at 1337\u20131340, with red pylons, the plaza railing and vendor kiosks in view.",
+      "evidence_frames": [
+        1337,
+        1338,
+        1339,
+        1340
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e15",
+      "start_seconds": 1340,
+      "end_seconds": 1345,
+      "kind": "movement",
+      "description": "The player runs across the plaza between blue-and-white kiosk pillars, past other players, toward the large staircase and the tree. They then turn toward a lower ramp beside the stairs.",
+      "evidence_frames": [
+        1340,
+        1341,
+        1342,
+        1343,
+        1344,
+        1345
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e16",
+      "start_seconds": 1346,
+      "end_seconds": 1349,
+      "kind": "movement",
+      "description": "The player goes down a ramp toward a wall with a large Vanguard-style emblem and a vendor icon, then passes a red pillar and a hedge wall. At 1349 they enter a hall with red banners, a desk and a seated NPC.",
+      "evidence_frames": [
+        1346,
+        1347,
+        1348,
+        1349
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e17",
+      "start_seconds": 1350,
+      "end_seconds": 1354,
+      "kind": "movement",
+      "description": "The player crosses the antechamber, with a circular floor emblem and vendor desks on either side, and runs toward a lit arched opening. The objective waypoint is visible through the arch.",
+      "evidence_frames": [
+        1350,
+        1351,
+        1352,
+        1353,
+        1354
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e18",
+      "start_seconds": 1355,
+      "end_seconds": 1356,
+      "kind": "movement",
+      "description": "The player enters the Vanguard room (Hall of Guardians): a domed chamber with a central table, banners and a tall window. The NPC label 'Ikora Rey / Warlock Vanguard' is visible.",
+      "evidence_frames": [
+        1355,
+        1356
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The room is identified as the Hall of Guardians from the tracker text and the Vanguard NPC labels. No location banner names it."
+      ]
+    },
+    {
+      "id": "e19",
+      "start_seconds": 1357,
+      "end_seconds": 1358,
+      "kind": "interaction",
+      "description": "The player goes around the table toward the far side, and an 'Approach' button prompt appears. It is the approach prompt for the Vanguard NPC by the table, later shown to be Zavala.",
+      "evidence_frames": [
+        1357,
+        1358
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "A prompt is not an interaction. The interaction is inferred from the next transition."
+      ]
+    },
+    {
+      "id": "e20",
+      "start_seconds": 1359,
+      "end_seconds": 1361,
+      "kind": "menu",
+      "description": "The screen fades to a dark grey loading screen and then to the light-grey vendor screen. The footer changes from Dismiss to Not Now, as it did at Holliday.",
+      "evidence_frames": [
+        1359,
+        1360,
+        1361
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e21",
+      "start_seconds": 1362,
+      "end_seconds": 1372,
+      "kind": "objective",
+      "description": "Commander Zavala's portrait loads with a quest banner: 'NOTHING LEFT BUT THE FALL \u2013 Talk to Zavala'. In paraphrase, the text says Holliday restored the ship but it lacks a warp drive, and the Guardian must return to the Cosmodrome to find a replacement. A CONTINUE button is shown, and the cursor stays still for about 10 s.",
+      "evidence_frames": [
+        1362,
+        1363,
+        1364,
+        1368,
+        1372
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The quest text is on screen. No audio is available, so we cannot tell whether a spoken line played."
+      ]
+    },
+    {
+      "id": "e22",
+      "start_seconds": 1373,
+      "end_seconds": 1375,
+      "kind": "interaction",
+      "description": "The cursor moves onto CONTINUE (1373). Zavala's Titan armor inventory then appears, with a 'Nothing Left but the Fall' toast at 1374 and 'New Step!' at 1375. This indicates CONTINUE was pressed and the step advanced.",
+      "evidence_frames": [
+        1373,
+        1374,
+        1375
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The button press is inferred from the screen change."
+      ]
+    },
+    {
+      "id": "e23",
+      "start_seconds": 1376,
+      "end_seconds": 1376,
+      "kind": "objective",
+      "description": "Back in the world facing 'Commander Zavala / Titan Vanguard', with the Approach prompt still showing. The tracker shows step 2, 'Restoration': return to the Cosmodrome, hunt for parts to restore interplanetary travel, and complete the mission 'Restoration'. The level indicator now reads 3, and a yellow rank emblem is shown above Zavala.",
+      "evidence_frames": [
+        1376
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e24",
+      "start_seconds": 1377,
+      "end_seconds": 1379,
+      "kind": "objective",
+      "description": "A 'LEVEL UP \u2013 LEVEL 3' banner shows while the player stands by the Vanguard table. The Restoration tracker is still on screen.",
+      "evidence_frames": [
+        1377,
+        1378,
+        1379
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The source of the XP that caused the level-up is not shown."
+      ]
+    },
+    {
+      "id": "e25",
+      "start_seconds": 1380,
+      "end_seconds": 1383,
+      "kind": "menu",
+      "description": "The player opens the Character menu: level 3, with a number readable as 3675 beneath it, and light 7. They hover the Striker subclass tooltip, which shows the Upgrade option.",
+      "evidence_frames": [
+        1380,
+        1381,
+        1382,
+        1383
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The meaning of 3675 (for example XP) is not labeled in the frame."
+      ]
+    },
+    {
+      "id": "e26",
+      "start_seconds": 1384,
+      "end_seconds": 1386,
+      "kind": "menu",
+      "description": "The player opens the Striker subclass detail screen and hovers Armor, then the 'Fist of Havoc' node and the 'Lift' node. Several nodes are unlocked; no selection is confirmed.",
+      "evidence_frames": [
+        1384,
+        1385,
+        1386
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e27",
+      "start_seconds": 1387,
+      "end_seconds": 1390,
+      "kind": "menu",
+      "description": "The player goes back to Character and scrolls down to the lower slots: emblem, shader and ship. They hover the new 'ARCADIA CLASS JUMPSHIP' in the ship slot, which confirms it is now owned.",
+      "evidence_frames": [
+        1387,
+        1388,
+        1389,
+        1390
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e28",
+      "start_seconds": 1391,
+      "end_seconds": 1398,
+      "kind": "menu",
+      "description": "On the Progress tab the Quests page shows 4/32: Nothing Left but the Fall (step 2, Restoration); Vanguard Elite (step 1, Elite Challenges); Variations on a Theme (step 1, Shadow Thief Reloaded); Legend of the Titan (step 1, Early Days: reach level 4, reward Armor Upgrade). A Titan Rises is no longer listed. The player reads the Restoration, Elite Challenges and Early Days tooltips, and all show Incomplete. Bounties shows 0/16.",
+      "evidence_frames": [
+        1391,
+        1392,
+        1393,
+        1395,
+        1397,
+        1398
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The moment Legend of the Titan was granted is not shown. It may have come with the A Titan Rises completion at 1307, or earlier."
+      ]
+    },
+    {
+      "id": "e29",
+      "start_seconds": 1399,
+      "end_seconds": 1406,
+      "kind": "menu",
+      "description": "The player returns to Character, hovers the Arcadia Class Jumpship again and opens its inspect screen. The 3D ship model loads at 1404, and the menu is hidden at 1405\u20131406 to view the model.",
+      "evidence_frames": [
+        1399,
+        1400,
+        1401,
+        1403,
+        1404,
+        1405,
+        1406
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e30",
+      "start_seconds": 1407,
+      "end_seconds": 1409,
+      "kind": "menu",
+      "description": "The menus close (1407\u20131408) and the player is back at the Vanguard table. At 1409 the player opens Nav Mode, with 'NAV MODE', a 'TOWER PLAZA' label, 'GO TO ORBIT', and 'No Tracked Items' shown in the tracked-items panel.",
+      "evidence_frames": [
+        1407,
+        1408,
+        1409
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "'No Tracked Items' refers to tracked quests/bounties, even though Restoration is the active quest step. The Restoration quest may need to be tracked explicitly.",
+        "We cannot tell whether the player went to orbit after 1409."
+      ]
+    }
+  ],
+  "movement": [
+    {
+      "start_seconds": 1290,
+      "end_seconds": 1300,
+      "description": "Service corridors to the Tower Hangar: down the gated ramp, across the hangar floor under cable bundles, and up the right-hand wide staircase.",
+      "region": "Tower \u2013 hangar access corridors / Tower Hangar",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        1290,
+        1293,
+        1295,
+        1298,
+        1300
+      ],
+      "uncertainty": [
+        "There is no Tower geometry in the supplied mission atlas."
+      ]
+    },
+    {
+      "start_seconds": 1301,
+      "end_seconds": 1319,
+      "description": "At the shipwright deck facing Amanda Holliday, beside the orange display panel. The player stays here through the vendor and quest UI.",
+      "region": "Tower Hangar \u2013 Amanda Holliday station",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        1302,
+        1318,
+        1319
+      ],
+      "uncertainty": []
+    },
+    {
+      "start_seconds": 1319,
+      "end_seconds": 1336,
+      "description": "Back down past the ordnance racks to the hangar floor, up a wooden staircase onto an exterior railed walkway, up a long staircase to tall barred doors, then through corridors and an orange angled tunnel.",
+      "region": "Tower Hangar to plaza connector",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        1321,
+        1325,
+        1326,
+        1328,
+        1332,
+        1336
+      ],
+      "uncertainty": [
+        "We cannot confirm whether this route is the same one used to enter."
+      ]
+    },
+    {
+      "start_seconds": 1337,
+      "end_seconds": 1345,
+      "description": "Out through a red-walled gate onto the Tower Plaza, between the kiosk pillars, toward the big staircase and tree, then to the lower ramp at the right.",
+      "region": "Tower Plaza",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        1337,
+        1340,
+        1343,
+        1345
+      ],
+      "uncertainty": []
+    },
+    {
+      "start_seconds": 1346,
+      "end_seconds": 1358,
+      "description": "Down the ramp past the Vanguard emblem wall, through the antechamber with red banners and vendor desks, through the arch into the Vanguard room, and around the table to Zavala's side.",
+      "region": "Tower \u2013 Hall of Guardians",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        1346,
+        1349,
+        1353,
+        1355,
+        1358
+      ],
+      "uncertainty": [
+        "The HUD at 1409 labels the area 'TOWER PLAZA', so the native region label may differ from the room name."
+      ]
+    },
+    {
+      "start_seconds": 1359,
+      "end_seconds": 1409,
+      "description": "The player stays at the Vanguard table near Zavala during the dialogue, the level-up and the menus.",
+      "region": "Tower \u2013 Hall of Guardians, Vanguard table",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        1376,
+        1377,
+        1408,
+        1409
+      ],
+      "uncertainty": []
+    }
+  ],
+  "causal_hypotheses": [
+    {
+      "effect_event_ids": [
+        "e06",
+        "e07"
+      ],
+      "candidate_cause": "Interacting with the Amanda Holliday vendor while the 'Retrieve Your Ship' step was active completed that step and the A Titan Rises quest, and showed the Claim Your Ship reward.",
+      "cause_event_ids": [
+        "e04",
+        "e05"
+      ],
+      "evidence_frames": [
+        1302,
+        1305,
+        1307
+      ],
+      "feature_ids": [],
+      "controller_ids": [],
+      "support": "observation_only",
+      "confidence": "high",
+      "alternatives": [
+        "Completion could have been triggered by entering the hangar or getting near Holliday, with the screen only displaying it."
+      ],
+      "needed_to_discriminate": "Quest-system logs, or a capture of whether the step completed before the vendor screen opened."
+    },
+    {
+      "effect_event_ids": [
+        "e09",
+        "e10"
+      ],
+      "candidate_cause": "Acquiring the Arcadia Class Jumpship reward granted the item and started the 'Nothing Left but the Fall' quest at step 1, Talk to Zavala.",
+      "cause_event_ids": [
+        "e08"
+      ],
+      "evidence_frames": [
+        1315,
+        1316,
+        1318
+      ],
+      "feature_ids": [],
+      "controller_ids": [],
+      "support": "observation_only",
+      "confidence": "medium",
+      "alternatives": [
+        "The next quest could have been granted when A Titan Rises completed, independent of claiming the reward."
+      ],
+      "needed_to_discriminate": "A capture where the player declines or delays the reward, or quest-grant definitions."
+    },
+    {
+      "effect_event_ids": [
+        "e21",
+        "e22",
+        "e23"
+      ],
+      "candidate_cause": "Using the Approach interaction on Zavala opened the vendor screen with the Talk to Zavala quest dialog. Pressing CONTINUE then advanced the quest to step 2, Restoration.",
+      "cause_event_ids": [
+        "e19",
+        "e20"
+      ],
+      "evidence_frames": [
+        1358,
+        1363,
+        1373,
+        1375,
+        1376
+      ],
+      "feature_ids": [],
+      "controller_ids": [],
+      "support": "observation_only",
+      "confidence": "high",
+      "alternatives": [],
+      "needed_to_discriminate": "A frame showing the input. The sequence is otherwise clear."
+    },
+    {
+      "effect_event_ids": [
+        "e24"
+      ],
+      "candidate_cause": "Experience from completing the Talk to Zavala step, together with earlier XP, took the player from level 2 to level 3.",
+      "cause_event_ids": [
+        "e22"
+      ],
+      "evidence_frames": [
+        1318,
+        1376,
+        1377
+      ],
+      "feature_ids": [],
+      "controller_ids": [],
+      "support": "observation_only",
+      "confidence": "medium",
+      "alternatives": [
+        "XP from earlier quest completions (Retrieve Your Ship) could have been applied late.",
+        "The XP threshold could have been crossed by any accrual in this window."
+      ],
+      "needed_to_discriminate": "XP bar values before and after 1374, or reward definitions for the quest step."
+    },
+    {
+      "effect_event_ids": [
+        "e28"
+      ],
+      "candidate_cause": "Completing A Titan Rises at the Holliday screen granted the follow-up quest 'Legend of the Titan' (Early Days: reach level 4).",
+      "cause_event_ids": [
+        "e06"
+      ],
+      "evidence_frames": [
+        1307,
+        1392,
+        1397
+      ],
+      "feature_ids": [],
+      "controller_ids": [],
+      "support": "unresolved",
+      "confidence": "low",
+      "alternatives": [
+        "It could have been granted at level-up, or at any point not shown on screen."
+      ],
+      "needed_to_discriminate": "A quest log viewed between 1318 and 1376, or the grant toast."
+    }
+  ],
+  "coverage": {
+    "frames_inspected": [
+      1290,
+      1291,
+      1292,
+      1293,
+      1294,
+      1295,
+      1296,
+      1297,
+      1298,
+      1299,
+      1300,
+      1301,
+      1302,
+      1303,
+      1304,
+      1305,
+      1306,
+      1307,
+      1308,
+      1309,
+      1310,
+      1311,
+      1312,
+      1313,
+      1314,
+      1315,
+      1316,
+      1317,
+      1318,
+      1319,
+      1320,
+      1321,
+      1322,
+      1323,
+      1324,
+      1325,
+      1326,
+      1327,
+      1328,
+      1329,
+      1330,
+      1331,
+      1332,
+      1333,
+      1334,
+      1335,
+      1336,
+      1337,
+      1338,
+      1339,
+      1340,
+      1341,
+      1342,
+      1343,
+      1344,
+      1345,
+      1346,
+      1347,
+      1348,
+      1349,
+      1350,
+      1351,
+      1352,
+      1353,
+      1354,
+      1355,
+      1356,
+      1357,
+      1358,
+      1359,
+      1360,
+      1361,
+      1362,
+      1363,
+      1364,
+      1365,
+      1366,
+      1367,
+      1368,
+      1369,
+      1370,
+      1371,
+      1372,
+      1373,
+      1374,
+      1375,
+      1376,
+      1377,
+      1378,
+      1379,
+      1380,
+      1381,
+      1382,
+      1383,
+      1384,
+      1385,
+      1386,
+      1387,
+      1388,
+      1389,
+      1390,
+      1391,
+      1392,
+      1393,
+      1394,
+      1395,
+      1396,
+      1397,
+      1398,
+      1399,
+      1400,
+      1401,
+      1402,
+      1403,
+      1404,
+      1405,
+      1406,
+      1407,
+      1408,
+      1409
+    ],
+    "unseen_intervals": [
+      "Sub-second activity between the 1 fps samples (for example the exact button presses at 1303, 1315\u20131316, 1358\u20131359 and 1373\u20131374)."
+    ],
+    "audio_available": false,
+    "limitations": [
+      "The whole interval is in the Tower social space. The supplied geometry covers only Cosmodrome mission maps (14, 13, 12, 5, 3, -1), and its region aliases name only map 14. None of the geometry or controllers apply here.",
+      "No subtitles appear; quest text was read from the UI only.",
+      "The small HUD text is low-resolution; numbers such as 3675 and 698 may be misread."
+    ]
+  },
+  "last_location": {
+    "time_seconds": 1409,
+    "region": "Tower \u2013 Hall of Guardians, Vanguard table near Commander Zavala (HUD label reads 'TOWER PLAZA')",
+    "map_bubble": null,
+    "visible_landmarks": [
+      "Vanguard table",
+      "Commander Zavala",
+      "Yellow banner pillar",
+      "Wooden tiered seating",
+      "Nav Mode 'GO TO ORBIT' prompt"
+    ],
+    "player_xyz": null,
+    "uncertainty": [
+      "There is no Tower geometry in the atlas.",
+      "We cannot tell whether the player goes to orbit next."
+    ]
+  },
+  "unresolved": [
+    "When Legend of the Titan was granted, and whether A Titan Rises completing triggered it.",
+    "The XP source for the level-up to 3.",
+    "Why Nav Mode shows 'No Tracked Items' while the Restoration step is active.",
+    "None of the supplied mission geometry or controllers apply to this Tower interval. Restoration (the next mission) is not a 'guardian' mission map, as far as the atlas shows."
+  ]
+}

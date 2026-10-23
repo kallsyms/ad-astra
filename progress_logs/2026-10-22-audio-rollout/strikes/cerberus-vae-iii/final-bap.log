@@ -1,0 +1,191 @@
+=== RUN   TestCerberusAudioFullMissionRuntime
+    cerberus_audio_review_test.go:147: 2 actual F5 emissions; 7 contract checks
+--- PASS: TestCerberusAudioFullMissionRuntime (1.10s)
+=== RUN   TestCerberusGoliathNativeTerminalClassAndOrdering
+--- PASS: TestCerberusGoliathNativeTerminalClassAndOrdering (0.01s)
+=== RUN   TestCerberusGoliathDestructionRejectsAdjacentClasses
+=== RUN   TestCerberusGoliathDestructionRejectsAdjacentClasses/missing_contextual_tag
+=== RUN   TestCerberusGoliathDestructionRejectsAdjacentClasses/missing_terminal_tag
+=== RUN   TestCerberusGoliathDestructionRejectsAdjacentClasses/duplicate_tag
+=== RUN   TestCerberusGoliathDestructionRejectsAdjacentClasses/foreign_companion
+=== RUN   TestCerberusGoliathDestructionRejectsAdjacentClasses/Cyclops_companion
+=== RUN   TestCerberusGoliathDestructionRejectsAdjacentClasses/foreign_attacker
+=== RUN   TestCerberusGoliathDestructionRejectsAdjacentClasses/ordinary_victim
+=== RUN   TestCerberusGoliathDestructionRejectsAdjacentClasses/untyped_victim
+=== RUN   TestCerberusGoliathDestructionRejectsAdjacentClasses/adjacent_victim_class
+=== RUN   TestCerberusGoliathDestructionRejectsAdjacentClasses/player_victim
+=== RUN   TestCerberusGoliathDestructionRejectsAdjacentClasses/missing_victim_key
+=== RUN   TestCerberusGoliathDestructionRejectsAdjacentClasses/foreign_tail
+=== RUN   TestCerberusGoliathDestructionRejectsAdjacentClasses/ambiguous_tail
+--- PASS: TestCerberusGoliathDestructionRejectsAdjacentClasses (0.00s)
+    --- PASS: TestCerberusGoliathDestructionRejectsAdjacentClasses/missing_contextual_tag (0.00s)
+    --- PASS: TestCerberusGoliathDestructionRejectsAdjacentClasses/missing_terminal_tag (0.00s)
+    --- PASS: TestCerberusGoliathDestructionRejectsAdjacentClasses/duplicate_tag (0.00s)
+    --- PASS: TestCerberusGoliathDestructionRejectsAdjacentClasses/foreign_companion (0.00s)
+    --- PASS: TestCerberusGoliathDestructionRejectsAdjacentClasses/Cyclops_companion (0.00s)
+    --- PASS: TestCerberusGoliathDestructionRejectsAdjacentClasses/foreign_attacker (0.00s)
+    --- PASS: TestCerberusGoliathDestructionRejectsAdjacentClasses/ordinary_victim (0.00s)
+    --- PASS: TestCerberusGoliathDestructionRejectsAdjacentClasses/untyped_victim (0.00s)
+    --- PASS: TestCerberusGoliathDestructionRejectsAdjacentClasses/adjacent_victim_class (0.00s)
+    --- PASS: TestCerberusGoliathDestructionRejectsAdjacentClasses/player_victim (0.00s)
+    --- PASS: TestCerberusGoliathDestructionRejectsAdjacentClasses/missing_victim_key (0.00s)
+    --- PASS: TestCerberusGoliathDestructionRejectsAdjacentClasses/foreign_tail (0.00s)
+    --- PASS: TestCerberusGoliathDestructionRejectsAdjacentClasses/ambiguous_tail (0.00s)
+=== RUN   TestCerberusGoliathTerminalRequiresExactEnabledMember
+=== RUN   TestCerberusGoliathTerminalRequiresExactEnabledMember/native_identity
+=== RUN   TestCerberusGoliathTerminalRequiresExactEnabledMember/foreign_member
+=== RUN   TestCerberusGoliathTerminalRequiresExactEnabledMember/foreign_combatant
+=== RUN   TestCerberusGoliathTerminalRequiresExactEnabledMember/ambiguous_enabled_actor
+--- PASS: TestCerberusGoliathTerminalRequiresExactEnabledMember (0.00s)
+    --- PASS: TestCerberusGoliathTerminalRequiresExactEnabledMember/native_identity (0.00s)
+    --- PASS: TestCerberusGoliathTerminalRequiresExactEnabledMember/foreign_member (0.00s)
+    --- PASS: TestCerberusGoliathTerminalRequiresExactEnabledMember/foreign_combatant (0.00s)
+    --- PASS: TestCerberusGoliathTerminalRequiresExactEnabledMember/ambiguous_enabled_actor (0.00s)
+=== RUN   TestCerberusGoliathRecordedTerminalProgression
+=== RUN   TestCerberusGoliathRecordedTerminalProgression/native_sequence_and_duplicates
+=== RUN   TestCerberusGoliathRecordedTerminalProgression/duplicate_preserves_first_boundary
+=== RUN   TestCerberusGoliathRecordedTerminalProgression/retired_zero_alone
+=== RUN   TestCerberusGoliathRecordedTerminalProgression/no_generation_seed
+=== RUN   TestCerberusGoliathRecordedTerminalProgression/unbound_allocation
+=== RUN   TestCerberusGoliathRecordedTerminalProgression/later_witness_cannot_upgrade
+=== RUN   TestCerberusGoliathRecordedTerminalProgression/retirement_before_terminal
+=== RUN   TestCerberusGoliathRecordedTerminalProgression/no_later_retirement
+=== RUN   TestCerberusGoliathRecordedTerminalProgression/wrong_authority_generation
+=== RUN   TestCerberusGoliathRecordedTerminalProgression/disabled_authority
+=== RUN   TestCerberusGoliathRecordedTerminalProgression/foreign_reporting_guardian
+=== RUN   TestCerberusGoliathRecordedTerminalProgression/malformed_terminal
+=== RUN   TestCerberusGoliathRecordedTerminalProgression/observation_reset_before_terminal
+=== RUN   TestCerberusGoliathRecordedTerminalProgression/observation_reset_after_terminal
+=== RUN   TestCerberusGoliathRecordedTerminalProgression/generation_replaced_after_terminal
+=== RUN   TestCerberusGoliathRecordedTerminalProgression/departed_scene
+--- PASS: TestCerberusGoliathRecordedTerminalProgression (0.16s)
+    --- PASS: TestCerberusGoliathRecordedTerminalProgression/native_sequence_and_duplicates (0.01s)
+    --- PASS: TestCerberusGoliathRecordedTerminalProgression/duplicate_preserves_first_boundary (0.01s)
+    --- PASS: TestCerberusGoliathRecordedTerminalProgression/retired_zero_alone (0.01s)
+    --- PASS: TestCerberusGoliathRecordedTerminalProgression/no_generation_seed (0.01s)
+    --- PASS: TestCerberusGoliathRecordedTerminalProgression/unbound_allocation (0.01s)
+    --- PASS: TestCerberusGoliathRecordedTerminalProgression/later_witness_cannot_upgrade (0.01s)
+    --- PASS: TestCerberusGoliathRecordedTerminalProgression/retirement_before_terminal (0.01s)
+    --- PASS: TestCerberusGoliathRecordedTerminalProgression/no_later_retirement (0.01s)
+    --- PASS: TestCerberusGoliathRecordedTerminalProgression/wrong_authority_generation (0.01s)
+    --- PASS: TestCerberusGoliathRecordedTerminalProgression/disabled_authority (0.01s)
+    --- PASS: TestCerberusGoliathRecordedTerminalProgression/foreign_reporting_guardian (0.01s)
+    --- PASS: TestCerberusGoliathRecordedTerminalProgression/malformed_terminal (0.01s)
+    --- PASS: TestCerberusGoliathRecordedTerminalProgression/observation_reset_before_terminal (0.01s)
+    --- PASS: TestCerberusGoliathRecordedTerminalProgression/observation_reset_after_terminal (0.01s)
+    --- PASS: TestCerberusGoliathRecordedTerminalProgression/generation_replaced_after_terminal (0.01s)
+    --- PASS: TestCerberusGoliathRecordedTerminalProgression/departed_scene (0.01s)
+=== RUN   TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization
+=== RUN   TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization/committed-entry
+=== RUN   TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization/refresh
+=== RUN   TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization/reentry
+=== RUN   TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization/map0
+=== RUN   TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization/map1
+=== RUN   TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization/map2
+=== RUN   TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization/map3
+=== RUN   TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization/map4
+=== RUN   TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization/map5
+=== RUN   TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization/map6
+=== RUN   TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization/map7
+=== RUN   TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization/map8
+=== RUN   TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization/map9
+=== RUN   TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization/map10
+=== RUN   TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization/map11
+=== RUN   TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization/map12
+=== RUN   TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization/map13
+=== RUN   TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization/map14
+=== RUN   TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization/map15
+=== RUN   TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization/map16
+=== RUN   TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization/map17
+=== RUN   TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization/map18
+=== RUN   TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization/map19
+=== RUN   TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization/map20
+=== RUN   TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization/map21
+=== RUN   TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization/map22
+=== RUN   TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization/map23
+=== RUN   TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization/map24
+=== RUN   TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization/map25
+=== RUN   TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization/map26
+=== RUN   TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization/map27
+=== RUN   TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization/map28
+--- PASS: TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization (0.04s)
+    --- PASS: TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization/committed-entry (0.00s)
+    --- PASS: TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization/refresh (0.00s)
+    --- PASS: TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization/reentry (0.00s)
+    --- PASS: TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization/map0 (0.00s)
+    --- PASS: TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization/map1 (0.00s)
+    --- PASS: TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization/map2 (0.00s)
+    --- PASS: TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization/map3 (0.00s)
+    --- PASS: TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization/map4 (0.00s)
+    --- PASS: TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization/map5 (0.00s)
+    --- PASS: TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization/map6 (0.00s)
+    --- PASS: TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization/map7 (0.00s)
+    --- PASS: TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization/map8 (0.00s)
+    --- PASS: TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization/map9 (0.00s)
+    --- PASS: TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization/map10 (0.00s)
+    --- PASS: TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization/map11 (0.00s)
+    --- PASS: TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization/map12 (0.00s)
+    --- PASS: TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization/map13 (0.00s)
+    --- PASS: TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization/map14 (0.00s)
+    --- PASS: TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization/map15 (0.00s)
+    --- PASS: TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization/map16 (0.00s)
+    --- PASS: TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization/map17 (0.00s)
+    --- PASS: TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization/map18 (0.00s)
+    --- PASS: TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization/map19 (0.00s)
+    --- PASS: TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization/map20 (0.00s)
+    --- PASS: TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization/map21 (0.00s)
+    --- PASS: TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization/map22 (0.00s)
+    --- PASS: TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization/map23 (0.00s)
+    --- PASS: TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization/map24 (0.00s)
+    --- PASS: TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization/map25 (0.00s)
+    --- PASS: TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization/map26 (0.00s)
+    --- PASS: TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization/map27 (0.00s)
+    --- PASS: TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization/map28 (0.00s)
+=== RUN   TestCerberusTakenProjectionAndSelectedCheckpoints
+--- PASS: TestCerberusTakenProjectionAndSelectedCheckpoints (0.02s)
+=== RUN   TestCerberusTakenFixedActorsAndLureGates
+--- PASS: TestCerberusTakenFixedActorsAndLureGates (0.00s)
+=== RUN   TestCerberusTakenBindingsAgainstVerifiedPackageContracts
+--- PASS: TestCerberusTakenBindingsAgainstVerifiedPackageContracts (0.00s)
+=== RUN   TestCerberusAuthoredProjectionAndCheckpoints
+--- PASS: TestCerberusAuthoredProjectionAndCheckpoints (0.00s)
+=== RUN   TestCerberusGuardRestorationDoesNotResurrectEarnedDeaths
+--- PASS: TestCerberusGuardRestorationDoesNotResurrectEarnedDeaths (0.00s)
+=== RUN   TestOrdinaryStrikePresentationSourceAndColdRegistration
+=== RUN   TestOrdinaryStrikePresentationSourceAndColdRegistration/devils-lair
+=== RUN   TestOrdinaryStrikePresentationSourceAndColdRegistration/fallen-saber
+=== RUN   TestOrdinaryStrikePresentationSourceAndColdRegistration/shield-brothers
+=== RUN   TestOrdinaryStrikePresentationSourceAndColdRegistration/summoning-pits
+=== RUN   TestOrdinaryStrikePresentationSourceAndColdRegistration/sunless-cell
+=== RUN   TestOrdinaryStrikePresentationSourceAndColdRegistration/undying-mind
+=== RUN   TestOrdinaryStrikePresentationSourceAndColdRegistration/cerberus-vae-iii
+=== RUN   TestOrdinaryStrikePresentationSourceAndColdRegistration/dust-palace
+=== RUN   TestOrdinaryStrikePresentationSourceAndColdRegistration/echo-chamber
+=== RUN   TestOrdinaryStrikePresentationSourceAndColdRegistration/nexus
+=== RUN   TestOrdinaryStrikePresentationSourceAndColdRegistration/shadow-thief
+=== RUN   TestOrdinaryStrikePresentationSourceAndColdRegistration/will-of-crota
+=== RUN   TestOrdinaryStrikePresentationSourceAndColdRegistration/winters-run
+=== RUN   TestOrdinaryStrikePresentationSourceAndColdRegistration/blighted-chalice
+--- PASS: TestOrdinaryStrikePresentationSourceAndColdRegistration (0.03s)
+    --- PASS: TestOrdinaryStrikePresentationSourceAndColdRegistration/devils-lair (0.00s)
+    --- PASS: TestOrdinaryStrikePresentationSourceAndColdRegistration/fallen-saber (0.01s)
+    --- PASS: TestOrdinaryStrikePresentationSourceAndColdRegistration/shield-brothers (0.00s)
+    --- PASS: TestOrdinaryStrikePresentationSourceAndColdRegistration/summoning-pits (0.00s)
+    --- PASS: TestOrdinaryStrikePresentationSourceAndColdRegistration/sunless-cell (0.00s)
+    --- PASS: TestOrdinaryStrikePresentationSourceAndColdRegistration/undying-mind (0.00s)
+    --- PASS: TestOrdinaryStrikePresentationSourceAndColdRegistration/cerberus-vae-iii (0.00s)
+    --- PASS: TestOrdinaryStrikePresentationSourceAndColdRegistration/dust-palace (0.00s)
+    --- PASS: TestOrdinaryStrikePresentationSourceAndColdRegistration/echo-chamber (0.00s)
+    --- PASS: TestOrdinaryStrikePresentationSourceAndColdRegistration/nexus (0.00s)
+    --- PASS: TestOrdinaryStrikePresentationSourceAndColdRegistration/shadow-thief (0.00s)
+    --- PASS: TestOrdinaryStrikePresentationSourceAndColdRegistration/will-of-crota (0.00s)
+    --- PASS: TestOrdinaryStrikePresentationSourceAndColdRegistration/winters-run (0.00s)
+    --- PASS: TestOrdinaryStrikePresentationSourceAndColdRegistration/blighted-chalice (0.00s)
+=== RUN   TestCerberusEarnedTrenchworksTravelRecovery
+=== RUN   TestCerberusEarnedTrenchworksTravelRecovery/false
+=== RUN   TestCerberusEarnedTrenchworksTravelRecovery/true
+--- PASS: TestCerberusEarnedTrenchworksTravelRecovery (0.03s)
+    --- PASS: TestCerberusEarnedTrenchworksTravelRecovery/false (0.01s)
+    --- PASS: TestCerberusEarnedTrenchworksTravelRecovery/true (0.02s)
+PASS
+ok  	github.com/kallsyms/ad-astra/v2/internal/bap	1.621s

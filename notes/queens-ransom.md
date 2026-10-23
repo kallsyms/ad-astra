@@ -1,5 +1,56 @@
 # Queen's Ransom
 
+The [October22 combined offline review](../progress_logs/2026-10-22-story-av-pass/queens-ransom/README.md)
+adds source-linked travel dialogue and14 finite optional ground groups while
+preserving the five lower quotas, two upper groups, two Servitors and existing
+nonlethal Skolas/capture/quest boundaries. Optional demand never becomes a new
+clear gate; ordinary restoration retains live allocations and partial quota,
+while committed checkpoint retry renews unsatisfied cohorts. Native skiffs,
+cloud helpers, six gates, tier2 groups and the lower fixed Captain's unresolved
+AI attachment remain separately inventoried.
+
+C7 beam dialogue now follows the earned console near its bottom-of-lift source
+predicate; C8 follows actual top arrival. Exact nearby source F29 producers own
+C6/C9/C10, chasm admission owns C11, and current capture request owns the authored
+combined C13 sequence. C14 still waits for newer native capture retirement.
+Finite speech keeps one-shot ownership across observation/reentry; native
+prerequisite wait retains elapsed age and may seek past part of a clip. C4/C5
+road/interior speech remains a concrete input/geometry gap, not a startup queue.
+
+Music uses a fresh finite intro, then one retained C1 controller with allowed
+lower2/lift4/top-and-boss8, released on earned capture request through its own
+ending Switch and45000ms native delayed Stop. No independent objective-to-bit16
+selector was recovered. Neither recording supports a reviewed mission-music
+fingerprint; State eligibility and audible playback remain unproved. The
+source/registered-runtime/writer evidence does not replace the assisted native
+capture history below or establish ordinary gameplay parity.
+
+The [October23 second offline review](../progress_logs/2026-10-23-mission-second-pass/queens-ransom/README.md)
+re-reads all293 concrete F5 configurations using native prerequisite count+0x4c,
+pointer+0x50 and mode byte+0x54. C4/C5 still name exact mission F58:77/80;
+the complete70F28/25F29 source scan finds no reference to either volume.
+Separate public Citadel Vex-block triggers are not equivalent local producers.
+Denser solo viewing refines visual Citadel/Juncture titles to about90s/149s,
+earlier than the prior coarse96s/154s observations. Those titles are not BAP
+admissions. Road C4 and interior C5 remain earlier earned-context gaps, with no
+startup queue or fitted delay added.
+
+The lower Captain's selector6 is present in the source selector dictionary as
+`2d3d27fd`, but none of the12 attachment rows names it. Attachment row6 instead
+names selector10. Its fixed actor declaration and visible retail Captain do not
+authorize borrowing that route. Higher music bits16/32/64 all use F58:74 and
+playlist leaf `3802a39a`; shared eligibility/media still supplies no independent
+objective-to-selector join.
+
+The actual escape task `d5b8056c` additionally resolves to entity `80fe795b`,
+components `80aad783`/`80fe7970`. The latter has one unresolved kind13 event,
+schema `808025c1`, name `e82b81fc`. It does not establish a new spoken-audio
+producer or prove absence of downstream native ownership. Dense solo and co-op
+capture context shows C13 dialogue during Skolas's kneeling/capture occurrence,
+followed by C14/completion. The task, nonlethal request and newer bound retirement
+remain distinct; neither visual disappearance nor dialogue is substituted for
+the accepted retirement proof.
+
 Normal node215 is `60391bdf`, selector `08dfb7e4810610f4b3a6a406`,
 `mission_traitor`; alias216 is separate. Installed mission level is24. Source
 scenario80fe006c has primary checksumf51a71bc/worlde24950ec. All27 scenes and

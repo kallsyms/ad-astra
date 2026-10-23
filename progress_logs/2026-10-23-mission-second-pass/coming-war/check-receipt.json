@@ -1,0 +1,52 @@
+[
+  {
+    "label": "permissive-getter-control",
+    "command": [
+      "go",
+      "test",
+      "./v2/internal/bap",
+      "-run",
+      "^TestComingWarSecondPassEngagementMusicActualIngress$",
+      "-count=1",
+      "-v"
+    ],
+    "exit_code": 1,
+    "expected_exit": 1,
+    "elapsed_seconds": 38.744,
+    "log_sha256": "9d01f825c2af9dc3a1b36b47b04f70c70e32b9f68f7302e44f28c3ca75e06b8e",
+    "production_script_sha256": "4b7523da89e0cea0c7b80b8d315275f6f1319aa96f7c29c5b2400cb237a1fe43"
+  },
+  {
+    "label": "focused-final",
+    "command": [
+      "go",
+      "test",
+      "./v2/internal/bap",
+      "./v2/internal/game",
+      "-run",
+      "ComingWar",
+      "-count=1",
+      "-v"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "elapsed_seconds": 3.803,
+    "log_sha256": "43450ed61e4df25c987ac1342688a32547523ddaedbdd8a1b66fdb3b2479e07b",
+    "production_script_sha256": "f9b29d3b1aa4ed1efacc27184455626510e31d2d18bd89effbde7d625e4577cc"
+  },
+  {
+    "label": "production-build",
+    "command": [
+      "go",
+      "build",
+      "-o",
+      "/tmp/d1-mission-second-pass-20261023/coming-war/d1-v2-server",
+      "./v2/cmd/d1-v2-server"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "elapsed_seconds": 13.185,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "production_script_sha256": "f9b29d3b1aa4ed1efacc27184455626510e31d2d18bd89effbde7d625e4577cc"
+  }
+]

@@ -1,0 +1,69 @@
+{
+  "format_version": 1,
+  "hypotheses": [
+    {
+      "id": "unavailable-required-life",
+      "claim": "Current unpaired retired-zero unique actors need a new life after their terminal proof is invalidated",
+      "status": "supported",
+      "evidence_ids": [
+        "source:9d6d5f70:2:24",
+        "source:0c6ea3a4:2:8",
+        "test:intake-repro-v3",
+        "test:final-owned-tests-v9"
+      ],
+      "controller_candidates": [
+        "9d6d5f70:2:24",
+        "0c6ea3a4:2:8"
+      ],
+      "alternatives": [
+        "A properly paired current terminal before proof loss must retain earned death",
+        "A live actor can still provide a future terminal and must retain its life",
+        "Actual native world reload may have additional lifecycle behavior not exercised offline"
+      ],
+      "discriminator": "Actual collector/writer before-after and removal controls; original native actor lifecycle after reconnect remains separate",
+      "candidate_change": "Remember matching current retired-zero proof before invalidation; consume into target-only durable restart"
+    },
+    {
+      "id": "durable-recovery-intent",
+      "claim": "Allocation ownership must survive frozen failed output after the transient pending flag is consumed",
+      "status": "supported",
+      "evidence_ids": [
+        "test:TestCaydeStashUniqueActorFrozenRecovery",
+        "test:TestTheDreadnaughtUniqueActorFrozenRecovery",
+        "control:retain-consumed-intent"
+      ],
+      "controller_candidates": [
+        "9d6d5f70:2:24",
+        "0c6ea3a4:2:8"
+      ],
+      "alternatives": [
+        "Projecting from a flag already deleted in the final snapshot would lose the restart",
+        "Keeping the flag indefinitely would restart again on repeated reset"
+      ],
+      "discriminator": "No false writer receipt on failure, old committed generation until retry, exactly one new generation after exact retry",
+      "candidate_change": "Distinct echo/goliath recovery command returns one F2, no parent/support reset"
+    }
+  ],
+  "runs": [
+    {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "./v2/internal/bap",
+        "./v2/internal/game",
+        "-run",
+        "CaydeStash|Dreadnaught",
+        "-count=1"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "test-receipt.json",
+      "result": "Final181cases/82top-level pass; three expected failure controls restored exact source"
+    }
+  ],
+  "remaining_gaps": [
+    "No new native gameplay or audible acceptance",
+    "Actual retail reconnect/refight policy beyond the conservative unavailable-life recovery",
+    "Root full integration includes later shared metadata/TTK additions and omitted unrelated tests"
+  ]
+}

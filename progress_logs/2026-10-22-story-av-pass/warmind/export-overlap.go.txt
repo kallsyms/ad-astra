@@ -1,0 +1,45 @@
+package bap
+
+import (
+ "bufio"
+ "encoding/json"
+ "os"
+ "testing"
+)
+
+// Report-only independent schema inspection, not candidate policy.
+func TestWarmindAVOverlapSourceExport(t *testing.T) {
+ path, err := resolveRepoRelativePath(restorationFixtureSource)
+ if err != nil { t.Fatal(err) }
+ f, err := os.Open(path)
+ if err != nil { t.Fatal(err) }
+ defer f.Close()
+ scanner := bufio.NewScanner(f); scanner.Buffer(make([]byte,4096),4<<20)
+ for scanner.Scan() {
+  frame,err:=parseFixtureFrame(scanner.Bytes());if err!=nil {t.Fatal(err)}
+  if frame.FrameOrder<59150||frame.FrameOrder>59710 {continue}
+  if frame.ID==int(MsgSelectedAccountReq) {
+   request,err:=ParseSelectedAccountRequest(frame.Payload);if err!=nil||request.Kind!=SAKind06{continue}
+   update,err:=DecodeStorySense(request.Body);if err!=nil{t.Fatal(err)}
+   for _,record:=range update.Records {
+    if record.Sensor.Key!=0x85639451||record.Sensor.Variant!=3 {continue}
+    data,err:=json.Marshal(map[string]any{"frame":frame.FrameOrder,"direction":"input","record":record});if err!=nil{t.Fatal(err)}
+    t.Logf("WARMIND_OVERLAP_SOURCE %s",data)
+   }
+   continue
+  }
+  if frame.ID!=int(MsgSelectedAccountResp){continue}
+  response,err:=ParseSelectedAccountResponse(frame.Payload);if err!=nil||response.RowKind!=SASensorAuthUpdate {continue}
+  stream,err:=parseSensorInitializationRecords(response.Body);if err!=nil{t.Fatal(err)}
+  for _,record:=range stream.Records {
+   if record.Key.Key!=0x85639451||record.Bits<=2||record.Key.Variant!=3&&record.Key.Variant!=36&&record.Key.Variant!=17 {continue}
+   schema:=uint32(0x80800681);if record.Key.Variant==3{schema=0x808004fa};if record.Key.Variant==17{schema=0x8080049b}
+   reader:=newBubbleReader(record.Data);reset,present:=reader.bit(),reader.bit()
+   var fields []selectedFieldSpan
+   if present {fields,err=scanSelectedSchemaState(reader,schema,-1,0,true);if err!=nil{t.Fatal(record.Key,err)}}
+   data,err:=json.Marshal(map[string]any{"frame":frame.FrameOrder,"key":record.Key,"header":stream.Header,"reset":reset,"present":present,"fields":fields,"bits":record.Bits});if err!=nil{t.Fatal(err)}
+   t.Logf("WARMIND_OVERLAP_SOURCE %s",data)
+  }
+ }
+ if err:=scanner.Err();err!=nil{t.Fatal(err)}
+}

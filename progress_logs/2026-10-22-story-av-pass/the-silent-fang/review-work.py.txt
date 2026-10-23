@@ -1,0 +1,7 @@
+import json,pathlib,importlib.util,subprocess,concurrent.futures,hashlib,shutil
+root=pathlib.Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/the-silent-fang'); media=pathlib.Path('/mnt/nas/srv/tmp/d1-story-av-20261022/media/the-silent-fang')
+spec=importlib.util.spec_from_file_location('context','/tmp/d1-strike-audio-sources-20261022/source_context.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);m.ROOT=media
+jobs=[('2rxCi4CQSXI',list(range(44,190,6))),('2rxCi4CQSXI',list(range(188,334,6))),('2rxCi4CQSXI',list(range(330,476,6))),('6N5wc9e62ac',list(range(44,190,6))),('6N5wc9e62ac',list(range(188,334,6))),('6N5wc9e62ac',list(range(330,506,7)))]
+for number,(vid,times) in enumerate(jobs):
+ d=m.sample(vid,times);shutil.copyfile(d['contact_sheet'],root/('dense-%d.jpg'%number));(root/('dense-%d.json'%number)).write_text(json.dumps(d,indent=2)+'\n');print(number,d['contact_sheet'],flush=True)
+subprocess.run([m.FFMPEG,'-hide_banner','-loglevel','error','-ss','0.5','-i',str(media/'6N5wc9e62ac.video.mp4'),'-frames:v','1','-vf','scale=960:-2','-q:v','3','-y',str(root/'secondary-director.jpg')],check=True)

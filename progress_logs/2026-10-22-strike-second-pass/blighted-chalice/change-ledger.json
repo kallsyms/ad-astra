@@ -1,0 +1,59 @@
+{
+  "format_version": 1,
+  "changes": [
+    {
+      "id": "proposal-intent",
+      "old_policy": "music(0) queued immediately on interrupted, including modern cancellable target.",
+      "contradiction": "Frozen intake closes [2] or [8]; with cancellation queued before delivery, final state is normal but stale [0] still closes then [2] reselects.",
+      "independent_evidence": [
+        "intake-focused.log.gz",
+        "removed-script-proposal-guard.log.gz",
+        "runtime-modern-writer.json.gz"
+      ],
+      "rule": "While interrupted with a qualified checkpoint target, script queues no replacement music intent.",
+      "control": "Remove only script guard; actual writer publishes stale [0] although final cancellation restores [2].",
+      "confidence": "high for server contract and native [0] release semantics",
+      "limits": "No live native handle observation."
+    },
+    {
+      "id": "queued-projection",
+      "old_policy": "Older unprepared literal music choices projected even after a modern proposal classified the later snapshot.",
+      "contradiction": "Earlier failed phase writer leaves music16 unprepared; removing only projector guard publishes16 over pending8.",
+      "independent_evidence": [
+        "old-unprepared-projector.log.gz",
+        "candidate-focused.log.gz"
+      ],
+      "rule": "Classified pending proposal suppresses older unprepared music projection; cancellation derives the current earned choice again.",
+      "control": "Only typed-target Go guard removed; successful decoded refresh is[16] where retained[8] is required.",
+      "confidence": "high for ordering boundary",
+      "limits": "F11 same descriptor changes retain handle; this control concerns pending selected choice, not an invented age."
+    },
+    {
+      "id": "committed-retry",
+      "old_policy": "Retry relied on the earlier proposal to have closed the handle.",
+      "contradiction": "Without explicit committed close, corrected pending retention leaves same [2] handle across attempts; both normal/partial writer controls fail.",
+      "independent_evidence": [
+        "removed-committed-close.log.gz",
+        "final-restored-focused.log.gz"
+      ],
+      "rule": "Only after beginCheckpointRetry succeeds, send[0] before room selection.",
+      "control": "Remove only committed music(0); no ordered close while independent gameplay completion still passes.",
+      "confidence": "high for committed versus cancellable distinction",
+      "limits": "No new masks, durations, descriptor lifetime fields or gameplay rule."
+    },
+    {
+      "id": "population-and-evidence-corrections",
+      "old_policy": "Prior coarse boss examples and unused source-group classifications were not independent runtime proof.",
+      "contradiction": "Dense B405wipe plus later warning/acolytes confounds B425/440 boss examples; two recordings show missing doorway CursedThrall burst. Census and full old roster agree242F1/15F2 despite stale184/12summaryheader.",
+      "independent_evidence": [
+        "video-review.json",
+        "doorway-burst-source-review.json",
+        "roster-count-reconciliation.json"
+      ],
+      "rule": "Correct evidence qualification; preserve omitted doorway burst as unresolved until producer/count/route is recovered.",
+      "control": "No speculative source-group enable or mandatory-clear test added.",
+      "confidence": "high for reviewed frames and exact roster counts; low for missing burst ownership",
+      "limits": "Different aliases, camera/wipe gaps and no original wire callback."
+    }
+  ]
+}

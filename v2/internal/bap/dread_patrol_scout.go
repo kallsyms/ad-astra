@@ -3,12 +3,21 @@ package bap
 import (
 	"context"
 	"fmt"
+	"maps"
 	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/game"
 )
 
 const dreadPatrolScoutName = "plant0sight_breach_phase.patrol_sighting0.pm_bubble"
+const dreadPatrolHuntMusicMonitorName = "taken_hunt_shroud._blight_group[0].pm_blight_group_trigger"
+
+var dreadPatrolHuntMusicMonitorKey = StorySensorKey{dreadPatrolHunt, 28, 40}
+
+func dreadPatrolHuntMusicMonitor(revision int32) storySensorCommand {
+	return storySensorCommand{Role: 1, Registry: dreadPatrolHunt, Name: dreadPatrolHuntMusicMonitorName, Family: 28,
+		State: PlayerMonitorState{Filter: nullSensorReference(), Unknown08: revision}}
+}
 
 func dreadPatrolScoutMonitor(revision int32) storySensorCommand {
 	// Null Filter selects actual participants intersecting the source volume.
@@ -29,23 +38,35 @@ func dreadPatrolScoutInput(ordinary func(context.Context, *activityInstance, *Se
 		if err != nil {
 			return nil
 		}
-		return activity.dreadPatrolScoutSense(ctx, session, update)
+		event := activity.dreadPatrolMonitorEvent(session, update)
+		if event == nil {
+			return nil
+		}
+		if err := activity.game.Dispatch(ctx, *event); err != nil {
+			return err
+		}
+		return activity.drain(ctx)
 	}
 }
 
-// The ordinary adapter deliberately has no F28 scout binding. Only a matching
+// The ordinary adapter deliberately has no binding for these F28 producers. A matching
 // current challenge after settled publication, owned player Started and actual
-// positive occupancy can begin its continuous deadline. Empty AllMatched
+// positive occupancy can begin a qualified occupancy interval. Empty AllMatched
 // observations and earlier resource joins do not establish occupancy.
-func (activity *activityInstance) dreadPatrolScoutSense(ctx context.Context, session *Session, update StorySenseUpdate) error {
-	if activity.game == nil || session == nil || session.closed.Load() || len(activity.storyPending) != 0 {
+func (activity *activityInstance) dreadPatrolMonitorEvent(session *Session, update StorySenseUpdate) *game.Event {
+	if activity.game == nil || session == nil || session.closed.Load() {
 		return nil
 	}
 	state := activity.game.Snapshot().State
 	value, ok := state["scoutRevision"].(float64)
 	if !ok || value < 1 || value > 2147483647 || value != float64(int32(value)) ||
-		state["scene"] != "hull" || state["phase"] != "scout" ||
 		state["interrupted"] == true || state["completed"] == true {
+		return nil
+	}
+	key, scene, name, kind, current := StorySensorKey{dreadPatrolMission, 28, 47}, "hull", "scout", "dread-patrol.scout", int32(8)
+	if state["scene"] == "trench" && state["phase"] == "hunt" && state["musicHuntCombatEarned"] != true {
+		key, scene, name, kind, current = dreadPatrolHuntMusicMonitorKey, "trench", "hunt-arena", "dread-patrol.hunt-arena", 128
+	} else if state["scene"] != "hull" || state["phase"] != "scout" {
 		return nil
 	}
 	revision := int32(value)
@@ -54,44 +75,35 @@ func (activity *activityInstance) dreadPatrolScoutSense(ctx context.Context, ses
 	valid := core != nil && session.selectedCoreOwned && session.restorationSocket == 1 &&
 		activity.sockets[0] == session && session.activity == activity &&
 		core.Role == SelectedAccountPrimaryStream && core.Catalog == "dread-patrol" &&
-		core.Selection == dreadPatrolSelection && core.Published && core.ClientSceneInitialized &&
-		!core.PeerWithdrawn && !core.MissionPublishing && core.PendingMissionSceneLoad == nil &&
-		core.Load.GoalPhase == 0 && !core.Publication.loadPending() &&
-		wire.active && wire.current != nil && wire.current.Ordinal >= 0 && wire.current.Index == 8 &&
-		wire.pendingScene == nil && (!wire.handoff || wire.purgeReceived) &&
-		core.Story != nil && core.Story.Ready && core.Story.Started
-	if valid {
-		player := core.Senses[core.primaryPlayerSensorKey()]
-		valid = player.Sequence > 0 && player.PlayerState != nil && player.PlayerState.Core.ContentOrdinal == 1 &&
-			player.PlayerState.Core.Ready() && player.PlayerState.Core.Started()
-	}
-	var events []game.Event
+		core.Selection == dreadPatrolSelection && activity.selection == dreadPatrolSelection &&
+		missionAdmittedPlayerReady(core, wire) && wire.current.Index == current
+	var event *game.Event
 	if valid {
 		for _, record := range update.Records {
-			if record.Sensor != (StorySensorKey{dreadPatrolMission, 28, 47}) || record.Sequence == 0 {
+			if record.Sensor != key || record.Sequence == 0 ||
+				record.LoadEpoch != wire.sensorEpoch || record.LoadEpoch != core.Load.Epoch {
 				continue
 			}
-			demand, published := core.MissionAuthority[record.Sensor].(PlayerMonitorState)
+			retained, accepted := core.Senses[record.Sensor]
+			demand, published := activity.publishedStrikeCaptureAuthority(session, core, record.Sensor).(PlayerMonitorState)
 			observed, present := playerMonitorSense(record)
-			if !published || demand.Filter != nullSensorReference() || demand.Unknown08 != revision || !present ||
+			if !accepted || retained.Sequence != record.Sequence || retained.LoadEpoch != record.LoadEpoch ||
+				!maps.Equal(retained.NativeFields, record.NativeFields) || !published || demand.Filter != nullSensorReference() || demand.Unknown08 != revision || !present ||
 				observed.Unknown08 != revision || observed.MatchedCount < 0 || observed.AnyMatched != (observed.MatchedCount > 0) {
 				continue
 			}
-			events = append(events, game.Event{
-				ID: fmt.Sprintf("dread-patrol/scout/%v/%v/%d/%d/%d", state["sceneEpoch"], state["observationEpoch"],
-					session.resourceJoinGeneration, revision, record.Sequence),
-				Type: "dread-patrol.scout", Data: map[string]any{"name": "scout", "scene": "hull",
+			// Only the accepted final retained observation in this batch is
+			// usable. A transient earlier positive cannot start the deadline.
+			event = &game.Event{
+				ID: fmt.Sprintf("dread-patrol/scout/%v/%v/%d/%d/%d/%d", state["sceneEpoch"], state["observationEpoch"],
+					session.resourceJoinGeneration, record.LoadEpoch, revision, record.Sequence),
+				Type: kind, Data: map[string]any{"name": name, "scene": scene,
 					"epoch": state["sceneEpoch"], "observationEpoch": state["observationEpoch"],
 					"revision": revision, "sequence": record.Sequence, "count": observed.MatchedCount,
 					"atUnixMilli": time.Now().UnixMilli()},
-			})
+			}
 		}
 	}
 	session.mu.Unlock()
-	for _, event := range events {
-		if err := activity.game.Dispatch(ctx, event); err != nil {
-			return err
-		}
-	}
-	return activity.drain(ctx)
+	return event
 }

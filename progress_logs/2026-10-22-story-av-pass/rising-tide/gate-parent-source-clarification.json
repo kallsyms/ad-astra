@@ -1,0 +1,162 @@
+{
+  "scope": "Rising Tide ordinary199 five static fixed gates; separate F1 context and F2 allocation lifetime; bounded read-only audit, no production policy change",
+  "independent_source": {
+    "path": "v2/internal/bap/testdata/rising-tide-source-contract.json",
+    "sha256": "34a6d20e62ee310c72c5fd1f77c7249d64da1c21c04adc91f8db6c5687260fc9",
+    "bytes": 2400894
+  },
+  "exact_raw_reference_joins": [
+    {
+      "config": "80d0bbfa",
+      "config_sha256": "08bc9875669d672fb94949e2ea19f6e72b9cfd6412a863cb17e0abacdcb15c57",
+      "root": 2660,
+      "actor": "pf_warp_gate1._squad__gate",
+      "references": [
+        {
+          "meaning": "own_actor_reference",
+          "offset": 2696,
+          "root_relative": "+0x24",
+          "hex": "c38f324302000024",
+          "controller_key": "c38f3243:2:36"
+        },
+        {
+          "meaning": "parent_squad_reference",
+          "offset": 2728,
+          "root_relative": "+0x44",
+          "hex": "c38f324301000023",
+          "controller_key": "c38f3243:1:35"
+        }
+      ]
+    },
+    {
+      "config": "80d0bbfb",
+      "config_sha256": "0e3d2844585d783736222b44b571a23ab8472a90da468690ddfffcbc40b3a6b1",
+      "root": 2660,
+      "actor": "pf_warp_gate2._squad__gate",
+      "references": [
+        {
+          "meaning": "own_actor_reference",
+          "offset": 2696,
+          "root_relative": "+0x24",
+          "hex": "c38f324302000026",
+          "controller_key": "c38f3243:2:38"
+        },
+        {
+          "meaning": "parent_squad_reference",
+          "offset": 2728,
+          "root_relative": "+0x44",
+          "hex": "c38f324301000025",
+          "controller_key": "c38f3243:1:37"
+        }
+      ]
+    },
+    {
+      "config": "80d0bbfc",
+      "config_sha256": "a4319dc179e957a825db5247f238744ee809a9d0748227e8b73cb58a5fa03150",
+      "root": 2660,
+      "actor": "pf_warp_gate3._squad__gate",
+      "references": [
+        {
+          "meaning": "own_actor_reference",
+          "offset": 2696,
+          "root_relative": "+0x24",
+          "hex": "c38f324302000028",
+          "controller_key": "c38f3243:2:40"
+        },
+        {
+          "meaning": "parent_squad_reference",
+          "offset": 2728,
+          "root_relative": "+0x44",
+          "hex": "c38f324301000027",
+          "controller_key": "c38f3243:1:39"
+        }
+      ]
+    },
+    {
+      "config": "80d0bbfd",
+      "config_sha256": "beeb364b82b75c44d35787dc32467de7a2d1576ab984a81cc7cfa025deba26b4",
+      "root": 2660,
+      "actor": "pf_warp_gate4._squad__gate",
+      "references": [
+        {
+          "meaning": "own_actor_reference",
+          "offset": 2696,
+          "root_relative": "+0x24",
+          "hex": "c38f32430200002a",
+          "controller_key": "c38f3243:2:42"
+        },
+        {
+          "meaning": "parent_squad_reference",
+          "offset": 2728,
+          "root_relative": "+0x44",
+          "hex": "c38f324301000029",
+          "controller_key": "c38f3243:1:41"
+        }
+      ]
+    },
+    {
+      "config": "80d0bbfe",
+      "config_sha256": "c201fe6c18e2bfabd4eeedd27b2e85728a3d2a1c9b522e87e173884489ea6e2c",
+      "root": 2660,
+      "actor": "pf_warp_gate5._squad__gate",
+      "references": [
+        {
+          "meaning": "own_actor_reference",
+          "offset": 2696,
+          "root_relative": "+0x24",
+          "hex": "c38f32430200002c",
+          "controller_key": "c38f3243:2:44"
+        },
+        {
+          "meaning": "parent_squad_reference",
+          "offset": 2728,
+          "root_relative": "+0x44",
+          "hex": "c38f32430100002b",
+          "controller_key": "c38f3243:1:43"
+        }
+      ]
+    }
+  ],
+  "native_evidence": [
+    {
+      "source": {
+        "path": "captures/ps3/analysis/20261007-encounter-workflow/actor-enable-allocation.json",
+        "sha256": "f992307aeb57e2b3600d9f14f431bd3692386f2a62018ae87e71ebcde2b09940",
+        "bytes": 3115
+      },
+      "facts": [
+        "Changed F2 allocation generation or disabled bound actor invokes retirement00255fa8.",
+        "Enabled unbound F2 with eligible mode invokes allocation00256d04\u219200247c88, then binding00255a18 at actor controller+0x174, recording family2 provenance.",
+        "The fixed actor parent has zero dynamic member demand; fixed F2 authority owns its independently enabled allocation."
+      ]
+    },
+    {
+      "source": {
+        "path": "captures/ps3/analysis/20261014-fixed-actor-cold-generation-source/source-contract.json",
+        "sha256": "a6bd98601d1ebe6b134414ee02a873176102af62c603edd851d8425be4c032d9",
+        "bytes": 14613
+      },
+      "facts": [
+        "Literal retained00256e30..0025730c span compares incoming F2 authority+0 with its own runtime+108; copies changed generation at00256fe4 before checking Enabled at00256fe8/00256ff4.",
+        "The native sensed schema independently publishes that F2 generation; it is not a copied F1 generation."
+      ]
+    },
+    {
+      "source": {
+        "path": "captures/ps3/analysis/20261009-fixed-actor-allocation/restoration-lifetime-native.txt",
+        "sha256": "8d7bd8275f0c861545ad7e1171756db7c763c89b186111cc6ec1f3b04a912a22",
+        "bytes": 7439
+      },
+      "facts": [
+        "00257918 handles a changed F2 authority generation against its own runtime+108, retiring the old binding and resetting its sensed image.",
+        "Restore00258dd4 only re-adopts existing family2-provenance entities; generic squad-demand allocation is distinct."
+      ]
+    }
+  ],
+  "conclusion": "F2-only refight intentionally renews the independently enabled fixed allocation. Its F1 controller remains the same source-owned, complete zero-demand member/routing context. No matched-generation requirement between these separate authority schemas is established by the source/native fixed-actor contract; incrementing F1 merely for symmetry is unnecessary.",
+  "limits": [
+    "Existing bounded native audit is reused; no new Ghidra run or live Rising native refight is claimed.",
+    "The original Rising retail connection remains unavailable. Source/controller allocation semantics and actual encoded writer invariants are separate from fresh in-game refight validation.",
+    "The control proves the new writer assertion detects parent mutation; a test assertion alone is not native allocation proof."
+  ]
+}

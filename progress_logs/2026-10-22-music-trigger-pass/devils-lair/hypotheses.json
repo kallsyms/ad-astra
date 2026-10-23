@@ -1,0 +1,138 @@
+{
+  "format_version": 1,
+  "hypotheses": [
+    {
+      "id": "sepiks-encounter-music",
+      "claim": "The authored cue3 playlist belongs to the earned Sepiks fight; a fresh live boss witness after defender completion is the chosen practical activation policy.",
+      "status": "supported",
+      "evidence_ids": [
+        "audio:secondary:268359393.wav:0",
+        "audio:secondary:41570371.wav:0",
+        "audio:secondary:41570371.wav:1",
+        "primary:sepiks-fight-review",
+        "secondary:sepiks-fight"
+      ],
+      "controller_candidates": [
+        "c65adeef:5:2"
+      ],
+      "alternatives": [
+        "Retail may arm on defender-clear callback or an intro animation boundary before the first live fight report.",
+        "Menu obscures the secondary transition and reference offsets are not audible or server onsets."
+      ],
+      "discriminator": "Withhold defender completion and replay intro/stale reports: no activation. Earn fight, then accept fresh canonical current boss report through actual adapter/writer: marker0 bit1. Preserve client68s\u2192152s loops, stop at terminal.",
+      "candidate_change": "Add retained cue3 bit1 start/stop from current earned boss fight and terminal, with cancellation/wipe/replacement policies.",
+      "timing": {
+        "recording_id": "secondary",
+        "endpoint_event_ids": [
+          "secondary:menu-gap",
+          "secondary:sepiks-fight"
+        ],
+        "interval_seconds": [
+          1330.062,
+          1681.496
+        ],
+        "meaning": "landmark_support"
+      }
+    },
+    {
+      "id": "walker-shared-music-state",
+      "claim": "State-only cue2 is the source-linked controller for the Walker-stage music activity policy; activate on an earned fresh active tank report and reset on clear.",
+      "status": "supported",
+      "evidence_ids": [
+        "bank:80cb9e3a:cfd86ee7",
+        "bank:80cb9e3a:33fe150d",
+        "native:s0:c1:f8770:cue2-stopped"
+      ],
+      "controller_candidates": [
+        "c65adeef:5:1"
+      ],
+      "alternatives": [
+        "An earlier volume or later engagement action may be the exact native producer.",
+        "The affected mix/bus consumer can live outside this bank; no distinct new waveform is expected."
+      ],
+      "discriminator": "Initial clear and duplicate/stale input remain silent; current positive tank witness activatesStatecontroller; clear resets it before cue3 starts in a later writer stage.",
+      "candidate_change": "Add stateful cue2 start/stop bit1 without inventing a streamed Walker track.",
+      "timing": {
+        "recording_id": null,
+        "endpoint_event_ids": [],
+        "interval_seconds": null,
+        "meaning": "unknown"
+      }
+    },
+    {
+      "id": "preserve-native-intro-and-refinery",
+      "claim": "The accepted opening and Refinery producer/age/mask policies remain the best-supported reconstruction; no further ascent or intro replacement is justified.",
+      "status": "supported",
+      "evidence_ids": [
+        "native:opening-music-retained",
+        "native:cue1:1-2-4-stop",
+        "bank:seq_music_ascent"
+      ],
+      "controller_candidates": [
+        "c65adeef:5:32",
+        "c65adeef:5:0",
+        "c65adeef:5:33"
+      ],
+      "alternatives": [
+        "The ascent sequence may belong to a separate loading/cinematic owner."
+      ],
+      "discriminator": "A positively qualified missing passage and scoped owner would be required to add another activation; existing native snapshots explicitly retain intro and keep ascent stopped.",
+      "candidate_change": null,
+      "timing": {
+        "recording_id": null,
+        "endpoint_event_ids": [],
+        "interval_seconds": null,
+        "meaning": "unknown"
+      }
+    }
+  ],
+  "runs": [
+    {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "./v2/internal/game",
+        "-run",
+        "DevilsLair",
+        "-count=1"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "focused-checks.jsonl.gz",
+      "result": "Actual registered script plus canonical source-schema ingress and selected writer; original capture regression cohort preserved."
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "TestDevilsLairMusicRuntimeArtifact",
+        "-count=1"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "feedback-after.json.gz",
+      "result": "Same94-step contract before/after: cue2/3 absent\u21924stateful start/stop commands; no clock registration."
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "TestDevilsLairMusic(Walker|Sepiks)",
+        "-count=1"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "old-script-control.log",
+      "result": "Both added positive checks fail specifically for missing music output on preceding accepted script."
+    }
+  ],
+  "remaining_gaps": [
+    "Exact native Walker and boss callbacks are inferred; no fixed delay fitted.",
+    "Secondary menu1305\u20131315 obscures transition; older version used only for positively matched invariant music.",
+    "Global d72f1b3f mix/bus consumer remains outside these local banks.",
+    "Native descriptor primary/secondary dispatch role remains ungraded in common feedback; possible bindings are not verified audible output.",
+    "Cold server restart/fresh participant without retained activity authority remains outside the supported same-activity transport replacement guarantee."
+  ]
+}

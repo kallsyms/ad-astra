@@ -1,0 +1,76 @@
+"""Export compact source-qualified audio review; full subtitle text stays on NAS."""
+import hashlib
+import json
+from pathlib import Path
+
+root = Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/coming-war')
+bundle = json.loads((root / 'f5-qualified-bundle.json').read_text())
+banks = json.loads((root / 'audio/bank-summary.json').read_text())
+
+def hex_id(value):
+    return f'{int(value) & 0xffffffff:08x}'
+
+def strip_text(value):
+    if isinstance(value, dict):
+        return {key: strip_text(item) for key, item in value.items() if key != 'text'}
+    if isinstance(value, list):
+        return [strip_text(item) for item in value]
+    return value
+
+def event_paths(event_id, media_id):
+    paths = []
+    for bank in banks:
+        objects = {hex_id(obj['id']): obj for obj in bank['objects']}
+        event = objects.get(event_id)
+        if not event or event['type'] != 'CAkEvent':
+            continue
+        for field in event['fields']:
+            if field['name'] != 'ulActionID':
+                continue
+            action_id = hex_id(field['value'])
+            action = objects[action_id]
+            if action['type'] != 'CAkActionPlay':
+                continue
+            targets = [hex_id(item['value']) for item in action['fields'] if item['name'] == 'idExt']
+            for target in targets:
+                sound = objects.get(target)
+                if not sound or sound['type'] != 'CAkSound':
+                    continue
+                sources = [hex_id(item['value']) for item in sound['fields'] if item['name'] in ('sourceID', 'uFileID')]
+                if media_id not in sources:
+                    continue
+                bank_path = root / 'audio/banks' / bank['bank']['filename']
+                paths.append(dict(bank=bank_path.name, bank_sha256=hashlib.sha256(bank_path.read_bytes()).hexdigest(),
+                    event=event, action=action, sound=sound))
+    return paths
+
+proposals = []
+review = []
+cue_ids = {11: 'base-loss', 12: 'ship-across-airfield', 13: 'almost-there'}
+for controller in bundle['controllers']:
+    if controller['registry'] != '1702136e' or controller['index'] not in cue_ids:
+        continue
+    source = controller['source_definitions'][0]
+    row = dict(catalog='coming-war', cue=cue_ids[controller['index']], registry=controller['registry'],
+        family=5, index=controller['index'], name=controller['name'], authority_schema='808029a1',
+        sequence_resource=controller['sequence_resource'], extraction_provenance=controller['source_definitions'],
+        events=[component.get('events') for component in controller['components'] if component.get('events')])
+    row['fixture'] = dict(catalog='coming-war', registry=controller['registry'], family=5,
+        index=controller['index'], name=controller['name'], auth_schema='808029a1', scenes=[0, 8, 16, 24],
+        config=source['config_tag'], config_sha256=source['config_sha256'], sequence=controller['sequence_resource'],
+        duration_seconds=source['sequence_definition']['duration'], mode=source['sequence_definition']['mode'])
+    for reference in bundle['references']:
+        bindings = [item for item in reference['controllers'] if item['key'] == controller['key']]
+        if not bindings:
+            continue
+        paths = event_paths(bindings[0]['event_id'], reference['media_id'])
+        assert len(paths) == 1, (controller['key'], paths)
+        review.append(dict(controller_key=controller['key'], descriptor=bindings[0]['descriptor'],
+            reference=reference['reference'], media_id=reference['media_id'], wav_sha256=reference['sha256'],
+            event_path=paths[0], media_event_path_verified=True, native_audio_transition='start'))
+    proposals.append(row)
+
+(root / 'shared-map-entries.json').write_text(json.dumps(strip_text(proposals), indent=2) + '\n')
+(root / 'voice-bank-review.json').write_text(json.dumps(review, indent=2) + '\n')
+(root / 'source-audio-bundle-compact.json').write_text(json.dumps(strip_text(bundle), indent=2) + '\n')
+print('source rows', len(proposals), 'verified voice paths', len(review))

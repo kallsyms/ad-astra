@@ -1,0 +1,84 @@
+{
+  "format_version": 1,
+  "status": "no integration proposed",
+  "bindings": [],
+  "deferred_bindings": [
+    {
+      "catalog": "dust-palace",
+      "cue": "boss-confirmed",
+      "registry": "edfb1e57",
+      "family": 5,
+      "index": 17,
+      "name": "mss01_040_030_trigger._dialog_sequence",
+      "authority_schema": "808029a1",
+      "config_tag": "80d01d99",
+      "config_sha256": "ead8f813aaada1d0e9d1fe7b8f4484a81ab283cfc5e4b6348e17f84959138a88",
+      "component_offset": 404,
+      "sequence_resource": "80d01dc1",
+      "duration_seconds": 3.140000104904175,
+      "mode": 0,
+      "source_scene_indices": [
+        0,
+        8,
+        16,
+        24,
+        32,
+        40,
+        48,
+        56,
+        64,
+        72,
+        80,
+        88,
+        96,
+        104,
+        112,
+        120,
+        128,
+        136,
+        144,
+        152,
+        160,
+        168,
+        176,
+        184,
+        192,
+        200,
+        208,
+        216,
+        224
+      ],
+      "events": [
+        {
+          "index": 0,
+          "offset": 1144,
+          "schema": "808007aa",
+          "delay_seconds": [
+            0.0,
+            0.0
+          ],
+          "duration_seconds": [
+            3.140000104904175,
+            3.140000104904175
+          ],
+          "component": "80d01dd5",
+          "audio": [
+            {
+              "role": "primary",
+              "audio_resource": "80d01de7",
+              "string_bank": "80d01df8",
+              "string_hash": "aeedd213",
+              "text_sha256": "1cd5822d81343c2484abe8c4fa7724df115baacba46c0e15a0fecf42bf1966f3"
+            }
+          ]
+        }
+      ],
+      "extraction_provenance": {
+        "mission_bundle": "progress_logs/2026-10-22-audio-rollout/assets/strikes/dust-palace/mission-bundle.json.gz",
+        "scan_receipt": "progress_logs/2026-10-22-audio-rollout/assets/strikes/dust-palace/scan-receipt.json",
+        "verified_primary_event_path": "progress_logs/2026-10-22-audio-rollout/strikes/dust-palace/bank-review.json"
+      }
+    }
+  ],
+  "reason": "Confirmed Ghost ending controller17 is missing, but safe sequencing with preserved Cayde18 requires original producer/order or closed native priority/deferral-budget values. Source Cayde trigger has2s authored delay; that alone does not prove overlap-free delivery after Ghost3.14s. Do not integrate as an active parallel producer."
+}

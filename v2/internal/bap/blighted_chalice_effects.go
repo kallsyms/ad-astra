@@ -7,7 +7,40 @@ import (
 	"github.com/kallsyms/ad-astra/v2/internal/game"
 )
 
+const blightedChaliceMusicRegistry uint32 = 0x0234f6c3
+
 func blightedChaliceEffects(command game.Command, snapshot map[string]any) ([]storySensorCommand, error) {
+	if command.Type == "encounter.activate" {
+		var mask uint32
+		music := true
+		switch command.Objective {
+		case "chalice-music-0":
+			mask = 0
+		case "chalice-music-2":
+			mask = 2
+		case "chalice-music-8":
+			mask = 8
+		case "chalice-music-16":
+			mask = 16
+		case "chalice-music-32":
+			mask = 32
+		default:
+			music = false
+		}
+		if music {
+			// Earlier unprepared intents may drain against a later snapshot.
+			// A pending modern proposal retains the published native handle;
+			// cancellation derives the earned selection again in the script.
+			if _, pending := snapshot["checkpointTarget"].(map[string]any); snapshot["interrupted"] == true && pending {
+				return nil, nil
+			}
+			command, err := primaryMusicCommand(blightedChaliceMusicRegistry, "music", mask)
+			if err != nil {
+				return nil, err
+			}
+			return []storySensorCommand{command}, nil
+		}
+	}
 	if commands, handled, err := ordinaryStrikePresentationCommands("blighted-chalice", command.Type+"/"+command.Objective); handled {
 		return commands, err
 	}

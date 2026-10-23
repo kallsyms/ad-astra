@@ -1,0 +1,89 @@
+{
+  "format_version": 1,
+  "activity": {
+    "node": 226,
+    "hash": "0f0a84cb",
+    "type": "833234ad",
+    "identifier": "cine_hangar:scenario_client",
+    "scenario": "80c3e15f"
+  },
+  "source_files": [
+    {
+      "path": "v2/internal/bap/testdata/hangar-stakes-source-contract.json",
+      "bytes": 10716,
+      "sha256": "60fe0aaf56cd2f910635250a4484c852f3e497537c150596f7d21d6f1f33083a"
+    },
+    {
+      "path": "v2/internal/bap/content/hangar-stakes_sensor_catalog.json",
+      "bytes": 39460,
+      "sha256": "52d3d39e8ef7fc4cd29ae53c52b88915bb0854d09d6138cbb336b22f11326c82"
+    },
+    {
+      "path": "captures/ps3/analysis/20261011-hangar-stakes-cinematic-source/independent-source-review.json",
+      "bytes": 7342,
+      "sha256": "b06af8ed90ede8822186169a5461269d381ae1602caea33920cd8b8b61612a84"
+    },
+    {
+      "path": "captures/ps3/analysis/20261011-cayde-stash-completed-status-exit-continuation/native-automatic-hangar-and-orbit/independent-review.json",
+      "bytes": 21120,
+      "sha256": "261307313652bfd2bb66ec31108a11f51df53a0d407e36d8274a2aa09d89f1c3"
+    },
+    {
+      "path": "captures/ps3/analysis/20261011-cayde-stash-completed-status-exit-continuation/native-automatic-hangar-and-orbit/receipt.json",
+      "bytes": 10240,
+      "sha256": "99c1900afcde6fe511b1fe3ffbce333b1a6e08e4b06a0db7f391757a350122c7"
+    },
+    {
+      "path": "captures/ps3/analysis/20261011-cayde-stash-completed-status-exit-continuation/native-automatic-hangar-and-orbit/safe-native-status-film-exit-packets.json",
+      "bytes": 249857,
+      "sha256": "446f3451508880b1be9b5a43000e3c502c7dcb48a4d3ea7d91ace0d1cadf5ba5"
+    }
+  ],
+  "all_family_census": {
+    "unique_controller_count": 22,
+    "placement_occurrences": 106,
+    "family_counts": {
+      "6": 1,
+      "12": 16,
+      "15": 1,
+      "16": 1,
+      "17": 1,
+      "34": 1,
+      "39": 1
+    },
+    "movie": "0329a724:6:0",
+    "scoped_movie_map": 2,
+    "scoped_movie_state": 1,
+    "standalone_population_or_speech_music_families": []
+  },
+  "native_evidence": {
+    "kind": "historical custom-server native automatic completion, independently reviewed; not retail original-input oracle",
+    "selector_frame": 387,
+    "playing_frame": 529,
+    "started_incident_frame": 530,
+    "retired_incident_frame": 658,
+    "retired_authority_frame": 659,
+    "terminal_lifetime_frame": 660,
+    "current": {
+      "Index": 17,
+      "Ordinal": 17,
+      "Kind": 0,
+      "F12ContentOrdinal": 2
+    },
+    "terminal": {
+      "phase": 8,
+      "ordinal": 1,
+      "phase_hash": "811c9dc5",
+      "map": -1
+    },
+    "exit": "natural Orbit with no further input",
+    "rewards": "zero Hangar awards; original Cayde once-only awards/progression unchanged"
+  },
+  "reconstruction_review": {
+    "population": "no F1/F2/F40 declared; movie internally owns its actors",
+    "voice_and_music": "no F5/F11 declared; native film owns internal audio; no duplicate commands or waveform claim",
+    "successor": "Cayde completion status and normal exit select226; Hangar terminal retires to normal Orbit, no forced destination",
+    "cold_admission": "current/load/F12Ready+Started and owned F6Started/Retired independently qualified by historical native packets",
+    "replacement": "new constructed C03 controls disclose exact Current/F12 namespaces, real selected handlers/projector/writer; native frame/playhead continuity remains unvalidated"
+  }
+}

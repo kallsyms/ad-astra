@@ -3,6 +3,7 @@ package bap
 import (
 	"fmt"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/game"
@@ -40,6 +41,12 @@ func chamberNightLifetime(index int32) ActivityLifetimeState {
 func chamberNightDefinition() activityDefinition {
 	spec := chamberNightSpec()
 	adapter := spec.adapter()
+	adapter.StartupPresentation = &missionStartupPresentationPolicy{AfterPlayingTicks: 25,
+		InitialCommands: []storySensorCommand{
+			primarySequenceCommand(chamberNightHelper, "seq_music_intro", 0),
+			primarySequenceCommand(chamberNightHelper, "seq_d_o1_s02", 0),
+		},
+		Commands: []storySensorCommand{primarySequenceCommand(chamberNightHelper, "seq_d_o1_s01", 0)}}
 	adapter.Startup = &destinationStartupDefinition{
 		ObjectiveRegistry: chamberNightMission, ObjectiveName: "phase_2_hellmouth.obj_m5_multi_interact._player_objective",
 		Playable:         WorldLoadReference{Unknown00: 1, Index: 8, Hash: EmptyDefinitionHash},
@@ -105,9 +112,19 @@ func chamberNightSpec() authoredStrikeSpec {
 					Registry: chamberNightHellmouth, Name: crack.Object, Family: 4, InteractionToken: crack.Token})
 			}
 		} else if index == 3 {
+			for _, route := range chamberNightRoutes {
+				if route.Registry == chamberNightTemple {
+					scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: route.ID, Registry: route.Registry, Name: route.Name, Family: 29})
+				}
+			}
 			scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: "gate-approach", Registry: chamberNightMission,
 				Name: "phase_3_launchtubes.pf_obj_cine_trigger._player_trigger", Family: 29})
 		} else if index == 11 {
+			for _, route := range chamberNightRoutes {
+				if route.Registry == chamberNightGrave {
+					scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: route.ID, Registry: route.Registry, Name: route.Name, Family: 29})
+				}
+			}
 			scene.Bindings = append(scene.Bindings,
 				authoredStrikeBinding{ID: "ritual-approach", Registry: chamberNightMission, Name: "phase_strength_start.pf_obj_ritual_trigger._player_trigger", Family: 29},
 				authoredStrikeBinding{ID: "shard", Registry: chamberNightMission, Name: "phase_strength_complete.pf_placement_button_a._object", Family: 4, InteractionToken: chamberNightShardToken})
@@ -122,9 +139,19 @@ func chamberNightSpec() authoredStrikeSpec {
 					if group.Name == "sq_minibosses" {
 						binding.ID = "telthor"
 						binding.QuestCombatantHash = 0x1ba8ebe4
+						binding.QuestTerminalAfterQuota = true
 					}
 					scene.Bindings = append(scene.Bindings, binding)
 				}
+			}
+		}
+		for _, id := range chamberNightApproachOrder {
+			encounter := chamberNightApproaches[id]
+			if encounter.MapBubble != index {
+				continue
+			}
+			for _, group := range encounter.Groups {
+				scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: group.Name, Registry: encounter.Registry, Name: group.Name, Family: 1})
 			}
 		}
 		spec.Scenes = append(spec.Scenes, scene)
@@ -171,6 +198,18 @@ func chamberNightInitial(scene packageSceneDefinition) ([]namedSensorInitialStat
 	})
 	if err != nil {
 		return nil, nil, err
+	}
+	// Override the baseline constructor itself: initialization intentionally
+	// keeps the first owned state for a controller and ignores later duplicates.
+	for i := range commands {
+		if commands[i].Family != 29 {
+			continue
+		}
+		for _, route := range chamberNightRoutes {
+			if commands[i].Registry == route.Registry && commands[i].Name == route.Name {
+				commands[i].State = TriggerInitialState{Enabled: true}
+			}
+		}
 	}
 	for _, sensor := range scene.Sensors {
 		if sensor.Variant != 4 {
@@ -244,6 +283,17 @@ var chamberNightObjectives = []chamberNightObjective{
 	{"shard", "phase_strength_complete.pf_objective_button_a._player_objective", 7},
 }
 
+func chamberNightWitchCount(snapshot map[string]any) int32 {
+	cleared, _ := snapshot["clearedActors"].(map[string]any)
+	var count int32
+	for _, witch := range chamberNightWitches {
+		if cleared[witch.ID] == true {
+			count++
+		}
+	}
+	return count
+}
+
 func chamberNightObjectiveCommands(id string, snapshot map[string]any) ([]storySensorCommand, error) {
 	var selected *chamberNightObjective
 	for i := range chamberNightObjectives {
@@ -272,6 +322,11 @@ func chamberNightObjectiveCommands(id string, snapshot map[string]any) ([]storyS
 	}
 	for _, objective := range chamberNightObjectives {
 		state := initialPlayerObjectiveState()
+		if objective.ID == "witches" && (snapshot["ritualReached"] == true || snapshot["witchesCleared"] == true) {
+			// Retain earned progress when defense retires the Witch objective.
+			state.Completed = resourcePointer(chamberNightWitchCount(snapshot))
+			state.Required = resourcePointer(int32(len(chamberNightWitches)))
+		}
 		if objective.ID == id {
 			state.Phase = 3
 			if id == "cracks" {
@@ -308,8 +363,20 @@ func chamberNightEffects(command game.Command, snapshot map[string]any) ([]story
 	if command.Type != "encounter.activate" {
 		return nil, fmt.Errorf("unsupported Chamber of Night command %s", command.Type)
 	}
-	if _, exists := chamberNightEncounters[command.Objective]; exists {
-		commands, err := chamberNightWaveCommands(command.Objective, snapshot, false)
+	if strings.HasPrefix(command.Objective, "recover-actor/") {
+		return chamberNightRecoverActorCommands(strings.TrimPrefix(command.Objective, "recover-actor/"), snapshot)
+	}
+	restoring := strings.HasPrefix(command.Objective, "restore-")
+	id := strings.TrimPrefix(command.Objective, "restore-")
+	if _, exists := chamberNightApproaches[id]; exists {
+		commands, err := chamberNightApproachCommands(id, snapshot, false)
+		if restoring {
+			chamberNightResumeCommands(commands)
+		}
+		return commands, err
+	}
+	if _, exists := chamberNightEncounters[id]; exists {
+		commands, err := chamberNightWaveCommands(id, snapshot, false)
 		if err != nil {
 			return nil, err
 		}
@@ -319,12 +386,45 @@ func chamberNightEffects(command game.Command, snapshot map[string]any) ([]story
 		}
 		commands = append(commands, retired...)
 		commands = append(commands, chamberNightShard(false)...)
+		if restoring {
+			chamberNightResumeCommands(commands)
+		}
 		return append(commands, chamberNightEarnedGates(snapshot)...), nil
 	}
 	var commands []storySensorCommand
-	switch command.Objective {
+	switch id {
+	case "witch-progress":
+		// Only a newly earned distinct Witch death requests this sparse update.
+		// Counter progress must not reactivate a retired presentation owner.
+		return []storySensorCommand{{Role: 1, Registry: chamberNightMission, Family: 32,
+			Name:  "phase_4_strength.pf_gen_obj_jammer._player_objective",
+			State: PlayerObjectiveState{OmitPhase: true, Completed: resourcePointer(chamberNightWitchCount(snapshot))}}}, nil
+	case "recover-telthor":
+		encounter := chamberNightEncounters["wave-3"]
+		encounter.Groups = encounter.Groups[:1]
+		return missionEncounterCommands("chamber-night", encounter, false)
+	case "music/2", "music/32":
+		mask := uint32(2)
+		if id == "music/32" {
+			mask = 32
+		}
+		return []storySensorCommand{primarySequenceCommand(chamberNightHelper, "seq_strength_music", 0, mask)}, nil
+	case "music/stop":
+		// Own native secondary switches to the ending after its authored4s delay,
+		// then stops its music target at20s. The server adds no release timer.
+		return []storySensorCommand{stopSequenceCommand(chamberNightHelper, "seq_strength_music")}, nil
+	case "routes-temple", "routes-grave":
+		registry := chamberNightTemple
+		if id == "routes-grave" {
+			registry = chamberNightGrave
+		}
+		for _, route := range chamberNightRoutes {
+			if route.Registry == registry {
+				commands = append(commands, primarySensorCommand(route.Registry, route.Name, 29, TriggerInitialState{Enabled: true}))
+			}
+		}
 	case "cracks", "cracks-finished":
-		return chamberNightCrackCommands(snapshot, command.Objective == "cracks-finished"), nil
+		return chamberNightCrackCommands(snapshot, id == "cracks-finished"), nil
 	case "gate":
 		commands = append(commands, chamberNightTrigger("phase_3_launchtubes.pf_obj_cine_trigger._player_trigger", true))
 	case "temple-open":
@@ -340,7 +440,7 @@ func chamberNightEffects(command game.Command, snapshot map[string]any) ([]story
 		commands = append(commands, batch...)
 		commands = append(commands, chamberNightTrigger("phase_strength_start.pf_obj_ritual_trigger._player_trigger", false))
 		commands = append(commands, chamberNightShard(false)...)
-	case "shard", "cleanup":
+	case "shard", "cleanup", "checkpoint-reset":
 		for _, id := range []string{"wave-1", "wave-2", "wave-3"} {
 			batch, err := chamberNightWaveCommands(id, snapshot, true)
 			if err != nil {
@@ -353,9 +453,51 @@ func chamberNightEffects(command game.Command, snapshot map[string]any) ([]story
 			return nil, err
 		}
 		commands = append(commands, batch...)
-		commands = append(commands, chamberNightShard(command.Objective == "shard")...)
+		if id != "checkpoint-reset" {
+			// Completion/eligibility stops replenishment while retaining allocated adds.
+			for i := range commands {
+				commands[i].Restart = false
+			}
+		}
+		if id == "cleanup" || id == "checkpoint-reset" {
+			for _, stage := range chamberNightApproachOrder {
+				batch, err := chamberNightApproachCommands(stage, snapshot, true)
+				if err != nil {
+					return nil, err
+				}
+				if id == "cleanup" {
+					for i := range batch {
+						batch[i].Restart = false
+					}
+				}
+				commands = append(commands, batch...)
+			}
+		}
+		commands = append(commands, chamberNightShard(id == "shard")...)
 	default:
 		return nil, fmt.Errorf("unknown Chamber of Night encounter %s", command.Objective)
 	}
+	if restoring {
+		chamberNightResumeCommands(commands)
+	}
 	return append(commands, chamberNightEarnedGates(snapshot)...), nil
 }
+
+// These volumes are independently joined in chamber-night-av-source.json.
+// Their first earned scene admission rearms an already-inside player; Resume
+// leaves their published activation age alone.
+type chamberNightRoute struct {
+	ID, Name  string
+	Registry  uint32
+	MapBubble int32
+}
+
+var chamberNightRoutes = []chamberNightRoute{
+	{"temple-signal", "pt_hp_1_thrall", chamberNightTemple, 3},
+	{"temple-court", "pt_spawn_courtlow", chamberNightTemple, 3},
+	{"temple-seeder", "pt_tube", chamberNightTemple, 3},
+	{"temple-exit", "pt_exit", chamberNightTemple, 3},
+	{"grave-tower", "pt_obj", chamberNightGrave, 11},
+	{"grave-guard", "pt_guard_entry", chamberNightGrave, 11},
+}
+var chamberNightApproachOrder = []string{"temple-gate", "temple-court", "temple-tube", "temple-exit", "grave-cave", "grave-tower", "grave-guard"}

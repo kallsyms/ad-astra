@@ -193,8 +193,9 @@ func TestCaydeStashClimbSpawnAdvancesOnlyOnceAfterRealCheckpoint(t *testing.T) {
 		t.Fatal("actual climb checkpoint was lost")
 	}
 	commands := trial.runtime.Snapshot().Pending[len(before.Pending):]
-	if len(commands) != 1 || commands[0].Type != "objective.activate" || commands[0].Objective != "climb" {
-		t.Fatal("checkpoint did not publish exactly one earned recovery lifetime", commands)
+	if len(commands) != 2 || commands[0].Type != "encounter.activate" || commands[0].Objective != "presentation/dont-look-down" ||
+		commands[1].Type != "objective.activate" || commands[1].Objective != "climb" {
+		t.Fatal("checkpoint did not publish its once-only speech and exactly one earned recovery lifetime", commands)
 	}
 	trial.send("strike.observation.restarted", nil)
 	trial.send("strike.scene.ready", map[string]any{"id": "spire"})

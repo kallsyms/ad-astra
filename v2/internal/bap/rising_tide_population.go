@@ -97,13 +97,18 @@ func risingTideCohortCommands(id string, snapshot map[string]any) ([]storySensor
 			return nil, err
 		}
 		counts := append([]int16(nil), group.Counts...)
-		if cleared[group.Name] == true {
+		if cleared[group.Name] == true || !risingTideGroupEnabled(group.Name, snapshot) {
 			counts = make([]int16, len(counts))
 		}
 		batch, err := missionSquadCommands(scene, missionSquadDefinition{Registry: cohort.Registry, Name: group.Name,
-			Objective: cohort.Objective, Selector: group.Selector, Attachment: group.Attachment, Members: members}, counts, true)
+			Objective: cohort.Objective, Selector: group.Selector, Attachment: group.Attachment, Members: members}, counts, cohort.MapBubble == 1)
 		if err != nil {
 			return nil, err
+		}
+		for index := range batch {
+			if batch[index].Family == 1 && cohort.MapBubble != 1 {
+				batch[index].ResumeAllocation = cleared[group.Name] != true && risingTideGroupEnabled(group.Name, snapshot)
+			}
 		}
 		if cohort.MapBubble == 1 {
 			for index := range batch {
@@ -130,16 +135,24 @@ func risingTideFixedCommands(actor risingTideFixedActor, snapshot map[string]any
 	objective := SensorReference{risingTideSubway, 3, 3}
 	selector, attachment := int32(1), int32(0)
 	enabled := snapshot["subwayReached"] == true && snapshot["gatesCleared"] != true
+	// All five source-placed gates share one ambiguous terminal tuple. The
+	// finite collector must have all five enabled, same-life baselines before
+	// the first early gate can die. Preserve the previously accepted authority
+	// policy; later volumes stage support squads, not gate eligibility.
+
 	if actor.ID == "cyclops" {
 		objective = SensorReference{risingTideLobby, 3, 1}
 		selector, attachment = 12, 12
 		enabled = snapshot["northReached"] == true && snapshot["cyclopsDefeated"] != true
+		if _, staged := snapshot["earnedStages"]; staged {
+			enabled = risingTideStageEarned(snapshot, "north-pit") && snapshot["cyclopsDefeated"] != true
+		}
 	}
 	state := missionRoutedSquadState(objective, selector, attachment, []int16{0})
 	state.MemberSelection = &SquadMemberSelection{CandidateSet: 0}
 	return []storySensorCommand{
-		{Role: 1, Registry: actor.Registry, Name: actor.Squad, Family: 1, Restart: true, State: state},
-		{Role: 1, Registry: actor.Registry, Name: actor.Name, Family: 2, Restart: true, State: ActorSensorState{Enabled: enabled}},
+		{Role: 1, Registry: actor.Registry, Name: actor.Squad, Family: 1, ResumeAllocation: enabled, State: state},
+		{Role: 1, Registry: actor.Registry, Name: actor.Name, Family: 2, ResumeAllocation: enabled, State: ActorSensorState{Enabled: enabled}},
 	}, nil
 }
 
@@ -160,6 +173,28 @@ func risingTideSceneMap(snapshot map[string]any) int32 {
 
 func risingTidePopulation(id string, snapshot map[string]any) ([]storySensorCommand, error) {
 	mapBubble := risingTideSceneMap(snapshot)
+	if id == "cyclops-refight" {
+		if mapBubble != 12 || snapshot["completed"] == true || snapshot["cyclopsDefeated"] == true {
+			return nil, fmt.Errorf("unearned Rising Tide Cyclops recovery")
+		}
+		for _, actor := range risingTideFixedActors {
+			if actor.ID != "cyclops" {
+				continue
+			}
+			batch, err := risingTideFixedCommands(actor, snapshot)
+			if err != nil {
+				return nil, err
+			}
+			for _, command := range batch {
+				state, fixed := command.State.(ActorSensorState)
+				if command.Family == 2 && fixed && state.Enabled {
+					command.Restart, command.ResumeAllocation = true, false
+					return []storySensorCommand{command}, nil
+				}
+			}
+		}
+		return nil, fmt.Errorf("rising tide Cyclops recovery lacks earned source allocation")
+	}
 	enabled := ""
 	if id == "scan" && mapBubble == 1 {
 		enabled = "scan"
@@ -193,32 +228,74 @@ func risingTidePopulation(id string, snapshot map[string]any) ([]storySensorComm
 		return nil
 	}
 	switch id {
-	case "guards", "south", "north":
-		if err := appendCohort(id); err != nil {
-			return nil, err
-		}
-	case "subway":
-		for _, cohortID := range []string{"platform", "thin", "gate-support"} {
-			if err := appendCohort(cohortID); err != nil {
-				return nil, err
-			}
-		}
-	case "travel", "refresh", "battleground", "scan", "lobby", "claim", "finished":
+	case "guards", "south", "north", "subway", "population", "retry-population", "gate-refight", "travel", "refresh", "battleground", "scan", "lobby", "claim", "finished":
 	default:
 		return nil, fmt.Errorf("unknown Rising Tide encounter %q", id)
 	}
-	// Refresh preserves active native lifetimes. New allocation is only a stage
-	// entry, never a side effect of a late passage or partial quota report.
-	if id == "north" || id == "subway" {
-		for _, actor := range risingTideFixedActors {
-			if actor.Map != mapBubble {
-				continue
+	// Source volume stages retain earned survivors across observers. Even
+	// zero-demand cleared cohorts are projected, so a replacement cannot revive
+	// a completed group. Explicit retry renews only the remaining lifetimes.
+	for _, cohortID := range risingTideCohortOrder {
+		if risingTideCohorts[cohortID].MapBubble != mapBubble {
+			continue
+		}
+		if cohortID == "guards" && (snapshot["battlegroundReached"] != true || id != "guards") {
+			continue
+		}
+		if err := appendCohort(cohortID); err != nil {
+			return nil, err
+		}
+	}
+	for _, actor := range risingTideFixedActors {
+		if actor.Map != mapBubble {
+			continue
+		}
+		batch, err := risingTideFixedCommands(actor, snapshot)
+		if err != nil {
+			return nil, err
+		}
+		commands = append(commands, batch...)
+	}
+	for _, trigger := range risingTideAVTriggers {
+		if trigger.Map != mapBubble {
+			continue
+		}
+		commands = append(commands, storySensorCommand{Role: 1, Registry: trigger.Registry,
+			Name: trigger.Name, Family: 29, State: TriggerInitialState{Enabled: risingTideAVTriggerEnabled(trigger.ID, snapshot)}})
+	}
+	if id == "gate-refight" {
+		for index := range commands {
+			command := &commands[index]
+			actor, fixed := command.State.(ActorSensorState)
+			if command.Family == 2 && command.Registry == risingTideSubway && fixed && actor.Enabled {
+				command.Restart = true
+				command.ResumeAllocation = false
 			}
-			batch, err := risingTideFixedCommands(actor, snapshot)
-			if err != nil {
-				return nil, err
+		}
+	}
+	if id == "retry-population" {
+		for index := range commands {
+			command := &commands[index]
+			switch state := command.State.(type) {
+			case SquadSensorState:
+				positive := false
+				if state.DesiredMemberCounts != nil {
+					for _, count := range *state.DesiredMemberCounts {
+						if count > 0 {
+							positive = true
+						}
+					}
+				}
+				if positive {
+					command.Restart = true
+					command.ResumeAllocation = false
+				}
+			case ActorSensorState:
+				if state.Enabled {
+					command.Restart = true
+					command.ResumeAllocation = false
+				}
 			}
-			commands = append(commands, batch...)
 		}
 	}
 	return commands, nil

@@ -42,6 +42,7 @@ func risingTideLifetime(index int32) ActivityLifetimeState {
 func risingTideDefinition() activityDefinition {
 	spec := risingTideSpec()
 	adapter := spec.adapter()
+	adapter.Input = risingTideMonitorInput(adapter.Input)
 	adapter.Startup = &destinationStartupDefinition{
 		ObjectiveRegistry: risingTideMission, ObjectiveName: "phase_m06_battleground_goto.pf_objective_battleground_goto._player_objective",
 		Playable:         WorldLoadReference{Unknown00: 1, Index: 144, Hash: EmptyDefinitionHash},
@@ -118,6 +119,12 @@ func risingTideSpec() authoredStrikeSpec {
 					Registry: risingTideMission, Name: trigger.Name, Family: 29, ReportRole: trigger.Reporter})
 			}
 		}
+		for _, trigger := range risingTideAVTriggers {
+			if trigger.Map == mapBubble {
+				scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: trigger.ID,
+					Registry: trigger.Registry, Name: trigger.Name, Family: 29})
+			}
+		}
 		for _, interaction := range risingTideInteractions {
 			if interaction.Map != mapBubble {
 				continue
@@ -152,7 +159,7 @@ func risingTideSpec() authoredStrikeSpec {
 		spec.Scenes = append(spec.Scenes, scene)
 	}
 	spec.ActorCohorts = []authoredStrikeActorCohort{{ID: "transfer-gates", Scene: "subway",
-		Actors: []string{"gate-1", "gate-2", "gate-3", "gate-4", "gate-5"}, TerminalClass: authoredStrikeActorCohortGateObject}}
+		Actors: []string{"gate-1", "gate-2", "gate-3", "gate-4", "gate-5"}, TerminalClass: authoredStrikeActorCohortGateObject, RecoverCancelledCheckpoint: true}}
 	return spec
 }
 
@@ -315,6 +322,9 @@ func risingTideObjectiveCommands(id string) ([]storySensorCommand, error) {
 }
 
 func risingTideEffects(command game.Command, snapshot map[string]any) ([]storySensorCommand, error) {
+	if commands, handled := risingTidePresentationCommands(command, snapshot); handled {
+		return commands, nil
+	}
 	if commands, handled, err := venusMarsPresentationCommands(0x04e6ac69, command); handled {
 		return commands, err
 	}

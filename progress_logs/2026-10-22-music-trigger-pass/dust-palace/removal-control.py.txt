@@ -1,0 +1,23 @@
+from pathlib import Path
+import subprocess,hashlib,json
+scratch=Path('/tmp/d1-music-trigger-20261022-dust-palace')
+p=scratch/'repo/v2/internal/game/scripts/dust_palace.js'
+original=p.read_bytes(); old=hashlib.sha256(original).hexdigest()
+needle=b'var musicEnabled = !configuredPolicy &&'
+assert original.count(needle)==1
+try:
+ p.write_bytes(original.replace(needle,b'var musicEnabled = false && !configuredPolicy &&'))
+ with (scratch/'removed-music.log').open('wb') as stream:
+  result=subprocess.run(['go','test','./v2/internal/bap','-run','^TestDustPalaceMusic(FullMissionRuntime|RegisteredLifecycleAndWriter)$','-count=1','-v'],cwd=scratch/'repo',stdout=stream,stderr=subprocess.STDOUT)
+ text=(scratch/'removed-music.log').read_text()
+ runtime=json.loads(text.split('DUST_MUSIC_RUNTIME ',1)[1].splitlines()[0])
+ assert len(runtime['checks'])==9 and all(x['passed'] for x in runtime['checks'])
+ assert result.returncode!=0 and 'wrong retained music selection' in text
+ (scratch/'removed-music-runtime.json').write_text(json.dumps(runtime,indent=2)+'\n')
+ receipt={'format_version':1,'mutation':'Disable only ordinary music opt-in inside owned scratch script; same source-backed capabilities/projector/mission inputs','gameplay_checks_passed':len(runtime['checks']),'expected_lifecycle_failure':'wrong retained music selection at first intro admission','test_process_exit':result.returncode,'sha256_before':old}
+finally:
+ p.write_bytes(original)
+ assert hashlib.sha256(p.read_bytes()).hexdigest()==old
+ receipt['sha256_restored']=hashlib.sha256(p.read_bytes()).hexdigest()
+ (scratch/'removal-control.json').write_text(json.dumps(receipt,indent=2)+'\n')
+print(json.dumps(receipt))

@@ -1,0 +1,33 @@
+import pathlib,sys,json,os,subprocess,hashlib,gzip
+p=pathlib.Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/queens-ransom');sys.path.insert(0,str(p/'tools'))
+import package_sequence_graph as seq
+from verify_package_tag_blocks import verify
+old=pathlib.Path('/home/nickgregory/d1-queens-ransom215-static-20261013-venus')
+owned=json.load(open(p/'owned-source-controllers.json')); population=json.load(open(p/'population-spatial-source.json'));vol=json.load(open(p/'source-volumes.json'))
+selected={r['config_tag'] for r in owned if r.get('variant') in [1,2,3,29,40]}
+selected|={r['definition_tag'] for r in population['squads']}; selected|={r['config'] for r in vol['sources']}
+# Include source object registrations as independent native authority identity.
+selected|={r['object'] for r in owned if r.get('variant') in [1,2,3,29,40]}
+selected=sorted(selected)
+verification=verify(pathlib.Path('/home/nickgregory/d1-nexus-population-20261016/packages'), selected)
+assert not verification['issues'],verification
+(p/'source-integrity.json').write_text(json.dumps(verification,indent=2)+'\n')
+out=p/'source-tags';out.mkdir(exist_ok=True)
+extractor=p/'config-extractor'
+with open(p/'source-extract.log','w') as log:
+ subprocess.run([str(extractor/'tag_meta'),'/home/nickgregory/d1-nexus-population-20261016/packages','-v','d1_ttk','-p','ps3','--extract-dir',str(out),*['0x'+s for s in selected]],cwd=extractor,env=dict(os.environ,LD_LIBRARY_PATH=str(extractor)),stdout=log,stderr=log,check=True)
+prior=seq.merge_tags([old/'tags',p/'controller-tags']); fresh=seq.merge_tags([out]); receipt=[]
+for tag in selected:
+ raw=fresh[int(tag,16)][1]
+ assert raw==prior[int(tag,16)][1],tag
+ receipt.append(dict(tag=tag,size=len(raw),sha256=hashlib.sha256(raw).hexdigest(),old_source_equal=True))
+(p/'source-verification-receipt.json').write_text(json.dumps(dict(package_view='/home/nickgregory/d1-nexus-population-20261016/packages',tags=receipt,issues=[]),indent=2)+'\n')
+keys={('253d3c66',39),('253d3c66',40),('532e5a33',45),('8a595800',79),('8a595800',80),('8a595800',82)}
+triggers=[]
+for r in owned:
+ if r['variant']==29 and (r['key'],r['index']) in keys:
+  blob=fresh[int(r['config_tag'],16)][1];r=dict(r);r['config_sha256']=hashlib.sha256(blob).hexdigest();r['raw_definition_hex']=blob[r['descriptor_offset']:r['descriptor_offset']+128].hex();triggers.append(r)
+fixture=dict(activity='queens-ransom215 only; source identities independent of reconstructed producer/counts',triggers=triggers,volumes=vol['sources'],prerequisites=json.load(open(p/'f5-config-prerequisites.json')),groups=population['squads'],music_events=json.load(open(p/'all-primary-secondary-events.json')),limits=['All new used raw group/AI/trigger/actor/performance objects and configs re-extracted and block-verified; equal to prior source','AI region choice, finite one/category counts and causal event anchors are reconstructed separately','Catalogue shared ambient/public and variant definitions are not activated by this source fixture'])
+# This is geometry/member identity only; no protected full speech text.
+with gzip.GzipFile(filename=str(p/'queens-ransom-av-source.json.gz'),mode='wb',mtime=0) as f:f.write((json.dumps(fixture,indent=2)+'\n').encode())
+print(json.dumps({'fresh_tags':len(receipt),'new_trigger_definitions':len(triggers)}))

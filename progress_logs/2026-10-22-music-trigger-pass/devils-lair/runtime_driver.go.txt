@@ -1,0 +1,194 @@
+package bap
+
+import (
+	"encoding/json"
+	"fmt"
+	"github.com/kallsyms/ad-astra/v2/internal/game"
+	"os"
+	"slices"
+	"testing"
+)
+
+func TestDevilsLairMusicRuntimeArtifact(t *testing.T) {
+	runtime, err := game.OpenDefinition(t.Context(), "lair-audio-full", "guardian", game.DevilsLairDefinition(), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var emissions, steps, commands []map[string]any
+	serial := 0
+	send := func(label, kind string, data map[string]any) {
+		t.Helper()
+		serial++
+		before := runtime.Snapshot()
+		if err := runtime.Dispatch(t.Context(), game.Event{ID: fmt.Sprint(serial), Type: kind, Data: data}); err != nil {
+			t.Fatal(label, err)
+		}
+		after := runtime.Snapshot()
+		steps = append(steps, map[string]any{"id": label, "phase": after.State["phase"], "scene": after.State["scene"], "stage": after.State["stage"]})
+		for _, command := range after.Pending[len(before.Pending):] {
+			commands = append(commands, map[string]any{"step": label, "type": command.Type, "objective": command.Objective})
+			if command.Type == "activity.complete" || command.Type == "activity.results" || command.Type == "activity.stats" {
+				continue // Award/Results transactions have their own serving tests.
+			}
+			effect := command.Type + "/" + command.Objective
+			projected, handled, err := devilsLairLateCommands(effect)
+			if err == nil && !handled {
+				projected, err = devilsLairEffectCommands(effect)
+			}
+			if err != nil {
+				t.Fatal(label, effect, err)
+			}
+			for _, cue := range projected {
+				if cue.Family != 5 {
+					continue
+				}
+				key, err := cue.sensorKey("devils-lair")
+				if err != nil {
+					t.Fatal(err)
+				}
+				state := cue.State.(SequenceSensorState)
+				emissions = append(emissions, map[string]any{"controller_key": fmt.Sprintf("%08x:5:%d", key.Key, key.Index),
+					"controller_name": cue.Name, "marker": state.Marker, "arguments": state.Arguments,
+					"scene": after.State["scene"], "source": label, "context_source": state.Source,
+					"time_us": serial * 1_000_000, "clock_kind": "synthetic_contract_step_not_retail_time"})
+			}
+		}
+	}
+	phase := func(want string) {
+		t.Helper()
+		if got := runtime.Snapshot().State["phase"]; got != want {
+			t.Fatalf("main path phase=%v; want%s", got, want)
+		}
+	}
+	sequences := map[string]int{}
+	squad := func(scene string, epoch int, name string, state int) {
+		sequences[name]++
+		count := 1
+		if state == 2 {
+			count = 0
+		}
+		send(name+fmt.Sprint(state), "strike.squad.state", map[string]any{"scene": scene, "epoch": epoch,
+			"name": name, "sequence": sequences[name], "state": state, "memberCount": count})
+	}
+	clear := func(scene string, epoch int, names ...string) {
+		for _, name := range names {
+			squad(scene, epoch, name, 4)
+			squad(scene, epoch, name, 2)
+		}
+	}
+	send("created", "activity.created", nil)
+	send("ready", "activity.ready", nil)
+	phase("reach_refinery")
+	send("refinery-arrival", "strike.route.arrived", map[string]any{"id": "refinery", "epoch": 1})
+	send("early-cage-report", "strike.refinery.cage.retired", map[string]any{"epoch": 1, "name": "orb", "generation": 1, "sequence": 1})
+	send("owned-console-completed", "strike.interaction.completed", map[string]any{"id": "barrier", "epoch": 1})
+	send("duplicate-console-completed", "strike.interaction.completed", map[string]any{"id": "barrier", "epoch": 1})
+	send("unearned-mesh-report", "strike.refinery.mesh.retired", map[string]any{"epoch": 1, "wave": 1, "name": "laser", "generation": 4, "sequence": 99})
+	// Existing conservative stage policy: these admitted terminals exercise the
+	// actual production flow, not a claim that package names recover retail gates.
+	for index, groups := range [][]string{
+		{"sq_objective_fallen01a", "sq_objective_fallen01b"}, {"sq_objective_fallen01c"}, {"sq_objective_fallen01d", "sq_objective_fallen01e"},
+		{"sq_objective_fallen02b", "sq_objective_fallen02c"}, {"sq_objective_fallen02d", "sq_objective_fallen02e"},
+		{"sq_objective_hive01", "sq_objective_hive02", "sq_objective_fallen03a", "sq_objective_fallen03b"},
+		{"sq_objective_hive03", "sq_objective_hive04"}, {"sq_objective_fallen01d", "sq_objective_fallen01e"},
+		{"sq_objective_fallen02d", "sq_objective_fallen02e"}, {"sq_objective_fallen03c"},
+	} {
+		clear("refinery", 1, groups...)
+		if index == 2 || index == 4 {
+			wave := 1
+			names := []string{"laser", "behavior1", "behavior2"}
+			if index == 4 {
+				wave = 2
+				names = append(names, "behavior3")
+			}
+			send("old-epoch-mesh-report", "strike.refinery.mesh.retired", map[string]any{"epoch": 0, "wave": wave, "name": "laser", "generation": 4, "sequence": 99})
+			for _, name := range names {
+				send(fmt.Sprintf("mesh%d-%s-retired", wave, name), "strike.refinery.mesh.retired",
+					map[string]any{"epoch": 1, "wave": wave, "name": name, "generation": 2, "sequence": 1})
+			}
+		}
+	}
+	phase("reach_blast")
+	send("obsolete-wave-mesh-report", "strike.refinery.mesh.retired", map[string]any{"epoch": 1, "wave": 1, "name": "laser", "generation": 5, "sequence": 100})
+	alarmStops := func() int {
+		count := 0
+		for _, emission := range emissions {
+			if emission["controller_name"] == "m02_alarm" && emission["marker"] == SequenceStoppedMarker {
+				count++
+			}
+		}
+		return count
+	}
+	if alarmStops() != 0 {
+		t.Fatal("wave completion stopped the alarm before published-retirement feedback")
+	}
+	var musicArguments []uint32
+	for _, emission := range emissions {
+		if emission["controller_name"] == "cue1" {
+			if emission["marker"] == SequenceStoppedMarker {
+				t.Fatal("travel objective stopped music before the captured alarm stop")
+			}
+			musicArguments = append(musicArguments, emission["arguments"].([]uint32)...)
+		}
+	}
+	if !slices.Equal(musicArguments, []uint32{1, 2, 4}) {
+		t.Fatal("full main path omitted the retained wave selections", musicArguments)
+	}
+	send("wrong-epoch-cage", "strike.refinery.cage.retired", map[string]any{"epoch": 0, "name": "cylinder", "generation": 2, "sequence": 4})
+	send("orb-retired", "strike.refinery.cage.retired", map[string]any{"epoch": 1, "name": "orb", "generation": 2, "sequence": 3})
+	if alarmStops() != 0 {
+		t.Fatal("one cage report or an earlier lifetime satisfied the pair")
+	}
+	send("cylinder-retired", "strike.refinery.cage.retired", map[string]any{"epoch": 1, "name": "cylinder", "generation": 2, "sequence": 4})
+	send("duplicate-cage-report", "strike.refinery.cage.retired", map[string]any{"epoch": 1, "name": "cylinder", "generation": 2, "sequence": 5})
+	if alarmStops() != 1 {
+		t.Fatal("current pair must stop the spatial alarm once")
+	}
+	if len(emissions) < 2 || emissions[len(emissions)-2]["controller_name"] != "m02_alarm" || emissions[len(emissions)-1]["controller_name"] != "cue1" {
+		t.Fatal("earned cleanup must stop the spatial alarm before Refinery music")
+	}
+	send("blast-arrival", "strike.route.arrived", map[string]any{"id": "blast", "epoch": 2})
+	for _, step := range []struct {
+		name  string
+		value int
+	}{{"skiff_passenger", 1}, {"walker_dropship", 2}, {"walker_dropship", 3}, {"skiff_passenger", 2}, {"walker_dropship", 5}, {"walker_dropship", 6}, {"walker_tank", 9}} {
+		sequences[step.name]++
+		send("walker-"+step.name+fmt.Sprint(step.value), "strike.walker.report", map[string]any{"scene": "blast", "epoch": 2,
+			"name": step.name, "value": step.value, "sequence": sequences[step.name]})
+	}
+	clear("blast", 2, "sq_tank")
+	phase("reach_lair")
+	send("lair-arrival", "strike.route.arrived", map[string]any{"id": "lair", "epoch": 3})
+	clear("lair", 3, "sq_bossbattle_fallen01", "sq_bossbattle_fallen02", "sq_bossbattle_fallen03", "sq_bossbattle_fallen04")
+	phase("sepiks")
+	squad("lair", 3, "sq_bossbattle_boss01", 4)
+	for index, health := range []int{10, 6} {
+		send("sepiks-health", "strike.sepiks.vitality", map[string]any{"scene": "lair", "epoch": 3, "sequence": index + 1, "raw": health})
+		clear("lair", 3, "sq_bossbattle_reinf01", "sq_bossbattle_reinf02")
+	}
+	squad("lair", 3, "sq_bossbattle_boss01", 2)
+	phase("mission_complete")
+	squad("lair", 3, "sq_bossbattle_boss01", 2)
+	send("results-deadline", "mission.countdown.elapsed", nil)
+	phase("postgame")
+	completions := 0
+	for _, command := range commands {
+		if command["type"] == "activity.complete" {
+			completions++
+		}
+	}
+	if completions != 1 {
+		t.Fatal("main path completion is not once-only", completions)
+	}
+	if path := "/tmp/d1-music-trigger-20261022-devils-lair/runtime.json"; path != "" {
+		encoded, err := json.MarshalIndent(map[string]any{"format_version": 1, "runtime_kind": "offline_contract_driver",
+			"presentation_emissions": emissions, "steps": steps, "commands": commands,
+			"limits": []string{"Synthetic admitted main-path events outside the separate retail input tests", "Production script and typed effects, without physical gameplay or audible synthesis", "Driver step time has no registration to recording or packet time", "Award/Results transactions remain covered by existing serving tests"}}, "", "  ")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, append(encoded, '\n'), 0644); err != nil {
+			t.Fatal(err)
+		}
+	}
+}

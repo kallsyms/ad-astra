@@ -1,0 +1,47 @@
+import datetime, hashlib, json, os, platform, subprocess, sys, time
+from pathlib import Path
+root=Path("/tmp/d1-music-trigger-integration-20261022")
+out=root/"validation"
+out.mkdir(exist_ok=True)
+os.chdir(root)
+def manifest():
+    result={}
+    for directory in ["internal","v2","testdata","tools","captures"]:
+        for path in sorted((root/directory).rglob("*")):
+            if not path.is_file() or "__pycache__" in path.parts or path.suffix==".pyc":
+                continue
+            data=path.read_bytes()
+            result[str(path.relative_to(root))]={"sha256":hashlib.sha256(data).hexdigest(),"bytes":len(data)}
+    for name in ["go.mod","go.sum"]:
+        data=(root/name).read_bytes()
+        result[name]={"sha256":hashlib.sha256(data).hexdigest(),"bytes":len(data)}
+    return result
+before=manifest()
+(out/"tested-source-manifest.json").write_text(json.dumps(before,indent=2)+"\n")
+checks=[
+    ("build",["go","build","./..."]),
+    ("go-tests",["go","test","./..."]),
+    ("staticcheck",["go","run","honnef.co/go/tools/cmd/staticcheck@v0.8.1","./..."]),
+    ("python-tools",["python3","-m","unittest","discover","-s","tools/tests"]),
+]
+env=os.environ.copy()
+env["GOMAXPROCS"]="4"
+result={"started_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"source_files":len(before),"checks":[]}
+for name,args in checks:
+    started=time.time()
+    with (out/(name+".log")).open("w") as log:
+        proc=subprocess.run(args,env=env,stdout=log,stderr=subprocess.STDOUT)
+    entry={"name":name,"command":args,"exit_code":proc.returncode,"duration_seconds":round(time.time()-started,3),"log":name+".log"}
+    result["checks"].append(entry)
+    (out/"checks.json").write_text(json.dumps(result,indent=2)+"\n")
+    print(json.dumps(entry),flush=True)
+after=manifest()
+result["source_changed_during_checks"]=[name for name in set(before)|set(after) if before.get(name)!=after.get(name)]
+result["finished_utc"]=datetime.datetime.now(datetime.timezone.utc).isoformat()
+result["go_version"]=subprocess.check_output(["go","version"],text=True).strip()
+result["python_version"]=platform.python_version()
+import numpy, PIL
+result["python_dependencies"]={"numpy":numpy.__version__,"Pillow":PIL.__version__}
+(out/"checks.json").write_text(json.dumps(result,indent=2)+"\n")
+print(json.dumps({"source_changed_during_checks":result["source_changed_during_checks"],"checks_complete":len(checks)}),flush=True)
+sys.exit(1 if result["source_changed_during_checks"] or any(x["exit_code"] for x in result["checks"]) else 0)

@@ -12,7 +12,7 @@ func IshtarCollectiveDefinition() Definition {
 		Activity: "ishtar-collective", Source: AuthoredStrikeScript(ishtarCollectiveSource),
 		Commands: []CommandCapability{
 			{Type: "objective.activate", Names: []string{"cyclops", "collect_core", "campus", "clear_site", "analyze", "defense", "return_ghost"}},
-			{Type: "encounter.activate", Names: []string{"presentation/seq_vn02_010_s024", "presentation/seq_vn02_020_s040", "presentation/seq_vn02_020_s080", "cyclops", "collect_core", "campus", "clear_site", "analyze", "wave_1", "wave_2", "wave_3", "return_ghost", "finished"}},
+			{Type: "encounter.activate", Names: []string{"presentation/seq_vn02_010_s010", "presentation/seq_vn02_010_s015", "presentation/seq_vn02_010_s024", "presentation/seq_vn02_020_s010", "presentation/seq_vn02_020_s020", "presentation/seq_vn02_020_s030", "presentation/seq_vn02_020_s040", "presentation/seq_vn02_020_s060", "presentation/seq_vn02_020_s065", "presentation/seq_vn02_020_s080", "music/defense", "music/stop", "cyclops", "collect_core", "campus", "clear_site", "analyze", "wave_1", "wave_2", "wave_3", "return_ghost", "finished"}},
 			{Type: "activity.stats", Names: []string{"current"}},
 			{Type: "activity.complete", Names: []string{"ishtar-collective"}},
 			{Type: "activity.results", Names: []string{"ishtar-collective"}},

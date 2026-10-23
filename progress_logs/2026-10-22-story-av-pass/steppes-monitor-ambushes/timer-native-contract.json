@@ -1,0 +1,33 @@
+{
+  "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "method": "Read-only/noanalysis Ghidra; temporary function/prologue normalization discarded. No emulator, runtime calls, game writes or saved project changes.",
+  "proofs": [
+    {
+      "role": "elapsed_ms_getter",
+      "start": "00c15080",
+      "end_exclusive": "00c15198",
+      "code_sha256": "eb2054a49d7e4ab09b4ec7770113b8d2c2725e0d8623ab2a018dfe233aa772ac"
+    },
+    {
+      "role": "remaining_ms_getter",
+      "start": "00c15198",
+      "end_exclusive": "00c152ac",
+      "code_sha256": "b1301e8653ec9fc5b3509c86af35c40844b935659aab63391860d7172ff0b1b3"
+    },
+    {
+      "role": "expiry_predicate",
+      "start": "00c15510",
+      "end_exclusive": "00c15654",
+      "code_sha256": "ac5983ad36662f086bedc4b41001f952bc99ccc4479a4b92df8e4bfe51f5dc9f"
+    }
+  ],
+  "state_contract": "When stopped, sampled elapsed/remaining stay retained. When running, advance is ceil((scene_now-SampleTick)*Rate), elapsed clamps to min/max, remaining subtracts that elapsed advance. Expiry tests computed remaining milliseconds<1.",
+  "source_contract": "F17 definition8080075c inherits68B80800489 without additional fields; configs80cca993/994 declare authority80800725 and no sensed schema. Neither declares300ticks or an expiry callback. d7f scoped controller roster contains no event/expression component joining these monitor/timer/squad resources.",
+  "limits": [
+    "Getter semantics do not recover the original server producer.",
+    "Nearby c100b0 full36B copy and c10078 initialization fit the timer shape but lack an independent constructor/type join; retained as research only, not proof.",
+    "timer-type-join-initial.log contains a failed BSS read; it provides no initial-value evidence.",
+    "Do not turn a captured initial300tick value into a server respawn deadline."
+  ]
+}

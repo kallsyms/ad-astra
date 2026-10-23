@@ -117,7 +117,7 @@ func TestSwordCrotaFixedAndDynamicPopulationRemainSeparate(t *testing.T) {
 			}
 		}
 	}
-	for _, id := range []string{"intro", "princes"} {
+	for _, id := range swordCrotaSupportStages {
 		commands, err := swordCrotaSupportCommands(id, nil, false)
 		if err != nil {
 			t.Fatal(err)
@@ -175,8 +175,8 @@ func swordCrotaEarnedPolicy(t *testing.T) *game.Instance {
 		send("strike.actor.killed", map[string]any{"name": name, "authorityGeneration": 1, "killed": true, "requiresDeathWitness": true, "allowsRetiredDeathWitness": true})
 		send("strike.actor", map[string]any{"name": name, "sequence": 2, "generation": 1, "authorityGeneration": 1, "bodyVitality": 0, "retired": true})
 	}
-	for _, name := range []string{"sq_chainroom_wave0_melee3", "sq_chainroom_wave0_support2"} {
-		send("strike.squad", map[string]any{"name": name, "sequence": 1, "generation": 1, "authorityGeneration": 1, "quota": []int{1, 1}, "consumedByTemplate": []int{1, 1}})
+	for name, counts := range map[string][]int{"sq_chainroom_melee1": {1, 1}, "sq_chainroom_support1": {1}} {
+		send("strike.squad", map[string]any{"name": name, "sequence": 1, "generation": 1, "authorityGeneration": 1, "quota": counts, "consumedByTemplate": counts})
 	}
 	if run.Snapshot().State["introCleared"] != true {
 		t.Fatal("actual policy did not earn introduction")

@@ -1,0 +1,245 @@
+{
+  "evidence_status": "Previous chunk model output, not independently verified ground truth. Re-evaluate inferred map IDs and causal explanations against current imagery.",
+  "last_location": {
+    "time_seconds": 209,
+    "region": "Firebase Rubicon",
+    "map_bubble": 20,
+    "visible_landmarks": [
+      "Low metal fortification with illuminated roof edge",
+      "Narrow upright rock beside the approach",
+      "Layered rocky ridge and red sand slope beyond",
+      "Small upright rectangular panel against the slope",
+      "Fallen armored actors near the player's path"
+    ],
+    "player_xyz": null,
+    "uncertainty": [
+      "Map 20 is a region-level association supported by the Firebase Rubicon banner and supplied alias.",
+      "No unique authored object or footprint identifies the final camera position.",
+      "The rifle has 24 rounds after reloading; the mission remains active.",
+      "No conclusion about surviving offscreen enemies or the next objective transition is supported."
+    ]
+  },
+  "recent_events": [
+    {
+      "id": "e30",
+      "start_seconds": 190,
+      "end_seconds": 191,
+      "kind": "combat",
+      "description": "A Psion is close ahead by the left boulder. The player fires a short burst; a large damage number appears and the actor falls. Another blue-lit enemy is visible farther right.",
+      "evidence_frames": [
+        190,
+        191
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The second actor's first visibility is not a demonstrated spawn."
+      ]
+    },
+    {
+      "id": "e31",
+      "start_seconds": 192,
+      "end_seconds": 194,
+      "kind": "combat",
+      "description": "The player reloads while a Psion remains near the right cliff, then turns toward it and fires. Damage numbers appear and the target drops beside the rock. A green glowing pickup is visible nearby.",
+      "evidence_frames": [
+        192,
+        193,
+        194
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The green pickup's originating actor and item type are not established at this point."
+      ]
+    },
+    {
+      "id": "e32",
+      "start_seconds": 195,
+      "end_seconds": 196,
+      "kind": "environment",
+      "description": "The player passes the green glow while reloading. Upper-right item notifications appear for Illyrian Type 0 and Illyrian Type 1, and the rifle returns to 24 rounds.",
+      "evidence_frames": [
+        195,
+        196
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The notifications do not establish which defeated actor supplied either item."
+      ]
+    },
+    {
+      "id": "e33",
+      "start_seconds": 197,
+      "end_seconds": 197,
+      "kind": "enemy_appearance",
+      "description": "An armored enemy is airborne ahead between boulders and the metal defensive position.",
+      "evidence_frames": [
+        197
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "This may be a jump by an existing actor. No materialization or insertion source is visible."
+      ]
+    },
+    {
+      "id": "e34",
+      "start_seconds": 198,
+      "end_seconds": 201,
+      "kind": "combat",
+      "description": "The player aims and fires at a Legionary on the approach to the metal position. Its health falls and blue particles engulf it by 201 seconds. A Phalanx with a separate health bar remains behind and to the right.",
+      "evidence_frames": [
+        198,
+        199,
+        200,
+        201
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The Legionary's apparent defeat does not establish group completion or the Phalanx's activation time."
+      ]
+    },
+    {
+      "id": "e35",
+      "start_seconds": 202,
+      "end_seconds": 203,
+      "kind": "combat",
+      "description": "With the Phalanx still ahead, the player reloads from 15 to 24 rounds near the right boulder. A red screen-edge tint appears at 202 seconds.",
+      "evidence_frames": [
+        202,
+        203
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The tint is consistent with incoming damage, but the responsible actor is not isolated."
+      ]
+    },
+    {
+      "id": "e36",
+      "start_seconds": 204,
+      "end_seconds": 207,
+      "kind": "combat",
+      "description": "The player resumes aimed fire at the Phalanx beside the low metal fortification and narrow upright rock. Electrical-looking effects and damage numbers appear; the actor collapses into blue particles by 207 seconds.",
+      "evidence_frames": [
+        204,
+        205,
+        206,
+        207
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The effects do not identify a particular ability or controller. No complete encounter-clear notice is shown."
+      ]
+    },
+    {
+      "id": "e37",
+      "start_seconds": 208,
+      "end_seconds": 209,
+      "kind": "combat",
+      "description": "The player reloads while advancing toward the fallen actors and low fortification. The magazine returns to 24, and another green item notification appears at upper right.",
+      "evidence_frames": [
+        208,
+        209
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The final item name is not sufficiently clear to report confidently. The mission remains in progress at the last supplied frame."
+      ]
+    }
+  ],
+  "recent_movement": [
+    {
+      "start_seconds": 185,
+      "end_seconds": 194,
+      "description": "The player rounds the large dark boulder beside the right cliff, follows the descending sandy lane toward metal cover, then turns between Psions near the left boulder and right rock wall.",
+      "region": "Firebase Rubicon",
+      "map_bubble": 20,
+      "feature_ids": [
+        "S301",
+        "S303"
+      ],
+      "controller_ids": [
+        "21709520:29:45",
+        "21709520:29:47"
+      ],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        185,
+        186,
+        187,
+        188,
+        189,
+        190,
+        191,
+        192,
+        193,
+        194
+      ],
+      "uncertainty": [
+        "S301 tv_bubble and S303 tv_psions are regional trigger candidates only; occupancy is unproven.",
+        "No projection of this lane onto authored coordinates is available."
+      ]
+    },
+    {
+      "start_seconds": 195,
+      "end_seconds": 203,
+      "description": "The player passes pickups and bodies, faces forward between the boulders toward the defensive position, and advances while fighting a Legionary and the Phalanx behind it.",
+      "region": "Firebase Rubicon",
+      "map_bubble": 20,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        195,
+        196,
+        197,
+        198,
+        199,
+        200,
+        201,
+        202,
+        203
+      ],
+      "uncertainty": [
+        "The visible metal position cannot be assigned uniquely to a named bunker or defensive-wall squad."
+      ]
+    },
+    {
+      "start_seconds": 204,
+      "end_seconds": 209,
+      "description": "The player approaches the low metal fortification, aiming past a narrow upright rock at the Phalanx, then reloads beside the fallen actors. Strip lights run along the fortification roof, and a small upright panel stands against the rocky slope beyond.",
+      "region": "Firebase Rubicon",
+      "map_bubble": 20,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        204,
+        205,
+        206,
+        207,
+        208,
+        209
+      ],
+      "uncertainty": [
+        "No authored object identifier securely identifies the visible panel, rock, or roof edge."
+      ]
+    }
+  ],
+  "unresolved": [
+    "Exact Scablands compound localization remains unresolved despite visible towers, canopy, crates, ramp, walkway, and bunker.",
+    "The Scablands actors cannot be assigned uniquely to command, gate, trench, dropship, or other squad controllers.",
+    "The high walkway target's identity and outcome remain uncertain.",
+    "First visibility, jumping, blue impact effects, and absent silhouettes do not independently establish spawn or death times.",
+    "No visible group-clear condition is proven before the player leaves Scablands.",
+    "The exact canyon boundary between Scablands and Firebase Rubicon is unknown.",
+    "The matching Ghost subtitle supports sequence 3d68033c:5:6, but the producer, arming time, accepted sensor report, and playback start remain unresolved.",
+    "S040 retains map -1; its association with the subtitle does not relocate it into map 1 or map 20.",
+    "The initial Rubicon travel stage has a bubble-reference trigger candidate, but its runtime completion and binding to Locate the Spire are not directly recorded.",
+    "S301, S302, and S303 are overlapping Rubicon volumes with different controller roles. No countdown activity or S302 crossing is established in these frames.",
+    "Rubicon's supplied squad inventory includes nomansland, bunker, defensive-wall, and courtyard groups, but the visible Psions, Legionary, and Phalanx lack identifying membership evidence.",
+    "Loot origins and precise pickup instants remain unknown.",
+    "No evidence supports extending the reconstruction beyond the last supplied sample."
+  ]
+}

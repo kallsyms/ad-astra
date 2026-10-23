@@ -8,10 +8,11 @@ import (
 )
 
 const (
-	fistCrotaMission  uint32 = 0x9b9740c7
-	fistCrotaBlast    uint32 = 0xb94fb2d7
-	fistCrotaRefinery uint32 = 0x478ee338
-	fistCrotaGrotto   uint32 = 0x02136f70
+	fistCrotaMission      uint32 = 0x9b9740c7
+	fistCrotaBlast        uint32 = 0xb94fb2d7
+	fistCrotaRefinery     uint32 = 0x478ee338
+	fistCrotaGrotto       uint32 = 0x02136f70
+	fistCrotaPresentation uint32 = 0xda7309d3
 )
 
 var fistOfCrotaSelection = DirectorSelection{ActivityHash: 0xcf0e39ac, ActivityType: directorActivityTypeStory}
@@ -31,6 +32,7 @@ func fistOfCrotaLifetime(index int32) ActivityLifetimeState {
 func fistOfCrotaDefinition() activityDefinition {
 	spec := fistOfCrotaSpec()
 	adapter := spec.adapter()
+	adapter.Input = fistOfCrotaRitualInput(adapter.Input)
 	adapter.Startup = &destinationStartupDefinition{
 		ObjectiveRegistry: fistCrotaMission, ObjectiveName: "goto_bonzo_phase00.pf_goto_grotto._player_objective",
 		Playable:         WorldLoadReference{Unknown00: 1, Index: 16, Hash: 0x2ea8fb98},
@@ -133,6 +135,10 @@ func fistOfCrotaInitialize(scene packageSceneDefinition) ([]namedSensorInitialSt
 	if scene.MapBubble == 2 {
 		commands = append(commands, storySensorCommand{Role: 1, Registry: fistCrotaBlast, Name: "ho_invulnerable",
 			Family: 24, State: HolderSensorState{Filter: nullSensorReference()}})
+	} else if scene.MapBubble == 19 {
+		commands = append(commands, storySensorCommand{Role: 1, Registry: fistCrotaRefinery,
+			Name: "ritual_spawn_of_crota_prefab._player_monitor", Family: 28,
+			State: PlayerMonitorState{Filter: nullSensorReference()}})
 	} else if scene.MapBubble == 15 {
 		commands = append(commands, fistOfCrotaGrounded(false), fistOfCrotaTrigger(false),
 			storySensorCommand{Role: 1, Registry: fistCrotaGrotto, Name: "of_grounded", Family: 33,
@@ -170,6 +176,24 @@ func fistOfCrotaObjective(id string) ([]storySensorCommand, error) {
 }
 
 func fistOfCrotaEffects(command game.Command, snapshot map[string]any) ([]storySensorCommand, error) {
+	if command.Type == "encounter.activate" {
+		switch command.Objective {
+		case "music/intro":
+			return []storySensorCommand{primarySequenceCommand(fistCrotaPresentation, "seq_music_intro", 0, 1)}, nil
+		case "music/intro-stop":
+			return []storySensorCommand{stopSequenceCommand(fistCrotaPresentation, "seq_music_intro")}, nil
+		case "music/approach":
+			return []storySensorCommand{primarySequenceCommand(fistCrotaPresentation, "seq_music_bonzo", 0, 1)}, nil
+		case "music/boss":
+			// Base choice1 plus the authored conditional choice2. The native
+			// predicate and playlist select audio; bit4 has no verified bank path.
+			return []storySensorCommand{primarySequenceCommand(fistCrotaPresentation, "seq_music_bonzo", 0, 1|2)}, nil
+		case "music/bonzo-stop":
+			// Secondary d4e12908 chooses the ending branch and authors its own
+			// 30-second Stop_E_O delay. No server clock reproduces that delay.
+			return []storySensorCommand{stopSequenceCommand(fistCrotaPresentation, "seq_music_bonzo")}, nil
+		}
+	}
 	if commands, handled := earthMoonPresentationCommands("fist-of-crota", command); handled {
 		return commands, nil
 	}

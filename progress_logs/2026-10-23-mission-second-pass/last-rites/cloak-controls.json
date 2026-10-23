@@ -1,0 +1,51 @@
+{
+  "format_version": 1,
+  "controls": [
+    {
+      "name": "control-old-policy",
+      "before_sha256": {
+        "v2/internal/bap/last_rites.go": "c70fe45fe598716b8d408b5ce71d4aa276258ee16d67f27804d9010dae84778a",
+        "v2/internal/game/scripts/last_rites.js": "a7f0957f5cd7a7746f2ce911877fae793ff0141de9d4f834dc9440eb4d6961c7"
+      },
+      "mutated_sha256": {
+        "v2/internal/bap/last_rites.go": "d5fa981abc8d4a49b6d21ca2428261a535f60163ffcde9af227e6bb3a1855296",
+        "v2/internal/game/scripts/last_rites.js": "0ca9287db02b979c0013d59b91aa834429074ff809a3a55c84cade45fb442642"
+      },
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestLastRitesSecondPass",
+        "-count=1",
+        "-v"
+      ],
+      "returncode": 1,
+      "intended_failure_observed": true,
+      "restored_exact": true
+    },
+    {
+      "name": "control-missing-native-stop",
+      "before_sha256": {
+        "v2/internal/bap/last_rites.go": "c70fe45fe598716b8d408b5ce71d4aa276258ee16d67f27804d9010dae84778a",
+        "v2/internal/game/scripts/last_rites.js": "a7f0957f5cd7a7746f2ce911877fae793ff0141de9d4f834dc9440eb4d6961c7"
+      },
+      "mutated_sha256": {
+        "v2/internal/bap/last_rites.go": "f594a709553292bf92acda9c2c3bb24bbd39c640bf0e3b1e139e65922b646109",
+        "v2/internal/game/scripts/last_rites.js": "a7f0957f5cd7a7746f2ce911877fae793ff0141de9d4f834dc9440eb4d6961c7"
+      },
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestLastRitesSecondPass",
+        "-count=1",
+        "-v"
+      ],
+      "returncode": 1,
+      "intended_failure_observed": true,
+      "restored_exact": true
+    }
+  ]
+}

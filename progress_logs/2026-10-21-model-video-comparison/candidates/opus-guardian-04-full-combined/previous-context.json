@@ -1,0 +1,252 @@
+{
+  "evidence_status": "Previous chunk model output, not independently verified ground truth. Re-evaluate inferred map IDs and causal explanations against current imagery.",
+  "last_location": {
+    "time_seconds": 409,
+    "region": "The Breach (HUD banner), inside the wall",
+    "map_bubble": null,
+    "visible_landmarks": [
+      "cross-braced steel lattice and a vertical cylindrical column overhead",
+      "top of an interior staircase with rusty panels",
+      "flashlight vignette; radar with red wedge at top"
+    ],
+    "player_xyz": null,
+    "uncertainty": [
+      "Likely in the map-3 Breach area near tv_fallen_above G089 / tv_flashlight G090 / sov_breach G023, but this is unregistered. Map 3 is a candidate, not confirmed."
+    ]
+  },
+  "recent_events": [
+    {
+      "id": "e22",
+      "start_seconds": 389,
+      "end_seconds": 392,
+      "kind": "movement",
+      "description": "The player turns past a pillar with a blue right-arrow sign to a doorway with stairs and a collapsed green door lying on the steps (390\u2013391), then enters a dark interior (392).",
+      "evidence_frames": [
+        389,
+        390,
+        391,
+        392
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Stepping over the fallen door is movement, not a prompt-based interaction. No prompt is seen."
+      ]
+    },
+    {
+      "id": "e23",
+      "start_seconds": 393,
+      "end_seconds": 395,
+      "kind": "movement",
+      "description": "The player climbs an interior stairway. A bright hazy frame at 394 is likely an exposure change or a lit doorway. At 395 the player is in a narrow stair corridor with a hand visible.",
+      "evidence_frames": [
+        393,
+        394,
+        395
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The cause of the 394 haze is uncertain."
+      ]
+    },
+    {
+      "id": "e24",
+      "start_seconds": 396,
+      "end_seconds": 400,
+      "kind": "dialogue_subtitle",
+      "description": "Subtitle: 'Ok... I need to find you a weapon before the Fallen find us.' The Ghost HUD icon is shown. The player continues up stairs past a window showing large yellow piping (398) onto a railed catwalk in a large orange-lit hall with slanted windows (399\u2013400).",
+      "evidence_frames": [
+        396,
+        397,
+        398,
+        399,
+        400
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e25",
+      "start_seconds": 401,
+      "end_seconds": 402,
+      "kind": "objective",
+      "description": "Objective 'FIND A WEAPON' ('for details') appears at the upper left with a white diamond waypoint ahead along the catwalk. Lighting darkens at 402.",
+      "evidence_frames": [
+        401,
+        402
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e26",
+      "start_seconds": 403,
+      "end_seconds": 406,
+      "kind": "dialogue_subtitle",
+      "description": "Subtitle: 'Quiet. They're right above us.' At the same time a circular flashlight-like vignette surrounds the view and a radar circle appears at the upper left. The catwalk leads toward machinery and stairs.",
+      "evidence_frames": [
+        403,
+        404,
+        405,
+        406
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The vignette is interpreted as a Ghost light. No enemy is visible."
+      ]
+    },
+    {
+      "id": "e27",
+      "start_seconds": 404,
+      "end_seconds": 409,
+      "kind": "environment",
+      "description": "A location banner 'THE BREACH' appears at the lower left (404), with the subtitle 'OLD RUSSIA, EARTH' from 405.",
+      "evidence_frames": [
+        404,
+        405,
+        406,
+        407,
+        408,
+        409
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Banner timing need not equal a bubble or region crossing."
+      ]
+    },
+    {
+      "id": "e28",
+      "start_seconds": 405,
+      "end_seconds": 409,
+      "kind": "movement",
+      "description": "The player crosses the catwalk landing to a staircase (405), climbs it toward a doorway or panels (406\u2013407), and tilts the camera up at cross-braced steel lattice and a vertical cylinder or column (408\u2013409). The FIND A WEAPON panel is gone at 409.",
+      "evidence_frames": [
+        405,
+        406,
+        407,
+        408,
+        409
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e29",
+      "start_seconds": 406,
+      "end_seconds": 409,
+      "kind": "enemy_appearance",
+      "description": "The radar shows a red wedge at its top, toward the forward and upward direction. No enemy model is visible in view.",
+      "evidence_frames": [
+        406,
+        407,
+        408,
+        409
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The red radar wedge suggests a hostile contact, but no enemy is seen. Spawn time and location are unknown, and a sensor report can precede visible entry."
+      ]
+    }
+  ],
+  "recent_movement": [
+    {
+      "start_seconds": 385,
+      "end_seconds": 392,
+      "description": "The player crosses the concrete apron at the wall base past sheds and an arrow sign, enters a doorway with a collapsed green door, and goes inside the wall.",
+      "region": "Wall entrance (visual); map-14 alias context",
+      "map_bubble": 14,
+      "feature_ids": [
+        "G087",
+        "G071",
+        "G069",
+        "G104",
+        "G107"
+      ],
+      "controller_ids": [
+        "992bb471:5:5"
+      ],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        385,
+        387,
+        389,
+        390,
+        391,
+        392
+      ],
+      "uncertainty": [
+        "Candidate volumes: tv_toward_wall G087 (X 323\u2013356, Y -835 to -810); obj_m0_phase00_m1 trigger G071 (X 315\u2013376, Y -822 to -789); tv_in_wall G069 (X 316\u2013330, Y -823 to -794); tv_in_wall_2 G104 and tv_music_in_wall G107 (map -1, unresolved scope). The door is not registered to any of them."
+      ]
+    },
+    {
+      "start_seconds": 393,
+      "end_seconds": 402,
+      "description": "The player climbs interior stairways and narrow corridors, then walks out onto a railed catwalk in a large orange-lit hall with slanted windows and big yellow pipes. FIND A WEAPON is shown.",
+      "region": "Inside the wall (visual)",
+      "map_bubble": null,
+      "feature_ids": [
+        "G056",
+        "G111",
+        "G070",
+        "G023"
+      ],
+      "controller_ids": [
+        "3c2f5ed5:5:9",
+        "992bb471:5:12"
+      ],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        393,
+        395,
+        398,
+        399,
+        400,
+        401
+      ],
+      "uncertainty": [
+        "The bubble handoff from map 14 to map 3 is not observed. The get_weapon nav point G056 (410.8, -794.4, 18.5) and weapon origin G111 lie east (+X) of the entrance volumes, consistent with traversing east inside the wall but unregistered."
+      ]
+    },
+    {
+      "start_seconds": 403,
+      "end_seconds": 409,
+      "description": "With the flashlight vignette and radar active, the player crosses a catwalk landing and climbs a staircase toward panels, then looks up at a cross-braced steel lattice. The location banner reads THE BREACH.",
+      "region": "The Breach (HUD banner)",
+      "map_bubble": null,
+      "feature_ids": [
+        "G089",
+        "G090",
+        "G023"
+      ],
+      "controller_ids": [
+        "3c2f5ed5:5:10",
+        "3c2f5ed5:5:36"
+      ],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        403,
+        404,
+        405,
+        406,
+        407,
+        408,
+        409
+      ],
+      "uncertainty": [
+        "Candidates: tv_fallen_above G089 (map -1, X 327\u2013342, Y -805 to -792, z 10\u201318), tv_flashlight G090 (map -1, X 346\u2013384, Y -809 to -788, z 12\u201323), and sov_breach G023 (map 3, X 310\u2013431, Y -803 to -741). All are plausible but none is registered. Map -1 scope is unresolved."
+      ]
+    }
+  ],
+  "unresolved": [
+    "Whether the 318\u2013364 rez scene is live engine at tv_player_rez G086 or part of a movie, and which resource carries its subtitles (not found in the sequence catalog).",
+    "What the 315\u2013317 and 365\u2013371 black spinner screens are (load, streaming, or scripted fade).",
+    "The exact moment player control begins (between 372 and 374).",
+    "Whether ENTER THE WALL completed at the apron (G071) or at the doorway (G069). Panel disappearance looks like an 8 s auto-fade.",
+    "The activators of seq_d_o1_10, seq_d_o2_10, seq_d_o2_20 and seq_fallen_above.",
+    "The source of the red radar contact at 406\u2013409. No enemy is visible.",
+    "The illegible subtitle at 360\u2013362.",
+    "Carried forward: whether the van skeleton from the previous chunk corresponds to G168, and what the 'Happy Horn' notification meant."
+  ]
+}

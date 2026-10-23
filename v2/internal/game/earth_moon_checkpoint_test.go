@@ -8,7 +8,7 @@ import (
 	"github.com/kallsyms/ad-astra/v2/internal/game"
 )
 
-func earthMoonRetry(t *testing.T, run *game.Instance, send func(string, map[string]any)) map[string]any {
+func earthMoonRetry(t *testing.T, run *game.Instance, send func(string, map[string]any), cancellationRefreshes ...string) map[string]any {
 	t.Helper()
 	before := run.Snapshot().State
 	phase := before["phase"]
@@ -41,13 +41,13 @@ func earthMoonRetry(t *testing.T, run *game.Instance, send func(string, map[stri
 			t.Fatal("foreign or old revive canceled an owned pending wipe", state)
 		}
 	}
-	pending := len(run.Snapshot().Pending)
+	pending := run.Snapshot().Pending
 	send("player.respawned", map[string]any{"checkpointCancelled": true})
 	if state := run.Snapshot().State; state["interrupted"] != false || state["phase"] != phase ||
-		state["sceneEpoch"] != reviveHeld.State["sceneEpoch"] || state["observationEpoch"] != reviveHeld.State["observationEpoch"] ||
-		len(run.Snapshot().Pending) != pending {
+		state["sceneEpoch"] != reviveHeld.State["sceneEpoch"] || state["observationEpoch"] != reviveHeld.State["observationEpoch"] {
 		t.Fatal("same-attempt revive reset encounter or left interruption orphaned", state)
 	}
+	assertStrikeCheckpointEffectsAppend(t, pending, run.Snapshot().Pending, cancellationRefreshes...)
 	send("combat.report", map[string]any{"kind": "death", "solo": false, "teamWipe": true, "checkpointWipe": true})
 	held := run.Snapshot()
 	if held.State["interrupted"] != true {
@@ -313,21 +313,29 @@ func TestNewFistApproachAndArrayTerminalRequireExplicitWipe(t *testing.T) {
 			trial.pickup(serial, nil)
 		}
 		trial.send("strike.scene.ready", map[string]any{"id": "array"})
-		for _, name := range []string{"sq_fallen_controlentrance01", "sq_fallen_controlentrance_guards"} {
-			trial.send("strike.squad", map[string]any{"name": name, "authorityGeneration": 1,
-				"generation": 1, "quota": []int{2, 1}, "consumedByTemplate": []int{2, 1}})
+		trial.send("last-array.monitor", map[string]any{"name": "station", "count": 1,
+			"revision": trial.run.Snapshot().State["arrayMonitorRevision"]})
+		for _, group := range []struct {
+			name  string
+			quota []int
+		}{
+			{"sq_fallen_controlentrance01", []int{3, 2}},
+			{"sq_fallen_controlentrance_guards", []int{1, 1}},
+		} {
+			trial.send("strike.squad", map[string]any{"name": group.name, "authorityGeneration": 1,
+				"generation": 1, "quota": group.quota, "consumedByTemplate": group.quota})
 		}
 		if trial.run.Snapshot().State["phase"] != "terminal" {
 			t.Fatal("earned station clear did not expose terminal")
 		}
-		earthMoonRetry(t, trial.run, trial.send)
+		earthMoonRetry(t, trial.run, trial.send, "music-state")
 		if state := trial.run.Snapshot().State; state["phase"] != "terminal" || state["recoveredGhosts"] != float64(3) || state["wave"] != float64(0) {
 			t.Fatal("terminal retry lost public pickups or started unearned defense", state)
 		}
 	})
 }
 
-func earthMoonPendingWipeCancellation(t *testing.T, run *game.Instance, send func(string, map[string]any), heldInput func()) {
+func earthMoonPendingWipeCancellation(t *testing.T, run *game.Instance, send func(string, map[string]any), heldInput func(), cancellationRefreshes ...string) {
 	t.Helper()
 	before := run.Snapshot().State
 	send("combat.report", map[string]any{"kind": "death", "solo": false, "teamWipe": true, "checkpointWipe": true})
@@ -347,7 +355,7 @@ func earthMoonPendingWipeCancellation(t *testing.T, run *game.Instance, send fun
 			t.Fatal("foreign cancellation released pending wipe")
 		}
 	}
-	pending := len(run.Snapshot().Pending)
+	pending := run.Snapshot().Pending
 	send("player.respawned", map[string]any{"checkpointCancelled": true})
 	after := run.Snapshot()
 	for _, key := range []string{"phase", "scene", "sceneEpoch", "observationEpoch", "groups", "squads", "actors", "objects", "archonSupports", "pipeRoom", "pipeEncounters", "encounterInterrupted", "infiltrationInterrupted", "defenseInterrupted"} {
@@ -355,9 +363,10 @@ func earthMoonPendingWipeCancellation(t *testing.T, run *game.Instance, send fun
 			t.Fatalf("canceled wipe changed live %s: before=%v after=%v", key, before[key], after.State[key])
 		}
 	}
-	if after.State["interrupted"] != false || len(after.Pending) != pending {
-		t.Fatal("cancellation reset or re-emitted encounter", after.State)
+	if after.State["interrupted"] != false {
+		t.Fatal("cancellation left the encounter interrupted", after.State)
 	}
+	assertStrikeCheckpointEffectsAppend(t, pending, after.Pending, cancellationRefreshes...)
 }
 
 func earthMoonWarmindInfiltration(t *testing.T) *offlinePrimaryTrial {
@@ -465,15 +474,28 @@ func TestEarthMoonOlderHandlersCancelWithoutObservationRestart(t *testing.T) {
 			trial.pickup(serial, nil)
 		}
 		trial.send("strike.scene.ready", map[string]any{"id": "array"})
-		for _, name := range []string{"sq_fallen_controlentrance01", "sq_fallen_controlentrance_guards"} {
-			trial.send("strike.squad", map[string]any{"name": name, "authorityGeneration": 1,
-				"generation": 1, "quota": []int{2, 1}, "consumedByTemplate": []int{2, 1}})
+		trial.send("last-array.monitor", map[string]any{"name": "station", "count": 1,
+			"revision": trial.run.Snapshot().State["arrayMonitorRevision"]})
+		for _, group := range []struct {
+			name  string
+			quota []int
+		}{
+			{"sq_fallen_controlentrance01", []int{3, 2}},
+			{"sq_fallen_controlentrance_guards", []int{1, 1}},
+		} {
+			trial.send("strike.squad", map[string]any{"name": group.name, "authorityGeneration": 1,
+				"generation": 1, "quota": group.quota, "consumedByTemplate": group.quota})
 		}
 		trial.send("strike.interaction", map[string]any{"name": "terminal"})
-		if trial.run.Snapshot().State["phase"] != "defense" {
-			t.Fatal("owned terminal did not begin defense")
+		if state := trial.run.Snapshot().State; state["phase"] != "defense" || state["wave"] != float64(0) {
+			t.Fatal("owned terminal did not wait for the outdoor assault monitor", state)
 		}
-		earthMoonPendingWipeCancellation(t, trial.run, trial.send, nil)
+		trial.send("last-array.monitor", map[string]any{"name": "assault", "count": 1,
+			"revision": trial.run.Snapshot().State["arrayMonitorRevision"]})
+		if state := trial.run.Snapshot().State; state["phase"] != "defense" || state["wave"] != float64(1) {
+			t.Fatal("owned assault monitor did not begin defense wave one", state)
+		}
+		earthMoonPendingWipeCancellation(t, trial.run, trial.send, nil, "music-state")
 	})
 	t.Run("siege/vault", func(t *testing.T) {
 		run, send := siegeWarmindBossTrial(t)

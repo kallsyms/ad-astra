@@ -1,0 +1,108 @@
+from pathlib import Path
+import hashlib
+import json
+import sys
+
+root = Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/regicide')
+sys.path[:0] = [str(root / 'tools'), '/tmp/d1-story-av-seed-20261022/tools']
+import package_audio_bundle as bundle_tool
+
+def load(name):
+    return json.loads((root / name).read_text())
+
+def save(name, value):
+    (root / name).write_text(json.dumps(value, indent=2) + '\n')
+
+def identity(value):
+    return f'{int(value) & 0xffffffff:08x}'
+
+config = load('f11-config.json')
+descriptor = load('f11-descriptor.json')
+verified = load('f11-bank-verified.json')
+bank_path = root / 'mission-audio/banks' / (descriptor['bank_tag'] + '.bnk')
+assert hashlib.sha256(bank_path.read_bytes()).hexdigest() == verified['bank_sha256']
+events = verified['events_and_actions']
+objects = verified['music_objects']
+
+def event_actions(event):
+    return [dict(id=identity(field['value']), **events[identity(field['value'])])
+            for field in events[event]['fields'] if field['name'] == 'ulActionID']
+
+primary = event_actions(descriptor['primary_event'])
+secondary = event_actions(descriptor['secondary_event'])
+played = [identity(field['value']) for action in primary if action['type'] == 'CAkActionPlay'
+          for field in action['fields'] if field['name'] == 'idExt']
+assert len(played) == 1
+tree = next(row for row in verified['trees'] if row['object_id'] == played[0])
+
+def reachable(key, visited=None):
+    visited = set() if visited is None else visited
+    if key in visited:
+        return visited
+    visited.add(key)
+    for field in objects.get(key, {}).get('fields', []):
+        if field['name'] in ['ulChildID', 'SegmentID'] and int(field['value']):
+            reachable(identity(field['value']), visited)
+    return visited
+
+choices = []
+for parameter in config['parameters']:
+    for choice in parameter['choices']:
+        switch = next(index for index, row in enumerate(tree['game_syncs'])
+                      if row['group'] == choice['switch_group'] and row['type'] == 0)
+        paths = []
+        for original in tree['paths']:
+            if original['keys'][switch] != choice['switch_value']:
+                continue
+            keys = reachable(original['audio_node_id'])
+            media = sorted({identity(field['value']) for key in keys for field in objects.get(key, {}).get('fields', [])
+                            if field['name'] == 'sourceID'})
+            paths.append(dict(original, reachable_object_ids=sorted(keys),
+                unresolved_object_ids=sorted(keys - set(objects)),
+                references=[str(int(value, 16)) + '.wav' for value in media],
+                native_structure=[dict(id=key, type=objects[key]['type'],
+                    playlist_items=objects[key].get('playlist_items', []),
+                    clip_and_duration_fields=[field for field in objects[key]['fields']
+                        if field['name'] in ['fPlayAt', 'fBeginTrimOffset', 'fEndTrimOffset', 'fSrcDuration', 'fDuration']])
+                    for key in sorted(keys & set(objects))]))
+        assert paths, choice
+        choices.append(dict(choice, parameter_index=parameter['index'], paths=paths,
+            sets_active_state=bool(config['source_active_flags']['value'] & (1 << choice['index']))))
+save('f11-branch-media-map.json', dict(format_version=1, controller='a8d24bcb:11:47',
+    source_config=config, descriptor=descriptor, bank_sha256=verified['bank_sha256'],
+    primary_event_actions=primary, secondary_event_actions=secondary,
+    played_tree=tree['object_id'], game_syncs=tree['game_syncs'], choices=choices,
+    limits=['Direct verified config descriptor and matching bank hash qualify this join; no global same-Switch inference.',
+            'Native State556 producer, exact eligibility, playlist selection and audible activation remain unresolved.',
+            'Clip fields are native structure; waveform sample zero is not controller activation.',
+            'F11 controller publication remains ungraded by the generic F5 evaluator.']))
+
+bundle = load('mission-bundle-f5-qualified.json')
+payloads = bundle_tool.tag_index([root / 'mission-audio/tags'])
+bank_sources = {identity(field['value']) for node in objects.values() for field in node['fields']
+                if field['name'] == 'sourceID'}
+users = dict(key='a8d24bcb:11:47', registry='a8d24bcb', family=11, index=47, name='music', catalog='regicide',
+    descriptor=descriptor['resource'], event_id=descriptor['primary_event'], secondary_event_id=descriptor['secondary_event'],
+    media_event_role_unresolved=True, source_config_tag=config['config_tag'], source_config_sha256=config['config_sha256'])
+for tag in descriptor['media_tags']:
+    payload = bundle_tool.payload_info(tag, payloads, b'RIFX')
+    assert payload['reference'] in bank_sources
+    reference = str(int(payload['reference'], 16)) + '.wav'
+    wave = root / 'mission-audio/wav' / reference
+    bundle['references'].append(dict(reference=reference, sha256=bundle_tool.file_sha256(wave),
+        media_id=payload['reference'], media_tag=tag, media_tags=[tag], payload=payload, payloads=[payload],
+        decode_status='decoded', descriptors=[descriptor['resource']], event_ids=[descriptor['primary_event']],
+        controllers=[dict(users, media_tag=tag)], secondary_event_ids=[descriptor['secondary_event']],
+        media_event_role_unresolved=True,
+        provenance=[dict(relation='verified_F11_descriptor_stream_array', descriptor=descriptor['resource'], media_tag=tag)],
+        limits=['Verified bank sourceID membership, not native timing/State/playlist compatibility.']))
+bundle['references'] = bundle_tool.merge_verified_aliases(bundle['references'])
+bundle['controllers'].append(dict(users, source_config=config))
+bundle['descriptors'].append(dict(descriptor, bank=dict(sha256=verified['bank_sha256'], tag=descriptor['bank_tag'])))
+bundle['additional_input_sha256'] = {name: hashlib.sha256((root / name).read_bytes()).hexdigest()
+    for name in ['f11-config.json', 'f11-descriptor.json', 'f11-descriptor-integrity.json', 'f11-bank-verified.json']}
+bundle['limits'].append('F11 real source owner retained separately; no fake F5 binding or generic F11 acoustic grade.')
+save('mission-bundle-qualified.json', bundle)
+print('bundle_refs', len(bundle['references']), 'source_choices', len(choices), flush=True)
+for row in choices:
+    print(row['mask_bit'], sorted({reference for path in row['paths'] for reference in path['references']}), flush=True)

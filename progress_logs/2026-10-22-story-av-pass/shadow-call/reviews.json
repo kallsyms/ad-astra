@@ -1,0 +1,23 @@
+{
+  "format_version": 1,
+  "recordings": [
+    {"id":"oO9_nBe-f0o","url":"https://www.youtube.com/watch?v=oO9_nBe-f0o","uploader":"GameZone","upload_date":"2015-10-07","duration_seconds":212,"scope":"Solo Taken King quest, menus then bridge insertion through victory; exact platform/PS3 1.24 patch unproven.","coverage":"Complete mission in sparse10s samples plus40 dense frames and full PCM fingerprint scans at densities30/60. No continuous real-time watch/listen claim."},
+    {"id":"l-tl-z7CO3A","url":"https://www.youtube.com/watch?v=l-tl-z7CO3A","uploader":"Esoterickk (E)","upload_date":"2015-10-07","duration_seconds":1461,"scope":"Independent original quest chain; Shadow launch515s through inventory transition810s. Other missions outside the selected Shadow segment remain excluded.","coverage":"Selected complete Shadow mission in sparse10s samples plus44 dense frames; full recording PCM scanned30/60, with off-segment matches explicitly excluded."}
+  ],
+  "decisions": [
+    {"recording_id":"l-tl-z7CO3A","reference":"11999682.wav","peak_index":0,"status":"supported","reason":"28 coherent landmarks across7 half-second bins at776.0–781.7s versus shuffled-null7; visible qualified Wizard ending immediately precedes this. Source victory branch reaches the end-of-file clip580–598s. Identifies a music source in context, not an F11 activation time or exact server callback."},
+    {"recording_id":"oO9_nBe-f0o","reference":"11999682.wav","peak_index":0,"status":"unresolved","reason":"22 landmarks/11bins exceed null5, but repeated musical content spans several trims and permits competing offsets. Retain as ascent/music candidate; it cannot establish exact row2 activation."},
+    {"recording_id":"oO9_nBe-f0o","reference":"3343866.wav","peak_index":0,"status":"unresolved","reason":"22 landmarks/10bins versus null4 support shared musical material but repeated clip/playlist alternatives do not distinguish boots-on-ground versus middle row."},
+    {"recording_id":"l-tl-z7CO3A","reference":"17361571.wav","peak_index":0,"status":"unresolved","reason":"24 landmarks cluster in0.6s after selected Shadow coverage ends (815s). Possible native ending after scene exit versus reused/orbit/new-mission audio; excluded from Shadow trigger inference."}
+  ],
+  "events": [
+    {"id":"video-primary-insertion","recording_id":"oO9_nBe-f0o","interval_seconds":[6,18],"description":"Menu exit then Devil's Spire bridge and first Taken corridor. First visible gameplay is not exact server allocation."},
+    {"id":"video-primary-ascent","recording_id":"oO9_nBe-f0o","interval_seconds":[18,142],"description":"Taken thralls/Wizards, snow stairways and final lift; route bypasses surviving enemies. Ascent kills are optional, with no new all-clear gate."},
+    {"id":"video-primary-chest","recording_id":"oO9_nBe-f0o","interval_seconds":[144,156],"description":"Upper chamber chest interaction precedes the three yellow-bar Wizards."},
+    {"id":"video-primary-terminal","recording_id":"oO9_nBe-f0o","interval_seconds":[180,190],"description":"Final Wizard terminal then Core/mission-complete presentation. Faster attempt ends well before four minutes."},
+    {"id":"video-secondary-insertion","recording_id":"l-tl-z7CO3A","interval_seconds":[572,590],"description":"Fresh bridge insertion, Darkness Zone and first Taken corridor. HUD begins below4:00 because playback/readiness already elapsed."},
+    {"id":"video-secondary-ascent","recording_id":"l-tl-z7CO3A","interval_seconds":[590,738],"description":"Same vertically ordered corridors/snow/stairs/lift, with different combat pace. Native Wizard abilities and hidden enemies prevent exact global quota census."},
+    {"id":"video-secondary-chest","recording_id":"l-tl-z7CO3A","interval_seconds":[740,750],"description":"Upper chest use then named major Wizards; no elapsed-race trigger substitutes for this earned use."},
+    {"id":"video-secondary-terminal","recording_id":"l-tl-z7CO3A","interval_seconds":[770,782],"description":"Last Wizard and mission-complete banner align with source victory-tail fingerprint."}
+  ]
+}

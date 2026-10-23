@@ -1,0 +1,2264 @@
+{
+  "format_version": 2,
+  "bank_sha256": "6ad215f1ae9c62b9b605aa70be75af8f67dbd72f6f70a9688dfd973c5dc4981f",
+  "bank_version": 89,
+  "byte_order": "big",
+  "xml_sha256": "cb751c85533a1ded6e9658c2f400d6108ba63c78bc98acd011b21d9fee9b6fb2",
+  "hirc_object_count": 8,
+  "trees": [
+    {
+      "offset": 682,
+      "size": 12,
+      "depth": 0,
+      "nodes": [
+        {
+          "index": 0,
+          "offset": 682,
+          "key": "00000000",
+          "weight": 50,
+          "probability": 100,
+          "audio_node_id": "00010000"
+        }
+      ],
+      "paths": [
+        {
+          "keys": [],
+          "audio_node_id": "00010000",
+          "leaf_index": 0
+        }
+      ],
+      "object_id": "042ee49e",
+      "game_syncs": [],
+      "unresolved_audio_ids": [
+        "00010000"
+      ],
+      "transition_rules": [
+        [
+          {
+            "offset": "610",
+            "type": "u32",
+            "name": "uNumSrc",
+            "value": "1"
+          },
+          {
+            "offset": "614",
+            "type": "tid",
+            "name": "srcID",
+            "value": "-1"
+          },
+          {
+            "offset": "618",
+            "type": "u32",
+            "name": "uNumDst",
+            "value": "1"
+          },
+          {
+            "offset": "622",
+            "type": "tid",
+            "name": "dstID",
+            "value": "-1"
+          },
+          {
+            "offset": "626",
+            "type": "s32",
+            "name": "transitionTime",
+            "value": "0"
+          },
+          {
+            "offset": "630",
+            "type": "u32",
+            "name": "eFadeCurve",
+            "value": "4",
+            "valuefmt": "0x04 [Linear]"
+          },
+          {
+            "offset": "634",
+            "type": "s32",
+            "name": "iFadeOffset",
+            "value": "0"
+          },
+          {
+            "offset": "638",
+            "type": "u32",
+            "name": "eSyncType",
+            "value": "7",
+            "valuefmt": "0x07 [ExitMarker]"
+          },
+          {
+            "offset": "642",
+            "type": "u32",
+            "name": "uCueFilterHash",
+            "value": "0"
+          },
+          {
+            "offset": "646",
+            "type": "u8",
+            "name": "bPlayPostExit",
+            "value": "255",
+            "valuefmt": "0xFF"
+          },
+          {
+            "offset": "647",
+            "type": "s32",
+            "name": "transitionTime",
+            "value": "0"
+          },
+          {
+            "offset": "651",
+            "type": "u32",
+            "name": "eFadeCurve",
+            "value": "4",
+            "valuefmt": "0x04 [Linear]"
+          },
+          {
+            "offset": "655",
+            "type": "s32",
+            "name": "iFadeOffset",
+            "value": "0"
+          },
+          {
+            "offset": "659",
+            "type": "u32",
+            "name": "uCueFilterHash",
+            "value": "0"
+          },
+          {
+            "offset": "663",
+            "type": "tid",
+            "name": "uJumpToID",
+            "value": "0"
+          },
+          {
+            "offset": "667",
+            "type": "u16",
+            "name": "eEntryType",
+            "value": "0",
+            "valuefmt": "0x00 [EntryMarker]"
+          },
+          {
+            "offset": "669",
+            "type": "u8",
+            "name": "bPlayPreEntry",
+            "value": "255",
+            "valuefmt": "0xFF"
+          },
+          {
+            "offset": "670",
+            "type": "u8",
+            "name": "bDestMatchSourceCueName",
+            "value": "0",
+            "valuefmt": "0x00"
+          },
+          {
+            "offset": "671",
+            "type": "u8",
+            "name": "AllocTransObjectFlag",
+            "value": "0",
+            "valuefmt": "0x00"
+          }
+        ]
+      ]
+    }
+  ],
+  "music_objects": {
+    "038a6c31": {
+      "type": "CAkMusicTrack",
+      "fields": [
+        {
+          "offset": "44",
+          "type": "u8",
+          "name": "eHircType",
+          "value": "11",
+          "valuefmt": "0x0B [Music Track]"
+        },
+        {
+          "offset": "45",
+          "type": "u32",
+          "name": "dwSectionSize",
+          "value": "127",
+          "valuefmt": "0x7F"
+        },
+        {
+          "offset": "49",
+          "type": "sid",
+          "name": "ulID",
+          "value": "59403313"
+        },
+        {
+          "offset": "53",
+          "type": "u32",
+          "name": "numSources",
+          "value": "1"
+        },
+        {
+          "offset": "57",
+          "type": "u32",
+          "name": "ulPluginID",
+          "value": "262145",
+          "valuefmt": "0x00040001 [VORBIS]"
+        },
+        {
+          "type": "u16",
+          "name": "type",
+          "value": "1",
+          "valuefmt": "0x01 [Codec]"
+        },
+        {
+          "type": "u16",
+          "name": "company",
+          "value": "0",
+          "valuefmt": "0x00 [Audiokinetic]"
+        },
+        {
+          "offset": "61",
+          "type": "u32",
+          "name": "StreamType",
+          "value": "1",
+          "valuefmt": "0x01 [Streaming]"
+        },
+        {
+          "offset": "65",
+          "type": "tid",
+          "name": "sourceID",
+          "value": "81421809"
+        },
+        {
+          "offset": "69",
+          "type": "tid",
+          "name": "uFileID",
+          "value": "81421809"
+        },
+        {
+          "offset": "73",
+          "type": "u32",
+          "name": "uInMemoryMediaSize",
+          "value": "21625",
+          "valuefmt": "0x5479"
+        },
+        {
+          "offset": "77",
+          "type": "u8",
+          "name": "uSourceBits",
+          "value": "4",
+          "valuefmt": "0x04"
+        },
+        {
+          "type": "bit0",
+          "name": "bIsLanguageSpecific",
+          "value": "0"
+        },
+        {
+          "type": "bit1",
+          "name": "bHasSource",
+          "value": "0"
+        },
+        {
+          "type": "bit2",
+          "name": "bExternallySupplied",
+          "value": "1"
+        },
+        {
+          "offset": "78",
+          "type": "u32",
+          "name": "numPlaylistItem",
+          "value": "1"
+        },
+        {
+          "offset": "82",
+          "type": "u32",
+          "name": "trackID",
+          "value": "0"
+        },
+        {
+          "offset": "86",
+          "type": "tid",
+          "name": "sourceID",
+          "value": "81421809"
+        },
+        {
+          "offset": "90",
+          "type": "d64",
+          "name": "fPlayAt",
+          "value": "0.0"
+        },
+        {
+          "offset": "98",
+          "type": "d64",
+          "name": "fBeginTrimOffset",
+          "value": "0.0"
+        },
+        {
+          "offset": "106",
+          "type": "d64",
+          "name": "fEndTrimOffset",
+          "value": "0.0"
+        },
+        {
+          "offset": "114",
+          "type": "d64",
+          "name": "fSrcDuration",
+          "value": "80000.0"
+        },
+        {
+          "offset": "122",
+          "type": "u32",
+          "name": "numSubTrack",
+          "value": "1"
+        },
+        {
+          "offset": "126",
+          "type": "u32",
+          "name": "numClipAutomationItem",
+          "value": "0"
+        },
+        {
+          "offset": "130",
+          "type": "u8",
+          "name": "bIsOverrideParentFX",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "131",
+          "type": "u8",
+          "name": "uNumFx",
+          "value": "0"
+        },
+        {
+          "offset": "132",
+          "type": "tid",
+          "name": "OverrideBusId",
+          "value": "0"
+        },
+        {
+          "offset": "136",
+          "type": "tid",
+          "name": "DirectParentID",
+          "value": "936349331"
+        },
+        {
+          "offset": "140",
+          "type": "u8",
+          "name": "bPriorityOverrideParent",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "141",
+          "type": "u8",
+          "name": "bPriorityApplyDistFactor",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "142",
+          "type": "u8",
+          "name": "cProps",
+          "value": "0"
+        },
+        {
+          "offset": "143",
+          "type": "u8",
+          "name": "cProps",
+          "value": "0"
+        },
+        {
+          "offset": "144",
+          "type": "u8",
+          "name": "uByVector",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "type": "bit0",
+          "name": "bPositioningInfoOverrideParent",
+          "value": "0"
+        },
+        {
+          "type": "bit1",
+          "name": "bHasListenerRelativeRouting",
+          "value": "0"
+        },
+        {
+          "offset": "145",
+          "type": "u8",
+          "name": "bOverrideGameAuxSends",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "146",
+          "type": "u8",
+          "name": "bUseGameAuxSends",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "147",
+          "type": "u8",
+          "name": "bOverrideUserAuxSends",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "148",
+          "type": "u8",
+          "name": "bHasAux",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "149",
+          "type": "u8",
+          "name": "eVirtualQueueBehavior",
+          "value": "1",
+          "valuefmt": "0x01 [FromElapsedTime]"
+        },
+        {
+          "offset": "150",
+          "type": "u8",
+          "name": "bKillNewest",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "151",
+          "type": "u8",
+          "name": "bUseVirtualBehavior",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "152",
+          "type": "u16",
+          "name": "u16MaxNumInstance",
+          "value": "0"
+        },
+        {
+          "offset": "154",
+          "type": "u8",
+          "name": "bIsGlobalLimit",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "155",
+          "type": "u8",
+          "name": "eBelowThresholdBehavior",
+          "value": "0",
+          "valuefmt": "0x00 [ContinueToPlay]"
+        },
+        {
+          "offset": "156",
+          "type": "u8",
+          "name": "bIsMaxNumInstOverrideParent",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "157",
+          "type": "u8",
+          "name": "bIsVVoicesOptOverrideParent",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "158",
+          "type": "u8",
+          "name": "bOverrideHdrEnvelope",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "159",
+          "type": "u8",
+          "name": "bOverrideAnalysis",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "160",
+          "type": "u8",
+          "name": "bNormalizeLoudness",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "161",
+          "type": "u8",
+          "name": "bEnableEnvelope",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "162",
+          "type": "u32",
+          "name": "ulNumStateGroups",
+          "value": "0"
+        },
+        {
+          "offset": "166",
+          "type": "u16",
+          "name": "ulNumRTPC",
+          "value": "0"
+        },
+        {
+          "offset": "168",
+          "type": "u32",
+          "name": "eRSType",
+          "value": "0",
+          "valuefmt": "0x00 [Normal]"
+        },
+        {
+          "offset": "172",
+          "type": "s32",
+          "name": "iLookAheadTime",
+          "value": "100"
+        }
+      ]
+    },
+    "37cf8e93": {
+      "type": "CAkMusicSegment",
+      "fields": [
+        {
+          "offset": "176",
+          "type": "u8",
+          "name": "eHircType",
+          "value": "10",
+          "valuefmt": "0x0A [Music Segment]"
+        },
+        {
+          "offset": "177",
+          "type": "u32",
+          "name": "dwSectionSize",
+          "value": "121",
+          "valuefmt": "0x79"
+        },
+        {
+          "offset": "181",
+          "type": "sid",
+          "name": "ulID",
+          "value": "936349331"
+        },
+        {
+          "offset": "185",
+          "type": "u8",
+          "name": "bIsOverrideParentFX",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "186",
+          "type": "u8",
+          "name": "uNumFx",
+          "value": "0"
+        },
+        {
+          "offset": "187",
+          "type": "tid",
+          "name": "OverrideBusId",
+          "value": "0"
+        },
+        {
+          "offset": "191",
+          "type": "tid",
+          "name": "DirectParentID",
+          "value": "216598846"
+        },
+        {
+          "offset": "195",
+          "type": "u8",
+          "name": "bPriorityOverrideParent",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "196",
+          "type": "u8",
+          "name": "bPriorityApplyDistFactor",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "197",
+          "type": "u8",
+          "name": "cProps",
+          "value": "0"
+        },
+        {
+          "offset": "198",
+          "type": "u8",
+          "name": "cProps",
+          "value": "0"
+        },
+        {
+          "offset": "199",
+          "type": "u8",
+          "name": "uByVector",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "type": "bit0",
+          "name": "bPositioningInfoOverrideParent",
+          "value": "0"
+        },
+        {
+          "type": "bit1",
+          "name": "bHasListenerRelativeRouting",
+          "value": "0"
+        },
+        {
+          "offset": "200",
+          "type": "u8",
+          "name": "bOverrideGameAuxSends",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "201",
+          "type": "u8",
+          "name": "bUseGameAuxSends",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "202",
+          "type": "u8",
+          "name": "bOverrideUserAuxSends",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "203",
+          "type": "u8",
+          "name": "bHasAux",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "204",
+          "type": "u8",
+          "name": "eVirtualQueueBehavior",
+          "value": "1",
+          "valuefmt": "0x01 [FromElapsedTime]"
+        },
+        {
+          "offset": "205",
+          "type": "u8",
+          "name": "bKillNewest",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "206",
+          "type": "u8",
+          "name": "bUseVirtualBehavior",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "207",
+          "type": "u16",
+          "name": "u16MaxNumInstance",
+          "value": "0"
+        },
+        {
+          "offset": "209",
+          "type": "u8",
+          "name": "bIsGlobalLimit",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "210",
+          "type": "u8",
+          "name": "eBelowThresholdBehavior",
+          "value": "0",
+          "valuefmt": "0x00 [ContinueToPlay]"
+        },
+        {
+          "offset": "211",
+          "type": "u8",
+          "name": "bIsMaxNumInstOverrideParent",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "212",
+          "type": "u8",
+          "name": "bIsVVoicesOptOverrideParent",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "213",
+          "type": "u8",
+          "name": "bOverrideHdrEnvelope",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "214",
+          "type": "u8",
+          "name": "bOverrideAnalysis",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "215",
+          "type": "u8",
+          "name": "bNormalizeLoudness",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "216",
+          "type": "u8",
+          "name": "bEnableEnvelope",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "217",
+          "type": "u32",
+          "name": "ulNumStateGroups",
+          "value": "0"
+        },
+        {
+          "offset": "221",
+          "type": "u16",
+          "name": "ulNumRTPC",
+          "value": "0"
+        },
+        {
+          "offset": "223",
+          "type": "u32",
+          "name": "ulNumChilds",
+          "value": "1"
+        },
+        {
+          "offset": "227",
+          "type": "tid",
+          "name": "ulChildID",
+          "value": "59403313"
+        },
+        {
+          "offset": "231",
+          "type": "d64",
+          "name": "fGridPeriod",
+          "value": "1000.0"
+        },
+        {
+          "offset": "239",
+          "type": "d64",
+          "name": "fGridOffset",
+          "value": "0.0"
+        },
+        {
+          "offset": "247",
+          "type": "f32",
+          "name": "fTempo",
+          "value": "120.0"
+        },
+        {
+          "offset": "251",
+          "type": "u8",
+          "name": "uTimeSigNumBeatsBar",
+          "value": "4"
+        },
+        {
+          "offset": "252",
+          "type": "u8",
+          "name": "uTimeSigBeatValue",
+          "value": "4"
+        },
+        {
+          "offset": "253",
+          "type": "u8",
+          "name": "bMeterInfoFlag",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "254",
+          "type": "u32",
+          "name": "NumStingers",
+          "value": "0"
+        },
+        {
+          "offset": "258",
+          "type": "d64",
+          "name": "fDuration",
+          "value": "80000.0"
+        },
+        {
+          "offset": "266",
+          "type": "u32",
+          "name": "ulNumMarkers",
+          "value": "2"
+        },
+        {
+          "offset": "270",
+          "type": "tid",
+          "name": "id",
+          "value": "43573010"
+        },
+        {
+          "offset": "274",
+          "type": "d64",
+          "name": "fPosition",
+          "value": "0.0"
+        },
+        {
+          "offset": "282",
+          "type": "u32",
+          "name": "uStringSize",
+          "value": "0"
+        },
+        {
+          "offset": "286",
+          "type": "tid",
+          "name": "id",
+          "value": "1539036744"
+        },
+        {
+          "offset": "290",
+          "type": "d64",
+          "name": "fPosition",
+          "value": "80000.0"
+        },
+        {
+          "offset": "298",
+          "type": "u32",
+          "name": "uStringSize",
+          "value": "0"
+        }
+      ]
+    },
+    "0ce9093e": {
+      "type": "CAkMusicRanSeqCntr",
+      "fields": [
+        {
+          "offset": "302",
+          "type": "u8",
+          "name": "eHircType",
+          "value": "13",
+          "valuefmt": "0x0D [Music Random/Sequence]"
+        },
+        {
+          "offset": "303",
+          "type": "u32",
+          "name": "dwSectionSize",
+          "value": "199",
+          "valuefmt": "0xC7"
+        },
+        {
+          "offset": "307",
+          "type": "sid",
+          "name": "ulID",
+          "value": "216598846"
+        },
+        {
+          "offset": "311",
+          "type": "u8",
+          "name": "bIsOverrideParentFX",
+          "value": "1",
+          "valuefmt": "0x01"
+        },
+        {
+          "offset": "312",
+          "type": "u8",
+          "name": "uNumFx",
+          "value": "0"
+        },
+        {
+          "offset": "313",
+          "type": "tid",
+          "name": "OverrideBusId",
+          "value": "0"
+        },
+        {
+          "offset": "317",
+          "type": "tid",
+          "name": "DirectParentID",
+          "value": "70182046"
+        },
+        {
+          "offset": "321",
+          "type": "u8",
+          "name": "bPriorityOverrideParent",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "322",
+          "type": "u8",
+          "name": "bPriorityApplyDistFactor",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "323",
+          "type": "u8",
+          "name": "cProps",
+          "value": "0"
+        },
+        {
+          "offset": "324",
+          "type": "u8",
+          "name": "cProps",
+          "value": "0"
+        },
+        {
+          "offset": "325",
+          "type": "u8",
+          "name": "uByVector",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "type": "bit0",
+          "name": "bPositioningInfoOverrideParent",
+          "value": "0"
+        },
+        {
+          "type": "bit1",
+          "name": "bHasListenerRelativeRouting",
+          "value": "0"
+        },
+        {
+          "offset": "326",
+          "type": "u8",
+          "name": "bOverrideGameAuxSends",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "327",
+          "type": "u8",
+          "name": "bUseGameAuxSends",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "328",
+          "type": "u8",
+          "name": "bOverrideUserAuxSends",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "329",
+          "type": "u8",
+          "name": "bHasAux",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "330",
+          "type": "u8",
+          "name": "eVirtualQueueBehavior",
+          "value": "1",
+          "valuefmt": "0x01 [FromElapsedTime]"
+        },
+        {
+          "offset": "331",
+          "type": "u8",
+          "name": "bKillNewest",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "332",
+          "type": "u8",
+          "name": "bUseVirtualBehavior",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "333",
+          "type": "u16",
+          "name": "u16MaxNumInstance",
+          "value": "0"
+        },
+        {
+          "offset": "335",
+          "type": "u8",
+          "name": "bIsGlobalLimit",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "336",
+          "type": "u8",
+          "name": "eBelowThresholdBehavior",
+          "value": "0",
+          "valuefmt": "0x00 [ContinueToPlay]"
+        },
+        {
+          "offset": "337",
+          "type": "u8",
+          "name": "bIsMaxNumInstOverrideParent",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "338",
+          "type": "u8",
+          "name": "bIsVVoicesOptOverrideParent",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "339",
+          "type": "u8",
+          "name": "bOverrideHdrEnvelope",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "340",
+          "type": "u8",
+          "name": "bOverrideAnalysis",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "341",
+          "type": "u8",
+          "name": "bNormalizeLoudness",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "342",
+          "type": "u8",
+          "name": "bEnableEnvelope",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "343",
+          "type": "u32",
+          "name": "ulNumStateGroups",
+          "value": "0"
+        },
+        {
+          "offset": "347",
+          "type": "u16",
+          "name": "ulNumRTPC",
+          "value": "0"
+        },
+        {
+          "offset": "349",
+          "type": "u32",
+          "name": "ulNumChilds",
+          "value": "1"
+        },
+        {
+          "offset": "353",
+          "type": "tid",
+          "name": "ulChildID",
+          "value": "936349331"
+        },
+        {
+          "offset": "357",
+          "type": "d64",
+          "name": "fGridPeriod",
+          "value": "1000.0"
+        },
+        {
+          "offset": "365",
+          "type": "d64",
+          "name": "fGridOffset",
+          "value": "0.0"
+        },
+        {
+          "offset": "373",
+          "type": "f32",
+          "name": "fTempo",
+          "value": "120.0"
+        },
+        {
+          "offset": "377",
+          "type": "u8",
+          "name": "uTimeSigNumBeatsBar",
+          "value": "4"
+        },
+        {
+          "offset": "378",
+          "type": "u8",
+          "name": "uTimeSigBeatValue",
+          "value": "4"
+        },
+        {
+          "offset": "379",
+          "type": "u8",
+          "name": "bMeterInfoFlag",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "380",
+          "type": "u32",
+          "name": "NumStingers",
+          "value": "0"
+        },
+        {
+          "offset": "384",
+          "type": "u32",
+          "name": "numRules",
+          "value": "1"
+        },
+        {
+          "offset": "388",
+          "type": "u32",
+          "name": "uNumSrc",
+          "value": "1"
+        },
+        {
+          "offset": "392",
+          "type": "tid",
+          "name": "srcID",
+          "value": "-1"
+        },
+        {
+          "offset": "396",
+          "type": "u32",
+          "name": "uNumDst",
+          "value": "1"
+        },
+        {
+          "offset": "400",
+          "type": "tid",
+          "name": "dstID",
+          "value": "-1"
+        },
+        {
+          "offset": "404",
+          "type": "s32",
+          "name": "transitionTime",
+          "value": "0"
+        },
+        {
+          "offset": "408",
+          "type": "u32",
+          "name": "eFadeCurve",
+          "value": "4",
+          "valuefmt": "0x04 [Linear]"
+        },
+        {
+          "offset": "412",
+          "type": "s32",
+          "name": "iFadeOffset",
+          "value": "0"
+        },
+        {
+          "offset": "416",
+          "type": "u32",
+          "name": "eSyncType",
+          "value": "7",
+          "valuefmt": "0x07 [ExitMarker]"
+        },
+        {
+          "offset": "420",
+          "type": "u32",
+          "name": "uCueFilterHash",
+          "value": "0"
+        },
+        {
+          "offset": "424",
+          "type": "u8",
+          "name": "bPlayPostExit",
+          "value": "255",
+          "valuefmt": "0xFF"
+        },
+        {
+          "offset": "425",
+          "type": "s32",
+          "name": "transitionTime",
+          "value": "0"
+        },
+        {
+          "offset": "429",
+          "type": "u32",
+          "name": "eFadeCurve",
+          "value": "4",
+          "valuefmt": "0x04 [Linear]"
+        },
+        {
+          "offset": "433",
+          "type": "s32",
+          "name": "iFadeOffset",
+          "value": "0"
+        },
+        {
+          "offset": "437",
+          "type": "u32",
+          "name": "uCueFilterHash",
+          "value": "0"
+        },
+        {
+          "offset": "441",
+          "type": "tid",
+          "name": "uJumpToID",
+          "value": "0"
+        },
+        {
+          "offset": "445",
+          "type": "u16",
+          "name": "eEntryType",
+          "value": "0",
+          "valuefmt": "0x00 [EntryMarker]"
+        },
+        {
+          "offset": "447",
+          "type": "u8",
+          "name": "bPlayPreEntry",
+          "value": "255",
+          "valuefmt": "0xFF"
+        },
+        {
+          "offset": "448",
+          "type": "u8",
+          "name": "bDestMatchSourceCueName",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "449",
+          "type": "u8",
+          "name": "AllocTransObjectFlag",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "450",
+          "type": "u32",
+          "name": "numPlaylistItems",
+          "value": "2"
+        },
+        {
+          "offset": "454",
+          "type": "tid",
+          "name": "SegmentID",
+          "value": "0"
+        },
+        {
+          "offset": "458",
+          "type": "sid",
+          "name": "playlistItemID",
+          "value": "394966557"
+        },
+        {
+          "offset": "462",
+          "type": "u32",
+          "name": "NumChildren",
+          "value": "1"
+        },
+        {
+          "offset": "466",
+          "type": "u32",
+          "name": "eRSType",
+          "value": "3",
+          "valuefmt": "0x03 [StepRandom]"
+        },
+        {
+          "offset": "470",
+          "type": "s16",
+          "name": "Loop",
+          "value": "1"
+        },
+        {
+          "offset": "472",
+          "type": "u32",
+          "name": "Weight",
+          "value": "50000"
+        },
+        {
+          "offset": "476",
+          "type": "u16",
+          "name": "wAvoidRepeatCount",
+          "value": "1"
+        },
+        {
+          "offset": "478",
+          "type": "u8",
+          "name": "bIsUsingWeight",
+          "value": "1",
+          "valuefmt": "0x01"
+        },
+        {
+          "offset": "479",
+          "type": "u8",
+          "name": "bIsShuffle",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "480",
+          "type": "tid",
+          "name": "SegmentID",
+          "value": "936349331"
+        },
+        {
+          "offset": "484",
+          "type": "sid",
+          "name": "playlistItemID",
+          "value": "486135118"
+        },
+        {
+          "offset": "488",
+          "type": "u32",
+          "name": "NumChildren",
+          "value": "0"
+        },
+        {
+          "offset": "492",
+          "type": "u32",
+          "name": "eRSType",
+          "value": "-1",
+          "valuefmt": "-1 [None]"
+        },
+        {
+          "offset": "496",
+          "type": "s16",
+          "name": "Loop",
+          "value": "1"
+        },
+        {
+          "offset": "498",
+          "type": "u32",
+          "name": "Weight",
+          "value": "50000"
+        },
+        {
+          "offset": "502",
+          "type": "u16",
+          "name": "wAvoidRepeatCount",
+          "value": "0"
+        },
+        {
+          "offset": "504",
+          "type": "u8",
+          "name": "bIsUsingWeight",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "505",
+          "type": "u8",
+          "name": "bIsShuffle",
+          "value": "0",
+          "valuefmt": "0x00"
+        }
+      ],
+      "playlist_items": [
+        [
+          {
+            "offset": "454",
+            "type": "tid",
+            "name": "SegmentID",
+            "value": "0"
+          },
+          {
+            "offset": "458",
+            "type": "sid",
+            "name": "playlistItemID",
+            "value": "394966557"
+          },
+          {
+            "offset": "462",
+            "type": "u32",
+            "name": "NumChildren",
+            "value": "1"
+          },
+          {
+            "offset": "466",
+            "type": "u32",
+            "name": "eRSType",
+            "value": "3",
+            "valuefmt": "0x03 [StepRandom]"
+          },
+          {
+            "offset": "470",
+            "type": "s16",
+            "name": "Loop",
+            "value": "1"
+          },
+          {
+            "offset": "472",
+            "type": "u32",
+            "name": "Weight",
+            "value": "50000"
+          },
+          {
+            "offset": "476",
+            "type": "u16",
+            "name": "wAvoidRepeatCount",
+            "value": "1"
+          },
+          {
+            "offset": "478",
+            "type": "u8",
+            "name": "bIsUsingWeight",
+            "value": "1",
+            "valuefmt": "0x01"
+          },
+          {
+            "offset": "479",
+            "type": "u8",
+            "name": "bIsShuffle",
+            "value": "0",
+            "valuefmt": "0x00"
+          }
+        ],
+        [
+          {
+            "offset": "480",
+            "type": "tid",
+            "name": "SegmentID",
+            "value": "936349331"
+          },
+          {
+            "offset": "484",
+            "type": "sid",
+            "name": "playlistItemID",
+            "value": "486135118"
+          },
+          {
+            "offset": "488",
+            "type": "u32",
+            "name": "NumChildren",
+            "value": "0"
+          },
+          {
+            "offset": "492",
+            "type": "u32",
+            "name": "eRSType",
+            "value": "-1",
+            "valuefmt": "-1 [None]"
+          },
+          {
+            "offset": "496",
+            "type": "s16",
+            "name": "Loop",
+            "value": "1"
+          },
+          {
+            "offset": "498",
+            "type": "u32",
+            "name": "Weight",
+            "value": "50000"
+          },
+          {
+            "offset": "502",
+            "type": "u16",
+            "name": "wAvoidRepeatCount",
+            "value": "0"
+          },
+          {
+            "offset": "504",
+            "type": "u8",
+            "name": "bIsUsingWeight",
+            "value": "0",
+            "valuefmt": "0x00"
+          },
+          {
+            "offset": "505",
+            "type": "u8",
+            "name": "bIsShuffle",
+            "value": "0",
+            "valuefmt": "0x00"
+          }
+        ]
+      ]
+    },
+    "042ee49e": {
+      "type": "CAkMusicSwitchCntr",
+      "fields": [
+        {
+          "offset": "506",
+          "type": "u8",
+          "name": "eHircType",
+          "value": "12",
+          "valuefmt": "0x0C [Music Switch]"
+        },
+        {
+          "offset": "507",
+          "type": "u32",
+          "name": "dwSectionSize",
+          "value": "183",
+          "valuefmt": "0xB7"
+        },
+        {
+          "offset": "511",
+          "type": "sid",
+          "name": "ulID",
+          "value": "70182046"
+        },
+        {
+          "offset": "515",
+          "type": "u8",
+          "name": "bIsOverrideParentFX",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "516",
+          "type": "u8",
+          "name": "uNumFx",
+          "value": "0"
+        },
+        {
+          "offset": "517",
+          "type": "tid",
+          "name": "OverrideBusId",
+          "value": "1564565979"
+        },
+        {
+          "offset": "521",
+          "type": "tid",
+          "name": "DirectParentID",
+          "value": "0"
+        },
+        {
+          "offset": "525",
+          "type": "u8",
+          "name": "bPriorityOverrideParent",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "526",
+          "type": "u8",
+          "name": "bPriorityApplyDistFactor",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "527",
+          "type": "u8",
+          "name": "cProps",
+          "value": "3"
+        },
+        {
+          "offset": "528",
+          "type": "u8",
+          "name": "pID",
+          "value": "0",
+          "valuefmt": "0x00 [Volume]"
+        },
+        {
+          "offset": "531",
+          "type": "uni",
+          "name": "pValue",
+          "value": "-8.0"
+        },
+        {
+          "offset": "529",
+          "type": "u8",
+          "name": "pID",
+          "value": "5",
+          "valuefmt": "0x05 [Priority]"
+        },
+        {
+          "offset": "535",
+          "type": "uni",
+          "name": "pValue",
+          "value": "91.0"
+        },
+        {
+          "offset": "530",
+          "type": "u8",
+          "name": "pID",
+          "value": "12",
+          "valuefmt": "0x0C [PAN_FR]"
+        },
+        {
+          "offset": "539",
+          "type": "uni",
+          "name": "pValue",
+          "value": "50.0"
+        },
+        {
+          "offset": "543",
+          "type": "u8",
+          "name": "cProps",
+          "value": "0"
+        },
+        {
+          "offset": "544",
+          "type": "u8",
+          "name": "uByVector",
+          "value": "1",
+          "valuefmt": "0x01"
+        },
+        {
+          "type": "bit0",
+          "name": "bPositioningInfoOverrideParent",
+          "value": "1"
+        },
+        {
+          "type": "bit1",
+          "name": "bHasListenerRelativeRouting",
+          "value": "0"
+        },
+        {
+          "offset": "545",
+          "type": "u8",
+          "name": "cbIs2DPositioningAvailable",
+          "value": "1",
+          "valuefmt": "0x01"
+        },
+        {
+          "offset": "546",
+          "type": "u8",
+          "name": "cbIs3DPositioningAvailable",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "547",
+          "type": "u8",
+          "name": "bPositioningEnablePanner",
+          "value": "1",
+          "valuefmt": "0x01"
+        },
+        {
+          "offset": "548",
+          "type": "u8",
+          "name": "bOverrideGameAuxSends",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "549",
+          "type": "u8",
+          "name": "bUseGameAuxSends",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "550",
+          "type": "u8",
+          "name": "bOverrideUserAuxSends",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "551",
+          "type": "u8",
+          "name": "bHasAux",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "552",
+          "type": "u8",
+          "name": "eVirtualQueueBehavior",
+          "value": "1",
+          "valuefmt": "0x01 [FromElapsedTime]"
+        },
+        {
+          "offset": "553",
+          "type": "u8",
+          "name": "bKillNewest",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "554",
+          "type": "u8",
+          "name": "bUseVirtualBehavior",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "555",
+          "type": "u16",
+          "name": "u16MaxNumInstance",
+          "value": "0"
+        },
+        {
+          "offset": "557",
+          "type": "u8",
+          "name": "bIsGlobalLimit",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "558",
+          "type": "u8",
+          "name": "eBelowThresholdBehavior",
+          "value": "0",
+          "valuefmt": "0x00 [ContinueToPlay]"
+        },
+        {
+          "offset": "559",
+          "type": "u8",
+          "name": "bIsMaxNumInstOverrideParent",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "560",
+          "type": "u8",
+          "name": "bIsVVoicesOptOverrideParent",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "561",
+          "type": "u8",
+          "name": "bOverrideHdrEnvelope",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "562",
+          "type": "u8",
+          "name": "bOverrideAnalysis",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "563",
+          "type": "u8",
+          "name": "bNormalizeLoudness",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "564",
+          "type": "u8",
+          "name": "bEnableEnvelope",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "565",
+          "type": "u32",
+          "name": "ulNumStateGroups",
+          "value": "0"
+        },
+        {
+          "offset": "569",
+          "type": "u16",
+          "name": "ulNumRTPC",
+          "value": "0"
+        },
+        {
+          "offset": "571",
+          "type": "u32",
+          "name": "ulNumChilds",
+          "value": "1"
+        },
+        {
+          "offset": "575",
+          "type": "tid",
+          "name": "ulChildID",
+          "value": "216598846"
+        },
+        {
+          "offset": "579",
+          "type": "d64",
+          "name": "fGridPeriod",
+          "value": "8000.0"
+        },
+        {
+          "offset": "587",
+          "type": "d64",
+          "name": "fGridOffset",
+          "value": "0.0"
+        },
+        {
+          "offset": "595",
+          "type": "f32",
+          "name": "fTempo",
+          "value": "120.0"
+        },
+        {
+          "offset": "599",
+          "type": "u8",
+          "name": "uTimeSigNumBeatsBar",
+          "value": "4"
+        },
+        {
+          "offset": "600",
+          "type": "u8",
+          "name": "uTimeSigBeatValue",
+          "value": "4"
+        },
+        {
+          "offset": "601",
+          "type": "u8",
+          "name": "bMeterInfoFlag",
+          "value": "1",
+          "valuefmt": "0x01"
+        },
+        {
+          "offset": "602",
+          "type": "u32",
+          "name": "NumStingers",
+          "value": "0"
+        },
+        {
+          "offset": "606",
+          "type": "u32",
+          "name": "numRules",
+          "value": "1"
+        },
+        {
+          "offset": "610",
+          "type": "u32",
+          "name": "uNumSrc",
+          "value": "1"
+        },
+        {
+          "offset": "614",
+          "type": "tid",
+          "name": "srcID",
+          "value": "-1"
+        },
+        {
+          "offset": "618",
+          "type": "u32",
+          "name": "uNumDst",
+          "value": "1"
+        },
+        {
+          "offset": "622",
+          "type": "tid",
+          "name": "dstID",
+          "value": "-1"
+        },
+        {
+          "offset": "626",
+          "type": "s32",
+          "name": "transitionTime",
+          "value": "0"
+        },
+        {
+          "offset": "630",
+          "type": "u32",
+          "name": "eFadeCurve",
+          "value": "4",
+          "valuefmt": "0x04 [Linear]"
+        },
+        {
+          "offset": "634",
+          "type": "s32",
+          "name": "iFadeOffset",
+          "value": "0"
+        },
+        {
+          "offset": "638",
+          "type": "u32",
+          "name": "eSyncType",
+          "value": "7",
+          "valuefmt": "0x07 [ExitMarker]"
+        },
+        {
+          "offset": "642",
+          "type": "u32",
+          "name": "uCueFilterHash",
+          "value": "0"
+        },
+        {
+          "offset": "646",
+          "type": "u8",
+          "name": "bPlayPostExit",
+          "value": "255",
+          "valuefmt": "0xFF"
+        },
+        {
+          "offset": "647",
+          "type": "s32",
+          "name": "transitionTime",
+          "value": "0"
+        },
+        {
+          "offset": "651",
+          "type": "u32",
+          "name": "eFadeCurve",
+          "value": "4",
+          "valuefmt": "0x04 [Linear]"
+        },
+        {
+          "offset": "655",
+          "type": "s32",
+          "name": "iFadeOffset",
+          "value": "0"
+        },
+        {
+          "offset": "659",
+          "type": "u32",
+          "name": "uCueFilterHash",
+          "value": "0"
+        },
+        {
+          "offset": "663",
+          "type": "tid",
+          "name": "uJumpToID",
+          "value": "0"
+        },
+        {
+          "offset": "667",
+          "type": "u16",
+          "name": "eEntryType",
+          "value": "0",
+          "valuefmt": "0x00 [EntryMarker]"
+        },
+        {
+          "offset": "669",
+          "type": "u8",
+          "name": "bPlayPreEntry",
+          "value": "255",
+          "valuefmt": "0xFF"
+        },
+        {
+          "offset": "670",
+          "type": "u8",
+          "name": "bDestMatchSourceCueName",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "671",
+          "type": "u8",
+          "name": "AllocTransObjectFlag",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "offset": "672",
+          "type": "u8",
+          "name": "bIsContinuePlayback",
+          "value": "1",
+          "valuefmt": "0x01"
+        },
+        {
+          "offset": "673",
+          "type": "u32",
+          "name": "uTreeDepth",
+          "value": "0"
+        },
+        {
+          "offset": "677",
+          "type": "u32",
+          "name": "uTreeDataSize",
+          "value": "12",
+          "valuefmt": "0x0C"
+        },
+        {
+          "offset": "681",
+          "type": "u8",
+          "name": "uMode",
+          "value": "0",
+          "valuefmt": "0x00 [BestMatch]"
+        },
+        {
+          "offset": "682",
+          "type": "tid",
+          "name": "key",
+          "value": "0"
+        },
+        {
+          "offset": "686",
+          "type": "tid",
+          "name": "audioNodeId",
+          "value": "65536"
+        },
+        {
+          "offset": "690",
+          "type": "u16",
+          "name": "uWeight",
+          "value": "50"
+        },
+        {
+          "offset": "692",
+          "type": "u16",
+          "name": "uProbability",
+          "value": "100"
+        }
+      ]
+    }
+  },
+  "events_and_actions": {
+    "2038234d": {
+      "type": "CAkActionPlay",
+      "fields": [
+        {
+          "offset": "694",
+          "type": "u8",
+          "name": "eHircType",
+          "value": "3",
+          "valuefmt": "0x03 [Action]"
+        },
+        {
+          "offset": "695",
+          "type": "u32",
+          "name": "dwSectionSize",
+          "value": "18",
+          "valuefmt": "0x12"
+        },
+        {
+          "offset": "699",
+          "type": "sid",
+          "name": "ulID",
+          "value": "540549965"
+        },
+        {
+          "offset": "703",
+          "type": "u16",
+          "name": "ulActionType",
+          "value": "1027",
+          "valuefmt": "0x0403 [Play]"
+        },
+        {
+          "offset": "705",
+          "type": "tid",
+          "name": "idExt",
+          "value": "216598846"
+        },
+        {
+          "offset": "709",
+          "type": "u8",
+          "name": "idExt_4",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "type": "bit0",
+          "name": "bIsBus",
+          "value": "0"
+        },
+        {
+          "offset": "710",
+          "type": "u8",
+          "name": "cProps",
+          "value": "0"
+        },
+        {
+          "offset": "711",
+          "type": "u8",
+          "name": "cProps",
+          "value": "0"
+        },
+        {
+          "offset": "712",
+          "type": "u8",
+          "name": "byBitVector",
+          "value": "4",
+          "valuefmt": "0x04"
+        },
+        {
+          "type": "bit0",
+          "name": "eFadeCurve",
+          "value": "4",
+          "valuefmt": "4 [Linear]"
+        },
+        {
+          "offset": "713",
+          "type": "tid",
+          "name": "fileID",
+          "value": "2295013664",
+          "hashname": "venus7_intro"
+        }
+      ]
+    },
+    "36acfb4d": {
+      "type": "CAkEvent",
+      "fields": [
+        {
+          "offset": "717",
+          "type": "u8",
+          "name": "eHircType",
+          "value": "4",
+          "valuefmt": "0x04 [Event]"
+        },
+        {
+          "offset": "718",
+          "type": "u32",
+          "name": "dwSectionSize",
+          "value": "12",
+          "valuefmt": "0x0C"
+        },
+        {
+          "offset": "722",
+          "type": "sid",
+          "name": "ulID",
+          "value": "917306189"
+        },
+        {
+          "offset": "726",
+          "type": "u32",
+          "name": "ulActionListSize",
+          "value": "1"
+        },
+        {
+          "offset": "730",
+          "type": "tid",
+          "name": "ulActionID",
+          "value": "540549965"
+        }
+      ]
+    },
+    "125473fa": {
+      "type": "CAkActionStop",
+      "fields": [
+        {
+          "offset": "734",
+          "type": "u8",
+          "name": "eHircType",
+          "value": "3",
+          "valuefmt": "0x03 [Action]"
+        },
+        {
+          "offset": "735",
+          "type": "u32",
+          "name": "dwSectionSize",
+          "value": "28",
+          "valuefmt": "0x1C"
+        },
+        {
+          "offset": "739",
+          "type": "sid",
+          "name": "ulID",
+          "value": "307524602"
+        },
+        {
+          "offset": "743",
+          "type": "u16",
+          "name": "ulActionType",
+          "value": "259",
+          "valuefmt": "0x0103 [Stop_E_O]"
+        },
+        {
+          "offset": "745",
+          "type": "tid",
+          "name": "idExt",
+          "value": "216598846"
+        },
+        {
+          "offset": "749",
+          "type": "u8",
+          "name": "idExt_4",
+          "value": "0",
+          "valuefmt": "0x00"
+        },
+        {
+          "type": "bit0",
+          "name": "bIsBus",
+          "value": "0"
+        },
+        {
+          "offset": "750",
+          "type": "u8",
+          "name": "cProps",
+          "value": "2"
+        },
+        {
+          "offset": "751",
+          "type": "u8",
+          "name": "pID",
+          "value": "14",
+          "valuefmt": "0x0E [DelayTime]"
+        },
+        {
+          "offset": "753",
+          "type": "uni",
+          "name": "pValue",
+          "value": "70000"
+        },
+        {
+          "offset": "752",
+          "type": "u8",
+          "name": "pID",
+          "value": "15",
+          "valuefmt": "0x0F [TransitionTime]"
+        },
+        {
+          "offset": "757",
+          "type": "uni",
+          "name": "pValue",
+          "value": "5000"
+        },
+        {
+          "offset": "761",
+          "type": "u8",
+          "name": "cProps",
+          "value": "0"
+        },
+        {
+          "offset": "762",
+          "type": "u8",
+          "name": "byBitVector",
+          "value": "4",
+          "valuefmt": "0x04"
+        },
+        {
+          "type": "bit0",
+          "name": "eFadeCurve",
+          "value": "4",
+          "valuefmt": "4 [Linear]"
+        },
+        {
+          "offset": "763",
+          "type": "u32",
+          "name": "ulExceptionListSize",
+          "value": "0"
+        }
+      ]
+    },
+    "eb33360f": {
+      "type": "CAkEvent",
+      "fields": [
+        {
+          "offset": "767",
+          "type": "u8",
+          "name": "eHircType",
+          "value": "4",
+          "valuefmt": "0x04 [Event]"
+        },
+        {
+          "offset": "768",
+          "type": "u32",
+          "name": "dwSectionSize",
+          "value": "12",
+          "valuefmt": "0x0C"
+        },
+        {
+          "offset": "772",
+          "type": "sid",
+          "name": "ulID",
+          "value": "3946001935"
+        },
+        {
+          "offset": "776",
+          "type": "u32",
+          "name": "ulActionListSize",
+          "value": "1"
+        },
+        {
+          "offset": "780",
+          "type": "tid",
+          "name": "ulActionID",
+          "value": "307524602"
+        }
+      ]
+    }
+  },
+  "limits": [
+    "Version 89 only; trees must reach their declared depth and own every record.",
+    "XML field naming is inherited from wwiser; raw tree topology is independently checked.",
+    "Tree reachability does not establish server activation, audible playback, or a fixed delay.",
+    "Controller joins require a direct source descriptor referencing this bank's payload hash; event-to-tree reachability remains separate.",
+    "Unscoped same-Switch candidates are retained as possible global relationships, not direct playback ownership or proof of absence."
+  ],
+  "controller_choice_joins": [],
+  "unscoped_controller_choice_candidates": [],
+  "controller_bundle_sha256": "2cfb485846e349aad8c8f93b641321dcf6a94559e351eda20ff298daae5e9fd1"
+}

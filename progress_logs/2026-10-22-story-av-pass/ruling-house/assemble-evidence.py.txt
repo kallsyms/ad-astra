@@ -1,0 +1,105 @@
+"""Assemble reviewed identities and recording-clock events using existing tools."""
+import gzip
+import hashlib
+import json
+from pathlib import Path
+from encounter_audio_evidence import build
+
+base = Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/ruling-house')
+media = Path('/mnt/nas/srv/tmp/d1-story-av-20261022/media/ruling-house')
+
+def save(name, value):
+    path = base / name
+    data = (json.dumps(value, indent=2) + '\n').encode()
+    path.write_bytes(gzip.compress(data, mtime=0) if name.endswith('.gz') else data)
+
+def digest(path):
+    h = hashlib.sha256()
+    with path.open('rb') as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b''):
+            h.update(block)
+    return h.hexdigest()
+
+recordings = []
+for ident, qualification in [
+    ('WZ5YDJk7lm8', 'Explicit HEROIC in NAV at280s, two-player32/enemies32. Spatial/context only; excluded normal counts/audio ledger.'),
+    ('W42j2uI9SOY', 'Menu explicitly selects level26 NORMAL. Full route through Results; upload2015. Solo-looking but party size not exhaustively certified.'),
+    ('-fOQU5F2M84', 'Normal-compatible20 enemies; player25->26; full route/MissionComplete, cuts before Results. Selector/platform/build/party size unconfirmed; upload2017 is not build proof.')]:
+    info = json.loads((media / (ident + '.info.json')).read_text())
+    row = {key: info.get(key) for key in ['id', 'title', 'uploader', 'upload_date', 'duration', 'webpage_url']}
+    row.update(qualification=qualification, video_sha256=digest(media / (ident + '.mp4')),
+               pcm_sha256=digest(media / (ident + '-11025.wav')),
+               clock='recording/query PCM sample zero; not runtime/capture clock')
+    recordings.append(row)
+save('recordings.json', recordings)
+
+# Explicitly reviewed peaks; this list is fixed before intake/candidate/control
+# evaluation. Strong support plus source phrase/visible event context qualifies
+# identity, never a server activation or native selection ordinal.
+selected = {
+    'W42j2uI9SOY': [(293596094, 62), (1068662478, 94), (536377034, 128), (102080860, 190),
+                    (41531406, 240), (980965475, 252), (602254486, 285), (810446458, 302),
+                    (101547040, 313), (894418383, 347), (243235132, 363), (316991620, 573),
+                    (25877016, 82), (371262809, 85), (121122362, 516), (181810052, 516),
+                    (283928919, 516), (427419846, 516), (99462948, 516)],
+    '-fOQU5F2M84': [(342544414, 59), (293596094, 69), (536377034, 168), (102080860, 213),
+                   (41531406, 296), (980965475, 308), (602254486, 327), (828220586, 334),
+                   (810446458, 345), (101547040, 353), (894418383, 373), (243235132, 389),
+                   (257924685, 396), (316991620, 481), (25877016, 124), (371262809, 123)]}
+matches = {ident: json.loads((base / (ident + '-matches.json')).read_text()) for ident in selected}
+decisions = []
+music = {25877016, 371262809, 121122362, 181810052, 283928919, 427419846, 99462948}
+for ident, choices in selected.items():
+    by_name = {row['reference']: row for row in matches[ident]['references']}
+    for number, support_start in choices:
+        reference = str(number) + '.wav'
+        row = by_name[reference]
+        peak_index, peak = 0, row['peaks'][0]  # Explicitly reviewed leading candidate.
+        assert abs(peak['query_support_seconds'][0] - support_start) < 2
+        assert peak['distinct_reference_landmarks'] >= 8
+        decisions.append({'recording_id': ident, 'reference': reference, 'peak_index': peak_index,
+                          'status': 'supported', 'reason': (
+            'Reviewed distributed fingerprint support above shuffled-time null in the combat/music window. Same-composition arrangement/stem ambiguity is retained; no exact mask or onset inference.' if number in music else
+            'Reviewed source-bound voice identity with distributed fingerprint support, matching B subtitle/route order and C speech/route context. This does not establish action onset, complete delivery or server trigger time.')})
+
+events = []
+for ident, rows in {
+    'W42j2uI9SOY': [('landing',55,65),('entrance_crossfire',65,85),('first_servitor',110,130),
+                    ('post_servitor_cave_fight',140,185),('refinery_entry',190,205),
+                    ('refinery_floor_crossfire',205,235),('refinery_mid_voice',240,251),
+                    ('refinery_approach_voice',252,256),('second_servitor',270,285),
+                    ('second_clear_voice',285,300),('refinery_exit_voice',302,309),
+                    ('rocketyard_entry_voice',313,326),('rocketyard_exit_voice',347,369),
+                    ('kings_entry',365,385),('kings_rooms',385,466),('barons',470,570),
+                    ('arena_music_support',516,572),('completion_voice',573,585),('results',598,618)],
+    '-fOQU5F2M84': [('landing',59,85),('entrance_crossfire',90,120),('first_servitor',140,170),
+                   ('post_servitor_cave_fight',175,215),('refinery_entry',213,228),
+                   ('refinery_floor_crossfire',225,295),('refinery_mid_voice',296,307),
+                   ('refinery_approach_voice',308,312),('second_servitor',315,327),
+                   ('second_clear_voice',327,344),('refinery_exit_voice',345,351),
+                   ('rocketyard_entry_voice',353,365),('rocketyard_exit_voice',373,394),
+                   ('kings_entry',390,404),('kings_rooms',405,465),('barons',467,477),
+                   ('completion_voice',481,493)]}.items():
+    for label, start, end in rows:
+        events.append({'id': ident + ':' + label, 'recording_id': ident, 'kind': 'reviewed_video_context',
+                       'label': label, 'interval_seconds': [start, end],
+                       'clock': 'recording seconds; no packet/runtime registration',
+                       'precision': 'bounded reviewed frame/audio window, not an exact input edge'})
+reviews = {'recordings': [row for row in recordings if row['id'] in matches],
+           'decisions': decisions, 'events': events,
+           'limits': ['A is Heroic/context only.', 'No qualified original213 retail window found in the bounded74-selection inventory.',
+                      'C selector/build/party qualification remains limited.', 'Video phrase/order and source volumes motivate policy; they are not original server callbacks.']}
+save('audio-reviews-context.json', reviews)
+save('event-ledger.json', events)
+bundle_path = base / 'audio-mission-bundle-full-text.json'
+bundle = json.loads(bundle_path.read_text())
+for name, source in [('audio-ledger.json.gz', bundle), ('audio-ledger-voice-qualified-v1.json.gz',
+        json.loads(gzip.decompress((base / 'mission-audio-bundle-voice-qualified-v1.json.gz').read_bytes())))]:
+    provenance = [{'kind': 'package_audio_bundle', 'path': str(bundle_path), 'sha256': digest(bundle_path)}]
+    provenance += [{'kind': 'audio_landmark_match', 'recording_id': ident,
+                    'path': str(base / (ident + '-matches.json')), 'sha256': digest(base / (ident + '-matches.json'))} for ident in matches]
+    if 'qualified' in name:
+        provenance.append({'kind': 'independent_direct_play_source_qualification', 'path': str(base / 'voice-primary-event-paths-v1.json'), 'sha256': digest(base / 'voice-primary-event-paths-v1.json')})
+    save(name, build(source, matches, reviews, provenance))
+save('trusted-controller-coverage.json', [f'0f0a7e94:5:{index}' for index in range(18)])
+print(json.dumps({'reviewed_supported': len(decisions), 'recording_events': len(events)}))

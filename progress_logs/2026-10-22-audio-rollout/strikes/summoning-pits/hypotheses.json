@@ -1,0 +1,99 @@
+{
+  "format_version": 1,
+  "hypotheses": [
+    {
+      "id": "pits-distinct-approach-volumes",
+      "claim": "Landing, descent and locked-door narration use their own installed F29/F58 sources instead of broad scene entry.",
+      "status": "supported",
+      "evidence_ids": [
+        "bsiQOcja7-o:frame:7",
+        "bsiQOcja7-o:frame:43",
+        "bsiQOcja7-o:frame:80"
+      ],
+      "controller_candidates": [
+        "62b032e4:5:4",
+        "62b032e4:5:5",
+        "62b032e4:5:6"
+      ],
+      "alternatives": [
+        "The precise native arming conditions may include prerequisites not recovered by these inputs."
+      ],
+      "discriminator": "Native original trigger reports and audible playback at the distinct source volumes.",
+      "candidate_change": "Bind four authored F29 resources, replace scene-entry narration with phase-guarded owned reports."
+    },
+    {
+      "id": "pits-closer-earned-travel",
+      "claim": "The installed lower-hall line follows the earned gate and its own authored lower volume.",
+      "status": "supported",
+      "evidence_ids": [
+        "bsiQOcja7-o:frame:280"
+      ],
+      "controller_candidates": [
+        "62b032e4:5:12"
+      ],
+      "alternatives": [
+        "Exact native prerequisite and source-report timing remain unvalidated."
+      ],
+      "discriminator": "Owned native F29:24 input and source-clock observation during ordinary travel.",
+      "candidate_change": "Add once-only closer cue gated by earned gate and travel phase."
+    },
+    {
+      "id": "pits-ending-queue",
+      "claim": "Post-boss Ghost14 can safely be started concurrently with existing Ikora15.",
+      "status": "unresolved",
+      "evidence_ids": [
+        "bsiQOcja7-o:frame:577",
+        "bsiQOcja7-o:frame:584"
+      ],
+      "controller_candidates": [
+        "62b032e4:5:14",
+        "62b032e4:5:15"
+      ],
+      "alternatives": [
+        "Native priority scheduling may defer or drop one request.",
+        "Retail may use a separately timed or completion-based producer."
+      ],
+      "discriminator": "Resolve native queue defaults or capture the independent original sequence starts.",
+      "candidate_change": null
+    }
+  ],
+  "runs": [
+    {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "./v2/internal/game",
+        "./v2/internal/bap",
+        "-run",
+        "TestSummoningPits|TestOrdinaryStrikeArrival|TestOrdinaryStrikePresentation",
+        "-count=1",
+        "-v"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "progress_logs/2026-10-22-audio-rollout/strikes/summoning-pits/feedback-final.json.gz",
+      "result": "50 focused cases pass; declared traversal10/10cue checks, with action role/audible timing still unknown."
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "./v2/internal/bap",
+        "-run",
+        "^TestSummoningPitsAudioFullRuntimeFeedback$",
+        "-count=1",
+        "-v"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "progress_logs/2026-10-22-audio-rollout/strikes/summoning-pits/feedback-before.json.gz",
+      "result": "Intake-script negative control fails as expected:8/10cue checks and broad scene-entry anchors."
+    }
+  ],
+  "remaining_gaps": [
+    "No RPCS3, new native audio/gameplay or whole-mission retail capture replay.",
+    "Full-path driver is synthetic admitted input to real runtime/effects; actual selected writer is separately exercised for the landing producer.",
+    "No commit or push; coordinator owns complete-tree validation.",
+    "Missing post-boss Ghost scheduling, wave1 follow-up producer and music mask/predicate policy."
+  ]
+}

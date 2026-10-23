@@ -1,0 +1,39 @@
+from pathlib import Path
+import json,subprocess,os,hashlib,shutil
+r=Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/wolves-gambit');s=Path('/tmp/d1-story-av-20261022/wolves-gambit/source')
+files=['v2/internal/game/scripts/wolves_gambit.js','v2/internal/game/wolves_gambit_definition.go','v2/internal/bap/wolves_gambit.go','v2/internal/bap/wolves_gambit_population.go']
+frozen={n:(s/n).read_bytes()for n in files}
+for n,b in frozen.items():p=r/'candidate-source'/n;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(b)
+def hashes():return {n:hashlib.sha256((s/n).read_bytes()).hexdigest()for n in files}
+base=hashes();(r/'control-base-source-hashes.json').write_text(json.dumps(base,indent=2)+'\n')
+export='TestWolvesGambitAVExportWithoutPresentationAssertions'
+controls=[('intake-source','TestWolvesGambitAVSequentialOracleRoundBeyondSixtySecondsAndObserverDeadline'),('pair-recovery-removed','TestWolvesGambitAVCaptainObserverRecoveryRegeneratesOnlyUnprovenPair'),('late-vo-restored','TestWolvesGambitAVLateTravelCallbacksKeepProgressWithoutContradictedSpeech'),('spear-recovery-removed','TestWolvesGambitAVUniqueSpearRecoveryDistinguishesLiveFromUnprovenRetirement')]
+env=dict(os.environ,GOMAXPROCS='4',GOCACHE='/home/nickgregory/.cache/go-build',GOTMPDIR='/tmp/d1-story-av-20261022/wolves-gambit/go-tmp');results=[]
+try:
+ for name,target in controls:
+  for n,b in frozen.items():(s/n).write_bytes(b)
+  if name=='intake-source':
+   for n in files:shutil.copyfile(r/'before-source'/n,s/n)
+  elif name=='pair-recovery-removed':
+   p=s/files[3];text=p.read_text();old='if effect == "finale-restore" &&';assert old in text;p.write_text(text.replace(old,'if false && effect == "finale-restore" &&'))
+  elif name=='late-vo-restored':
+   p=s/files[0];text=p.read_text();text=text.replace('ctx.state.ruinsReached = true;','ctx.state.ruinsReached = true;\n            common.presentation(ctx,"warp_ruins_enter_dialog");');text=text.replace('ctx.state.vaultReached = true;','ctx.state.vaultReached = true;\n            common.presentation(ctx,"raid_bridge_enter_dialog");');p.write_text(text)
+  elif name=='spear-recovery-removed':
+   p=s/files[0];text=p.read_text();old='if (!ctx.state.spearCleared && spear && spear.retired === true)';assert old in text;p.write_text(text.replace(old,'if (false && !ctx.state.spearCleared && spear && spear.retired === true)'))
+  out=r/('control-'+name);out.mkdir(exist_ok=True)
+  command=['go','test','./v2/internal/bap','-run','^('+export+'|'+target+')$','-count=1','-json']
+  local=dict(env,D1_WOLVES_AV_EXPORT_DIR=str(out))
+  with(r/('control-'+name+'-tests.jsonl')).open('w')as log:proc=subprocess.run(command,cwd=s,env=local,stdout=log,stderr=log)
+  rows=[]
+  for line in(r/('control-'+name+'-tests.jsonl')).read_text().splitlines():
+   try:rows.append(json.loads(line))
+   except:pass
+  failed=[x.get('Test')for x in rows if x.get('Action')=='fail'and x.get('Test')];passed=[x.get('Test')for x in rows if x.get('Action')=='pass'and x.get('Test')]
+  row=dict(name=name,command=command,exit_code=proc.returncode,source_sha256=hashes(),expected_failed_test=target,failed=failed,full_route_and_results_passed=export in passed)
+  assert proc.returncode!=0 and any(x.startswith(target)for x in failed)and export in passed,row
+  subprocess.run(['python3',str(r/'tools/encounter_audio_evidence.py'),'evaluate','--ledger',str(r/'audio-ledger.json'),'--candidate',str(out/'runtime.json'),'--coverage',str(r/'trusted-coverage.json'),'--out',str(out/'feedback.json')],check=True,stdout=subprocess.DEVNULL)
+  feedback=json.load(open(out/'feedback.json'));row['feedback_summary']=feedback.get('summary');results.append(row);(r/'controls-summary.json').write_text(json.dumps(results,indent=2)+'\n');print(name,'intended failure; native-shaped complete+Results pass',flush=True)
+finally:
+ for n,b in frozen.items():(s/n).write_bytes(b)
+ assert hashes()==base
+ (r/'controls-restoration.json').write_text(json.dumps(dict(exact_candidate_restored=True,source_sha256=hashes()),indent=2)+'\n')

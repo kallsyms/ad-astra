@@ -1,0 +1,39 @@
+{
+  "working_directory": "/tmp/d1-story-av-20261022/restoration/source",
+  "commands": [
+    "python3 tools/encounter_audio_evidence.py evaluate --ledger /mnt/nas/srv/tmp/d1-story-av-20261022/assets/restoration/audio-ledger-v2.json.gz --candidate ../final-candidate-runtime.json --coverage ../trusted-network-audio-coverage-v2.json --out /mnt/nas/srv/tmp/d1-story-av-20261022/assets/restoration/final-candidate-audio-feedback.json.gz",
+    "python3 tools/encounter_audio_evidence.py evaluate --ledger /mnt/nas/srv/tmp/d1-story-av-20261022/assets/restoration/audio-ledger-v2.json.gz --candidate ../final-intake-producers-runtime.json --coverage ../trusted-network-audio-coverage-v2.json --out /mnt/nas/srv/tmp/d1-story-av-20261022/assets/restoration/final-intake-producers-audio-feedback.json.gz",
+    "python3 tools/encounter_audio_evidence.py evaluate --ledger /mnt/nas/srv/tmp/d1-story-av-20261022/assets/restoration/audio-ledger-v2.json.gz --candidate ../final-presentation-removed-runtime.json --coverage ../trusted-network-audio-coverage-v2.json --out /mnt/nas/srv/tmp/d1-story-av-20261022/assets/restoration/final-presentation-removed-audio-feedback.json.gz"
+  ],
+  "exit_codes": [
+    0,
+    0,
+    0
+  ],
+  "ledger_sha256": "ee359dbbc41ae39d0743df7ae36cf99bebb6317cc825e0a62323a8bfec6c58ed",
+  "trusted_coverage_sha256": "10073af869ba1a3e26759190231fd70b04399f4d32c4bef0727097c87e682fea",
+  "feedback_counts": {
+    "final-candidate": {
+      "not_scored_identity_unresolved": 992,
+      "possible_binding_emitted_unresolved_action_role": 3,
+      "compatible_controller_emitted": 3,
+      "unknown_runtime_coverage": 6,
+      "missing_compatible_controller_output": 1
+    },
+    "final-intake-producers": {
+      "not_scored_identity_unresolved": 992,
+      "possible_binding_emitted_unresolved_action_role": 3,
+      "compatible_controller_emitted": 3,
+      "unknown_runtime_coverage": 6,
+      "missing_compatible_controller_output": 1
+    },
+    "final-presentation-removed": {
+      "not_scored_identity_unresolved": 992,
+      "unknown_audio_action_role": 3,
+      "missing_compatible_controller_output": 3,
+      "unknown_runtime_coverage": 6,
+      "compatible_controller_emitted": 1
+    }
+  },
+  "tool_sha256": "cc2e126026e467c734e9ad88a1173d8c3fa167d27af9647626f8e1bba9e7c323"
+}

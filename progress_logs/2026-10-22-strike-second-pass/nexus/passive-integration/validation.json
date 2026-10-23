@@ -1,0 +1,70 @@
+{
+  "kind": "nexus",
+  "results": [
+    {
+      "label": "candidate-checks",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "./v2/internal/game",
+        "-run",
+        "Nexus|AuthoredStrikePassiveActorAvailability|OrdinaryStrikePresentationSourceAndColdRegistration|AuthoredStrikeCheckpointScenesMatchAdapter|MissionCinematicReadmission|MissionPlayer",
+        "-count=1",
+        "-v"
+      ],
+      "returncode": 0,
+      "expected_returncode": 0,
+      "log": "candidate-checks.log"
+    },
+    {
+      "label": "old-issued-guard-control",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestNexusPassiveAvailabilityFirstHeldGetterAndNewPublishedLife$",
+        "-count=1",
+        "-v"
+      ],
+      "returncode": 1,
+      "expected_returncode": 1,
+      "log": "old-issued-guard-control.log"
+    },
+    {
+      "label": "production-build",
+      "command": [
+        "go",
+        "build",
+        "-o",
+        "/mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/nexus/passive-integration/d1-v2-server",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "returncode": 0,
+      "expected_returncode": 0,
+      "log": "production-build.log"
+    }
+  ],
+  "old_issued_guard_sha256": "56d27c9307727da6585291ce77b0cf7e1134d262881a4de3244824c9c50161e5",
+  "restored_candidate": true,
+  "owned_source_pins": {
+    "v2/internal/bap/nexus.go": {
+      "sha256": "668c3e7e783670207e872e416fe5254cf82e5dbfaa2a0ffbff0c8be07140435a",
+      "bytes": 12295
+    },
+    "v2/internal/bap/nexus_recovery.go": {
+      "sha256": "b229a09680ddef216c8b6755c62127961d814aa5971ab07455db8f8b49fb3271",
+      "bytes": 6300
+    },
+    "v2/internal/game/scripts/nexus.js": {
+      "sha256": "9b0dcbb5c574a3a2705c3659f36fcaaea5eac5088430a50a83306d0784a46639",
+      "bytes": 15285
+    },
+    "v2/internal/bap/nexus_passive_availability_test.go": {
+      "sha256": "f402f5501b7f5b50bd34644ffbfd5013b0bdba2716b8b4a85172ab8ce6412c2c",
+      "bytes": 6600
+    }
+  },
+  "production_binary_sha256": "9210a77c767bfcb96608a0d0e36c85d218808aef4be01b3411fed8f86c360ab3"
+}

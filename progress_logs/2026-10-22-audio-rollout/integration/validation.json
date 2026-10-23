@@ -1,0 +1,70 @@
+{
+  "format_version": 1,
+  "scope": "Final copied internal/, v2/, testdata/, tools/ and module files, including intended untracked implementation/tests; unrelated ignored archival source trees excluded",
+  "source_manifest": "tested-source-manifest.json.gz",
+  "remote_source_root": "a3950x:/tmp/d1-strike-audio-integration-20261022",
+  "source_hash_verification": {
+    "checked_files": 3304,
+    "mismatches": []
+  },
+  "go_version": "go1.26.3 linux/amd64",
+  "python_version": "3.12.3",
+  "python_dependencies": {
+    "numpy": "1.26.4",
+    "Pillow": "10.2.0"
+  },
+  "checks": [
+    {
+      "command": "GOMAXPROCS=4 go test ./...",
+      "result": "pass",
+      "log": "full-go-final.log.gz",
+      "database": "SQLite/default; no PostgreSQL run for presentation-only changes"
+    },
+    {
+      "command": "GOMAXPROCS=4 go run honnef.co/go/tools/cmd/staticcheck@v0.8.1 ./...",
+      "result": "pass",
+      "toolchain": "auto-selected go1.26.10",
+      "log": "staticcheck-final.log.gz"
+    },
+    {
+      "command": "python3 -m unittest discover -s tools/tests",
+      "result": "pass",
+      "tests": 650,
+      "skipped": 14,
+      "log": "python-tools-corrected.log.gz",
+      "limit": "Existing optional private setup/ELF/capture tests skipped; installed host dependencies used, not a new pinned CI environment"
+    },
+    {
+      "command": "python3 -m unittest tools.tests.test_encounter_audio_evidence tools.tests.test_package_audio_bundle tools.tests.test_wwise_music_semantics tools.tests.test_encounter_evidence",
+      "result": "pass",
+      "tests": 34,
+      "location": "local"
+    },
+    {
+      "command": "git ls-files -z '*.go' | xargs -0 gofmt -l",
+      "result": "pass; no output"
+    },
+    {
+      "command": "git diff --check",
+      "result": "pass"
+    }
+  ],
+  "initial_setup_failures": [
+    "Local broad Python run lacked Pillow; corrected by running on the existing remote scientific-Python environment.",
+    "First remote broad Go/Python runs lacked a few dynamically named fixtures and tools; copied the unchanged original fixtures/tool files, then reran successfully."
+  ],
+  "integration_fix": "Updated the legacy pre-presentation snapshot test to remove every presentation-prefixed state key; retaining new pending fields was not a valid old snapshot. No production behavior changed for that fixture correction.",
+  "independent_review": "Read-only worker review found no additional blockers in Lair/Will/Sunless/Chalice at reviewed revisions. Root additionally required Lair real replacement-core retention and Chalice legacy/skipped-approach guards.",
+  "limits": [
+    "No new RPCS3/audio playback validation",
+    "No push or claim about GitHub Actions",
+    "Original retail capture coverage is bounded; full-flow drivers include explicitly reconstructed prerequisites"
+  ],
+  "artifact_sha256": {
+    "first-integration-corrected.log.gz": "4a0d78576b4a5a5d27ac3f84f8c21e316f26c63b3875c13c5543278444f73cde",
+    "full-go-final.log.gz": "fcfd667de55d809c2b25c2e071604710e27f3157338c40728b34690fd65292af",
+    "python-tools-corrected.log.gz": "b072454d74413c3dfb5c73bfd3dbd6651b08a4ba0d247e565d3dfacf0b555bd1",
+    "staticcheck-final.log.gz": "8ac0be25b73ac829aeef7cd173dfd1e9b56b926fac6e6c151b042208e05ece1d",
+    "tested-source-manifest.json.gz": "80f674b4fa11c8056c8fa47e69821276adcbf8b22ec5260c83d15da10e1d6868"
+  }
+}

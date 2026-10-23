@@ -54,7 +54,9 @@ func TestStoryInteractionCommandsPreserveNativeArguments(t *testing.T) {
 		{"objective.activate/access_cosmodrome_network", 2843, 69, StorySensorKey{0xd7f68da0, 4, 0}, false},
 		{"objective.activate/restoration_ship_scan_return", 2823, 84, StorySensorKey{0xd7f68da0, 4, 52}, true},
 		{"objective.complete/restoration_ship_scan", 2873, 84, StorySensorKey{0xd7f68da0, 4, 52}, true},
-		{"objective.activate/restoration_warp_drive", 3403, 107, StorySensorKey{0xd7f68da0, 4, 53}, true},
+		// The network reset belongs to its target acknowledgement; later
+		// warp-drive activation must not restart the completed interaction.
+		{"encounter.activate/restoration_network_target_acknowledged", 3403, 107, StorySensorKey{0xd7f68da0, 4, 53}, true},
 		{"objective.activate/restoration_warp_drive", 3403, 107, StorySensorKey{0xd7f68da0, 4, 2}, false},
 	} {
 		t.Run(tc.effect+"/"+fmt.Sprint(tc.key), func(t *testing.T) {

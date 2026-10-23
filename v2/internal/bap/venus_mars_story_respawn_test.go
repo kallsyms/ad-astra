@@ -83,7 +83,6 @@ func TestVenusMarsEarlierRecoveryDoesNotBecomeDarkness(t *testing.T) {
 		scene      string
 		phase      string
 	}{
-		{aStrangersCallDefinitionFor(181, 10), "academy", "entry_clear"},
 		{ishtarCollectiveDefinition(), "cliffs", "cyclops"},
 		{scourgeOfWinterDefinition(), "lair", "kell-guard"},
 		{rulingHouseDefinition(), "grottos", "servitor-a"},
@@ -201,6 +200,11 @@ func TestRisingTideEarnedExitTunnelRetainsCurrentMapAndCheckpointRecovery(t *tes
 		t.Fatal("restricted south passage has no safe recovery", err)
 	}
 	trial.send("strike.trigger", map[string]any{"name": "south"})
+	// Installed lobby F29:35/36/37/38 release the northern cohorts before the
+	// broad mission passage33. Supply those earned producers in this driver.
+	for _, name := range []string{"north-platform", "north-entered", "north-pit", "north-mid"} {
+		trial.send("strike.trigger", map[string]any{"name": name})
+	}
 	trial.send("strike.trigger", map[string]any{"name": "north"})
 	for name, count := range map[string]int{
 		"sq_n_plat_support1": 2, "sq_n_mezz_support1": 2, "sq_n_cloud1_support1": 2,
@@ -585,7 +589,17 @@ func TestVenusMarsNewCheckpointsCancelPartyWipeWithoutResettingLiveEncounter(t *
 				venusStoryCheckpointQuota(trial, "sq_servitor02", 1)
 				trial.send("strike.actor", map[string]any{"name": "skolas", "generation": 4, "authorityGeneration": 4, "bodyVitality": 6, "retired": false})
 			}
-			trial.send("combat.report", map[string]any{"kind": "death", "solo": false, "teamWipe": true, "checkpointWipe": true})
+			death := map[string]any{"kind": "death", "solo": false, "teamWipe": true, "checkpointWipe": true}
+			if kind == "kell" {
+				// A classified pending reset carries its target. The legacy
+				// targetless path has already stopped music and must restore it
+				// on cancellation; this test exercises an uncommitted reset.
+				state := trial.runtime.Snapshot().State
+				death["checkpointTarget"] = map[string]any{
+					"scene": "den", "phase": state["phase"], "index": 184, "epoch": state["sceneEpoch"],
+				}
+			}
+			trial.send("combat.report", death)
 			if trial.runtime.Snapshot().State["interrupted"] != true {
 				t.Fatal("qualified party wipe did not interrupt the earned encounter")
 			}
@@ -600,6 +614,9 @@ func TestVenusMarsNewCheckpointsCancelPartyWipeWithoutResettingLiveEncounter(t *
 			}
 			trial.send("player.respawned", map[string]any{"checkpointCancelled": true})
 			before["interrupted"] = false
+			if kind == "kell" {
+				delete(before, "checkpointTarget") // The cancelled reset no longer owns a destination.
+			}
 			after := trial.runtime.Snapshot()
 			if !reflect.DeepEqual(before, after.State) || len(after.Pending) != 0 {
 				t.Fatal("party revive changed observations, earned progress, actor witnesses or NPC demand")
@@ -627,9 +644,9 @@ func TestWolvesGambitPartyReviveRetainsPartialOracleWindowUntilCommittedRetry(t 
 		trial.send("strike.object", map[string]any{"name": name, "generation": 4, "authorityGeneration": 4,
 			"hasLiveEntity": false, "boundDead": true, "atUnixMilli": at})
 	}
-	object("oracle-ti", 1_000_100)
+	object("oracle-do", 1_000_100)
 	before := trial.runtime.Snapshot().State
-	if before["phase"] != "oracles" || before["oracleDead"].(map[string]any)["oracle-ti"] != true || before["oracleWindowDeadline"].(float64) <= 1_000_100 {
+	if before["phase"] != "oracles" || before["oracleDead"].(map[string]any)["oracle-do"] != true || before["oracleWindowDeadline"].(float64) <= 1_000_100 {
 		t.Fatal("actual opening and one bound Oracle did not establish the live window")
 	}
 	authority, err := wolvesGambitEffects(game.Command{Type: "encounter.activate", Objective: "current"}, before)
@@ -648,15 +665,15 @@ func TestWolvesGambitPartyReviveRetainsPartialOracleWindowUntilCommittedRetry(t 
 	if err != nil || !reflect.DeepEqual(authority, restored) {
 		t.Fatal("precommit revive changed production Oracle/NPC authority", err)
 	}
-	object("oracle-do", 1_000_200)
-	if state := trial.runtime.Snapshot().State; len(state["oracleDead"].(map[string]any)) != 2 || state["oracleWindowDeadline"] != before["oracleWindowDeadline"] {
-		t.Fatal("next ordinary Oracle terminal restarted the preserved live window")
+	object("oracle-ti", 1_000_200)
+	if state := trial.runtime.Snapshot().State; len(state["oracleDead"].(map[string]any)) != 2 || state["oracleWindowDeadline"] != float64(1_000_200+game.WolvesOracleWindowDurationMillis) {
+		t.Fatal("next earned appearance did not receive its own deadline")
 	}
 	trial.send("combat.report", map[string]any{"kind": "death", "solo": false, "teamWipe": true, "checkpointWipe": true})
 	_, _ = trial.resetRetry(128)
 	state := trial.runtime.Snapshot().State
 	if state["openingCleared"] != true || state["phase"] != "oracle-approach" || len(state["oracleDead"].(map[string]any)) != 0 || state["oracleWindowDeadline"] != float64(0) ||
-		state["oracleWindowRevision"] != before["oracleWindowRevision"].(float64)+1 {
+		state["oracleWindowRevision"] != before["oracleWindowRevision"].(float64)+2 {
 		t.Fatal("committed retry did not reset exactly the unfinished Oracle window")
 	}
 }

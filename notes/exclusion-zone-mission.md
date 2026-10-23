@@ -1,5 +1,47 @@
 # Exclusion Zone (ordinary193)
 
+The [October22 unique-actor recovery supplement](../progress_logs/2026-10-22-story-av-pass/buried-exclusion-eye-recovery/README.md)
+renews only Bracus’s unearned current retired-zero F2 lifetime after actual
+observation/join/scene or legacy-respawn proof loss. Live Bracus, earned death
+and cancellable checkpoint proposals retain their existing behavior; the fixed
+parent, supports, ship and key/pickup requirements remain independent. No kill,
+key or completion credit is manufactured. Existing passenger provenance still
+changes its server-only scene-occurrence label on committed reentry; this does
+not establish retention of every native passenger proof. The original capture
+and presentation claims below remain unchanged.
+
+The October22 offline reconstruction uses the full original ordinary193
+connection20, qualified independent videos and installed package identities.
+The [current evidence and validation](../progress_logs/2026-10-22-story-av-pass/exclusion-zone/README.md)
+supersedes the earlier reconstructed counts and selectors: base Legionaries
+are1each, separately unloaded Phalanx2 and backups3each; the sand fight has
+Centurion1 and Legionaries3each. Anchor/bunker Phalanx alternatives remain in
+the catalogue and are not ordinary progression prerequisites. Roadside fixed
+actors, road/bunker guards, boss passengers and later reinforcements have
+separate earned producers rather than one console release.
+
+The three dropships use typed native routes, commands and passenger vectors.
+Their passenger F1 authority legitimately stays generation0/Unknown75=3.
+Sparse quotas require an actual native carrier ACK joined to the successfully
+written vector; a replacement recipient needs its own successful native sensed
+initializer for a retained earned allocation. Sent initialization is recorded
+separately from received F1 identity. Unwritten demand, stale ACKs and a previous
+fight's attachment cannot qualify a new fight. Ground squads retain the
+ordinary positive-generation contract.
+
+Presentation now follows captured startup coarming and the source25tick intro
+interval, source travel triggers, interactions and earned fight transitions.
+F5 music masks remain allowed sets, preserving their clock across updates;
+secondary ending actions own their native Switch/fade/Stop behavior. Runtime
+publication, audible asset identity and native action/timing compatibility are
+separate results. Native transport waiting intervals, exact late-boss eligibility,
+ambient sequencing and the later outro producer remain qualified gaps. Pending
+wipe cancellation preserves audio age, but the existing common interrupted
+policy does not retain gameplay deltas arriving only during that proposal.
+
+The earlier native run below validates its frozen October12 serving baseline;
+the October22 reconstruction has offline validation only.
+
 Normal activity193/53ad8484 (story type648999f4), excluding194, has an assisted
 native run through Director/movie, both bunker Ghosts/assaults, checkpoint
 console, Bracus and cb6 key, public valley monitor, Results and normal Orbit.

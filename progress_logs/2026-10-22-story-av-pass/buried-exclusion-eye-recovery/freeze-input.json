@@ -1,0 +1,150 @@
+{
+  "owned": [
+    {
+      "path": "v2/internal/game/scripts/buried_city.js",
+      "bytes": 16802,
+      "sha256": "320f048bb990ff493197ce423f330f3c505254dfc98a640de3ba423345f53fef",
+      "role": "owned_production"
+    },
+    {
+      "path": "v2/internal/game/buried_city_definition.go",
+      "bytes": 1672,
+      "sha256": "3bd33cd86626fee78635c7bdeac81adcd2926706ff840ac5a82205daa87ffd2e",
+      "role": "owned_production"
+    },
+    {
+      "path": "v2/internal/bap/buried_city_population.go",
+      "bytes": 12935,
+      "sha256": "db595b1e7947005e04a637e0fbea1b633de908d7641ebea376b671ec58edc6c0",
+      "role": "owned_production"
+    },
+    {
+      "path": "v2/internal/game/scripts/exclusion_zone.js",
+      "bytes": 23667,
+      "sha256": "7a17161d4101c9c39ee7f66c9b85d75754690bc84a37c5eaf7a1840a8e154fe3",
+      "role": "owned_production"
+    },
+    {
+      "path": "v2/internal/game/exclusion_zone_definition.go",
+      "bytes": 2979,
+      "sha256": "dbbd12068a64521f33f4ce41d8f6da970c320643e55e9053b8a6141fd25d7443",
+      "role": "owned_production"
+    },
+    {
+      "path": "v2/internal/bap/exclusion_zone_population.go",
+      "bytes": 15303,
+      "sha256": "dfb93a7966f0a4b2720b8605afea361fb2cd43e4f98619ede29389862a72be9e",
+      "role": "owned_production"
+    },
+    {
+      "path": "v2/internal/game/scripts/eye_gate_lord.js",
+      "bytes": 17286,
+      "sha256": "164f301615adf72e781114fe41dd42983e7e3b57b00bd8910ce9aa629a497678",
+      "role": "owned_production"
+    },
+    {
+      "path": "v2/internal/game/eye_gate_lord_definition.go",
+      "bytes": 1742,
+      "sha256": "dbddd972ba4cc02f7d2ba3c2244eb0eb069a87373fbe22a81226d70f4a020bb4",
+      "role": "owned_production"
+    },
+    {
+      "path": "v2/internal/bap/eye_gate_lord_population.go",
+      "bytes": 12311,
+      "sha256": "58f1672aa6625a2daaa7c6cd38bf90fafa9fdf3e538b1ff0be706c3f82d53145",
+      "role": "owned_production"
+    },
+    {
+      "path": "v2/internal/bap/buried_exclusion_eye_actor_recovery_test.go",
+      "bytes": 20678,
+      "sha256": "f396728ae2d2544c694b633f9107a2805df76fc12f9ea19785df45e7ff7d3bbc",
+      "role": "owned_recovery_test"
+    }
+  ],
+  "notes": [
+    {
+      "path": "notes/buried-city-mission.md",
+      "bytes": 8287,
+      "sha256": "203224b39678456844305b1cee059d99841cbe35d5265345d169b5c84229c853",
+      "role": "approved_current_policy_addendum"
+    },
+    {
+      "path": "notes/exclusion-zone-mission.md",
+      "bytes": 4981,
+      "sha256": "87da2cbf76bbf3d838c2a75becf42d6b1db5757b356a13c5da0df39b39887079",
+      "role": "approved_current_policy_addendum"
+    },
+    {
+      "path": "notes/eye-of-a-gate-lord.md",
+      "bytes": 8162,
+      "sha256": "6c7ddd78e941216b33b682398a9ab2584eda3db330bab4a46efeac7c81e9d620",
+      "role": "approved_current_policy_addendum"
+    }
+  ],
+  "dependencies": [
+    "v2/internal/bap/authored_strike.go",
+    "v2/internal/bap/authored_strike_actor_cohort.go",
+    "v2/internal/bap/authored_strike_capture.go",
+    "v2/internal/bap/authored_strike_cohort_recovery.go",
+    "v2/internal/bap/authored_strike_input.go",
+    "v2/internal/bap/buried_city.go",
+    "v2/internal/bap/buried_city_actor_input_test.go",
+    "v2/internal/bap/buried_city_av_test.go",
+    "v2/internal/bap/buried_city_presentation.go",
+    "v2/internal/bap/buried_city_startup_test.go",
+    "v2/internal/bap/buried_city_test.go",
+    "v2/internal/bap/checkpoint_object_lifetime.go",
+    "v2/internal/bap/exclusion_zone.go",
+    "v2/internal/bap/exclusion_zone_actor_input_test.go",
+    "v2/internal/bap/exclusion_zone_av_test.go",
+    "v2/internal/bap/exclusion_zone_presentation.go",
+    "v2/internal/bap/exclusion_zone_startup_test.go",
+    "v2/internal/bap/exclusion_zone_test.go",
+    "v2/internal/bap/exclusion_zone_transport.go",
+    "v2/internal/bap/exclusion_zone_vent_input_test.go",
+    "v2/internal/bap/eye_gate_lord.go",
+    "v2/internal/bap/eye_gate_lord_av_runtime_test.go",
+    "v2/internal/bap/eye_gate_lord_av_source_test.go",
+    "v2/internal/bap/eye_gate_lord_av_test.go",
+    "v2/internal/bap/eye_gate_lord_av_world_test.go",
+    "v2/internal/bap/eye_gate_lord_gate_recovery_test.go",
+    "v2/internal/bap/eye_gate_lord_optional_population_test.go",
+    "v2/internal/bap/eye_gate_lord_presentation.go",
+    "v2/internal/bap/eye_gate_lord_registration_test.go",
+    "v2/internal/bap/eye_gate_lord_test.go",
+    "v2/internal/bap/first_firewall.go",
+    "v2/internal/bap/mission_interaction_participant.go",
+    "v2/internal/bap/offline_mission_inventory.go",
+    "v2/internal/bap/public_mission_authority.go",
+    "v2/internal/bap/retail_presentation_harness_test.go",
+    "v2/internal/bap/rising_tide.go",
+    "v2/internal/bap/rising_tide_av_test.go",
+    "v2/internal/bap/rising_tide_monitor.go",
+    "v2/internal/bap/rising_tide_population.go",
+    "v2/internal/bap/rising_tide_presentation.go",
+    "v2/internal/bap/story_command_state.go",
+    "v2/internal/bap/story_delivery.go",
+    "v2/internal/bap/story_projection.go",
+    "v2/internal/bap/testdata/buried-city-av.json",
+    "v2/internal/bap/testdata/buried-city-source-contract.json",
+    "v2/internal/bap/testdata/exclusion-zone-av-original.json.gz",
+    "v2/internal/bap/testdata/exclusion-zone-av-population.json.gz",
+    "v2/internal/bap/testdata/exclusion-zone-source-contract.json",
+    "v2/internal/bap/testdata/eye-of-a-gate-lord-av-source.json",
+    "v2/internal/bap/testdata/eye-of-a-gate-lord-optional-steps-source.json",
+    "v2/internal/bap/testdata/eye-of-a-gate-lord-required-cold-registration.json.gz",
+    "v2/internal/bap/testdata/eye-of-a-gate-lord-source-contract.json",
+    "v2/internal/bap/testdata/eye-of-a-gate-lord-source-scenes.json.gz",
+    "v2/internal/bap/testdata/gate-lord-object-terminals-native.json",
+    "v2/internal/bap/testdata/venus-mars-presentation-source.json",
+    "v2/internal/bap/venus_mars_presentation.go",
+    "v2/internal/bap/wolves_gambit.go",
+    "v2/internal/bap/wolves_gambit_population.go",
+    "v2/internal/game/authored_strike_definition.go",
+    "v2/internal/game/buried_city_test.go",
+    "v2/internal/game/exclusion_zone_test.go",
+    "v2/internal/game/eye_gate_lord_test.go",
+    "v2/internal/game/scripts/authored_strike.js",
+    "v2/internal/game/venus_mars_presentation_test.go"
+  ]
+}

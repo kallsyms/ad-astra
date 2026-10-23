@@ -1,0 +1,160 @@
+[
+  {
+    "log": "before-focused.jsonl.gz",
+    "sha256": "1067dbd30f06884cb30be4b1365e3275b5e7f2f13223f313b70d9acd7d14e735",
+    "case_events": {
+      "fail": 8
+    },
+    "top_level_events": {
+      "fail": 4
+    },
+    "packages": [
+      {
+        "Package": "github.com/kallsyms/ad-astra/v2/internal/missionexplore",
+        "Action": "fail",
+        "Elapsed": 0.016
+      },
+      {
+        "Package": "github.com/kallsyms/ad-astra/v2/internal/game",
+        "Action": "fail",
+        "Elapsed": 0.217
+      }
+    ],
+    "failed_tests": [
+      "TestLastArrayActualRuntimeRecoveryFailureMutationIsDetected/modern=false",
+      "TestLastArrayActualRuntimeRecoveryFailureMutationIsDetected/modern=true",
+      "TestLastArrayActualRuntimeRecoveryFailureMutationIsDetected",
+      "TestNewFistApproachAndArrayTerminalRequireExplicitWipe/array-terminal",
+      "TestNewFistApproachAndArrayTerminalRequireExplicitWipe",
+      "TestEarthMoonOlderHandlersCancelWithoutObservationRestart/array/defense",
+      "TestEarthMoonOlderHandlersCancelWithoutObservationRestart",
+      "TestEarthMoonPresentationLandingRequiresOpeningAndStartingScene"
+    ]
+  },
+  {
+    "log": "after-focused.jsonl.gz",
+    "sha256": "f15746e2e155f84e0926da1575300d9e5419ab77f8ff73b1c0dbe91eef5cb5e9",
+    "case_events": {
+      "pass": 12,
+      "fail": 4
+    },
+    "top_level_events": {
+      "pass": 2,
+      "fail": 2
+    },
+    "packages": [
+      {
+        "Package": "github.com/kallsyms/ad-astra/v2/internal/missionexplore",
+        "Action": "pass",
+        "Elapsed": 0.191
+      },
+      {
+        "Package": "github.com/kallsyms/ad-astra/v2/internal/game",
+        "Action": "fail",
+        "Elapsed": 0.346
+      }
+    ],
+    "failed_tests": [
+      "TestNewFistApproachAndArrayTerminalRequireExplicitWipe/array-terminal",
+      "TestNewFistApproachAndArrayTerminalRequireExplicitWipe",
+      "TestEarthMoonOlderHandlersCancelWithoutObservationRestart/array/defense",
+      "TestEarthMoonOlderHandlersCancelWithoutObservationRestart"
+    ]
+  },
+  {
+    "log": "final-focused.jsonl.gz",
+    "sha256": "8459a9d146478f4c235a128fb105e28d6bf3a079b758420177432d348a54fcb5",
+    "case_events": {
+      "pass": 16
+    },
+    "top_level_events": {
+      "pass": 4
+    },
+    "packages": [
+      {
+        "Package": "github.com/kallsyms/ad-astra/v2/internal/missionexplore",
+        "Action": "pass",
+        "Elapsed": 0.192
+      },
+      {
+        "Package": "github.com/kallsyms/ad-astra/v2/internal/game",
+        "Action": "pass",
+        "Elapsed": 0.354
+      }
+    ],
+    "failed_tests": []
+  },
+  {
+    "log": "full-game-explorer.jsonl.gz",
+    "sha256": "ef1043c04a9740997cb4b898d31c045e61722dd082f7ff44c89e56f04396c407",
+    "case_events": {
+      "pass": 1152,
+      "fail": 6
+    },
+    "top_level_events": {
+      "pass": 500,
+      "fail": 2
+    },
+    "packages": [
+      {
+        "Package": "github.com/kallsyms/ad-astra/v2/internal/missionexplore",
+        "Action": "pass",
+        "Elapsed": 0.593
+      },
+      {
+        "Package": "github.com/kallsyms/ad-astra/v2/internal/game",
+        "Action": "fail",
+        "Elapsed": 24.225
+      }
+    ],
+    "failed_tests": [
+      "TestVenusMarsPresentationAcceptedEventsSurviveObservationRestart/wolves-gambit",
+      "TestVenusMarsPresentationAcceptedEventsSurviveObservationRestart",
+      "TestVenusMarsPresentationLegacyRestoreCannotInventLanding/wolves-gambit/initial-scene-restore",
+      "TestVenusMarsPresentationLegacyRestoreCannotInventLanding/wolves-gambit/earned-return-to-start",
+      "TestVenusMarsPresentationLegacyRestoreCannotInventLanding/wolves-gambit",
+      "TestVenusMarsPresentationLegacyRestoreCannotInventLanding"
+    ]
+  },
+  {
+    "log": "final-full-game-explorer.jsonl.gz",
+    "sha256": "2f698c90c8fc2c4146e7b95930fbdd79d23bf82984760833fdfbb8fe5b4833ec",
+    "case_events": {
+      "pass": 1158
+    },
+    "top_level_events": {
+      "pass": 502
+    },
+    "packages": [
+      {
+        "Package": "github.com/kallsyms/ad-astra/v2/internal/missionexplore",
+        "Action": "pass",
+        "Elapsed": 0.59
+      },
+      {
+        "Package": "github.com/kallsyms/ad-astra/v2/internal/game",
+        "Action": "pass",
+        "Elapsed": 24.883
+      }
+    ],
+    "failed_tests": []
+  },
+  {
+    "log": "actual-writer-positives.jsonl.gz",
+    "sha256": "b6440e288cc10f503cbf263b234a93c4bdfa705e9ca117c0fddf8a86b08fc53b",
+    "case_events": {
+      "pass": 2
+    },
+    "top_level_events": {
+      "pass": 2
+    },
+    "packages": [
+      {
+        "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+        "Action": "pass",
+        "Elapsed": 1.635
+      }
+    ],
+    "failed_tests": []
+  }
+]

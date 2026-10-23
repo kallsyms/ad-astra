@@ -1,0 +1,134 @@
+"""Owned static evidence export. No production policy or automatic audio review."""
+
+from pathlib import Path
+import gzip
+import json
+import xml.etree.ElementTree as ET
+
+BASE = Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/queens-ransom')
+bundle = json.loads((BASE / 'audio-bundle-decoded-full-text.json').read_text())
+xml = (BASE / 'prepared/banks/banks.xml').read_text()
+xml = '\n'.join(line for line in xml.splitlines() if not line.startswith('<?xml'))
+banks = ET.fromstring('<banks>' + xml + '</banks>')
+indices = {}
+for bank in banks:
+    nodes = {}
+    for node in bank.findall('.//list[@name="listLoadedItem"]/object'):
+        field = node.find('field[@name="ulID"]')
+        if field is not None:
+            nodes[int(field.get('value'))] = node
+    indices[bank.get('filename').removesuffix('.bnk')] = nodes
+
+voice_paths = []
+event_paths = []
+non_play_witnesses = []
+for descriptor in bundle['descriptors']:
+    nodes = indices[descriptor['bank_tag']]
+    for role, event_id in [('primary', descriptor['event_id']),
+                           ('secondary', descriptor['secondary_event_id'])]:
+        event = nodes.get(int(event_id, 16))
+        actions = []
+        for field in event.iter('field') if event is not None else []:
+            if field.get('name') != 'ulActionID':
+                continue
+            action = nodes[int(field.get('value'))]
+            target_field = action.find('.//field[@name="idExt"]')
+            target_id = int(target_field.get('value')) if target_field is not None else None
+            target = nodes.get(target_id)
+            action_id = int(action.find('field[@name="ulID"]').get('value'))
+            row = dict(action_id=f'{action_id:08x}', type=action.get('name'),
+                       fields=[dict(field.attrib) for field in action.iter('field')],
+                       target=f'{target_id:08x}' if target_id is not None else None,
+                       target_type=target.get('name') if target is not None else None)
+            actions.append(row)
+            # The target is nested inside THIS action, never borrowed from a
+            # different action in the event or a different bank.
+            if action.get('name') != 'CAkActionPlay':
+                if target is not None:
+                    non_play_witnesses.append(dict(descriptor=descriptor['resource'],
+                                                   bank=descriptor['bank_tag'],
+                                                   event=event_id, role=role, **row))
+                continue
+            if role != 'primary' or target is None or target.get('name') != 'CAkSound':
+                continue
+            for source in target.iter('field'):
+                if source.get('name') == 'sourceID':
+                    voice_paths.append(dict(descriptor=descriptor['resource'],
+                                            bank=descriptor['bank_tag'],
+                                            bank_sha256=descriptor['bank']['sha256'],
+                                            event=event_id, play_action=f'{action_id:08x}',
+                                            sound=f'{target_id:08x}',
+                                            source_id=f"{int(source.get('value')):08x}"))
+        event_paths.append(dict(descriptor=descriptor['resource'],
+                               bank=descriptor['bank_tag'], bank_sha256=descriptor['bank']['sha256'],
+                               role=role, event=event_id, actions=actions))
+
+for reference in bundle['references']:
+    for controller in reference['controllers']:
+        found = [row for row in voice_paths
+                 if row['descriptor'] == controller['descriptor']
+                 and int(row['source_id'], 16) == int(reference['media_id'], 16)]
+        if found:
+            controller.update(media_event_role_unresolved=False,
+                              media_event_path_verified=True,
+                              native_audio_transition='start',
+                              media_event_path_provenance=found)
+
+(BASE / 'voice-primary-event-paths-qualified.json').write_text(json.dumps(voice_paths, indent=2) + '\n')
+(BASE / 'all-primary-secondary-events.json').write_text(json.dumps(event_paths, indent=2) + '\n')
+(BASE / 'non-play-target-witnesses.json').write_text(json.dumps(non_play_witnesses, indent=2) + '\n')
+(BASE / 'audio-bundle-full-text-qualified.json').write_text(json.dumps(bundle, indent=2) + '\n')
+
+
+def without_text(value):
+    if isinstance(value, dict):
+        return {key: without_text(item) for key, item in value.items()
+                if key not in ('text', 'full_text', 'subtitle_text')}
+    if isinstance(value, list):
+        return [without_text(item) for item in value]
+    return value
+
+
+compact = without_text(bundle)
+compact['includes_full_subtitle_text'] = False
+(BASE / 'audio-bundle-qualified.json.gz').write_bytes(
+    gzip.compress(json.dumps(compact).encode(), mtime=0))
+
+branches = []
+for bank_tag in ['816560ef']:
+    verified = json.loads((BASE / (bank_tag + '-verified.json')).read_text())
+    objects = verified['music_objects']
+
+    def reachable(identifier, ancestors=()):
+        if identifier in ancestors or identifier not in objects:
+            return []
+        node = objects[identifier]
+        fields = node['fields']
+        if node['type'] == 'CAkMusicTrack':
+            return [dict(track=identifier, sources=sorted({f'{int(f["value"]):08x}'
+                                                         for f in fields if f['name'] == 'sourceID'}),
+                         clip_fields=[f for f in fields if f['name'] in
+                                      ('sourceID', 'fPlayAt', 'fBeginTrimOffset',
+                                       'fEndTrimOffset', 'fSrcDuration')])]
+        edge_name = 'SegmentID' if node['type'] == 'CAkMusicRanSeqCntr' else 'ulChildID'
+        children = [f'{int(f["value"]):08x}' for f in fields
+                    if f['name'] == edge_name and int(f['value']) != 0]
+        result = []
+        for child in children:
+            result.extend(reachable(child, (*ancestors, identifier)))
+        return result
+
+    for join in verified['controller_choice_joins']:
+        for path in join['paths']:
+            tracks = reachable(path['audio_node_id'])
+            branches.append(dict(bank=bank_tag, bank_sha256=verified['bank_sha256'],
+                                 controller=join['controller'], allowed_mask_bit=join['allowed_mask_bit'],
+                                 value_hash=join['value_hash'], predicate=join['predicate_reference'],
+                                 tree_path=path, tracks=tracks,
+                                 media_ids=sorted({s for track in tracks for s in track['sources']}),
+                                 limits=['Declared playlist descendants, not a runtime trace or flattened timeline.',
+                                         'Native State, clip trims, transitions and predicates remain applicable.']))
+(BASE / 'music-branch-media.json').write_text(json.dumps(branches, indent=2) + '\n')
+print(json.dumps(dict(qualified_voice_paths=len(voice_paths),
+                      event_paths=len(event_paths), non_play_witnesses=len(non_play_witnesses),
+                      music_branch_paths=len(branches))))

@@ -72,6 +72,7 @@ func (trial *enemyOfMyEnemyTrial) enterMausoleum() {
 	trial.phase("enter-hold")
 	trial.send("strike.scene.ready", map[string]any{"id": "hold"})
 	trial.quota("_sq_front_room_floor_fodder", []int{1}, nil)
+	trial.send("strike.trigger", map[string]any{"name": "terminal-fight"})
 	trial.quota("_sq_final_room_terminal_core", []int{1, 1}, nil)
 	trial.phase("terminal")
 	trial.scan("terminal", nil)
@@ -99,6 +100,8 @@ func TestEnemyOfMyEnemyRequiresDistinctScansContainmentAndOwnedEchoDeath(t *test
 	for _, name := range []string{"_sq_hive_portal_thrall_bot", "_sq_hive_portal_thrall_mid", "_sq_hive_portal_thrall_top"} {
 		trial.quota(name, []int{1}, nil)
 	}
+	trial.phase("enter-rupture")
+	trial.send("strike.trigger", map[string]any{"name": "contain-enter-gate"})
 	trial.phase("echo")
 	trial.send("strike.actor.killed", map[string]any{"name": "echo", "authorityGeneration": 5, "requiresDeathWitness": true, "killed": true})
 	trial.send("strike.actor", map[string]any{"name": "echo", "authorityGeneration": 5, "generation": 4, "retired": false, "bodyVitality": 0})
@@ -219,6 +222,7 @@ func TestEnemyOfMyEnemyTerminalRetryRetainsClearAndRequiresFreshScan(t *testing.
 			trial.quota("sq_cabal_miniboss", []int{1}, nil)
 			trial.send("strike.scene.ready", map[string]any{"id": "hold"})
 			trial.quota("_sq_front_room_floor_fodder", []int{1}, nil)
+			trial.send("strike.trigger", map[string]any{"name": "terminal-fight"})
 			trial.quota("_sq_final_room_terminal_core", []int{1, 1}, nil)
 			trial.phase("terminal")
 			before := trial.runtime.Snapshot().State

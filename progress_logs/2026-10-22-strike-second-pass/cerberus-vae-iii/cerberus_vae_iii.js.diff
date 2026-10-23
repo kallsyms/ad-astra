@@ -1,0 +1,23 @@
+--- intake/v2/internal/game/scripts/cerberus_vae_iii.js
++++ final/v2/internal/game/scripts/cerberus_vae_iii.js
+@@ -6,7 +6,9 @@
+     function objective(id) { ctx.emit("objective.activate", {id:id}); }
+     function updateMusic(restore) {
+         // Video/music evidence supports the Valus encounter boundary. The
+-        // two allowed boss playlists remain native choices, not health waves.
++        // Retained allowed bits 4 and 8 share one authored predicate. Native
++        // highest-eligible priority favours 8; allowing both does not request
++        // a playlist mix or establish a health transition.
+         var mode = !ctx.state.completed && !ctx.state.interrupted &&
+             ctx.state.scene === "land-tank" && ctx.state.phase === "valus" ? "valus" : "stop";
+         if (ctx.state.musicMode === mode && !restore) return;
+@@ -164,7 +166,8 @@
+         if (MissionCommon.isCheckpointWipe(event) &&
+             (["guards", "goliath", "clear-arena", "valus"].indexOf(ctx.state.phase) >= 0 ||
+                 event.checkpointWipe === true && MissionCommon.checkpointScene(ctx.state, event) === "trenchworks" && ctx.state.phase === "travel" && ctx.state.goliathDead)) {
+-            if (MissionCommon.interruptCheckpoint(ctx.state, event)) updateMusic();
++            if (MissionCommon.interruptCheckpoint(ctx.state, event) && event.checkpointWipe !== true)
++                updateMusic(); // Modern proposals retain playback until the retry commits.
+         }
+     });
+     ctx.on("player.respawned", function(event) {

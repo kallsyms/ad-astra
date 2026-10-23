@@ -1,0 +1,102 @@
+{
+  "driver_version": 1,
+  "driver_sha256": "a0055054c4b20d67cb3dcc3b10408ca6354f5213df0b217efdfb96ab2d8eb654",
+  "ledger_sha256": "fef7e62234797bc187d965f4a52e6e175d65e9dd31150bf3ba3c4b9ccef9f315",
+  "scorer_sha256": "cc2e126026e467c734e9ad88a1173d8c3fa167d27af9647626f8e1bba9e7c323",
+  "runs": {
+    "intake-repeat-v1": {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestLostToLightAVRuntimeDriver$",
+        "-count=1",
+        "-v"
+      ],
+      "exit_code": 0,
+      "log_sha256": "a32a603419f27f64a0feb8304e939ba2995e9cdd3adc9d83dd68ac5f1f71a401",
+      "feedback": {
+        "compatible_controller_emitted": 9,
+        "not_scored_identity_unresolved": 994,
+        "missing_compatible_controller_output": 16
+      }
+    },
+    "candidate-repeat-v1": {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestLostToLightAVRuntimeDriver$",
+        "-count=1",
+        "-v"
+      ],
+      "exit_code": 0,
+      "log_sha256": "2167598503b96972dcb42890f684dc58c8ff67d951deeabded5c4d4ba88a791b",
+      "feedback": {
+        "compatible_controller_emitted": 16,
+        "not_scored_identity_unresolved": 994,
+        "missing_compatible_controller_output": 9
+      }
+    },
+    "new-voice-removal-v1": {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestLostToLightAVRuntimeDriver$",
+        "-count=1",
+        "-v"
+      ],
+      "exit_code": 0,
+      "log_sha256": "b2ac3b7add5660719b839126475cc48e748bcaf99fc82ae513896f690e871cf3",
+      "feedback": {
+        "compatible_controller_emitted": 9,
+        "not_scored_identity_unresolved": 994,
+        "missing_compatible_controller_output": 16
+      }
+    },
+    "optional-scan-removal-control": {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestLostToLightAVOptionalScanRejectsStaleAndRetainsOwnership$",
+        "-count=1",
+        "-v"
+      ],
+      "exit_code": 1,
+      "log_sha256": "706acaf4e9f0494c203d84c389ada614e6205e4451dcae9db3f9ff2fd71c160b"
+    },
+    "observer-restart-control": {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestLostToLightAVActualReplacementColdAndCommittedRetry$",
+        "-count=1",
+        "-v"
+      ],
+      "exit_code": 1,
+      "log_sha256": "2eb50df691ff49f14440fcadd15402208dc195780167ebe8bf715c20617d95c1"
+    },
+    "wrong-music-choice-control": {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestLostToLightAVMusicUsesOnlyIndependentlyVerifiedVolumeChoices$",
+        "-count=1",
+        "-v"
+      ],
+      "exit_code": 1,
+      "log_sha256": "aea59a77f9ae193aaabde2b6cc7203b503d04205f94ce7f61e531c3b76e39c72"
+    }
+  },
+  "restored_source_exact": true
+}

@@ -1,0 +1,189 @@
+{
+  "format_version": 1,
+  "hypotheses": [
+    {
+      "id": "H1",
+      "claim": "True bunker departure/return after pickup replenishes live finite Arc Hall squads.",
+      "status": "supported",
+      "evidence_ids": [
+        "runtime-reentry",
+        "source-arc-hall"
+      ],
+      "controller_candidates": [
+        "31978f1d:1:71",
+        "31978f1d:1:74"
+      ],
+      "alternatives": [
+        "The same-scene Resume path does not emit Arc Hall again; true reentry does."
+      ],
+      "discriminator": "Actual registered script reentry + selected writer generation/seed before/after; old-policy control.",
+      "candidate_change": "Set Restart=false and ResumeAllocation=true only for uncleared Arc Hall groups; cleared groups retain zero demand without allocation.",
+      "result": "Old exact production generates1\u21922\u21923 and new seeds on actual registered reentry; candidate retains1/seeds across both returns. Canonical C06 earns one clear and partial consumption, selected writer verifies exact native allocation presence. Cold failed write retries identical records.",
+      "confidence_and_limits": "High confidence in offline lifecycle correction; native survivor behavior remains untested."
+    },
+    {
+      "id": "H2",
+      "claim": "Post-coolant Sniper Shanks are an omitted ordinary cohort whose count/route can be grounded.",
+      "status": "unresolved",
+      "evidence_ids": [
+        "video-A-coolant",
+        "video-B-coolant",
+        "source-hallway"
+      ],
+      "controller_candidates": [
+        "31978f1d:1:48"
+      ],
+      "alternatives": [
+        "Source spawn near the lower charge rather than upper coolant door; transcript count does not identify placement."
+      ],
+      "discriminator": "Join lower hallway source placement/AI and two independent visible actors; refuse guessed route/count.",
+      "candidate_change": null,
+      "result": "A422\u2013425 and D1 transcript support post-coolant Shanks, but source hallway48 spawn region62.95/\u2212153.54/\u221239.07 is near lower charge. No independently qualified AI route/performance/count.",
+      "confidence_and_limits": "Concrete competing source placement; no population or mandatory gate change."
+    },
+    {
+      "id": "H3",
+      "claim": "Missing unique bunker-comms02070 can use bunker entry or door trigger as its producer.",
+      "status": "contradicted",
+      "evidence_ids": [
+        "video-A-approach",
+        "video-B-approach",
+        "source-F5-02070",
+        "source-door-volume",
+        "native-hatch-path"
+      ],
+      "controller_candidates": [
+        "43d0e587:5:18"
+      ],
+      "alternatives": [
+        "A narrower unavailable cave event; arming after scan could overlap native mode0 lines."
+      ],
+      "discriminator": "Dense original A/B context and source volume/predicates, before deciding emission.",
+      "candidate_change": null,
+      "result": "Dense A/B context places02070 in cave before Mine label/room; mode0/zero prerequisites supply no queue. Door volume already contains accepted pre-crossing native position.",
+      "confidence_and_limits": "Proposed bunker/door anchors rejected; unique audible identity remains supported but producer unresolved."
+    },
+    {
+      "id": "H4",
+      "claim": "F11 masks/finite intro/victory or phase transitions conceal a lifecycle/order defect.",
+      "status": "unresolved",
+      "evidence_ids": [
+        "source-F11",
+        "prior-f11-native",
+        "runtime-intake"
+      ],
+      "controller_candidates": [
+        "43d0e587:11:45"
+      ],
+      "alternatives": [
+        "Source mask identity can be right while audible callback timing remains unresolved."
+      ],
+      "discriminator": "Run identity-specific actual-writer/opening/replacement/terminal tests and omission control; do not grant F11 waveform score.",
+      "candidate_change": null,
+      "result": "Existing identity-specific writer/finite/replace/stop/retry assertions pass. Forcing mask0 leaves gameplay diagnostic complete and unchanged ungraded aggregate F11 feedback, but fails all three music policy tests.",
+      "confidence_and_limits": "Corroborated executable source policy; exact retail callbacks/audible timing remain unknown."
+    },
+    {
+      "id": "H5",
+      "claim": "Finite Warsat threshold waves and four-group bunker gate contradict ordinary D1 order or hide additional F2 positive omissions.",
+      "status": "unresolved",
+      "evidence_ids": [
+        "guide-2015",
+        "video-A-route",
+        "video-B-route",
+        "source-inventory"
+      ],
+      "controller_candidates": [
+        "3e36929d:1:*",
+        "31978f1d:1:*",
+        "d420fc29:2:56"
+      ],
+      "alternatives": [
+        "Guides/videos support order but cannot prove per-controller quotas or 1/3,2/3 thresholds; optional or Taken groups remain alternatives."
+      ],
+      "discriminator": "Recheck qualified guide/original video boundaries, all positive F1/F2 inventories, and existing native capture/completion tests.",
+      "candidate_change": null,
+      "result": "D1 guides and original A/B route corroborate coarse ordering. Complete scoped inventory distinguishes20 positive F1, zero-demand boss parent, one enabled F2,14 private F2 source alternatives and42 F40 performances.",
+      "confidence_and_limits": "Thirds,75 reconstructed total, quotas and recurrence remain unproven; no guessed count/variant activation."
+    }
+  ],
+  "runs": [
+    {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "./v2/internal/game",
+        "./v2/internal/bap",
+        "-run",
+        "TestFallenSaber|TestOrdinaryStrikeArrivals|TestMusic|TestStoppedMusic",
+        "-count=1"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "intake-tests.jsonl.gz",
+      "result": "145 passing tests/subtests,0 failures; frozen intake."
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "./v2/internal/bap",
+        "-run",
+        "TestFallenSaberSecondPass",
+        "-count=1"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "old-policy-final-tests.jsonl.gz",
+      "result": "Intended reentry regression fails; cold failed-write/frozen retry passes."
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "./v2/internal/game",
+        "./v2/internal/bap",
+        "-run",
+        "TestFallenSaber|TestOrdinaryStrikeArrivals|TestMusic|TestStoppedMusic|TestStoryResumeAllocation|TestSceneObservationExplicitResume|TestCheckpointNativeSparseInitialStateDeliveryRetry|TestCheckpointSparseInitialStateBoundaries|TestCheckpointTargetColdAdapterResume",
+        "-count=1"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "final-tests.jsonl.gz",
+      "result": "194 passing tests/subtests,0 failures; complete writer/C06 evidence exported."
+    },
+    {
+      "command": [
+        "go",
+        "build",
+        "-o",
+        "NAS/assets/fallen-saber/d1-v2-server",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "runtime_kind": "static_analysis",
+      "feedback_path": "build-and-control-receipt.json",
+      "result": "Plain production build passes; source hash pinned."
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "./v2/internal/bap",
+        "-run",
+        "TestFallenSaberMusicFullRuntimeEvidence|TestFallenSaberMusicEarnedWarsatCarryBossAndCleanup|TestFallenSaberMusicFreshIntroRetiresOnDepartureCombatAndWipe|TestFallenSaberMusicRetainsArgumentsAcrossActualReplacementAndResume",
+        "-count=1"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "f11-omission-control.jsonl.gz",
+      "result": "Diagnostic full route passes;3 identity/lifecycle tests fail on intentional all-zero-mask mutation. Exact source restored."
+    }
+  ],
+  "remaining_gaps": [
+    "No RPCS3/native gameplay or audible acceptance.",
+    "Exact ordinary Warsat quotas/thirds, recurrence, alternate/difficulty membership and F40 spawn choreography remain reconstructed or unknown.",
+    "Unique02070 cave VO lacks a narrower independently qualified earned input; no timer/FIFO introduced.",
+    "Hallway48 source route/count/performance not qualified; post-coolant Shanks do not identify it alone.",
+    "Full diagnostic reaches postgame, not a new durable inventory/reward or native completion proof."
+  ]
+}

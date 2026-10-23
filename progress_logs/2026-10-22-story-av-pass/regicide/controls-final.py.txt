@@ -1,0 +1,22 @@
+from pathlib import Path
+import os,json,hashlib,subprocess
+root=Path('/tmp/d1-story-av-20261022/regicide/source');a=Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/regicide');js=root/'v2/internal/game/scripts/regicide.js';pop=root/'v2/internal/bap/regicide_population.go';saved={js:js.read_bytes(),pop:pop.read_bytes()};env=dict(os.environ,GOMAXPROCS='4',GOCACHE='/home/nickgregory/.cache/go-build',GOTMPDIR='/tmp/d1-story-av-20261022/regicide/go-tmp')
+cases=[('simultaneous-baxx',pop,'(actor.ID != "baxx" || state["baxxReleased"] == true || henchmenDead["taaun"] == true)','true','SourceRouteDialogueAndStagedNativeBaxx'),('missing-attention',js,'            presentation("asylum-arrival");\n','','AsylumAttentionPrecedesAnyDoorCohortClear'),('late-attention',js,'            presentation("asylum-arrival");\n','','AsylumAttentionPrecedesAnyDoorCohortClear'),('missing-late-music',js,'state.musicMistEarned === true ? 65536 : 8192','state.musicMistEarned === true ? 8192 : 8192','LowQuarterMusicRequiresPositiveDamageAndKeepsGameplayGate')]
+results=[]
+try:
+ for name,path,old,new,test in cases:
+  for p,b in saved.items():p.write_bytes(b)
+  s=path.read_text();assert s.count(old)==1,(name,s.count(old));s=s.replace(old,new)
+  if name=='late-attention':
+   old2='                state.asylumCleared = true;';assert s.count(old2)==1;s=s.replace(old2,old2+'\n                presentation("asylum-arrival");')
+  path.write_text(s);out=a/('final-control-'+name);out.mkdir(exist_ok=True);runenv=dict(env,D1_REGICIDE_AV_EXPORT_DIR=str(out))
+  cmd=['go','test','./v2/internal/bap','-run','^TestRegicideAV(ExportWithoutPresentationAssertions|'+test+')$','-count=1','-json']
+  with(out/'tests.jsonl').open('w')as f:run=subprocess.run(cmd,cwd=root,env=runenv,stdout=f,stderr=f)
+  rows=[json.loads(l)for l in(out/'tests.jsonl').read_text().splitlines()if l.startswith('{')];failed=[x['Test']for x in rows if x.get('Action')=='fail'and x.get('Test')];passed=[x['Test']for x in rows if x.get('Action')=='pass'and x.get('Test')]
+  assert run.returncode==1 and failed==['TestRegicideAV'+test]and 'TestRegicideAVExportWithoutPresentationAssertions'in passed,(name,run.returncode,failed,passed)
+  results.append(dict(control=name,command=cmd,returncode=run.returncode,expected_failure=failed,full_gameplay_route_passed=True,mutated_file=str(path.relative_to(root)),mutated_sha256=hashlib.sha256(path.read_bytes()).hexdigest(),output=str(out)))
+  print(name,'expected failure + full gameplay pass',flush=True)
+finally:
+ for p,b in saved.items():p.write_bytes(b)
+ results.append(dict(restored_source_hashes={str(p.relative_to(root)):hashlib.sha256(p.read_bytes()).hexdigest()for p in saved},byte_exact_restored=all(p.read_bytes()==b for p,b in saved.items())))
+ (a/'final-controls-validation.json').write_text(json.dumps(results,indent=2)+'\n')

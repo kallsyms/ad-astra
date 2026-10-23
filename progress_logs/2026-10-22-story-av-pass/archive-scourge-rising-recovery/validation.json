@@ -1,0 +1,22 @@
+{
+  "command": "go test -json ./v2/internal/game ./v2/internal/bap -run \"TheArchive|Scourge|RisingTide\" -count=1",
+  "cases_and_subcases": 301,
+  "top_level": 96,
+  "new_recovery_cases_and_subcases": 92,
+  "new_recovery_top_level": 13,
+  "packages_passed": [
+    "github.com/kallsyms/ad-astra/v2/internal/game",
+    "github.com/kallsyms/ad-astra/v2/internal/bap"
+  ],
+  "plain_server_build_exit_code": 0,
+  "source_files_unchanged_across_run_controls_and_build": 2508,
+  "removal_controls": 3,
+  "required_retired_failures": 9,
+  "corresponding_live_controls_pass": 9,
+  "all_mutations_restored_byte_identical": true,
+  "no_local_shared_edits": true,
+  "source_manifest": "clean-final-source-manifest.json.gz",
+  "source_receipt": "owned-source-hashes.json",
+  "mixed_scratch_results_invalidated": true,
+  "offline_only": true
+}

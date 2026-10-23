@@ -1,0 +1,241 @@
+{
+  "evidence_status": "Previous chunk model output, not independently verified ground truth. Re-evaluate inferred map IDs and causal explanations against current imagery.",
+  "last_location": {
+    "time_seconds": 1109,
+    "region": "Second (spiked) pillar by the cabled pillar platform, The Legion's Keep (inferred)",
+    "map_bubble": 28,
+    "visible_landmarks": [
+      "spiked stone pillar with sphere socket and 'Deploy Ghost' prompt",
+      "cabled pillar sphere with beam to the spiked pillar",
+      "grated ramp at left",
+      "city skyline at right"
+    ],
+    "player_xyz": null,
+    "uncertainty": [
+      "The spiked pillar \u2248 S360/S367/S361 is a name and position match only",
+      "Whether the Ghost was deployed after 1109 is unseen"
+    ]
+  },
+  "recent_events": [
+    {
+      "id": "e23",
+      "start_seconds": 1087,
+      "end_seconds": 1088,
+      "kind": "combat",
+      "description": "Primus Sha'aull is on top of a ledge or platform near a tall tank (1087). The player switches to a sidearm-type weapon (11 rounds) and fires at Primus (1088).",
+      "evidence_frames": [
+        1087,
+        1088
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e24",
+      "start_seconds": 1089,
+      "end_seconds": 1091,
+      "kind": "combat",
+      "description": "Primus Sha'aull's body breaks up into a golden particle disintegration, and a '+207' score appears. This is the boss's visible death.",
+      "evidence_frames": [
+        1089,
+        1090,
+        1091
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Whether other boss-squad members were still alive is not shown"
+      ]
+    },
+    {
+      "id": "e25",
+      "start_seconds": 1092,
+      "end_seconds": 1092,
+      "kind": "environment",
+      "description": "A bright horizontal light streak crosses the screen amid sparks. Partly hidden lower-left caps text begins 'THE LEGION'S\u2026'.",
+      "evidence_frames": [
+        1092
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The rest of the text is hidden. It may be a location banner matching the map 28 region alias, but this is not confirmed"
+      ]
+    },
+    {
+      "id": "e26",
+      "start_seconds": 1093,
+      "end_seconds": 1094,
+      "kind": "environment",
+      "description": "Yellow-green drop shapes lie on the ground where Primus died (1093). A boxed icon is at the right (1094).",
+      "evidence_frames": [
+        1093,
+        1094
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The type of drop is not identified until the pickup notices"
+      ]
+    },
+    {
+      "id": "e27",
+      "start_seconds": 1095,
+      "end_seconds": 1095,
+      "kind": "objective",
+      "description": "A new objective 'CLAIM THE EYE' with a 'for details' hint appears at the top left. A 'Network Keys' pickup notice is at the right.",
+      "evidence_frames": [
+        1095
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e28",
+      "start_seconds": 1096,
+      "end_seconds": 1104,
+      "kind": "interaction",
+      "description": "Loot pickups: an 'Encrypted Engram' notice (1096\u20131101) and 'Cydonia-AR3' (1102\u20131104). The player moves among the grated walkway, the crater and the stone/Vex cubes, and walks over a white ammo box (1103). Ammo or reserve increases appear (+120, +31) at 1104. A waypoint diamond is near the grated walkway and pillar area (1097\u20131098).",
+      "evidence_frames": [
+        1096,
+        1097,
+        1098,
+        1099,
+        1100,
+        1101,
+        1102,
+        1103,
+        1104
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Pickup notices show acquisition, but not exactly which drop was collected when"
+      ]
+    },
+    {
+      "id": "e29",
+      "start_seconds": 1105,
+      "end_seconds": 1107,
+      "kind": "movement",
+      "description": "The player heads back toward the stairs and white containers and approaches the spiked stone pillar with its sphere socket. A waypoint diamond is above it.",
+      "evidence_frames": [
+        1105,
+        1106,
+        1107
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e30",
+      "start_seconds": 1108,
+      "end_seconds": 1109,
+      "kind": "interaction",
+      "description": "At the spiked pillar, with the beam from the cabled pillar's sphere still running to it, a 'Deploy Ghost' prompt appears over its socket (1108). The player faces the socket directly with the prompt still showing (1109). No deployment is visible by the end of the chunk.",
+      "evidence_frames": [
+        1108,
+        1109
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "A prompt is not an interaction. Whether the Ghost was deployed after 1109 is not seen"
+      ]
+    }
+  ],
+  "recent_movement": [
+    {
+      "start_seconds": 1030,
+      "end_seconds": 1068,
+      "description": "Down onto the sandy floor past a large cable into a dark covered passage with orange strip lights, then fighting toward its bright opening. Primus and Legionaries close in at the opening.",
+      "region": "Covered passage within the warbase (inferred)",
+      "map_bubble": 28,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        1031,
+        1034,
+        1037,
+        1043,
+        1055,
+        1061
+      ],
+      "uncertainty": [
+        "No supplied feature identifies this passage"
+      ]
+    },
+    {
+      "start_seconds": 1069,
+      "end_seconds": 1091,
+      "description": "Out of the passage onto a rocky slope with white-edged panels, into an open lot with stone blocks and blue containers, and onto higher ground. Primus is killed near a ledge by a tall tank.",
+      "region": "Open lot of the warbase (inferred)",
+      "map_bubble": 28,
+      "feature_ids": [
+        "S021"
+      ],
+      "controller_ids": [
+        "33ccb0f0:44:75"
+      ],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        1070,
+        1072,
+        1075,
+        1080,
+        1087,
+        1090
+      ],
+      "uncertainty": [
+        "pf_kill_boss nav point S021 (37.9,143.7,120.5) is only a named objective anchor. The kill location is not registered against it"
+      ]
+    },
+    {
+      "start_seconds": 1093,
+      "end_seconds": 1109,
+      "description": "Collecting drops near the grated walkway and crater with Vex cubes, then back up the stairs to the spiked pillar socket. The Deploy Ghost prompt shows at 1108\u20131109.",
+      "region": "Second (spiked) pillar near the platform (inferred)",
+      "map_bubble": 28,
+      "feature_ids": [
+        "S360",
+        "S367",
+        "S361",
+        "S362",
+        "S019",
+        "S023",
+        "S012"
+      ],
+      "controller_ids": [
+        "33ccb0f0:4:32",
+        "f305afe6:4:46",
+        "33ccb0f0:4:36",
+        "33ccb0f0:4:43",
+        "33ccb0f0:44:68",
+        "33ccb0f0:44:80",
+        "f305afe6:58:108"
+      ],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        1097,
+        1101,
+        1105,
+        1107,
+        1108,
+        1109
+      ],
+      "uncertainty": [
+        "Spiked pillar \u2248 o_minoeye_cage S360 / o_minotaur_eye S367 / button placement S361/S362 (about -33,115,122, roughly 29 units from S364). The match rests on names and on the visible beam between the two pillars",
+        "button_b and button_c share the same position. Which one is active is unknown",
+        "tv_boss S012 (x -45.8..-35) is near this pillar, but entry is unverified"
+      ]
+    }
+  ],
+  "unresolved": [
+    "What the persistent top-centre diamond bar means",
+    "The full text of the 1092 'THE LEGION'S\u2026' notice",
+    "Whether all Primus squad members died before 'CLAIM THE EYE'",
+    "Whether the blue hovering object is garden_key S365 and what happened to it at 1016",
+    "Which of button_b or button_c corresponds to 'CLAIM THE EYE'",
+    "The cause of the 1047 whiteout",
+    "No supplied feature identifies the covered passage or the open lot"
+  ]
+}

@@ -1,0 +1,101 @@
+package bap
+
+import (
+	"context"
+	"reflect"
+	"testing"
+)
+
+// Report-only audit driver. All C03/current/load/player/film traffic traverses
+// normal serving handlers and the selected writer. No original226 input replay
+// or native playhead continuity is claimed by these constructed requests.
+func TestHangarAuditLeasedReplacementRetainsFilm(t *testing.T) {
+	for _, mode := range []string{"playing-current-order", "playing-startup-first", "retired"} {
+		retired := mode == "retired"
+		t.Run(mode, func(t *testing.T) {
+			previous, join := hangarStakesTrial(t)
+			admitHangarStakes(t, previous, join)
+			activity := previous.activity
+			movie := activity.cinematic
+			if retired {
+				advanceLaterMovieRequest(t, previous, cinematicRequest(t, join, IncidentCinematicRetired, 30, movie.owner, movie.key))
+			}
+			before, commandID := movie.movie, movie.commandID
+			oldCore := previous.selectedCore
+			previous.closed.Store(true)
+			replacement := &Session{id: t.Name() + "/replacement", role: "activity", server: previous.server,
+				authenticatedAccountID: previous.authenticatedAccountID, lifetime: previous.lifetime,
+				outbound: make(chan outboundBatch, 8), conn: &storyPartialWriteConn{},
+				crypto: newSessionCryptoFromPlaintext(sessionPlaintext()), cryptoReady: true}
+			replacement.server.Registry.register(replacement)
+			t.Cleanup(func() {
+				replacement.mu.Lock()
+				defer replacement.mu.Unlock()
+				replacement.stopSensorIdle()
+				if replacement.selectedCore != nil {
+					replacement.selectedCore.Publication.stop()
+				}
+			})
+			if err := replacement.observeResourceJoin(t.Context(), join.Marshal()); err != nil {
+				t.Fatal("normal repeated leased C03", err)
+			}
+			advanceLaterMovieRequest(t, replacement, join)
+			core := replacement.selectedCore
+			if core == oldCore || !core.ResumedMission || !core.Story.PlayerReadmission {
+				t.Fatal("replacement did not retain the film activity")
+			}
+			advanceLaterMovieRequest(t, replacement, NewSelectedAccountRequest(join.ServiceToken, SASendClientHeartbeat, []byte{0}, 0))
+			target := core.Load.Goal
+			if target.Index != 17 {
+				t.Fatal("replacement selected foreign scene", target)
+			}
+			var current SchemaBitWriter
+			current.WriteBit(true)
+			// Exact safe native226 tuple from frames457/473/510; F12content remains2.
+			writeWorldDelta(&current, worldAuthority{Current: &worldReference{bubbleReference: bubbleReference{Ordinal: 17, Index: 17, Hash: EmptyDefinitionHash, Kind: 0}}})
+			advanceLaterMovieRequest(t, replacement, NewSelectedAccountRequest(join.ServiceToken, SAClientAuthoritativeDataUpdate, current.Bytes(), 0))
+			advanceLaterMovieRequest(t, replacement, startupLoadRequest(join, 3, target))
+			advanceLaterMovieRequest(t, replacement, startupLoadRequest(join, 0, target))
+			advanceLaterMovieRequest(t, replacement, startupPlayerRequest(t, join, 2, 200, true, false))
+			if core.Story.Started || movie.core != oldCore {
+				t.Fatal("Ready alone inherited active movie feedback")
+			}
+			advanceLaterMovieRequest(t, replacement, startupPlayerRequest(t, join, 2, 201, true, true))
+			advanceLaterMovieRequest(t, replacement, NewSelectedAccountRequest(join.ServiceToken, SAActivityClientKeepaliveRequest, nil, 0))
+			if activity.cinematic != movie || movie.commandID != commandID || !reflect.DeepEqual(before, movie.movie) {
+				t.Fatal("replacement replayed or changed the retained film", before, movie.movie)
+			}
+			if retired {
+				if activity.game.Snapshot().State["phase"] != "postgame" || !movie.completed {
+					t.Fatal("retired film reentered playback")
+				}
+				return
+			}
+			for attempt := 0; attempt < 3; attempt++ {
+				advanceLaterMovieRequest(t, replacement, NewSelectedAccountRequest(join.ServiceToken, SAActivityClientKeepaliveRequest, nil, 0))
+			}
+			player := core.Senses[core.primaryPlayerSensorKey()]
+			retained, retainedOK := coreMissionCinematic(core, movie.key)
+			t.Logf("HANGAR_READMISSION story=%+v published=%v initialized=%v role=%v current=%+v load=%+v pending=%+v player=%+v load_epoch=%d wire_epoch=%d retained=%v equal_movie=%v old_join=%d new_join=%d", core.Story, core.Published, core.ClientSceneInitialized, core.Role, replacement.restorationWire().current, core.Load, core.PendingMissionSceneLoad, player.PlayerState.Core, player.LoadEpoch, replacement.restorationWire().sensorEpoch, retainedOK, reflect.DeepEqual(retained, movie.movie), previous.resourceJoinGeneration, replacement.resourceJoinGeneration)
+			if mode == "playing-startup-first" {
+				// Explicit causal counterfactual: invoke the unchanged serving
+				// helper on already admitted native observations, with real writes.
+				if _, err := runCinematicStoryOperation(t, replacement, func(ctx context.Context) error {
+					activity.mu.Lock()
+					defer activity.mu.Unlock()
+					return activity.advanceRetainedStoryStartup(ctx, replacement, core)
+				}, false); err != nil {
+					t.Fatal("counterfactual readmission", err)
+				}
+				advanceLaterMovieRequest(t, replacement, NewSelectedAccountRequest(join.ServiceToken, SAActivityClientKeepaliveRequest, nil, 0))
+			}
+			if movie.core != core || movie.completed {
+				t.Fatal("Playing replacement did not qualify exact retained film")
+			}
+			advanceLaterMovieRequest(t, replacement, cinematicRequest(t, join, IncidentCinematicRetired, 31, movie.owner, movie.key))
+			if !movie.completed || activity.game.Snapshot().State["phase"] != "postgame" {
+				t.Fatal("replacement could not finish owned film")
+			}
+		})
+	}
+}

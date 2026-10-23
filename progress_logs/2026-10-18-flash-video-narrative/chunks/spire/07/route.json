@@ -1,0 +1,620 @@
+{
+  "mission": "spire",
+  "chunk": 7,
+  "media_read": {
+    "video": true,
+    "audio": false
+  },
+  "atlas_files_read": [
+    "atlas/index.json",
+    "atlas/map-9.json",
+    "atlas/map-9.png",
+    "atlas/map-28.json",
+    "atlas/map-28.png",
+    "atlas/map--1.json",
+    "atlas/map--1.png"
+  ],
+  "segments": [
+    {
+      "start_seconds": 690,
+      "end_seconds": 705,
+      "observation_event_ids": [
+        "spire-07-e01",
+        "spire-07-e02",
+        "spire-07-e03"
+      ],
+      "movement": "Player stands stationary facing the closed circular Cabal blast door while Ghost scans the wall console terminal; the central locking mechanism rotates counterclockwise and both blast door panels slide open horizontally.",
+      "visible_landmarks": [
+        "Locked circular red Cabal blast door with central rotating wheel lock mechanism",
+        "Wall control console terminal with glowing blue scanning beam",
+        "Interior red-lit metal corridor walls and floor track"
+      ],
+      "region_hypothesis": "Iron Line, Meridian Bay, Mars",
+      "map_bubble": 9,
+      "feature_candidates": [
+        {
+          "id": "S359",
+          "relationship": "interact",
+          "reason": "Door control button terminal console phase_6_gatehouse.pf_placement_button_door._object scanned by Ghost",
+          "confidence": "high",
+          "alternatives": [
+            "S358",
+            "S022"
+          ]
+        },
+        {
+          "id": "S353",
+          "relationship": "approach",
+          "reason": "Authored circular blast door entity ambush_door that unlocks and retracts",
+          "confidence": "high",
+          "alternatives": [
+            "S354",
+            "S355"
+          ]
+        },
+        {
+          "id": "S358",
+          "relationship": "near",
+          "reason": "Ghost deployment location phase_6_gatehouse.o_m05_ghost beside the terminal",
+          "confidence": "high",
+          "alternatives": [
+            "S359"
+          ]
+        },
+        {
+          "id": "S031",
+          "relationship": "same_region",
+          "reason": "Trigger volume phase_6_gatehouse.pf_trigger_wall._trigger_volume surrounding the gatehouse door",
+          "confidence": "medium",
+          "alternatives": [
+            "S030"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        41.09,
+        -91.15,
+        63.08
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Precise player standing coordinates within the corridor are unmeasured; landmark coordinates identify the door terminal console and blast door."
+      ]
+    },
+    {
+      "start_seconds": 705,
+      "end_seconds": 715,
+      "observation_event_ids": [
+        "spire-07-e04",
+        "spire-07-e05",
+        "spire-07-e06"
+      ],
+      "movement": "Player advances forward through the retracted circular blast doorway onto an elevated exterior platform landing overlooking the dirt courtyard as combat music begins and Cabal Phalanxes appear ahead.",
+      "visible_landmarks": [
+        "Retracted circular blast door frame",
+        "Elevated exterior metal platform landing with railing",
+        "Martian dirt courtyard/trench terrain opening ahead"
+      ],
+      "region_hypothesis": "Iron Line, Meridian Bay, Mars",
+      "map_bubble": 9,
+      "feature_candidates": [
+        {
+          "id": "S353",
+          "relationship": "cross",
+          "reason": "Player crosses the threshold of the opened circular blast door ambush_door",
+          "confidence": "high",
+          "alternatives": [
+            "S031",
+            "S020"
+          ]
+        },
+        {
+          "id": "S031",
+          "relationship": "cross",
+          "reason": "Gatehouse wall trigger volume phase_6_gatehouse.pf_trigger_wall._trigger_volume",
+          "confidence": "medium",
+          "alternatives": [
+            "S030"
+          ]
+        },
+        {
+          "id": "S020",
+          "relationship": "near",
+          "reason": "Navigation waypoint phase_6_gatehouse.pf_trigger_wall._nav_point at the doorway threshold",
+          "confidence": "medium",
+          "alternatives": [
+            "S029"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        41.22,
+        -91.26,
+        64.03
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Walking speed and precise trajectory across the threshold platform are unmeasured."
+      ]
+    },
+    {
+      "start_seconds": 715,
+      "end_seconds": 738,
+      "observation_event_ids": [
+        "spire-07-e07",
+        "spire-07-e08",
+        "spire-07-e09",
+        "spire-07-e10",
+        "spire-07-e11",
+        "spire-07-e12"
+      ],
+      "movement": "Player holds position by the doorway frame, sidestepping into cover to the left and aiming down sights to eliminate advancing Cabal Phalanxes and an Imperial Phalanx before delivering a final melee blow.",
+      "visible_landmarks": [
+        "Exterior metal platform landing beside the blast doorway frame",
+        "Left vertical metal door frame used for cover",
+        "Defeated Cabal Phalanxes and Imperial Phalanx on the walkway"
+      ],
+      "region_hypothesis": "Iron Line, Meridian Bay, Mars",
+      "map_bubble": 9,
+      "feature_candidates": [
+        {
+          "id": "S353",
+          "relationship": "near",
+          "reason": "Combat engagement takes place right outside and immediately adjacent to ambush_door",
+          "confidence": "high",
+          "alternatives": [
+            "S352",
+            "S030"
+          ]
+        },
+        {
+          "id": "S030",
+          "relationship": "same_region",
+          "reason": "Phase climax volume phase_6_gatehouse.sv_mars_m5_gatehouse_climax_so encompassing the gatehouse exterior combat",
+          "confidence": "medium",
+          "alternatives": [
+            "S031"
+          ]
+        },
+        {
+          "id": "S352",
+          "relationship": "same_region",
+          "reason": "Authored ambush controller o_device_invis_ambush for hostile wave spawn",
+          "confidence": "low",
+          "alternatives": [
+            "S030"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        41.22,
+        -91.26,
+        64.03
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Localized strafing movements and peeking from cover are not tracked by discrete sensor triggers."
+      ]
+    },
+    {
+      "start_seconds": 738,
+      "end_seconds": 746,
+      "observation_event_ids": [
+        "spire-07-e13"
+      ],
+      "movement": "Player sprints forward down off the metal landing and across the Martian red dirt trench terrain heading toward an inclined metal grating ramp.",
+      "visible_landmarks": [
+        "Martian red dirt trench ground",
+        "Cabal pylon foundation bases and structural struts",
+        "Inclined metal grating ramp leading up to elevated walkway"
+      ],
+      "region_hypothesis": "Iron Line, Meridian Bay, Mars",
+      "map_bubble": -1,
+      "feature_candidates": [
+        {
+          "id": "S047",
+          "relationship": "cross",
+          "reason": "Sequential progression volume tv_seq_d_o3_s01 spanning the trench between the gatehouse landing and ramp base",
+          "confidence": "medium",
+          "alternatives": [
+            "S030",
+            "S048"
+          ]
+        },
+        {
+          "id": "S030",
+          "relationship": "cross",
+          "reason": "Gatehouse climax boundary phase_6_gatehouse.sv_mars_m5_gatehouse_climax_so encompassing trench departure",
+          "confidence": "low",
+          "alternatives": [
+            "S047"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        -18.3,
+        -49.0,
+        65.81
+      ],
+      "confidence": "medium",
+      "uncertainty": [
+        "Feature S047 resides in map -1 (unresolved map scope); dirt terrain lacks discrete mesh polygons in the landmark atlas."
+      ]
+    },
+    {
+      "start_seconds": 746,
+      "end_seconds": 755,
+      "observation_event_ids": [
+        "spire-07-e14"
+      ],
+      "movement": "Player runs up the inclined metal grating ramp, jumps over a metal parapet barrier, and advances along the elevated platform walkway toward a circular rock-embedded vault door.",
+      "visible_landmarks": [
+        "Inclined metal grating ramp with side handrails",
+        "Metal parapet barrier atop the ramp",
+        "Elevated platform walkway leading to rock portal",
+        "Large circular Cabal vault door embedded in natural rock wall"
+      ],
+      "region_hypothesis": "Iron Line, Meridian Bay, Mars",
+      "map_bubble": -1,
+      "feature_candidates": [
+        {
+          "id": "S048",
+          "relationship": "cross",
+          "reason": "Sequential progression volume tv_seq_d_o3_s02 covering the ascending ramp and upper platform approach",
+          "confidence": "medium",
+          "alternatives": [
+            "S027",
+            "S036"
+          ]
+        },
+        {
+          "id": "S027",
+          "relationship": "approach",
+          "reason": "Next phase navigation waypoint phase_7_warbase_goto.pf_objective_goto._nav_point marking the entrance portal",
+          "confidence": "medium",
+          "alternatives": [
+            "S048"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        11.72,
+        -28.51,
+        90.44
+      ],
+      "confidence": "medium",
+      "uncertainty": [
+        "Transition between map -1 volume S048 and map 28 boundary occurs along this walkway; vertical elevation gain is observed visually."
+      ]
+    },
+    {
+      "start_seconds": 755,
+      "end_seconds": 758,
+      "observation_event_ids": [
+        "spire-07-e15"
+      ],
+      "movement": "Player pauses briefly at the end of the walkway as the circular vault door set into the rock wall rotates its central hub counterclockwise and retracts open.",
+      "visible_landmarks": [
+        "Circular Cabal vault door embedded in natural rock face with illuminated blue central hub",
+        "Elevated walkway entrance threshold"
+      ],
+      "region_hypothesis": "Iron Line / The Legion's Keep transition",
+      "map_bubble": 28,
+      "feature_candidates": [
+        {
+          "id": "S027",
+          "relationship": "near",
+          "reason": "Phase 7 entrance navigation waypoint phase_7_warbase_goto.pf_objective_goto._nav_point at the rock portal threshold",
+          "confidence": "high",
+          "alternatives": [
+            "S036",
+            "S048"
+          ]
+        },
+        {
+          "id": "S036",
+          "relationship": "approach",
+          "reason": "Sequence volume tv_seq_d_o3_s03 positioned immediately inside the entrance portal",
+          "confidence": "medium",
+          "alternatives": [
+            "S027"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        35.56,
+        -47.63,
+        97.65
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "No standalone door object origin entity is present in map 28; S027 activity point anchors the portal doorway position."
+      ]
+    },
+    {
+      "start_seconds": 758,
+      "end_seconds": 769,
+      "observation_event_ids": [
+        "spire-07-e16",
+        "spire-07-e17"
+      ],
+      "movement": "Player traverses through the opened circular vault door into a lighted interior hallway, turning right around stacked cargo crates while Ghost announces 'We're getting close.', and passes through an inner doorway arch.",
+      "visible_landmarks": [
+        "Lighted interior metal hallway corridor",
+        "Stacked dark cargo crates / containers on the right",
+        "Arched inner doorway threshold leading to dark ascending tunnel"
+      ],
+      "region_hypothesis": "The Legion's Keep",
+      "map_bubble": 28,
+      "feature_candidates": [
+        {
+          "id": "S036",
+          "relationship": "cross",
+          "reason": "Sequence progression volume tv_seq_d_o3_s03 covering the lighted hallway and crate chamber",
+          "confidence": "high",
+          "alternatives": [
+            "S027",
+            "S037"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        42.35,
+        -13.67,
+        90.44
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Interior walls, door frames, and crate placement details are not explicitly meshed in the trigger atlas."
+      ]
+    },
+    {
+      "start_seconds": 769,
+      "end_seconds": 779,
+      "observation_event_ids": [
+        "spire-07-e18",
+        "spire-07-e19"
+      ],
+      "movement": "Player ascends an inclined dark tunnel corridor lined with amber floor guide lights along both walls as HUD displays area banner 'THE LEGION'S KEEP' and 'DARKNESS ZONE'.",
+      "visible_landmarks": [
+        "Dark ascending tunnel/ramp corridor",
+        "Amber rectangular floor guide lights along baseboards",
+        "Sloped metal ramp floor"
+      ],
+      "region_hypothesis": "The Legion's Keep",
+      "map_bubble": 28,
+      "feature_candidates": [
+        {
+          "id": "S037",
+          "relationship": "cross",
+          "reason": "Sequence progression volume tv_seq_d_o3_s04 encompassing the dark ramp corridor leading into the keep",
+          "confidence": "high",
+          "alternatives": [
+            "S036",
+            "S038"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        58.47,
+        43.71,
+        90.44
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Continuous elevation gain along the ramp corridor is observed visually without continuous floor coordinates."
+      ]
+    },
+    {
+      "start_seconds": 779,
+      "end_seconds": 791,
+      "observation_event_ids": [
+        "spire-07-e20",
+        "spire-07-e21"
+      ],
+      "movement": "Player reaches the top of the ramp corridor as HUD updates objective to 'CAPTURE THE SPIRE', walks across an interior observation room with large panoramic windows overlooking the chasm and massive Cabal ship, and steps out onto an exterior ledge.",
+      "visible_landmarks": [
+        "Wide observation room with angled panoramic glass windows",
+        "Exterior vista showing deep valley and hovering Cabal capital warship",
+        "Outer doorway opening leading to exterior metal observation ledge"
+      ],
+      "region_hypothesis": "The Legion's Keep",
+      "map_bubble": 28,
+      "feature_candidates": [
+        {
+          "id": "S037",
+          "relationship": "cross",
+          "reason": "Sequence volume tv_seq_d_o3_s04 encompassing the observation chamber room",
+          "confidence": "high",
+          "alternatives": [
+            "S013",
+            "S008"
+          ]
+        },
+        {
+          "id": "S013",
+          "relationship": "approach",
+          "reason": "Bridge approach trigger volume tv_bridge_approach overlapping the exterior exit ledge",
+          "confidence": "medium",
+          "alternatives": [
+            "S037"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        58.47,
+        43.71,
+        90.44
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Ledge geometry and window frame partitions are contained within broad trigger boundaries."
+      ]
+    },
+    {
+      "start_seconds": 791,
+      "end_seconds": 800,
+      "observation_event_ids": [
+        "spire-07-e22",
+        "spire-07-e23"
+      ],
+      "movement": "Player drops down from the observation ledge onto the lower bridge concourse and moves toward the bridge ramp while Ghost says 'We have to cross that bridge.'.",
+      "visible_landmarks": [
+        "Exterior observation ledge drop-off",
+        "Lower bridge concourse deck with conduits and low barriers",
+        "Massive Cabal warship looming overhead",
+        "Foot of the inclined central bridge ramp"
+      ],
+      "region_hypothesis": "The Legion's Keep",
+      "map_bubble": 28,
+      "feature_candidates": [
+        {
+          "id": "S013",
+          "relationship": "cross",
+          "reason": "Bridge approach volume tv_bridge_approach spanning the concourse and bridge ramp approach",
+          "confidence": "high",
+          "alternatives": [
+            "S008",
+            "S038"
+          ]
+        },
+        {
+          "id": "S008",
+          "relationship": "same_region",
+          "reason": "Hardpoint area trigger volume tv_hardpoint covering the bridge superstructure",
+          "confidence": "medium",
+          "alternatives": [
+            "S013"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        33.60,
+        69.62,
+        68.39
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Concourse drop height and exact lateral foot placement are unmeasured."
+      ]
+    },
+    {
+      "start_seconds": 800,
+      "end_seconds": 810,
+      "observation_event_ids": [
+        "spire-07-e24",
+        "spire-07-e25",
+        "spire-07-e26"
+      ],
+      "movement": "Player sprints up the grated metal bridge ramp and jumps up an elevated threshold facing the Spire ahead as Ghost announces 'There's the Spire! Straight ahead.' and two Cabal troops descend from above using jump-jets.",
+      "visible_landmarks": [
+        "Inclined grated bridge ramp with metal ribbed floor",
+        "Elevated threshold step / bulkhead transition on bridge deck",
+        "Central bridge span directed toward the distant Spire fortress structure",
+        "Two airborne Cabal troops descending into mid-air ahead"
+      ],
+      "region_hypothesis": "The Legion's Keep",
+      "map_bubble": 28,
+      "feature_candidates": [
+        {
+          "id": "S010",
+          "relationship": "cross",
+          "reason": "Trigger volume tv_bridge_spawn_close covering the initial bridge ramp where Cabal troops descend",
+          "confidence": "high",
+          "alternatives": [
+            "S009",
+            "S011",
+            "S038"
+          ]
+        },
+        {
+          "id": "S038",
+          "relationship": "cross",
+          "reason": "Sequential progression volume tv_seq_d_o3_s05 traversing along the bridge toward the Spire",
+          "confidence": "high",
+          "alternatives": [
+            "S010",
+            "S009"
+          ]
+        },
+        {
+          "id": "S009",
+          "relationship": "approach",
+          "reason": "Bridge spawn trigger volume tv_bridge_spawn covering the bridge deck and enemy encounter area",
+          "confidence": "high",
+          "alternatives": [
+            "S010",
+            "S011"
+          ]
+        },
+        {
+          "id": "S011",
+          "relationship": "approach",
+          "reason": "Hostile unit trigger volume tv_legionary_sq2 for the descending bridge combatants",
+          "confidence": "medium",
+          "alternatives": [
+            "S009"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        88.95,
+        26.72,
+        101.98
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Player is in mid-sprint ascending the bridge ramp as the clip ends; bridge structure extends further into map 28."
+      ]
+    }
+  ],
+  "last_location": {
+    "at_seconds": 810,
+    "region": "The Legion's Keep",
+    "map_bubble": 28,
+    "feature_ids": [
+      "S010",
+      "S038",
+      "S009"
+    ],
+    "player_xyz_estimate": null,
+    "visible_landmarks": [
+      "Ascending an inclined metal bridge ramp on the central bridge concourse facing the distant Spire fortress structure, with two airborne Cabal troops descending via jump-jets directly ahead."
+    ],
+    "confidence": "high",
+    "basis": "Visual match to the bridge ramp approach leading directly to the Spire fortress, confirmed by HUD area banner 'The Legion's Keep', objective 'Capture the Spire', Ghost dialogue 'There's the Spire! Straight ahead', and package trigger volumes tv_bridge_spawn_close (S010) and tv_seq_d_o3_s05 (S038) in map_bubble 28."
+  },
+  "continuity_corrections": [
+    {
+      "at_seconds": 710,
+      "previous_claim": "Behind a vertical metal barricade to the right of the large circular red blast door at the far end of the exterior courtyard.",
+      "corrected_observation": "Advancing forward through the opened circular blast doorway onto the elevated exterior platform landing overlooking the dirt trench/courtyard, taking cover at the left doorway frame rather than backing away rightward.",
+      "evidence": "In clip.mp4 at 00:15-00:22 (705-712s), the blast door (ambush_door, S353) opens and the player walks straight through the doorway threshold onto the exterior landing facing the courtyard, and at 715s retreats slightly into cover behind the left doorframe to engage advancing Phalanxes."
+    }
+  ],
+  "unresolved": [
+    {
+      "topic": "Walkable collision and floor geometry",
+      "detail": "The landmark atlas contains package-derived authored trigger volumes, navigation points, and object origins, not walkable floor meshes, ramps, or physical collision geometry. Precise player feet coordinates cannot be computed."
+    },
+    {
+      "topic": "Map -1 scope for the trench and ramp transition",
+      "detail": "Progression volumes tv_seq_d_o3_s01 (S047) and tv_seq_d_o3_s02 (S048) belong to map_bubble -1, which denotes unresolved map scope. While their polygonal envelopes trace the route across the Martian dirt trench and up the ramp to the warbase entrance, the ground topography and exact boundary transition into map_bubble 28 remain unresolved."
+    },
+    {
+      "topic": "Warbase rock portal door entity",
+      "detail": "The rotating circular vault door embedded in the rock wall at 755-758s is visually anchored by navigation point phase_7_warbase_goto.pf_objective_goto._nav_point (S027 at [35.56, -47.63, 97.65]), but lacks a dedicated named door object origin in map-28.json comparable to ambush_door in map-9.json."
+    }
+  ]
+}

@@ -40,6 +40,21 @@ func exclusionZoneLifetime(index int32) ActivityLifetimeState {
 func exclusionZoneDefinition() activityDefinition {
 	spec := exclusionZoneSpec()
 	adapter := spec.adapter()
+	adapter.Input = exclusionZoneTransportInput(adapter.Input)
+	adapter.PassengerSquads = []missionPassengerSquadBinding{
+		{Scene: 144, Pilot: StorySensorKey{exclusionZoneBunker, 2, 6}, Squads: []StorySensorKey{{exclusionZoneBunker, 1, 9}, {exclusionZoneBunker, 1, 10}, {exclusionZoneBunker, 1, 11}, {exclusionZoneBunker, 1, 12}, {exclusionZoneBunker, 1, 13}, {exclusionZoneBunker, 1, 14}}, Source: "exclusion-zone-av-original.json.gz connection20 cold38018; attachment38701/38718/38738 and native ACK38703/38720/38740"},
+		{Scene: 144, Pilot: StorySensorKey{exclusionZoneBunker, 2, 8}, Squads: []StorySensorKey{{exclusionZoneBunker, 1, 15}, {exclusionZoneBunker, 1, 16}, {exclusionZoneBunker, 1, 17}, {exclusionZoneBunker, 1, 19}}, Source: "exclusion-zone-av-original.json.gz connection20 attachment39278/39301; native ACK39285/39303"},
+		{Scene: 24, Pilot: StorySensorKey{exclusionZoneCheckpoint, 2, 25}, Squads: []StorySensorKey{{exclusionZoneCheckpoint, 1, 16}, {exclusionZoneCheckpoint, 1, 17}, {exclusionZoneCheckpoint, 1, 18}, {exclusionZoneCheckpoint, 1, 19}, {exclusionZoneCheckpoint, 1, 20}, {exclusionZoneCheckpoint, 1, 21}}, Source: "exclusion-zone-av-original.json.gz connection20 attachment42648/42726; native ACK42655/42728"},
+	}
+	adapter.StartupPresentation = &missionStartupPresentationPolicy{
+		AfterPlayingTicks: 25,
+		InitialCommands: []storySensorCommand{
+			primarySequenceCommand(exclusionZoneNarrative, "seq_music_intro", 0),
+			primarySequenceCommand(exclusionZoneNarrative, "seq_music_cabal_intro", 0, 1),
+			primarySequenceCommand(exclusionZoneNarrative, "seq_dialog_plains_tunnel", 0),
+		},
+		Commands: []storySensorCommand{primarySequenceCommand(exclusionZoneNarrative, "seq_dialog_plains_intro", 0)},
+	}
 	adapter.Startup = &destinationStartupDefinition{
 		CinematicRegistry:  exclusionZoneMission,
 		CinematicName:      "phase_plains_cinematic.sp_cinematic_bookend._cinematic",
@@ -94,6 +109,11 @@ func exclusionZoneSpec() authoredStrikeSpec {
 			}
 			scene.Bindings = append(scene.Bindings, binding)
 		}
+		for _, trigger := range exclusionZoneTriggers {
+			if trigger.Map < 0 || trigger.Map == mapBubble {
+				scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: trigger.ID, Registry: trigger.Registry, Name: trigger.Name, Family: 29})
+			}
+		}
 		seen := map[string]bool{}
 		for _, cohort := range exclusionZoneCohorts {
 			if cohort.MapBubble != mapBubble {
@@ -109,6 +129,9 @@ func exclusionZoneSpec() authoredStrikeSpec {
 		}
 		if mapBubble == 3 {
 			scene.Bindings = append(scene.Bindings,
+				authoredStrikeBinding{ID: "road-legionary-a", Registry: exclusionZoneCheckpoint, Name: "sq_road_front_legionary__legionary_a", Family: 2, CombatantHash: 0x06508b47, RequireDeathWitness: true},
+				authoredStrikeBinding{ID: "road-legionary-b", Registry: exclusionZoneCheckpoint, Name: "sq_road_front_legionary__legionary_b", Family: 2, CombatantHash: 0x06508b47, RequireDeathWitness: true},
+				authoredStrikeBinding{ID: "road-legionary-c", Registry: exclusionZoneCheckpoint, Name: "sq_road_front_legionary__legionary_c", Family: 2, CombatantHash: 0x06508b47, RequireDeathWitness: true},
 				authoredStrikeBinding{ID: "bracus", Registry: exclusionZoneCheckpoint, Name: "sq_boss__boss", Family: 2, CombatantHash: 0x4bec41ac, RequireDeathWitness: true},
 				authoredStrikeBinding{ID: "key", Registry: exclusionZoneMission, Name: "phase_checkpoint_boss.sp_objective_loot._loot",
 					Family: 35, ReportRole: 1, PickupToken: exclusionZoneKeyToken})
@@ -193,6 +216,17 @@ func exclusionZoneInitialize(scene packageSceneDefinition) ([]namedSensorInitial
 	if err != nil {
 		return nil, nil, err
 	}
+	for _, name := range append(append([]string{}, exclusionZoneAdditionalNarrative...), "seq_music_intro", "seq_music_cabal_intro", "seq_music_checkpoint", "seq_music_valley", "seq_dialog_plains_intro", "seq_dialog_plains_tunnel") {
+		// The movie state145 has a distinct roster and no narrative registry.
+		if _, err := scene.sensorNamed("11b7a83e", name, 5); err != nil {
+			continue
+		}
+		batch, err := stoppedSequenceInitialCommands(scene, exclusionZoneNarrative, name)
+		if err != nil {
+			return nil, nil, err
+		}
+		commands = append(commands, batch...)
+	}
 	// No token-only command is applied to a cold player authority.
 	// Public monitor authority belongs to the separately admitted world stream.
 	if scene.MapBubble == 18 && scene.StateIndex == 0 || scene.MapBubble == 3 {
@@ -209,6 +243,27 @@ func exclusionZoneInitialize(scene packageSceneDefinition) ([]namedSensorInitial
 			return nil, nil, err
 		}
 		commands = append(commands, storySensorCommand{Role: 1, Registry: exclusionZoneBunker, Name: "o_door", Family: 4, State: state})
+	}
+	if scene.MapBubble == 18 && scene.StateIndex == 0 || scene.MapBubble == 3 {
+		seen := map[string]bool{}
+		for _, cohort := range exclusionZoneCohorts {
+			if cohort.MapBubble != scene.MapBubble {
+				continue
+			}
+			for _, group := range cohort.Groups {
+				if seen[group.Name] {
+					continue
+				}
+				seen[group.Name] = true
+				// Original full constructors publish generation0 and zero
+				// demand before any pilot owns the attached cohort. Keeping
+				// that typed identity lets a real cold C06 seed authenticate
+				// later sparse passenger quota without borrowing a generation
+				// from server demand or fabricating a ground allocation.
+				commands = append(commands, primarySensorCommand(cohort.Registry, group.Name, 1, SquadSensorState{
+					Generation: resourcePointer(uint32(0)), DesiredMemberCounts: resourcePointer(make([]int16, len(group.Counts)))}))
+			}
+		}
 	}
 	if scene.MapBubble == 3 {
 		commands = append(commands, exclusionZoneLoot(true),
@@ -261,6 +316,9 @@ func exclusionZoneObjectiveCommands(id string) ([]storySensorCommand, error) {
 }
 
 func exclusionZoneEffects(command game.Command, snapshot map[string]any) ([]storySensorCommand, error) {
+	if commands, handled := exclusionZonePresentationCommands(command); handled {
+		return commands, nil
+	}
 	if commands, handled, err := venusMarsPresentationCommands(0x11b7a83e, command); handled {
 		return commands, err
 	}
@@ -268,6 +326,9 @@ func exclusionZoneEffects(command game.Command, snapshot map[string]any) ([]stor
 	case "objective.activate":
 		return exclusionZoneObjectiveCommands(command.Objective)
 	case "encounter.activate":
+		if command.Objective == "music" || command.Objective == "music-stop" {
+			return exclusionZoneMusicCommands(snapshot, command.Objective == "music-stop"), nil
+		}
 		return exclusionZonePopulation(command.Objective, snapshot)
 	default:
 		return nil, nil

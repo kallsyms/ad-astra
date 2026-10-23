@@ -1,0 +1,100 @@
+"""Bounded direct Event -> Play -> Sound qualification; no music tree inference."""
+import copy
+import gzip
+import hashlib
+import json
+from pathlib import Path
+import xml.etree.ElementTree as ET
+
+base = Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/ruling-house')
+original = base / 'audio-mission-bundle-full-text.json'
+bundle = json.loads(original.read_text())
+xml_path = base / 'audio/banks/banks.xml'
+xml = '\n'.join(line for line in xml_path.read_text().splitlines() if not line.startswith('<?xml'))
+roots = ET.fromstring('<banks>' + xml + '</banks>')
+descriptors = {row['resource']: row for row in bundle['descriptors']}
+banks = {}
+witnesses = []
+negatives = []
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+def checked_field(node, name, raw):
+    fields = node.findall('.//field[@name="' + name + '"]')
+    if len(fields) != 1:
+        return None
+    field = fields[0]
+    offset = int(field.get('offset'))
+    width = 2 if name == 'ulActionType' else 4
+    value = int(field.get('value'))
+    assert int.from_bytes(raw[offset:offset + width], 'big') == value & ((1 << (8 * width)) - 1)
+    return {'name': name, 'offset': offset, 'value': value,
+            'raw_hex': raw[offset:offset + width].hex()}
+
+for descriptor in bundle['descriptors']:
+    tag = descriptor['bank_tag']
+    path = base / 'audio/banks' / (tag + '.bnk')
+    raw = path.read_bytes()
+    assert sha(raw) == descriptor['bank']['sha256']
+    root = next(bank for bank in roots if bank.get('filename') == tag + '.bnk')
+    nodes = {}
+    for node in root.findall('.//list[@name="listLoadedItem"]/object'):
+        ident = node.find('field[@name="ulID"]')
+        if ident is not None:
+            checked_field(node, 'ulID', raw)
+            nodes[int(ident.get('value'))] = node
+    banks[tag] = raw, nodes
+
+for reference in bundle['references']:
+    for controller in reference['controllers']:
+        descriptor = descriptors[controller['descriptor']]
+        raw, nodes = banks[descriptor['bank_tag']]
+        event_id = int(controller['event_id'], 16)
+        event = nodes.get(event_id)
+        if event is None or event.get('name') != 'CAkEvent':
+            continue
+        paths = []
+        for field in event.findall('.//field[@name="ulActionID"]'):
+            offset, action_id = int(field.get('offset')), int(field.get('value'))
+            assert int.from_bytes(raw[offset:offset + 4], 'big') == action_id
+            action = nodes[action_id]
+            action_type = checked_field(action, 'ulActionType', raw)
+            target = checked_field(action, 'idExt', raw)
+            if action.get('name') != 'CAkActionPlay' or action_type['value'] != 0x0403:
+                negatives.append({'bank': descriptor['bank_tag'], 'event': controller['event_id'],
+                                  'action': f'{action_id:08x}', 'class': action.get('name'),
+                                  'field': action_type, 'qualified_as_start': False})
+                continue
+            if target is None:
+                continue
+            sound = nodes.get(target['value'])
+            if sound is None or sound.get('name') != 'CAkSound':
+                continue
+            source = checked_field(sound, 'sourceID', raw)
+            if source is None or source['value'] != int(reference['media_id'], 16):
+                continue
+            paths.append({'bank': descriptor['bank_tag'], 'bank_sha256': sha(raw),
+                          'descriptor': controller['descriptor'], 'controller': controller['key'],
+                          'event': controller['event_id'], 'event_action_offset': offset,
+                          'play_action': f'{action_id:08x}', 'sound': f'{target["value"]:08x}',
+                          'reference': reference['reference'], 'media_id': reference['media_id'],
+                          'fields': [action_type, target, source], 'native_transition': 'start'})
+        if paths:
+            witnesses.extend(paths)
+            controller.update(media_event_role_unresolved=False, media_event_path_verified=True,
+                              native_audio_transition='start', media_event_path_provenance=paths)
+
+assert witnesses and negatives
+assert all(row['class'] != 'CAkActionPlay' for row in negatives)
+# The original bundle and matcher/review decisions stay immutable. This is an
+# independently versioned source qualification only; music remains unresolved.
+out = base / 'mission-audio-bundle-voice-qualified-v1.json.gz'
+out.write_bytes(gzip.compress((json.dumps(bundle, indent=2) + '\n').encode(), mtime=0))
+receipt = {'source_bundle_sha256': sha(original.read_bytes()), 'xml_sha256': sha(xml_path.read_bytes()),
+           'positive_paths': witnesses, 'non_play_negatives': negatives,
+           'limits': ['Only same-bank direct Play-to-Sound paths are qualified.',
+                      'Native sequence prerequisites, elapsed seek, arbitration and audible timing are not scored.',
+                      'Marker255 cannot earn a primary Play output match.']}
+(base / 'voice-primary-event-paths-v1.json').write_text(json.dumps(receipt, indent=2) + '\n')
+print(json.dumps({'paths': len(witnesses), 'non_play_negatives': len(negatives)}))

@@ -1,0 +1,6 @@
+Corrected the two-call order so state-derived music publishes before Eye voice intent.
+
+Before: original selected-writer regression failed.
+After: broker succeeded—24/24 checks plus retained-age/music-before-voice regression passed.
+
+Wrote [analysis.md](analysis.md) and [hypotheses.json](hypotheses.json) with exact anchors, results and limits. Only the mission JavaScript changed; no delays, tests, tooling or evidence changed.

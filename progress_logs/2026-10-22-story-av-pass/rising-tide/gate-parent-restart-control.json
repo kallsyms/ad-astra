@@ -1,0 +1,10 @@
+{
+  "control": "restart zero-demand gate1 F1 parent along with F2 refight",
+  "status": "expected behavior failure",
+  "returncode": 1,
+  "production_source_restored_sha256": "fb4c078dcbea88974c71c28e6335b0ee342df4c45275e8d41edf42c73ff60d1f",
+  "failed_tests": [
+    "TestRisingTideGateRefightWritesFreshFiveWithoutResettingSupport"
+  ],
+  "assertion": "fixed F2 renewal changed its retained zero-demand F1 parent authority"
+}

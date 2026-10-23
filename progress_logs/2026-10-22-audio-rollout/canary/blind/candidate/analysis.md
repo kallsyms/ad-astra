@@ -1,0 +1,60 @@
+Garden's Spire implementation review. All 12 video-A chunks and every event were read; hypotheses.json retains the complete per-chunk event/uncertainty index and all 46 package controller variants with source/config/resource/action joins. Observations are fallible prior image-only annotations. The ledger covers Iron Line only and was never aligned to a video clock. No audio payload is decoded in this package.
+
+Concrete edits: corrected tower VO from seq_d_o3_s08 to seq_d_o1_s08; attached seq_d_o3_s08 to the owned wake interaction; attached durable wave-2/3 announcement intent to cohort releases; preserved exact F44:94/95 context references with named constants; added explicit stopped initialization for the two registered console sequences; removed unconditional guessed warbase music start/argument 1 from Primus, claim and refresh. Existing capabilities already enumerate all four implemented cues, and the shared source registry already registers both console controllers. No shared helper or population change was needed.
+
+insertion-travel: Cinematic briefing, Barrens arrival, Sparrow travel, Scablands combat and Firebase Rubicon approach. Preserve insertion 144, route observations and objective triggers. No roadside kill gate. Opening and approach subtitle identity is resolvable; native release predicates and cinematic ownership are not.
+Evidence: A c0:e01-e31, A c1:e05-e34, A c2:e05-e36.
+Alternatives: Arrival speech may follow a client landing beat rather than activity.ready. Approach speech may require an unbound spatial predicate rather than a region banner or rubicon trigger.
+Falsifiers: An exact producer trace binds an owned arrival/route event to one of these F5 controllers.
+Proposed controls: Duplicate activity.ready and scene.ready must not create speech or music. Route banners and ordinary kills must not bypass rubicon/mesa passage gates.
+
+tower: Rubicon Wastes arrival, tower defenders, terminal prompt, Ghost deployment, searching dialogue and later alarm-related remark. Correct the existing tower action from Eye VO to tower search VO. Retain interaction token 481977e3, role 2 mars_world object and completion flag. Do not time alarm or follow-up speech from video offsets.
+Evidence: A c3:e25-e34, A c4:e05-e34, A c4:e19-e24.
+Alternatives: The search line may begin on a native Ghost scan segment after accepted deployment. The alarm remark and alarm_mesa may have distinct client or narrative producers.
+Falsifiers: A native console-segment trace places search VO at a later segment; then move intent to that typed producer, without a guessed delay.
+Proposed controls: Wrong owner/token/scene or early tower receipt produces no VO. One accepted tower action issues only seq_d_o1_s08. Observation restart, retry and duplicate receipt do not repeat the cue.
+
+iron-line: Entry mechanism, invitation/trap subtitles, wall passage, three ambushes, gate scan, post-gate Imperial Phalanx group, separate proximity bulkhead and travel. Emit wave-2/3 controllers with their corresponding admitted cohort releases using exact native F44 sources. Preserve fixed-actor first-wave proof, qualified quota gates, native demand counts and optional post-gate population. No fixed release residual delay.
+Evidence: A c5:e03-e33, A c6:e04-e32, A c7:e03-e26, ledger e000-e002, ledger e023-e030, ledger e042,e051-e066, video B all events and cover audit.
+Alternatives: Announcement co-publication proves release association, not audible onset or spawn origin. Alarm stop e053 and gate-warning e054 follow saturation but their exact native producer is absent. Post-gate requests follow an owned interaction and physical feedback; the implementation preserves existing action policy rather than deriving a timer.
+Falsifiers: A separate native producer requiring additional prerequisites would refine the chosen release association. A complete trace assigning alarm shutdown or warning speech to an owned event would permit implementation.
+Proposed controls: Partial, stale-generation or unqualified quota reports must not advance a wave or cue. Wave-2 and wave-3 releases each emit their own exact controller and source once. Refresh/recovery must not replay intent. Cover occlusion and living Centurion before a solid circular door must not be treated as a door transition.
+
+warbase-bridge-preboss-ascent: Keep approach, bridge crossing, Spire sighting, deck fighting, ascent, Cabal hold-off and conduit reveal. Preserve current bridge populations without a new death gate, existing preboss quota conjunction and remembered ascent passage. Package dialogue identity alone does not distinguish bridge proximity, objective transition, enemy retirement and client beat producers.
+Evidence: A c7:e27-e34, A c8:e05-e37, A c9:e03-e24.
+Alternatives: Bridge and Spire lines may come from separate spatial predicates inside the same map. Conduit speech could depend on encounter completion, position, or a client segment. seq_music_ascent has a 30-second authored action duration, which is not a server delay or proof of its start event.
+Falsifiers: A registered native predicate/source joins bridge, ascent or conduit release.
+Proposed controls: Entering map28 alone must not complete preboss or expose Eye interaction. Ascend can be remembered before last preboss retirement but cannot expose wake before both gates. Reconstruction and claim cannot start warbase music.
+
+eye-console-boss: Wake prompt and deployment, uncertainty line, lens/beam/pillar sequence, Primus arrival and fight. Issue existing Eye uncertainty controller only on accepted wake action. Preserve wake token 0882b95d, preboss/ascent conjunction, quantized native health wave milestones and current-life boss retirement. No video-derived boss spawn or environment timers.
+Evidence: A c9:e24-e33, A c10:e03-e34.
+Alternatives: Uncertainty line may belong to a later scan segment rather than the interaction receipt. Pillar animation and boss appearance may share a native client sequence; visible offsets cannot establish separate server timers. Warbase choice bits 1/2/4 point to F55:54; none is proven equivalent to wake, boss health, victory or claim.
+Falsifiers: Native Eye segment publication would relocate the VO start. Decoded F55:54 and music-state mapping would justify exact music arguments and transitions.
+Proposed controls: Wrong or duplicate wake interaction emits no additional VO. Prewake actor health, retired defaults and stale observations do not release boss waves. Repeated refresh, Primus restoration and claim emit no seq_music_warbase start.
+
+claim-completion-results: Primus defeat leaves other enemies, claim objective, return to console, third/fourth Ghost deployment, face contraction, mission completion, quest step, final subtitle and countdown exit. Preserve boss-death-to-claim gate, token 0882b95c, one completion and existing results transition. Withhold final speech because s12 and s15 share content and media and package membership does not choose the producer.
+Evidence: A c10:e28-e34, A c11:e06-e27.
+Alternatives: seq_d_o3_s12 and seq_d_o3_s15 both resolve to audio 80d00ac4 and subtitle d9de6a57. Claim accepted, native scan completion, mission completion or a client beat could release final speech. Video annotation ends at loading and does not establish results contents.
+Falsifiers: Exact controller authority publication or decoded native producer distinguishes s12/s15 and scan completion.
+Proposed controls: Boss death alone must not complete the mission. Unowned claim or repeated completion/countdown cannot grant duplicate completion/results. No subtitle choice from wording alone.
+
+Implemented exact joins:
+- Tower: 3d68033c:5:11 seq_d_o1_s08, config 80d0bb91, sequence 80d00a6e, component 80d00a93, primary audio 80d00ab5, string bank 80d00ac9/hash 67a170df; null context reference via primarySequenceCommand. A c4:e19-e22 anchors deployment/search association.
+- Eye: 3d68033c:5:30 seq_d_o3_s08, config 80d0bba4, sequence 80d00a81, primary audio 80d00ac2, string bank 80d00ac9/hash 8b6e9ad3; null context reference. A c9:e25-e27 anchors deployment/uncertainty association.
+- Wave 2: db9e22b4:5:44 seq_wave_announce2, config 80d00647, sequence 80d00aca/component 80d00acb/audio 80d00acc, source db9e22b4:44:94; ledger e002 exact co-publication with e000/e001.
+- Wave 3: db9e22b4:5:45 seq_wave_announce3, config 80d00648, same sequence/component/audio, source db9e22b4:44:95; ledger e030 exact co-publication with e028/e029.
+All use F5 authority schema 808029a1 and typed primarySequenceCommand state. Same random-media set does not make different controller/source identities interchangeable. No claim of audible onset is made.
+
+Unknown content, predicate and timing are separate: hypotheses.json records each field for each cue. Resolved subtitles establish content identity, not a producer. Unresolved audio descriptors do not establish a heard alarm/music/random sample. Accepted console actions are the retained coarse intent boundaries; the several-second client Ghost scan segment before subtitle display remains unmodeled. No video-derived wait is added. This limitation also applies to when boss/environment presentation becomes visible.
+
+Withheld alarm details: db9e22b4:5:42 seq_alarm -> 80d00645 -> 80d00ad3 -> 80d00ad5 has a native stopped sentinel in e053, but no start in this bounded ledger. 3d68033c:5:3 seq_alarm_mesa -> 80d0bb89 -> same sequence/audio is a distinct controller. A tower warning subtitle cannot identify which alarm event fired. Do not infer alarm shutdown from a living actor, an occluded doorway, or residual time after quota saturation.
+
+Withheld music details: 3d68033c:5:0 seq_music_intro -> 80d0bb86 -> 80d00a65/audio 80d00aae; :5:1 seq_music_warbase -> 80d0bb87 -> 80d00a66/audio 80d00aaf; :5:2 seq_music_ascent -> 80d0bb88 -> 80d08bfc/audio 80ac2a1f. Warbase parameter hash a26a34dd choices 4c66e1f7/419c2c76/2f056c5d (bits 1/2/4) all reference 3d68033c:55:54. Native predicate meaning, beat transitions and recovery are unknown. No choice bit was substituted with a stage-name guess.
+
+Other withheld narrative details: e054 establishes seq_d_o2_s065 (:5:20, config 80d0bb9a, sequence 80d00a77/audio 80d00abc), e059 seq_d_o2_s07 (:5:21, 80d0bb9b, 80d00a78, no speech action), and e066 seq_d_o3_s01 (:5:23, 80d0bb9d, 80d00a7a/audio 80d00abd). Their ordering does not expose a typed native producer. No guessed delayed speech or redundant server timer was installed. All remaining package controllers, including empty subtitle sequences and duplicate outro content, are itemized in hypotheses.json. Authored event child namespaces, delays and multiple actions are preserved in that inventory; no flattened cue timeline was inferred.
+
+Environment: kept doors, Eye props/cage and interaction motion projection as established gameplay policy. The separate circular door has native proximity-device config 80d33c32 (radius 7, authored hold value 3), subject to native guards. That value is not a server wait or reinforcement predicate. Video-B cover audit rejects an apparent small dark panel as proof of a large circular door opening/closing. No environment choreography or combatant counts were inferred from first visibility.
+
+Recovery/completion: presentationCues is durable across retries and observation restarts. This records committed intent, not hearing. Cold initialization supplies stopped typed console state, with live scene refresh never issuing new presentation. Actual client playback loss/resumption is unknown. All squad counts, actor death witnesses, epoch checks, interaction ownership, optional post-gate behavior and claim/countdown completion remain unchanged. Results content is outside the annotated footage.
+
+Validation: JS syntax checked with node --check; edited Go formatted with gofmt; JSON and exact capability/source joins checked locally. No full Go build, external access, other candidate, agent, evaluator or input modification was used. Controls above are proposals, not a claimed runtime grade.

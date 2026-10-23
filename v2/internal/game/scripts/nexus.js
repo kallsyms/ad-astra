@@ -2,6 +2,25 @@
     function present(id) { MissionCommon.presentation(ctx, id); }
     var common = AuthoredStrikeCommon;
     var guards = ["guard_1", "guard_2", "guard_3", "guard_4", "guard_5", "guard_6"];
+    function music(mask, restore) {
+        if (ctx.state.nexusMusicMask === mask && !restore) return;
+        ctx.state.nexusMusicMask = mask;
+        ctx.emit("encounter.activate", {id:mask ? "nexus_music_" + mask : "nexus_music_stop"});
+    }
+    function restoreMusic() {
+        if (ctx.state.scene === "ruins" && ctx.state.phase === "boss" && !ctx.state.interrupted)
+            music(ctx.state.reinforcements >= 2 ? 4 : 2, true);
+    }
+    function recoverUnavailableSekrion() {
+        if (ctx.state.completed || ctx.state.scene !== "ruins" || ctx.state.phase !== "boss") return;
+        var proof = common.unavailableActorRecovery(ctx.state, "sekrion", ctx.state.sekrionRecovery,
+            ctx.state.sekrionRetiredProof);
+        if (!proof) return;
+        // Passive proof can describe a newer published life than held active
+        // bookkeeping. Only the accessor qualifies its generation and attempt.
+        ctx.state.sekrionRecovery = {generation:proof.generation, epoch:proof.epoch, issued:true};
+        ctx.emit("encounter.activate", {id:"nexus_recover_sekrion"});
+    }
     // Retail recurs while players remain on the ledge. Its exact interval is
     // unrecovered; keep the reconstruction explicit and one live cohort only.
     var enforcerRespawnMilliseconds = 30000;
@@ -36,6 +55,8 @@
         ctx.state.upperSequence = 0;
         ctx.state.enforcerActive = false;
         ctx.state.enforcerRevision = 0;
+        delete ctx.state.sekrionRecovery;
+        delete ctx.state.sekrionRetiredProof;
         delete ctx.state.enforcerDeadline;
         objective("guards", "nexus_guards");
         ctx.emit("encounter.activate", {id:"nexus_guards"});
@@ -46,6 +67,7 @@
         delete ctx.state.enforcerDeadline;
         ctx.state.phase = "mission_complete";
         ctx.emit("encounter.activate", {id:"nexus_finished"});
+        music(0);
         present("complete");
         ctx.emit("activity.complete", {id:"nexus"});
     }
@@ -55,11 +77,16 @@
         ctx.state.ready = true;
         ctx.state.engineeringComplete = false;
         ctx.state.clearedApproachGroups = {};
+        ctx.state.nexusMusicMask = 0;
         ctx.state.presentationArrivalPending = true;
         objective("approach", "nexus_engineering");
     });
     ctx.on("strike.scene.ready", function(event) {
         if (!ctx.state.ready || ctx.state.completed || event.id === ctx.state.scene) return;
+        // Only committed authored destinations retire arena music. A transient
+        // observation reset during reconnect keeps the earned activation age.
+        if (ctx.state.scene === "ruins" && ["commons", "engineering", "dig_site"].indexOf(event.id) >= 0)
+            music(0);
         common.enterScene(ctx.state, event.id);
         // A native area unload removes its allocated actors. Reconstruct an
         // unfinished fight on return; completed earlier gates remain earned.
@@ -72,6 +99,13 @@
             startArena();
         } else if (event.id === "dig_site") {
             ctx.emit("encounter.activate", {id:"nexus_dig_site"});
+            // The line is positively heard on the upper route. Its exact
+            // retail volume remains unresolved; use the first earned Dig Site
+            // admission without replaying it from an older completed snapshot.
+            if (ctx.state.engineeringComplete && ctx.state.presentationDigSitePending) {
+                present("dig-site");
+                delete ctx.state.presentationDigSitePending;
+            }
         }
         if (ctx.state.presentationArrivalPending) {
             present("arrival");
@@ -110,6 +144,7 @@
                 return;
             }
             ctx.state.engineeringComplete = true;
+            ctx.state.presentationDigSitePending = true;
             ctx.emit("encounter.activate", {id:"nexus_engineering_clear"});
             present("upper-open");
             objective("travel", "nexus_travel");
@@ -117,8 +152,20 @@
             present("boss-open");
             objective("boss", "nexus_boss");
             ctx.emit("encounter.activate", {id:"nexus_boss"});
+            // A/B recordings support this passage during the earned boss fight.
+            // This is an inferred event anchor, not a recovered native timer.
+            music(2);
             spawnEnforcer();
         }
+    });
+    ctx.on("strike.trigger", function(event) {
+        // This authored player trigger is paired with the overlook dialogue.
+        // Arrival alone is insufficient, and a late crossing after the guard
+        // encounter cannot invent a missed earlier announcement.
+        if (!common.accept(ctx.state, event) || event.name !== "overlook" ||
+            ctx.state.scene !== "ruins" || ctx.state.phase !== "guards" ||
+            !ctx.state.engineeringComplete) return;
+        present("overlook");
     });
     ctx.on("strike.monitor", function(event) {
         if (!common.accept(ctx.state, event) || event.name !== "upper_ledge" ||
@@ -146,6 +193,9 @@
             if (health <= threshold && ctx.state.reinforcements <= index) {
                 ctx.state.reinforcements = index + 1;
                 ctx.emit("encounter.activate", {id:"nexus_adds_" + (index + 1)});
+                // The second allowed passage is heard while Sekrion is alive
+                // late in both fights; use the existing final support gate.
+                if (index === 1) music(4);
             }
         });
     });
@@ -154,18 +204,44 @@
         common.observeKill(ctx.state, event);
         completeBoss();
     });
+    ctx.on("strike.sekrion.recovery.acknowledged", function(event) {
+        if (!common.accept(ctx.state, event)) return;
+        var request = ctx.state.sekrionRecovery;
+        var actor = ctx.state.actors.sekrion;
+        // This separate producer checks the successful selected writer; the
+        // generic actor getter can otherwise describe still-staged authority.
+        if (request && request.epoch === ctx.state.sceneEpoch && actor &&
+            Number.isInteger(event.generation) && event.generation > 0 && event.generation !== request.generation &&
+            actor.generation === event.generation && actor.authorityGeneration === event.generation &&
+            actor.sequence === event.sequence)
+            delete ctx.state.sekrionRecovery;
+    });
+    ctx.on("strike.sekrion.retirement-qualified", function(event) {
+        if (!common.accept(ctx.state, event) || ctx.state.phase !== "boss") return;
+        var actor = ctx.state.actors.sekrion;
+        if (actor && actor.generation === event.generation && actor.authorityGeneration === event.generation &&
+            actor.sequence === event.sequence && actor.retired === true && actor.bodyVitality === 0)
+            ctx.state.sekrionRetiredProof = {generation:event.generation, sequence:event.sequence,
+                epoch:ctx.state.sceneEpoch, observationEpoch:ctx.state.observationEpoch};
+    });
     ctx.on("strike.observation.restarted", function() {
         if (ctx.state.ready) {
+            recoverUnavailableSekrion();
+            delete ctx.state.sekrionRetiredProof;
             common.restartObservations(ctx.state);
             ctx.state.upperOccupied = false;
             ctx.state.upperSequence = 0;
             delete ctx.state.enforcerDeadline;
+            restoreMusic();
         }
     });
     ctx.on("strike.checkpoint.retry", function(event) {
         if (!ctx.state.ready || ctx.state.completed || !ctx.state.interrupted ||
             event.scene !== MissionCommon.checkpointScene(ctx.state) || event.epoch !== ctx.state.sceneEpoch + 1) return;
         if (!MissionCommon.beginCheckpointRetry(ctx.state, event)) return;
+        // A proposed modern wipe can still be cancelled. Retire playback only
+        // after the checkpoint reload and fresh-player barrier commit retry.
+        music(0);
         common.retry(ctx.state);
         if (ctx.state.scene === "engineering") {
             if (ctx.state.engineeringComplete) {
@@ -184,7 +260,12 @@
         if (MissionCommon.isCheckpointWipe(event) && (ctx.state.phase === "servitors" ||
             ctx.state.phase === "guards" || ctx.state.phase === "boss" ||
             event.checkpointWipe === true && ctx.state.phase === "travel" && ctx.state.engineeringComplete &&
-                (MissionCommon.checkpointScene(ctx.state, event) === "engineering" || MissionCommon.checkpointScene(ctx.state, event) === "dig_site"))) MissionCommon.interruptCheckpoint(ctx.state, event);
+                (MissionCommon.checkpointScene(ctx.state, event) === "engineering" || MissionCommon.checkpointScene(ctx.state, event) === "dig_site"))) {
+            // Historical interruption already stops this occurrence; modern
+            // proposals retain it until retry commits or a revive cancels it.
+            if (MissionCommon.interruptCheckpoint(ctx.state, event) && event.checkpointWipe !== true)
+                music(0);
+        }
         if (MissionCommon.accountCombat(ctx.state, event, MissionCommon.strikeCombat))
             MissionCommon.emitCombat(ctx, event, MissionCommon.strikeCombat);
     });
@@ -193,13 +274,17 @@
             if (event.scene === MissionCommon.checkpointScene(ctx.state) && event.epoch === ctx.state.sceneEpoch) {
                 MissionCommon.finishCheckpointCancellation(ctx.state, event);
                 ctx.state.interrupted = false;
+                restoreMusic();
             }
             return;
         }
         if (event.scene === MissionCommon.checkpointScene(ctx.state) && event.epoch === ctx.state.sceneEpoch && ctx.state.interrupted) {
             MissionCommon.finishCheckpointCancellation(ctx.state, event);
             ctx.state.interrupted = false;
+            recoverUnavailableSekrion();
+            delete ctx.state.sekrionRetiredProof;
             common.restartObservations(ctx.state);
+            restoreMusic();
         }
     });
     ctx.on("mission.countdown.elapsed", function() {

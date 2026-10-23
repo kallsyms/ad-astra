@@ -1,0 +1,72 @@
+import datetime
+import hashlib
+import json
+import os
+import pathlib
+import platform
+import subprocess
+import sys
+import time
+
+import numpy
+import PIL
+
+owned = pathlib.Path('/tmp/d1-story-av-20261022/integration-final-python')
+source = owned / 'source'
+assets = pathlib.Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/integration-final-python')
+libs = pathlib.Path('/tmp/d1-story-av-20261022/integration-25/python-libs')
+assert numpy.__version__ == '2.5.3' and PIL.__version__ == '12.3.0'
+assert pathlib.Path(numpy.__file__).is_relative_to(libs)
+assert pathlib.Path(PIL.__file__).is_relative_to(libs)
+
+
+def manifest(root):
+    rows = []
+    for path in sorted(root.rglob('*')):
+        if not path.is_file():
+            continue
+        assert not path.is_symlink(), path
+        data = path.read_bytes()
+        rows.append(dict(path=str(path.relative_to(root)), bytes=len(data), sha256=hashlib.sha256(data).hexdigest()))
+    return rows
+
+
+before = manifest(source)
+dependencies = manifest(libs)
+environment = dict(os.environ, TMPDIR=str(owned / 'tmp'), PYTHONDONTWRITEBYTECODE='1', PYTHONPATH=str(libs))
+command = [sys.executable, '-m', 'unittest', 'discover', '-s', 'tools/tests', '-v']
+started = datetime.datetime.now(datetime.timezone.utc).isoformat()
+clock = time.monotonic()
+with (assets / 'python-tests.log').open('w') as log:
+    completed = subprocess.run(command, cwd=source, env=environment, stdout=log, stderr=subprocess.STDOUT)
+elapsed = time.monotonic() - clock
+after = manifest(source)
+dependencies_after = manifest(libs)
+result = dict(
+    command=command,
+    ci_selection='python -m unittest discover -s tools/tests; only -v adds reporting detail',
+    cwd=str(source),
+    returncode=completed.returncode,
+    started_at=started,
+    elapsed_seconds=round(elapsed, 3),
+    python=platform.python_version(),
+    executable=sys.executable,
+    numpy_version=numpy.__version__,
+    pillow_version=PIL.__version__,
+    pinned_python_libraries=str(libs),
+    source_files=len(before),
+    source_unchanged=before == after,
+    dependency_files=len(dependencies),
+    dependencies_unchanged=dependencies == dependencies_after,
+    temp_directory=str(owned / 'tmp'),
+    limits=['Offline CI unittest discovery only; no emulator, gameplay, client patch, commit or push',
+            'Bulk media/game executables/private local state were not copied',
+            'Current capture/fixture bytes copied exactly; no fixture/scorer edit'],
+)
+for name, rows in [('source-manifest-before.json', before), ('source-manifest-after.json', after), ('python-library-manifest.json', dependencies)]:
+    (assets / name).write_text(json.dumps(dict(files=rows), indent=2) + '\n')
+(assets / 'validation.json').write_text(json.dumps(result, indent=2) + '\n')
+print(json.dumps(result), flush=True)
+assert before == after, 'Tested source changed during discovery'
+assert dependencies == dependencies_after, 'Pinned library files changed during discovery'
+sys.exit(completed.returncode)

@@ -1,0 +1,59 @@
+{
+  "format_version": 1,
+  "outcome": "evidence_based_no_production_change",
+  "owned_production_files": [
+    {
+      "path": "v2/internal/game/scripts/cerberus_vae_iii.js",
+      "sha256_at_intake": "a50e22a4fa6679f55e893847ba74fd87dbd0e6a8cccd304c426c382ba00ab094",
+      "sha256_at_closure": "a50e22a4fa6679f55e893847ba74fd87dbd0e6a8cccd304c426c382ba00ab094"
+    },
+    {
+      "path": "v2/internal/game/cerberus_vae_iii_definition.go",
+      "sha256_at_intake": "ca59828cbc53ba0b8a5ba78045adea95d07c72b687fb30e7e064a8bfcf2d8f13",
+      "sha256_at_closure": "ca59828cbc53ba0b8a5ba78045adea95d07c72b687fb30e7e064a8bfcf2d8f13"
+    },
+    {
+      "path": "v2/internal/game/cerberus_vae_iii_test.go",
+      "sha256_at_intake": "6948a1ed464962532003c8c72d840ddac50661e4a34d6b3c379a3a01bdc202d6",
+      "sha256_at_closure": "6948a1ed464962532003c8c72d840ddac50661e4a34d6b3c379a3a01bdc202d6"
+    },
+    {
+      "path": "v2/internal/bap/cerberus_vae_iii.go",
+      "sha256_at_intake": "2c52c2288331d211d50015468f7262304a56d97d41c608d56f34b539dbf14ab2",
+      "sha256_at_closure": "2c52c2288331d211d50015468f7262304a56d97d41c608d56f34b539dbf14ab2"
+    },
+    {
+      "path": "v2/internal/bap/cerberus_vae_iii_population.go",
+      "sha256_at_intake": "91086544a4868b7834d4f929582ac71b126b4abd41ffae6c1b7227cfb2ac781a",
+      "sha256_at_closure": "91086544a4868b7834d4f929582ac71b126b4abd41ffae6c1b7227cfb2ac781a"
+    },
+    {
+      "path": "v2/internal/bap/cerberus_vae_iii_test.go",
+      "sha256_at_intake": "7a0b744254cb920c081750421db90a4ec9bb8938dd5f6801cbda88ee7025b107",
+      "sha256_at_closure": "7a0b744254cb920c081750421db90a4ec9bb8938dd5f6801cbda88ee7025b107"
+    }
+  ],
+  "checks": {
+    "game_top_level_tests": 4,
+    "bap_top_level_tests": 13,
+    "bap_all_pass_lines": 94,
+    "registered_runtime_invariants": 7,
+    "ordinary_presentation_source_cohort": 53,
+    "voice_banks_raw_verified": 3,
+    "supported_audio_voice_observations": 3,
+    "baseline_controller_output": {
+      "compatible": 2,
+      "missing": 1
+    },
+    "removed_arrival_control_output": {
+      "compatible": 1,
+      "missing": 2
+    }
+  },
+  "initial_failure_and_resolution": "The first BAP cohort omitted root/testdata from the scratch copy; six fixture-dependent tests failed. Copied unmodified root/testdata (5.8 MiB); the same cohort passed. No test expectation or production guard changed.",
+  "limits": [
+    "No RPCS3, live audio, original retail F5 capture, or server/video clock registration.",
+    "No production cue was deleted or retimed.",
+    "Native queue deferral and drop-budget behavior do not prove concurrent speech will avoid overlap."
+  ]
+}

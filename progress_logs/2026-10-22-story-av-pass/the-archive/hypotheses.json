@@ -1,0 +1,121 @@
+{
+  "format_version": 1,
+  "hypotheses": [
+    {
+      "id": "repair-admission",
+      "claim": "Interruption attackers belong while repair is available, rather than being created only after held repair.",
+      "status": "supported",
+      "evidence_ids": [
+        "event-ledger.json:first-repair-admission",
+        "event-ledger.json:second-repair-admission",
+        "population-inventory.json"
+      ],
+      "controller_candidates": [
+        "c627cf0b:1:int1",
+        "c627cf0b:1:int2"
+      ],
+      "alternatives": [
+        "Exact finite quantities and later defense boundaries remain reconstructed. Live Servitor observations do not prove the repair was interactable before its death."
+      ],
+      "discriminator": "Both sources display repair objective plus live Servitor; late-admission mutation removes pre-repair writer authority.",
+      "candidate_change": "Admit existing int1/int2 cohorts during repair, carry surviving allocations and preserve earned deaths."
+    },
+    {
+      "id": "fresh-arrival",
+      "claim": "Fresh Current24 arrival owns voice0 and finite intro22 once.",
+      "status": "supported_best_effort",
+      "evidence_ids": [
+        "reviews.json",
+        "qualified-path-witness.json",
+        "event-ledger.json:arrival"
+      ],
+      "controller_candidates": [
+        "a7fdba00:5:0",
+        "a7fdba00:5:22"
+      ],
+      "alternatives": [
+        "Exact startup native producer remains unrecovered; orbital speech is a different boundary."
+      ],
+      "discriminator": "Fresh actual selected writer starts; observation/travel/replacement retains, legacy and return never replay finite intro.",
+      "candidate_change": "Pending fresh ownership consumed once; Hall/Vault commits end intro ownership."
+    },
+    {
+      "id": "hall-admission",
+      "claim": "Hall admission can own voice2 and Hall music24 mask2.",
+      "status": "supported_best_effort",
+      "evidence_ids": [
+        "reviews.json",
+        "80fe161b-verified.json.gz",
+        "event-ledger.json:hall-admission"
+      ],
+      "controller_candidates": [
+        "a7fdba00:5:2",
+        "a7fdba00:5:24"
+      ],
+      "alternatives": [
+        "F58:37 is a narrower earlier approach; no F29 maps it. Hall music waveform remains unconfirmed."
+      ],
+      "discriminator": "B148\u2013154 voice matches Hall approach; own Hall predicate41 and source playlist support2. Do not claim Hall Current is the original F58 producer.",
+      "candidate_change": "Fresh one-shot Hall voice eligibility plus source-owned steady music."
+    },
+    {
+      "id": "source-approach",
+      "claim": "Three exact F29 inputs support voices4/7/8.",
+      "status": "supported",
+      "evidence_ids": [
+        "source-hashes.json",
+        "the-archive-av-source.json",
+        "event-ledger.json:archive-approach",
+        "event-ledger.json:vault-threshold",
+        "event-ledger.json:vault-greeting"
+      ],
+      "controller_candidates": [
+        "a7fdba00:29:34",
+        "a7fdba00:29:35",
+        "a7fdba00:29:36"
+      ],
+      "alternatives": [
+        "Spatial report timing must still be tested natively; source-qualified publication is not audible acceptance."
+      ],
+      "discriminator": "Exact raw config refs at376/448, phase gating and private report role; actual codec/adapter/writer rejects premature/wrong/duplicate inputs.",
+      "candidate_change": "Gated private source triggers; preserve Access and core sequences."
+    },
+    {
+      "id": "vault-low-high",
+      "claim": "Core deployment starts Vault25[2], and earned final cohort selects25[4] with retained age.",
+      "status": "bounded_reconstruction",
+      "evidence_ids": [
+        "80fe161f-verified.json.gz",
+        "reviews.json",
+        "event-ledger.json:final-cohort",
+        "causal-controls.json"
+      ],
+      "controller_candidates": [
+        "a7fdba00:5:25"
+      ],
+      "alternatives": [
+        "High4 may start on another late combat callback, including a later portion of defense3. Both bits share Vault predicate43; static source cannot decide exact callback. Low2 onset lacks strong direct fingerprint."
+      ],
+      "discriminator": "A690.98\u2013745.06 maps full reference144.71\u2013198.79, inside high4 source142.5\u2013252 and outside low2 source5\u2013132.5/ending270\u2013285. Final-cohort event is progress earned rather than video time; early3 control fails the declared causal audit.",
+      "candidate_change": "Use2 during deployment/repairs/earlier cohorts;4 only on actual final admission. No health or fitted music timer."
+    },
+    {
+      "id": "native-ending",
+      "claim": "Earned final clearance stops25 through its own secondary, before actual terminal extraction.",
+      "status": "source_backed_inferred_trigger",
+      "evidence_ids": [
+        "secondary-events.json",
+        "reviews.json",
+        "event-ledger.json:final-clear"
+      ],
+      "controller_candidates": [
+        "a7fdba00:5:25"
+      ],
+      "alternatives": [
+        "Exact retail release callback and shared State556e3739 eligibility remain unresolved. Audio identity alone cannot prove a server stop."
+      ],
+      "discriminator": "Own secondary c1bb787c sets endingSwitch2f056c5d, schedules native20sStop, resets own activeState; A750.65\u2013754.09 matches ending source271.88\u2013275.32 before extraction. B voice20 supports earned return-to-terminal anchor.",
+      "candidate_change": "Final qualified quota+fixed terminal releases music and emits20; actual held Extract still owns21/completion. Do not start zero-action outro23."
+    }
+  ]
+}

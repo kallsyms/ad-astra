@@ -43,7 +43,7 @@ func enemyOfMyEnemyDefinition() activityDefinition {
 		Checkpoints: spec.checkpointPolicy(enemyOfMyEnemySelection, map[string]checkpointEncounter{
 			"hull":      {Scene: checkpointScenePolicy{Index: 8, Registry: storyCommonRegistry, EntryPhaseIndex: 0}, Phases: []string{"weaken", "enter-hold"}},
 			"hold":      {Scene: checkpointScenePolicy{Index: 96, Registry: storyCommonRegistry, EntryPhaseIndex: 1}, Phases: []string{"hold", "terminal", "wall"}},
-			"mausoleum": {Scene: checkpointScenePolicy{Index: 152, Registry: storyCommonRegistry, EntryPhaseIndex: 4}, Phases: []string{"wall", "rupture", "first-statue", "other-statues", "approach", "contain", "echo"}},
+			"mausoleum": {Scene: checkpointScenePolicy{Index: 152, Registry: storyCommonRegistry, EntryPhaseIndex: 4}, Phases: []string{"wall", "rupture", "first-statue", "other-statues", "approach", "contain", "enter-rupture", "echo"}},
 		}, 4*time.Second, enemyOfMyEnemyLifetime),
 	}
 }
@@ -79,7 +79,7 @@ func enemyOfMyEnemyRespawnRestriction() *missionRespawnRestrictionPolicy {
 			switch phase {
 			case "wall", "rupture", "first-statue":
 				return 152, true
-			case "other-statues", "approach", "contain":
+			case "other-statues", "approach", "contain", "enter-rupture":
 				if state["firstStatueScanned"] == true {
 					return 152, true
 				}
@@ -106,6 +106,7 @@ func enemyOfMyEnemySpec() authoredStrikeSpec {
 		scene := authoredStrikeScene{ID: route.id, Index: route.index, Bindings: []authoredStrikeBinding{
 			{ID: "player", Registry: storyCommonRegistry, Name: "players[0]", Family: 12},
 		}}
+		scene.Bindings = append(scene.Bindings, enemyOfMyEnemyAVBindings(route.id)...)
 		for _, encounter := range enemyOfMyEnemyEncounters {
 			if encounter.MapBubble*8 != route.index {
 				continue
@@ -195,17 +196,25 @@ func enemyOfMyEnemyInitial(scene packageSceneDefinition) ([]namedSensorInitialSt
 			commands = append(commands, storySensorCommand{Role: 1, Registry: key.Key, Name: controller.Name, Family: controller.Variant, State: state})
 		}
 	}
-	presentation, err := stoppedSequenceInitialCommands(scene, enemyOfMyEnemyNarrative,
-		"_seq_scan_cabal_terminal", "_seq_scan_statue_1", "_seq_scan_statue_2", "_seq_scan_statue_3",
-		"_seq_taken_boss_spawns", "_seq_taken_boss_defeated")
+	presentation, err := stoppedSequenceInitialCommands(scene, enemyOfMyEnemyNarrative, enemyOfMyEnemySequenceNames...)
 	if err != nil {
 		return nil, nil, err
 	}
 	commands = append(commands, presentation...)
+	music, err := stoppedMusicInitialCommands(scene, enemyOfMyEnemyMission, "_music_score_omen")
+	if err != nil {
+		return nil, nil, err
+	}
+	commands = append(commands, music...)
 	return annotations, commands, nil
 }
 
 func enemyOfMyEnemyEffects(command game.Command, state map[string]any) ([]storySensorCommand, error) {
+	if command.Type == "encounter.activate" {
+		if commands, handled, err := enemyOfMyEnemyMusicEffect(command.Objective); handled {
+			return commands, err
+		}
+	}
 	if commands, handled, err := enemyOfMyEnemyPresentation(command, state); handled {
 		return commands, err
 	}
@@ -234,6 +243,7 @@ func enemyOfMyEnemyObjective(id string, state map[string]any) ([]storySensorComm
 		{[]string{"other-statues"}, "activate_rupture_phase.pf_obj_scan_other_statues._player_objective", 3},
 		{[]string{"approach"}, "activate_rupture_phase.pf_obj_approach_rupture._player_objective", 3},
 		{[]string{"contain"}, "contain_rupture_phase.pf_obj_contain_rupture._player_objective", 4},
+		{[]string{"enter-rupture"}, "contain_rupture_phase.pf_obj_enter_rupture._player_objective", 4},
 		{[]string{"echo"}, "kill_gatekeeper_phase.pf_obj_defeat_gatekeeper._player_objective", 5},
 	}
 	var activeName string

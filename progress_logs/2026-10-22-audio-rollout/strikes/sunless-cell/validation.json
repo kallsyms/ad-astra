@@ -1,0 +1,301 @@
+{
+  "format_version": 1,
+  "activity": "sunless-cell",
+  "ordinary_node": 288,
+  "date": "2026-10-22",
+  "status": "offline_repair_complete",
+  "owned_files": [
+    "v2/internal/game/scripts/sunless_cell.js",
+    "v2/internal/game/sunless_cell_definition.go",
+    "v2/internal/game/sunless_cell_audio_presentation_test.go",
+    "v2/internal/bap/sunless_cell.go",
+    "v2/internal/bap/sunless_cell_audio_presentation_test.go",
+    "v2/internal/bap/testdata/strike-audio/sunless-cell.json"
+  ],
+  "shared_integration": "Coordinator integrated two exact rows in shared-map-entries.json; tested shared fixture cohort69, hashes pinned separately.",
+  "tested_source_manifest": "tested-source-hashes.json",
+  "focused_test_command": [
+    "go",
+    "test",
+    "./v2/internal/game",
+    "./v2/internal/bap",
+    "-run",
+    "Test(SunlessCell|OrdinaryStrikePresentationSourceAndColdRegistration)",
+    "-count=1",
+    "-v"
+  ],
+  "focused_test_returncode": 0,
+  "top_level_passes": [
+    "TestSunlessCellAudioIntentSurvivesReopenAndCryptsCheckpoint",
+    "TestSunlessCellRunesWavesAndOptionalCorridor",
+    "TestSunlessCellFountsRequiresCurrentWizardCohorts",
+    "TestSunlessCellFountsRetryAndReentryPreserveOnlyEarnedOpening",
+    "TestSunlessCellLifecycleRejectsStaleSceneAndUnownedRetry",
+    "TestOrdinaryStrikePresentationSourceAndColdRegistration",
+    "TestSunlessCellAudioRuntimeDriver",
+    "TestSunlessCellAudioRequiresOwnedRouteVolumesAndRetainsAge",
+    "TestSunlessCellAudioOrdinaryRouteCannotLeakIntoSwordQuest",
+    "TestSunlessCellFountsCheckpointColdResetAndEarnedExit",
+    "TestSunlessCellAsylumCheckpointRestoresEarnedTravel",
+    "TestSunlessCellNativeDarkbladeTerminalCompletesAndAwardsOnce",
+    "TestSunlessCellPoliciesResolveAgainstAuthoredResources",
+    "TestSunlessCellFountsGateProjectsAuthoredWizardRowsAndClosedDoor"
+  ],
+  "new_audio_tests": [
+    "TestSunlessCellAudioIntentSurvivesReopenAndCryptsCheckpoint",
+    "TestSunlessCellAudioRuntimeDriver",
+    "TestSunlessCellAudioRequiresOwnedRouteVolumesAndRetainsAge",
+    "TestSunlessCellAudioOrdinaryRouteCannotLeakIntoSwordQuest"
+  ],
+  "runtime": {
+    "kind": "offline_contract_driver",
+    "emissions": 7,
+    "steps": 23,
+    "clock": "synthetic_contract_step_not_retail_time",
+    "final_matches_initial_repair_json": true,
+    "original_control_matches_before_json": true
+  },
+  "feedback": {
+    "feedback-before.json.gz": {
+      "audio_identity_counts": {
+        "candidate": 467,
+        "supported": 18,
+        "unmatched": 1
+      },
+      "controller_output_counts": {
+        "not_scored_identity_unresolved": 468,
+        "missing_compatible_controller_output": 5,
+        "unknown_runtime_coverage": 2,
+        "compatible_controller_emitted": 11
+      }
+    },
+    "feedback-final.json.gz": {
+      "audio_identity_counts": {
+        "candidate": 467,
+        "supported": 18,
+        "unmatched": 1
+      },
+      "controller_output_counts": {
+        "not_scored_identity_unresolved": 468,
+        "compatible_controller_emitted": 16,
+        "unknown_runtime_coverage": 2
+      }
+    },
+    "feedback-banter-removed.json.gz": {
+      "audio_identity_counts": {
+        "candidate": 467,
+        "supported": 18,
+        "unmatched": 1
+      },
+      "controller_output_counts": {
+        "not_scored_identity_unresolved": 468,
+        "missing_compatible_controller_output": 3,
+        "unknown_runtime_coverage": 2,
+        "compatible_controller_emitted": 13
+      }
+    },
+    "feedback-original-control.json.gz": {
+      "audio_identity_counts": {
+        "candidate": 467,
+        "supported": 18,
+        "unmatched": 1
+      },
+      "controller_output_counts": {
+        "not_scored_identity_unresolved": 468,
+        "missing_compatible_controller_output": 5,
+        "unknown_runtime_coverage": 2,
+        "compatible_controller_emitted": 11
+      }
+    }
+  },
+  "controls": {
+    "format_version": 1,
+    "records": [
+      {
+        "id": "original-script-missing-crypts",
+        "returncode": 0,
+        "source_js_sha256": "09050e23f2c7c8d2713bc03305ae1f7dad2937c0da0699643a499e33c21cc1a4",
+        "log": "original-script-missing-crypts.log.gz"
+      },
+      {
+        "id": "banter-removed",
+        "returncode": 0,
+        "source_js_sha256": "8265bd921f59a3df878e8c8773b339ce10dcb1e8e70f37996fd76fbdd7946c61",
+        "log": "banter-removed.log.gz"
+      },
+      {
+        "id": "wrong-volume-rejected",
+        "returncode": 1,
+        "source_js_sha256": "91b5895745d09202ea385157153468b70edd658da5a0f9522a83fde1904c424b",
+        "log": "wrong-volume-rejected.log.gz"
+      },
+      {
+        "id": "final-focused-regression",
+        "returncode": 0,
+        "source_js_sha256": "81e8342e3ab65e9b0bf0ac0d2f383e1455fcfe68efb6e9e693d0f972b61bb698",
+        "log": "final-focused-regression.log.gz"
+      }
+    ],
+    "final_source_restored": true,
+    "final_js_sha256": "81e8342e3ab65e9b0bf0ac0d2f383e1455fcfe68efb6e9e693d0f972b61bb698",
+    "limits": [
+      "Mutants ran only in isolated owned scratch.",
+      "Original script and removed-banter controls preserve the declared gameplay flow; output feedback grades missing identities separately.",
+      "Wrong-volume mutation is intentionally defective and rejected by actual production projection; no mutated source copied to shared workspace."
+    ]
+  },
+  "local_checks": [
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "returncode": 0,
+      "stdout": ""
+    },
+    {
+      "command": [
+        "gofmt",
+        "-l",
+        "v2/internal/game/sunless_cell_definition.go",
+        "v2/internal/game/sunless_cell_audio_presentation_test.go",
+        "v2/internal/bap/sunless_cell.go",
+        "v2/internal/bap/sunless_cell_audio_presentation_test.go"
+      ],
+      "returncode": 0,
+      "stdout": ""
+    }
+  ],
+  "ledger_provenance_hashes_valid": true,
+  "hypotheses_validation": "JSON parsed; required fields and status enums checked. No full schema-validator claim.",
+  "artifacts": {
+    "progress_logs/2026-10-22-audio-rollout/strikes/sunless-cell/README.md": {
+      "sha256": "1d5ed131ceeaa2fd3232e62a3c0ae5eebcbc9334acce649b9cb3e85297ab8834",
+      "bytes": 2640
+    },
+    "progress_logs/2026-10-22-audio-rollout/strikes/sunless-cell/analysis.md": {
+      "sha256": "7a35764f452b29c487382b804be88b06e4a841e331c9f94c805e64669905abc2",
+      "bytes": 9107
+    },
+    "progress_logs/2026-10-22-audio-rollout/strikes/sunless-cell/audio-ledger.json.gz": {
+      "sha256": "5428a07cd3ca0bcabc6948e88ad020258cb03ca3a6ad6d61dca3989ef52f42f9",
+      "bytes": 83903
+    },
+    "progress_logs/2026-10-22-audio-rollout/strikes/sunless-cell/bank-review.json": {
+      "sha256": "b5bc10f0c4b7383e0b157cacc87d6a7b7dfb62840ea433f3619a3158efee1fa0",
+      "bytes": 25596
+    },
+    "progress_logs/2026-10-22-audio-rollout/strikes/sunless-cell/baseline-runtime.log.gz": {
+      "sha256": "4bea5a622f8597ea843e1003e740a0a892b7d1b6f32885e722a80c995a07a090",
+      "bytes": 936
+    },
+    "progress_logs/2026-10-22-audio-rollout/strikes/sunless-cell/controls/banter-removed.log.gz": {
+      "sha256": "aa397d80cd1e5dbd5c42087e9a2a48e020eb4edc96fff07dab2e2f56646eb1d4",
+      "bytes": 992
+    },
+    "progress_logs/2026-10-22-audio-rollout/strikes/sunless-cell/controls/controls.json": {
+      "sha256": "252701a85a30a164009a9e745185407bbb3215c09f4ed0e702684732a77a3364",
+      "bytes": 1380
+    },
+    "progress_logs/2026-10-22-audio-rollout/strikes/sunless-cell/controls/final-focused-regression.log.gz": {
+      "sha256": "eaf8ab6d70149019f1c14a6dd66223fb757b51f023047bd40e8f55004a472639",
+      "bytes": 1942
+    },
+    "progress_logs/2026-10-22-audio-rollout/strikes/sunless-cell/controls/original-script-missing-crypts.log.gz": {
+      "sha256": "f3059136be87773eee8031fd2b4fef6a6f5c57d781cbdea767ec343380002533",
+      "bytes": 971
+    },
+    "progress_logs/2026-10-22-audio-rollout/strikes/sunless-cell/controls/wrong-volume-rejected.log.gz": {
+      "sha256": "7b85a6087b2bd8559a9c1594871a4ff6a6ee846e14d9d16888e3838364f36c0e",
+      "bytes": 303
+    },
+    "progress_logs/2026-10-22-audio-rollout/strikes/sunless-cell/feedback-after.json.gz": {
+      "sha256": "d37c5b26d07e872669f6ad3204587679bf7151ab6f1174260bcbce1f72d7499c",
+      "bytes": 35090
+    },
+    "progress_logs/2026-10-22-audio-rollout/strikes/sunless-cell/feedback-banter-removed.json.gz": {
+      "sha256": "36404e6503c47dc8842c92d7d8abf19ed1f0e87ba84b596a3caff91d9530eb46",
+      "bytes": 34574
+    },
+    "progress_logs/2026-10-22-audio-rollout/strikes/sunless-cell/feedback-before.json.gz": {
+      "sha256": "d26a53a53dab2e4f60a1235e0830d6a9845636c099e55dddb0953bfcfa355eeb",
+      "bytes": 34514
+    },
+    "progress_logs/2026-10-22-audio-rollout/strikes/sunless-cell/feedback-final.json.gz": {
+      "sha256": "809a941dcbe13174411d52a104d4202ad13c8926985dd40f244ab3e2fb1f046b",
+      "bytes": 35092
+    },
+    "progress_logs/2026-10-22-audio-rollout/strikes/sunless-cell/feedback-original-control.json.gz": {
+      "sha256": "b073c2d54adf2415b5e784eedf10f8fc3b19166056a3371c46add203e41da57f",
+      "bytes": 34521
+    },
+    "progress_logs/2026-10-22-audio-rollout/strikes/sunless-cell/hypotheses.json": {
+      "sha256": "f43ea82a02fcb7cf586a946d690586c80dea4e59cb307d820f6fa3e7d195d973",
+      "bytes": 9657
+    },
+    "progress_logs/2026-10-22-audio-rollout/strikes/sunless-cell/music-review.json": {
+      "sha256": "7eb0b9c00ad834bcb848f334137cb047b8a497774a2b4c4c859b65dc0e52aa93",
+      "bytes": 152174
+    },
+    "progress_logs/2026-10-22-audio-rollout/strikes/sunless-cell/primary-catalog-matches.json.gz": {
+      "sha256": "b274788e74a9ea9d5b581429746b2225e04123fa6aee8ede2cb3ec7c7917b05e",
+      "bytes": 3374
+    },
+    "progress_logs/2026-10-22-audio-rollout/strikes/sunless-cell/qualified-bundle.json.gz": {
+      "sha256": "e089ca9dbe21a87f789b56b5205e7fbabde325caea961be0d90cd3c2d35fad56",
+      "bytes": 42380
+    },
+    "progress_logs/2026-10-22-audio-rollout/strikes/sunless-cell/reviews.json": {
+      "sha256": "f295f151e8cdc0943f46baf3488f70627fed55bad6d94ff7126688a28f9818c3",
+      "bytes": 19636
+    },
+    "progress_logs/2026-10-22-audio-rollout/strikes/sunless-cell/runtime-after.json.gz": {
+      "sha256": "d04be36e74f6649d61a98a1d9df8b16c1530504d4d457a8b253f1cf877b3646b",
+      "bytes": 836
+    },
+    "progress_logs/2026-10-22-audio-rollout/strikes/sunless-cell/runtime-banter-removed.json.gz": {
+      "sha256": "475c4c7d64b5ad77d1c0492511f79418a72fb6189af5a440658b65c237fb4c23",
+      "bytes": 821
+    },
+    "progress_logs/2026-10-22-audio-rollout/strikes/sunless-cell/runtime-before.json.gz": {
+      "sha256": "36f32d0358d329d39ea7cca023c527470b1788ed1fb7f8338c656d5f86b7b443",
+      "bytes": 799
+    },
+    "progress_logs/2026-10-22-audio-rollout/strikes/sunless-cell/runtime-final.json.gz": {
+      "sha256": "d04be36e74f6649d61a98a1d9df8b16c1530504d4d457a8b253f1cf877b3646b",
+      "bytes": 836
+    },
+    "progress_logs/2026-10-22-audio-rollout/strikes/sunless-cell/runtime-original-control.json.gz": {
+      "sha256": "36f32d0358d329d39ea7cca023c527470b1788ed1fb7f8338c656d5f86b7b443",
+      "bytes": 799
+    },
+    "progress_logs/2026-10-22-audio-rollout/strikes/sunless-cell/secondary-catalog-matches.json.gz": {
+      "sha256": "90949d3f66e6bbe54c10da17d33f2f0c31792de058750d33fc1deb2b72a11497",
+      "bytes": 3583
+    },
+    "progress_logs/2026-10-22-audio-rollout/strikes/sunless-cell/shared-map-entries.json": {
+      "sha256": "22559b109ac22b4dec4f71fff428ea8c740fbd456cbc6e273525e24deda52a3e",
+      "bytes": 10099
+    },
+    "progress_logs/2026-10-22-audio-rollout/strikes/sunless-cell/tested-source-hashes.json": {
+      "sha256": "8d6c61192e0edf013a458e563d10c2aad40156e7f854c8546339cf3bcf6011ec",
+      "bytes": 1998
+    },
+    "progress_logs/2026-10-22-audio-rollout/strikes/sunless-cell/trigger-source.json": {
+      "sha256": "6edb4245688069bcf2c20bfc1af9b86878b50d83b4d76245022db991e2e6dea1",
+      "bytes": 4453
+    },
+    "progress_logs/2026-10-22-audio-rollout/strikes/sunless-cell/trusted-controller-coverage.json": {
+      "sha256": "f3f097e0ba0b6d2fae21804a608b72cbc0054c06e5eff7d1ef753a4b397d7a17",
+      "bytes": 1384
+    }
+  },
+  "limits": [
+    "No new native retail replay or audible client validation.",
+    "No RPCS3, live server, commit or push.",
+    "Ordinary node288 is the representative target; separate sword quest has a negative narration guard, without claiming native variant parity.",
+    "Original callback causality, alternative selection, speech scheduling and music state remain qualified.",
+    "No full repository CI claim; coordinator owns combined-tree checks."
+  ]
+}

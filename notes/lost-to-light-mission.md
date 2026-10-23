@@ -2,8 +2,9 @@
 
 Ordinary node235 is assigned to the owned network110 lane. Its coherent normal
 source/checks/build are independently accepted as `d368701f`, server `4d120597`
-and typed helper `2feaed7d`. Ordinary235 native admission is accepted; completion
-remains pending. The exact installation and supported boot are released. Titan login reached Orbit
+and typed helper `2feaed7d`. Ordinary235 native admission, assisted completion, all six deposits, once-only
+owned quest/history credit, Results and responsive Orbit are accepted within
+the evidence and assistance limits recorded below. The exact installation and supported boot are released. Titan login reached Orbit
 after an owned warning-dialog key-release cleanup; the accepted208 backup,
 custom1f2f emulator and original profile remain preserved.
 
@@ -146,3 +147,68 @@ Orbit database, custom1f2f emulator, profile and caches. Only owned110 processes
 were stopped. [Independent final native acceptance](../captures/rpcs3/analysis/20261013-lost-light-native-completion/independent-final-review.json)
 closes the Baxx/crystal/escape path, all six deposits, rewards and departure.
 No gameplay replay remains necessary.
+
+## October22 combined offline presentation and population pass
+
+The ordinary235 adapter now supplies14 additional source-qualified inbound
+ground squads in seven finite cohorts: Circle, three Grave stages and three
+Chamber stages, plus the source fixed Grave Wizard and its zero-demand parent. Grave advances use the installed first/second ambush monitors; the
+Chamber bridge/rear stages use current preceding-cohort exhaustion as explicit
+reconstruction. Counts and those clear edges are not recovered retail scheduling.
+These populations add no passage, crystal, deposit or completion prerequisite.
+Registry-qualified observation names keep identically named Circle and Chamber
+squads separate. Observer replacement retains current allocations and exhausted
+optional demand; cold missing authority uses the shared ResumeAllocation policy.
+Committed retries remain separate from pending/cancelled wipes.
+
+Six earned sequence intents add journal arrival, the Circle mission explanation,
+feeding-Thrall context, the Baxx threshold response, Toland's first-door explanation
+and the surface warning. The first-door F63 controller63e75cfa:63:39 is optional:
+only the earned first-door phase enables it, and only its published current
+revision completion owns the explanation. Scanning is not a new deposit gate.
+The Circle and bridge exhaustion anchors are best-effort approximations to their
+source F58 dialogue volumes; mode2 retains activation age, so early/distant
+exhaustion can still cause late or skipped native speech. Source prerequisites
+are retained, not simulated by server callbacks.
+
+The installed F11 ownerff0bf112:11:7 now publishes complete one-word masks for
+four explicitly predicated choices:2 (Grave transition volume83),4 (arena approach
+volume85),1024 (third-door volume49),16384 (surface approach volume72), and0 release.
+The metadata retains all21 choices and their predicates. Null-predicate phase
+identities are unresolved; no null choice was assigned from ordinal or labeled
+Ketch-only. The selected-State classification2097150 is separate from declared
+eligibility2097151. The client owns admission/latching, exact descriptor80d561bd
+continuity, separate State556e3739 and the secondary's native45s Stop. Warm escape
+retains mask4; a cold Grave client may not regain its arena predicate. Serialized
+F11 intent therefore does not prove audible cold restoration. No State or server
+music timer was introduced.
+
+The [combined report](../progress_logs/2026-10-22-story-av-pass/lost-to-light/README.md)
+retains all372 F1/F2 and335 presentation classifications, two sampled full
+playthroughs,25 supported audio observations across11 identities, raw bank/block
+proofs and counterfactuals. Actual registered collectors/projector/selected writer
+cover Baxx, crystal, optional scan, all six native parent/revision deposits,
+exterior and Results.154 focused cases pass. This is offline evidence; the prior
+native acceptance above remains the gameplay boundary. Missing source cue2,
+Oryx cue8, other qualified gaps and ungraded F11 playback remain explicit.
+
+
+## October23 bounded offline recheck
+
+The [fresh second-pass report](../progress_logs/2026-10-23-mission-second-pass/lost-to-light/README.md)
+retains the current ordinary235 code after491 dense one-second samples and five
+higher-resolution identity checks. Early third-room ambiguity resolves to one
+Captain and one Vandal. Later Knight/Thrall combat is visible around Husk progress,
+but allocation and wave1/2/3 versus deposit/clear/travel ownership remain unproved;
+source candidate arrays are not positive ordinary demand. Temple wave names and
+null F11 rows are not blanket Black Spindle labels;236/Ketch remains excluded.
+
+A nearby source rear_advance_4 trigger partially overlaps feeding-Thrall3's
+mode2 prerequisite, but neither authored volume contains the other and no
+qualified inbound route establishes that trigger crossing. Keep it as a concrete
+candidate rather than replacing exhaustion solely from overlapping bounds.
+Both films wait through optional Toland speech before the first Husk pickup;
+that does not establish safe spacing for independent approach/scan/pickup
+sequences on other valid routes. No speech FIFO, timer or new scan/deposit gate
+is added. Registered/runtime and complete writer exports are exactly unchanged;
+this offline recheck adds no native gameplay or audible acceptance claim.

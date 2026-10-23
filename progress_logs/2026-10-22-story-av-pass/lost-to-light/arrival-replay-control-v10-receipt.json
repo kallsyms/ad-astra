@@ -1,0 +1,16 @@
+{
+  "command": [
+    "go",
+    "test",
+    "./v2/internal/game",
+    "-run",
+    "^TestLostToLightAVJournalRequiresFirstFreshAdmission$",
+    "-count=1",
+    "-v"
+  ],
+  "exit_code": 1,
+  "expected_failure": true,
+  "candidate_script_sha256": "ca0fdc3f429d98346f4bb3c2f4c3bfb402a392ce502fb5dc4624b9f8fe9f921a",
+  "restored_source_exact": true,
+  "log_sha256": "0b4877995a70abae2a35e859162103f7df99186c7dcc19a6f6a2aa4eb504eaed"
+}

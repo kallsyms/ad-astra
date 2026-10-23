@@ -1,0 +1,30 @@
+from pathlib import Path
+import json,hashlib,subprocess,os
+r=Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/a-kell-rising');src=Path('/tmp/d1-story-av-20261022/a-kell-rising/source')
+paths=['v2/internal/game/scripts/a_kell_rising.js','v2/internal/bap/a_kell_rising_music.go','v2/internal/bap/a_kell_rising_population.go'];frozen={p:(src/p).read_bytes()for p in paths};results=[]
+env=dict(os.environ,GOMAXPROCS='4',GOCACHE='/home/nickgregory/.cache/go-build',GOTMPDIR='/tmp/d1-story-av-20261022/a-kell-rising/go-tmp')
+def restore():
+ for p,b in frozen.items():(src/p).write_bytes(b)
+def run(name,pattern,expected):
+ cmd=['go','test','./v2/internal/bap','-run',pattern,'-count=1','-timeout=90s','-json']
+ with(r/(name+'-tests.jsonl')).open('w')as f:out=subprocess.run(cmd,cwd=src,env=env,stdout=f,stderr=f)
+ rows=[]
+ for line in(r/(name+'-tests.jsonl')).read_text().splitlines():
+  try:row=json.loads(line)
+  except:continue
+  if row.get('Action')=='fail'and'Test'in row:rows.append(row['Test'])
+ result=dict(name=name,command=cmd,expected_exit=expected,actual_exit=out.returncode,failed_tests=rows,source_sha256={p:hashlib.sha256((src/p).read_bytes()).hexdigest()for p in paths});results.append(result);(r/'controls-validation.json').write_text(json.dumps(results,indent=2)+'\n')
+ assert (out.returncode==0)==(expected==0),result
+try:
+ p=src/paths[1];s=p.read_text();old='index, mask, earned = 2, 3, state["summitCleared"] == true';assert old in s;p.write_text(s.replace(old,'index, mask, earned = 2, 7, state["summitCleared"] == true'))
+ run('early-defense-music-control','^TestAKellRisingAVFullFlowMusicMasksAndFiveEarnedVoiceCues$',1);restore()
+ p=src/paths[2];s=p.read_text();old='batch[index].Restart = false\n\t\t\t\tbatch[index].ResumeAllocation = true';assert old in s;p.write_text(s.replace(old,'batch[index].Restart = true\n\t\t\t\tbatch[index].ResumeAllocation = false'))
+ run('survivor-restart-control','^TestAKellRisingAVOptionalAndMandatorySurvivorsResumeColdAndRetry$',1);restore()
+ p=src/paths[0];s=p.read_text();old='                common.presentation(ctx, "skolas_flee_dialog");\n';assert old in s;s=s.replace(old,'');anchor='                ctx.state.ledgeReached = true;\n';assert anchor in s;p.write_text(s.replace(anchor,anchor+old))
+ run('early-flee-voice-control','^TestAKellRisingAVNativeTriggersCannotBypassNewVoicePrerequisites$',1);restore()
+ env['D1_KELL_AV_EXPORT_DIR']=str(r/'after')
+ run('after','^TestAKellRisingAVExportWithoutPresentationAssertions$',0)
+finally:
+ restore();assert all((src/p).read_bytes()==b for p,b in frozen.items())
+ pinned=json.loads((r/'frozen-before-inputs.json').read_text());assert all(hashlib.sha256((r/p).read_bytes()).hexdigest()==h for p,h in pinned.items())
+ (r/'controls-source-restoration.json').write_text(json.dumps(dict(restored=True,frozen_evidence_unchanged=True,source_sha256={p:hashlib.sha256(b).hexdigest()for p,b in frozen.items()}),indent=2)+'\n')

@@ -1,0 +1,380 @@
+{
+  "activity": "winters-run",
+  "format_version": 1,
+  "limits": [
+    "Registered JavaScript and production Winter's Run projection; synthetic admitted event premises, no retail clock registration, selected-account writer, physics or audible acceptance."
+  ],
+  "presentation_emissions": [
+    {
+      "arguments": null,
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "context_source": {
+        "Registry": 2166136261,
+        "Family": -1,
+        "Index": -1
+      },
+      "controller_key": "989f44bc:5:5",
+      "controller_name": "md_vns02_010_20",
+      "marker": 0,
+      "scene": "headlands",
+      "source": "enter-headlands",
+      "step_index": 2,
+      "time_us": 2000000
+    },
+    {
+      "arguments": null,
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "context_source": {
+        "Registry": 2166136261,
+        "Family": -1,
+        "Index": -1
+      },
+      "controller_key": "989f44bc:5:9",
+      "controller_name": "md_vns02_020_20",
+      "marker": 0,
+      "scene": "dock",
+      "source": "clear-dock:sq_vex02",
+      "step_index": 11,
+      "time_us": 11000000
+    },
+    {
+      "arguments": null,
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "context_source": {
+        "Registry": 2166136261,
+        "Family": -1,
+        "Index": -1
+      },
+      "controller_key": "989f44bc:5:10",
+      "controller_name": "md_vns02_020_30",
+      "marker": 0,
+      "scene": "dock",
+      "source": "deploy",
+      "step_index": 12,
+      "time_us": 12000000
+    },
+    {
+      "arguments": null,
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "context_source": {
+        "Registry": 2166136261,
+        "Family": -1,
+        "Index": -1
+      },
+      "controller_key": "989f44bc:5:11",
+      "controller_name": "md_vns02_020_40",
+      "marker": 0,
+      "scene": "dock",
+      "source": "clear-dock:sq_wave03_harpies02",
+      "step_index": 23,
+      "time_us": 23000000
+    },
+    {
+      "arguments": null,
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "context_source": {
+        "Registry": 2166136261,
+        "Family": -1,
+        "Index": -1
+      },
+      "controller_key": "989f44bc:5:12",
+      "controller_name": "md_vns02_030_10",
+      "marker": 0,
+      "scene": "ash_coves",
+      "source": "enter-ash_coves",
+      "step_index": 24,
+      "time_us": 24000000
+    },
+    {
+      "arguments": null,
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "context_source": {
+        "Registry": 2166136261,
+        "Family": -1,
+        "Index": -1
+      },
+      "controller_key": "989f44bc:5:14",
+      "controller_name": "md_vns02_040_20",
+      "marker": 0,
+      "scene": "arena",
+      "source": "enter-arena",
+      "step_index": 25,
+      "time_us": 25000000
+    },
+    {
+      "arguments": null,
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "context_source": {
+        "Registry": 2166136261,
+        "Family": -1,
+        "Index": -1
+      },
+      "controller_key": "989f44bc:5:15",
+      "controller_name": "md_vns02_040_30",
+      "marker": 0,
+      "scene": "arena",
+      "source": "owned-summon",
+      "step_index": 33,
+      "time_us": 33000000
+    },
+    {
+      "arguments": null,
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "context_source": {
+        "Registry": 2166136261,
+        "Family": -1,
+        "Index": -1
+      },
+      "controller_key": "989f44bc:5:17",
+      "controller_name": "md_vns02_040_40",
+      "marker": 0,
+      "scene": "arena",
+      "source": "boss-terminal",
+      "step_index": 38,
+      "time_us": 38000000
+    }
+  ],
+  "runtime_kind": "offline_contract_driver",
+  "steps": [
+    {
+      "event": "activity.ready",
+      "id": "ready",
+      "phase": "approach",
+      "scene": ""
+    },
+    {
+      "event": "strike.scene.ready",
+      "id": "enter-headlands",
+      "phase": "approach",
+      "scene": "headlands"
+    },
+    {
+      "event": "strike.scene.ready",
+      "id": "enter-ember_caves",
+      "phase": "approach",
+      "scene": "ember_caves"
+    },
+    {
+      "event": "strike.scene.ready",
+      "id": "enter-lair_approach",
+      "phase": "approach",
+      "scene": "lair_approach"
+    },
+    {
+      "event": "strike.scene.ready",
+      "id": "enter-winters_lair",
+      "phase": "approach",
+      "scene": "winters_lair"
+    },
+    {
+      "event": "strike.scene.ready",
+      "id": "enter-dock",
+      "phase": "dock_clear",
+      "scene": "dock"
+    },
+    {
+      "event": "strike.interaction",
+      "id": "premature-deploy",
+      "phase": "dock_clear",
+      "scene": "dock"
+    },
+    {
+      "event": "strike.squad",
+      "id": "clear-dock:sq_fallen01",
+      "phase": "dock_clear",
+      "scene": "dock"
+    },
+    {
+      "event": "strike.squad",
+      "id": "clear-dock:sq_fallen02",
+      "phase": "dock_clear",
+      "scene": "dock"
+    },
+    {
+      "event": "strike.squad",
+      "id": "clear-dock:sq_vex01",
+      "phase": "dock_clear",
+      "scene": "dock"
+    },
+    {
+      "event": "strike.squad",
+      "id": "clear-dock:sq_vex02",
+      "phase": "terminal",
+      "scene": "dock"
+    },
+    {
+      "event": "strike.interaction",
+      "id": "deploy",
+      "phase": "defense",
+      "scene": "dock"
+    },
+    {
+      "event": "strike.interaction",
+      "id": "duplicate-deploy",
+      "phase": "defense",
+      "scene": "dock"
+    },
+    {
+      "event": "strike.squad",
+      "id": "clear-dock:sq_wave01_minotaur",
+      "phase": "defense",
+      "scene": "dock"
+    },
+    {
+      "event": "strike.squad",
+      "id": "clear-dock:sq_wave01_goblins01",
+      "phase": "defense",
+      "scene": "dock"
+    },
+    {
+      "event": "strike.squad",
+      "id": "clear-dock:sq_wave01_goblins02",
+      "phase": "defense",
+      "scene": "dock"
+    },
+    {
+      "event": "strike.squad",
+      "id": "clear-dock:sq_wave02_goblins01",
+      "phase": "defense",
+      "scene": "dock"
+    },
+    {
+      "event": "strike.squad",
+      "id": "clear-dock:sq_wave02_goblins02",
+      "phase": "defense",
+      "scene": "dock"
+    },
+    {
+      "event": "strike.squad",
+      "id": "clear-dock:sq_wave02_hobgoblins",
+      "phase": "defense",
+      "scene": "dock"
+    },
+    {
+      "event": "strike.squad",
+      "id": "clear-dock:sq_wave02_snipers",
+      "phase": "defense",
+      "scene": "dock"
+    },
+    {
+      "event": "strike.squad",
+      "id": "clear-dock:sq_wave03_hydra",
+      "phase": "defense",
+      "scene": "dock"
+    },
+    {
+      "event": "strike.squad",
+      "id": "clear-dock:sq_wave03_harpies01",
+      "phase": "defense",
+      "scene": "dock"
+    },
+    {
+      "event": "strike.squad",
+      "id": "clear-dock:sq_wave03_harpies02",
+      "phase": "travel",
+      "scene": "dock"
+    },
+    {
+      "event": "strike.scene.ready",
+      "id": "enter-ash_coves",
+      "phase": "travel",
+      "scene": "ash_coves"
+    },
+    {
+      "event": "strike.scene.ready",
+      "id": "enter-arena",
+      "phase": "arena_clear",
+      "scene": "arena"
+    },
+    {
+      "event": "strike.squad",
+      "id": "clear-arena:sq_vex",
+      "phase": "arena_clear",
+      "scene": "arena"
+    },
+    {
+      "event": "strike.squad",
+      "id": "clear-arena:sq_vex_snipers",
+      "phase": "arena_clear",
+      "scene": "arena"
+    },
+    {
+      "event": "strike.squad",
+      "id": "clear-arena:sq_fallen_init",
+      "phase": "arena_reinforcements",
+      "scene": "arena"
+    },
+    {
+      "event": "strike.squad",
+      "id": "clear-arena:sq_ledge01",
+      "phase": "arena_reinforcements",
+      "scene": "arena"
+    },
+    {
+      "event": "strike.squad",
+      "id": "clear-arena:sq_ledge02",
+      "phase": "arena_reinforcements",
+      "scene": "arena"
+    },
+    {
+      "event": "strike.squad",
+      "id": "clear-arena:sq_ledge03",
+      "phase": "arena_reinforcements",
+      "scene": "arena"
+    },
+    {
+      "event": "strike.squad",
+      "id": "clear-arena:sq_lower01",
+      "phase": "summon",
+      "scene": "arena"
+    },
+    {
+      "event": "strike.trigger",
+      "id": "owned-summon",
+      "phase": "aksor",
+      "scene": "arena"
+    },
+    {
+      "event": "strike.trigger",
+      "id": "duplicate-summon",
+      "phase": "aksor",
+      "scene": "arena"
+    },
+    {
+      "event": "strike.actor",
+      "id": "aksor-health-15",
+      "phase": "aksor",
+      "scene": "arena"
+    },
+    {
+      "event": "strike.actor",
+      "id": "aksor-health-10",
+      "phase": "aksor",
+      "scene": "arena"
+    },
+    {
+      "event": "strike.actor",
+      "id": "aksor-health-5",
+      "phase": "aksor",
+      "scene": "arena"
+    },
+    {
+      "event": "strike.actor.killed",
+      "id": "boss-terminal",
+      "phase": "mission_complete",
+      "scene": "arena"
+    },
+    {
+      "event": "strike.actor.killed",
+      "id": "duplicate-terminal",
+      "phase": "mission_complete",
+      "scene": "arena"
+    },
+    {
+      "event": "mission.countdown.elapsed",
+      "id": "results",
+      "phase": "postgame",
+      "scene": "arena"
+    }
+  ]
+}

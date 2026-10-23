@@ -1,0 +1,32 @@
+{
+  "focused": {
+    "command": "go test -json ./v2/internal/game ./v2/internal/bap -run RisingTide -count=1",
+    "cases": 102,
+    "top_level": 33,
+    "permanent_cases": 101,
+    "permanent_top_level": 32,
+    "export_driver_cases": 1,
+    "log": "gate-recovery-final-tests.jsonl.gz",
+    "log_sha256": "dc99546b0643710c174adef62ed1f0b572d381e29270e5c2c65a7034a1773367",
+    "status": "pass"
+  },
+  "server_build": {
+    "command": "go build -o /tmp/d1-story-av-20261022/rising-tide/d1-v2-server ./v2/cmd/d1-v2-server",
+    "status": "pass",
+    "binary_bytes": 161643219,
+    "binary_sha256": "d4f8a65abc10f1c58fce96a1fad0ee9334cafe0541f7d4f29c28ffd52c6084f5",
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "gofmt": "pass",
+  "mutations": "9 intended production defects failed meaningful behavior assertions; source restored; removal driver postgame succeeds",
+  "environment": {
+    "GOMAXPROCS": 4,
+    "GOCACHE": "/home/nickgregory/.cache/go-build",
+    "GOTMPDIR": "/tmp/d1-story-av-20261022/rising-tide/go-tmp"
+  },
+  "limits": [
+    "No RPCS3/native gameplay claimed for this revision.",
+    "Before/after export uses constructed semantic inputs and actual serving writer, not original retail199 replay.",
+    "Earlier failed iterations retained remotely, never counted as passes."
+  ]
+}

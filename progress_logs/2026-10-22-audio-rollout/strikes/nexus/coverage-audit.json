@@ -1,0 +1,7 @@
+{
+  "format_version": 1,
+  "superseded_coverage": "trusted-controller-coverage.json",
+  "accepted_coverage": "trusted-playing-controller-coverage.json",
+  "reason": "The actual driver starts at activity.ready. Controller0 intro, controller5 loading VO and controller10 ascent can belong to prelaunch/native transition owners not exercised by this driver. Full source inventory is retained; absent driver output for those controllers cannot establish a defect.",
+  "preserved_dimension": "The two new playing-route VO controllers and music01 remain inside the declared Ready-through-Results coverage. Neither source observations nor runtime outputs were edited."
+}

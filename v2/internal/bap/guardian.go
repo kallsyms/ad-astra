@@ -74,6 +74,12 @@ func (s *Session) handleGuardianIncident(ctx context.Context, req SelectedAccoun
 	if characterKey != liveKey {
 		return nil
 	}
+	if effect := guardianVolumePresentationEffects[sensor]; effect != "" {
+		if !s.guardianVolumePresentationReady(sensor) {
+			return nil
+		}
+		return s.sendGuardianEffect(ctx, req, effect)
+	}
 	effects := map[StorySensorKey]string{
 		{0xecf574b5, 29, 31}: "encounter-loaded",
 		{0x992bb471, 29, 42}: "outside", {0x992bb471, 29, 30}: "inside",

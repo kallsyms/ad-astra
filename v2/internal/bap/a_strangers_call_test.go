@@ -314,21 +314,30 @@ func TestAStrangersCallColdSceneAndFirstCohortAdmission(t *testing.T) {
 		}
 		confluxKey := StorySensorKey{strangerAcademy, 4, 47}
 		if state, ok := core.MissionAuthority[confluxKey].(ObjectInitialState); !ok || state.Enabled {
-			t.Fatal("cold Academy skipped the initial clear", core.MissionAuthority[confluxKey])
+			t.Fatal("cold Academy enabled a scan before earned scene admission", core.MissionAuthority[confluxKey])
 		}
 		commands, err := aStrangersCallPopulation("entry_clear")
 		if err != nil {
 			t.Fatal(err)
 		}
 		missionPolicyRecords(t, core, commands)
-		for _, index := range []int{5, 8} {
-			state := core.MissionAuthority[StorySensorKey{strangerAcademy, 1, index}].(SquadSensorState)
-			if state.Generation == nil || *state.Generation != 1 || state.DesiredMemberCounts == nil || (*state.DesiredMemberCounts)[0] != 3 {
-				t.Fatal("first actual cohort has zero generation or missing demand", state)
+		for key := range core.MissionAuthority {
+			if key.Variant == 1 || key.Variant == 2 {
+				t.Fatal("legacy entry effect reintroduced the disproved pre-scan cohort", key)
 			}
 		}
-		retained := core.MissionAuthority[StorySensorKey{strangerAcademy, 1, 5}]
-		if err := definition.Mission.InitializeScene(core, scene); err != nil || !reflect.DeepEqual(retained, core.MissionAuthority[StorySensorKey{strangerAcademy, 1, 5}]) {
+		commands, err = aStrangersCallPopulation("wave_1")
+		if err != nil {
+			t.Fatal(err)
+		}
+		missionPolicyRecords(t, core, commands)
+		key := StorySensorKey{strangerAcademy, 1, 9}
+		retained := core.MissionAuthority[key]
+		state := retained.(SquadSensorState)
+		if state.Generation == nil || *state.Generation != 1 || state.DesiredMemberCounts == nil || (*state.DesiredMemberCounts)[0] != 4 {
+			t.Fatal("first post-scan cohort lacks finite current-life demand", state)
+		}
+		if err := definition.Mission.InitializeScene(core, scene); err != nil || !reflect.DeepEqual(retained, core.MissionAuthority[key]) {
 			t.Fatal("ordinary scene refresh reset the admitted cohort", err)
 		}
 	}
@@ -364,7 +373,7 @@ func TestAStrangersCallObjectivesAndAcademyCheckpointProjection(t *testing.T) {
 	}
 	policy := aStrangersCallDefinitionFor(181, 10).Checkpoints
 	if policy.supports("coast", "sensor_1") || policy.supports("academy", "conflux") ||
-		!policy.supports("academy", "entry_clear") || !policy.supports("academy", "defense") {
+		policy.supports("academy", "entry_clear") || !policy.supports("academy", "defense") {
 		t.Fatal("checkpoint bypasses a required interaction or omits an active combat phase")
 	}
 	if _, err := policy.Generate("academy"); err != nil {

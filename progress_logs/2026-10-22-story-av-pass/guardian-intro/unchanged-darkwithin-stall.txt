@@ -1,0 +1,367 @@
+=== RUN   TestGuardianDeathCleanupAndResumedEncounter
+=== RUN   TestGuardianDeathCleanupAndResumedEncounter/legacy=false/reopen=false
+=== RUN   TestGuardianDeathCleanupAndResumedEncounter/legacy=false/reopen=true
+=== RUN   TestGuardianDeathCleanupAndResumedEncounter/legacy=true/reopen=false
+=== RUN   TestGuardianDeathCleanupAndResumedEncounter/legacy=true/reopen=true
+--- PASS: TestGuardianDeathCleanupAndResumedEncounter (0.03s)
+    --- PASS: TestGuardianDeathCleanupAndResumedEncounter/legacy=false/reopen=false (0.01s)
+    --- PASS: TestGuardianDeathCleanupAndResumedEncounter/legacy=false/reopen=true (0.01s)
+    --- PASS: TestGuardianDeathCleanupAndResumedEncounter/legacy=true/reopen=false (0.01s)
+    --- PASS: TestGuardianDeathCleanupAndResumedEncounter/legacy=true/reopen=true (0.01s)
+=== RUN   TestGuardianRequiresAllShipRoomGroupsAndMovieRetirement
+--- PASS: TestGuardianRequiresAllShipRoomGroupsAndMovieRetirement (0.00s)
+PASS
+ok  	github.com/kallsyms/ad-astra/v2/internal/game	0.227s
+=== RUN   TestGuardianCommandRefreshRetainsOmittedNativeSlot
+--- PASS: TestGuardianCommandRefreshRetainsOmittedNativeSlot (1.04s)
+=== RUN   TestGuardianTutorialAndWakeningEarlyRecoveryStayUnrestricted
+--- PASS: TestGuardianTutorialAndWakeningEarlyRecoveryStayUnrestricted (0.00s)
+=== RUN   TestEarthMoonRetailDarkWithinWizardWarningVolume
+=== RUN   TestEarthMoonRetailDarkWithinWizardWarningVolume/enter_hive
+SIGQUIT: quit
+PC=0x49a481 m=0 sigcode=0
+
+goroutine 0 gp=0x9cdc140 m=0 mp=0x9cddd40 [idle]:
+runtime.futex(0x9cdde98, 0x80, 0x0, 0x0, 0x0, 0x0)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/sys_linux_amd64.s:569 +0x21 fp=0x7ffebd1a2f38 sp=0x7ffebd1a2f30 pc=0x49a481
+runtime.futexsleep(0x9cddd40?, 0xbd1a2fb0?, 0x467b08?)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/os_linux.go:73 +0x30 fp=0x7ffebd1a2f88 sp=0x7ffebd1a2f38 pc=0x452610
+runtime.notesleep(0x9cdde98)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/lock_futex.go:47 +0x87 fp=0x7ffebd1a2fc0 sp=0x7ffebd1a2f88 pc=0x424f27
+runtime.mPark(...)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/proc.go:1967
+runtime.stopm()
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/proc.go:3008 +0x8c fp=0x7ffebd1a2ff0 sp=0x7ffebd1a2fc0 pc=0x45dc4c
+runtime.findRunnable()
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/proc.go:3796 +0xec8 fp=0x7ffebd1a31c0 sp=0x7ffebd1a2ff0 pc=0x45f808
+runtime.schedule()
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/proc.go:4164 +0xb1 fp=0x7ffebd1a3200 sp=0x7ffebd1a31c0 pc=0x460951
+runtime.park_m(0x18b2111454a0)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/proc.go:4304 +0x285 fp=0x7ffebd1a3260 sp=0x7ffebd1a3200 pc=0x460de5
+runtime.mcall()
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/asm_amd64.s:496 +0x55 fp=0x7ffebd1a3278 sp=0x7ffebd1a3260 pc=0x496cd5
+
+goroutine 1 gp=0x18b2111441e0 m=nil [chan receive, 3 minutes]:
+runtime.gopark(0x3000007f15060?, 0x3008f87f8a460?, 0x60?, 0xa4?, 0x798fd583e108?)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/proc.go:462 +0xce fp=0x18b212e6d990 sp=0x18b212e6d970 pc=0x49082e
+runtime.chanrecv(0x18b21572f080, 0x18b212e6da77, 0x1)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/chan.go:667 +0x4ae fp=0x18b212e6da08 sp=0x18b212e6d990 pc=0x41e9ae
+runtime.chanrecv1(0x9cda160?, 0x7f9b760?)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/chan.go:509 +0x12 fp=0x18b212e6da30 sp=0x18b212e6da08 pc=0x41e4d2
+testing.(*T).Run(0x18b2120fd448, {0x24cab3b?, 0x0?}, 0x7ed5758)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/testing/testing.go:2109 +0x4e5 fp=0x18b212e6db08 sp=0x18b212e6da30 pc=0x56abc5
+testing.runTests.func1(0x18b2120fd448)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/testing/testing.go:2585 +0x3e fp=0x18b212e6db50 sp=0x18b212e6db08 pc=0x56d01e
+testing.tRunner(0x18b2120fd448, 0x18b21212bc58)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/testing/testing.go:2036 +0xea fp=0x18b212e6dba0 sp=0x18b212e6db50 pc=0x569baa
+testing.runTests({0x246844a, 0x1c}, {0x24b4ab4, 0x2c}, 0x18b212386ae0, {0x9cca6a0, 0x7e3, 0x7e3}, {0xc2aeb5d50b783ecf, 0x8bbd9ed103, ...})
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/testing/testing.go:2583 +0x505 fp=0x18b212e6dc88 sp=0x18b212e6dba0 pc=0x56cee5
+testing.(*M).Run(0x18b2123ef5e0)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/testing/testing.go:2443 +0x6ac fp=0x18b212e6dec8 sp=0x18b212e6dc88 pc=0x56b86c
+main.main()
+	_testmain.go:4082 +0x9b fp=0x18b212e6df48 sp=0x18b212e6dec8 pc=0x1fe3d9b
+runtime.main()
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/proc.go:290 +0x2d5 fp=0x18b212e6dfe0 sp=0x18b212e6df48 pc=0x458e35
+runtime.goexit({})
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/asm_amd64.s:1771 +0x1 fp=0x18b212e6dfe8 sp=0x18b212e6dfe0 pc=0x498921
+
+goroutine 2 gp=0x18b211144d20 m=nil [force gc (idle), 3 minutes]:
+runtime.gopark(0xf06253e7f14ed?, 0x0?, 0x0?, 0x0?, 0x0?)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/proc.go:462 +0xce fp=0x18b2111b2fa8 sp=0x18b2111b2f88 pc=0x49082e
+runtime.goparkunlock(...)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/proc.go:468
+runtime.forcegchelper()
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/proc.go:375 +0xb3 fp=0x18b2111b2fe0 sp=0x18b2111b2fa8 pc=0x459153
+runtime.goexit({})
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/asm_amd64.s:1771 +0x1 fp=0x18b2111b2fe8 sp=0x18b2111b2fe0 pc=0x498921
+created by runtime.init.7 in goroutine 1
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/proc.go:363 +0x1a
+
+goroutine 3 gp=0x18b2111452c0 m=nil [GC sweep wait]:
+runtime.gopark(0x1?, 0x0?, 0x0?, 0x0?, 0x0?)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/proc.go:462 +0xce fp=0x18b2111b3788 sp=0x18b2111b3768 pc=0x49082e
+runtime.goparkunlock(...)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/proc.go:468
+runtime.bgsweep(0x18b2111da000)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/mgcsweep.go:324 +0x151 fp=0x18b2111b37c8 sp=0x18b2111b3788 pc=0x4400f1
+runtime.gcenable.gowrap1()
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/mgc.go:214 +0x17 fp=0x18b2111b37e0 sp=0x18b2111b37c8 pc=0x431457
+runtime.goexit({})
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/asm_amd64.s:1771 +0x1 fp=0x18b2111b37e8 sp=0x18b2111b37e0 pc=0x498921
+created by runtime.gcenable in goroutine 1
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/mgc.go:214 +0x66
+
+goroutine 4 gp=0x18b2111454a0 m=nil [GC scavenge wait]:
+runtime.gopark(0x3b9b6f2e?, 0x3b9aca00?, 0x0?, 0x0?, 0x0?)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/proc.go:462 +0xce fp=0x18b2111b3f78 sp=0x18b2111b3f58 pc=0x49082e
+runtime.goparkunlock(...)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/proc.go:468
+runtime.(*scavengerState).park(0x9cdb7a0)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/mgcscavenge.go:425 +0x49 fp=0x18b2111b3fa8 sp=0x18b2111b3f78 pc=0x43db69
+runtime.bgscavenge(0x18b2111da000)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/mgcscavenge.go:658 +0x59 fp=0x18b2111b3fc8 sp=0x18b2111b3fa8 pc=0x43e0f9
+runtime.gcenable.gowrap2()
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/mgc.go:215 +0x17 fp=0x18b2111b3fe0 sp=0x18b2111b3fc8 pc=0x431417
+runtime.goexit({})
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/asm_amd64.s:1771 +0x1 fp=0x18b2111b3fe8 sp=0x18b2111b3fe0 pc=0x498921
+created by runtime.gcenable in goroutine 1
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/mgc.go:215 +0xa5
+
+goroutine 5 gp=0x18b211145a40 m=nil [GOMAXPROCS updater (idle), 3 minutes]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/proc.go:462 +0xce fp=0x18b2111b4788 sp=0x18b2111b4768 pc=0x49082e
+runtime.goparkunlock(...)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/proc.go:468
+runtime.updateMaxProcsGoroutine()
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/proc.go:7095 +0xe7 fp=0x18b2111b47e0 sp=0x18b2111b4788 pc=0x4677c7
+runtime.goexit({})
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/asm_amd64.s:1771 +0x1 fp=0x18b2111b47e8 sp=0x18b2111b47e0 pc=0x498921
+created by runtime.defaultGOMAXPROCSUpdateEnable in goroutine 1
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/proc.go:7083 +0x37
+
+goroutine 6 gp=0x18b2111f41e0 m=nil [finalizer wait, 3 minutes]:
+runtime.gopark(0x468815?, 0x1c8?, 0x40?, 0x65?, 0x18b2111b2601?)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/proc.go:462 +0xce fp=0x18b2111b2620 sp=0x18b2111b2600 pc=0x49082e
+runtime.runFinalizers()
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/mfinal.go:210 +0x107 fp=0x18b2111b27e0 sp=0x18b2111b2620 pc=0x4303c7
+runtime.goexit({})
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/asm_amd64.s:1771 +0x1 fp=0x18b2111b27e8 sp=0x18b2111b27e0 pc=0x498921
+created by runtime.createfing in goroutine 1
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/mfinal.go:172 +0x3d
+
+goroutine 18 gp=0x18b211520000 m=nil [GC worker (idle), 3 minutes]:
+runtime.gopark(0xf0609483ce20b?, 0x3?, 0x34?, 0x53?, 0x0?)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/proc.go:462 +0xce fp=0x18b2111ae740 sp=0x18b2111ae720 pc=0x49082e
+runtime.gcBgMarkWorker(0x18b21151c000)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/mgc.go:1791 +0xeb fp=0x18b2111ae7c8 sp=0x18b2111ae740 pc=0x433f2b
+runtime.gcBgMarkStartWorkers.gowrap1()
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/mgc.go:1695 +0x17 fp=0x18b2111ae7e0 sp=0x18b2111ae7c8 pc=0x433e17
+runtime.goexit({})
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/asm_amd64.s:1771 +0x1 fp=0x18b2111ae7e8 sp=0x18b2111ae7e0 pc=0x498921
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/mgc.go:1695 +0x105
+
+goroutine 7 gp=0x18b2111f43c0 m=nil [GC worker (idle), 3 minutes]:
+runtime.gopark(0xf0609489de1df?, 0x0?, 0x0?, 0x0?, 0x0?)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/proc.go:462 +0xce fp=0x18b2111b4f40 sp=0x18b2111b4f20 pc=0x49082e
+runtime.gcBgMarkWorker(0x18b21151c000)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/mgc.go:1791 +0xeb fp=0x18b2111b4fc8 sp=0x18b2111b4f40 pc=0x433f2b
+runtime.gcBgMarkStartWorkers.gowrap1()
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/mgc.go:1695 +0x17 fp=0x18b2111b4fe0 sp=0x18b2111b4fc8 pc=0x433e17
+runtime.goexit({})
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/asm_amd64.s:1771 +0x1 fp=0x18b2111b4fe8 sp=0x18b2111b4fe0 pc=0x498921
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/mgc.go:1695 +0x105
+
+goroutine 34 gp=0x18b2112043c0 m=nil [GC worker (idle)]:
+runtime.gopark(0x9d02f60?, 0x1?, 0x45?, 0x9f?, 0x0?)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/proc.go:462 +0xce fp=0x18b21145c740 sp=0x18b21145c720 pc=0x49082e
+runtime.gcBgMarkWorker(0x18b21151c000)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/mgc.go:1791 +0xeb fp=0x18b21145c7c8 sp=0x18b21145c740 pc=0x433f2b
+runtime.gcBgMarkStartWorkers.gowrap1()
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/mgc.go:1695 +0x17 fp=0x18b21145c7e0 sp=0x18b21145c7c8 pc=0x433e17
+runtime.goexit({})
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/asm_amd64.s:1771 +0x1 fp=0x18b21145c7e8 sp=0x18b21145c7e0 pc=0x498921
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/mgc.go:1695 +0x105
+
+goroutine 19 gp=0x18b2115201e0 m=nil [GC worker (idle), 3 minutes]:
+runtime.gopark(0xf0609489da2c9?, 0x0?, 0x0?, 0x0?, 0x0?)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/proc.go:462 +0xce fp=0x18b2111aef40 sp=0x18b2111aef20 pc=0x49082e
+runtime.gcBgMarkWorker(0x18b21151c000)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/mgc.go:1791 +0xeb fp=0x18b2111aefc8 sp=0x18b2111aef40 pc=0x433f2b
+runtime.gcBgMarkStartWorkers.gowrap1()
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/mgc.go:1695 +0x17 fp=0x18b2111aefe0 sp=0x18b2111aefc8 pc=0x433e17
+runtime.goexit({})
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/asm_amd64.s:1771 +0x1 fp=0x18b2111aefe8 sp=0x18b2111aefe0 pc=0x498921
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/mgc.go:1695 +0x105
+
+goroutine 8 gp=0x18b211204b40 m=nil [cleanup wait, 3 minutes]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/proc.go:462 +0xce fp=0x18b2111b5768 sp=0x18b2111b5748 pc=0x49082e
+runtime.goparkunlock(...)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/proc.go:468
+runtime.(*cleanupQueue).dequeue(0x9cdbde0)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/mcleanup.go:522 +0xd4 fp=0x18b2111b57a0 sp=0x18b2111b5768 pc=0x42c934
+runtime.runCleanups()
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/mcleanup.go:718 +0x45 fp=0x18b2111b57e0 sp=0x18b2111b57a0 pc=0x42cfa5
+runtime.goexit({})
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/asm_amd64.s:1771 +0x1 fp=0x18b2111b57e8 sp=0x18b2111b57e0 pc=0x498921
+created by runtime.(*cleanupQueue).createGs in goroutine 1
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/mcleanup.go:672 +0xa5
+
+goroutine 11 gp=0x18b211204d20 m=nil [chan receive, 3 minutes]:
+runtime.gopark(0x3000007f15060?, 0x3008f87f8a460?, 0x60?, 0xa4?, 0x798fd583e108?)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/proc.go:462 +0xce fp=0x18b2111c3d88 sp=0x18b2111c3d68 pc=0x49082e
+runtime.chanrecv(0x18b21572f180, 0x18b2111c3e6f, 0x1)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/chan.go:667 +0x4ae fp=0x18b2111c3e00 sp=0x18b2111c3d88 pc=0x41e9ae
+runtime.chanrecv1(0x9cda160?, 0x7f9b760?)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/chan.go:509 +0x12 fp=0x18b2111c3e28 sp=0x18b2111c3e00 pc=0x41e4d2
+testing.(*T).Run(0x18b2120fcd88, {0x242b914?, 0x569ac0?}, 0x18b212387008)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/testing/testing.go:2109 +0x4e5 fp=0x18b2111c3f00 sp=0x18b2111c3e28 pc=0x56abc5
+github.com/kallsyms/ad-astra/v2/internal/bap.TestEarthMoonRetailDarkWithinWizardWarningVolume(0x18b2120fcd88)
+	/tmp/d1-story-av-20261022/guardian-intro/source/v2/internal/bap/earth_moon_retail_presentation_test.go:303 +0x5b fp=0x18b2111c3f70 sp=0x18b2111c3f00 pc=0x199b2bb
+testing.tRunner(0x18b2120fcd88, 0x7ed5758)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/testing/testing.go:2036 +0xea fp=0x18b2111c3fc0 sp=0x18b2111c3f70 pc=0x569baa
+testing.(*T).Run.gowrap1()
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/testing/testing.go:2101 +0x1b fp=0x18b2111c3fe0 sp=0x18b2111c3fc0 pc=0x56ad3b
+runtime.goexit({})
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/asm_amd64.s:1771 +0x1 fp=0x18b2111c3fe8 sp=0x18b2111c3fe0 pc=0x498921
+created by testing.(*T).Run in goroutine 1
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/testing/testing.go:2101 +0x4c5
+
+goroutine 12 gp=0x18b2121685a0 m=nil [synctest.Run (durable), synctest bubble 1]:
+runtime.gopark(0x18b21145fec0?, 0x91214c0?, 0xd0?, 0x22?, 0x569aed?)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/proc.go:462 +0xce fp=0x18b21145fe58 sp=0x18b21145fe38 pc=0x49082e
+internal/synctest.Run(0x18b214c9cea0)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/synctest.go:218 +0x1e6 fp=0x18b21145ff18 sp=0x18b21145fe58 pc=0x494b26
+testing/synctest.Test(0x18b2120fcfc8, 0x18b212387050)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/testing/synctest/synctest.go:290 +0x90 fp=0x18b21145ff40 sp=0x18b21145ff18 pc=0x11b9350
+github.com/kallsyms/ad-astra/v2/internal/bap.TestEarthMoonRetailDarkWithinWizardWarningVolume.func1(0x18b2120fcfc8)
+	/tmp/d1-story-av-20261022/guardian-intro/source/v2/internal/bap/earth_moon_retail_presentation_test.go:304 +0x72 fp=0x18b21145ff70 sp=0x18b21145ff40 pc=0x199b3d2
+testing.tRunner(0x18b2120fcfc8, 0x18b212387008)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/testing/testing.go:2036 +0xea fp=0x18b21145ffc0 sp=0x18b21145ff70 pc=0x569baa
+testing.(*T).Run.gowrap1()
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/testing/testing.go:2101 +0x1b fp=0x18b21145ffe0 sp=0x18b21145ffc0 pc=0x56ad3b
+runtime.goexit({})
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/asm_amd64.s:1771 +0x1 fp=0x18b21145ffe8 sp=0x18b21145ffe0 pc=0x498921
+created by testing.(*T).Run in goroutine 11
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/testing/testing.go:2101 +0x4c5
+
+goroutine 13 gp=0x18b212168780 m=nil [chan receive (durable), 3 minutes, synctest bubble 1]:
+runtime.gopark(0x798fd583e108?, 0x3000000000080?, 0x60?, 0xa4?, 0x798fd583e108?)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/proc.go:462 +0xce fp=0x18b2111b5ea0 sp=0x18b2111b5e80 pc=0x49082e
+runtime.chanrecv(0x18b21572f200, 0x18b2111b5f67, 0x1)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/chan.go:667 +0x4ae fp=0x18b2111b5f18 sp=0x18b2111b5ea0 pc=0x41e9ae
+runtime.chanrecv1(0x7f278c8?, 0x1?)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/chan.go:509 +0x12 fp=0x18b2111b5f40 sp=0x18b2111b5f18 pc=0x41e4d2
+testing/synctest.testingSynctestTest(0x18b2120fcfc8, 0x18b212387050)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/testing/testing.go:2151 +0x292 fp=0x18b2111b5fb8 sp=0x18b2111b5f40 pc=0x56ee12
+testing/synctest.Test.func1()
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/testing/synctest/synctest.go:291 +0x25 fp=0x18b2111b5fe0 sp=0x18b2111b5fb8 pc=0x11b93c5
+runtime.goexit({})
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/asm_amd64.s:1771 +0x1 fp=0x18b2111b5fe8 sp=0x18b2111b5fe0 pc=0x498921
+created by testing/synctest.Test in goroutine 12
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/testing/synctest/synctest.go:290 +0x90
+
+goroutine 14 gp=0x18b212168960 m=7 mp=0x18b211524008 [syscall, synctest bubble 1]:
+syscall.Syscall6(0x23, 0x798f87d11020, 0x0, 0x0, 0x0, 0x0, 0x0)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/syscall/syscall_linux.go:96 +0x39 fp=0x18b21575d6c0 sp=0x18b21575d660 pc=0x4b6b79
+syscall.Syscall6(0x23, 0x798f87d11020, 0x0, 0x0, 0x0, 0x0, 0x0)
+	<autogenerated>:1 +0x3d fp=0x18b21575d708 sp=0x18b21575d6c0 pc=0x4b769d
+modernc.org/libc.___syscall_cp(0x798f87d11020?, 0x18b21575d790?, 0xbddb3c?, 0x18b2120b0bb0?, 0x18b21575d778?, 0x18b21575d808?, 0xbddac6?, 0x18b2120b0bb0?)
+	/home/nickgregory/go/pkg/mod/modernc.org/libc@v1.72.3/syscall_musl.go:15 +0x35 fp=0x18b21575d768 sp=0x18b21575d708 pc=0xbbaff5
+modernc.org/libc.X__clock_nanosleep(0x18b21575d7d8?, 0xbe537c?, 0xffffffff?, 0xbddac6?, 0x798f87d11020?)
+	/home/nickgregory/go/pkg/mod/modernc.org/libc@v1.72.3/ccgo_linux_amd64.go:149031 +0x36 fp=0x18b21575d7b8 sp=0x18b21575d768 pc=0xbb7556
+modernc.org/libc.Xnanosleep(0x18b2120b0bb0, 0xbde0fc?, 0x18b21575d7d0?)
+	/home/nickgregory/go/pkg/mod/modernc.org/libc@v1.72.3/ccgo_linux_amd64.go:149314 +0x25 fp=0x18b21575d7e8 sp=0x18b21575d7b8 pc=0xbb7865
+modernc.org/sqlite/lib._unixSleep(0x18b2120b0bb0, 0x500000005?, 0x186a0)
+	/home/nickgregory/go/pkg/mod/modernc.org/sqlite@v1.52.0/lib/sqlite_linux_amd64.go:25851 +0xa5 fp=0x18b21575d830 sp=0x18b21575d7e8 pc=0xbe5305
+modernc.org/sqlite/lib._sqlite3OsSleep(...)
+	/home/nickgregory/go/pkg/mod/modernc.org/sqlite@v1.52.0/lib/sqlite_linux_amd64.go:12506
+modernc.org/sqlite/lib._sqliteDefaultBusyCallback(0x18b2120b0bb0?, 0x18b21575d850?, 0x1575d898?)
+	/home/nickgregory/go/pkg/mod/modernc.org/sqlite@v1.52.0/lib/sqlite_linux_amd64.go:162462 +0x93 fp=0x18b21575d858 sp=0x18b21575d830 pc=0xd1c5d3
+modernc.org/sqlite/lib._sqlite3InvokeBusyHandler(0x18b200000004?, 0x798f87d10828?)
+	/home/nickgregory/go/pkg/mod/modernc.org/sqlite@v1.52.0/lib/sqlite_linux_amd64.go:162514 +0x3c fp=0x18b21575d888 sp=0x18b21575d858 pc=0xd1c65c
+modernc.org/sqlite/lib._btreeInvokeBusyHandler(0x18b2120b0bb0?, 0x798f87d109b0?)
+	/home/nickgregory/go/pkg/mod/modernc.org/sqlite@v1.52.0/lib/sqlite_linux_amd64.go:44090 +0x1e fp=0x18b21575d8a8 sp=0x18b21575d888 pc=0xc0487e
+modernc.org/sqlite/lib._pager_wait_on_lock(0x18b2120b0bb0, 0x798f87d10828, 0x4)
+	/home/nickgregory/go/pkg/mod/modernc.org/sqlite@v1.52.0/lib/sqlite_linux_amd64.go:33806 +0x5e fp=0x18b21575d8d8 sp=0x18b21575d8a8 pc=0xbf26de
+modernc.org/sqlite/lib._sqlite3PagerBegin(0x18b2120b0bb0, 0x798f87d10828, 0x1, 0x18b2?)
+	/home/nickgregory/go/pkg/mod/modernc.org/sqlite@v1.52.0/lib/sqlite_linux_amd64.go:35581 +0xf8 fp=0x18b21575d900 sp=0x18b21575d8d8 pc=0xbf6298
+modernc.org/sqlite/lib._btreeBeginTrans(0x18b2120b0bb0, 0x798f8c02e9a8, 0x2, 0x0)
+	/home/nickgregory/go/pkg/mod/modernc.org/sqlite@v1.52.0/lib/sqlite_linux_amd64.go:45225 +0x347 fp=0x18b21575d968 sp=0x18b21575d900 pc=0xc070a7
+modernc.org/sqlite/lib._sqlite3BtreeBeginTrans(0xc2b13a?, 0x18b2120b0bb0?, 0x87d5f428?, 0x0?)
+	/home/nickgregory/go/pkg/mod/modernc.org/sqlite@v1.52.0/lib/sqlite_linux_amd64.go:45307 +0x32 fp=0x18b21575d9a8 sp=0x18b21575d968 pc=0xc073f2
+modernc.org/sqlite/lib._sqlite3BtreeSetVersion(0x18b2120b0bb0, 0x798f8c02e9a8, 0x2)
+	/home/nickgregory/go/pkg/mod/modernc.org/sqlite@v1.52.0/lib/sqlite_linux_amd64.go:52996 +0xce fp=0x18b21575d9f8 sp=0x18b21575d9a8 pc=0xc1de0e
+modernc.org/sqlite/lib._sqlite3VdbeExec(0x18b2120b0bb0, 0x798f87cb8818)
+	/home/nickgregory/go/pkg/mod/modernc.org/sqlite@v1.52.0/lib/sqlite_linux_amd64.go:70872 +0x12f1 fp=0x18b21575e390 sp=0x18b21575d9f8 pc=0xc38bd1
+modernc.org/sqlite/lib._sqlite3Step(0x18b2120b0bb0, 0x798f87cb8818)
+	/home/nickgregory/go/pkg/mod/modernc.org/sqlite@v1.52.0/lib/sqlite_linux_amd64.go:61716 +0x6c fp=0x18b21575e3d0 sp=0x18b21575e390 pc=0xc31c2c
+modernc.org/sqlite/lib.Xsqlite3_step(0x18b2120b0bb0, 0x798f87cb8818)
+	/home/nickgregory/go/pkg/mod/modernc.org/sqlite@v1.52.0/lib/sqlite_linux_amd64.go:61779 +0xab fp=0x18b21575e418 sp=0x18b21575e3d0 pc=0xc31fab
+modernc.org/sqlite.(*conn).step(0x18b211b3d200, 0x798f87cb8818)
+	/home/nickgregory/go/pkg/mod/modernc.org/sqlite@v1.52.0/conn.go:381 +0x31 fp=0x18b21575e448 sp=0x18b21575e418 pc=0xd980d1
+modernc.org/sqlite.(*stmt).exec.func2(0x18b2120d0c90, {0x0?, 0x0?, 0x798f8c004600?}, 0x18b21575e540, 0x18b215764458, {0x7f278c8, 0x9cfed00})
+	/home/nickgregory/go/pkg/mod/modernc.org/sqlite@v1.52.0/stmt.go:145 +0x11b fp=0x18b21575e4e0 sp=0x18b21575e448 pc=0xda5e3b
+modernc.org/sqlite.(*stmt).exec(0x18b2120d0c90, {0x7f278c8, 0x9cfed00}, {0x0, 0x0, 0x0})
+	/home/nickgregory/go/pkg/mod/modernc.org/sqlite@v1.52.0/stmt.go:175 +0x1bd fp=0x18b21575e5c8 sp=0x18b21575e4e0 pc=0xda543d
+modernc.org/sqlite.(*conn).exec(0x211a160?, {0x7f278c8, 0x9cfed00}, {0x18b21575e698?, 0x213b840?}, {0x0, 0x0, 0x0})
+	/home/nickgregory/go/pkg/mod/modernc.org/sqlite@v1.52.0/conn.go:981 +0xf6 fp=0x18b21575e658 sp=0x18b21575e5c8 pc=0xd9ac56
+modernc.org/sqlite.applyQueryParams(0x18b211b3d200, {0x18b211caa87c, 0x6b})
+	/home/nickgregory/go/pkg/mod/modernc.org/sqlite@v1.52.0/sqlite.go:162 +0x2d4 fp=0x18b21575e970 sp=0x18b21575e658 pc=0xda2014
+modernc.org/sqlite.newConn({0x18b211caa7e0, 0x107})
+	/home/nickgregory/go/pkg/mod/modernc.org/sqlite@v1.52.0/conn.go:97 +0x3c5 fp=0x18b21575ea70 sp=0x18b21575e970 pc=0xd96c65
+modernc.org/sqlite.(*Driver).Open(0x9cda560, {0x18b211caa7e0, 0x107})
+	/home/nickgregory/go/pkg/mod/modernc.org/sqlite@v1.52.0/driver.go:96 +0x3d fp=0x18b21575eb58 sp=0x18b21575ea70 pc=0xd9e59d
+database/sql.dsnConnector.Connect(...)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/database/sql/sql.go:809
+database/sql.(*dsnConnector).Connect(0x12?, {0x18b21575ebb8?, 0x42b285?})
+	<autogenerated>:1 +0x2b fp=0x18b21575eb80 sp=0x18b21575eb58 pc=0x91d5cb
+database/sql.(*DB).conn(0x18b211a59110, {0x7f27f60, 0x18b215ad8460}, 0x1)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/database/sql/sql.go:1431 +0x862 fp=0x18b21575ecf8 sp=0x18b21575eb80 pc=0x911d42
+database/sql.(*DB).PingContext.func1(0xff?)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/database/sql/sql.go:900 +0x3a fp=0x18b21575ed38 sp=0x18b21575ecf8 pc=0x90f95a
+database/sql.(*DB).retry(0x18b21575ee5c?, 0x18b21575edd0)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/database/sql/sql.go:1576 +0x42 fp=0x18b21575ed80 sp=0x18b21575ed38 pc=0x912a42
+database/sql.(*DB).PingContext(0x18b211a59110, {0x7f27f60, 0x18b215ad8460})
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/database/sql/sql.go:899 +0x77 fp=0x18b21575ee10 sp=0x18b21575ed80 pc=0x90f877
+github.com/kallsyms/ad-astra/v2/internal/persistence.pingSQLite({0x7f278c8?, 0x9cfed00?}, 0x18b21581a630)
+	/tmp/d1-story-av-20261022/guardian-intro/source/v2/internal/persistence/database.go:78 +0x9b fp=0x18b21575ef38 sp=0x18b21575ee10 pc=0xdad7bb
+github.com/kallsyms/ad-astra/v2/internal/persistence.Open({0x7f278c8, 0x9cfed00}, {0x18b2112a6aa0, 0x9b}, 0x1ed)
+	/tmp/d1-story-av-20261022/guardian-intro/source/v2/internal/persistence/database.go:60 +0x5f1 fp=0x18b21575eff0 sp=0x18b21575ef38 pc=0xdad5f1
+github.com/kallsyms/ad-astra/v2/internal/db.Open({0x7f278c8, 0x9cfed00}, {0x18b2112a6aa0?, 0x798fd5848be0?}, {0x2421ed2?, 0x18b21575f0e0?})
+	/tmp/d1-story-av-20261022/guardian-intro/source/v2/internal/db/store.go:226 +0x157 fp=0x18b21575f0a0 sp=0x18b21575eff0 pc=0xfff017
+github.com/kallsyms/ad-astra/v2/internal/bap.newPeerPublicationSession(0x18b2120fd208, 0x18b215ade000, 0x0, {0x18b215754080, 0x3b})
+	/tmp/d1-story-av-20261022/guardian-intro/source/v2/internal/bap/peer_publication_test.go:17 +0xbf fp=0x18b21575f338 sp=0x18b21575f0a0 pc=0x1c0935f
+github.com/kallsyms/ad-astra/v2/internal/bap.newRetailPresentationTrial(0x18b2120fd208, {{0x242d79a, 0xb}, {0xb9fccac2, 0x648999f4}, 0x18b21581a4e0, 0x0, 0x200000000ef35ec8, 0x0, 0x18b21581a4b0, ...})
+	/tmp/d1-story-av-20261022/guardian-intro/source/v2/internal/bap/retail_presentation_harness_test.go:248 +0x4d8 fp=0x18b21575fb40 sp=0x18b21575f338 pc=0x1cbaff8
+github.com/kallsyms/ad-astra/v2/internal/bap.TestEarthMoonRetailDarkWithinWizardWarningVolume.func1.1(0x18b2120fd208)
+	/tmp/d1-story-av-20261022/guardian-intro/source/v2/internal/bap/earth_moon_retail_presentation_test.go:310 +0x6e5 fp=0x18b21575ff70 sp=0x18b21575fb40 pc=0x199bae5
+testing.tRunner(0x18b2120fd208, 0x18b212387050)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/testing/testing.go:2036 +0xea fp=0x18b21575ffc0 sp=0x18b21575ff70 pc=0x569baa
+testing.testingSynctestTest.gowrap1()
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/testing/testing.go:2150 +0x1b fp=0x18b21575ffe0 sp=0x18b21575ffc0 pc=0x56ad7b
+runtime.goexit({})
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/asm_amd64.s:1771 +0x1 fp=0x18b21575ffe8 sp=0x18b21575ffe0 pc=0x498921
+created by testing/synctest.testingSynctestTest in goroutine 13
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/testing/testing.go:2150 +0x277
+
+goroutine 50 gp=0x18b212286000 m=nil [select (durable), 3 minutes, synctest bubble 1]:
+runtime.gopark(0x18b21145b788?, 0x2?, 0x90?, 0x60?, 0x18b21145b784?)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/proc.go:462 +0xce fp=0x18b21145b620 sp=0x18b21145b600 pc=0x49082e
+runtime.selectgo(0x18b21145b788, 0x18b21145b780, 0x0?, 0x0, 0x0?, 0x1)
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/select.go:351 +0xaa5 fp=0x18b21145b750 sp=0x18b21145b620 pc=0x46c605
+database/sql.(*DB).connectionOpener(0x18b211a59110, {0x7f27f28, 0x18b215ae0000})
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/database/sql/sql.go:1261 +0x89 fp=0x18b21145b7b8 sp=0x18b21145b750 pc=0x911009
+database/sql.OpenDB.gowrap1()
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/database/sql/sql.go:841 +0x1f fp=0x18b21145b7e0 sp=0x18b21145b7b8 pc=0x90f35f
+runtime.goexit({})
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/runtime/asm_amd64.s:1771 +0x1 fp=0x18b21145b7e8 sp=0x18b21145b7e0 pc=0x498921
+created by database/sql.OpenDB in goroutine 14
+	/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/src/database/sql/sql.go:841 +0x130
+
+rax    0xca
+rbx    0x0
+rcx    0x49a483
+rdx    0x0
+rdi    0x9cdde98
+rsi    0x80
+rbp    0x7ffebd1a2f78
+rsp    0x7ffebd1a2f30
+r8     0x0
+r9     0x0
+r10    0x0
+r11    0x286
+r12    0x18b2111a6008
+r13    0x1
+r14    0x9cdc140
+r15    0x3
+rip    0x49a481
+rflags 0x286
+cs     0x33
+fs     0x0
+gs     0x0
+FAIL	github.com/kallsyms/ad-astra/v2/internal/bap	195.367s

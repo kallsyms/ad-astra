@@ -1,0 +1,81 @@
+import gzip, hashlib, json, pathlib, xml.etree.ElementTree as ET
+base = pathlib.Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/eye-of-a-gate-lord')
+bundle = json.load((base / 'audio-bundle-full-text.json').open())
+xml = (base / 'prepared/banks/banks.xml').read_text()
+xml = '\n'.join(line for line in xml.splitlines() if not line.startswith('<?xml'))
+roots = ET.fromstring('<banks>' + xml + '</banks>')
+indices = {}
+for bank in roots:
+    nodes = {}
+    for node in bank.findall('.//list[@name="listLoadedItem"]/object'):
+        ident = node.find('field[@name="ulID"]')
+        if ident is not None:
+            nodes[int(ident.get('value'))] = node
+    indices[bank.get('filename').removesuffix('.bnk')] = nodes
+paths = []
+for descriptor in bundle['descriptors']:
+    nodes = indices.get(descriptor['bank_tag'], {})
+    event = nodes.get(int(descriptor['event_id'], 16))
+    if event is None:
+        continue
+    for field in event.iter('field'):
+        if field.get('name') != 'ulActionID':
+            continue
+        action = nodes.get(int(field.get('value')))
+        if action is None or action.get('name') != 'CAkActionPlay':
+            continue
+        target = action.find('.//field[@name="idExt"]')
+        sound = nodes.get(int(target.get('value'))) if target is not None else None
+        if sound is None or sound.get('name') != 'CAkSound':
+            continue
+        for source in sound.iter('field'):
+            if source.get('name') == 'sourceID':
+                action_id = int(action.find('field[@name="ulID"]').get('value'))
+                paths.append(dict(
+                    bank=descriptor['bank_tag'],
+                    bank_sha256=descriptor['bank']['sha256'],
+                    descriptor=descriptor['resource'],
+                    event=descriptor['event_id'],
+                    play_action=f'{action_id:08x}',
+                    sound=f"{int(target.get('value')):08x}",
+                    source_id=f"{int(source.get('value')):08x}"))
+for reference in bundle['references']:
+    for controller in reference['controllers']:
+        found = [row for row in paths if row['descriptor'] == controller['descriptor'] and int(row['source_id'], 16) == int(reference['media_id'], 16)]
+        if found:
+            controller.update(media_event_role_unresolved=False, media_event_path_verified=True, native_audio_transition='start', media_event_path_provenance=found)
+(base / 'voice-primary-event-paths-qualified.json').write_text(json.dumps(paths, indent=2))
+(base / 'audio-bundle-full-text.json').write_text(json.dumps(bundle, indent=2))
+def strip(value):
+    if isinstance(value, dict):
+        return {key: strip(item) for key, item in value.items() if key not in ['text', 'full_text', 'subtitle_text']}
+    if isinstance(value, list):
+        return [strip(item) for item in value]
+    return value
+compact = strip(bundle)
+compact['includes_full_subtitle_text'] = False
+(base / 'audio-bundle-qualified.json.gz').write_bytes(gzip.compress(json.dumps(compact).encode(), mtime=0))
+
+selected = [0,1,2,4,7,10,11,15,16,19,21]
+rows=[]
+for controller in bundle['controllers']:
+    if controller['registry'] != '3854b365' or controller['index'] not in selected: continue
+    definitions=[]
+    for source in controller['source_definitions']:
+        definition=dict(config_tag=source['config_tag'],config_sha256=source['config_sha256'],sequence=source['sequence_definition'])
+        if definition not in definitions: definitions.append(definition)
+    rows.append(dict(catalog='eye-of-a-gate-lord',registry='3854b365',family=5,index=controller['index'],name=controller['name'],auth_schema='808029a1',scene_indices=sorted({scope['map_bubble']*8+scope['state_index'] for scope in controller['scopes']}),global_placement=True,definitions=definitions))
+(base/'shared-fixture-additions.json').write_text(json.dumps(sorted(rows,key=lambda r:r['index']),indent=2)+'\n')
+trigger_rows=[]
+for index,tag in [(23,'80fec3fc'),(24,'80fec3fd'),(25,'80fec3fe'),(26,'80fec3ff')]:
+    raw=next((base/'source-evidence/tags').glob(tag+'_*.bin')).read_bytes()
+    trigger_rows.append(dict(index=index,config_tag=tag,sha256=hashlib.sha256(raw).hexdigest(),self_reference_offset=376,self_reference_hex=raw[376:384].hex(),volume_reference_offset=448,volume_reference_hex=raw[448:456].hex()))
+fixture=dict(source_triggers=trigger_rows,format_version=1,activity='eye-of-a-gate-lord',ordinary_node=190,heroic_node=191,scenario='80fe009c',controllers=[{k:c[k] for k in ['key','name','catalog','sequence_resource','scopes','source_definitions','parameter_tables']} for c in compact['controllers']],volumes=json.load((base/'narrative-volumes.json').open()),source_hashes=json.load((base/'source-evidence/source-hashes.json').open()),f5_prerequisites=json.load((base/'f5-config-prerequisites.json').open()),music_banks={tag:dict(bank_sha256=json.load((base/(tag+'-verified.json')).open())['bank_sha256'],controller_choice_joins=json.load((base/(tag+'-verified.json')).open())['controller_choice_joins']) for tag in ['80fe1bab','80fe1bac','80fe1bae']},limits=['Source-qualified identities/volume/bank paths, not audible activation or native acceptance.','F5 prerequisite modes retain original elapsed seek; no generic speech FIFO.','Three Minotaurs and support allocations remain reconstructed finite counts; Heroic alternatives are separate.'])
+(base/'eye-of-a-gate-lord-av-source.json').write_text(json.dumps(fixture,indent=2)+'\n')
+positive={'gVxAGrJBt_w':['81421809.wav'],'2NOUvxXMO9Q':['668713401.wav','19969115.wav','352877923.wav','315720756.wav','632951262.wav','1031001700.wav','346439339.wav','135884039.wav','1005721699.wav','579338277.wav']}
+reviews=[dict(recording_id=sid,reference=name,peak_index=0,status='supported',reason='Reviewed source-qualified distributed landmarks versus shuffled-time null and visible recording/subtitle context; identity only, not native activation time.') for sid,names in positive.items()for name in names]
+(base/'reviews.json').write_text(json.dumps(dict(decisions=reviews),indent=2)+'\n')
+(base/'coverage.json').write_text(json.dumps([c['key'] for c in bundle['controllers']],indent=2)+'\n')
+for sid in positive:
+ f=base/(sid+'.matches.json');(base/(sid+'.matches.json.gz')).write_bytes(gzip.compress(f.read_bytes(),mtime=0))
+print(json.dumps(dict(direct_voice_paths=len(paths),references=len(compact['references']),controllers=len(compact['controllers']),reviewed_identities=len(reviews),shared_rows=len(rows))))

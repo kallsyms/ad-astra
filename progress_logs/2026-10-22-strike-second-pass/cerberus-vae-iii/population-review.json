@@ -1,0 +1,495 @@
+{
+  "source": "progress_logs/2026-10-17-population-rollout/outer-strikes/cerberus-vae-iii.json",
+  "source_provenance": {
+    "scenario_sha256": "9c06093f9bf9ed8d4571e1000295d717d89523a890f1f2ed8050e17ff1e15323",
+    "source_rosters_sha256": "7bf8f6aca5a4f9518a0794028242f77dc0d4428734ffb7a2bcfadcb18121b23e",
+    "registered_source_review": "../shared/resource-preflight.json; ../shared/rosters-summary.json; ../shared/source-revision-rejections.json",
+    "runtime_probe_file": "runtime-probe.json",
+    "runtime_probe_sha256": "9e7a7ecb8296ab689a8656595109932d24513771337685b53c9e878059ae815f",
+    "request_sha256": "0622ba3a379cb46d54b2e1f2f39ea0f6164813883c3c7cfeb64a6a5fd4588a5e"
+  },
+  "roster_counts": {
+    "private_squad_controllers": 61,
+    "private_activation": {
+      "squad_demand": 47,
+      "unobserved": 10,
+      "fixed_actor": 4
+    },
+    "private_classification": {
+      "activated": 51,
+      "unknown": 10
+    },
+    "shared_group1_squad_rows": 366,
+    "shared_activation": {
+      "shared_world_unmeasured": 352,
+      "shared_world_demand": 14
+    },
+    "private_fixed_actor_rows": 10,
+    "shared_fixed_actor_rows": 40
+  },
+  "fixed_actors": [
+    {
+      "map_bubble": 9,
+      "state_index": 0,
+      "key": "8f0e5f60",
+      "family": 2,
+      "index": 6,
+      "name": "sq_cave_entry_center_support2__legionary",
+      "resource_group": [
+        2
+      ],
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "parent_squads": [
+        "8f0e5f60:1:5"
+      ],
+      "config_sources": [
+        {
+          "tag": "80d01867",
+          "offset": 2660,
+          "sha256": "b85253879f7aaf7bcee9db56717395863c93bf36244453d9496e8fbf3b6a3672"
+        }
+      ],
+      "effects": []
+    },
+    {
+      "map_bubble": 9,
+      "state_index": 0,
+      "key": "8f0e5f60",
+      "family": 2,
+      "index": 7,
+      "name": "sq_cave_entry_center_support2__legionary_1",
+      "resource_group": [
+        2
+      ],
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "parent_squads": [
+        "8f0e5f60:1:5"
+      ],
+      "config_sources": [
+        {
+          "tag": "80d01868",
+          "offset": 2660,
+          "sha256": "75e423574b8ddf67c83814353ba3c8a7b88704d7161fb90212d2a1fae1031be9"
+        }
+      ],
+      "effects": []
+    },
+    {
+      "map_bubble": 9,
+      "state_index": 0,
+      "key": "8f0e5f60",
+      "family": 2,
+      "index": 8,
+      "name": "sq_cave_entry_center_support2__legionary_2",
+      "resource_group": [
+        2
+      ],
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "parent_squads": [
+        "8f0e5f60:1:5"
+      ],
+      "config_sources": [
+        {
+          "tag": "80d01869",
+          "offset": 2660,
+          "sha256": "f3bdefafaca3e8cc042a251397d39393299bebecb4ed479406f533f30f922649"
+        }
+      ],
+      "effects": []
+    },
+    {
+      "map_bubble": 10,
+      "state_index": 0,
+      "key": "70def2b4",
+      "family": 2,
+      "index": 12,
+      "name": "sq_outpost_drop_anchor1__major_phalanx",
+      "resource_group": [
+        2
+      ],
+      "existing_activation": "enabled_fixed_actor",
+      "classification": "activated",
+      "parent_squads": [
+        "70def2b4:1:11"
+      ],
+      "config_sources": [
+        {
+          "tag": "80d018cf",
+          "offset": 2660,
+          "sha256": "7403e858de62fce2deccdff0588d7f6ad89dec9ffcdf12c2e62797a6f600515f"
+        }
+      ],
+      "effects": [
+        "capability:encounter.activate/remaining-guards",
+        "capability:encounter.activate/restore-guards"
+      ]
+    },
+    {
+      "map_bubble": 10,
+      "state_index": 0,
+      "key": "70def2b4",
+      "family": 2,
+      "index": 15,
+      "name": "sq_outpost_drop_ship__harvester",
+      "resource_group": [
+        2
+      ],
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "parent_squads": [
+        "70def2b4:1:14"
+      ],
+      "config_sources": [
+        {
+          "tag": "80d018d0",
+          "offset": 2660,
+          "sha256": "5a3526b1fbd660001c3fd5397ba0b712c09b5bcb7b947b5b5dca4fc8becaca28"
+        }
+      ],
+      "effects": []
+    },
+    {
+      "map_bubble": 10,
+      "state_index": 0,
+      "key": "70def2b4",
+      "family": 2,
+      "index": 19,
+      "name": "sq_outpost_push_anchor1__phalanx",
+      "resource_group": [
+        2
+      ],
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "parent_squads": [
+        "70def2b4:1:18"
+      ],
+      "config_sources": [
+        {
+          "tag": "80d018d1",
+          "offset": 2660,
+          "sha256": "b4bda21e3bf1c7346f9bd4714c689fcc575f3fb8ce428ec7048537bee7e04ee4"
+        }
+      ],
+      "effects": []
+    },
+    {
+      "map_bubble": 10,
+      "state_index": 0,
+      "key": "70def2b4",
+      "family": 2,
+      "index": 21,
+      "name": "sq_outpost_push_anchor2__major_phalanx",
+      "resource_group": [
+        2
+      ],
+      "existing_activation": "enabled_fixed_actor",
+      "classification": "activated",
+      "parent_squads": [
+        "70def2b4:1:20"
+      ],
+      "config_sources": [
+        {
+          "tag": "80d018d2",
+          "offset": 2660,
+          "sha256": "9a234750bed9363daaf63a9e8d9a85be1b8801e4f12e11f59127623f12af34d6"
+        }
+      ],
+      "effects": [
+        "capability:encounter.activate/remaining-guards",
+        "capability:encounter.activate/restore-guards"
+      ]
+    },
+    {
+      "map_bubble": 10,
+      "state_index": 0,
+      "key": "70def2b4",
+      "family": 2,
+      "index": 25,
+      "name": "sq_arena_major__goliath",
+      "resource_group": [
+        2
+      ],
+      "existing_activation": "enabled_fixed_actor",
+      "classification": "activated",
+      "parent_squads": [
+        "70def2b4:1:24"
+      ],
+      "config_sources": [
+        {
+          "tag": "80d018d3",
+          "offset": 2660,
+          "sha256": "8f3df9f264890a9b985472e805415087ba32241507677e84d496f404b19dfdac"
+        }
+      ],
+      "effects": [
+        "capability:encounter.activate/goliath"
+      ]
+    },
+    {
+      "map_bubble": 10,
+      "state_index": 0,
+      "key": "70def2b4",
+      "family": 2,
+      "index": 27,
+      "name": "sq_arena_dropship__harvester",
+      "resource_group": [
+        2
+      ],
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "parent_squads": [
+        "70def2b4:1:26"
+      ],
+      "config_sources": [
+        {
+          "tag": "80d018d4",
+          "offset": 2660,
+          "sha256": "3efed460ee4aac7c74743424b29020445f146b7ba9571b15bd51f5b99e26e6de"
+        }
+      ],
+      "effects": []
+    },
+    {
+      "map_bubble": 23,
+      "state_index": 0,
+      "key": "a27c9787",
+      "family": 2,
+      "index": 29,
+      "name": "sq_repair_ultra_gladiator__ultra_gladiator",
+      "resource_group": [
+        2
+      ],
+      "existing_activation": "enabled_fixed_actor",
+      "classification": "activated",
+      "parent_squads": [
+        "a27c9787:1:28"
+      ],
+      "config_sources": [
+        {
+          "tag": "80d01953",
+          "offset": 2660,
+          "sha256": "22c0aca5b1a5318751f38a7543b8d8d61531c28c5893ac2e816de54220023004"
+        }
+      ],
+      "effects": [
+        "capability:encounter.activate/valus"
+      ]
+    }
+  ],
+  "unused_groups": [
+    {
+      "key": "8f0e5f60",
+      "index": 5,
+      "name": "sq_cave_entry_center_support2",
+      "resource_group": [
+        2
+      ],
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "decision": "Leave inactive pending exact normal-mode membership, trigger and finite/recurring lifecycle evidence.",
+      "config_sources": [
+        {
+          "tag": "80d0187d",
+          "offset": 996,
+          "sha256": "c0bef9cdbb68e908f17e8ae4dd0f436b6a6b6e0441b865d54d3750b2ddd14612"
+        },
+        {
+          "tag": "80d01867",
+          "offset": 2728,
+          "sha256": "b85253879f7aaf7bcee9db56717395863c93bf36244453d9496e8fbf3b6a3672"
+        },
+        {
+          "tag": "80d01868",
+          "offset": 2728,
+          "sha256": "75e423574b8ddf67c83814353ba3c8a7b88704d7161fb90212d2a1fae1031be9"
+        },
+        {
+          "tag": "80d01869",
+          "offset": 2728,
+          "sha256": "f3bdefafaca3e8cc042a251397d39393299bebecb4ed479406f533f30f922649"
+        }
+      ]
+    },
+    {
+      "key": "70def2b4",
+      "index": 6,
+      "name": "sq_outpost_outer_support_interceptor",
+      "resource_group": [
+        2
+      ],
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "decision": "Leave inactive pending exact normal-mode membership, trigger and finite/recurring lifecycle evidence.",
+      "config_sources": [
+        {
+          "tag": "80d018f5",
+          "offset": 996,
+          "sha256": "81adc9bb56b2771ad58d2ad5cae5135cf9e49ffd5c22313a127a7c06f2236619"
+        }
+      ]
+    },
+    {
+      "key": "70def2b4",
+      "index": 14,
+      "name": "sq_outpost_drop_ship",
+      "resource_group": [
+        2
+      ],
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "decision": "Leave inactive pending exact normal-mode membership, trigger and finite/recurring lifecycle evidence.",
+      "config_sources": [
+        {
+          "tag": "80d018fc",
+          "offset": 996,
+          "sha256": "1565b24be735425a585d8802d262c5c8f5de4372bf7d1d97a8e25e22818ed609"
+        },
+        {
+          "tag": "80d018d0",
+          "offset": 2728,
+          "sha256": "5a3526b1fbd660001c3fd5397ba0b712c09b5bcb7b947b5b5dca4fc8becaca28"
+        }
+      ]
+    },
+    {
+      "key": "70def2b4",
+      "index": 18,
+      "name": "sq_outpost_push_anchor1",
+      "resource_group": [
+        2
+      ],
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "decision": "Leave inactive pending exact normal-mode membership, trigger and finite/recurring lifecycle evidence.",
+      "config_sources": [
+        {
+          "tag": "80d018ff",
+          "offset": 996,
+          "sha256": "668a8e0fb1a710bb2c58e8336a7fb51b08e014b98306753134769518c7e82af7"
+        },
+        {
+          "tag": "80d018d1",
+          "offset": 2728,
+          "sha256": "b4bda21e3bf1c7346f9bd4714c689fcc575f3fb8ce428ec7048537bee7e04ee4"
+        }
+      ]
+    },
+    {
+      "key": "70def2b4",
+      "index": 26,
+      "name": "sq_arena_dropship",
+      "resource_group": [
+        2
+      ],
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "decision": "Leave inactive pending exact normal-mode membership, trigger and finite/recurring lifecycle evidence.",
+      "config_sources": [
+        {
+          "tag": "80d01904",
+          "offset": 996,
+          "sha256": "a4c27eacf26ae4536778ef1aabc2c853dd20ba53ef0e8d18cc660fb0dd941029"
+        },
+        {
+          "tag": "80d018d4",
+          "offset": 2728,
+          "sha256": "3efed460ee4aac7c74743424b29020445f146b7ba9571b15bd51f5b99e26e6de"
+        }
+      ]
+    },
+    {
+      "key": "70def2b4",
+      "index": 32,
+      "name": "sq_outpost_drop_support_interceptor",
+      "resource_group": [
+        2
+      ],
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "decision": "Leave inactive pending exact normal-mode membership, trigger and finite/recurring lifecycle evidence.",
+      "config_sources": [
+        {
+          "tag": "80d01909",
+          "offset": 996,
+          "sha256": "d1cbfcac07eef452f5d549b0458a4c2ee5478481b9a93e768765c4ded10b00e8"
+        }
+      ]
+    },
+    {
+      "key": "a27c9787",
+      "index": 25,
+      "name": "sq_repair_resident_support1",
+      "resource_group": [
+        2
+      ],
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "decision": "Leave inactive pending exact normal-mode membership, trigger and finite/recurring lifecycle evidence.",
+      "config_sources": [
+        {
+          "tag": "80d01a5c",
+          "offset": 996,
+          "sha256": "7e1e41540264d839e03b7f605a44064d972683257a4f1ac39309d35b6e369163"
+        }
+      ]
+    },
+    {
+      "key": "a27c9787",
+      "index": 26,
+      "name": "sq_repair_resident_support2",
+      "resource_group": [
+        2
+      ],
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "decision": "Leave inactive pending exact normal-mode membership, trigger and finite/recurring lifecycle evidence.",
+      "config_sources": [
+        {
+          "tag": "80d01a5d",
+          "offset": 996,
+          "sha256": "4079b723a7a4fd6d7dbe6f4736a378e6b2bc66faba418f3c90cb07af81a4597f"
+        }
+      ]
+    },
+    {
+      "key": "a27c9787",
+      "index": 27,
+      "name": "sq_repair_reinforce_support1",
+      "resource_group": [
+        2
+      ],
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "decision": "Leave inactive pending exact normal-mode membership, trigger and finite/recurring lifecycle evidence.",
+      "config_sources": [
+        {
+          "tag": "80d01a5e",
+          "offset": 996,
+          "sha256": "0aec7530d65e304e3ae31f8ae7fa11bb522534c0bc6b66be7af964c40ec40843"
+        }
+      ]
+    },
+    {
+      "key": "a27c9787",
+      "index": 40,
+      "name": "sq_anti_camp",
+      "resource_group": [
+        2
+      ],
+      "existing_activation": "unobserved",
+      "classification": "unknown",
+      "decision": "Leave inactive pending exact normal-mode membership, trigger and finite/recurring lifecycle evidence.",
+      "config_sources": [
+        {
+          "tag": "80d01ab0",
+          "offset": 996,
+          "sha256": "46a6acd0ca1275d0c365107ce537d5f8e276dc3a2f9ea2e0d1b9f906a9b9926b"
+        }
+      ]
+    }
+  ],
+  "limit": "This is complete private source/capability accounting, not a retail population denominator. Four ordinary fixed actors are active, four ground actors and two transports remain unobserved; their placement alone does not establish an ordinary activation or transport task."
+}

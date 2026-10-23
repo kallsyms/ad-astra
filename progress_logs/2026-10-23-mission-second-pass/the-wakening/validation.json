@@ -1,0 +1,166 @@
+{
+  "format_version": 1,
+  "activity_index": 208,
+  "kind": "the-wakening",
+  "selection": "dd37b122/648999f4",
+  "excluded_alias": 209,
+  "status": "offline_complete_pending_root_review",
+  "change_classification": "Bounded no-change production/test pass; separately leased note qualifies volume joins and multiplayer recording context.",
+  "production_and_tests_unchanged": true,
+  "working_directory": "a3950x:/tmp/d1-mission-second-pass-20261023/the-wakening/source",
+  "commands": [
+    {
+      "name": "source-guard-control",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestWakeningAVNativeFourWakerWholeProofAndRecovery$",
+        "-count=1",
+        "-v"
+      ],
+      "returncode": 1,
+      "log": "control-three-Wakers.log.gz",
+      "result": "Expected rejection in three setup subcases; source/admission integrity, not terminal-threshold mutation.",
+      "environment": {
+        "GOMAXPROCS": "2",
+        "GOCACHE": "/home/nickgregory/.cache/go-build",
+        "GOTMPDIR": "/tmp/d1-mission-second-pass-20261023/the-wakening/go-tmp"
+      }
+    },
+    {
+      "name": "final-focused",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "./v2/internal/game",
+        "./v2/internal/db",
+        "./v2/internal/investment",
+        "-run",
+        "Wakening|AuthoredCohort|AuthoredActorCohort|AuthoredGateObject|AuthoredStrikeCommonCapabilities|StoryResumeAllocation|StoryResumeActor|EarthMoonPresentation|EarthMoonRespawnRestriction|TestAllStoryMissionPoliciesAtCompletionBoundary/the-wakening|TestMainStoryCreditsMatchIndependentExistingQuestObjectives/the-wakening",
+        "-count=1",
+        "-v"
+      ],
+      "returncode": 0,
+      "log": "final-focused.log.gz",
+      "environment": {
+        "GOMAXPROCS": "2",
+        "GOCACHE": "/home/nickgregory/.cache/go-build",
+        "GOTMPDIR": "/tmp/d1-mission-second-pass-20261023/the-wakening/go-tmp"
+      },
+      "result": "PASS: 375 cases / 74 top-level, zero failures."
+    },
+    {
+      "name": "plain-build",
+      "command": [
+        "go",
+        "build",
+        "-o",
+        "/tmp/d1-mission-second-pass-20261023/the-wakening/d1-v2-server",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "returncode": 0,
+      "log": "plain-build.log.gz",
+      "environment": {
+        "GOMAXPROCS": "2",
+        "GOCACHE": "/home/nickgregory/.cache/go-build",
+        "GOTMPDIR": "/tmp/d1-mission-second-pass-20261023/the-wakening/go-tmp"
+      },
+      "result": "PASS on exact restored source."
+    }
+  ],
+  "control_manifest": "control-three-Wakers.json",
+  "control_restored_exact": true,
+  "control_limit": "Source binding admission rejects the malformed cohort before allocation; no claim that this mutation reached the terminal-threshold assertion.",
+  "source_proof": "final-source-pins.json",
+  "source_file_count": 3820,
+  "patch": "changes.patch",
+  "bundle": "changed-files.tar.gz",
+  "bundle_members": 0,
+  "docs_lease": "Exact notes/the-wakening-mission.md concise volume and multiplayer recording qualification, preserving native/checksum/cohort history. Separate docs.patch/docs-pins.json.",
+  "fixed_oracles": {
+    "progress_logs/2026-10-22-story-av-pass/the-wakening/audio-ledger.json.gz": "dc11674de49dec14ab196a0f2effef3d005319e990cb7cb7d905d8709cd6ea03",
+    "progress_logs/2026-10-22-story-av-pass/the-wakening/covered-controllers.json": "fda2b969398cb523aa4cc78af85ba2ffb79b4514d8b5dbaaff99627852e4cfc0",
+    "progress_logs/2026-10-22-story-av-pass/the-wakening/after-final.json": "79609df55a99bdbba68415cdd7034e8560cdc14dc545ab7b251ae91843eabf60",
+    "progress_logs/2026-10-22-story-av-pass/the-wakening/reviews.json": "6e63f4c8bb18f80d30fcca140532aca2922688b1add97442dd8db32786dbc11d",
+    "progress_logs/2026-10-22-story-av-pass/the-wakening/recordings.json": "5281ef20c206bf481bb3c071035dd662862af641a4c0637dfd2e95e6bd9136fd",
+    "progress_logs/2026-10-22-story-av-pass/the-wakening/population-census.json.gz": "6a295eb9efcc71deae6ec9d9b1c645c761fe864190170882855e6536dc8e790a",
+    "progress_logs/2026-10-22-story-av-pass/the-wakening/presentation-family-inventory.json.gz": "1b3a148bb90a79fe7a241a91a73dca98009b5e805a336aa55dc9f4795c159ae0",
+    "v2/internal/bap/the_wakening_av_test.go": "a1b6d1c06345d6478b7538146e49f93fa1e64933ec129dce6c277282f9cb669b",
+    "v2/internal/bap/the_wakening_av_native_test.go": "981e9f19ef097208db8281acfd7e7bd509b96927870e5b4c29ef1d22305a0779",
+    "v2/internal/bap/the_wakening_av_controls_test.go": "78aee9dd191b183557414da005d84cb4a9affd2a8c9bd8108601d7384e3d35ba",
+    "v2/internal/bap/testdata/the-wakening-av-source.json": "7c13933dd87b244dbb05a69f232244277be97448e234a4458a0976cb144c9ad4",
+    "v2/internal/bap/testdata/the-wakening-source-contract.json": "4602470b92f3dd7073bbef165833e61c59a2f34c75ddb21962013e1c6e2dbbf4",
+    "captures/rpcs3/analysis/20261007-crota-review/crota-terminal-kill-feedback.jsonl": "eb1379bc01537655b1fec5bf5b6e046fa2890d6142192d47a280a06404820711",
+    "testdata/research/ps3/analysis/20261009-dreadnaught-trials/sunless-darkblade-terminal-getters.json": "3dd98586d15232ddedee4ad9f8ab8397bbe183f53028fb3565734987ae53a8cf",
+    "tools/encounter_audio_evidence.py": "cc2e126026e467c734e9ad88a1173d8c3fa167d27af9647626f8e1bba9e7c323"
+  },
+  "fixed_source_oracle_pins_match_remote_tested_tree": true,
+  "frozen_runtime": {
+    "comparison": "runtime-comparison.json",
+    "prior_final_exactly_equal": true,
+    "steps_each": 23,
+    "F5_emissions_each": 460,
+    "candidate": "final-ledger.json",
+    "evaluation": "final-audio-evaluation.json.gz",
+    "compatible": 11,
+    "missing": 3,
+    "unknown_coverage": 1,
+    "weak_unscored": 540,
+    "clock_limit": "No native/server/video registration. Reference-zero extrapolations, observed positive landmarks and output clock remain distinct.",
+    "evaluation_command": [
+      "python3",
+      "tools/encounter_audio_evidence.py",
+      "evaluate",
+      "--ledger",
+      "progress_logs/2026-10-22-story-av-pass/the-wakening/audio-ledger.json.gz",
+      "--candidate",
+      "progress_logs/2026-10-23-mission-second-pass/the-wakening/final-ledger.json",
+      "--coverage",
+      "progress_logs/2026-10-22-story-av-pass/the-wakening/covered-controllers.json",
+      "--out",
+      "/tmp/wakening-final-evaluation.json"
+    ]
+  },
+  "native_oracle": {
+    "unique_Ogre_Soul": "Independent Crota native terminal framing rebound counterfactually to source identities; not new retail Wakening capture.",
+    "four_Wakers": "Independent captured Darkblade terminal class, source identity/map/serial rebinding and complete typed decoding; not original retail208 capture.",
+    "route_and_completion": "Accepted October12/13 custom-server native history remains qualified in current notes; not repeated or extended.",
+    "runtime": "Existing actual registered script, ingress, projector and successful selected writer. Other typed combat/travel premises retain their original decoder-boundary classification."
+  },
+  "content_evidence": {
+    "questions": 4,
+    "new_sampled_frames": 102,
+    "windows": 5,
+    "report": "evidence-review.json",
+    "recording_qualification": "recording-qualification-addendum.json",
+    "source_inventory": "inventory-reconciliation.json"
+  },
+  "preserved": [
+    "All source catalogs, allocations, quota/count policies, optional support staging and required phase gates",
+    "Four-key whole-cohort proof, unique actor recovery, legacy checkpoint and passive published-life distinctions",
+    "Current48/checksum/source identity, earned route/VO, music choices/native delays/age/secondary ownership",
+    "XP-only4000, automatic completion, Results and existing quest/reward policy",
+    "All original capture/audio oracles and historical reports"
+  ],
+  "limits": [
+    "No new implementation improvement or full retail parity claim.",
+    "VO6/8 earlier producer, music eligibility/State/source19 lifecycle and Soul local damage-effect transport remain unresolved.",
+    "Both video sources positively show companions; visibility is not a solo population or death census.",
+    "No scalar-only F1 array absence or quota-consumption-as-death/refill claim.",
+    "No RPCS3, new native audible/rendering acceptance, fitted timer, queue, guessed protocol, commit or push.",
+    "Root owns final coherent integration checks."
+  ],
+  "teardown": "All Go commands finished; build lane released. No emulator/server/assist started. Owned source/temp/binary retained pending root acceptance.",
+  "report_checks": {
+    "scoped_git_diff_check": "PASS",
+    "all_JSON_and_gzip": "PASS",
+    "README_relative_links": "PASS",
+    "report_and_note_trailing_whitespace": "PASS",
+    "new_media_frame_and_contact_remote_hashes": "PASS: 102 frames, five contact sheets",
+    "durable_NAS_empty_bundle_sha256": "cbbed8922766d0bd965897314c5064b341d93f989ab1795903e7288b3b132617",
+    "note_and_code_pins_separate": true
+  }
+}

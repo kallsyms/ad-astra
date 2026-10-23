@@ -1,0 +1,2396 @@
+diff --git a/v2/internal/bap/destination_sensors.go b/v2/internal/bap/destination_sensors.go
+index c41b83ff..94cdb0cc 100644
+--- a/v2/internal/bap/destination_sensors.go
++++ b/v2/internal/bap/destination_sensors.go
+@@ -236,6 +236,8 @@ func (core *selectedAccountCore) buildDestinationSensorSnapshot(index int32, res
+ 		var err error
+ 		if passenger, ok := state.(PassengerSensorState); ok {
+ 			record, err = passenger.recordWithInitialSense(resetSensor(key), resetSensor(key))
++		} else if squad, ok := state.(SquadSensorState); ok && resetSensor(key) && core.needsPassengerSquadInitializer(key, squad) {
++			record, err = squad.recordWithPassengerInitializer(resetSensor(key), true)
+ 		} else if monitor, ok := state.(PlayerMonitorState); ok && resetSensor(key) {
+ 			record, err = monitor.recordWithInitialSense(true, core.initialPublicMonitorSense(index, key))
+ 		} else if experience, ok := state.(NewUserExperienceState); ok && initializeClient {
+@@ -405,6 +407,9 @@ func (s *Session) destinationCoreSensorFeedback(req SelectedAccountRequest) ([]S
+ 	if core.Senses == nil {
+ 		core.Senses = map[StorySensorKey]StorySenseRecord{}
+ 	}
++	// This whole batch is authored and owned before a carrier acknowledgment
++	// can qualify any sparse passenger identity, independent of record order.
++	s.qualifyPassengerSquadBatch(core, update, simulated, authored)
+ 	core.freshSquadSenseGenerations = nil
+ 	core.freshActorSenseGenerations = nil
+ 	core.freshObjectSenses = nil
+@@ -452,6 +457,9 @@ func (s *Session) destinationCoreSensorFeedback(req SelectedAccountRequest) ([]S
+ 				changedAuthority[record.Sensor] = index
+ 			}
+ 			core.observePublicMonitor(s, index, record)
++			if key, changed := core.observePublicMonitorAmbush(s, index, record); changed {
++				changedAuthority[key] = index
++			}
+ 			core.observePublicCollectible(s, index, record)
+ 		}
+ 	}
+diff --git a/v2/internal/bap/public_world_state.go b/v2/internal/bap/public_world_state.go
+index c8ebf2e1..79e1cb1e 100644
+--- a/v2/internal/bap/public_world_state.go
++++ b/v2/internal/bap/public_world_state.go
+@@ -48,6 +48,7 @@ type publicSceneState struct {
+ 	Initial              map[StorySensorKey]SensorInitialState
+ 	Squads               map[StorySensorKey]*publicSquadState
+ 	InitialMonitorSenses map[StorySensorKey]PlayerMonitorSense
++	Ambushes             map[StorySensorKey]*publicMonitorAmbushState
+ }
+ 
+ type publicSquadState struct {
+@@ -309,6 +310,16 @@ func (core *selectedAccountCore) newPublicScene(scene packageSceneDefinition, se
+ 	if err != nil {
+ 		return nil, err
+ 	}
++	if err := core.initializePublicMonitorAmbushes(scene, state, seed); err != nil {
++		return nil, err
++	}
++	// Keep room for each reviewed monitor-triggered cohort. This priority
++	// partition is server budget policy, not a recovered retail population.
++	for _, ambush := range state.Ambushes {
++		for _, count := range ambush.Binding.Increment {
++			budget = max(0, budget-int(count))
++		}
++	}
+ 	type ambientCandidate struct {
+ 		squad  publicSquadDefinition
+ 		policy *publicAmbientSquadPolicy
+diff --git a/v2/internal/bap/sensor_idle_publication.go b/v2/internal/bap/sensor_idle_publication.go
+index e104abd4..99893e41 100644
+--- a/v2/internal/bap/sensor_idle_publication.go
++++ b/v2/internal/bap/sensor_idle_publication.go
+@@ -31,8 +31,10 @@ type sensorIdlePublication struct {
+ }
+ 
+ type sensorWriteReceipt struct {
+-	owner    *sensorIdlePublication
+-	sequence uint32
++	owner      *sensorIdlePublication
++	sequence   uint32
++	ambushes   *publicMonitorAmbushWrite
++	passengers *passengerSquadWrite
+ }
+ 
+ func (s *Session) ownsSensorIdle(p *sensorIdlePublication) bool {
+@@ -90,6 +92,8 @@ func (s *Session) captureSensorWrite(messages []outboundMessage) *sensorWriteRec
+ 	}
+ 	p.queued++
+ 	receipt := &sensorWriteReceipt{owner: p, sequence: sequence}
++	receipt.ambushes = s.capturePublicMonitorAmbushWrite(messages)
++	receipt.passengers = s.capturePassengerSquadWrite(messages)
+ 	messages[index].sensorWrite = receipt
+ 	return receipt
+ }
+@@ -115,6 +119,8 @@ func (s *Session) finishSensorWrite(receipt *sensorWriteReceipt, success bool) {
+ 		return
+ 	}
+ 	p.last, p.sequence = time.Now(), max(p.sequence, receipt.sequence)
++	s.commitPublicMonitorAmbushWrite(p.core, receipt.ambushes)
++	s.commitPassengerSquadWrite(p.core, receipt.passengers)
+ 	s.scheduleSensorIdle(p)
+ }
+ 
+--- /dev/null
++++ b/v2/internal/bap/public_monitor_ambush.go
+@@ -0,0 +1,352 @@
++package bap
++
++import (
++	"encoding/json"
++	"fmt"
++	"math"
++	"slices"
++)
++
++// These two world prefabs have independent source-volume bindings and repeated
++// hardware monitor-entry -> F1 demand brackets. This is a bounded reconstruction
++// of their producer, not a name-based ambush scheduler. The respawn timers are
++// deliberately outside this policy: their original producer remains unresolved.
++type publicMonitorAmbushBinding struct {
++	Name, DefinitionTag, DefinitionSHA256 string
++	ObjectiveName, ObjectiveConfigSHA256  string
++	MonitorName                           string
++	MonitorConfigTag, MonitorConfigSHA256 string
++	Squad, Objective, Monitor             StorySensorKey
++	Increment                             []int16
++}
++
++var steppesMonitorAmbushBindings = []publicMonitorAmbushBinding{
++	{
++		Name: "amb_ambush_comms01._squad[0]", DefinitionTag: "80ccab05",
++		DefinitionSHA256:      "9fc666f31fe0dbbff02a59ed2a9dc820575cb06690993f778deb155f471b587f",
++		ObjectiveName:         "amb_ambush_comms01._objective",
++		ObjectiveConfigSHA256: "1c5592e2f3beec3f76399a76e75d7e478b449aa12643cd7578a66446606b2d0c",
++		MonitorName:           "amb_ambush_comms01._player_monitor",
++		MonitorConfigTag:      "80ccaa75", MonitorConfigSHA256: "b576c60085227d7cfdaa7feba25a32e911d6115b3b80af8a59b7543882006a15",
++		Squad: StorySensorKey{0xd7f68da0, 1, 30}, Objective: StorySensorKey{0xd7f68da0, 3, 31},
++		Monitor: StorySensorKey{0xd7f68da0, 28, 63}, Increment: []int16{1, 2},
++	},
++	{
++		Name: "amb_ambush_cablehive01._squad[0]", DefinitionTag: "80ccab0e",
++		DefinitionSHA256:      "4e6fa6ad76593a60811391546329a6a67634e143b91e028d23d36aaa1533d515",
++		ObjectiveName:         "amb_ambush_cablehive01._objective",
++		ObjectiveConfigSHA256: "4997138849798a227ad7cbc4a124c3c2f3c989f24b6549eda1246e53fe16e1c7",
++		MonitorName:           "amb_ambush_cablehive01._player_monitor",
++		MonitorConfigTag:      "80ccaa74", MonitorConfigSHA256: "b8449b54d3052d51333c9b0792c92a662dd2e4ce75f31814ea0e80b8c2f68c81",
++		Squad: StorySensorKey{0xd7f68da0, 1, 46}, Objective: StorySensorKey{0xd7f68da0, 3, 47},
++		Monitor: StorySensorKey{0xd7f68da0, 28, 61}, Increment: []int16{1, 2},
++	},
++}
++
++type publicMonitorAmbushState struct {
++	Binding    publicMonitorAmbushBinding
++	Generation uint32
++	Inside     bool
++	Consumed   []int32 // Depleted quota, including retired/failed spawns; never kills.
++	Published  publicMonitorAmbushPublished
++}
++
++// Entry/quota progress belongs to the world. A successful authority baseline
++// belongs to one simulator admission and load epoch, and cannot transfer with it.
++type publicMonitorAmbushPublished struct {
++	Owner   publicSceneOwner
++	Join    uint64
++	Epoch   byte
++	Monitor initialSensorRecord
++	Squad   initialSensorRecord
++}
++
++func publicMonitorAmbushScene(catalog string, scene packageSceneDefinition) bool {
++	return catalog == "patrol_world" && scene.MapBubble == 7 && scene.StateIndex == 0 && scene.StateHash == "15adf7d2"
++}
++
++func (core *selectedAccountCore) initializePublicMonitorAmbushes(scene packageSceneDefinition, state *publicSceneState, seed uint64) error {
++	if !publicMonitorAmbushScene(core.Catalog, scene) {
++		return nil
++	}
++	catalogs, err := publicEncounterCatalogs()
++	if err != nil {
++		return err
++	}
++	data, err := sensorCatalogFiles.ReadFile("content/patrol_world_sensor_catalog.json")
++	if err != nil {
++		return err
++	}
++	var provenance struct {
++		Provenance struct {
++			SourceHashes map[string]string `json:"source_hashes"`
++		} `json:"provenance"`
++	}
++	if err := json.Unmarshal(data, &provenance); err != nil {
++		return err
++	}
++	state.Ambushes = make(map[StorySensorKey]*publicMonitorAmbushState)
++	owned := &selectedAccountCore{Catalog: core.Catalog, Role: core.Role, MissionSeed: seed, MissionAuthority: state.Authority}
++	for _, binding := range steppesMonitorAmbushBindings {
++		if provenance.Provenance.SourceHashes[binding.MonitorConfigTag] != binding.MonitorConfigSHA256 {
++			return fmt.Errorf("public monitor ambush source monitor changed: %s", binding.MonitorName)
++		}
++		var matches []publicSquadDefinition
++		for _, candidate := range catalogs[core.Catalog] {
++			if candidate.MapBubble != scene.MapBubble || candidate.StateIndex != scene.StateIndex || candidate.StateHash != scene.StateHash {
++				continue
++			}
++			for _, squad := range candidate.Squads {
++				if squad.Key == "d7f68da0" && squad.Index == binding.Squad.Index {
++					matches = append(matches, squad)
++				}
++			}
++		}
++		if len(matches) != 1 {
++			return fmt.Errorf("public monitor ambush source is missing or ambiguous: %s", binding.Name)
++		}
++		squad := matches[0]
++		if squad.Name != binding.Name || squad.DefinitionTag != binding.DefinitionTag || squad.DefinitionSHA256 != binding.DefinitionSHA256 ||
++			len(squad.Members) != len(binding.Increment) || squad.AIObjective == nil ||
++			squad.AIObjective.Name != binding.ObjectiveName || squad.AIObjective.Index != binding.Objective.Index ||
++			squad.AIObjective.ConfigSHA256 != binding.ObjectiveConfigSHA256 {
++			return fmt.Errorf("public monitor ambush source changed: %s", binding.Name)
++		}
++		for _, category := range squad.Members {
++			if len(category.Alternatives[0]) == 0 {
++				return fmt.Errorf("public monitor ambush lacks an ordinary candidate: %s", binding.Name)
++			}
++		}
++		for _, expected := range []struct {
++			key  StorySensorKey
++			name string
++		}{{binding.Squad, binding.Name}, {binding.Objective, binding.ObjectiveName}, {binding.Monitor, binding.MonitorName}} {
++			definition, err := scene.sensorNamed("d7f68da0", expected.name, expected.key.Variant)
++			if err != nil || definition.Index != expected.key.Index || len(definition.ResourceGroups) != 1 || definition.ResourceGroups[0] != 1 {
++				return fmt.Errorf("public monitor ambush resource is outside its world scope: %s", expected.name)
++			}
++		}
++		// Both original positive demands attach authored policy row0. The
++		// first member arrays are identical across the three difficulty tiers.
++		if len(squad.AIObjective.Policies) == 0 || squad.AIObjective.Policies[0].Row != 0 {
++			return fmt.Errorf("public monitor ambush policy row changed: %s", binding.Name)
++		}
++		counts := make([]int16, len(binding.Increment))
++		command := SquadSensorState{
++			AIObjective:         resourcePointer(SensorReference{binding.Objective.Key, 3, int16(binding.Objective.Index)}),
++			DesiredMemberCounts: &counts, MemberSelection: &SquadMemberSelection{CandidateSet: 0},
++			ObjectiveAttachment: resourcePointer(int32(0)),
++			// Source row0 selects ordinal2 for comms and1 for cable. These
++			// typed values also match independent raw capture values3/2 after
++			// removing the field's +1 wire bias; its remaining behavior stays opaque.
++			Unknown68: resourcePointer(int32(squad.AIObjective.Policies[0].Selector)),
++		}
++		_, application, err := owned.applyMissionSensorCommand(binding.Squad, command, true, core.MissionClock)
++		if err != nil {
++			return err
++		}
++		initial := application.Retained.(SquadSensorState)
++		state.Ambushes[binding.Monitor] = &publicMonitorAmbushState{
++			Binding: binding, Generation: *initial.Generation, Consumed: make([]int32, len(counts)),
++		}
++	}
++	return nil
++}
++
++// Caller holds Session.mu and world.mu, following public_mission_authority.go's
++// actual-Current ownership model. Never call back into Session while world.mu is held.
++func (s *Session) ownsPublicMonitorAmbush(core *selectedAccountCore, world *publicWorldState, scene int32) bool {
++	if s.selectedCore != core || core.Role != SelectedAccountCurrentWorldStream || core.PublicWorld != world ||
++		s.closed.Load() || core.PeerWithdrawn || !core.Published || !core.ClientSceneInitialized {
++		return false
++	}
++	reference, committed := core.auxiliarySceneReference(nil)
++	return committed && reference != nil && reference.Index == scene && world.Owners[scene].matches(s, core)
++}
++
++// Only the common serialized S05 writer creates these immutable snapshots.
++type publicMonitorAmbushWrite struct {
++	World   *publicWorldState
++	Scene   int32
++	Epoch   byte
++	Records map[StorySensorKey]initialSensorRecord
++}
++
++// Caller holds Session.mu. Snapshot actual encoded rows, not mutable prepared
++// authority. A failed/partial batch cannot install any of these publications.
++func (s *Session) capturePublicMonitorAmbushWrite(messages []outboundMessage) *publicMonitorAmbushWrite {
++	core := s.selectedCore
++	if core == nil || core.PublicWorld == nil {
++		return nil
++	}
++	world := core.PublicWorld
++	world.mu.Lock()
++	defer world.mu.Unlock()
++	reference, committed := core.auxiliarySceneReference(nil)
++	if !committed || reference == nil || !s.ownsPublicMonitorAmbush(core, world, reference.Index) {
++		return nil
++	}
++	scene := world.Scenes[reference.Index]
++	if scene == nil || len(scene.Ambushes) == 0 {
++		return nil
++	}
++	keys := make(map[StorySensorKey]bool)
++	for key, state := range scene.Ambushes {
++		keys[key], keys[state.Binding.Squad] = true, true
++	}
++	snapshot := captureSensorPublicationSnapshot(messages, s.serviceToken, s.restorationWire().sensorEpoch, keys)
++	if snapshot == nil {
++		return nil
++	}
++	return &publicMonitorAmbushWrite{World: world, Scene: reference.Index, Epoch: snapshot.Epoch, Records: snapshot.Records}
++}
++
++// Caller holds Session.mu after successful whole-write acknowledgement.
++func (s *Session) commitPublicMonitorAmbushWrite(core *selectedAccountCore, write *publicMonitorAmbushWrite) {
++	if write == nil || write.Epoch != s.restorationWire().sensorEpoch {
++		return
++	}
++	world := write.World
++	world.mu.Lock()
++	defer world.mu.Unlock()
++	if !s.ownsPublicMonitorAmbush(core, world, write.Scene) {
++		return
++	}
++	scene := world.Scenes[write.Scene]
++	if scene == nil {
++		return
++	}
++	for monitor, state := range scene.Ambushes {
++		published := &state.Published
++		if !published.Owner.matches(s, core) || published.Join != s.resourceJoinGeneration || published.Epoch != write.Epoch {
++			*published = publicMonitorAmbushPublished{Owner: publicSceneOwner{s, core}, Join: s.resourceJoinGeneration, Epoch: write.Epoch}
++		}
++		if record, present := write.Records[monitor]; present {
++			published.Monitor = record
++		}
++		if record, present := write.Records[state.Binding.Squad]; present {
++			published.Squad = record
++		}
++	}
++}
++
++// Called only for newly admitted records after whole-packet ownership validation.
++// Record order matters: later quota feedback cannot retroactively earn an entry.
++func (core *selectedAccountCore) observePublicMonitorAmbush(s *Session, index int32, record StorySenseRecord) (StorySensorKey, bool) {
++	if core.PublicWorld == nil || record.Sensor.Variant != 1 && record.Sensor.Variant != 28 {
++		return StorySensorKey{}, false
++	}
++	world := core.PublicWorld
++	world.mu.Lock()
++	defer world.mu.Unlock()
++	if !s.ownsPublicMonitorAmbush(core, world, index) {
++		return StorySensorKey{}, false
++	}
++	scene := world.Scenes[index]
++	if scene == nil {
++		return StorySensorKey{}, false
++	}
++	for _, state := range scene.Ambushes {
++		binding, published := state.Binding, state.Published
++		if record.Sensor != binding.Monitor && record.Sensor != binding.Squad ||
++			!published.Owner.matches(s, core) || published.Join != s.resourceJoinGeneration || published.Epoch != record.LoadEpoch {
++			continue
++		}
++		monitor, valid := core.MissionAuthority[binding.Monitor].(PlayerMonitorState)
++		if !valid || monitor.Filter != nullSensorReference() || monitor.Unknown08 != 0 ||
++			!sensorPublicationAuthorityMatches(published.Monitor, monitor) {
++			continue
++		}
++		if record.Sensor == binding.Monitor {
++			observed, valid := playerMonitorSense(record)
++			if !valid || observed.Unknown08 != monitor.Unknown08 || observed.MatchedCount < 0 || observed.MatchedCount > 32 ||
++				observed.AnyMatched != (observed.MatchedCount > 0) {
++				continue
++			}
++			inside := observed.AnyMatched && observed.MatchedCount > 0
++			entered := inside && !state.Inside
++			state.Inside = inside
++			if !entered {
++				continue
++			}
++		}
++		current, valid := core.MissionAuthority[binding.Squad].(SquadSensorState)
++		retained, retainedOK := scene.Authority[binding.Squad].(SquadSensorState)
++		if !valid || !retainedOK || current.Generation == nil || *current.Generation != state.Generation ||
++			current.DesiredMemberCounts == nil || !sensorPublicationAuthorityMatches(published.Squad, current) ||
++			!sensorPublicationAuthorityMatches(published.Squad, retained) {
++			continue
++		}
++		proof, acknowledged := core.squadGenerationProofs[binding.Squad]
++		if !acknowledged || proof.Generation != state.Generation || proof.AuthorityGeneration != state.Generation {
++			continue
++		}
++		counts := *current.DesiredMemberCounts
++		if len(counts) != len(binding.Increment) || len(state.Consumed) != len(counts) {
++			continue
++		}
++		if record.Sensor == binding.Squad {
++			observed, valid := record.SquadState()
++			if !valid || len(observed.ConsumedByTemplate) != len(counts) {
++				continue
++			}
++			valid = true
++			for i, spent := range observed.ConsumedByTemplate {
++				if spent < state.Consumed[i] || spent > int32(counts[i]) {
++					valid = false
++				}
++			}
++			if valid {
++				state.Consumed = slices.Clone(observed.ConsumedByTemplate)
++			}
++			continue
++		}
++		next := make([]int16, len(counts))
++		needed := 0
++		for i, count := range counts {
++			if int32(count) != state.Consumed[i] || binding.Increment[i] <= 0 ||
++				int32(count)+int32(binding.Increment[i]) > math.MaxInt16 {
++				return StorySensorKey{}, false
++			}
++			next[i] = count + binding.Increment[i]
++			needed += int(binding.Increment[i])
++		}
++		if publicMonitorAmbushReserved(scene)+needed > world.PopulationBudget {
++			return StorySensorKey{}, false // This entry is spent; capacity alone cannot create another entry.
++		}
++		current.DesiredMemberCounts = &next
++		// Keep generation and seed. Native counters are cumulative within that
++		// cohort; restarting it on every entry would contradict the capture.
++		scene.Authority[binding.Squad] = current
++		core.MissionAuthority[binding.Squad] = current
++		return binding.Squad, true
++	}
++	return StorySensorKey{}, false
++}
++
++// The existing world budget applies per retained scene. Ordinary quota remains
++// reserved conservatively until its existing policy retires it. Only qualified
++// same-generation ambush consumption can release this policy's own reservation.
++func publicMonitorAmbushReserved(scene *publicSceneState) int {
++	reserved := 0
++	for key, state := range scene.Authority {
++		squad, valid := state.(SquadSensorState)
++		if !valid || squad.DesiredMemberCounts == nil {
++			continue
++		}
++		var consumed []int32
++		for _, ambush := range scene.Ambushes {
++			if ambush.Binding.Squad == key && squad.Generation != nil && *squad.Generation == ambush.Generation {
++				consumed = ambush.Consumed
++			}
++		}
++		for i, count := range *squad.DesiredMemberCounts {
++			spent := int32(0)
++			if i < len(consumed) {
++				spent = min(int32(count), max(int32(0), consumed[i]))
++			}
++			reserved += max(0, int(count)-int(spent))
++		}
++	}
++	return reserved
++}
+--- /dev/null
++++ b/v2/internal/bap/public_monitor_ambush_test.go
+@@ -0,0 +1,148 @@
++package bap
++
++import (
++	"encoding/hex"
++	"encoding/json"
++	"fmt"
++	"os"
++	"reflect"
++	"testing"
++)
++
++func TestPublicMonitorAmbushIndependentCaptureConstraints(t *testing.T) {
++	data, err := os.ReadFile("testdata/public-monitor-ambushes.json")
++	if err != nil {
++		t.Fatal(err)
++	}
++	var fixture struct {
++		ActivationBrackets []struct {
++			Input, Output int
++			Counts        []int16
++			OriginalInput struct {
++				BodyHex string `json:"body_hex"`
++			} `json:"original_input"`
++		} `json:"activation_brackets"`
++		Suppressed struct {
++			Input struct {
++				BodyHex string `json:"body_hex"`
++			} `json:"input"`
++			Consumed []int32 `json:"retained_consumed"`
++		} `json:"suppressed_reentry"`
++		Consumed struct {
++			BodyHex string `json:"body_hex"`
++		} `json:"consumed_before_refill"`
++		RuntimeSource struct {
++			RuntimeObject  struct{ Tag string } `json:"runtime_object"`
++			OriginalObject struct{ Tag string } `json:"original_object"`
++			Monitors       []struct {
++				Index  int
++				Config string `json:"config_tag"`
++				SHA256 string
++				Volume string
++			} `json:"monitors"`
++			Volume struct{ Tag, SHA256 string } `json:"volume_container"`
++		} `json:"runtime_source_join"`
++	}
++	if err := json.Unmarshal(data, &fixture); err != nil {
++		t.Fatal(err)
++	}
++	if len(fixture.ActivationBrackets) != 4 {
++		t.Fatal("missing independent positive brackets")
++	}
++	if fixture.RuntimeSource.RuntimeObject.Tag != "80ccaeca" || fixture.RuntimeSource.OriginalObject.Tag != "80cc2fbf" ||
++		fixture.RuntimeSource.Volume.Tag != "80ccaa4d" || fixture.RuntimeSource.Volume.SHA256 != "7580f0901d4672d5040e25131fde5620562afe8f63193e6f3149de57e4e12da4" || len(fixture.RuntimeSource.Monitors) != 2 {
++		t.Fatal("cross-scenario object/volume identity was flattened or omitted")
++	}
++	for i, monitor := range fixture.RuntimeSource.Monitors {
++		binding := steppesMonitorAmbushBindings[i]
++		volume := "d7f68da0:58:188"
++		if monitor.Index == 61 {
++			volume = "d7f68da0:58:141"
++		}
++		if monitor.Index != binding.Monitor.Index || monitor.Config != binding.MonitorConfigTag || monitor.SHA256 != binding.MonitorConfigSHA256 || monitor.Volume != volume {
++			t.Fatal("runtime monitor config/volume does not match the independent source join")
++		}
++	}
++	decode := func(text string) StorySenseUpdate {
++		t.Helper()
++		body, err := hex.DecodeString(text)
++		if err != nil {
++			t.Fatal(err)
++		}
++		update, err := DecodeStorySense(body)
++		if err != nil {
++			t.Fatal(err)
++		}
++		return update
++	}
++	for _, bracket := range fixture.ActivationBrackets {
++		found := false
++		for _, record := range decode(bracket.OriginalInput.BodyHex).Records {
++			if sense, valid := playerMonitorSense(record); valid && sense.AnyMatched && sense.MatchedCount == 1 {
++				found = true
++			}
++		}
++		if !found || bracket.Input >= bracket.Output {
++			t.Fatal("original input no longer establishes nonempty entry before demand", bracket.Input)
++		}
++	}
++	if update := decode(fixture.Suppressed.Input.BodyHex); len(update.Records) == 0 || !reflect.DeepEqual(fixture.Suppressed.Consumed, []int32{0, 0}) {
++		t.Fatal("suppressed re-entry lost its independent outstanding quota")
++	}
++	found := false
++	for _, record := range decode(fixture.Consumed.BodyHex).Records {
++		if state, valid := record.SquadState(); valid && record.Sensor == (StorySensorKey{0xd7f68da0, 1, 30}) && reflect.DeepEqual(state.ConsumedByTemplate, []int32{1, 2}) {
++			found = true
++		}
++	}
++	if !found {
++		t.Fatal("original pre-refill consumed quota changed")
++	}
++}
++
++func TestPublicMonitorAmbushActualSceneBudgetPartition(t *testing.T) {
++	for _, budget := range []int{0, 2, 3, 5, 6, 16} {
++		t.Run(fmt.Sprintf("budget%d", budget), func(t *testing.T) {
++			_, world := admittedPublicWorldForTest(t, cosmodromePatrolActivity)
++			world.selectedCore.PublicWorld.PopulationBudget = budget
++			if _, err := world.selectedCore.destinationSensorSnapshot(56, true); err != nil {
++				t.Fatal(err)
++			}
++			scene := world.selectedCore.PublicWorld.Scenes[56]
++			if len(scene.Ambushes) != 2 {
++				t.Fatal("actual Steppes source did not bind both monitor ambushes")
++			}
++			reservation := 0
++			for _, ambush := range scene.Ambushes {
++				for _, count := range ambush.Binding.Increment {
++					reservation += int(count)
++				}
++				demand := scene.Authority[ambush.Binding.Squad].(SquadSensorState)
++				if *demand.Generation != 1 || *demand.ObjectiveAttachment != 0 ||
++					!reflect.DeepEqual(*demand.DesiredMemberCounts, []int16{0, 0}) {
++					t.Fatal("cold ambush was activated or bypassed normal lifetime machinery", demand)
++				}
++				selector := int32(2)
++				if ambush.Binding.Squad.Index == 46 {
++					selector = 1
++				}
++				if demand.Unknown68 == nil || *demand.Unknown68 != selector {
++					t.Fatal("source/capture-qualified routing field was omitted")
++				}
++			}
++			ordinary := publicMonitorAmbushReserved(scene)
++			if ordinary > max(0, budget-reservation) || ordinary > budget {
++				t.Fatal("ordinary source scene spent the reserved ambush capacity", ordinary, budget, reservation)
++			}
++			if budget == 16 && ordinary == 0 {
++				t.Fatal("reservation removed all ordinary Steppes population")
++			}
++			if _, err := world.selectedCore.destinationSensorSnapshot(48, true); err != nil {
++				t.Fatal(err)
++			}
++			if len(world.selectedCore.PublicWorld.Scenes[48].Ambushes) != 0 {
++				t.Fatal("Steppes binding leaked into another public scene")
++			}
++		})
++	}
++}
+--- /dev/null
++++ b/v2/internal/bap/public_monitor_ambush_publication_test.go
+@@ -0,0 +1,452 @@
++package bap
++
++import (
++	"bytes"
++	"context"
++	"encoding/binary"
++	"errors"
++	"fmt"
++	"io"
++	"reflect"
++	"testing"
++
++	"github.com/kallsyms/ad-astra/internal/bapwire"
++)
++
++// Real selected-account admission, Current handling, S05 serialization and
++// successful writer receipts establish this context. No initialized/owner or
++// published-authority flags are installed by the fixture.
++func publicAmbushTestWorld(t *testing.T, budget int, selections ...DirectorSelection) (*Session, *Session) {
++	t.Helper()
++	main := newPeerPublicationSession(t, NewRegistry(), nil, t.Name())
++	if budget > 0 {
++		main.server.WorldPopulationBudget = budget
++	}
++	selection := cosmodromePatrolActivity
++	if len(selections) > 0 {
++		selection = selections[0]
++	}
++	if _, err := main.resourceActivity.selectActivity(selection); err != nil {
++		t.Fatal(err)
++	}
++	_, _ = admitGeneratedMissionForTest(t, main, "ambush-primary", selection)
++	world, join := admitGeneratedMissionForTest(t, main, "ambush-world", selection, 321)
++	world.lifetime, world.outbound = t.Context(), make(chan outboundBatch, 32)
++	t.Cleanup(func() {
++		world.mu.Lock()
++		world.stopSensorIdle()
++		world.selectedCore.Publication.stopScheduling()
++		world.mu.Unlock()
++		world.retireSelectedAccountCore()
++	})
++	publicAmbushRequest(t, world, NewSelectedAccountRequest(join.ServiceToken, SASendClientHeartbeat, []byte{0}, 0), false)
++	publicAmbushRequest(t, world, movieCurrentRequest(join, 56, EmptyDefinitionHash), false)
++	if world.selectedCore.Role != SelectedAccountCurrentWorldStream || !world.selectedCore.ClientSceneInitialized ||
++		world.selectedCore.PublicWorld.Scenes[56] == nil {
++		t.Fatal("normal handler did not establish actual initialized Steppes")
++	}
++	return main, world
++}
++
++func TestPublicMonitorAmbushRestorationAuxiliaryUsesPatrolWorldBinding(t *testing.T) {
++	_, world := publicAmbushTestWorld(t, 0, restorationActivity)
++	if world.selectedCore.Catalog != "patrol_world" || world.selectedCore.Selection != restorationActivity {
++		t.Fatal("Restoration auxiliary did not preserve separate activity/world source identity")
++	}
++	binding := steppesMonitorAmbushBindings[0]
++	publicAmbushSeed(t, world, binding)
++	publicAmbushRequest(t, world, publicAmbushSenseRequest(t, world, publicAmbushMonitor(binding.Monitor, 1, 1)), false)
++	assertPublicAmbushQuota(t, world, binding, []int16{1, 2})
++}
++
++func publicAmbushRequest(t *testing.T, world *Session, request SelectedAccountRequest, fail bool) []outboundBatch {
++	t.Helper()
++	rows, err := runCinematicStoryOperation(t, world, func(ctx context.Context) error {
++		handled, err := world.handleSelectedAccountCore(ctx, request)
++		if !handled && err == nil {
++			return fmt.Errorf("public request was not handled: %d", request.Kind)
++		}
++		return err
++	}, fail)
++	if err != nil {
++		t.Fatal(err)
++	}
++	return rows
++}
++
++type publicAmbushTestSense struct {
++	Key      StorySensorKey
++	Sequence uint32
++	Fields   bapwire.SchemaFields
++}
++
++func publicAmbushSenseRequest(t *testing.T, world *Session, records ...publicAmbushTestSense) SelectedAccountRequest {
++	t.Helper()
++	schemas, err := loadSensedSchemas()
++	if err != nil {
++		t.Fatal(err)
++	}
++	var writer SchemaBitWriter
++	writer.WriteUint(uint64(world.restorationWire().sensorEpoch)<<1, 10)
++	for _, record := range records {
++		writer.WriteBit(true)
++		writer.WriteUint(uint64(record.Key.Key), 32)
++		writer.WriteUint(uint64(record.Key.Variant+1), 7)
++		writer.WriteUint(uint64(record.Key.Index+32768), 16)
++		writer.WriteBit(true)
++		if err := (bapwire.SchemaRecord{Schema: bapwire.SchemaID(schemas[record.Key.Variant]), Fields: record.Fields}).WriteTo(&writer); err != nil {
++			t.Fatal(err)
++		}
++		writer.WriteUint(uint64(record.Sequence), 32)
++	}
++	writer.WriteBit(false)
++	return NewSelectedAccountRequest(world.serviceToken, SAKind06, writer.Bytes(), 0)
++}
++
++func publicAmbushMonitor(key StorySensorKey, sequence uint32, count int32) publicAmbushTestSense {
++	matched := uint64(0)
++	if count > 0 {
++		matched = 1
++	}
++	return publicAmbushTestSense{key, sequence, bapwire.SchemaFields{
++		0: {Scalar: matched}, 1: {Scalar: matched},
++		2: {Scalar: uint64(uint32(count) ^ 0x80000000)}, 3: {Scalar: 0x80000000},
++	}}
++}
++
++func publicAmbushQuota(key StorySensorKey, sequence uint32, generation *uint32, consumed []int32) publicAmbushTestSense {
++	fields := bapwire.SchemaFields{}
++	if generation != nil {
++		fields[0] = bapwire.SchemaValue{Scalar: uint64(*generation)}
++	}
++	if consumed != nil {
++		entries := make(map[int]bapwire.SchemaFields)
++		for i, count := range consumed {
++			entries[i] = bapwire.SchemaFields{0: {Scalar: uint64(uint32(count) ^ 0x80000000)}}
++		}
++		fields[10] = bapwire.SchemaValue{Fields: bapwire.SchemaFields{
++			0: {Scalar: uint64(len(consumed))}, 1: {Array: &bapwire.SchemaArray{Count: len(consumed), Entries: entries}},
++		}}
++	}
++	return publicAmbushTestSense{key, sequence, fields}
++}
++
++func publicAmbushSeed(t *testing.T, world *Session, binding publicMonitorAmbushBinding) {
++	t.Helper()
++	demand := world.selectedCore.MissionAuthority[binding.Squad].(SquadSensorState)
++	publicAmbushRequest(t, world, publicAmbushSenseRequest(t, world,
++		publicAmbushQuota(binding.Squad, world.selectedCore.Senses[binding.Squad].Sequence+1, demand.Generation, []int32{0, 0})), false)
++}
++
++func assertPublicAmbushQuota(t *testing.T, world *Session, binding publicMonitorAmbushBinding, counts []int16) {
++	t.Helper()
++	scene := world.selectedCore.PublicWorld.Scenes[56]
++	state := scene.Ambushes[binding.Monitor]
++	demand := world.selectedCore.MissionAuthority[binding.Squad].(SquadSensorState)
++	if !reflect.DeepEqual(*demand.DesiredMemberCounts, counts) || !reflect.DeepEqual(scene.Authority[binding.Squad], demand) {
++		t.Fatal("ambush retained quota differs", *demand.DesiredMemberCounts, counts)
++	}
++	// This record came from captureSensorWrite on the actual writer, not the
++	// expected command or a source-only observer. Decode its independent schema.
++	r := newBubbleReader(state.Published.Squad.Data)
++	r.bit()
++	if !r.bit() {
++		t.Fatal("actual writer has no published squad authority")
++	}
++	fields, err := scanSelectedSchemaState(r, 0x8080071e, -1, 0, true)
++	if err != nil || !fields[3].Present || !fields[5].Present || fields[5].Value != uint64(*demand.Generation) {
++		t.Fatal("actual writer did not publish complete generation/quota", err)
++	}
++	var written []int16
++	for _, item := range fields[3].Children[1].Children {
++		written = append(written, int16(uint16(item.Value)^0x8000))
++	}
++	if !reflect.DeepEqual(written, counts) {
++		t.Fatal("actual S05 quota differs", written, counts)
++	}
++}
++
++func TestPublicMonitorAmbushActualWriterEntryAndConsumedRefill(t *testing.T) {
++	_, world := publicAmbushTestWorld(t, 0) // Actual default16, including ordinary Steppes allocation.
++	for _, binding := range steppesMonitorAmbushBindings {
++		publicAmbushSeed(t, world, binding)
++		assertPublicAmbushQuota(t, world, binding, []int16{0, 0})
++		before := world.selectedCore.MissionAuthority[binding.Squad].(SquadSensorState)
++		batches := publicAmbushRequest(t, world, publicAmbushSenseRequest(t, world, publicAmbushMonitor(binding.Monitor, 1, 1)), false)
++		assertPublicAmbushQuota(t, world, binding, []int16{1, 2})
++		for _, batch := range batches {
++			for key := range feedbackRecordKeys(t, feedbackBatchRows(t, batch)) {
++				if key != binding.Squad {
++					t.Fatal("entry emitted an unrelated controller, including an unsupported timer", key)
++				}
++			}
++		}
++		// More players, duplicate packets and rapid exit/re-entry do not
++		// multiply an outstanding cohort (original3120 is the same constraint).
++		for _, monitor := range []publicAmbushTestSense{
++			publicAmbushMonitor(binding.Monitor, 2, 2), publicAmbushMonitor(binding.Monitor, 2, 2),
++			publicAmbushMonitor(binding.Monitor, 3, 0), publicAmbushMonitor(binding.Monitor, 4, 1),
++		} {
++			publicAmbushRequest(t, world, publicAmbushSenseRequest(t, world, monitor), false)
++		}
++		assertPublicAmbushQuota(t, world, binding, []int16{1, 2})
++		publicAmbushRequest(t, world, publicAmbushSenseRequest(t, world,
++			publicAmbushQuota(binding.Squad, 2, nil, []int32{1, 1})), false)
++		publicAmbushRequest(t, world, publicAmbushSenseRequest(t, world,
++			publicAmbushMonitor(binding.Monitor, 5, 0), publicAmbushMonitor(binding.Monitor, 6, 1)), false)
++		assertPublicAmbushQuota(t, world, binding, []int16{1, 2})
++		publicAmbushRequest(t, world, publicAmbushSenseRequest(t, world,
++			publicAmbushQuota(binding.Squad, 3, nil, []int32{1, 2})), false)
++		assertPublicAmbushQuota(t, world, binding, []int16{1, 2}) // Staying inside is not another entry.
++		publicAmbushRequest(t, world, publicAmbushSenseRequest(t, world,
++			publicAmbushMonitor(binding.Monitor, 7, 0), publicAmbushMonitor(binding.Monitor, 8, 1)), false)
++		assertPublicAmbushQuota(t, world, binding, []int16{2, 4})
++		after := world.selectedCore.MissionAuthority[binding.Squad].(SquadSensorState)
++		if *after.Generation != *before.Generation || *after.SpawnSeed != *before.SpawnSeed {
++			t.Fatal("repeat entry restarted generation or seed")
++		}
++	}
++	scene := world.selectedCore.PublicWorld.Scenes[56]
++	if publicMonitorAmbushReserved(scene) > world.selectedCore.PublicWorld.PopulationBudget {
++		t.Fatal("actual default scene exceeded its actor reservation budget")
++	}
++	t.Logf("STEPPES_MONITOR_RUNTIME %s", fmt.Sprintf("default_budget=%d reserved=%d bindings=%d", world.selectedCore.PublicWorld.PopulationBudget, publicMonitorAmbushReserved(scene), len(scene.Ambushes)))
++}
++
++func TestPublicMonitorAmbushNoBudgetConsumesEntryAndCapacityDoesNotTrigger(t *testing.T) {
++	_, world := publicAmbushTestWorld(t, 2)
++	comms, cable := steppesMonitorAmbushBindings[0], steppesMonitorAmbushBindings[1]
++	publicAmbushSeed(t, world, comms)
++	publicAmbushSeed(t, world, cable)
++	publicAmbushRequest(t, world, publicAmbushSenseRequest(t, world, publicAmbushMonitor(comms.Monitor, 1, 1)), false)
++	assertPublicAmbushQuota(t, world, comms, []int16{0, 0})
++	world.selectedCore.PublicWorld.mu.Lock()
++	world.selectedCore.PublicWorld.PopulationBudget = 3 // Explicit capacity change, not a retail event.
++	world.selectedCore.PublicWorld.mu.Unlock()
++	publicAmbushRequest(t, world, publicAmbushSenseRequest(t, world,
++		publicAmbushMonitor(comms.Monitor, 2, 2)), false)
++	assertPublicAmbushQuota(t, world, comms, []int16{0, 0})
++	publicAmbushRequest(t, world, publicAmbushSenseRequest(t, world,
++		publicAmbushMonitor(comms.Monitor, 3, 0), publicAmbushMonitor(comms.Monitor, 4, 1)), false)
++	assertPublicAmbushQuota(t, world, comms, []int16{1, 2})
++	publicAmbushRequest(t, world, publicAmbushSenseRequest(t, world, publicAmbushMonitor(cable.Monitor, 1, 1)), false)
++	assertPublicAmbushQuota(t, world, cable, []int16{0, 0})
++	publicAmbushRequest(t, world, publicAmbushSenseRequest(t, world,
++		publicAmbushQuota(comms.Squad, 2, nil, []int32{1, 2})), false)
++	publicAmbushRequest(t, world, publicAmbushSenseRequest(t, world, publicAmbushMonitor(cable.Monitor, 2, 2)), false)
++	assertPublicAmbushQuota(t, world, cable, []int16{0, 0})
++	publicAmbushRequest(t, world, publicAmbushSenseRequest(t, world,
++		publicAmbushMonitor(cable.Monitor, 3, 0), publicAmbushMonitor(cable.Monitor, 4, 1)), false)
++	assertPublicAmbushQuota(t, world, cable, []int16{1, 2})
++	if reserved := publicMonitorAmbushReserved(world.selectedCore.PublicWorld.Scenes[56]); reserved != 3 {
++		t.Fatal("refill borrowed or multiplied reserved capacity", reserved)
++	}
++}
++
++func TestPublicMonitorAmbushPartialWriteCannotEarnQuotaAndFrozenRetryPreservesBytes(t *testing.T) {
++	_, world := publicAmbushTestWorld(t, 0)
++	binding := steppesMonitorAmbushBindings[0]
++	publicAmbushSeed(t, world, binding)
++	state := world.selectedCore.PublicWorld.Scenes[56].Ambushes[binding.Monitor]
++	rows, err := world.destinationCoreSensorFeedback(publicAmbushSenseRequest(t, world, publicAmbushMonitor(binding.Monitor, 1, 1)))
++	if err != nil || len(rows) == 0 {
++		t.Fatal("owned entry did not prepare its finite demand", err)
++	}
++	world.mu.Lock()
++	world.stopSensorIdle()
++	world.mu.Unlock()
++	if err := world.enqueueBatch(t.Context(), selectedAccountResponseBatch(rows)); err != nil {
++		t.Fatal(err)
++	}
++	pending := nextStoryBatch(t, t.Context(), world)
++	before := append([]byte(nil), state.Published.Squad.Data...)
++	// The target exists only in planned authority; it has not passed the writer.
++	publicAmbushRequest(t, world, publicAmbushSenseRequest(t, world,
++		publicAmbushQuota(binding.Squad, 2, nil, []int32{1, 2})), false)
++	if !reflect.DeepEqual(state.Consumed, []int32{0, 0}) {
++		t.Fatal("unpublished allocation accepted consumed quota")
++	}
++	world.conn = &storyPartialWriteConn{fail: true}
++	if err := world.writeMessages(pending.messages); !errors.Is(err, io.ErrClosedPipe) {
++		t.Fatal("partial transport control did not fail", err)
++	}
++	if !bytes.Equal(before, state.Published.Squad.Data) {
++		t.Fatal("partial batch advanced the actual published authority")
++	}
++	retryMessages := append([]outboundMessage(nil), pending.messages...)
++	if err := world.enqueueBatch(t.Context(), retryMessages); err != nil {
++		t.Fatal(err)
++	}
++	retry := nextStoryBatch(t, t.Context(), world)
++	for i := range retry.messages {
++		if retry.messages[i].context != pending.messages[i].context || !bytes.Equal(retry.messages[i].payload, pending.messages[i].payload) {
++			t.Fatal("retry changed frozen selected-account bytes/context")
++		}
++	}
++	world.conn = &storyPartialWriteConn{}
++	if err := world.writeMessages(retry.messages); err != nil {
++		t.Fatal(err)
++	}
++	assertPublicAmbushQuota(t, world, binding, []int16{1, 2})
++	publicAmbushRequest(t, world, publicAmbushSenseRequest(t, world,
++		publicAmbushQuota(binding.Squad, 3, nil, []int32{1, 2})), false)
++	if !reflect.DeepEqual(state.Consumed, []int32{1, 2}) {
++		t.Fatal("successful retry did not allow a later fresh quota report")
++	}
++}
++
++func replacePublicAmbushTestWorld(t *testing.T, main, world *Session) *Session {
++	t.Helper()
++	world.mu.Lock()
++	world.stopSensorIdle()
++	world.selectedCore.Publication.stopScheduling()
++	world.mu.Unlock()
++	world.closed.Store(true)
++	replacement, join := admitGeneratedMissionForTest(t, main, "ambush-replacement", cosmodromePatrolActivity, 322)
++	replacement.lifetime, replacement.outbound = t.Context(), make(chan outboundBatch, 32)
++	t.Cleanup(func() {
++		replacement.mu.Lock()
++		replacement.stopSensorIdle()
++		replacement.selectedCore.Publication.stopScheduling()
++		replacement.mu.Unlock()
++		replacement.retireSelectedAccountCore()
++	})
++	publicAmbushRequest(t, replacement, NewSelectedAccountRequest(join.ServiceToken, SASendClientHeartbeat, []byte{0}, 0), false)
++	publicAmbushRequest(t, replacement, movieCurrentRequest(join, 56, EmptyDefinitionHash), false)
++	return replacement
++}
++
++func TestPublicMonitorAmbushReplacementRetainsPreseedEntryLatch(t *testing.T) {
++	main, world := publicAmbushTestWorld(t, 0)
++	binding := steppesMonitorAmbushBindings[0]
++	// A valid monitor entry before its native F1 generation seed is consumed,
++	// but cannot allocate. Neither reconnect nor the seed itself is a new entry.
++	publicAmbushRequest(t, world, publicAmbushSenseRequest(t, world, publicAmbushMonitor(binding.Monitor, 1, 1)), false)
++	state := world.selectedCore.PublicWorld.Scenes[56].Ambushes[binding.Monitor]
++	if !state.Inside {
++		t.Fatal("preseed entry lost its world latch")
++	}
++	replacement := replacePublicAmbushTestWorld(t, main, world)
++	if replacement.selectedCore.PublicWorld.Scenes[56].Ambushes[binding.Monitor] != state || !state.Inside {
++		t.Fatal("new simulator recreated the retained entry latch")
++	}
++	publicAmbushSeed(t, replacement, binding)
++	publicAmbushRequest(t, replacement, publicAmbushSenseRequest(t, replacement, publicAmbushMonitor(binding.Monitor, 1, 1)), false)
++	assertPublicAmbushQuota(t, replacement, binding, []int16{0, 0})
++	publicAmbushRequest(t, replacement, publicAmbushSenseRequest(t, replacement,
++		publicAmbushMonitor(binding.Monitor, 2, 0), publicAmbushMonitor(binding.Monitor, 3, 1)), false)
++	assertPublicAmbushQuota(t, replacement, binding, []int16{1, 2})
++	_, err := world.destinationCoreSensorFeedback(publicAmbushSenseRequest(t, world,
++		publicAmbushMonitor(binding.Monitor, 2, 0)))
++	if err == nil || !state.Inside || !state.Published.Owner.matches(replacement, replacement.selectedCore) {
++		t.Fatal("stale simulator changed the replacement's entry/publication ownership")
++	}
++}
++
++func TestPublicMonitorAmbushReplacementRetainsNoBudgetEntryLatch(t *testing.T) {
++	main, world := publicAmbushTestWorld(t, 2)
++	binding := steppesMonitorAmbushBindings[0]
++	publicAmbushSeed(t, world, binding)
++	publicAmbushRequest(t, world, publicAmbushSenseRequest(t, world, publicAmbushMonitor(binding.Monitor, 1, 1)), false)
++	state := world.selectedCore.PublicWorld.Scenes[56].Ambushes[binding.Monitor]
++	replacement := replacePublicAmbushTestWorld(t, main, world)
++	if replacement.selectedCore.PublicWorld.Scenes[56].Ambushes[binding.Monitor] != state || !state.Inside {
++		t.Fatal("replacement lost a no-budget entry")
++	}
++	publicAmbushSeed(t, replacement, binding)
++	replacement.selectedCore.PublicWorld.mu.Lock()
++	replacement.selectedCore.PublicWorld.PopulationBudget = 3
++	replacement.selectedCore.PublicWorld.mu.Unlock()
++	publicAmbushRequest(t, replacement, publicAmbushSenseRequest(t, replacement, publicAmbushMonitor(binding.Monitor, 1, 1)), false)
++	assertPublicAmbushQuota(t, replacement, binding, []int16{0, 0})
++	publicAmbushRequest(t, replacement, publicAmbushSenseRequest(t, replacement,
++		publicAmbushMonitor(binding.Monitor, 2, 0), publicAmbushMonitor(binding.Monitor, 3, 1)), false)
++	assertPublicAmbushQuota(t, replacement, binding, []int16{1, 2})
++}
++
++func TestPublicMonitorAmbushPacketOrderAndFreshness(t *testing.T) {
++	for _, quotaFirst := range []bool{false, true} {
++		t.Run(fmt.Sprintf("quotaFirst%v", quotaFirst), func(t *testing.T) {
++			_, world := publicAmbushTestWorld(t, 0)
++			binding := steppesMonitorAmbushBindings[0]
++			publicAmbushSeed(t, world, binding)
++			publicAmbushRequest(t, world, publicAmbushSenseRequest(t, world, publicAmbushMonitor(binding.Monitor, 1, 1)), false)
++			publicAmbushRequest(t, world, publicAmbushSenseRequest(t, world, publicAmbushMonitor(binding.Monitor, 2, 0)), false)
++			entry, quota := publicAmbushMonitor(binding.Monitor, 3, 1), publicAmbushQuota(binding.Squad, 2, nil, []int32{1, 2})
++			records := []publicAmbushTestSense{entry, quota}
++			if quotaFirst {
++				records = []publicAmbushTestSense{quota, entry}
++			}
++			publicAmbushRequest(t, world, publicAmbushSenseRequest(t, world, records...), false)
++			want := []int16{1, 2}
++			if quotaFirst {
++				want = []int16{2, 4}
++			}
++			assertPublicAmbushQuota(t, world, binding, want)
++			publicAmbushRequest(t, world, publicAmbushSenseRequest(t, world, publicAmbushMonitor(binding.Monitor, 3, 1)), false)
++			assertPublicAmbushQuota(t, world, binding, want)
++		})
++	}
++}
++
++func TestPublicMonitorAmbushRejectsStaleEpochWrongEchoAndWholePacketForeignKey(t *testing.T) {
++	_, world := publicAmbushTestWorld(t, 0)
++	binding := steppesMonitorAmbushBindings[0]
++	publicAmbushSeed(t, world, binding)
++	state := world.selectedCore.PublicWorld.Scenes[56].Ambushes[binding.Monitor]
++	wrongEcho := publicAmbushMonitor(binding.Monitor, 1, 1)
++	wrongEcho.Fields[3] = bapwire.SchemaValue{Scalar: 0x80000001}
++	publicAmbushRequest(t, world, publicAmbushSenseRequest(t, world, wrongEcho), false)
++	if state.Inside {
++		t.Fatal("unacknowledged monitor authority echo earned an entry")
++	}
++	stale := publicAmbushSenseRequest(t, world, publicAmbushMonitor(binding.Monitor, 2, 1))
++	stale.Body[1] ^= 0x80 // Prefix bit8: epoch bit0, independently framed before the record chain.
++	publicAmbushRequest(t, world, stale, false)
++	if state.Inside {
++		t.Fatal("previous load epoch earned an entry")
++	}
++	foreign := publicAmbushMonitor(StorySensorKey{0x12345678, 28, 63}, 1, 1)
++	_, err := world.destinationCoreSensorFeedback(publicAmbushSenseRequest(t, world,
++		publicAmbushMonitor(binding.Monitor, 2, 1), foreign))
++	if err == nil || state.Inside {
++		t.Fatal("foreign later record allowed a partial packet commit")
++	}
++	publicAmbushRequest(t, world, publicAmbushSenseRequest(t, world, publicAmbushMonitor(binding.Monitor, 2, 1)), false)
++	assertPublicAmbushQuota(t, world, binding, []int16{1, 2})
++}
++
++func TestPublicMonitorAmbushGenerationAndQuotaExhaustionFailClosed(t *testing.T) {
++	for _, boundary := range []string{"generation", "quota"} {
++		t.Run(boundary, func(t *testing.T) {
++			_, world := publicAmbushTestWorld(t, 0)
++			binding := steppesMonitorAmbushBindings[0]
++			scene := world.selectedCore.PublicWorld.Scenes[56]
++			state := scene.Ambushes[binding.Monitor]
++			demand := world.selectedCore.MissionAuthority[binding.Squad].(SquadSensorState)
++			if boundary == "generation" {
++				// A different producer's terminal generation must not be wrapped,
++				// adopted or restarted by this public policy.
++				demand.Generation = resourcePointer(uint32(0x7fffffff))
++			} else {
++				// Synthetic protocol-limit fixture, not a retail population.
++				demand.DesiredMemberCounts = resourcePointer([]int16{32767, 32767})
++			}
++			scene.Authority[binding.Squad], world.selectedCore.MissionAuthority[binding.Squad] = demand, demand
++			refresh := make([]byte, 8)
++			binary.BigEndian.PutUint32(refresh[4:], 0x80000007)
++			publicAmbushRequest(t, world, NewSelectedAccountRequest(world.serviceToken, SAActivityClientRequestRefresh, refresh, 0), false)
++			consumed := []int32{0, 0}
++			if boundary == "quota" {
++				consumed = []int32{32767, 32767}
++			}
++			publicAmbushRequest(t, world, publicAmbushSenseRequest(t, world,
++				publicAmbushQuota(binding.Squad, 1, demand.Generation, consumed)), false)
++			publicAmbushRequest(t, world, publicAmbushSenseRequest(t, world, publicAmbushMonitor(binding.Monitor, 1, 1)), false)
++			current := world.selectedCore.MissionAuthority[binding.Squad].(SquadSensorState)
++			if !reflect.DeepEqual(current, demand) || state.Generation != 1 {
++				t.Fatal("exhausted generation/vector wrapped or took over another producer")
++			}
++		})
++	}
++}
+--- /dev/null
++++ b/v2/internal/bap/sensor_publication_snapshot.go
+@@ -0,0 +1,64 @@
++package bap
++
++import "slices"
++
++// A consumer supplies its bounded set of authored keys. This is an immutable
++// snapshot of actual encoded S05 rows, not a second map of prepared authority.
++// The consumer still owns admission/join/scene validity and whole-write commit.
++type sensorPublicationSnapshot struct {
++	Token   [8]byte
++	Epoch   byte
++	Records map[StorySensorKey]initialSensorRecord
++}
++
++func captureSensorPublicationSnapshot(messages []outboundMessage, token [8]byte, epoch byte, keys map[StorySensorKey]bool) *sensorPublicationSnapshot {
++	if len(keys) == 0 {
++		return nil
++	}
++	snapshot := &sensorPublicationSnapshot{Token: token, Epoch: epoch, Records: make(map[StorySensorKey]initialSensorRecord)}
++	for _, message := range messages {
++		if message.msgID != MsgSelectedAccountResp {
++			continue
++		}
++		row, err := ParseSelectedAccountResponse(message.payload)
++		if err != nil || row.RowKind != SASensorAuthUpdate || row.ServiceToken != token {
++			continue
++		}
++		stream, err := parseSensorInitializationRecords(row.Body)
++		if err != nil || stream.Header.Epoch != epoch {
++			continue
++		}
++		for _, record := range stream.Records {
++			if keys[record.Key] {
++				// Keep empty/absent authorities too: a later reset must not
++				// borrow an earlier complete record from this same batch.
++				snapshot.Records[record.Key] = initialSensorRecord{slices.Clone(record.Data), record.Bits}
++			}
++		}
++	}
++	if len(snapshot.Records) == 0 {
++		return nil
++	}
++	return snapshot
++}
++
++// F1/F28 records frame sensed state separately after authority. Compare their
++// complete encoded authority, excluding only reset and that final sensed-tail
++// presence bit. A shorter/sparse authority cannot prove a full baseline.
++func sensorPublicationAuthorityMatches(published initialSensorRecord, state missionSensorState) bool {
++	switch state.(type) {
++	case SquadSensorState, PlayerMonitorState:
++	default:
++		return false
++	}
++	expected, err := missionCommandRecord(state, false)
++	if err != nil || expected.Bits < 3 || published.Bits < expected.Bits {
++		return false
++	}
++	for bit := 1; bit < expected.Bits-1; bit++ {
++		if bitAt(published.Data, bit) != bitAt(expected.Data, bit) {
++			return false
++		}
++	}
++	return true
++}
+--- /dev/null
++++ b/v2/internal/bap/sensor_publication_snapshot_test.go
+@@ -0,0 +1,63 @@
++package bap
++
++import "testing"
++
++func TestSensorPublicationSnapshotExactKeysTokenEpochAndImmutableBytes(t *testing.T) {
++	s := idlePublicationSession(t)
++	s.towerBubble.sensorEpoch = 3
++	key, foreign := StorySensorKey{0xd7f68da0, 28, 63}, StorySensorKey{0xd7f68da0, 28, 61}
++	state := PlayerMonitorState{Filter: nullSensorReference()}
++	full, err := state.recordWithInitialSense(true, &PlayerMonitorSense{})
++	if err != nil {
++		t.Fatal(err)
++	}
++	body, err := marshalSensorUpdates(map[StorySensorKey]initialSensorRecord{key: full, foreign: full})
++	if err != nil {
++		t.Fatal(err)
++	}
++	messages := selectedAccountResponseBatch([]SelectedAccountResponse{s.restorationWire().sensorResponse(s.serviceToken, body)})
++	keys := map[StorySensorKey]bool{key: true}
++	snapshot := captureSensorPublicationSnapshot(messages, s.serviceToken, 3, keys)
++	if snapshot == nil || len(snapshot.Records) != 1 || snapshot.Token != s.serviceToken || snapshot.Epoch != 3 ||
++		!sensorPublicationAuthorityMatches(snapshot.Records[key], state) {
++		t.Fatal("actual selected S05 record or getter tail was lost")
++	}
++	if captureSensorPublicationSnapshot(messages, [8]byte{9}, 3, keys) != nil ||
++		captureSensorPublicationSnapshot(messages, s.serviceToken, 4, keys) != nil ||
++		captureSensorPublicationSnapshot(messages, s.serviceToken, 3, nil) != nil {
++		t.Fatal("snapshot crossed its exact token, epoch or caller key selection")
++	}
++	for i := range messages[0].payload {
++		messages[0].payload[i] = 0
++	}
++	if !sensorPublicationAuthorityMatches(snapshot.Records[key], state) {
++		t.Fatal("snapshot aliases the mutable outbound buffer")
++	}
++	if sensorPublicationAuthorityMatches(snapshot.Records[key], PlayerMonitorState{Filter: nullSensorReference(), Unknown08: 1}) ||
++		sensorPublicationAuthorityMatches(snapshot.Records[key], SequenceSensorState{}) {
++		t.Fatal("snapshot granted mismatching authority or an unsupported family")
++	}
++}
++
++func TestSensorPublicationSnapshotLaterAbsentAuthorityDoesNotBorrowEarlierFullRecord(t *testing.T) {
++	s := idlePublicationSession(t)
++	key := StorySensorKey{0xd7f68da0, 1, 30}
++	state := SquadSensorState{Generation: resourcePointer(uint32(1)), DesiredMemberCounts: resourcePointer([]int16{1, 2})}
++	full, err := state.record(false)
++	if err != nil {
++		t.Fatal(err)
++	}
++	makeMessage := func(record initialSensorRecord) outboundMessage {
++		t.Helper()
++		body, err := marshalSensorUpdates(map[StorySensorKey]initialSensorRecord{key: record})
++		if err != nil {
++			t.Fatal(err)
++		}
++		return selectedAccountResponseBatch([]SelectedAccountResponse{s.restorationWire().sensorResponse(s.serviceToken, body)})[0]
++	}
++	messages := []outboundMessage{makeMessage(full), makeMessage(initialSensorRecord{[]byte{0x80}, 2})}
++	snapshot := captureSensorPublicationSnapshot(messages, s.serviceToken, 0, map[StorySensorKey]bool{key: true})
++	if snapshot == nil || snapshot.Records[key].Bits != 2 || sensorPublicationAuthorityMatches(snapshot.Records[key], state) {
++		t.Fatal("later empty/reset authority borrowed an earlier full generation/vector")
++	}
++}
+--- /dev/null
++++ b/v2/internal/bap/testdata/public-monitor-ambushes.json
+@@ -0,0 +1,1202 @@
++{
++  "format_version": 1,
++  "source_capture": {
++    "path": "captures/ps3/traffic/20260616-161919/decrypted/decrypted_bap.jsonl",
++    "sha256": "f2c98a8cb8e38ae4b87e1236e587d40cf514a71d3223fce2994ede1d78e52099",
++    "original_pcap_sha256": "af2d3ff7d2a8e270e32fc8806651f2c8b3e8d2ddadaee3a9fc954a24318f9ba3",
++    "note": "Export-only Go decoder reads raw rows without conn_index (legacy diagnostic field0 is not a role). Original source body/frame hashes and separately joined connection3 timeline establish the auxiliary context."
++  },
++  "source_object": {
++    "tag": "80cc2fbf",
++    "registry": "d7f68da0",
++    "sha256": "0fc989ec3ecda502ba619acec4e41e7774183991f82efd0dc3d2763633ee0da7"
++  },
++  "bindings": [
++    {
++      "name": "amb_ambush_comms01",
++      "catalog": "patrol_world",
++      "registry": "d7f68da0",
++      "map_bubble": 7,
++      "state_index": 0,
++      "source_scene": "ae426d94",
++      "runtime_scene": "15adf7d2",
++      "current_slice": 56,
++      "squad": "d7f68da0:1:30",
++      "objective": "d7f68da0:3:31",
++      "monitor": "d7f68da0:28:63",
++      "timer": "d7f68da0:17:62",
++      "source_definition": "80ccab05",
++      "definition_sha256": "9fc666f31fe0dbbff02a59ed2a9dc820575cb06690993f778deb155f471b587f",
++      "member_hashes": [
++        "74bdfeeb",
++        "b6085328"
++      ],
++      "monitor_config": "80ccaa75",
++      "timer_config": "80cca994",
++      "volume": {
++        "name": "amb_ambush_comms01._trigger_volume",
++        "key": "d7f68da0:58:188",
++        "map_bubble": 7,
++        "offset": 6080,
++        "minimum": [
++          -39.68116760253906,
++          -708.4511108398438,
++          -1.484142780303955
++        ],
++        "maximum": [
++          9.093414306640625,
++          -653.4392700195312,
++          7.515860557556152
++        ],
++        "vertices": [
++          [
++            -39.68116760253906,
++            -705.845703125,
++            -1.4841408729553223
++          ],
++          [
++            6.97776985168457,
++            -708.4511108398438,
++            -1.484141230583191
++          ],
++          [
++            9.093414306640625,
++            -653.9978637695312,
++            -1.4841396808624268
++          ],
++          [
++            -27.203781127929688,
++            -653.4392700195312,
++            -1.4841423034667969
++          ],
++          [
++            -27.742115020751953,
++            -674.4797973632812,
++            -1.484142780303955
++          ],
++          [
++            -37.70161819458008,
++            -674.3715209960938,
++            -1.484140396118164
++          ]
++        ],
++        "transform": {
++          "quaternion": [
++            0.0,
++            0.0,
++            0.0,
++            1.0
++          ],
++          "position": [
++            0.0,
++            0.0,
++            0.0
++          ],
++          "scale": 1.0
++        }
++      },
++      "requested_increment": [
++        1,
++        2
++      ],
++      "limits": "Counts come from four original demand changes, not candidate-array lengths. Volume/source reference establishes identity, not a recovered original server callback."
++    },
++    {
++      "name": "amb_ambush_cablehive01",
++      "catalog": "patrol_world",
++      "registry": "d7f68da0",
++      "map_bubble": 7,
++      "state_index": 0,
++      "source_scene": "ae426d94",
++      "runtime_scene": "15adf7d2",
++      "current_slice": 56,
++      "squad": "d7f68da0:1:46",
++      "objective": "d7f68da0:3:47",
++      "monitor": "d7f68da0:28:61",
++      "timer": "d7f68da0:17:60",
++      "source_definition": "80ccab0e",
++      "definition_sha256": "4e6fa6ad76593a60811391546329a6a67634e143b91e028d23d36aaa1533d515",
++      "member_hashes": [
++        "a9226ab6",
++        "c023e2d2"
++      ],
++      "monitor_config": "80ccaa74",
++      "timer_config": "80cca993",
++      "volume": {
++        "name": "amb_ambush_cablehive01._trigger_volume",
++        "key": "d7f68da0:58:141",
++        "map_bubble": 7,
++        "offset": 4880,
++        "minimum": [
++          -57.7412109375,
++          -751.0997924804688,
++          -9.682971000671387
++        ],
++        "maximum": [
++          -8.904876708984375,
++          -701.2246704101562,
++          1.3170318603515625
++        ],
++        "vertices": [
++          [
++            -57.7412109375,
++            -748.494384765625,
++            -9.682969093322754
++          ],
++          [
++            -11.082262992858887,
++            -751.0997924804688,
++            -9.68297004699707
++          ],
++          [
++            -8.904876708984375,
++            -701.7832641601562,
++            -9.682968139648438
++          ],
++          [
++            -45.20206832885742,
++            -701.2246704101562,
++            -9.68297004699707
++          ],
++          [
++            -45.607784271240234,
++            -713.6477661132812,
++            -9.682971000671387
++          ],
++          [
++            -55.56728744506836,
++            -713.5394897460938,
++            -9.682968139648438
++          ]
++        ],
++        "transform": {
++          "quaternion": [
++            0.0,
++            0.0,
++            0.0,
++            1.0
++          ],
++          "position": [
++            0.0,
++            0.0,
++            0.0
++          ],
++          "scale": 1.0
++        }
++      },
++      "requested_increment": [
++        1,
++        2
++      ],
++      "limits": "Counts come from four original demand changes, not candidate-array lengths. Volume/source reference establishes identity, not a recovered original server callback."
++    }
++  ],
++  "activation_brackets": [
++    {
++      "monitor": "d7f68da0:28:63",
++      "input": 2407,
++      "output": 2410,
++      "counts": [
++        1,
++        2
++      ],
++      "original_input": {
++        "frame": 2407,
++        "context": 93,
++        "original_payload_sha256": "b048c9f1e16da86a21d2d5fc5c475911a803fd0271703b7ae7bc6f27cc0fd1d3",
++        "body_hex": "003afed1b407600ffc0000000c0000000000000008",
++        "monitor_state": {
++          "AnyMatched": true,
++          "AllMatched": true,
++          "MatchedCount": 1,
++          "Unknown08": 0
++        },
++        "record": {
++          "schema_fields": {
++            "0": {
++              "value": 1
++            },
++            "1": {
++              "value": 1
++            },
++            "2": {
++              "value": 2147483649
++            },
++            "3": {
++              "value": 2147483648
++            }
++          },
++          "native_fields": {
++            "0": 1,
++            "1": 1,
++            "2": 2147483649,
++            "3": 2147483648
++          },
++          "sensor": {
++            "key": 3623259552,
++            "variant": 28,
++            "index": 63
++          },
++          "state": 0,
++          "enabled": false,
++          "counter": 0,
++          "words": [
++            0,
++            0
++          ],
++          "values": null,
++          "sequence": 1
++        },
++        "typed_valid": true
++      }
++    },
++    {
++      "monitor": "d7f68da0:28:63",
++      "input": 3082,
++      "output": 3084,
++      "counts": [
++        1,
++        2
++      ],
++      "original_input": {
++        "frame": 3082,
++        "context": 215,
++        "original_payload_sha256": "9d566c54b3ba9dd19e1938d5a0c0f49a85280fb2d183afa94aba16c378e8d1b7",
++        "body_hex": "003afed1b407600ffc0000000c0000000000000018",
++        "monitor_state": {
++          "AnyMatched": true,
++          "AllMatched": true,
++          "MatchedCount": 1,
++          "Unknown08": 0
++        },
++        "record": {
++          "schema_fields": {
++            "0": {
++              "value": 1
++            },
++            "1": {
++              "value": 1
++            },
++            "2": {
++              "value": 2147483649
++            },
++            "3": {
++              "value": 2147483648
++            }
++          },
++          "native_fields": {
++            "0": 1,
++            "1": 1,
++            "2": 2147483649,
++            "3": 2147483648
++          },
++          "sensor": {
++            "key": 3623259552,
++            "variant": 28,
++            "index": 63
++          },
++          "state": 0,
++          "enabled": false,
++          "counter": 0,
++          "words": [
++            0,
++            0
++          ],
++          "values": null,
++          "sequence": 3
++        },
++        "typed_valid": true
++      }
++    },
++    {
++      "monitor": "d7f68da0:28:61",
++      "input": 3234,
++      "output": 3237,
++      "counts": [
++        1,
++        2
++      ],
++      "original_input": {
++        "frame": 3234,
++        "context": 257,
++        "original_payload_sha256": "c60a1dceb4d1bb6a27788c7addb1b50943c6b795f04e0d3235e20ba2a2197a58",
++        "body_hex": "003afed1b407600f7c0000000c0000000000000008",
++        "monitor_state": {
++          "AnyMatched": true,
++          "AllMatched": true,
++          "MatchedCount": 1,
++          "Unknown08": 0
++        },
++        "record": {
++          "schema_fields": {
++            "0": {
++              "value": 1
++            },
++            "1": {
++              "value": 1
++            },
++            "2": {
++              "value": 2147483649
++            },
++            "3": {
++              "value": 2147483648
++            }
++          },
++          "native_fields": {
++            "0": 1,
++            "1": 1,
++            "2": 2147483649,
++            "3": 2147483648
++          },
++          "sensor": {
++            "key": 3623259552,
++            "variant": 28,
++            "index": 61
++          },
++          "state": 0,
++          "enabled": false,
++          "counter": 0,
++          "words": [
++            0,
++            0
++          ],
++          "values": null,
++          "sequence": 1
++        },
++        "typed_valid": true
++      }
++    },
++    {
++      "monitor": "d7f68da0:28:63",
++      "input": 3402,
++      "output": 3408,
++      "counts": [
++        2,
++        4
++      ],
++      "original_input": {
++        "frame": 3402,
++        "context": 296,
++        "original_payload_sha256": "fe094578d0dc28d706e39ff8fbdba0cbc2c0f98480e44de4d1f36a290f52dd93",
++        "body_hex": "003afed1b407600ffc0000000c0000000000000038",
++        "monitor_state": {
++          "AnyMatched": true,
++          "AllMatched": true,
++          "MatchedCount": 1,
++          "Unknown08": 0
++        },
++        "record": {
++          "schema_fields": {
++            "0": {
++              "value": 1
++            },
++            "1": {
++              "value": 1
++            },
++            "2": {
++              "value": 2147483649
++            },
++            "3": {
++              "value": 2147483648
++            }
++          },
++          "native_fields": {
++            "0": 1,
++            "1": 1,
++            "2": 2147483649,
++            "3": 2147483648
++          },
++          "sensor": {
++            "key": 3623259552,
++            "variant": 28,
++            "index": 63
++          },
++          "state": 0,
++          "enabled": false,
++          "counter": 0,
++          "words": [
++            0,
++            0
++          ],
++          "values": null,
++          "sequence": 7
++        },
++        "typed_valid": true
++      }
++    }
++  ],
++  "suppressed_reentry": {
++    "input": {
++      "frame": 3120,
++      "context": 228,
++      "original_payload_sha256": "8871d205c1eb588a4e09244c100b6aa69085bf32c3145b606d9f9771cbda4909",
++      "body_hex": "003afed1b407600ffc0000000c000000000000002f5fda3680ec021780000001800000000000000100",
++      "monitor_state": {
++        "AnyMatched": true,
++        "AllMatched": true,
++        "MatchedCount": 1,
++        "Unknown08": 0
++      },
++      "record": {
++        "schema_fields": {
++          "0": {
++            "value": 1
++          },
++          "1": {
++            "value": 1
++          },
++          "2": {
++            "value": 2147483649
++          },
++          "3": {
++            "value": 2147483648
++          }
++        },
++        "native_fields": {
++          "0": 1,
++          "1": 1,
++          "2": 2147483649,
++          "3": 2147483648
++        },
++        "sensor": {
++          "key": 3623259552,
++          "variant": 28,
++          "index": 63
++        },
++        "state": 0,
++        "enabled": false,
++        "counter": 0,
++        "words": [
++          0,
++          0
++        ],
++        "values": null,
++        "sequence": 5
++      },
++      "typed_valid": true
++    },
++    "no_new_demand_before": 3408,
++    "retained_target": [
++      1,
++      2
++    ],
++    "retained_consumed": [
++      0,
++      0
++    ]
++  },
++  "consumed_before_refill": {
++    "frame": 3213,
++    "context": 253,
++    "original_payload_sha256": "6f53e83759298cc6ea3c7cfdd14ee8ea7ff2c68ea2f95f979be69c6cfb6b31b5",
++    "body_hex": "003d55e2dc43600030000000f02393b8b9296607c4650f6000005972c78908400001010d9168100000000779af6400863bc1267b6bc007fffffff0000000febfb46d002801e87f95ca00000006000000080000003fd7f68da009003fa70400000000000000000000000000000380",
++    "record": {
++      "schema_fields": {
++        "10": {
++          "children": {
++            "0": {
++              "value": 2
++            },
++            "1": {
++              "children": {
++                "0": {
++                  "value": 2147483649
++                },
++                "1": {
++                  "value": 2147483650
++                }
++              }
++            }
++          }
++        },
++        "4": {
++          "value": 127
++        },
++        "6": {
++          "value": 1
++        },
++        "7": {
++          "value": 2
++        },
++        "8": {
++          "value": 1
++        },
++        "9": {
++          "value": 1
++        }
++      },
++      "native_fields": {
++        "4": 127,
++        "6": 1,
++        "7": 2,
++        "8": 1,
++        "9": 1
++      },
++      "sensor": {
++        "key": 3623259552,
++        "variant": 1,
++        "index": 30
++      },
++      "state": 0,
++      "enabled": false,
++      "counter": 0,
++      "words": [
++        0,
++        0
++      ],
++      "values": null,
++      "sequence": 31
++    },
++    "squad_state": {
++      "Generation": null,
++      "ReferenceMatchedMemberCount": null,
++      "AlertState": 1,
++      "ConsumedByTemplate": [
++        1,
++        2
++      ]
++    },
++    "typed_valid": true
++  },
++  "original_demand_changes": [
++    {
++      "frame": 2072,
++      "key": "d7f68da0:1:46",
++      "prior": {
++        "generation": 0,
++        "counts": null
++      },
++      "current": {
++        "generation": 0,
++        "counts": [
++          0,
++          0
++        ]
++      },
++      "generation_present": true,
++      "seed_present": true,
++      "seed": 0
++    },
++    {
++      "frame": 2072,
++      "key": "d7f68da0:1:30",
++      "prior": {
++        "generation": 0,
++        "counts": null
++      },
++      "current": {
++        "generation": 0,
++        "counts": [
++          0,
++          0
++        ]
++      },
++      "generation_present": true,
++      "seed_present": true,
++      "seed": 0
++    },
++    {
++      "frame": 2410,
++      "key": "d7f68da0:1:30",
++      "prior": {
++        "generation": 0,
++        "counts": [
++          0,
++          0
++        ]
++      },
++      "current": {
++        "generation": 0,
++        "counts": [
++          1,
++          2
++        ]
++      },
++      "generation_present": false,
++      "seed_present": true,
++      "seed": 1956919
++    },
++    {
++      "frame": 2743,
++      "key": "d7f68da0:1:30",
++      "prior": {
++        "generation": 0,
++        "counts": [
++          1,
++          2
++        ]
++      },
++      "current": {
++        "generation": 1,
++        "counts": [
++          0,
++          0
++        ]
++      },
++      "generation_present": true,
++      "seed_present": true,
++      "seed": 1957335
++    },
++    {
++      "frame": 3084,
++      "key": "d7f68da0:1:30",
++      "prior": {
++        "generation": 1,
++        "counts": [
++          0,
++          0
++        ]
++      },
++      "current": {
++        "generation": 1,
++        "counts": [
++          1,
++          2
++        ]
++      },
++      "generation_present": false,
++      "seed_present": true,
++      "seed": 1957875
++    },
++    {
++      "frame": 3237,
++      "key": "d7f68da0:1:46",
++      "prior": {
++        "generation": 0,
++        "counts": [
++          0,
++          0
++        ]
++      },
++      "current": {
++        "generation": 0,
++        "counts": [
++          1,
++          2
++        ]
++      },
++      "generation_present": false,
++      "seed_present": true,
++      "seed": 3001464
++    },
++    {
++      "frame": 3408,
++      "key": "d7f68da0:1:30",
++      "prior": {
++        "generation": 1,
++        "counts": [
++          1,
++          2
++        ]
++      },
++      "current": {
++        "generation": 1,
++        "counts": [
++          2,
++          4
++        ]
++      },
++      "generation_present": false,
++      "seed_present": true,
++      "seed": 1958370
++    },
++    {
++      "frame": 3425,
++      "key": "d7f68da0:1:46",
++      "prior": {
++        "generation": 0,
++        "counts": [
++          1,
++          2
++        ]
++      },
++      "current": {
++        "generation": 1,
++        "counts": [
++          0,
++          0
++        ]
++      },
++      "generation_present": true,
++      "seed_present": true,
++      "seed": 3001804
++    }
++  ],
++  "population_semantics": {
++    "consumed": "Depleted spawn quota, including unsuccessful spawns and retired actors; not kills.",
++    "field3": "Reference-matched actor count, not total living population.",
++    "repeated_quota": "One demonstrated same-generation refill adds [1,2] after [1,2] consumed. This does not establish an original global budget or unlimited cumulative target.",
++    "first_generation": "Local first allocation must use existing world generation/seed machinery; original sparse generation0 is a capture fact, not a required implementation constant."
++  },
++  "timer_limits": {
++    "original_changes": [
++      {
++        "authority_present": true,
++        "bits": 228,
++        "frame": 2072,
++        "payload_hex": "c00000001ffffffff0000000100000001000000007f000000800000000",
++        "payload_sha256": "a85f4d3bd5c3232122d713bfeb523c99525d13f83f221fd52a08e5170a3cf7ea",
++        "reset": true,
++        "sensor": {
++          "key": 3623259552,
++          "variant": 17,
++          "index": 60
++        },
++        "timer": {
++          "Running": false,
++          "MinElapsedTicks": -2147483648,
++          "MaxElapsedTicks": 2147483647,
++          "ElapsedTicks": 0,
++          "RemainingTicks": 0,
++          "SampleTick": 0,
++          "Rate": 1,
++          "Unknown1C": false,
++          "Unknown20": 0
++        }
++      },
++      {
++        "authority_present": true,
++        "authority_unknown08": 0,
++        "bits": 191,
++        "filter": {
++          "Registry": 2166136261,
++          "Family": -1,
++          "Index": -1
++        },
++        "frame": 2072,
++        "interpretation_basis": "Existing PlayerMonitorState serializer and independently recovered native808006eb contract; raw original bytes preserved",
++        "payload_hex": "e0472771403fffc000000059000000010000000000000000",
++        "payload_sha256": "ceb3ebc125d0797daeb1c6ded8a843f295043b76ec8df502ec5499fe5aa2f7ec",
++        "reset": true,
++        "sensor": {
++          "key": 3623259552,
++          "variant": 28,
++          "index": 61
++        }
++      },
++      {
++        "authority_present": true,
++        "bits": 228,
++        "frame": 2072,
++        "payload_hex": "c00000001ffffffff0000000100000001000000007f000000800000000",
++        "payload_sha256": "a85f4d3bd5c3232122d713bfeb523c99525d13f83f221fd52a08e5170a3cf7ea",
++        "reset": true,
++        "sensor": {
++          "key": 3623259552,
++          "variant": 17,
++          "index": 62
++        },
++        "timer": {
++          "Running": false,
++          "MinElapsedTicks": -2147483648,
++          "MaxElapsedTicks": 2147483647,
++          "ElapsedTicks": 0,
++          "RemainingTicks": 0,
++          "SampleTick": 0,
++          "Rate": 1,
++          "Unknown1C": false,
++          "Unknown20": 0
++        }
++      },
++      {
++        "authority_present": true,
++        "authority_unknown08": 0,
++        "bits": 191,
++        "filter": {
++          "Registry": 2166136261,
++          "Family": -1,
++          "Index": -1
++        },
++        "frame": 2072,
++        "interpretation_basis": "Existing PlayerMonitorState serializer and independently recovered native808006eb contract; raw original bytes preserved",
++        "payload_hex": "e0472771403fffc000000059000000010000000000000000",
++        "payload_sha256": "ceb3ebc125d0797daeb1c6ded8a843f295043b76ec8df502ec5499fe5aa2f7ec",
++        "reset": true,
++        "sensor": {
++          "key": 3623259552,
++          "variant": 28,
++          "index": 63
++        }
++      },
++      {
++        "authority_present": true,
++        "bits": 228,
++        "frame": 2410,
++        "payload_hex": "f00000001000002590000000100000259000004207f000000800000000",
++        "payload_sha256": "f6923418cfc88e5f5c09563ecc50f0da39c92f5e0512175935e85474e2a9094a",
++        "reset": true,
++        "sensor": {
++          "key": 3623259552,
++          "variant": 17,
++          "index": 62
++        },
++        "timer": {
++          "Running": true,
++          "MinElapsedTicks": 0,
++          "MaxElapsedTicks": 300,
++          "ElapsedTicks": 0,
++          "RemainingTicks": 300,
++          "SampleTick": 528,
++          "Rate": 1,
++          "Unknown1C": false,
++          "Unknown20": 0
++        }
++      },
++      {
++        "authority_present": true,
++        "bits": 228,
++        "frame": 2431,
++        "payload_hex": "d00000001000002590000000100000259000004707f000000800000000",
++        "payload_sha256": "b1765442d722c7594467512e97252c0759daae09d49b3cdbce500bf39cb0fe84",
++        "reset": true,
++        "sensor": {
++          "key": 3623259552,
++          "variant": 17,
++          "index": 62
++        },
++        "timer": {
++          "Running": false,
++          "MinElapsedTicks": 0,
++          "MaxElapsedTicks": 300,
++          "ElapsedTicks": 0,
++          "RemainingTicks": 300,
++          "SampleTick": 568,
++          "Rate": 1,
++          "Unknown1C": false,
++          "Unknown20": 0
++        }
++      },
++      {
++        "authority_present": true,
++        "bits": 228,
++        "frame": 3084,
++        "payload_hex": "f0000000100000259000000010000025900000b987f000000800000000",
++        "payload_sha256": "b4ebd5c9ecf61e6142afa1e0f89d7021fa5e196df5815eaab3e80c03553052ba",
++        "reset": true,
++        "sensor": {
++          "key": 3623259552,
++          "variant": 17,
++          "index": 62
++        },
++        "timer": {
++          "Running": true,
++          "MinElapsedTicks": 0,
++          "MaxElapsedTicks": 300,
++          "ElapsedTicks": 0,
++          "RemainingTicks": 300,
++          "SampleTick": 1484,
++          "Rate": 1,
++          "Unknown1C": false,
++          "Unknown20": 0
++        }
++      },
++      {
++        "authority_present": true,
++        "bits": 228,
++        "frame": 3158,
++        "payload_hex": "d0000000100000259000000010000025900000c4c7f000000800000000",
++        "payload_sha256": "8b3fc892109f9fd84166f1824f64b16c455b8edd780f39446ac3296171ccf20c",
++        "reset": true,
++        "sensor": {
++          "key": 3623259552,
++          "variant": 17,
++          "index": 62
++        },
++        "timer": {
++          "Running": false,
++          "MinElapsedTicks": 0,
++          "MaxElapsedTicks": 300,
++          "ElapsedTicks": 0,
++          "RemainingTicks": 300,
++          "SampleTick": 1574,
++          "Rate": 1,
++          "Unknown1C": false,
++          "Unknown20": 0
++        }
++      },
++      {
++        "authority_present": true,
++        "bits": 228,
++        "frame": 3237,
++        "payload_hex": "f0000000100000259000000010000025900000d027f000000800000000",
++        "payload_sha256": "8d8a52e0afd05b62fa3537dfd5f4c729c9044e743d037224d6231bdbcaf6680b",
++        "reset": true,
++        "sensor": {
++          "key": 3623259552,
++          "variant": 17,
++          "index": 60
++        },
++        "timer": {
++          "Running": true,
++          "MinElapsedTicks": 0,
++          "MaxElapsedTicks": 300,
++          "ElapsedTicks": 0,
++          "RemainingTicks": 300,
++          "SampleTick": 1665,
++          "Rate": 1,
++          "Unknown1C": false,
++          "Unknown20": 0
++        }
++      },
++      {
++        "authority_present": true,
++        "bits": 228,
++        "frame": 3408,
++        "payload_hex": "f0000000100000259000000010000025900000f767f000000800000000",
++        "payload_sha256": "88b93854a82ee891a1d46b5d73f28c12c2731a4393359081f292a7cf98915696",
++        "reset": true,
++        "sensor": {
++          "key": 3623259552,
++          "variant": 17,
++          "index": 62
++        },
++        "timer": {
++          "Running": true,
++          "MinElapsedTicks": 0,
++          "MaxElapsedTicks": 300,
++          "ElapsedTicks": 0,
++          "RemainingTicks": 300,
++          "SampleTick": 1979,
++          "Rate": 1,
++          "Unknown1C": false,
++          "Unknown20": 0
++        }
++      },
++      {
++        "authority_present": true,
++        "bits": 228,
++        "frame": 3433,
++        "payload_hex": "d0000000100000259000000010000025900000fc67f000000800000000",
++        "payload_sha256": "86c4a5ce2b4914117bb2d6905f4b9e17536b76fd5e82f84b095e2c52d26bc75f",
++        "reset": true,
++        "sensor": {
++          "key": 3623259552,
++          "variant": 17,
++          "index": 62
++        },
++        "timer": {
++          "Running": false,
++          "MinElapsedTicks": 0,
++          "MaxElapsedTicks": 300,
++          "ElapsedTicks": 0,
++          "RemainingTicks": 300,
++          "SampleTick": 2019,
++          "Rate": 1,
++          "Unknown1C": false,
++          "Unknown20": 0
++        }
++      }
++    ],
++    "stop_brackets": [
++      {
++        "alert_frame": 2420,
++        "alert_state": 2,
++        "stop_frame": 2431,
++        "start_sample": 528,
++        "stop_sample": 568
++      },
++      {
++        "alert_frame": 3156,
++        "alert_state": 3,
++        "stop_frame": 3158,
++        "start_sample": 1484,
++        "stop_sample": 1574
++      },
++      {
++        "alert_frame": 3430,
++        "alert_state": 2,
++        "stop_frame": 3433,
++        "start_sample": 1979,
++        "stop_sample": 2019
++      }
++    ],
++    "counterexamples": [
++      "Second comms exit3103 and re-entry3120 precede stop3158.",
++      "Cable exit3345 does not stop its timer: full refresh3631 retains Running/sample1665."
++    ],
++    "interpretation": "Stop correlates with alert changes, but its original producer is unresolved. Neither 300-tick expiry nor exit is a proven spawn/cooldown callback. No F17 action proposed."
++  },
++  "runtime_source_join": {
++    "format_version": 1,
++    "runtime": {
++      "catalog": "patrol_world",
++      "scenario": "80cca6a0",
++      "state": {
++        "bubble_hash": "6aa103db",
++        "state_index": 0,
++        "public": true,
++        "state_hash": "15adf7d2",
++        "entry_tag": "80ccb16a"
++      },
++      "entry": {
++        "name": "cosmo",
++        "scenario_hash": "19971ce8",
++        "map_bubble": 7,
++        "resource_list": "80cca815"
++      },
++      "object_groups": [
++        [
++          "80cd0385",
++          "80cd0ce0"
++        ],
++        [
++          "80ccbf5a",
++          "80ccaeca",
++          "80ccaecb",
++          "80ccaecc",
++          "80ccbad6",
++          "80ccbb48"
++        ],
++        []
++      ]
++    },
++    "original": {
++      "catalog": "restoration",
++      "scenario": "80cb802b",
++      "scene": "ae426d94"
++    },
++    "original_object": {
++      "tag": "80cc2fbf",
++      "sha256": "0fc989ec3ecda502ba619acec4e41e7774183991f82efd0dc3d2763633ee0da7"
++    },
++    "runtime_object": {
++      "tag": "80ccaeca",
++      "sha256": "5d5d97670d14803b7b7a76a0c86388fd329cf2bf38e291a6503d1715d5d24834"
++    },
++    "monitors": [
++      {
++        "key": "d7f68da0",
++        "variant": 28,
++        "index": 63,
++        "config_tag": "80ccaa75",
++        "descriptor_offset": 352,
++        "component_class": "808006d5",
++        "map_bubble": 7,
++        "sense_schema": "808005c3",
++        "auth_schema": "808006eb",
++        "sha256": "b576c60085227d7cfdaa7feba25a32e911d6115b3b80af8a59b7543882006a15",
++        "volume": "d7f68da0:58:188",
++        "source_reference_offset": 420
++      },
++      {
++        "key": "d7f68da0",
++        "variant": 28,
++        "index": 61,
++        "config_tag": "80ccaa74",
++        "descriptor_offset": 352,
++        "component_class": "808006d5",
++        "map_bubble": 7,
++        "sense_schema": "808005c3",
++        "auth_schema": "808006eb",
++        "sha256": "b8449b54d3052d51333c9b0792c92a662dd2e4ce75f31814ea0e80b8c2f68c81",
++        "volume": "d7f68da0:58:141",
++        "source_reference_offset": 420
++      }
++    ],
++    "volume_indirection": [
++      {
++        "tag": "80cca835",
++        "sha256": "ba9f3f5b63d424a3fe7de94ea48c8091e57e111de3cc7d39d8f3293cd87582b8",
++        "target": "80ccaa4d"
++      }
++    ],
++    "volume_container": {
++      "tag": "80ccaa4d",
++      "sha256": "7580f0901d4672d5040e25131fde5620562afe8f63193e6f3149de57e4e12da4"
++    },
++    "runtime_bindings": [
++      {
++        "placed_tag": "80cca851",
++        "key": "d7f68da0",
++        "variant": 1,
++        "index": 30,
++        "config_tag": "80ccab31",
++        "descriptor_offset": 996,
++        "component_class": "808007bc",
++        "map_bubble": 7,
++        "sense_schema": "80800357",
++        "auth_schema": "8080071e"
++      },
++      {
++        "placed_tag": "80cca852",
++        "key": "d7f68da0",
++        "variant": 3,
++        "index": 31,
++        "config_tag": "80ccaa5d",
++        "descriptor_offset": 1172,
++        "component_class": "80800560",
++        "map_bubble": 7,
++        "sense_schema": "80800830",
++        "auth_schema": "808004fa"
++      },
++      {
++        "placed_tag": "80cca861",
++        "key": "d7f68da0",
++        "variant": 1,
++        "index": 46,
++        "config_tag": "80ccab3d",
++        "descriptor_offset": 996,
++        "component_class": "808007bc",
++        "map_bubble": 7,
++        "sense_schema": "80800357",
++        "auth_schema": "8080071e"
++      },
++      {
++        "placed_tag": "80cca862",
++        "key": "d7f68da0",
++        "variant": 3,
++        "index": 47,
++        "config_tag": "80ccaa6c",
++        "descriptor_offset": 1116,
++        "component_class": "80800560",
++        "map_bubble": 7,
++        "sense_schema": "80800830",
++        "auth_schema": "808004fa"
++      },
++      {
++        "placed_tag": "80cca86f",
++        "key": "d7f68da0",
++        "variant": 28,
++        "index": 61,
++        "config_tag": "80ccaa74",
++        "descriptor_offset": 352,
++        "component_class": "808006d5",
++        "map_bubble": 7,
++        "sense_schema": "808005c3",
++        "auth_schema": "808006eb"
++      },
++      {
++        "placed_tag": "80cca870",
++        "key": "d7f68da0",
++        "variant": 28,
++        "index": 63,
++        "config_tag": "80ccaa75",
++        "descriptor_offset": 352,
++        "component_class": "808006d5",
++        "map_bubble": 7,
++        "sense_schema": "808005c3",
++        "auth_schema": "808006eb"
++      }
++    ],
++    "binding_integrity": {
++      "tags": 5,
++      "blocks": 2,
++      "issues": []
++    },
++    "new_extraction": [
++      {
++        "requested": [
++          "80cca822",
++          "80cca823",
++          "80cca824"
++        ],
++        "integrity": {
++          "tags": 3,
++          "blocks": 1,
++          "issues": []
++        }
++      }
++    ],
++    "limits": "Different scenario objects explicitly place the same complete monitor/config/volume resources. These identities establish this narrow cross-scenario binding. They do not transfer another scenario state or recover its server scheduling callback."
++  }
++}

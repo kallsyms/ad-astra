@@ -1,0 +1,996 @@
+{
+  "checks": [
+    {
+      "basis": "Installed exact content join and qualified tower interaction producer; video supports console context, not exact onset",
+      "id": "tower-content-at-owned-input",
+      "passed": true
+    },
+    {
+      "basis": "Original captured F5 and squad release co-publication; all three announcements share random audio",
+      "id": "wave2-controller-release",
+      "passed": true
+    },
+    {
+      "basis": "Original captured F5 and squad release co-publication; no fitted timer",
+      "id": "wave3-controller-release",
+      "passed": true
+    },
+    {
+      "basis": "Installed exact content join and qualified owned wake producer; full-video console observation",
+      "id": "wake-content-at-owned-input",
+      "passed": true
+    },
+    {
+      "basis": "Independent original retail presentation regression; mask3 allows bits1+2, not numeric Wwise state3",
+      "id": "wake-music-allowed-mask3",
+      "passed": true
+    },
+    {
+      "basis": "Tower and wake have distinct installed lines and observed mission contexts",
+      "id": "no-wake-content-at-tower",
+      "passed": true
+    },
+    {
+      "basis": "Independent wake producer contract; authored media offsets cannot replace owned event",
+      "id": "no-wake-music-at-prewake-restore",
+      "passed": true
+    },
+    {
+      "basis": "Synthetic admitted event exercises real mission runtime; not native gameplay parity",
+      "id": "gameplay/tower-owned",
+      "passed": true
+    },
+    {
+      "basis": "Synthetic admitted event exercises real mission runtime; not native gameplay parity",
+      "id": "gameplay/wave1-quota",
+      "passed": true
+    },
+    {
+      "basis": "Synthetic admitted event exercises real mission runtime; not native gameplay parity",
+      "id": "gameplay/wave2-b-quota",
+      "passed": true
+    },
+    {
+      "basis": "Synthetic admitted event exercises real mission runtime; not native gameplay parity",
+      "id": "gameplay/wave3-b-quota",
+      "passed": true
+    },
+    {
+      "basis": "Synthetic admitted event exercises real mission runtime; not native gameplay parity",
+      "id": "gameplay/gate-owned",
+      "passed": true
+    },
+    {
+      "basis": "Synthetic admitted event exercises real mission runtime; not native gameplay parity",
+      "id": "gameplay/wake-before-combat",
+      "passed": true
+    },
+    {
+      "basis": "Synthetic admitted event exercises real mission runtime; not native gameplay parity",
+      "id": "gameplay/wake-before-ascent",
+      "passed": true
+    },
+    {
+      "basis": "Synthetic admitted event exercises real mission runtime; not native gameplay parity",
+      "id": "gameplay/ascent-owned",
+      "passed": true
+    },
+    {
+      "basis": "Synthetic admitted event exercises real mission runtime; not native gameplay parity",
+      "id": "gameplay/wake-owned",
+      "passed": true
+    },
+    {
+      "basis": "Synthetic admitted event exercises real mission runtime; not native gameplay parity",
+      "id": "gameplay/claim-before-retirement",
+      "passed": true
+    },
+    {
+      "basis": "Synthetic admitted event exercises real mission runtime; not native gameplay parity",
+      "id": "gameplay/primus-retired",
+      "passed": true
+    },
+    {
+      "basis": "Synthetic admitted event exercises real mission runtime; not native gameplay parity",
+      "id": "gameplay/claim-owned",
+      "passed": true
+    },
+    {
+      "basis": "Synthetic admitted event exercises real mission runtime; not native gameplay parity",
+      "id": "gameplay/results-deadline",
+      "passed": true
+    },
+    {
+      "basis": "Real durable command capability and duplicate interaction path",
+      "id": "gameplay/once-only-completion",
+      "passed": true
+    }
+  ],
+  "commands": [
+    {
+      "objective": "travel",
+      "step": "ready",
+      "type": "encounter.activate"
+    },
+    {
+      "objective": "rubicon",
+      "step": "ready",
+      "type": "objective.activate"
+    },
+    {
+      "objective": "travel",
+      "step": "enter-barrens",
+      "type": "encounter.activate"
+    },
+    {
+      "objective": "rubicon",
+      "step": "enter-barrens",
+      "type": "objective.activate"
+    },
+    {
+      "objective": "rubicon",
+      "step": "enter-rubicon",
+      "type": "encounter.activate"
+    },
+    {
+      "objective": "rubicon",
+      "step": "enter-rubicon",
+      "type": "objective.activate"
+    },
+    {
+      "objective": "travel",
+      "step": "rubicon-passage",
+      "type": "encounter.activate"
+    },
+    {
+      "objective": "mesa",
+      "step": "rubicon-passage",
+      "type": "objective.activate"
+    },
+    {
+      "objective": "mesa",
+      "step": "enter-mesa",
+      "type": "encounter.activate"
+    },
+    {
+      "objective": "mesa",
+      "step": "enter-mesa",
+      "type": "objective.activate"
+    },
+    {
+      "objective": "tower",
+      "step": "mesa-passage",
+      "type": "encounter.activate"
+    },
+    {
+      "objective": "tower",
+      "step": "mesa-passage",
+      "type": "objective.activate"
+    },
+    {
+      "objective": "presentation/seq_d_o1_s08",
+      "step": "tower-owned",
+      "type": "encounter.activate"
+    },
+    {
+      "objective": "travel",
+      "step": "tower-owned",
+      "type": "encounter.activate"
+    },
+    {
+      "objective": "gatehouse",
+      "step": "tower-owned",
+      "type": "objective.activate"
+    },
+    {
+      "objective": "gatehouse",
+      "step": "enter-gatehouse",
+      "type": "encounter.activate"
+    },
+    {
+      "objective": "gatehouse",
+      "step": "enter-gatehouse",
+      "type": "objective.activate"
+    },
+    {
+      "objective": "wall",
+      "step": "gatehouse-passage",
+      "type": "encounter.activate"
+    },
+    {
+      "objective": "wall",
+      "step": "gatehouse-passage",
+      "type": "objective.activate"
+    },
+    {
+      "objective": "ambush-1",
+      "step": "wall-passage",
+      "type": "encounter.activate"
+    },
+    {
+      "objective": "ambush",
+      "step": "wall-passage",
+      "type": "objective.activate"
+    },
+    {
+      "objective": "strike.retire-cleared",
+      "step": "wave1-quota",
+      "type": "encounter.activate"
+    },
+    {
+      "objective": "ambush-2",
+      "step": "wave1-quota",
+      "type": "encounter.activate"
+    },
+    {
+      "objective": "presentation/seq_wave_announce2",
+      "step": "wave1-quota",
+      "type": "encounter.activate"
+    },
+    {
+      "objective": "ambush",
+      "step": "wave1-quota",
+      "type": "objective.activate"
+    },
+    {
+      "objective": "strike.retire-cleared",
+      "step": "wave2-a-quota",
+      "type": "encounter.activate"
+    },
+    {
+      "objective": "strike.retire-cleared",
+      "step": "wave2-b-quota",
+      "type": "encounter.activate"
+    },
+    {
+      "objective": "ambush-3",
+      "step": "wave2-b-quota",
+      "type": "encounter.activate"
+    },
+    {
+      "objective": "presentation/seq_wave_announce3",
+      "step": "wave2-b-quota",
+      "type": "encounter.activate"
+    },
+    {
+      "objective": "ambush",
+      "step": "wave2-b-quota",
+      "type": "objective.activate"
+    },
+    {
+      "objective": "strike.retire-cleared",
+      "step": "wave3-a-quota",
+      "type": "encounter.activate"
+    },
+    {
+      "objective": "strike.retire-cleared",
+      "step": "wave3-b-quota",
+      "type": "encounter.activate"
+    },
+    {
+      "objective": "gate",
+      "step": "wave3-b-quota",
+      "type": "encounter.activate"
+    },
+    {
+      "objective": "gate",
+      "step": "wave3-b-quota",
+      "type": "objective.activate"
+    },
+    {
+      "objective": "post-gate",
+      "step": "gate-owned",
+      "type": "encounter.activate"
+    },
+    {
+      "objective": "travel",
+      "step": "gate-owned",
+      "type": "encounter.activate"
+    },
+    {
+      "objective": "warbase",
+      "step": "gate-owned",
+      "type": "objective.activate"
+    },
+    {
+      "objective": "warbase",
+      "step": "enter-warbase",
+      "type": "encounter.activate"
+    },
+    {
+      "objective": "warbase",
+      "step": "enter-warbase",
+      "type": "objective.activate"
+    },
+    {
+      "objective": "bridge",
+      "step": "warbase-passage",
+      "type": "encounter.activate"
+    },
+    {
+      "objective": "preboss",
+      "step": "warbase-passage",
+      "type": "encounter.activate"
+    },
+    {
+      "objective": "preboss",
+      "step": "warbase-passage",
+      "type": "objective.activate"
+    },
+    {
+      "objective": "strike.retire-cleared",
+      "step": "preboss-1-quota",
+      "type": "encounter.activate"
+    },
+    {
+      "objective": "strike.retire-cleared",
+      "step": "preboss-2-quota",
+      "type": "encounter.activate"
+    },
+    {
+      "objective": "strike.retire-cleared",
+      "step": "preboss-3-quota",
+      "type": "encounter.activate"
+    },
+    {
+      "objective": "strike.retire-cleared",
+      "step": "preboss-4-quota",
+      "type": "encounter.activate"
+    },
+    {
+      "objective": "strike.retire-cleared",
+      "step": "preboss-5-quota",
+      "type": "encounter.activate"
+    },
+    {
+      "objective": "strike.retire-cleared",
+      "step": "preboss-6-quota",
+      "type": "encounter.activate"
+    },
+    {
+      "objective": "ascend",
+      "step": "preboss-6-quota",
+      "type": "encounter.activate"
+    },
+    {
+      "objective": "ascend",
+      "step": "preboss-6-quota",
+      "type": "objective.activate"
+    },
+    {
+      "objective": "wake",
+      "step": "ascent-owned",
+      "type": "encounter.activate"
+    },
+    {
+      "objective": "wake",
+      "step": "ascent-owned",
+      "type": "objective.activate"
+    },
+    {
+      "objective": "wake",
+      "step": "enter-warbase",
+      "type": "encounter.activate"
+    },
+    {
+      "objective": "wake",
+      "step": "enter-warbase",
+      "type": "objective.activate"
+    },
+    {
+      "objective": "presentation/seq_d_o3_s08",
+      "step": "wake-owned",
+      "type": "encounter.activate"
+    },
+    {
+      "objective": "primus",
+      "step": "wake-owned",
+      "type": "encounter.activate"
+    },
+    {
+      "objective": "primus",
+      "step": "wake-owned",
+      "type": "objective.activate"
+    },
+    {
+      "objective": "boss-wave-a",
+      "step": "primus-wave-a",
+      "type": "encounter.activate"
+    },
+    {
+      "objective": "boss-wave-b",
+      "step": "primus-wave-b",
+      "type": "encounter.activate"
+    },
+    {
+      "objective": "claim",
+      "step": "primus-retired",
+      "type": "encounter.activate"
+    },
+    {
+      "objective": "claim",
+      "step": "primus-retired",
+      "type": "objective.activate"
+    },
+    {
+      "objective": "finished",
+      "step": "claim-owned",
+      "type": "encounter.activate"
+    },
+    {
+      "objective": "gardens-spire",
+      "step": "claim-owned",
+      "type": "activity.complete"
+    },
+    {
+      "objective": "gardens-spire",
+      "step": "results-deadline",
+      "type": "activity.results"
+    }
+  ],
+  "limits": [
+    "Synthetic admitted events, not packet replay outside Iron Line",
+    "No client physics, scene admission, serving writer, waveform synthesis, or audible playback",
+    "Full main script path, not every branch/reentry/checkpoint or quest inventory acceptance",
+    "Driver time is step order, not retail/video time"
+  ],
+  "presentation_emissions": [
+    {
+      "arguments": null,
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "context_source": {
+        "Registry": 2166136261,
+        "Family": -1,
+        "Index": -1
+      },
+      "controller_key": "3d68033c:5:11",
+      "controller_name": "seq_d_o1_s08",
+      "marker": 0,
+      "scene": "mesa",
+      "source": "tower-owned",
+      "step_index": 9,
+      "time_us": 9000000
+    },
+    {
+      "arguments": null,
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "context_source": {
+        "Registry": 3684573876,
+        "Family": 44,
+        "Index": 94
+      },
+      "controller_key": "db9e22b4:5:44",
+      "controller_name": "seq_wave_announce2",
+      "marker": 0,
+      "scene": "gatehouse",
+      "source": "wave1-quota",
+      "step_index": 27,
+      "time_us": 27000000
+    },
+    {
+      "arguments": null,
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "context_source": {
+        "Registry": 3684573876,
+        "Family": 44,
+        "Index": 95
+      },
+      "controller_key": "db9e22b4:5:45",
+      "controller_name": "seq_wave_announce3",
+      "marker": 0,
+      "scene": "gatehouse",
+      "source": "wave2-b-quota",
+      "step_index": 29,
+      "time_us": 29000000
+    },
+    {
+      "arguments": null,
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "context_source": {
+        "Registry": 2166136261,
+        "Family": -1,
+        "Index": -1
+      },
+      "controller_key": "3d68033c:5:30",
+      "controller_name": "seq_d_o3_s08",
+      "marker": 0,
+      "scene": "warbase",
+      "source": "wake-owned",
+      "step_index": 47,
+      "time_us": 47000000
+    },
+    {
+      "arguments": [
+        3
+      ],
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "context_source": {
+        "Registry": 2166136261,
+        "Family": -1,
+        "Index": -1
+      },
+      "controller_key": "3d68033c:5:1",
+      "controller_name": "seq_music_warbase",
+      "marker": 0,
+      "scene": "warbase",
+      "source": "wake-owned",
+      "step_index": 47,
+      "time_us": 47000000
+    },
+    {
+      "arguments": [
+        3
+      ],
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "context_source": {
+        "Registry": 2166136261,
+        "Family": -1,
+        "Index": -1
+      },
+      "controller_key": "3d68033c:5:1",
+      "controller_name": "seq_music_warbase",
+      "marker": 0,
+      "scene": "warbase",
+      "source": "primus-wave-a",
+      "step_index": 50,
+      "time_us": 50000000
+    },
+    {
+      "arguments": [
+        3
+      ],
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "context_source": {
+        "Registry": 2166136261,
+        "Family": -1,
+        "Index": -1
+      },
+      "controller_key": "3d68033c:5:1",
+      "controller_name": "seq_music_warbase",
+      "marker": 0,
+      "scene": "warbase",
+      "source": "primus-wave-b",
+      "step_index": 51,
+      "time_us": 51000000
+    },
+    {
+      "arguments": [
+        3
+      ],
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "context_source": {
+        "Registry": 2166136261,
+        "Family": -1,
+        "Index": -1
+      },
+      "controller_key": "3d68033c:5:1",
+      "controller_name": "seq_music_warbase",
+      "marker": 0,
+      "scene": "warbase",
+      "source": "primus-retired",
+      "step_index": 54,
+      "time_us": 54000000
+    },
+    {
+      "arguments": [
+        3
+      ],
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "context_source": {
+        "Registry": 2166136261,
+        "Family": -1,
+        "Index": -1
+      },
+      "controller_key": "3d68033c:5:1",
+      "controller_name": "seq_music_warbase",
+      "marker": 0,
+      "scene": "warbase",
+      "source": "claim-owned",
+      "step_index": 55,
+      "time_us": 55000000
+    }
+  ],
+  "runtime_kind": "offline_contract_driver",
+  "schema_version": 1,
+  "steps": [
+    {
+      "completed": false,
+      "event": "activity.created",
+      "id": "created",
+      "phase": "loading",
+      "scene": ""
+    },
+    {
+      "completed": false,
+      "event": "activity.ready",
+      "id": "ready",
+      "phase": "rubicon",
+      "scene": ""
+    },
+    {
+      "completed": false,
+      "event": "strike.scene.ready",
+      "id": "enter-barrens",
+      "phase": "travel",
+      "scene": "barrens"
+    },
+    {
+      "completed": false,
+      "event": "strike.scene.ready",
+      "id": "enter-rubicon",
+      "phase": "rubicon",
+      "scene": "rubicon"
+    },
+    {
+      "completed": false,
+      "event": "strike.trigger",
+      "id": "rubicon-passage",
+      "phase": "travel",
+      "scene": "rubicon"
+    },
+    {
+      "completed": false,
+      "event": "strike.scene.ready",
+      "id": "enter-mesa",
+      "phase": "mesa",
+      "scene": "mesa"
+    },
+    {
+      "completed": false,
+      "event": "strike.interaction",
+      "id": "tower-premature",
+      "phase": "mesa",
+      "scene": "mesa"
+    },
+    {
+      "completed": false,
+      "event": "strike.trigger",
+      "id": "mesa-passage",
+      "phase": "tower",
+      "scene": "mesa"
+    },
+    {
+      "completed": false,
+      "event": "strike.interaction",
+      "id": "tower-owned",
+      "phase": "reach-gatehouse",
+      "scene": "mesa"
+    },
+    {
+      "completed": false,
+      "event": "strike.interaction",
+      "id": "tower-duplicate",
+      "phase": "reach-gatehouse",
+      "scene": "mesa"
+    },
+    {
+      "completed": false,
+      "event": "strike.scene.ready",
+      "id": "enter-gatehouse",
+      "phase": "gatehouse",
+      "scene": "gatehouse"
+    },
+    {
+      "completed": false,
+      "event": "strike.trigger",
+      "id": "gatehouse-passage",
+      "phase": "wall",
+      "scene": "gatehouse"
+    },
+    {
+      "completed": false,
+      "event": "strike.trigger",
+      "id": "wall-passage",
+      "phase": "ambush-1",
+      "scene": "gatehouse"
+    },
+    {
+      "completed": false,
+      "event": "strike.interaction",
+      "id": "gate-premature",
+      "phase": "ambush-1",
+      "scene": "gatehouse"
+    },
+    {
+      "completed": false,
+      "event": "strike.actor",
+      "id": "kill-wave1-psion1-alive",
+      "phase": "ambush-1",
+      "scene": "gatehouse"
+    },
+    {
+      "completed": false,
+      "event": "strike.actor.killed",
+      "id": "kill-wave1-psion1-terminal",
+      "phase": "ambush-1",
+      "scene": "gatehouse"
+    },
+    {
+      "completed": false,
+      "event": "strike.actor",
+      "id": "kill-wave1-psion1",
+      "phase": "ambush-1",
+      "scene": "gatehouse"
+    },
+    {
+      "completed": false,
+      "event": "strike.actor",
+      "id": "kill-wave1-psion2-alive",
+      "phase": "ambush-1",
+      "scene": "gatehouse"
+    },
+    {
+      "completed": false,
+      "event": "strike.actor.killed",
+      "id": "kill-wave1-psion2-terminal",
+      "phase": "ambush-1",
+      "scene": "gatehouse"
+    },
+    {
+      "completed": false,
+      "event": "strike.actor",
+      "id": "kill-wave1-psion2",
+      "phase": "ambush-1",
+      "scene": "gatehouse"
+    },
+    {
+      "completed": false,
+      "event": "strike.actor",
+      "id": "kill-wave1-leg1-alive",
+      "phase": "ambush-1",
+      "scene": "gatehouse"
+    },
+    {
+      "completed": false,
+      "event": "strike.actor.killed",
+      "id": "kill-wave1-leg1-terminal",
+      "phase": "ambush-1",
+      "scene": "gatehouse"
+    },
+    {
+      "completed": false,
+      "event": "strike.actor",
+      "id": "kill-wave1-leg1",
+      "phase": "ambush-1",
+      "scene": "gatehouse"
+    },
+    {
+      "completed": false,
+      "event": "strike.actor",
+      "id": "kill-wave1-leg2-alive",
+      "phase": "ambush-1",
+      "scene": "gatehouse"
+    },
+    {
+      "completed": false,
+      "event": "strike.actor.killed",
+      "id": "kill-wave1-leg2-terminal",
+      "phase": "ambush-1",
+      "scene": "gatehouse"
+    },
+    {
+      "completed": false,
+      "event": "strike.actor",
+      "id": "kill-wave1-leg2",
+      "phase": "ambush-1",
+      "scene": "gatehouse"
+    },
+    {
+      "completed": false,
+      "event": "strike.squad",
+      "id": "wave1-quota",
+      "phase": "ambush-2",
+      "scene": "gatehouse"
+    },
+    {
+      "completed": false,
+      "event": "strike.squad",
+      "id": "wave2-a-quota",
+      "phase": "ambush-2",
+      "scene": "gatehouse"
+    },
+    {
+      "completed": false,
+      "event": "strike.squad",
+      "id": "wave2-b-quota",
+      "phase": "ambush-3",
+      "scene": "gatehouse"
+    },
+    {
+      "completed": false,
+      "event": "strike.squad",
+      "id": "wave3-a-quota",
+      "phase": "ambush-3",
+      "scene": "gatehouse"
+    },
+    {
+      "completed": false,
+      "event": "strike.squad",
+      "id": "wave3-b-quota",
+      "phase": "gate",
+      "scene": "gatehouse"
+    },
+    {
+      "completed": false,
+      "event": "strike.interaction",
+      "id": "gate-owned",
+      "phase": "reach-warbase",
+      "scene": "gatehouse"
+    },
+    {
+      "completed": false,
+      "event": "strike.interaction",
+      "id": "gate-duplicate",
+      "phase": "reach-warbase",
+      "scene": "gatehouse"
+    },
+    {
+      "completed": false,
+      "event": "strike.scene.ready",
+      "id": "enter-warbase",
+      "phase": "warbase",
+      "scene": "warbase"
+    },
+    {
+      "completed": false,
+      "event": "strike.trigger",
+      "id": "warbase-passage",
+      "phase": "preboss",
+      "scene": "warbase"
+    },
+    {
+      "completed": false,
+      "event": "strike.interaction",
+      "id": "wake-before-combat",
+      "phase": "preboss",
+      "scene": "warbase"
+    },
+    {
+      "completed": false,
+      "event": "strike.squad",
+      "id": "preboss-1-quota",
+      "phase": "preboss",
+      "scene": "warbase"
+    },
+    {
+      "completed": false,
+      "event": "strike.squad",
+      "id": "preboss-2-quota",
+      "phase": "preboss",
+      "scene": "warbase"
+    },
+    {
+      "completed": false,
+      "event": "strike.squad",
+      "id": "preboss-3-quota",
+      "phase": "preboss",
+      "scene": "warbase"
+    },
+    {
+      "completed": false,
+      "event": "strike.squad",
+      "id": "preboss-4-quota",
+      "phase": "preboss",
+      "scene": "warbase"
+    },
+    {
+      "completed": false,
+      "event": "strike.squad",
+      "id": "preboss-5-quota",
+      "phase": "preboss",
+      "scene": "warbase"
+    },
+    {
+      "completed": false,
+      "event": "strike.squad",
+      "id": "preboss-6-quota",
+      "phase": "ascend",
+      "scene": "warbase"
+    },
+    {
+      "completed": false,
+      "event": "strike.interaction",
+      "id": "wake-before-ascent",
+      "phase": "ascend",
+      "scene": "warbase"
+    },
+    {
+      "completed": false,
+      "event": "strike.trigger",
+      "id": "ascent-owned",
+      "phase": "wake",
+      "scene": "warbase"
+    },
+    {
+      "completed": false,
+      "event": "strike.observation.restarted",
+      "id": "prewake-observation-restart",
+      "phase": "wake",
+      "scene": ""
+    },
+    {
+      "completed": false,
+      "event": "strike.scene.ready",
+      "id": "enter-warbase",
+      "phase": "wake",
+      "scene": "warbase"
+    },
+    {
+      "completed": false,
+      "event": "strike.interaction",
+      "id": "wake-owned",
+      "phase": "primus",
+      "scene": "warbase"
+    },
+    {
+      "completed": false,
+      "event": "strike.interaction",
+      "id": "wake-duplicate",
+      "phase": "primus",
+      "scene": "warbase"
+    },
+    {
+      "completed": false,
+      "event": "strike.actor",
+      "id": "primus-alive",
+      "phase": "primus",
+      "scene": "warbase"
+    },
+    {
+      "completed": false,
+      "event": "strike.actor",
+      "id": "primus-wave-a",
+      "phase": "primus",
+      "scene": "warbase"
+    },
+    {
+      "completed": false,
+      "event": "strike.actor",
+      "id": "primus-wave-b",
+      "phase": "primus",
+      "scene": "warbase"
+    },
+    {
+      "completed": false,
+      "event": "strike.actor.killed",
+      "id": "primus-terminal",
+      "phase": "primus",
+      "scene": "warbase"
+    },
+    {
+      "completed": false,
+      "event": "strike.interaction",
+      "id": "claim-before-retirement",
+      "phase": "primus",
+      "scene": "warbase"
+    },
+    {
+      "completed": false,
+      "event": "strike.actor",
+      "id": "primus-retired",
+      "phase": "claim",
+      "scene": "warbase"
+    },
+    {
+      "completed": true,
+      "event": "strike.interaction",
+      "id": "claim-owned",
+      "phase": "mission_complete",
+      "scene": "warbase"
+    },
+    {
+      "completed": true,
+      "event": "strike.interaction",
+      "id": "claim-duplicate",
+      "phase": "mission_complete",
+      "scene": "warbase"
+    },
+    {
+      "completed": true,
+      "event": "mission.countdown.elapsed",
+      "id": "results-deadline",
+      "phase": "postgame",
+      "scene": "warbase"
+    }
+  ]
+}

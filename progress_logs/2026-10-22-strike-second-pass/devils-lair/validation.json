@@ -1,0 +1,246 @@
+{
+  "format_version": 1,
+  "scope": "Ordinary Director299 Devil\u2019s Lair; offline source/capture/writer validation, no RPCS3",
+  "host": "a3950x",
+  "scratch": "/tmp/d1-strike-second-pass-20261022/devils-lair/source",
+  "environment": {
+    "GOMAXPROCS": "2",
+    "GOTMPDIR": "/tmp/d1-strike-second-pass-20261022/devils-lair/go-tmp",
+    "GOCACHE": "/home/nickgregory/.cache/go-build"
+  },
+  "final_source": {
+    "changed_source": [
+      "v2/internal/bap/devils_lair_objectives.go",
+      "v2/internal/bap/devils_lair_audio_presentation_test.go"
+    ],
+    "restored_exactly_to_intake": [
+      "v2/internal/bap/devils_lair_effect_commands.go"
+    ],
+    "unchanged_script": "v2/internal/game/scripts/devils_lair.js",
+    "sha256": {
+      "v2/internal/bap/devils_lair_objectives.go": "a563ecab8cd9393c794eba841269f9cf86b5863566e31c35c0b6ab852e8eb35e",
+      "v2/internal/bap/devils_lair_audio_presentation_test.go": "7f9f23897966f6e75617fd83aa68c8a0a68b656cd8722cda6a376c66eaebcf6d",
+      "v2/internal/bap/devils_lair_effect_commands.go": "ab92d377a420e2d1e438c2fa6d70117d12a831a3e57acaed9889110c87c33132",
+      "v2/internal/game/scripts/devils_lair.js": "abc9c1a5a14ab02d6a015ba506b82971f38261cdd7b70693deb9719a0fad4250"
+    }
+  },
+  "commands": [
+    {
+      "label": "intake",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "./v2/internal/game",
+        "-run",
+        "DevilsLair",
+        "-count=1",
+        "-timeout",
+        "90s",
+        "-json"
+      ],
+      "output": "intake-tests.jsonl.gz",
+      "result": {
+        "sha256": "4d7f0710f91a63b8011594617746922070618a29f26fcd0a2659c08ee0e1a6a7",
+        "top_level_tests": 68,
+        "tests_and_subtests": 181,
+        "failures": [],
+        "packages": [
+          {
+            "Time": "2026-10-23T06:04:52.452327072Z",
+            "Action": "pass",
+            "Package": "github.com/kallsyms/ad-astra/v2/internal/game",
+            "Elapsed": 2.747
+          },
+          {
+            "Time": "2026-10-23T06:04:52.760059488Z",
+            "Action": "pass",
+            "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+            "Elapsed": 3.055
+          }
+        ]
+      }
+    },
+    {
+      "label": "old-object-policy removal control",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestDevilsLairAudioMeshRetirementSurvivesUnrelatedPendingOutput$",
+        "-count=1",
+        "-timeout",
+        "90s",
+        "-json"
+      ],
+      "output": "retained-music-old-object-policy-control.jsonl.gz",
+      "result": {
+        "sha256": "d642c455c07d1a22ccc760ab873b7474b89da812d675ea64afa9147f93739929",
+        "top_level_tests": 1,
+        "tests_and_subtests": 1,
+        "failures": [
+          "TestDevilsLairAudioMeshRetirementSurvivesUnrelatedPendingOutput",
+          "github.com/kallsyms/ad-astra/v2/internal/bap"
+        ],
+        "packages": [
+          {
+            "Time": "2026-10-23T06:27:03.801357293Z",
+            "Action": "fail",
+            "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+            "Elapsed": 1.429
+          }
+        ]
+      },
+      "production_override": "devils_lair_objectives.go restored from frozen intake; effect commands exact intake; final focused tests."
+    },
+    {
+      "label": "rejected VO minimal-spacing control",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestDevilsLairAudioMeshAckDoesNotCoarmUnsequencedDialogue$",
+        "-count=1",
+        "-timeout",
+        "90s",
+        "-json"
+      ],
+      "output": "rejected-vo-minimal-ack-tests.jsonl.gz",
+      "result": {
+        "sha256": "346893776dba080579731e2574adf4fdffcd4c0b8a932bd88cbd9a039434d94e",
+        "top_level_tests": 1,
+        "tests_and_subtests": 1,
+        "failures": [
+          "TestDevilsLairAudioMeshAckDoesNotCoarmUnsequencedDialogue",
+          "github.com/kallsyms/ad-astra/v2/internal/bap"
+        ],
+        "packages": [
+          {
+            "Time": "2026-10-23T06:25:37.330408718Z",
+            "Action": "fail",
+            "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+            "Elapsed": 1.546
+          }
+        ]
+      },
+      "production_override": "Rejected xx70 addition plus valid Lair wrapper; preserved source archive on NAS."
+    },
+    {
+      "label": "final accepted",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "./v2/internal/game",
+        "-run",
+        "Devils|Lair|TestStrikeAcknowledgementsCannotPublishOrSkipPeerAdmission|^TestCheckpoint(SessionNativeFlowAndDeliveryRetry|OwnedC20WithoutSameSourceAbandonment|PendingAxesFrozenDeliveryRetry|ClockLateWriteKeepsExactAdmission|CountdownFailureRetriesTypedOwnedPublication|RespawnRetainsFailedClearAndContinuation|LateCountdownCannotUndoRespawnOrChangeAdmission|StoryHandlerRetainsRespawnBeforeCountdownRetry|DirectPurgeRequiresOwnedAbdicationNotAbandonment)$|^Test(SepiksActorFilterNativeGuardian1069|ObjectiveSparseUpdatePreservesOptionalState|WorldPlayerRefreshPreservesOmittedScoreboardValues)$",
+        "-count=1",
+        "-timeout",
+        "90s",
+        "-json"
+      ],
+      "output": "final-accepted-tests.jsonl.gz",
+      "result": {
+        "sha256": "2bd82e46b121d14865edd59be85234c52ab10f3c04db2ba228732b595f8941f0",
+        "top_level_tests": 144,
+        "tests_and_subtests": 337,
+        "failures": [],
+        "packages": [
+          {
+            "Time": "2026-10-23T06:29:19.535206807Z",
+            "Action": "pass",
+            "Package": "github.com/kallsyms/ad-astra/v2/internal/game",
+            "Elapsed": 2.863
+          },
+          {
+            "Time": "2026-10-23T06:29:22.003857601Z",
+            "Action": "pass",
+            "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+            "Elapsed": 5.331
+          }
+        ]
+      }
+    },
+    {
+      "label": "plain production build",
+      "command": [
+        "go",
+        "build",
+        "-o",
+        "/tmp/d1-strike-second-pass-20261022/devils-lair/d1-v2-server",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "output": "production-build-accepted.log",
+      "result": "exit0; empty diagnostic log"
+    }
+  ],
+  "new_regressions": [
+    "TestDevilsLairAudioMeshMusicRetriesFrozenWrite",
+    "TestDevilsLairAudioMeshRetirementSurvivesUnrelatedPendingOutput",
+    "TestDevilsLairAudioMeshAckDoesNotCoarmUnsequencedDialogue",
+    "TestDevilsLairAudioMeshRetirementKeepsCurrentPlayerAndPublicationGuards"
+  ],
+  "feedback": {
+    "intake": {
+      "possible_binding_emitted_unresolved_action_role": 8,
+      "not_scored_identity_unresolved": 231
+    },
+    "accepted": {
+      "possible_binding_emitted_unresolved_action_role": 8,
+      "not_scored_identity_unresolved": 231
+    },
+    "ledger": "progress_logs/2026-10-22-music-trigger-pass/devils-lair/audio-ledger.json.gz",
+    "coverage": "progress_logs/2026-10-22-audio-rollout/strikes/devils-lair/trusted-controller-coverage.json",
+    "oracle_unchanged": true
+  },
+  "runtime_equal_to_intake": true,
+  "new_discovery": [
+    "Lair global pending-write fence discarded an already published object\u2019s one-shot ACK.",
+    "Minimally spaced valid ACK rejects proposed xx70 anchor despite native music/voice co-publication.",
+    "Two source-recording subtitles identify exact installed xx70 text; prior secondary mesh timing summary corrected."
+  ],
+  "corroboration": [
+    "Scoped private F1/F2 activation coverage, no source-positive ordinary omission proven.",
+    "Full F5 and local subtitle-only families; no F6/F11/F40 competing producer.",
+    "Existing legacy Lair authority-transfer resume path avoids generic allocation replay."
+  ],
+  "intermediate_failures": [
+    "pending-output-tests: auxiliary role2 is patrol_world and cannot publish Lair music; discarded fixture, no production conclusion.",
+    "final-tests: unpublished-core negative decoder correctly rejects before publication; expectation corrected to exact existing rejection.",
+    "omission-control: absent xx70 proved output difference only; later minimal-spacing counterexample rejects that producer."
+  ],
+  "checks": {
+    "gofmt_owned": "pass",
+    "git_diff_check_owned": "pass",
+    "untracked_owned_test_whitespace": "pass"
+  },
+  "limits": [
+    "Conservative sequential subwaves still differ from original overlap; no fitted timer or recovered retail scheduler.",
+    "xx45 producer, xx50 separate native boundary and x125 ending remain unresolved.",
+    "Original4.11s first-mesh and other additional delays are not reproduced; chosen anchor is best effort.",
+    "No new RPCS3/audible playback or retail video/native clock mapping.",
+    "Unused Sepiks transport/Shank/anticheese scheduling and teleport cadence remain unresolved.",
+    "The xx70 candidate was rejected: a valid immediate ACK overlaps source finite xx60 duration. Source/video asset identification is strong, but the producer remains unknown."
+  ],
+  "final_snapshot": {
+    "archive": "/mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/devils-lair/final-tested-source.tgz",
+    "sha256": "18c15240d807f9c7df03a8fee63d4bee8cc937a3465ae42deec82372eeddd443",
+    "bytes": 36374271,
+    "files": 3795,
+    "all_archive_file_hashes_match_tested_source": true,
+    "source_manifest_sha256": "ce037838c27ab487d1a84ba2e864ebb22f9ec9b0ce099017d01416892019feb5"
+  },
+  "rejected_candidate_artifacts": [
+    "runtime-candidate.json",
+    "feedback-candidate.json.gz",
+    "mesh-writer.json",
+    "omission-control.jsonl.gz",
+    "rejected-vo-minimal-ack-tests.jsonl.gz",
+    "rejected-vo-minimal-ack-writer.json",
+    "rejected-vo-source.sha256"
+  ],
+  "accepted_runtime": "runtime-accepted.json",
+  "accepted_selected_writer": "mesh-writer-accepted.json"
+}

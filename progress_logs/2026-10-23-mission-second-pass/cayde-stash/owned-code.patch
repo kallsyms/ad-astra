@@ -1,0 +1,178 @@
+--- a/v2/internal/bap/cayde_stash.go
++++ b/v2/internal/bap/cayde_stash.go
+@@ -147,7 +147,7 @@
+ 			scene.Bindings = append(scene.Bindings,
+ 				authoredStrikeBinding{ID: "gantry-ghost", Registry: caydeStashMission, Name: "gantry_ball_phase.gantry_ghost_link", Family: 63},
+ 				authoredStrikeBinding{ID: "echo", Registry: caydeStashBall, Name: "boss_squad__boss", Family: 2,
+-					CombatantHash: 0xfdbd7070, RequireDeathWitness: true},
++					CombatantHash: 0xfdbd7070, RequireDeathWitness: true, TrackActorAvailability: true},
+ 				authoredStrikeBinding{ID: "cache", Registry: caydeStashMission, Name: "get_item_ball_phase.pf_placement_button_loot._object", Family: 4,
+ 					InteractionToken: caydeStashCacheToken})
+ 		}
+--- a/v2/internal/game/scripts/cayde_stash.js
++++ b/v2/internal/game/scripts/cayde_stash.js
+@@ -44,11 +44,12 @@
+     }
+     function rememberUnavailableEcho() {
+         if (ctx.state.phase !== "boss" || ctx.state.bossDead || ctx.state.completed) return;
+-        var actor = ctx.state.actors && ctx.state.actors.echo;
+-        if (!actor || !Number.isInteger(actor.generation) || actor.generation <= 0 ||
+-            actor.generation !== actor.authorityGeneration || actor.retired !== true || actor.bodyVitality !== 0) return;
+-        // Retired zero alone earns no death. Remember this current unavailable
+-        // life before its generation/terminal proof is invalidated.
++        var proof = common.unavailableActorRecovery(ctx.state, "echo", ctx.state.echoRecoveryIssued);
++        if (!proof) return;
++        // The shared collector can retain a published retirement while active
++        // combat is held by a pending checkpoint. Save it before observations
++        // are cleared; an old request suppresses only its exact published life.
++        ctx.state.echoRecoveryIssued = {generation:proof.generation, epoch:proof.epoch, issued:true};
+         ctx.state.echoRecoveryPending = true;
+     }
+     function restoreEcho(reset) {
+--- /dev/null
++++ b/v2/internal/bap/cayde_stash_second_pass_test.go
+@@ -0,0 +1,144 @@
++package bap
++
++import (
++	"encoding/hex"
++	"encoding/json"
++	"fmt"
++	"reflect"
++	"testing"
++	"testing/synctest"
++)
++
++// The earned route and classified checkpoint proposal are declared contract
++// scaffolding. The held F2 delta, duplicate admission and later generation come
++// through native-schema ingress and the successful selected writer.
++func TestCaydeStashSecondPassHeldEchoRetirement(t *testing.T) {
++	for _, cancel := range []bool{false, true} {
++		for _, retired := range []bool{false, true} {
++			t.Run(fmt.Sprintf("cancel=%t/retired=%t", cancel, retired), func(t *testing.T) {
++				synctest.Test(t, func(t *testing.T) {
++					trial := newRequiredUniqueActorTrial(t, "cayde-stash")
++					before := trial.actor()
++					trial.sense(t, *before.Generation, 8, false)
++					activity := trial.serving.activity
++					primary := trial.serving.sessions[1]
++					parent := primary.selectedCore.MissionAuthority[trial.parent]
++					musicKey := StorySensorKey{caydeStashDialogue, 11, 31}
++					music := primary.selectedCore.MissionAuthority[musicKey]
++					state := activity.game.Snapshot().State
++					observation := state["observationEpoch"]
++					priorActor := state["actors"].(map[string]any)["echo"]
++					trial.send(t, "combat.report", map[string]any{"kind": "death", "solo": true, "checkpointWipe": true,
++						"checkpointTarget": map[string]any{"scene": "spire", "phase": "boss", "index": 8, "epoch": state["sceneEpoch"]}})
++					if activity.game.Snapshot().State["interrupted"] != true {
++						t.Fatal("classified checkpoint proposal did not hold active gameplay")
++					}
++					body, retirement := uint64(9), uint64(0)
++					if retired {
++						body, retirement = 0, 1
++					}
++					trial.serial++
++					data := aKellRisingActorSense(t, trial.key, *before.Generation, trial.serial+20000, body, retired)
++					writeMSBUintBits(data, 0, 10, uint64(primary.restorationWire().sensorEpoch)<<1)
++					request := NewSelectedAccountRequest(primary.serviceToken, SAKind06, data, 0)
++					trial.input(t, request)
++					committed := primary.selectedCore.Senses[trial.key]
++					if committed.NativeFields[8] != body || committed.NativeFields[10] != retirement {
++						t.Fatal("held native F2 delta did not commit", committed)
++					}
++					held := activity.game.Snapshot().State
++					if !reflect.DeepEqual(priorActor, held["actors"].(map[string]any)["echo"]) || held["bossDead"] == true ||
++						!reflect.DeepEqual(before, trial.actor()) {
++						t.Fatal("held availability progressed active gameplay or replaced allocation")
++					}
++					if cancel {
++						trial.send(t, "player.respawned", map[string]any{"checkpointCancelled": true})
++						if activity.game.Snapshot().State["observationEpoch"] != observation || !reflect.DeepEqual(before, trial.actor()) {
++							t.Fatal("cancellation discarded observation scope or renewed the actor")
++						}
++					}
++					trial.input(t, request) // An old duplicate cannot replace a lost delta.
++					trial.reset(t)
++					after := trial.actor()
++					want := *before.Generation
++					if retired {
++						want++
++					}
++					if after.Generation == nil {
++						t.Fatal("restored Echo allocation lacks a generation")
++					}
++					if *after.Generation != want {
++						t.Errorf("held Echo availability lost at observer reset: before=%d after=%d want=%d", *before.Generation, *after.Generation, want)
++					}
++					if !reflect.DeepEqual(parent, primary.selectedCore.MissionAuthority[trial.parent]) ||
++						!reflect.DeepEqual(music, primary.selectedCore.MissionAuthority[musicKey]) || activity.game.Snapshot().State["bossDead"] == true {
++						t.Fatal("target-only availability recovery changed parent/music or fabricated Echo death")
++					}
++					trial.assertWriter(t, *after.Generation)
++					trial.reset(t)
++					if !reflect.DeepEqual(after, trial.actor()) {
++						t.Fatal("a second observer reset replayed the same unavailable-life proof")
++					}
++					receipt, err := json.Marshal(map[string]any{"cancel": cancel, "retired": retired,
++						"input_body_hex": hex.EncodeToString(data), "committed_core_record": committed,
++						"held_state": held, "before": before, "after": after,
++						"writer": trial.serving.PopulationObservations(), "music_writer": trial.serving.MusicObservations()})
++					if err != nil {
++						t.Fatal(err)
++					}
++					t.Logf("D1_CAYDE_SECOND_PASS_JSON=%s", receipt)
++				})
++			})
++		}
++	}
++}
++
++func TestCaydeStashSecondPassNewEchoLifeHeldBeforeActiveGetter(t *testing.T) {
++	synctest.Test(t, func(t *testing.T) {
++		trial := newRequiredUniqueActorTrial(t, "cayde-stash")
++		primary := trial.serving.sessions[1]
++		activity := trial.serving.activity
++		parent := primary.selectedCore.MissionAuthority[trial.parent]
++		musicKey := StorySensorKey{caydeStashDialogue, 11, 31}
++		music := primary.selectedCore.MissionAuthority[musicKey]
++		initial := trial.actor()
++		trial.sense(t, *initial.Generation, 8, false)
++		state := activity.game.Snapshot().State
++		trial.send(t, "combat.report", map[string]any{"kind": "death", "solo": true, "checkpointWipe": true,
++			"checkpointTarget": map[string]any{"scene": "spire", "phase": "boss", "index": 8, "epoch": state["sceneEpoch"]}})
++		trial.sense(t, *initial.Generation, 0, true)
++		trial.reset(t)
++		second := trial.actor()
++		if second.Generation == nil || *second.Generation != *initial.Generation+1 {
++			t.Fatal("first held life was not recovered", initial, second)
++		}
++		// No G2 active getter precedes this accepted legacy interruption. The
++		// first G2 retirement arrives while normal actor bookkeeping is held.
++		trial.send(t, "combat.report", map[string]any{"kind": "death", "solo": true})
++		if activity.game.Snapshot().State["interrupted"] != true {
++			t.Fatal("legacy interruption was not accepted")
++		}
++		trial.sense(t, *second.Generation, 0, true)
++		held := activity.game.Snapshot().State
++		trial.send(t, "player.respawned", nil)
++		third := trial.actor()
++		if third.Generation == nil || *third.Generation != *second.Generation+1 {
++			t.Fatal("old issued request suppressed the independently published newer unavailable life", second, third)
++		}
++		if !reflect.DeepEqual(parent, primary.selectedCore.MissionAuthority[trial.parent]) ||
++			!reflect.DeepEqual(music, primary.selectedCore.MissionAuthority[musicKey]) || activity.game.Snapshot().State["bossDead"] == true {
++			t.Fatal("new-life recovery changed parent/music or fabricated Echo death")
++		}
++		trial.assertWriter(t, *third.Generation)
++		trial.reset(t)
++		if !reflect.DeepEqual(third, trial.actor()) {
++			t.Fatal("proof-cleared observer restoration repeated the new-life recovery")
++		}
++		receipt, err := json.Marshal(map[string]any{"initial": initial, "second": second, "third": third,
++			"new_life_held_state": held, "writer": trial.serving.PopulationObservations(), "music_writer": trial.serving.MusicObservations()})
++		if err != nil {
++			t.Fatal(err)
++		}
++		t.Logf("D1_CAYDE_SECOND_NEW_LIFE_JSON=%s", receipt)
++	})
++}

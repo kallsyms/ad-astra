@@ -1,0 +1,22 @@
+{
+  "format_version": 1,
+  "files": {
+    "v2/internal/bap/story_command_state.go": "b61bc0b32d71a7c63fdae503ce903215969e6b90acaf9f664f37bfc06cd33dd1",
+    "v2/internal/bap/story_projection.go": "c5cdb633d842c610dbc6a2a16b05598c1399f6f7a2ecbb7c4dfb94ca001e1e56",
+    "v2/internal/bap/story_resume_allocation_test.go": "313b95ba278e332fd7d302169d3458510e6cd5b9759adbbba3416ca369a0beda"
+  },
+  "command": "GOCACHE=/home/nickgregory/.cache/go-build GOTMPDIR=/tmp/d1-story-av-20261022/sword-crota/go-tmp GOMAXPROCS=4 go test ./v2/internal/bap -run \"TestStoryResumeAllocation|TestStoryDelivery|TestStoryProjectionRejectsInvalidLaterCommandBeforeSending\" -count=1 -v",
+  "result": "PASS",
+  "top_level": 6,
+  "all_pass_cases": 30,
+  "top_level_tests": [
+    "TestStoryDeliveryRetriesFailedRoleBatchWithoutReapplying",
+    "TestStoryDeliveryLateReceiptAndSameTokenReplacement",
+    "TestStoryProjectionRejectsInvalidLaterCommandBeforeSending",
+    "TestStoryResumeAllocationUsesPublishedGenerationThroughWriter",
+    "TestStoryResumeAllocationRejectsAmbiguousOrUnrelatedCommandsBeforePublication",
+    "TestStoryResumeAllocationFailedWholeWriteRetainsOneFrozenFirstAllocation"
+  ],
+  "log_sha256": "2bdcf31549241e2db703d40b035d6c943b16ffd7b6bbe0cdca3b3d5746195953",
+  "semantics": "ResumeAllocation exclusive primaryF1/F2; published baseline only; livegeneration retained, cold/disabledactor allocation, explicitRestartunchanged; duplicateallocatedtargetrejected; pendingretryfrozen"
+}

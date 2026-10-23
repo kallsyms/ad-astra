@@ -1,0 +1,55 @@
+import gzip, hashlib, json, os, pathlib, shutil, subprocess, sys
+root = pathlib.Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/shadow-call')
+sys.path[:0] = [str(root/'tools'), '/tmp/d1-story-av-seed-20261022/tools']
+import package_sensor_catalog as package
+import package_sequence_graph as sequence
+import package_component_graph as component
+from verify_package_tag_blocks import verify
+packages = pathlib.Path('/home/nickgregory/d1-nexus-population-20261016/packages')
+manifest_path = pathlib.Path('/home/nickgregory/d1-destination-core-20260926/manifest-package-report.json')
+manifest = json.load(open(manifest_path))
+assert {p.name for p in packages.glob('*.pkg')} == {x['filename'] for x in manifest['registrations']}
+extractor = root/'extractor'; extractor.mkdir(exist_ok=True)
+origin = pathlib.Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/fist-of-crota/mission-audio/extractor')
+for name in ['tag_meta', 'liblinoodle3.so', 'oo2core_3_win64.dll']:
+    if not (extractor/name).exists(): shutil.copy2(origin/name, extractor/name)
+out_tags = root/'source-tags'; out_tags.mkdir(exist_ok=True)
+receipts = []
+def extract(values, label):
+    values = sorted(set(values))
+    receipt = verify(packages, values)
+    assert not receipt['issues'], receipt['issues']
+    receipts.append(dict(label=label, requested_tags=values, **receipt))
+    with (root/(label+'.log')).open('w') as log:
+        subprocess.run([str(extractor/'tag_meta'), str(packages), '-v','d1_ttk','-p','ps3','--extract-dir',str(out_tags), *['0x'+t for t in values]], cwd=extractor, env=dict(os.environ, LD_LIBRARY_PATH=str(extractor)), stdout=log,stderr=log,check=True)
+    assert set(int(t,16) for t in values) <= set(package.load_tags(out_tags))
+old = pathlib.Path('/home/nickgregory/d1-sleeper-research-20261015')
+encounter = json.load(open(old/'shadow-call-encounter.json'))
+controllers = [c for c in encounter['controllers'] if c['key'] in ['683d842a','45b25feb','be7daf71']]
+requested = {c['config_tag'] for c in controllers} | {c['object'] for c in controllers} | {'80cc1f4a','80cc1e9f','80cc1eab','80cc1e9e','80cda349'} | {c['squad_definition'] for c in controllers if 'squad_definition' in c}
+extract(requested, 'source-integrity')
+tags = package.load_tags(pathlib.Path('/home/nickgregory/d1-presentation-pass-20261017/presentation_assets/complete-v2/tags'))
+tags.update(package.load_tags(old/'mission-tags')); tags.update(package.load_tags(out_tags))
+inv = sequence.read_json(pathlib.Path('/home/nickgregory/d1-presentation-pass-20261017/presentation_assets/binding-inventory.json.gz'))
+bindings = [b for b in sequence.sequence_bindings(inv,['shadow-call']) if b['key'] in ['683d842a','45b25feb','be7daf71']]
+graph = sequence.export(tags,{int(b['resource'],16) for b in bindings}, bindings,include_text=True)
+# Every reached source needed for the selected F5 export is reverified and re-extracted.
+extract(graph['sources'], 'sequence-source-integrity')
+tags.update(package.load_tags(out_tags))
+graph = sequence.export(tags,{int(b['resource'],16) for b in bindings}, bindings,include_text=True)
+(root/'sequence-graph-owned.json').write_text(json.dumps(graph,indent=2)+'\n')
+config = tags[int('80cc1f43',16)][1]
+layout=component.layout(config)
+arrays={}
+for off in range(0,len(config)-19,4):
+    if package.word(config,off)==0x80800184 and package.word(config,off+8) in [0x808030c9,0x80803180,0x80803184]:
+        count=package.word(config,off+4); schema=package.word(config,off+8)
+        assert package.word(config,off+12)==package.word(config,off+16)==0
+        arrays[format(schema,'08x')] = dict(header_offset=off, count=count, rows=[dict(offset=off+20+i*12,words=[format(package.word(config,off+20+i*12+j*4),'08x') for j in range(3)]) for i in range(count)])
+blob=tags[int('80cc1f4a',16)][1]
+media=[format(package.word(blob,o),'08x') for o in package.array(blob,0x24,0x80800014,4)]
+f11=dict(key='683d842a:11:0',config_tag='80cc1f43',config_sha256=hashlib.sha256(config).hexdigest(),raw_hex=config.hex(),layout=layout,arrays=arrays,descriptor=dict(tag='80cc1f4a',sha256=hashlib.sha256(blob).hexdigest(),raw_hex=blob.hex(),primary_event=f'{package.word(blob,4):08x}',secondary_event=f'{package.word(blob,8):08x}',bank_tag=f'{package.word(blob,0x20):08x}',auxiliary=f'{package.word(blob,0x1c):08x}',media_tags=media))
+(root/'f11-source.json').write_text(json.dumps(f11,indent=2)+'\n')
+(root/'source-integrity.json').write_text(json.dumps(dict(manifest_sha256=manifest['manifest_sha256'],manifest_report_sha256=hashlib.sha256(manifest_path.read_bytes()).hexdigest(),extractor_sha256=hashlib.sha256((extractor/'tag_meta').read_bytes()).hexdigest(),rounds=receipts),indent=2)+'\n')
+(root/'scoped-controllers.json').write_text(json.dumps(controllers,indent=2)+'\n')
+print(json.dumps(dict(scoped_controllers=len(controllers),f5_bindings=len(bindings),sequence_sources=len(graph['sources']),unresolved=len(graph['unresolved']),f11=f11['descriptor'],f11_arrays=arrays)),flush=True)

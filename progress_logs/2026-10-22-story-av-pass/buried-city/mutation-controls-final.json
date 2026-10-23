@@ -1,0 +1,79 @@
+[
+  {
+    "name": "late_first_room",
+    "test": "TestBuriedCityAVWholeRouteWrittenPresentationAndStagedPopulation",
+    "mutated_path": "v2/internal/game/scripts/buried_city.js",
+    "baseline_sha256": "eb1974349764f245570bead3c09406a45f8082f71dcfb70032e72f73695153c6",
+    "mutant_sha256": "355a19ad3772fa14a500098a652d174b9f2c6c8102b15e185c231d5a9ac48e34",
+    "exit_code": 1,
+    "assertion": [
+      "buried_city_av_test.go:199: missing squad authority"
+    ]
+  },
+  {
+    "name": "restart_survivors",
+    "test": "TestBuriedCityAVObserverResumeKeepsPartialAllocationAndClear",
+    "mutated_path": "v2/internal/bap/buried_city_population.go",
+    "baseline_sha256": "4dc03894c6fe97b330d178e63e4bf843f861341510922e415aee37b364d29efc",
+    "mutant_sha256": "f89a6a37bb469a11c30267bf8f42f0c6849dc690c632755934e5c68223ca12ac",
+    "exit_code": 1,
+    "assertion": [
+      "buried_city_av_test.go:245: observer restoration respawned survivors { <nil> 0x719d81e3880 <nil> <nil> 0x719d4677e60 0x719d81e3890 0x719d8236080 0x719d8236084 <nil> <nil> <nil> <nil> <nil> 0x719d81e3888 0x719d81e388c <nil> 0 0 <nil>} { <nil> 0x719d8612270 <nil> <nil> 0x719d82237a0 0x719d8612280 0x719d8612a08 0x719d8612a0c <nil> <nil> <nil> <nil> <nil> 0x719d8612278 0x719d861227c <nil> 0 0 <nil>}"
+    ]
+  },
+  {
+    "name": "stop_pending_wipe",
+    "test": "TestBuriedCityAVPendingCancelAndCommittedRetryMusicLifecycle",
+    "mutated_path": "v2/internal/game/scripts/buried_city.js",
+    "baseline_sha256": "eb1974349764f245570bead3c09406a45f8082f71dcfb70032e72f73695153c6",
+    "mutant_sha256": "fb786a5105d3628a49fef435b37781fe2d38b332dbeba0a86b713ab1550d0e0c",
+    "exit_code": 1,
+    "assertion": [
+      "buried_city_av_test.go:281: actual selected writer lacks F5:1 marker0 args[2]"
+    ]
+  },
+  {
+    "name": "omit_retry_generation",
+    "test": "TestBuriedCityAVCommittedRetryRenewsUnsatisfiedCohortWithoutRevivingClear",
+    "mutated_path": "v2/internal/bap/buried_city.go",
+    "baseline_sha256": "0cf8f1caf2c57e4467ee71c123f9f1d97c6e3bf871f8d9286eec1d121d35c81a",
+    "mutant_sha256": "cf68860c66f32036a2e78567918ab00d96230e583c97cec55e8fb77cc5d7a10f",
+    "exit_code": 1,
+    "assertion": [
+      "buried_city_av_test.go:328: committed retry kept old unsatisfied cohort { <nil> 0x4ea151e2c80 <nil> <nil> 0x4ea0fb78498 0x4ea151e2c90 0x4ea151e3400 0x4ea151e3404 <nil> <nil> <nil> <nil> <nil> 0x4ea151e2c88 0x4ea151e2c8c <nil> 0 0 <nil>} { <nil> 0x4ea153fcb60 <nil> <nil> 0x4ea0fbf7c68 0x4ea153fcb78 0x4ea151e3400 0x4ea151e3404 <nil> <nil> <nil> <nil> <nil> 0x4ea153fcb68 0x4ea153fcb6c <nil> 0 0 <nil>}"
+    ]
+  },
+  {
+    "name": "omit_final_clear_line",
+    "test": "TestBuriedCityAVWholeRouteWrittenPresentationAndStagedPopulation",
+    "mutated_path": "v2/internal/game/scripts/buried_city.js",
+    "baseline_sha256": "eb1974349764f245570bead3c09406a45f8082f71dcfb70032e72f73695153c6",
+    "mutant_sha256": "c0055ba5e2f2340bda8c62b973f82e3cf9ba981c58bda14f35c184d6caf6f87e",
+    "exit_code": 1,
+    "assertion": [
+      "buried_city_av_test.go:223: actual selected writer lacks F5:12 marker0 args[]"
+    ]
+  },
+  {
+    "name": "omit_climax_music",
+    "test": "TestBuriedCityAVWholeRouteWrittenPresentationAndStagedPopulation",
+    "mutated_path": "v2/internal/bap/buried_city_presentation.go",
+    "baseline_sha256": "90c24883de56a6b8f4eb479a12baabc031bd83a1dfbeb86a463fecd5f91ff761",
+    "mutant_sha256": "4d54a60e79061e446f8f4575fc33cc5f3fb4ad7fcd6202862d54b4de17bf6732",
+    "exit_code": 1,
+    "assertion": [
+      "buried_city_av_test.go:200: actual selected writer lacks F5:1 marker0 args[1]"
+    ]
+  },
+  {
+    "name": "omit_ascent_release",
+    "test": "TestBuriedCityAVWholeRouteWrittenPresentationAndStagedPopulation",
+    "mutated_path": "v2/internal/bap/buried_city_presentation.go",
+    "baseline_sha256": "90c24883de56a6b8f4eb479a12baabc031bd83a1dfbeb86a463fecd5f91ff761",
+    "mutant_sha256": "b49081af480e0fdff79760614687e4b8a57017bf041d5c14bdef0dd45adf4fec",
+    "exit_code": 1,
+    "assertion": [
+      "buried_city_av_test.go:189: actual selected writer lacks F5:11 marker255 args[]"
+    ]
+  }
+]

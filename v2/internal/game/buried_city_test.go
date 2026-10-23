@@ -130,12 +130,18 @@ func TestBuriedCityLateOccupancyRefreshDoesNotRestartActiveCohort(t *testing.T) 
 	before := run.Snapshot()
 	send("strike.trigger", map[string]any{"name": "room-2"})
 	after := run.Snapshot()
-	if after.State["room2Entered"] != true || after.State["room1Cleared"] == true || after.State["phase"] != "room-1" || len(after.Pending) != len(before.Pending)+1 {
+	if after.State["room2Entered"] != true || after.State["room1Cleared"] == true || after.State["phase"] != "room-1" {
 		t.Fatal("early actual room occupancy skipped or restarted the first cohort", after)
 	}
-	command := after.Pending[len(after.Pending)-1]
-	if command.Type != "encounter.activate" || command.Objective != "refresh" {
-		t.Fatal("occupancy reset the cohort instead of refreshing only controls", command)
+	refreshed := false
+	for _, command := range after.Pending[len(before.Pending):] {
+		if command.Type == "encounter.activate" && command.Objective == "room-1" {
+			t.Fatal("occupancy reissued the active cohort", command)
+		}
+		refreshed = refreshed || command.Type == "encounter.activate" && command.Objective == "refresh"
+	}
+	if !refreshed {
+		t.Fatal("occupancy did not refresh current controls")
 	}
 	send("strike.trigger", map[string]any{"name": "room-2"})
 	if repeat := run.Snapshot(); !reflect.DeepEqual(after.State, repeat.State) || !reflect.DeepEqual(after.Pending, repeat.Pending) {

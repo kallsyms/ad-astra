@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Encounter reconstruction worker evidence ledger",
+  "type": "object",
+  "required": ["format_version", "hypotheses", "runs", "remaining_gaps"],
+  "properties": {
+    "format_version": {"const": 1},
+    "hypotheses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "claim", "status", "evidence_ids", "controller_candidates", "alternatives", "discriminator"],
+        "properties": {
+          "id": {"type": "string"},
+          "claim": {"type": "string"},
+          "status": {"enum": ["supported", "contradicted", "unresolved"]},
+          "evidence_ids": {"type": "array", "items": {"type": "string"}},
+          "controller_candidates": {"type": "array", "items": {"type": "string"}},
+          "alternatives": {"type": "array", "items": {"type": "string"}},
+          "discriminator": {"type": "string"},
+          "candidate_change": {"type": ["string", "null"]},
+          "timing": {
+            "type": "object",
+            "required": ["recording_id", "endpoint_event_ids", "interval_seconds", "meaning"],
+            "properties": {
+              "recording_id": {"type": ["string", "null"]},
+              "endpoint_event_ids": {"type": "array", "items": {"type": "string"}},
+              "interval_seconds": {"type": ["array", "null"], "items": {"type": ["number", "null"]}, "minItems": 2, "maxItems": 2},
+              "meaning": {"enum": ["landmark_support", "observed_event_bracket", "elapsed_bound", "unknown"]}
+            }
+          }
+        }
+      }
+    },
+    "runs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["command", "runtime_kind", "feedback_path", "result"],
+        "properties": {
+          "command": {"type": "array", "items": {"type": "string"}},
+          "runtime_kind": {"enum": ["original_input_replay", "offline_contract_driver", "static_analysis"]},
+          "feedback_path": {"type": "string"},
+          "result": {"type": "string"}
+        }
+      }
+    },
+    "remaining_gaps": {"type": "array", "items": {"type": "string"}}
+  }
+}

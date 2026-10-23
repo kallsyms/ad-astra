@@ -1,0 +1,253 @@
+{
+  "limits": [
+    "Contract inputs are not a gameplay recording",
+    "Step clocks are unregistered to source video",
+    "F11 masks do not establish native predicate admission or audible playback"
+  ],
+  "population_emissions": [
+    {
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "controller_key": "9d6d5f70:1:3",
+      "controller_name": "elevator_squad",
+      "desired_counts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "restart": true,
+      "resume_allocation": false,
+      "scene": "spire",
+      "source": "lower-room",
+      "step_index": 9,
+      "time_us": 9000000
+    },
+    {
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "controller_key": "9d6d5f70:1:9",
+      "controller_name": "taken_mid_squad01",
+      "desired_counts": [
+        1,
+        2
+      ],
+      "restart": true,
+      "resume_allocation": false,
+      "scene": "spire",
+      "source": "owned-physical-power-scan",
+      "step_index": 14,
+      "time_us": 14000000
+    },
+    {
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "controller_key": "9d6d5f70:1:23",
+      "controller_name": "boss_squad",
+      "desired_counts": [
+        0
+      ],
+      "restart": true,
+      "resume_allocation": false,
+      "scene": "spire",
+      "source": "echo-entry",
+      "step_index": 21,
+      "time_us": 21000000
+    },
+    {
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "controller_key": "9d6d5f70:1:25",
+      "controller_name": "psion_boss_squad01",
+      "desired_counts": [
+        1
+      ],
+      "restart": true,
+      "resume_allocation": false,
+      "scene": "spire",
+      "source": "echo-entry",
+      "step_index": 21,
+      "time_us": 21000000
+    },
+    {
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "controller_key": "9d6d5f70:1:26",
+      "controller_name": "psion_boss_squad02",
+      "desired_counts": [
+        1
+      ],
+      "restart": true,
+      "resume_allocation": false,
+      "scene": "spire",
+      "source": "echo-entry",
+      "step_index": 21,
+      "time_us": 21000000
+    },
+    {
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "controller_key": "9d6d5f70:1:27",
+      "controller_name": "psion_boss_squad03",
+      "desired_counts": [
+        1
+      ],
+      "restart": true,
+      "resume_allocation": false,
+      "scene": "spire",
+      "source": "echo-entry",
+      "step_index": 21,
+      "time_us": 21000000
+    }
+  ],
+  "presentation_emissions": [
+    {
+      "arguments": null,
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "controller_key": "1142d37d:5:8",
+      "controller_name": "cdm_ele_010_080_dialogue_sequence",
+      "marker": 0,
+      "scene": "spire",
+      "source": "matched-car-boarding",
+      "step_index": 11,
+      "time_us": 11000000
+    },
+    {
+      "arguments": null,
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "controller_key": "1142d37d:5:23",
+      "controller_name": "cdm_ele_010_136_dialogue_sequence",
+      "marker": 0,
+      "scene": "spire",
+      "source": "owned-physical-power-scan",
+      "step_index": 14,
+      "time_us": 14000000
+    },
+    {
+      "arguments": null,
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "controller_key": "1142d37d:5:25",
+      "controller_name": "cdm_ele_010_150_dialogue_sequence",
+      "marker": 0,
+      "scene": "spire",
+      "source": "owned-echo-terminal",
+      "step_index": 24,
+      "time_us": 24000000
+    }
+  ],
+  "runtime_kind": "registered_cayde_stash_contract_driver",
+  "steps": [
+    {
+      "id": "ready",
+      "phase": "approach",
+      "scene": ""
+    },
+    {
+      "id": "first-playable-blast",
+      "phase": "approach",
+      "scene": "blast"
+    },
+    {
+      "id": "blast-blights",
+      "phase": "approach",
+      "scene": "blast"
+    },
+    {
+      "id": "leave-blast",
+      "phase": "spire",
+      "scene": "blast"
+    },
+    {
+      "id": "lair-entry",
+      "phase": "spire",
+      "scene": "lair"
+    },
+    {
+      "id": "lair-psion-volume",
+      "phase": "spire",
+      "scene": "lair"
+    },
+    {
+      "id": "spire-entry",
+      "phase": "spire",
+      "scene": "spire"
+    },
+    {
+      "id": "lower-room",
+      "phase": "elevator",
+      "scene": "spire"
+    },
+    {
+      "id": "seven-member-lift-quota",
+      "phase": "elevator",
+      "scene": "spire"
+    },
+    {
+      "id": "matched-car-boarding",
+      "phase": "elevator",
+      "scene": "spire"
+    },
+    {
+      "id": "matched-car-top",
+      "phase": "bridge",
+      "scene": "spire"
+    },
+    {
+      "id": "ordinary-gantry-exit",
+      "phase": "scan",
+      "scene": "spire"
+    },
+    {
+      "id": "owned-physical-power-scan",
+      "phase": "climb",
+      "scene": "spire"
+    },
+    {
+      "id": "bridge-ambush",
+      "phase": "climb",
+      "scene": "spire"
+    },
+    {
+      "id": "midsection",
+      "phase": "climb",
+      "scene": "spire"
+    },
+    {
+      "id": "climb-checkpoint",
+      "phase": "climb",
+      "scene": "spire"
+    },
+    {
+      "id": "outer-ring",
+      "phase": "climb",
+      "scene": "spire"
+    },
+    {
+      "id": "taken-ring",
+      "phase": "climb",
+      "scene": "spire"
+    },
+    {
+      "id": "upper-lift",
+      "phase": "climb",
+      "scene": "spire"
+    },
+    {
+      "id": "echo-entry",
+      "phase": "boss",
+      "scene": "spire"
+    },
+    {
+      "id": "owned-echo-terminal",
+      "phase": "cache",
+      "scene": "spire"
+    },
+    {
+      "id": "owned-cache-interaction",
+      "phase": "mission_complete",
+      "scene": "spire"
+    },
+    {
+      "id": "results",
+      "phase": "postgame",
+      "scene": "spire"
+    }
+  ]
+}

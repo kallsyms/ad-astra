@@ -1,0 +1,216 @@
+{
+  "evidence_status": "Previous chunk model output, not independently verified ground truth. Re-evaluate inferred map IDs and causal explanations against current imagery.",
+  "last_location": {
+    "time_seconds": 1409,
+    "region": "Hall of Guardians, beside Zavala and the central planning table in the Tower",
+    "map_bubble": null,
+    "visible_landmarks": [
+      "Commander Zavala beside the table",
+      "Illuminated planning-table surface",
+      "Tall hanging yellow and red banners",
+      "Steps along the chamber wall",
+      "Curved blue-gray chamber structure"
+    ],
+    "player_xyz": null,
+    "uncertainty": [
+      "The HUD uses the broader Tower Plaza title while navigation mode is open; the chamber identity is supported by the continuous route, displayed quest destination and vendor identity.",
+      "Go to Orbit is only a prompt at the endpoint; no orbit transition is observed.",
+      "No supplied Tower geometry or registered world transform establishes an exact location."
+    ]
+  },
+  "recent_events": [
+    {
+      "id": "e27",
+      "start_seconds": 1393,
+      "end_seconds": 1394,
+      "kind": "menu",
+      "description": "The player highlights Restoration. Its tooltip marks the step incomplete, repeats the instruction to recover ship parts in the Cosmodrome and complete Restoration, and lists experience as the reward. Track, Details and Abandon controls are displayed.",
+      "evidence_frames": [
+        1393,
+        1394
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "No Track selection is established by the hover."
+      ]
+    },
+    {
+      "id": "e28",
+      "start_seconds": 1395,
+      "end_seconds": 1396,
+      "kind": "menu",
+      "description": "The cursor highlights Vanguard Elite's Elite Challenges step. Its tooltip marks it incomplete and describes completing a Vanguard Weekly Elite bounty in a Rise of Iron Strike playlist, with the bounties available from Zavala.",
+      "evidence_frames": [
+        1395,
+        1396
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Reading this tooltip does not establish a newly accepted bounty or a quest-state change."
+      ]
+    },
+    {
+      "id": "e29",
+      "start_seconds": 1397,
+      "end_seconds": 1397,
+      "kind": "menu",
+      "description": "The cursor highlights Legend of the Titan's Early Days step. Its tooltip requires reaching level 4, marks the step incomplete and lists an armor upgrade reward.",
+      "evidence_frames": [
+        1397
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e30",
+      "start_seconds": 1398,
+      "end_seconds": 1400,
+      "kind": "menu",
+      "description": "The quest tooltip closes, the player returns to the character equipment view, and the Arcadia Class Jumpship is highlighted again with Preview available.",
+      "evidence_frames": [
+        1398,
+        1399,
+        1400
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e31",
+      "start_seconds": 1401,
+      "end_seconds": 1403,
+      "kind": "loading",
+      "description": "The Arcadia Class Jumpship preview opens. Its title and description are visible while the model area remains empty with a loading indicator.",
+      "evidence_frames": [
+        1401,
+        1402,
+        1403
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "This is an item preview loading state, not visible travel or ship deployment."
+      ]
+    },
+    {
+      "id": "e32",
+      "start_seconds": 1404,
+      "end_seconds": 1406,
+      "kind": "menu",
+      "description": "The gray-and-orange ship model appears in the preview. The title and description fade as the menu is hidden, leaving the model and Show Menu, Lock and Dismiss controls.",
+      "evidence_frames": [
+        1404,
+        1405,
+        1406
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "No Lock action or in-world ship placement is demonstrated."
+      ]
+    },
+    {
+      "id": "e33",
+      "start_seconds": 1407,
+      "end_seconds": 1408,
+      "kind": "loading",
+      "description": "The ship preview closes through the character interface's loading state, and the world returns with the Guardian still beside the planning table.",
+      "evidence_frames": [
+        1407,
+        1408
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e34",
+      "start_seconds": 1409,
+      "end_seconds": 1409,
+      "kind": "menu",
+      "description": "The camera turns toward Zavala and navigation mode opens with Ghost visible near the Guardian. The HUD offers Go to Orbit and reports No Tracked Items, with instructions to select quests and bounties from the quest screen.",
+      "evidence_frames": [
+        1409
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Go to Orbit is an available action, not evidence that departure was initiated.",
+        "No frame at 1410 is supplied to establish the next action."
+      ]
+    }
+  ],
+  "recent_movement": [
+    {
+      "start_seconds": 1376,
+      "end_seconds": 1379,
+      "description": "Remain beside the planning table and rotate the camera across its illuminated surface toward the room's entrance stairs and bookshelves.",
+      "region": "Hall of Guardians, Vanguard planning chamber",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        1376,
+        1377,
+        1378,
+        1379
+      ],
+      "uncertainty": [
+        "Small player translations cannot be measured from the camera turn."
+      ]
+    },
+    {
+      "start_seconds": 1380,
+      "end_seconds": 1407,
+      "description": "Character, subclass, quest and ship-preview interfaces obscure the world. Matching table-side views before and after support continued presence in the chamber.",
+      "region": "Hall of Guardians, inferred table-side position",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        1379,
+        1380,
+        1386,
+        1392,
+        1397,
+        1400,
+        1404,
+        1407,
+        1408
+      ],
+      "uncertainty": [
+        "The ship model is an item-preview asset and does not establish any world-space ship location."
+      ]
+    },
+    {
+      "start_seconds": 1408,
+      "end_seconds": 1409,
+      "description": "Return to the table-side world view and rotate toward Zavala and the hanging banners while opening navigation mode.",
+      "region": "Hall of Guardians, beside Zavala and the planning table",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        1408,
+        1409
+      ],
+      "uncertainty": [
+        "No departure is visible before coverage ends."
+      ]
+    }
+  ],
+  "unresolved": [
+    "Arrival at Amanda, quest completion, reward availability and reward acquisition are distinct visible or potential states. The exact prerequisite for the completion panel remains unresolved even though acquisition is supported by 1316 and the later ship slot.",
+    "The exact moment Talk to Zavala completes relative to opening its panel and selecting Continue cannot be recovered from presentation timing alone.",
+    "The source and timing of the experience that raises the Guardian to level 3 remain unresolved.",
+    "Lift is inspected with Select available at 1386; selection or activation is not proven. The prior-context uncertainty about an earlier Flashbang selection also remains unresolved.",
+    "The original acceptance times of Legend of the Titan, Variations on a Theme and Vanguard Elite are not established by their presence on the Progress page.",
+    "G101/tv_hangar2 was checked as an excluded association: map 13, volume key 3c2f5ed5:58:87, source tag 80cb915b. Its pt_hangar2 controller is player_trigger family 29, key 3c2f5ed5, index 54, config 80cb86a2, object 80cb8684, placed tag 80cb8689, phase 811c9dc5, scope state_hash 194d9275/map 13/state_index 0. The record and rendered views do not connect it to the Tower Hangar title or route.",
+    "G137/o_ship was checked as an excluded association: map 13, object family 4, key 062dd95d, index 2, source/config 80cb86b8, object 80cb8685, placed tag 80cb868f, template 80cb8c7b, phase 811c9dc5, scope state_hash 194d9275/map 13/state_index 0. No supplied evidence identifies this authored Cosmodrome object with Amanda's inventory reward or its preview model.",
+    "The carried outro candidate 992bb471:6:29 was checked as an excluded association: cinematic family 6, key 992bb471, index 29, config 80cb8704, object 80cb8701, placed tag 80cb8702, phase 439d9d22, scope state_hash 439d9d22/map 13/state_index 1, controller map -1 unresolved. No evidence binds it to the vendor fades or ship-preview loading screens.",
+    "The supplied controller definitions do not establish Tower vendor predicates, reward transactions, region sensors or quest tracking behavior. Native execution may precede visible notifications.",
+    "Restoration remains visibly incomplete at 1393\u20131394. Its launch, subsequent travel and any action after the final navigation-mode sample are outside observed coverage."
+  ]
+}

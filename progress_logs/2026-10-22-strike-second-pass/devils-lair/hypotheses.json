@@ -1,0 +1,210 @@
+{
+  "format_version": 1,
+  "hypotheses": [
+    {
+      "id": "L1",
+      "claim": "Legacy Lair observation replacement preserves existing F1/F2 authority without replaying encounter allocation effects.",
+      "status": "supported",
+      "evidence_ids": [
+        "source:generated_mission_binding.go:resumeGeneratedMission",
+        "source:mission_adapter.go:devilsLairMissionAdapter.Resume",
+        "baseline:TestLairRefreshRetainsEncounterAndCheckpointClearsIt"
+      ],
+      "controller_candidates": [
+        "4c63792c:2:28..36"
+      ],
+      "alternatives": [
+        "An authored generic Resume would reproject Restart; Lair uses a separate legacy path."
+      ],
+      "discriminator": "Replacement transfers MissionAuthority and sends only strike.observation.restarted. No blanket ResumeAllocation change is warranted.",
+      "candidate_change": null
+    },
+    {
+      "id": "L2",
+      "claim": "The complete scoped private population inventory establishes a new ordinary positive omission.",
+      "status": "unresolved",
+      "evidence_ids": [
+        "source:private-roster:66-F1:13-F2",
+        "native:Refinery4674/4681/4685/4699",
+        "source:population-review.json"
+      ],
+      "controller_candidates": [
+        "4c63792c:2:28..36",
+        "fe8501fa:2:8"
+      ],
+      "alternatives": [
+        "Eight source-positive zero-demand-parent Shanks are already separately activated; the unused transport pilot has no ordinary route/task schedule proof."
+      ],
+      "discriminator": "Recover ordinary positive lifetime and transport task sequence for unused pilot/Shank/anticheese rows; no source-presence-only enable.",
+      "candidate_change": null
+    },
+    {
+      "id": "L3",
+      "claim": "Immediate first-mesh acknowledgement is a supported activation boundary for the captured xx70 follow-up.",
+      "status": "contradicted",
+      "evidence_ids": [
+        "s0:c1:f5187:i520:o141076:r0",
+        "s0:c1:f5187:i520:o141076:r1",
+        "s0:c1:f5178:i1535:o224028",
+        "primary:37Fs0kUmcK0:64-65",
+        "source:80cb9e00:1144",
+        "source:subtitle-eb3539f9:sha256-0be9be42f2e306290be222aa73a679072e27a3bd74bca8ac0fd1f63c821ac216",
+        "secondary:CLgXRlLVo9Y:392-393",
+        "native:xx60:StartTick6694:duration3.768",
+        "native:xx70:StartTick6744",
+        "rejected-vo-minimal-ack-writer:xx60-10000:xx70-10001"
+      ],
+      "controller_candidates": [
+        "c65adeef:5:16"
+      ],
+      "alternatives": [
+        "Retail likely waits for a later animation/monitor/completion producer; the original4.11s packet interval is not implemented as a timer.",
+        "The extra native interval may also keep the preceding finite xx60 speech from overlapping; this reconstruction has no recovered F5 completion producer and does not claim native speech timing."
+      ],
+      "discriminator": "Originalxx60 begins5s beforexx70, but the mesh ACK is0.798s afterxx60 publication. Actual minimally spaced valid ACK coarms xx70 one publication tick afterxx60. Without an independently qualified later producer, the omission is retained as a sequencing gap; no fitted delay/FIFO is introduced.",
+      "candidate_change": null,
+      "timing": {
+        "recording_id": "37Fs0kUmcK0",
+        "endpoint_event_ids": [
+          "primary:60-63:xx60-subtitle",
+          "primary:64-65:xx70-subtitle"
+        ],
+        "interval_seconds": [
+          64,
+          65
+        ],
+        "meaning": "observed_event_bracket"
+      }
+    },
+    {
+      "id": "L4",
+      "claim": "A local, cinematic, performance, Results or startup producer already emits this speech.",
+      "status": "contradicted",
+      "evidence_ids": [
+        "source:catalog-presentation-inventory",
+        "source:scoped-presentation-source-review",
+        "source:production-reference-search",
+        "native:5187:c65adeef:5:16"
+      ],
+      "controller_candidates": [
+        "3c3ec728:5:10..15",
+        "c65adeef:5:16"
+      ],
+      "alternatives": [
+        "The six local phase02 sequences own subtitle actions with null audio resources; native globals own the actual speech controller. F6/F11/F40 are absent from the full selected catalog."
+      ],
+      "discriminator": "Inspect exact source audio fields, full family inventory and all production start sites; do not duplicate local subtitle-only controllers.",
+      "candidate_change": null
+    },
+    {
+      "id": "L5",
+      "claim": "The old pending-object policy accepts a whole-written mesh acknowledgement during unrelated primary output.",
+      "status": "contradicted",
+      "evidence_ids": [
+        "old-policy:TestDevilsLairAudioFirstMeshDialogueAcceptsPublishedRetirementDuringUnrelatedOutput",
+        "source:legacyEarthInputReady:MissionPublishing",
+        "native:5176:whole-written",
+        "s0:c1:f5178:i1535:o224028",
+        "retained-music-old-object-policy-control.jsonl"
+      ],
+      "controller_candidates": [
+        "4c63792c:4:0/13/14",
+        "c65adeef:5:0",
+        "c65adeef:5:16"
+      ],
+      "alternatives": [
+        "The target itself could be merely prepared; exact published-object generation must reject that case while allowing unrelated output."
+      ],
+      "discriminator": "Actual original5178 input against committed5176 authority during failed unrelated writer; selected/load/Started/current-player/prepared-only negatives.",
+      "candidate_change": "Lair-owned committed-object wrapper reuses missionAdmittedPlayerReady and exact selection/load/scene plus per-object published generation. Other missions and squad readiness stay unchanged."
+    }
+  ],
+  "runs": [
+    {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "./v2/internal/game",
+        "-run",
+        "DevilsLair",
+        "-count=1",
+        "-timeout",
+        "90s",
+        "-json"
+      ],
+      "runtime_kind": "original_input_replay",
+      "feedback_path": "intake-tests.jsonl.gz",
+      "result": "{'sha256': '4d7f0710f91a63b8011594617746922070618a29f26fcd0a2659c08ee0e1a6a7', 'top_level_tests': 68, 'tests_and_subtests': 181, 'failures': [], 'packages': [{'Time': '2026-10-23T06:04:52.452327072Z', 'Action': 'pass', 'Package': 'github.com/kallsyms/ad-astra/v2/internal/game', 'Elapsed': 2.747}, {'Time': '2026-10-23T06:04:52.760059488Z', 'Action': 'pass', 'Package': 'github.com/kallsyms/ad-astra/v2/internal/bap', 'Elapsed': 3.055}]}"
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestDevilsLairAudioMeshRetirementSurvivesUnrelatedPendingOutput$",
+        "-count=1",
+        "-timeout",
+        "90s",
+        "-json"
+      ],
+      "runtime_kind": "original_input_replay",
+      "feedback_path": "retained-music-old-object-policy-control.jsonl.gz",
+      "result": "{'sha256': 'd642c455c07d1a22ccc760ab873b7474b89da812d675ea64afa9147f93739929', 'top_level_tests': 1, 'tests_and_subtests': 1, 'failures': ['TestDevilsLairAudioMeshRetirementSurvivesUnrelatedPendingOutput', 'github.com/kallsyms/ad-astra/v2/internal/bap'], 'packages': [{'Time': '2026-10-23T06:27:03.801357293Z', 'Action': 'fail', 'Package': 'github.com/kallsyms/ad-astra/v2/internal/bap', 'Elapsed': 1.429}]}"
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestDevilsLairAudioMeshAckDoesNotCoarmUnsequencedDialogue$",
+        "-count=1",
+        "-timeout",
+        "90s",
+        "-json"
+      ],
+      "runtime_kind": "original_input_replay",
+      "feedback_path": "rejected-vo-minimal-ack-tests.jsonl.gz",
+      "result": "{'sha256': '346893776dba080579731e2574adf4fdffcd4c0b8a932bd88cbd9a039434d94e', 'top_level_tests': 1, 'tests_and_subtests': 1, 'failures': ['TestDevilsLairAudioMeshAckDoesNotCoarmUnsequencedDialogue', 'github.com/kallsyms/ad-astra/v2/internal/bap'], 'packages': [{'Time': '2026-10-23T06:25:37.330408718Z', 'Action': 'fail', 'Package': 'github.com/kallsyms/ad-astra/v2/internal/bap', 'Elapsed': 1.546}]}"
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "./v2/internal/game",
+        "-run",
+        "Devils|Lair|TestStrikeAcknowledgementsCannotPublishOrSkipPeerAdmission|^TestCheckpoint(SessionNativeFlowAndDeliveryRetry|OwnedC20WithoutSameSourceAbandonment|PendingAxesFrozenDeliveryRetry|ClockLateWriteKeepsExactAdmission|CountdownFailureRetriesTypedOwnedPublication|RespawnRetainsFailedClearAndContinuation|LateCountdownCannotUndoRespawnOrChangeAdmission|StoryHandlerRetainsRespawnBeforeCountdownRetry|DirectPurgeRequiresOwnedAbdicationNotAbandonment)$|^Test(SepiksActorFilterNativeGuardian1069|ObjectiveSparseUpdatePreservesOptionalState|WorldPlayerRefreshPreservesOmittedScoreboardValues)$",
+        "-count=1",
+        "-timeout",
+        "90s",
+        "-json"
+      ],
+      "runtime_kind": "original_input_replay",
+      "feedback_path": "final-accepted-tests.jsonl.gz",
+      "result": "{'sha256': '2bd82e46b121d14865edd59be85234c52ab10f3c04db2ba228732b595f8941f0', 'top_level_tests': 144, 'tests_and_subtests': 337, 'failures': [], 'packages': [{'Time': '2026-10-23T06:29:19.535206807Z', 'Action': 'pass', 'Package': 'github.com/kallsyms/ad-astra/v2/internal/game', 'Elapsed': 2.863}, {'Time': '2026-10-23T06:29:22.003857601Z', 'Action': 'pass', 'Package': 'github.com/kallsyms/ad-astra/v2/internal/bap', 'Elapsed': 5.331}]}"
+    },
+    {
+      "command": [
+        "go",
+        "build",
+        "-o",
+        "/tmp/d1-strike-second-pass-20261022/devils-lair/d1-v2-server",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "runtime_kind": "static_analysis",
+      "feedback_path": "production-build-accepted.log",
+      "result": "exit0; empty diagnostic log"
+    }
+  ],
+  "remaining_gaps": [
+    "Conservative sequential subwaves still differ from original overlap; no fitted timer or recovered retail scheduler.",
+    "xx45 producer, xx50 separate native boundary and x125 ending remain unresolved.",
+    "Original4.11s first-mesh and other additional delays are not reproduced; chosen anchor is best effort.",
+    "No new RPCS3/audible playback or retail video/native clock mapping.",
+    "Unused Sepiks transport/Shank/anticheese scheduling and teleport cadence remain unresolved.",
+    "The xx70 candidate was rejected: a valid immediate ACK overlaps source finite xx60 duration. Source/video asset identification is strong, but the producer remains unknown."
+  ]
+}

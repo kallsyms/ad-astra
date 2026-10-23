@@ -1,0 +1,83 @@
+{
+  "trial": "independent bounded mutations combined to amortize Go compile; each has a separate discriminating assertion or source-qualified audio finding",
+  "mutations": [
+    {
+      "path": "v2/internal/bap/chamber_night.go",
+      "change": "selected route baseline constructor disabled",
+      "expected_test": "TestChamberNightAVEncodedRouteConstructorsAreEnabled"
+    },
+    {
+      "path": "v2/internal/bap/authored_strike_input.go",
+      "change": "remove opt-in published-authority lookup; use prepared map",
+      "expected_test": "TestChamberNightAVNativeQuestUsesPublishedAuthorityDuringFailedWrites"
+    },
+    {
+      "path": "v2/internal/game/scripts/chamber_night.js",
+      "change": "remove only signal-noise VO15",
+      "expected_ledger": "missing compatible controller f385d0ca:5:15 on unchanged supported observations"
+    },
+    {
+      "path": "v2/internal/game/scripts/chamber_night.js",
+      "change": "premature ritual music before Witches cleared",
+      "expected_test": "TestChamberNightAVMusicLifecycleAndLegacyRestore"
+    }
+  ],
+  "before": {
+    "v2/internal/bap/chamber_night.go": "98dcb7e374eb1298fdba0d931c7b3e42bac6b0fbe8f181a7d951116e1fe88482",
+    "v2/internal/bap/authored_strike_input.go": "b97571f41f077e34e6c798cba36cc861c26a7434d8a20405dfea1b425d221151",
+    "v2/internal/game/scripts/chamber_night.js": "09860033c6e120e9873b4f7e364c1359eaac56c8b124bec47702a296ca4a39fc"
+  },
+  "mutated": {
+    "v2/internal/bap/chamber_night.go": "dd0ce33bf53758d1223100e372ab4d8413fa4e46a5c162f0705e46b5f0b79edd",
+    "v2/internal/bap/authored_strike_input.go": "4cf1ae2975f8b7b075687f077a8e37f9934a5a2aaf107132fcd52852502abc69",
+    "v2/internal/game/scripts/chamber_night.js": "6e19fb3a3623fe10d09d5ee6c7708358c0ff4802e93b43cf35f779ac43237841"
+  },
+  "command": [
+    "go",
+    "test",
+    "./v2/internal/bap",
+    "-run",
+    "^TestChamberNightAV(EncodedRouteConstructorsAreEnabled|NativeQuestUsesPublishedAuthorityDuringFailedWrites|MusicLifecycleAndLegacyRestore|RuntimeLedger)$",
+    "-count=1",
+    "-v",
+    "-json"
+  ],
+  "exit_code": 1,
+  "failed_tests": [
+    "TestChamberNightAVMusicLifecycleAndLegacyRestore",
+    "TestChamberNightAVEncodedRouteConstructorsAreEnabled",
+    "TestChamberNightAVNativeQuestUsesPublishedAuthorityDuringFailedWrites/retirement",
+    "TestChamberNightAVNativeQuestUsesPublishedAuthorityDuringFailedWrites/new-generation",
+    "TestChamberNightAVNativeQuestUsesPublishedAuthorityDuringFailedWrites/prepared-only",
+    "TestChamberNightAVNativeQuestUsesPublishedAuthorityDuringFailedWrites",
+    null
+  ],
+  "assertions": [
+    {
+      "test": "TestChamberNightAVMusicLifecycleAndLegacyRestore",
+      "output": "    chamber_night_av_controls_test.go:362: wrong actual sequence authority {1 4.214805217s 10072 {4085633226 5 1} {10068 0 [2] {2166136261 -1 -1}} false}\n"
+    },
+    {
+      "test": "TestChamberNightAVEncodedRouteConstructorsAreEnabled",
+      "output": "    chamber_night_av_controls_test.go:645: actual encoded monitor remained disabled after baseline constructor {1140451523 29 43} {false 0}\n"
+    },
+    {
+      "test": "TestChamberNightAVNativeQuestUsesPublishedAuthorityDuringFailedWrites/retirement",
+      "output": "    chamber_night_av_native_test.go:307: pending authority replaced the actual published generation retirement map[]\n"
+    },
+    {
+      "test": "TestChamberNightAVNativeQuestUsesPublishedAuthorityDuringFailedWrites/new-generation",
+      "output": "    chamber_night_av_native_test.go:307: pending authority replaced the actual published generation new-generation map[authorityGeneration:2]\n"
+    },
+    {
+      "test": "TestChamberNightAVNativeQuestUsesPublishedAuthorityDuringFailedWrites/prepared-only",
+      "output": "    chamber_night_av_native_test.go:304: unwritten generation earned a named terminal map[authorityGeneration:2]\n"
+    }
+  ],
+  "after": {
+    "v2/internal/bap/chamber_night.go": "98dcb7e374eb1298fdba0d931c7b3e42bac6b0fbe8f181a7d951116e1fe88482",
+    "v2/internal/bap/authored_strike_input.go": "b97571f41f077e34e6c798cba36cc861c26a7434d8a20405dfea1b425d221151",
+    "v2/internal/game/scripts/chamber_night.js": "09860033c6e120e9873b4f7e364c1359eaac56c8b124bec47702a296ca4a39fc"
+  },
+  "restored_exact_bytes": true
+}

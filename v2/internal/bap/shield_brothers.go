@@ -3,6 +3,8 @@ package bap
 import (
 	"fmt"
 	"sort"
+	"strings"
+	"sync"
 	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/game"
@@ -41,6 +43,9 @@ func shieldBrothersShotgunQuestDefinition() activityDefinition {
 
 func shieldBrothersActivityDefinition(node int16, level uint8, shotgunQuest bool) activityDefinition {
 	spec := shieldBrothersVariantSpec(shotgunQuest)
+	if node == 291 {
+		spec = shieldBrothersSpec()
+	}
 	return activityDefinition{
 		Kind: "shield-brothers", Catalog: "shield-brothers", WorldCatalog: "dreadnaught_world", Destination: "dreadnaught",
 		RespawnRestriction: shieldBrothersRespawnRestrictionPolicy(),
@@ -59,7 +64,84 @@ func shieldBrothersActivityDefinition(node int16, level uint8, shotgunQuest bool
 }
 
 func shieldBrothersSpec() authoredStrikeSpec {
-	return shieldBrothersVariantSpec(false)
+	spec := shieldBrothersVariantSpec(false)
+	spec.Definition = game.ShieldBrothersDirectorMusicDefinition
+	spec.Initialize = shieldBrothersMusicInitialize
+	spec.Effects = shieldBrothersMusicEffects
+	spec.SceneGlobals = shieldBrothersMusicSceneGlobals
+	return spec
+}
+
+const shieldBrothersMusicRegistry uint32 = 0xd1edbe7a
+
+var shieldBrothersMusicGlobals = sync.OnceValues(func() (map[StorySensorKey]SensorInitialDefinition, error) {
+	catalogs, err := loadPackageScenes()
+	if err != nil {
+		return nil, err
+	}
+	return globalSensorDefinitions(catalogs["shield-brothers"])
+})
+
+func shieldBrothersMusicSceneGlobals(scene packageSceneDefinition) (packageSceneDefinition, error) {
+	globals, err := shieldBrothersMusicGlobals()
+	if err != nil {
+		return scene, err
+	}
+	return sceneWithGlobalDefinitions(scene, globals)
+}
+
+func shieldBrothersMusicInitialize(scene packageSceneDefinition) ([]namedSensorInitialState, []storySensorCommand, error) {
+	annotations, commands, err := shieldBrothersInitialize(scene)
+	if err != nil {
+		return nil, nil, err
+	}
+	music, err := stoppedMusicInitialCommands(scene, shieldBrothersMusicRegistry, "ms_overlord")
+	if err != nil {
+		return nil, nil, err
+	}
+	return annotations, append(commands, music...), nil
+}
+
+func shieldBrothersMusicEffects(command game.Command, state map[string]any) ([]storySensorCommand, error) {
+	if command.Type != "encounter.activate" || !strings.HasPrefix(command.Objective, "music/") {
+		return shieldBrothersEffects(command, state)
+	}
+	stage := strings.TrimPrefix(command.Objective, "music/")
+	stage = strings.TrimPrefix(stage, "restore-")
+	// These are individual authored allowed-choice bits, not ordinal phases.
+	// Every row has a null native predicate and the same descriptor8127781f;
+	// updating its Switch retains the native playing handle. Trigger anchors
+	// are reconstructed from footage and earned encounter progression.
+	var mask uint32
+	switch stage {
+	case "intro":
+		mask = 1
+	case "hold":
+		mask = 4
+	case "tank":
+		mask = 16
+	case "tank-defeated":
+		mask = 32
+	case "arena":
+		mask = 256
+	case "melee":
+		mask = 128
+	case "mortar":
+		mask = 512
+	case "joint":
+		mask = 2048
+	case "complete":
+		mask = 4096
+	case "silent":
+		mask = 0
+	default:
+		return nil, fmt.Errorf("unsupported Shield Brothers music stage %s", stage)
+	}
+	selected, err := primaryMusicCommand(shieldBrothersMusicRegistry, "ms_overlord", mask)
+	if err != nil {
+		return nil, err
+	}
+	return []storySensorCommand{selected}, nil
 }
 
 func shieldBrothersVariantSpec(shotgunQuest bool) authoredStrikeSpec {
@@ -100,10 +182,23 @@ func shieldBrothersVariantSpec(shotgunQuest bool) authoredStrikeSpec {
 			}
 		}
 		if route.id == "hold" {
-			scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: "tank", Registry: shieldHold,
-				Name: "sq_tank__tank", Family: 2, CombatantHash: shieldTankCombatant})
+			scene.Bindings = append(scene.Bindings,
+				authoredStrikeBinding{ID: "tank", Registry: shieldHold,
+					Name: "sq_tank__tank", Family: 2, CombatantHash: shieldTankCombatant},
+				authoredStrikeBinding{ID: "hold-entry", Registry: shieldMission,
+					Name: "overlord_hold_goto_phase.pf_enter_hold._player_trigger", Family: 29},
+				authoredStrikeBinding{ID: "tank-reveal", Registry: shieldMission,
+					Name: "overlord_hold_tank_phase.pt_tank", Family: 29})
+		} else if route.id == "deck" {
+			scene.Bindings = append(scene.Bindings,
+				authoredStrikeBinding{ID: "bridge-entry", Registry: shieldMission,
+					Name: "overlord_deck_goto_phase.pf_enter_deck._player_trigger", Family: 29},
+				authoredStrikeBinding{ID: "core-approach", Registry: shieldDeck,
+					Name: "pt_enter_crux", Family: 29})
 		} else if route.id == "narthex" {
 			scene.Bindings = append(scene.Bindings,
+				authoredStrikeBinding{ID: "core-entry", Registry: shieldMission,
+					Name: "overlord_crux_goto_phase.pf_enter_crux._player_trigger", Family: 29},
 				authoredStrikeBinding{ID: "scan", Registry: shieldMission,
 					Name: "overlord_crux_boss_phase.pf_interact_boss_placement._object", Family: 4},
 				authoredStrikeBinding{ID: "melee", Registry: shieldNarthex,
@@ -224,6 +319,7 @@ func shieldBrothersObjectiveState(id string, snapshot map[string]any) ([]storySe
 		position [3]float32
 	}{
 		{"approach", "overlord_hold_goto_phase.pf_enter_hold._player_objective", 0, 54, 12, [3]float32{34.86347, 154.78024, 14.339304}},
+		{"hold", "overlord_hold_door_phase.pf_hold_door._player_objective", 1, 60, 12, [3]float32{-7.569473, 10.680721, 18.021105}},
 		{"tank", "overlord_hold_tank_phase.pf_destroy_tank._player_objective", 2, 39, 12, [3]float32{-8.193384, 9.790437, 18.165499}},
 		{"deck", "overlord_deck_goto_phase.pf_enter_deck._player_objective", 3, 55, 12, [3]float32{86.931625, 88.04994, 33.258575}},
 		{"arena", "overlord_crux_goto_phase.pf_enter_crux._player_objective", 4, 66, 11, [3]float32{-279.6622, 232.14926, 19.884249}},

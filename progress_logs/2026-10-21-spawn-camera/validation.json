@@ -1,0 +1,62 @@
+{
+  "scope": "Offline experiment; no server or RPCS3 changes",
+  "inputs": {
+    "sol-spire-spawns-focused": {
+      "files": 196,
+      "changed": []
+    },
+    "sol-spire-spawns-focused-synthesis": {
+      "files": 196,
+      "changed": []
+    },
+    "sol-spire-spawns-camera": {
+      "files": 200,
+      "changed": []
+    },
+    "sol-spire-spawns-camera-synthesis": {
+      "files": 220,
+      "changed": []
+    }
+  },
+  "runs": {
+    "sol-spire-spawns-focused": {
+      "exit_code": "timeout",
+      "seconds": 1200.05,
+      "valid": false,
+      "error": "[Errno 2] No such file or directory: '/private/tmp/d1-spawn-camera-20261021/jobs/sol-spire-spawns-focused/final.txt'"
+    },
+    "sol-spire-spawns-focused-synthesis": {
+      "exit_code": 0,
+      "seconds": 86.33,
+      "valid": true
+    },
+    "sol-spire-spawns-camera": {
+      "exit_code": "timeout",
+      "seconds": 1200.03,
+      "valid": false,
+      "error": "[Errno 2] No such file or directory: '/private/tmp/d1-spawn-camera-20261021/jobs/sol-spire-spawns-camera/final.txt'"
+    },
+    "sol-spire-spawns-camera-synthesis": {
+      "exit_code": 0,
+      "seconds": 91.81,
+      "valid": true
+    }
+  },
+  "errors": [],
+  "identical_120_frame_inputs_all_four_runs": true,
+  "prior_report_unchanged_files": 1224,
+  "python_ast": "All five scripts parse",
+  "limits": "Validation checks provenance and output structure; it does not establish event correctness, camera registration or native wave identity.",
+  "prototype_tests": {
+    "command": "uv run --offline --with numpy --with pillow --with scipy python .d1/research/20261021-spawn-camera/test_camera_probe.py",
+    "passed": 6,
+    "failed": 0,
+    "seconds": 0.69
+  },
+  "document_relative_links": "All report/current-note links resolve; historical worker prompts excluded",
+  "probe_scene_hashes_match": true,
+  "git_diff_check": {
+    "exit_code": 0,
+    "output": ""
+  }
+}

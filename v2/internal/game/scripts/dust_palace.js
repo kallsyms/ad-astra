@@ -2,6 +2,20 @@
     function present(id) { if (!configuredPolicy) MissionCommon.presentation(ctx, id); }
     var common = AuthoredStrikeCommon;
     var flayers = ["arc-flayer", "solar-flayer", "void-flayer"];
+    function recoverUnavailableFlayers() {
+        if (configuredPolicy || ctx.state.scene !== "cortex" || ctx.state.phase !== "flayers" ||
+            ctx.state.completed || ctx.state.interrupted && !common.pendingCohortCheckpoint(ctx.state)) return;
+        var requests = ctx.state.flayerRecoveries || (ctx.state.flayerRecoveries = {});
+        flayers.forEach(function(name) {
+            var proof = common.unavailableActorRecovery(ctx.state, name, requests[name],
+                (ctx.state.flayerRetirements || {})[name]);
+            if (ctx.state.deadFlayers[name] || !proof) return;
+            requests[name] = {generation:proof.generation, epoch:proof.epoch, issued:true};
+            // These three source members have distinct terminal identities.
+            // Recover only the unavailable unproven life, without awarding it.
+            ctx.emit("encounter.activate", {id:"flayer-recover/" + name});
+        });
+    }
     // Membership and ordering are reconstructed policy over the original
     // mars_portal_1 resources. The later Taken scenario is separate content.
     var defenders = [
@@ -19,6 +33,27 @@
     if (typeof DustPalaceEncounterPolicy === "object") {
         configuredPolicy = DustPalaceEncounterPolicy;
         activity = DustPalaceEncounterPolicy.activity;
+    }
+    // Music is retained encounter state. The ordinary301 definition opts in;
+    // the separate Taken policy and other Director aliases keep their policy.
+    var musicEnabled = !configuredPolicy && typeof DustPalaceDirectorMusic === "boolean" && DustPalaceDirectorMusic;
+    function music(stage, mode) {
+        if (!musicEnabled) return;
+        if (!mode && ctx.state.musicStage === stage) return;
+        ctx.state.musicStage = stage;
+        ctx.emit("encounter.activate", {id:"music/" + (mode ? mode + "-" : "") + stage});
+    }
+    function sceneMusic(restart) {
+        if (!musicEnabled) return;
+        var stage = ctx.state.musicStage || "silent";
+        if (ctx.state.completed) stage = "silent";
+        else if (ctx.state.scene === "cortex")
+            stage = ctx.state.doorsOpened === 3 ? (ctx.state.phase === "flayers" ? "flayers" : "cortex") : "silent";
+        else if (ctx.state.doorsOpened >= 3) stage = "silent";
+        else if (ctx.state.scene === "palace" || ctx.state.scene === "overwatch" && ctx.state.doorsOpened >= 2)
+            stage = "palace";
+        else if (ctx.state.scene === "route-6" && !ctx.state.musicStage) stage = "intro";
+        music(stage, restart && stage !== "silent" ? "restart" : null);
     }
     function encounterPolicy() {
         if (configuredPolicy === null) return {defenders:defenders, approach:approach};
@@ -75,6 +110,8 @@
             // A new arena allocation is a fresh encounter. No previous actor's
             // terminal witnesses or partial Flayer deaths cross this boundary.
             ctx.state.deadFlayers = {};
+            ctx.state.flayerRetirements = {};
+            ctx.state.flayerRecoveries = {};
             clearApproach("cortex", 4);
         }
     }
@@ -86,6 +123,7 @@
         if (deaths === flayers.length) {
             ctx.state.completed = true;
             ctx.state.phase = "mission_complete";
+            music("silent");
             effect("flayers-finished");
             present("complete");
             ctx.emit("activity.complete", {id:activity});
@@ -117,6 +155,7 @@
         common.enterScene(ctx.state, event.id);
         if (configuredPolicy) ctx.state.activeBlights = {};
         enterEncounter();
+        sceneMusic(false);
         if (ctx.state.presentationArrivalPending) {
             present("arrival");
             delete ctx.state.presentationArrivalPending;
@@ -133,6 +172,7 @@
         } else {
             ctx.state.phase = "flayers";
             ctx.state.deadFlayers = {};
+            music("flayers");
             effect("flayers");
             objective("flayers");
         }
@@ -176,13 +216,38 @@
         common.observeKill(ctx.state, event);
         observeFlayerDeath(event.name);
     });
-    ctx.on("strike.observation.restarted", function() { common.restartObservations(ctx.state); });
+    ctx.on("strike.observation.restarted", function() {
+        recoverUnavailableFlayers();
+        common.restartObservations(ctx.state);
+        if (musicEnabled && ctx.state.musicStage) music(ctx.state.musicStage, "restore");
+    });
+    ctx.on("strike.flayer.retirement-qualified", function(event) {
+        if (configuredPolicy || !common.accept(ctx.state, event) || ctx.state.phase !== "flayers" ||
+            flayers.indexOf(event.name) < 0 || ctx.state.deadFlayers[event.name]) return;
+        var actor = ctx.state.actors[event.name];
+        if (!actor || actor.generation !== event.generation || actor.generation !== actor.authorityGeneration ||
+            actor.sequence !== event.sequence || actor.retired !== true || actor.bodyVitality !== 0) return;
+        var proofs = ctx.state.flayerRetirements || (ctx.state.flayerRetirements = {});
+        proofs[event.name] = {generation:event.generation, sequence:event.sequence, epoch:ctx.state.sceneEpoch};
+    });
+    ctx.on("strike.flayer.recovery-acknowledged", function(event) {
+        if (configuredPolicy || !common.accept(ctx.state, event) || ctx.state.phase !== "flayers") return;
+        var requests = ctx.state.flayerRecoveries || {};
+        var request = requests[event.name];
+        var actor = ctx.state.actors[event.name];
+        if (!request || request.epoch !== ctx.state.sceneEpoch || !actor ||
+            actor.sequence !== event.sequence || actor.generation !== event.generation ||
+            actor.authorityGeneration !== event.generation || event.generation === request.generation) return;
+        delete requests[event.name];
+        delete (ctx.state.flayerRetirements || {})[event.name];
+    });
     ctx.on("strike.checkpoint.retry", function(event) {
         if (ctx.state.completed || !ctx.state.interrupted || event.scene !== MissionCommon.checkpointScene(ctx.state) ||
             event.epoch !== ctx.state.sceneEpoch + 1) return;
         if (!MissionCommon.beginCheckpointRetry(ctx.state, event)) return;
         common.retry(ctx.state);
         enterEncounter();
+        sceneMusic(true);
     });
     ctx.on("combat.report", function(event) {
         if (ctx.state.completed) return;
@@ -205,6 +270,7 @@
         if (event.scene === MissionCommon.checkpointScene(ctx.state) && event.epoch === ctx.state.sceneEpoch && ctx.state.interrupted) {
             MissionCommon.finishCheckpointCancellation(ctx.state, event);
             ctx.state.interrupted = false;
+            recoverUnavailableFlayers();
             common.restartObservations(ctx.state);
         }
     });

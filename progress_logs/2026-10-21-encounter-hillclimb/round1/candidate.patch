@@ -1,0 +1,85 @@
+--- a/v2/internal/game/scripts/gardens_spire.js
++++ b/v2/internal/game/scripts/gardens_spire.js
+@@ -6,6 +6,10 @@
+         "ambush-3": ["sq_wave_3_a", "sq_wave_3_b", "sq_miniboss", "sq_miniboss_backup", "sq_miniboss_backup2"],
+         preboss: ["sq_preboss1", "sq_preboss2", "sq_preboss3", "sq_preboss4", "sq_preboss5", "sq_preboss6"]
+     };
++    var thirdWave = ["sq_wave_3_a", "sq_wave_3_b"];
++    function thirdWaveCleared() {
++        return thirdWave.every(function(name) { return ctx.state.clearedGroups[name] === true; });
++    }
+     var firstActors = ["wave1-psion1", "wave1-psion2", "wave1-leg1", "wave1-leg2"];
+     function effect(id) { ctx.emit("encounter.activate", {id: id}); }
+     function objective(id) { ctx.emit("objective.activate", {id: id}); }
+@@ -34,7 +38,10 @@
+             else if (!ctx.state.wallReached) project("wall", "wall", "wall");
+             else if (!ctx.state.clearedAmbushes["1"]) project("ambush-1", "ambush-1", "ambush");
+             else if (!ctx.state.clearedAmbushes["2"]) project("ambush-2", "ambush-2", "ambush");
+-            else if (!ctx.state.clearedAmbushes["3"]) project("ambush-3", "ambush-3", "ambush");
++            // Provisional release rule: the spatially separate miniboss
++            // cohort follows earned wave-3 clearance. Keep the checkpoint
++            // phase and derive restoration from durable group receipts.
++            else if (!ctx.state.clearedAmbushes["3"]) project("ambush-3", thirdWaveCleared() ? "ambush-miniboss" : "ambush-3", "ambush");
+             else project("gate", "gate", "gate");
+         } else if (ctx.state.scene === "warbase" && ctx.state.gateScanned) {
+             if (!ctx.state.warbaseReached) project("warbase", "warbase", "warbase");
+@@ -151,9 +158,14 @@
+     });
+     ctx.on("strike.squad", function(event) {
+         var stage = ctx.state.phase;
++        if (stage === "ambush-3" && !thirdWaveCleared() && thirdWave.indexOf(event.name) < 0) return;
+         if (!groups[stage] || groups[stage].indexOf(event.name) < 0 || !common.observeSquad(ctx, event)) return;
+         ctx.state.clearedGroups[event.name] = true;
+-        if (stage.indexOf("ambush-") === 0) finishAmbush(stage);
++        if (stage === "ambush-3" && thirdWave.indexOf(event.name) >= 0 && thirdWaveCleared()) {
++            // The encounter changes within the same checkpoint phase, so
++            // force projection instead of choose()'s ordinary refresh.
++            restoreScene(true);
++        } else if (stage.indexOf("ambush-") === 0) finishAmbush(stage);
+         else if (stage === "preboss" && allCleared(stage)) {
+             ctx.state.prebossCleared = true;
+             restoreScene();
+--- a/v2/internal/bap/gardens_spire_population.go
++++ b/v2/internal/bap/gardens_spire_population.go
+@@ -2,8 +2,8 @@
+ 
+ import "fmt"
+ 
+-// Source selectors/AI rows are distinct. Their assignments and finite counts
+-// reconstruct ordinary197; candidate tiers are alternatives, never quotas.
++// Source selectors/AI rows are distinct. Finite counts are inherited
++// reconstruction policy, not demand decoded from candidate tiers/placements.
+ var gardensSpireCohorts = map[string]missionEncounter{
+ 	"ambush-1": {9, gardensSpireGatehouse, "obj_gatehouse_m05", []missionEncounterGroup{
+ 		{"sq_wave_1_a", 2, 0, []int16{0, 0, 0, 0}},
+@@ -16,6 +16,10 @@
+ 	"ambush-3": {9, gardensSpireGatehouse, "obj_gatehouse_m05", []missionEncounterGroup{
+ 		{"sq_wave_3_a", 8, 4, []int16{2, 2}},
+ 		{"sq_wave_3_b", 9, 5, []int16{1, 2, 2}},
++	}},
++	// Provisional event-gated release after both wave-3 squads clear. Preserve
++	// inherited demand and assignments; spatial separation proves no quota.
++	"ambush-miniboss": {9, gardensSpireGatehouse, "obj_gatehouse_m05", []missionEncounterGroup{
+ 		{"sq_miniboss", 11, 6, []int16{1}},
+ 		{"sq_miniboss_backup", 10, 7, []int16{1, 1}},
+ 		{"sq_miniboss_backup2", 10, 7, []int16{1, 1, 1}},
+@@ -57,7 +61,7 @@
+ 	}},
+ }
+ 
+-var gardensSpireCohortOrder = []string{"ambush-1", "ambush-2", "ambush-3", "exit", "bridge", "preboss", "primus", "boss-wave-a", "boss-wave-b"}
++var gardensSpireCohortOrder = []string{"ambush-1", "ambush-2", "ambush-3", "ambush-miniboss", "exit", "bridge", "preboss", "primus", "boss-wave-a", "boss-wave-b"}
+ 
+ type gardensSpireFixedActor struct {
+ 	ID, Name, Squad  string
+--- a/v2/internal/game/gardens_spire_definition.go
++++ b/v2/internal/game/gardens_spire_definition.go
+@@ -13,7 +13,7 @@
+ 		Activity: "gardens-spire", Source: AuthoredStrikeScript(gardensSpireSource),
+ 		Commands: []CommandCapability{
+ 			{Type: "objective.activate", Names: []string{"rubicon", "mesa", "tower", "gatehouse", "wall", "ambush", "gate", "warbase", "preboss", "ascend", "wake", "primus", "claim"}},
+-			{Type: "encounter.activate", Names: []string{"presentation/seq_d_o1_s08", "presentation/seq_d_o3_s08", "travel", "refresh", "rubicon", "mesa", "tower", "gatehouse", "wall", "ambush-1", "ambush-2", "ambush-3", "gate", "exit", "warbase", "bridge", "preboss", "ascend", "wake", "primus", "boss-wave-a", "boss-wave-b", "claim", "finished"}},
++			{Type: "encounter.activate", Names: []string{"presentation/seq_d_o1_s08", "presentation/seq_d_o3_s08", "travel", "refresh", "rubicon", "mesa", "tower", "gatehouse", "wall", "ambush-1", "ambush-2", "ambush-3", "ambush-miniboss", "gate", "exit", "warbase", "bridge", "preboss", "ascend", "wake", "primus", "boss-wave-a", "boss-wave-b", "claim", "finished"}},
+ 			{Type: "activity.stats", Names: []string{"current"}},
+ 			{Type: "activity.complete", Names: []string{"gardens-spire"}},
+ 			{Type: "activity.results", Names: []string{"gardens-spire"}},

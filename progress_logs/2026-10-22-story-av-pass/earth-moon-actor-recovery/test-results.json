@@ -1,0 +1,127 @@
+{
+  "all-recovery-final1": {
+    "tests_run": 60,
+    "top_level": 6,
+    "test_passes": 60,
+    "test_failures": [],
+    "package_outcomes": [
+      {
+        "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+        "Action": "pass",
+        "Elapsed": 46.919
+      }
+    ],
+    "raw_log_sha256": "1c85d11936ec7f002390f43a852c1db931a8d5cabd6b220f14b5a210033fb8c9"
+  },
+  "four-mission-final": {
+    "tests_run": 371,
+    "top_level": 115,
+    "test_passes": 371,
+    "test_failures": [],
+    "package_outcomes": [
+      {
+        "Package": "github.com/kallsyms/ad-astra/v2/internal/game",
+        "Action": "pass",
+        "Elapsed": 0.811
+      },
+      {
+        "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+        "Action": "pass",
+        "Elapsed": 115.01
+      }
+    ],
+    "raw_log_sha256": "6d170f127c03529251e1dce4049da0ad58194cc39fa6325cceeae55fc61c67f6"
+  },
+  "before-final-oracle": {
+    "tests_run": 15,
+    "top_level": 1,
+    "test_passes": 0,
+    "test_failures": [
+      "TestEarthMoonRequiredUniqueActorRetiredProofLossRecovery/worlds-grave/pool-thrall-a",
+      "TestEarthMoonRequiredUniqueActorRetiredProofLossRecovery/worlds-grave/pool-thrall-b",
+      "TestEarthMoonRequiredUniqueActorRetiredProofLossRecovery/worlds-grave/pool-thrall-c",
+      "TestEarthMoonRequiredUniqueActorRetiredProofLossRecovery/worlds-grave/pool-thrall-d",
+      "TestEarthMoonRequiredUniqueActorRetiredProofLossRecovery/worlds-grave/late-cleaver-1",
+      "TestEarthMoonRequiredUniqueActorRetiredProofLossRecovery/worlds-grave/late-cleaver-2",
+      "TestEarthMoonRequiredUniqueActorRetiredProofLossRecovery/chamber-night/witch-a",
+      "TestEarthMoonRequiredUniqueActorRetiredProofLossRecovery/chamber-night/witch-b",
+      "TestEarthMoonRequiredUniqueActorRetiredProofLossRecovery/chamber-night/witch-c",
+      "TestEarthMoonRequiredUniqueActorRetiredProofLossRecovery/shrine-oryx/frigoris",
+      "TestEarthMoonRequiredUniqueActorRetiredProofLossRecovery/shrine-oryx/sardok",
+      "TestEarthMoonRequiredUniqueActorRetiredProofLossRecovery/sword-crota/prince-1",
+      "TestEarthMoonRequiredUniqueActorRetiredProofLossRecovery/sword-crota/prince-2",
+      "TestEarthMoonRequiredUniqueActorRetiredProofLossRecovery/sword-crota/prince-3",
+      "TestEarthMoonRequiredUniqueActorRetiredProofLossRecovery"
+    ],
+    "package_outcomes": [
+      {
+        "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+        "Action": "fail",
+        "Elapsed": 12.579
+      }
+    ],
+    "raw_log_sha256": "4e636c2b85f05b96825fbaef6c533471fa61c61d6569d980c41c491b615fcf20",
+    "expected_failed_actor_assertions": [
+      "earth_moon_unique_actor_recovery_test.go:182: required retired actor retained an unprovable lifetime after real Resume pool-thrall-a 1 1",
+      "earth_moon_unique_actor_recovery_test.go:182: required retired actor retained an unprovable lifetime after real Resume pool-thrall-b 1 1",
+      "earth_moon_unique_actor_recovery_test.go:182: required retired actor retained an unprovable lifetime after real Resume pool-thrall-c 1 1",
+      "earth_moon_unique_actor_recovery_test.go:182: required retired actor retained an unprovable lifetime after real Resume pool-thrall-d 1 1",
+      "earth_moon_unique_actor_recovery_test.go:182: required retired actor retained an unprovable lifetime after real Resume late-cleaver-1 1 1",
+      "earth_moon_unique_actor_recovery_test.go:182: required retired actor retained an unprovable lifetime after real Resume late-cleaver-2 1 1",
+      "earth_moon_unique_actor_recovery_test.go:182: required retired actor retained an unprovable lifetime after real Resume witch-a 1 1",
+      "earth_moon_unique_actor_recovery_test.go:182: required retired actor retained an unprovable lifetime after real Resume witch-b 1 1",
+      "earth_moon_unique_actor_recovery_test.go:182: required retired actor retained an unprovable lifetime after real Resume witch-c 1 1",
+      "earth_moon_unique_actor_recovery_test.go:182: required retired actor retained an unprovable lifetime after real Resume frigoris 1 1",
+      "earth_moon_unique_actor_recovery_test.go:182: required retired actor retained an unprovable lifetime after real Resume sardok 1 1",
+      "earth_moon_unique_actor_recovery_test.go:182: required retired actor retained an unprovable lifetime after real Resume prince-1 1 1",
+      "earth_moon_unique_actor_recovery_test.go:182: required retired actor retained an unprovable lifetime after real Resume prince-2 1 1",
+      "earth_moon_unique_actor_recovery_test.go:182: required retired actor retained an unprovable lifetime after real Resume prince-3 1 1"
+    ]
+  },
+  "removal-final-oracle": {
+    "tests_run": 15,
+    "top_level": 1,
+    "test_passes": 0,
+    "test_failures": [
+      "TestEarthMoonRequiredUniqueActorRetiredProofLossRecovery/sword-crota/prince-1",
+      "TestEarthMoonRequiredUniqueActorRetiredProofLossRecovery/sword-crota/prince-2",
+      "TestEarthMoonRequiredUniqueActorRetiredProofLossRecovery/sword-crota/prince-3",
+      "TestEarthMoonRequiredUniqueActorRetiredProofLossRecovery/worlds-grave/pool-thrall-a",
+      "TestEarthMoonRequiredUniqueActorRetiredProofLossRecovery/worlds-grave/pool-thrall-b",
+      "TestEarthMoonRequiredUniqueActorRetiredProofLossRecovery/worlds-grave/pool-thrall-c",
+      "TestEarthMoonRequiredUniqueActorRetiredProofLossRecovery/worlds-grave/pool-thrall-d",
+      "TestEarthMoonRequiredUniqueActorRetiredProofLossRecovery/worlds-grave/late-cleaver-1",
+      "TestEarthMoonRequiredUniqueActorRetiredProofLossRecovery/worlds-grave/late-cleaver-2",
+      "TestEarthMoonRequiredUniqueActorRetiredProofLossRecovery/chamber-night/witch-a",
+      "TestEarthMoonRequiredUniqueActorRetiredProofLossRecovery/chamber-night/witch-b",
+      "TestEarthMoonRequiredUniqueActorRetiredProofLossRecovery/chamber-night/witch-c",
+      "TestEarthMoonRequiredUniqueActorRetiredProofLossRecovery/shrine-oryx/frigoris",
+      "TestEarthMoonRequiredUniqueActorRetiredProofLossRecovery/shrine-oryx/sardok",
+      "TestEarthMoonRequiredUniqueActorRetiredProofLossRecovery"
+    ],
+    "package_outcomes": [
+      {
+        "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+        "Action": "fail",
+        "Elapsed": 12.511
+      }
+    ],
+    "raw_log_sha256": "64fa47bd72fe22112bd478f1adf69c2dcd4e489b592f981211da9e6bb5fdf6e9",
+    "expected_failed_actor_assertions": [
+      "earth_moon_unique_actor_recovery_test.go:182: required retired actor retained an unprovable lifetime after real Resume prince-1 1 1",
+      "earth_moon_unique_actor_recovery_test.go:182: required retired actor retained an unprovable lifetime after real Resume prince-2 1 1",
+      "earth_moon_unique_actor_recovery_test.go:182: required retired actor retained an unprovable lifetime after real Resume prince-3 1 1",
+      "earth_moon_unique_actor_recovery_test.go:182: required retired actor retained an unprovable lifetime after real Resume pool-thrall-a 1 1",
+      "earth_moon_unique_actor_recovery_test.go:182: required retired actor retained an unprovable lifetime after real Resume pool-thrall-b 1 1",
+      "earth_moon_unique_actor_recovery_test.go:182: required retired actor retained an unprovable lifetime after real Resume pool-thrall-c 1 1",
+      "earth_moon_unique_actor_recovery_test.go:182: required retired actor retained an unprovable lifetime after real Resume pool-thrall-d 1 1",
+      "earth_moon_unique_actor_recovery_test.go:182: required retired actor retained an unprovable lifetime after real Resume late-cleaver-1 1 1",
+      "earth_moon_unique_actor_recovery_test.go:182: required retired actor retained an unprovable lifetime after real Resume late-cleaver-2 1 1",
+      "earth_moon_unique_actor_recovery_test.go:182: required retired actor retained an unprovable lifetime after real Resume witch-a 1 1",
+      "earth_moon_unique_actor_recovery_test.go:182: required retired actor retained an unprovable lifetime after real Resume witch-b 1 1",
+      "earth_moon_unique_actor_recovery_test.go:182: required retired actor retained an unprovable lifetime after real Resume witch-c 1 1",
+      "earth_moon_unique_actor_recovery_test.go:182: required retired actor retained an unprovable lifetime after real Resume frigoris 1 1",
+      "earth_moon_unique_actor_recovery_test.go:182: required retired actor retained an unprovable lifetime after real Resume sardok 1 1"
+    ]
+  }
+}

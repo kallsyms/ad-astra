@@ -1,0 +1,1455 @@
+{
+  "events": [
+    {
+      "id": "e01",
+      "start_seconds": 1190,
+      "end_seconds": 1194,
+      "kind": "objective",
+      "description": "Zavala's interface displays an offer that resolves from New Quest to Variations on a Theme, requiring completion of The Shadow Thief Strike. A Scoutmail item notification and an unidentified +50 notice are visible. A separate Legend of the Titan notification resolves to Early Days, requiring level 4.",
+      "evidence_frames": [
+        1190,
+        1191,
+        1192,
+        1193,
+        1194
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The interval begins with the offer already open.",
+        "Notifications do not establish their initiating actions or exact state-change times.",
+        "No acceptance input is visible."
+      ]
+    },
+    {
+      "id": "e02",
+      "start_seconds": 1195,
+      "end_seconds": 1197,
+      "kind": "objective",
+      "description": "The offer changes to Vanguard Elite, asking for a Vanguard Weekly Elite bounty completed in a Rise of Iron Strike playlist. An A Titan Rises New Step notification appears separately.",
+      "evidence_frames": [
+        1195,
+        1196,
+        1197
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Accept and decline controls are partly obscured by the armor tutorial.",
+        "The change of offer alone does not identify the player's preceding choice."
+      ]
+    },
+    {
+      "id": "e03",
+      "start_seconds": 1198,
+      "end_seconds": 1199,
+      "kind": "menu",
+      "description": "The offer clears to Zavala's stock grid. A Titan Rises displays step 4, Equip Armor, directing the Guardian to equip the armor received from Zavala. The bottom tutorial directs opening the character screen.",
+      "evidence_frames": [
+        1198,
+        1199
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The offer-clearing input is not visible."
+      ]
+    },
+    {
+      "id": "e04",
+      "start_seconds": 1200,
+      "end_seconds": 1200,
+      "kind": "menu",
+      "description": "The vendor screen closes to third-person world view beside Zavala and the central table. An Approach prompt appears while the armor objective and tutorial persist.",
+      "evidence_frames": [
+        1200
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The Approach prompt is an available action, not evidence of another interaction."
+      ]
+    },
+    {
+      "id": "e05",
+      "start_seconds": 1201,
+      "end_seconds": 1203,
+      "kind": "menu",
+      "description": "The character screen opens through a loading state, initially showing level 2 and Light 5. When the character renders, the chest inventory is open and Scoutmail is inspected: chest armor, level 1 requirement, 18 Defense, with an Equip action. The tutorial identifies the armor slot.",
+      "evidence_frames": [
+        1201,
+        1202,
+        1203
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Inspecting the tooltip does not itself establish equipping."
+      ]
+    },
+    {
+      "id": "e06",
+      "start_seconds": 1204,
+      "end_seconds": 1205,
+      "kind": "interaction",
+      "description": "The chest tooltip closes with the slot highlighted. Light increases from 5 to 6 and the armor tutorial disappears, strongly supporting that Scoutmail was equipped.",
+      "evidence_frames": [
+        1203,
+        1204,
+        1205
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The button press and inventory mutation are not directly recorded."
+      ]
+    },
+    {
+      "id": "e07",
+      "start_seconds": 1204,
+      "end_seconds": 1206,
+      "kind": "objective",
+      "description": "A Variations on a Theme notification resolves to step 1, Shadow Thief Reloaded, requiring completion of The Shadow Thief Strike.",
+      "evidence_frames": [
+        1204,
+        1205,
+        1206
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Its presentation during armor equipping does not establish armor equipping as its cause."
+      ]
+    },
+    {
+      "id": "e08",
+      "start_seconds": 1206,
+      "end_seconds": 1208,
+      "kind": "menu",
+      "description": "The cursor leaves the chest inventory and inspects Khvostov 7G-02, showing 5 Attack and magazine size 25, then Generalist Shell, showing 5 Defense.",
+      "evidence_frames": [
+        1206,
+        1207,
+        1208
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "No replacement of either item is demonstrated."
+      ]
+    },
+    {
+      "id": "e09",
+      "start_seconds": 1209,
+      "end_seconds": 1214,
+      "kind": "menu",
+      "description": "The character interface scrolls to lower equipment and customization slots. Tooltips inspect Happy Horn, Officer Crest and the Point emote before the interface returns toward the main equipment group. Happy Horn displays an unmet vehicle requirement.",
+      "evidence_frames": [
+        1209,
+        1210,
+        1211,
+        1212,
+        1213,
+        1214
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "No horn activation, emote execution or customization change is established."
+      ]
+    },
+    {
+      "id": "e10",
+      "start_seconds": 1210,
+      "end_seconds": 1213,
+      "kind": "objective",
+      "description": "A Vanguard Elite notification resolves to Elite Challenges with the weekly bounty requirement. This provides later evidence that the earlier offer became an active quest.",
+      "evidence_frames": [
+        1210,
+        1211,
+        1212,
+        1213
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "Acceptance timing remains unknown; the later quest list provides stronger confirmation."
+      ]
+    },
+    {
+      "id": "e11",
+      "start_seconds": 1215,
+      "end_seconds": 1219,
+      "kind": "menu",
+      "description": "The Striker subclass tooltip is inspected and its detail screen opens. Armor, Recovery and Agility bars are displayed, followed by the ability grid. The cursor reaches Flashbang Grenade, whose tooltip describes an explosive that disorients damaged enemies and offers Select.",
+      "evidence_frames": [
+        1215,
+        1216,
+        1217,
+        1218,
+        1219
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The visible Select action does not prove a new selection or unlock.",
+        "Ability-grid fading and loading limit assessment of node state changes."
+      ]
+    },
+    {
+      "id": "e12",
+      "start_seconds": 1217,
+      "end_seconds": 1221,
+      "kind": "objective",
+      "description": "A Titan Rises advances in the displayed notification to step 5, Requisition a new Weapon, directing the Guardian to Banshee-44.",
+      "evidence_frames": [
+        1217,
+        1218,
+        1219,
+        1220,
+        1221
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The notification appears well after the apparent armor equip.",
+        "Subclass inspection is temporally adjacent but is not established as the advancement condition."
+      ]
+    },
+    {
+      "id": "e13",
+      "start_seconds": 1220,
+      "end_seconds": 1222,
+      "kind": "menu",
+      "description": "The subclass screen closes through a pale loading state and the Progress quest page opens. Four quests are listed: A Titan Rises, Vanguard Elite, Variations on a Theme and Legend of the Titan. The highlighted weapon-requisition step remains incomplete.",
+      "evidence_frames": [
+        1220,
+        1221,
+        1222
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The list establishes active entries by 1222, not their original acceptance times."
+      ]
+    },
+    {
+      "id": "e14",
+      "start_seconds": 1223,
+      "end_seconds": 1225,
+      "kind": "menu",
+      "description": "Quest inspection shows Early Days incomplete with a level 4 requirement and armor-upgrade reward. Shadow Thief Reloaded is then inspected and remains incomplete, requiring The Shadow Thief Strike.",
+      "evidence_frames": [
+        1223,
+        1224,
+        1225
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Written quest flavor text is visible; it is not evidence that spoken dialogue played."
+      ]
+    },
+    {
+      "id": "e15",
+      "start_seconds": 1226,
+      "end_seconds": 1226,
+      "kind": "loading",
+      "description": "The display becomes nearly black between the quest menu and the returning world view.",
+      "evidence_frames": [
+        1226
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "This brief transition does not establish a world transfer."
+      ]
+    },
+    {
+      "id": "e16",
+      "start_seconds": 1227,
+      "end_seconds": 1230,
+      "kind": "movement",
+      "description": "Back beside Zavala, the Guardian turns away and runs around the table toward the broad exit steps. Another Approach prompt appears while passing a purple-robed figure, but the Guardian continues up the steps.",
+      "evidence_frames": [
+        1227,
+        1228,
+        1229,
+        1230
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "No interaction with the passed figure is shown."
+      ]
+    },
+    {
+      "id": "e17",
+      "start_seconds": 1231,
+      "end_seconds": 1236,
+      "kind": "movement",
+      "description": "The Guardian passes through a curved doorway into a long hall with red hanging banners, counters on both sides and other characters, then crosses toward the rectangular opening at its far end.",
+      "evidence_frames": [
+        1231,
+        1232,
+        1233,
+        1234,
+        1235,
+        1236
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Visible characters are not classified as enemies or spawned actors."
+      ]
+    },
+    {
+      "id": "e18",
+      "start_seconds": 1237,
+      "end_seconds": 1241,
+      "kind": "movement",
+      "description": "Beyond the hall, the Guardian veers left past another player, climbs an interior stair flight, turns through a red-and-gray landing and climbs a broader staircase toward daylight.",
+      "evidence_frames": [
+        1237,
+        1238,
+        1239,
+        1240,
+        1241
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e19",
+      "start_seconds": 1242,
+      "end_seconds": 1247,
+      "kind": "movement",
+      "description": "The Guardian emerges onto the outdoor plaza, turns left around a tall blue-paneled structure and ascends shallow steps toward a covered weapons stall. The stall's marker identifies Banshee-44, Gunsmith.",
+      "evidence_frames": [
+        1242,
+        1243,
+        1244,
+        1245,
+        1246,
+        1247
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e20",
+      "start_seconds": 1248,
+      "end_seconds": 1249,
+      "kind": "interaction",
+      "description": "The Guardian reaches Banshee-44's counter and an Approach prompt is visible. The following sample changes to vendor loading, supporting an interaction between the samples.",
+      "evidence_frames": [
+        1248,
+        1249
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The initiating input is not visible.",
+        "Prompt appearance alone is not the interaction."
+      ]
+    },
+    {
+      "id": "e21",
+      "start_seconds": 1249,
+      "end_seconds": 1252,
+      "kind": "loading",
+      "description": "A pale vendor background and loading ring replace the world. Banshee-44's portrait then renders with an orange quest-panel transition.",
+      "evidence_frames": [
+        1249,
+        1250,
+        1251,
+        1252
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "No physical travel is observable during this interface."
+      ]
+    },
+    {
+      "id": "e22",
+      "start_seconds": 1253,
+      "end_seconds": 1254,
+      "kind": "objective",
+      "description": "Banshee-44's A Titan Rises panel presents Requisition a new Weapon and four selectable weapons. The displayed vendor text invites the new Guardian to choose a gun.",
+      "evidence_frames": [
+        1253,
+        1254
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Displayed vendor prose does not establish audible speech."
+      ]
+    },
+    {
+      "id": "e23",
+      "start_seconds": 1255,
+      "end_seconds": 1267,
+      "kind": "menu",
+      "description": "The cursor compares Marshal-A auto rifle, Psi Umbra I pulse rifle, Trax Callum I scout rifle and Duke Mk. 10 hand cannon. Each shows a level 2 requirement and 12 Attack; their magazine sizes are 22, 24, 13 and 6 respectively. After revisiting the scout rifle, the cursor returns to Psi Umbra I and remains there through 1267.",
+      "evidence_frames": [
+        1255,
+        1256,
+        1257,
+        1258,
+        1259,
+        1260,
+        1261,
+        1262,
+        1263,
+        1264,
+        1265,
+        1266,
+        1267
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Hover duration does not establish acquisition before the subsequent screen change."
+      ]
+    },
+    {
+      "id": "e24",
+      "start_seconds": 1268,
+      "end_seconds": 1269,
+      "kind": "interaction",
+      "description": "The weapon-choice panel clears to Banshee-44's stock grid and a Psi Umbra I acquisition notification appears. The interface then closes to the Guardian standing at the counter.",
+      "evidence_frames": [
+        1267,
+        1268,
+        1269
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The exact acquisition and dismissal inputs fall between sampled frames."
+      ]
+    },
+    {
+      "id": "e25",
+      "start_seconds": 1269,
+      "end_seconds": 1271,
+      "kind": "objective",
+      "description": "A Titan Rises displays a new step, then resolves to step 6, Equip Weapon, directing the Guardian to equip the weapon received from Banshee-44. An Equip New Weapon tutorial appears while the view turns away from the counter.",
+      "evidence_frames": [
+        1269,
+        1270,
+        1271
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e26",
+      "start_seconds": 1271,
+      "end_seconds": 1271,
+      "kind": "environment",
+      "description": "A small airborne craft is visible above the plaza beyond the Guardian.",
+      "evidence_frames": [
+        1271
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Its origin, destination and relation to any quest are unknown.",
+        "First visibility is not evidence of spawning or a mission-specific arrival."
+      ]
+    },
+    {
+      "id": "e27",
+      "start_seconds": 1272,
+      "end_seconds": 1274,
+      "kind": "menu",
+      "description": "The character screen opens through loading. The tutorial highlights the primary-weapon slot, where the equipped Khvostov 7G-02 tooltip shows 5 Attack.",
+      "evidence_frames": [
+        1272,
+        1273,
+        1274
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e28",
+      "start_seconds": 1275,
+      "end_seconds": 1277,
+      "kind": "interaction",
+      "description": "Light increases from 6 to 7, the weapon tutorial disappears and the held weapon transitions through a translucent effect into a different model. Together with the preceding acquisition and slot selection, this strongly supports equipping Psi Umbra I.",
+      "evidence_frames": [
+        1274,
+        1275,
+        1276,
+        1277
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "No post-equip Psi Umbra I tooltip or input log is shown."
+      ]
+    },
+    {
+      "id": "e29",
+      "start_seconds": 1276,
+      "end_seconds": 1278,
+      "kind": "objective",
+      "description": "A Titan Rises resolves to step 7, Retrieve Your Ship, directing the Guardian to check the ship's status with Amanda Holliday in the Tower Hangar.",
+      "evidence_frames": [
+        1276,
+        1277,
+        1278
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The notification provides a destination, not an exact trigger boundary."
+      ]
+    },
+    {
+      "id": "e30",
+      "start_seconds": 1279,
+      "end_seconds": 1284,
+      "kind": "movement",
+      "description": "The menu closes and the Guardian runs from the Gunsmith area onto the exterior walkway beside the tall blue wall. The wall stays to the left and a railing overlooking the city stays to the right. The route reaches a red wall marked Tower Hangar.",
+      "evidence_frames": [
+        1279,
+        1280,
+        1281,
+        1282,
+        1283,
+        1284
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e31",
+      "start_seconds": 1285,
+      "end_seconds": 1292,
+      "kind": "movement",
+      "description": "The Guardian turns left through the opening beside the Tower Hangar sign and follows an enclosed service passage. The route passes metal support frames, floor mats or panels, wall terminals and stacked containers, descends a short ramp and turns right beyond more crates.",
+      "evidence_frames": [
+        1285,
+        1286,
+        1287,
+        1288,
+        1289,
+        1290,
+        1291,
+        1292
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Screen-relative directions describe the recorded route, not registered world axes."
+      ]
+    },
+    {
+      "id": "e32",
+      "start_seconds": 1293,
+      "end_seconds": 1295,
+      "kind": "environment",
+      "description": "The Guardian passes between tall padded-looking wall panels and descends steps into a larger industrial space. The location banner fades in as Tower Hangar, followed by The Last City, Earth.",
+      "evidence_frames": [
+        1293,
+        1294,
+        1295
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Banner presentation time need not equal a physical boundary crossing or sensor-report time.",
+        "Tower Hangar is not identified with the mission atlas's Cosmodrome hangar."
+      ]
+    },
+    {
+      "id": "e33",
+      "start_seconds": 1296,
+      "end_seconds": 1302,
+      "kind": "movement",
+      "description": "The Guardian turns left along the hangar's industrial platforms, drops from a short edge and heads toward a metal staircase beside large red pipes. After climbing, the route continues toward a workstation with an orange display. The marker identifies Amanda Holliday, Shipwright.",
+      "evidence_frames": [
+        1296,
+        1297,
+        1298,
+        1299,
+        1300,
+        1301,
+        1302
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The brief airborne movement does not establish the exact jump input."
+      ]
+    },
+    {
+      "id": "e34",
+      "start_seconds": 1303,
+      "end_seconds": 1304,
+      "kind": "interaction",
+      "description": "The Guardian reaches Amanda Holliday's workstation. The world view darkens and gives way to vendor loading, supporting initiation of the vendor interaction.",
+      "evidence_frames": [
+        1302,
+        1303,
+        1304
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "No readable interaction prompt or button press is captured at the transition."
+      ]
+    },
+    {
+      "id": "e35",
+      "start_seconds": 1304,
+      "end_seconds": 1306,
+      "kind": "loading",
+      "description": "The vendor interface loads over a pale background. Amanda Holliday's portrait appears, followed by the orange quest-panel transition.",
+      "evidence_frames": [
+        1304,
+        1305,
+        1306
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e36",
+      "start_seconds": 1307,
+      "end_seconds": 1309,
+      "kind": "objective",
+      "description": "Amanda Holliday's panel initially displays Quest Complete, then A Titan Rises, with Retrieve Your Ship and a Claim Your Ship reward icon. The displayed text discusses the ship's resilience and damaged warp drive. The reward remains available in the final supplied frame.",
+      "evidence_frames": [
+        1307,
+        1308,
+        1309
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The completion display does not prove the ship reward has been claimed.",
+        "No ship launch, departure or subsequent quest state is supplied.",
+        "The displayed prose is not evidence of audible dialogue."
+      ]
+    }
+  ],
+  "movement": [
+    {
+      "start_seconds": 1190,
+      "end_seconds": 1199,
+      "description": "Zavala's vendor interface obscures the world. The return at 1200 supports continuity beside the central table; the preceding context reports the same location.",
+      "region": "Tower Vanguard chamber beside Zavala; world position obscured",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        1190,
+        1194,
+        1198,
+        1199,
+        1200
+      ],
+      "uncertainty": [
+        "The previous-context location is continuity evidence, not independently measured position.",
+        "The mission atlas does not register this Tower chamber."
+      ]
+    },
+    {
+      "start_seconds": 1200,
+      "end_seconds": 1226,
+      "description": "At 1200 the Guardian is beside Zavala and the table. Character, subclass and quest screens then cover the world until a dark transition at 1226. Cursor travel does not indicate physical travel.",
+      "region": "Last world view: Tower Vanguard chamber beside Zavala",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        1200,
+        1201,
+        1205,
+        1209,
+        1215,
+        1219,
+        1222,
+        1225,
+        1226
+      ],
+      "uncertainty": [
+        "World position during menus is carried forward, not observed."
+      ]
+    },
+    {
+      "start_seconds": 1227,
+      "end_seconds": 1230,
+      "description": "Turn away from Zavala, pass around the central table and the purple-robed figure, then ascend the broad steps toward the curved doorway.",
+      "region": "Tower Vanguard chamber exit",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        1227,
+        1228,
+        1229,
+        1230
+      ],
+      "uncertainty": [
+        "Approach prompts do not define measured interaction radii."
+      ]
+    },
+    {
+      "start_seconds": 1231,
+      "end_seconds": 1236,
+      "description": "Run through the curved doorway along the central aisle of the red-bannered hall, between vendor counters, toward the far rectangular opening.",
+      "region": "Tower interior vendor hall",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        1231,
+        1232,
+        1233,
+        1234,
+        1235,
+        1236
+      ],
+      "uncertainty": [
+        "No supplied feature or controller is registered to this hall."
+      ]
+    },
+    {
+      "start_seconds": 1237,
+      "end_seconds": 1241,
+      "description": "Turn left beyond the far opening, climb the interior stairs, turn across the red-and-gray landing and climb the wider staircase into the outdoor plaza.",
+      "region": "Tower interior stairs to plaza",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        1237,
+        1238,
+        1239,
+        1240,
+        1241
+      ],
+      "uncertainty": []
+    },
+    {
+      "start_seconds": 1242,
+      "end_seconds": 1248,
+      "description": "Turn left in the plaza around the blue-paneled structure, ascend shallow steps beneath the canopy and approach Banshee-44's counter beneath wall-mounted weapons.",
+      "region": "Tower plaza and Banshee-44's weapons stall",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        1242,
+        1243,
+        1244,
+        1245,
+        1246,
+        1247,
+        1248
+      ],
+      "uncertainty": [
+        "The vendor label identifies the destination but supplies no native map registration."
+      ]
+    },
+    {
+      "start_seconds": 1249,
+      "end_seconds": 1268,
+      "description": "Vendor loading and weapon selection cover the world. The subsequent return at 1269 is at the same counter.",
+      "region": "Last world view: Banshee-44's counter",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        1248,
+        1249,
+        1252,
+        1255,
+        1263,
+        1267,
+        1268,
+        1269
+      ],
+      "uncertainty": [
+        "Physical position is not visible while the vendor interface is open."
+      ]
+    },
+    {
+      "start_seconds": 1269,
+      "end_seconds": 1271,
+      "description": "Return at Banshee-44's counter and rotate the view outward toward the plaza and railing. The Guardian remains close to the stall.",
+      "region": "Banshee-44's stall overlooking the Tower plaza",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        1269,
+        1270,
+        1271
+      ],
+      "uncertainty": [
+        "Camera rotation and character displacement cannot be fully separated from these samples."
+      ]
+    },
+    {
+      "start_seconds": 1272,
+      "end_seconds": 1278,
+      "description": "The character screen covers the world during the primary-weapon change. Physical location is carried forward from the Gunsmith stall.",
+      "region": "Last world view: Banshee-44's stall",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        1272,
+        1273,
+        1274,
+        1275,
+        1276,
+        1277,
+        1278
+      ],
+      "uncertainty": [
+        "Equipment-screen motion provides no world-space trajectory."
+      ]
+    },
+    {
+      "start_seconds": 1279,
+      "end_seconds": 1284,
+      "description": "Leave the stall area, turn onto the exterior walkway and follow the blue building wall on the left with the city railing on the right. Continue past tall red uprights to the red Tower Hangar sign.",
+      "region": "Tower exterior walkway toward Hangar entrance",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        1279,
+        1280,
+        1281,
+        1282,
+        1283,
+        1284
+      ],
+      "uncertainty": [
+        "The visible destination sign does not establish a mission-atlas bubble."
+      ]
+    },
+    {
+      "start_seconds": 1285,
+      "end_seconds": 1292,
+      "description": "Turn left into the signed opening, follow the service corridor through successive support frames, descend the short ramp near a white equipment case and turn right beside stacked containers.",
+      "region": "Tower passage to Hangar",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        1285,
+        1286,
+        1287,
+        1288,
+        1289,
+        1290,
+        1291,
+        1292
+      ],
+      "uncertainty": [
+        "The waypoint is a screen-space guide, not measured player XYZ."
+      ]
+    },
+    {
+      "start_seconds": 1293,
+      "end_seconds": 1295,
+      "description": "Move between tall padded wall panels, descend the entry stairs and enter the large industrial hangar as its location banner appears.",
+      "region": "Tower Hangar entrance, The Last City, Earth",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        1293,
+        1294,
+        1295
+      ],
+      "uncertainty": [
+        "Banner timing does not locate an exact sensor boundary.",
+        "The mission map-13 hangar features are not associated with this Tower location."
+      ]
+    },
+    {
+      "start_seconds": 1296,
+      "end_seconds": 1303,
+      "description": "Turn left along the industrial platform, traverse a short drop, approach the metal stairs beside red pipes, climb to the workstation level and approach Amanda Holliday beside the orange display.",
+      "region": "Tower Hangar, route to Amanda Holliday's workstation",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        1296,
+        1297,
+        1298,
+        1299,
+        1300,
+        1301,
+        1302,
+        1303
+      ],
+      "uncertainty": [
+        "No supplied geometry registers the stairs, pipes or workstation.",
+        "The last world frame darkens during the interface transition."
+      ]
+    },
+    {
+      "start_seconds": 1304,
+      "end_seconds": 1309,
+      "description": "Vendor loading and Amanda Holliday's ship-retrieval panel obscure the world. The last observed physical destination is her workstation.",
+      "region": "Last world view: Amanda Holliday's workstation, Tower Hangar",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        1303,
+        1304,
+        1305,
+        1306,
+        1307,
+        1308,
+        1309
+      ],
+      "uncertainty": [
+        "The final screen is a vendor interface, not a world view."
+      ]
+    }
+  ],
+  "causal_hypotheses": [
+    {
+      "effect_event_ids": [
+        "e07",
+        "e10",
+        "e13"
+      ],
+      "candidate_cause": "The optional Zavala offers were accepted during the vendor sequence, with their active-step notifications presented later.",
+      "cause_event_ids": [
+        "e01",
+        "e02",
+        "e03"
+      ],
+      "evidence_frames": [
+        1191,
+        1197,
+        1198,
+        1205,
+        1212,
+        1222
+      ],
+      "feature_ids": [],
+      "controller_ids": [],
+      "support": "observation_only",
+      "confidence": "high",
+      "alternatives": [
+        "Acceptance occurred before or between the sampled offer screens.",
+        "Notifications represent delayed presentation of previously established quest state."
+      ],
+      "needed_to_discriminate": "Accept/decline input history or timestamped quest-state changes would establish the exact acceptance moments."
+    },
+    {
+      "effect_event_ids": [
+        "e06",
+        "e12"
+      ],
+      "candidate_cause": "Equipping the newly received Scoutmail satisfied A Titan Rises step 4 and enabled the weapon-requisition step.",
+      "cause_event_ids": [
+        "e03",
+        "e05"
+      ],
+      "evidence_frames": [
+        1199,
+        1203,
+        1204,
+        1205,
+        1218,
+        1222
+      ],
+      "feature_ids": [],
+      "controller_ids": [],
+      "support": "observation_only",
+      "confidence": "high",
+      "alternatives": [
+        "A broader equipment-state check recognized completion after the equip action.",
+        "Quest state advanced earlier than the notification was presented."
+      ],
+      "needed_to_discriminate": "An equipment-change record and quest-condition evaluation timestamps would distinguish immediate equip handling from deferred state evaluation."
+    },
+    {
+      "effect_event_ids": [
+        "e07",
+        "e10",
+        "e12"
+      ],
+      "candidate_cause": "Several quest notices were presented serially after their underlying changes, explaining their appearance during unrelated menu inspections.",
+      "cause_event_ids": [
+        "e01",
+        "e02",
+        "e06"
+      ],
+      "evidence_frames": [
+        1192,
+        1197,
+        1204,
+        1210,
+        1217,
+        1218
+      ],
+      "feature_ids": [],
+      "controller_ids": [],
+      "support": "unresolved",
+      "confidence": "medium",
+      "alternatives": [
+        "Each notification followed a separate delayed condition evaluation.",
+        "Menu changes released suppressed notices.",
+        "Some notices were caused by prerequisites outside the supplied interval."
+      ],
+      "needed_to_discriminate": "Separate timestamps for quest-state mutation, notification enqueueing and notification display; presentation timing alone cannot recover native execution or arming time."
+    },
+    {
+      "effect_event_ids": [
+        "e21",
+        "e22"
+      ],
+      "candidate_cause": "An interaction input within Banshee-44's available Approach range opened the vendor and its eligible weapon-requisition panel.",
+      "cause_event_ids": [
+        "e12",
+        "e19",
+        "e20"
+      ],
+      "evidence_frames": [
+        1218,
+        1247,
+        1248,
+        1249,
+        1253
+      ],
+      "feature_ids": [],
+      "controller_ids": [],
+      "support": "observation_only",
+      "confidence": "high",
+      "alternatives": [
+        "The interface opened automatically on proximity.",
+        "A pending interaction request was accepted after the visible prompt appeared."
+      ],
+      "needed_to_discriminate": "Interaction input and vendor-open records, together with quest eligibility state and a registered interaction volume."
+    },
+    {
+      "effect_event_ids": [
+        "e24",
+        "e25"
+      ],
+      "candidate_cause": "Acquiring Psi Umbra I from the four-weapon choice satisfied the requisition step and exposed the equip-weapon step.",
+      "cause_event_ids": [
+        "e22",
+        "e23"
+      ],
+      "evidence_frames": [
+        1253,
+        1263,
+        1267,
+        1268,
+        1269,
+        1270
+      ],
+      "feature_ids": [],
+      "controller_ids": [],
+      "support": "observation_only",
+      "confidence": "high",
+      "alternatives": [
+        "The acquisition and quest advancement were separate results of the same reward-claim transaction.",
+        "A later inventory-state check recognized the requisition."
+      ],
+      "needed_to_discriminate": "The reward transaction, inventory insertion and quest advancement timestamps."
+    },
+    {
+      "effect_event_ids": [
+        "e28",
+        "e29"
+      ],
+      "candidate_cause": "Equipping the newly acquired primary weapon satisfied step 6 and advanced A Titan Rises to Retrieve Your Ship.",
+      "cause_event_ids": [
+        "e24",
+        "e25",
+        "e27"
+      ],
+      "evidence_frames": [
+        1268,
+        1270,
+        1274,
+        1275,
+        1276,
+        1277
+      ],
+      "feature_ids": [],
+      "controller_ids": [],
+      "support": "observation_only",
+      "confidence": "high",
+      "alternatives": [
+        "A deferred equipment-state check recognized the equipped reward.",
+        "Quest advancement and the Light increase were parallel consequences of the equipment change."
+      ],
+      "needed_to_discriminate": "A post-equip item identity and timestamped quest-condition record would confirm the exact item and evaluation mechanism."
+    },
+    {
+      "effect_event_ids": [
+        "e32"
+      ],
+      "candidate_cause": "The route through the entry corridor crossed a Tower location-report boundary, causing the Tower Hangar banner.",
+      "cause_event_ids": [
+        "e31"
+      ],
+      "evidence_frames": [
+        1291,
+        1292,
+        1293,
+        1294,
+        1295
+      ],
+      "feature_ids": [],
+      "controller_ids": [],
+      "support": "unresolved",
+      "confidence": "medium",
+      "alternatives": [
+        "A preceding boundary crossing armed a delayed display.",
+        "Streaming readiness or a location-state update released the banner."
+      ],
+      "needed_to_discriminate": "Tower-specific location volumes, registered player poses and native location-report versus banner-presentation timestamps."
+    },
+    {
+      "effect_event_ids": [
+        "e35",
+        "e36"
+      ],
+      "candidate_cause": "Interaction with Amanda Holliday while Retrieve Your Ship was active opened the eligible completion and ship-claim panel.",
+      "cause_event_ids": [
+        "e29",
+        "e33",
+        "e34"
+      ],
+      "evidence_frames": [
+        1277,
+        1302,
+        1303,
+        1304,
+        1307,
+        1309
+      ],
+      "feature_ids": [],
+      "controller_ids": [],
+      "support": "observation_only",
+      "confidence": "high",
+      "alternatives": [
+        "Arrival or interaction completed the step before the panel rendered.",
+        "The step was already eligible for completion and the interface merely presented its reward.",
+        "Quest Complete is a presentation state preceding a still-required reward claim."
+      ],
+      "needed_to_discriminate": "Quest state before approach, the interaction event and the ship-claim transaction; no claim is visible in this interval."
+    }
+  ],
+  "coverage": {
+    "frames_inspected": [
+      1190,
+      1191,
+      1192,
+      1193,
+      1194,
+      1195,
+      1196,
+      1197,
+      1198,
+      1199,
+      1200,
+      1201,
+      1202,
+      1203,
+      1204,
+      1205,
+      1206,
+      1207,
+      1208,
+      1209,
+      1210,
+      1211,
+      1212,
+      1213,
+      1214,
+      1215,
+      1216,
+      1217,
+      1218,
+      1219,
+      1220,
+      1221,
+      1222,
+      1223,
+      1224,
+      1225,
+      1226,
+      1227,
+      1228,
+      1229,
+      1230,
+      1231,
+      1232,
+      1233,
+      1234,
+      1235,
+      1236,
+      1237,
+      1238,
+      1239,
+      1240,
+      1241,
+      1242,
+      1243,
+      1244,
+      1245,
+      1246,
+      1247,
+      1248,
+      1249,
+      1250,
+      1251,
+      1252,
+      1253,
+      1254,
+      1255,
+      1256,
+      1257,
+      1258,
+      1259,
+      1260,
+      1261,
+      1262,
+      1263,
+      1264,
+      1265,
+      1266,
+      1267,
+      1268,
+      1269,
+      1270,
+      1271,
+      1272,
+      1273,
+      1274,
+      1275,
+      1276,
+      1277,
+      1278,
+      1279,
+      1280,
+      1281,
+      1282,
+      1283,
+      1284,
+      1285,
+      1286,
+      1287,
+      1288,
+      1289,
+      1290,
+      1291,
+      1292,
+      1293,
+      1294,
+      1295,
+      1296,
+      1297,
+      1298,
+      1299,
+      1300,
+      1301,
+      1302,
+      1303,
+      1304,
+      1305,
+      1306,
+      1307,
+      1308,
+      1309
+    ],
+    "unseen_intervals": [
+      {
+        "start_seconds": 1310,
+        "end_seconds": 1310,
+        "description": "No frame at the requested endpoint is attached or present under frames/."
+      }
+    ],
+    "audio_available": false,
+    "limitations": [
+      "All supplied one-second samples from 1190 through 1309 were inspected; intervening subsecond actions and input timing remain unobserved.",
+      "Vendor and character interfaces obscure physical position during their displayed intervals.",
+      "The timestamp strip is an external video annotation.",
+      "No dialogue subtitle playback is established; vendor and quest prose are treated as interface text.",
+      "No combat, death or mission cinematic is visible in this interval.",
+      "Previous-context.json was used as uncertain continuity evidence; its event IDs are not used as current causes or effects.",
+      "Static inspection covered geometry/index.json, region aliases, semantic queries of the supplied controller and sequence catalogs, selected map-13 records and controller definitions, and map-13 top-down and oblique views.",
+      "The atlas contains authored mission volumes and origins, not a Tower environment mesh or registered camera/player poses. No Tower feature association or exact player XYZ is supported.",
+      "No web access, gameplay testing, input modification or external evidence was used."
+    ]
+  },
+  "last_location": {
+    "time_seconds": 1309,
+    "region": "Amanda Holliday vendor interface; last world location at her workstation in Tower Hangar, The Last City, Earth",
+    "map_bubble": null,
+    "visible_landmarks": [
+      "Final interface: Amanda Holliday portrait",
+      "Final interface: A Titan Rises, Retrieve Your Ship and Claim Your Ship reward icon",
+      "Last world view at 1302\u20131303: Amanda Holliday's workstation beside an orange display",
+      "Approach route: metal stairs, industrial platforms and large red pipes"
+    ],
+    "player_xyz": null,
+    "uncertainty": [
+      "Physical location is carried forward from the world view at 1303.",
+      "The ship reward is offered but no claim is visible.",
+      "No supplied Tower map registration exists.",
+      "No frame at 1310 is available."
+    ]
+  },
+  "unresolved": [
+    {
+      "issue": "Tower Hangar must remain separate from mission map 13.",
+      "details": "The HUD explicitly names Tower Hangar, The Last City, Earth. The supplied map-13 records describe guardian's cosmo_m0_phase03_hangar content. Its rendered views show authored volumes and origins without environmental surfaces or a camera registration. Neither the shared word hangar nor a ship-related name establishes a match. Map -1 also remains unresolved.",
+      "evidence_frames": [
+        1284,
+        1293,
+        1294,
+        1295,
+        1302
+      ],
+      "sources": [
+        "geometry/index.json",
+        "geometry/map-13.json",
+        "geometry/map-13.png",
+        "geometry/map-13-iso.png",
+        "geometry/encounter-graph.json"
+      ],
+      "candidate_records_not_associated": [
+        {
+          "feature_id": "G065",
+          "name": "cosmo_m0_phase03_hangar.obj_m0_m04a._trigger_volume",
+          "map_bubble": 13,
+          "resource_key": "992bb471:58:61",
+          "controller_id": "992bb471:29:41",
+          "controller_key": "992bb471",
+          "controller_family": 29,
+          "controller_family_name": "player_trigger",
+          "controller_index": 41,
+          "phase_hash": "420d62e9",
+          "scope": {
+            "state_hash": "194d9275",
+            "map_bubble": 13,
+            "state_index": 0
+          },
+          "source_ids": {
+            "volume_source_tag": "80cb9125",
+            "object": "80cb8683",
+            "placed_tag": "80cb8687",
+            "config_tag": "80cb86a0",
+            "definition_sha256": "f058a4cdbcc15a7ddc3f35c93cacef7db1df3be1bb04b182af0da6fcc8f7d16a"
+          }
+        },
+        {
+          "feature_id": "G101",
+          "name": "tv_hangar2",
+          "map_bubble": 13,
+          "resource_key": "3c2f5ed5:58:87",
+          "controller_id": "3c2f5ed5:29:54",
+          "controller_key": "3c2f5ed5",
+          "controller_family": 29,
+          "controller_family_name": "player_trigger",
+          "controller_index": 54,
+          "phase_hash": "811c9dc5",
+          "scope": {
+            "state_hash": "194d9275",
+            "map_bubble": 13,
+            "state_index": 0
+          },
+          "source_ids": {
+            "volume_source_tag": "80cb915b",
+            "object": "80cb8684",
+            "placed_tag": "80cb8689",
+            "config_tag": "80cb86a2",
+            "definition_sha256": "e248f81531bca7b9941cfe5ab4b4b247e45584df608c39e2d070e9038994860b"
+          }
+        }
+      ],
+      "needed_to_discriminate": "Tower-specific geometry and controller sources, plus a supported spatial registration. The inspected mission controller definitions provide no Tower binding."
+    },
+    {
+      "issue": "The airborne craft and ship-retrieval reward have no supported association with the mission's ship object.",
+      "evidence_frames": [
+        1271,
+        1307,
+        1308,
+        1309
+      ],
+      "details": "A craft visible above the plaza and a ship reward offered by Amanda are separate observations. Neither identifies the world object represented by the mission's o_ship origin.",
+      "candidate_record_not_associated": {
+        "feature_id": "G137",
+        "name": "o_ship",
+        "map_bubble": 13,
+        "controller_id": "062dd95d:4:2",
+        "controller_key": "062dd95d",
+        "controller_family": 4,
+        "controller_family_name": "object",
+        "controller_index": 2,
+        "phase_hash": "811c9dc5",
+        "scope": {
+          "state_hash": "194d9275",
+          "map_bubble": 13,
+          "state_index": 0
+        },
+        "source_ids": {
+          "object": "80cb8685",
+          "placed_tag": "80cb868f",
+          "config_tag": "80cb86b8",
+          "template": "80cb8c7b",
+          "definition_sha256": "b66c0a016923f44d034a2970b94b34fc1f698153ad1855fec675e37997d9d87e"
+        }
+      },
+      "needed_to_discriminate": "Supplied asset identity, reward-to-object binding or spatial registration connecting either observation to this source object."
+    },
+    {
+      "issue": "Optional quest acceptance uncertainty is narrowed but not fully timed.",
+      "details": "The previous context left Vanguard Elite acceptance unconfirmed. Its later Elite Challenges notice and the four-entry quest list now support that it is active. Variations on a Theme is also active. Exact accept inputs and whether notifications were queued remain unresolved.",
+      "evidence_frames": [
+        1191,
+        1197,
+        1205,
+        1212,
+        1222
+      ]
+    },
+    {
+      "issue": "Equipment changes are strongly supported without transaction logs.",
+      "details": "Scoutmail inspection is followed by Light 5 to 6, tutorial removal and the weapon-requisition step. Psi Umbra I acquisition is followed by primary-slot selection, Light 6 to 7, a changed held model and Retrieve Your Ship. These establish a strong behavioral sequence, while exact input, mutation and condition-evaluation times remain unknown.",
+      "evidence_frames": [
+        1203,
+        1205,
+        1218,
+        1268,
+        1274,
+        1275,
+        1277
+      ]
+    },
+    {
+      "issue": "Final completion display and reward ownership are distinct.",
+      "details": "Quest Complete is visible when Amanda's panel opens, but Claim Your Ship remains available through 1309. The interval does not establish a reward claim, ship equipment change or departure.",
+      "evidence_frames": [
+        1307,
+        1308,
+        1309
+      ]
+    }
+  ]
+}

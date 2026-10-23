@@ -1,0 +1,65 @@
+{
+  "controls": [
+    {
+      "control": "voice-removal",
+      "source_path": "v2/internal/game/scripts/dark_beyond.js",
+      "before_sha256": "1edbf3141c2856d92b44e3b0e3384e0fc853d44007342f43945b02c731eb8375",
+      "mutated_sha256": "6562a7db77a2ae526e7c38c0db2e649b3dde01091b5c8f031e24c28a1aa818ca",
+      "old": "if (event.name === \"accelerator-enter\") travelVoice(\"equipment-recent\");",
+      "new": "if (event.name === \"accelerator-enter\") { /* deliberate removal control */ }",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestDarkBeyondAVRuntimeLedger$",
+        "-count=1",
+        "-v"
+      ],
+      "exit_code": 0,
+      "expected_exit": "0",
+      "expectation_met": true
+    },
+    {
+      "control": "spawn-before-scan",
+      "source_path": "v2/internal/game/scripts/dark_beyond.js",
+      "before_sha256": "1edbf3141c2856d92b44e3b0e3384e0fc853d44007342f43945b02c731eb8375",
+      "mutated_sha256": "cebc8cfac10f2d73c65bc6740d37866818718502665b0280f92e56a8dd127ea5",
+      "old": "effect(\"accelerator-terminal\");",
+      "new": "effect(\"accelerator-residents\"); effect(\"accelerator-terminal\");",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestDarkBeyondAVWriterScanResumeAndLegacyAllocation$",
+        "-count=1",
+        "-v"
+      ],
+      "exit_code": 1,
+      "expected_exit": "nonzero",
+      "expectation_met": true
+    },
+    {
+      "control": "premature-ending",
+      "source_path": "v2/internal/game/scripts/dark_beyond.js",
+      "before_sha256": "1edbf3141c2856d92b44e3b0e3384e0fc853d44007342f43945b02c731eb8375",
+      "mutated_sha256": "e183eee4f442d96fa1b414ba3dce4f097bcff650620bc6a59b9950c35e6fc39b",
+      "old": "else if (ctx.state.guardianMovieRetired) music(\"temple\", 8, force);",
+      "new": "else if (ctx.state.guardianMovieRetired) music(\"temple\", 64, force);",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestDarkBeyondAVWriterMovieMusicAndEarnedEnding$",
+        "-count=1",
+        "-v"
+      ],
+      "exit_code": 1,
+      "expected_exit": "nonzero",
+      "expectation_met": true
+    }
+  ],
+  "restored_sha256": "1edbf3141c2856d92b44e3b0e3384e0fc853d44007342f43945b02c731eb8375"
+}

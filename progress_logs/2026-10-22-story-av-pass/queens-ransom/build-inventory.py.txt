@@ -1,0 +1,52 @@
+import json,gzip,pathlib,hashlib,collections
+p=pathlib.Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/queens-ransom');repo=pathlib.Path('/tmp/d1-story-av-20261022/queens-ransom/source')
+cat=json.load(open(repo/'v2/internal/bap/content/queens-ransom_sensor_catalog.json'))
+rows={}
+for scene in cat['scenario']['scenes']:
+ for sensor in scene['sensors']:
+  key=f"{sensor['key']}:{sensor['variant']}:{sensor['index']}"
+  if key not in rows:rows[key]=dict(sensor,scopes=[])
+  rows[key]['scopes'].append({k:scene[k] for k in ['map_bubble','state_index','state_hash','public']})
+required={'sq_fallen_entrance','sq_fallen_btm01','sq_major_vandal_blade','sq_vex_btm01','sq_vex_btm03','sq_top_front01','sq_captain','sq_servitor01','sq_servitor02','sq_boss'}
+optional={'sq_vex_btm02','sq_fallen_sniper','sq_fallen_reinf_left','sq_fallen_reinf_right','sq_top_side01','sq_top_anchor','sq_shanks_btm','sq_back_platform','sq_cap_reinf01','sq_cap_vandals','sq_shanks_mid','sq_shanks_top','sq_boss_adds01','sq_boss_adds02'}
+groups=[]
+for key,row in sorted(rows.items()):
+ if row['variant'] not in [1,2]:continue
+ own=row['key'] in ['253d3c66','8a595800'];name=row['name'];group=name.split('__')[0]
+ if not own:category='shared_world_ambient_or_other_variant_not_admitted';reason='Retained source scopes; outside ordinary215 private narrative cohort. Not globally enabled.'
+ elif row['variant']==2 and group in required and group!='sq_boss':category='paired_native_actor_declaration';reason='Existing source F1 quota policy retained; F2 declaration is not an additional independent dynamic demand. Native original quota/capture regressions retained.'
+ elif name in required or name=='sq_boss__ultra_captain':category='used_existing_mandatory_or_capture';reason='Existing normal gate/capture path preserved; candidate alternatives are not simultaneous counts.'
+ elif name in optional:category='used_new_finite_optional_ground';reason='Source positions and both ordinary recordings/guides support ground opponents; one/category and source-volume/earned-phase cadence reconstructed, never mandatory or repeating.'
+ elif '_tier2' in name:category='variant_only_withheld';reason='Separate source tier2 actor groups; no ordinary admission evidence, no blanket enable.'
+ elif 'skiff' in name:category='unresolved_native_transport_choreography';reason='Five source transport actors/parents are distinct from ground troops; no inferred deployment passenger list, gate or spawn loop.'
+ elif 'warp_gate' in name:category='unresolved_native_gate_choreography';reason='Six independent gates/parents; one guide claims all-six prerequisite but ordinary recordings and existing captured two-Servitor/capture contract do not establish it. No added mandatory gate.'
+ elif 'cloud' in name:category='unresolved_native_helper';reason='Noncombat cloud/pilot helper, distinct from Hydra/ground actor quotas; ownership/cinematic use unresolved.'
+ elif 'major_captain' in name:category='unresolved_ordinary_fixed_actor_route';reason='Yellow Captain visible and source exact F1/F2 at397.5,-33.85,89; selector6 major_captain has no authored matching attachment row. Borrowing another routing row or dynamic count risks wrong/doubled fixed ownership.'
+ else:category='unresolved_source_group';reason='Explicitly withheld pending independent ordinary producer/ownership evidence.'
+ groups.append(dict(source_key=key,name=name,category=category,reason=reason,scopes=row['scopes']))
+assert len(groups)==420
+with gzip.GzipFile(filename=str(p/'group-inventory.json.gz'),mode='wb',mtime=0) as f:f.write((json.dumps(dict(all_catalogue_f1_f2=420,ordinary_private_f1_f2=66,categories=dict(collections.Counter(r['category'] for r in groups)),groups=groups,limits=['Finite optional counts/routing and event anchors are reconstruction, not exact visible census or native allocation times','One recording solo with chasm death, other three-player co-op; co-op kills and camera gaps preclude exact counts']),indent=2)+'\n').encode())
+full=json.load(open(p/'catalogue-bundle-full-text.json'));bundled={r['key'] for r in full['controllers']}
+assess=[]
+for key,row in sorted(rows.items()):
+ if row['variant'] not in [5,6,11,40]:continue
+ if row['key']=='532e5a33' and row['variant']==5:
+  index=row['index']
+  if index==4:status='remaining_identified_voice_gap';reason='F58:77 roadX193..271/Y-375..-329; A74..93 before Citadel96. Fresh landing48 is26s before first line, longer than24.281s finite lifetime; Citadel admission after speech. No source F29 at this road edge; do not arm startup or a late scene.'
+  elif index==5:status='remaining_identified_voice_gap';reason='F58:80 Citadel corridorX180..195/Y-46..-42,Z75..106; A141..149 before Juncture154. Citadel entry96 is45s early for7.999s finite clip; lower F29X244 is too far ahead. No source-reported crossing at actual corridor; broad scene would misrepresent it.'
+  elif index==2:status='source_zero_action_outro';reason='Own descriptor80ac2a1f/bank80ac2625 primary+secondary are zero-action stubs; do not claim matchable ending. C1 own secondary owns native end.'
+  elif index in [0,1]:status='implemented_music_source_policy_waveform_unconfirmed';reason='Fresh finiteC0; retainedC1 lower2/lift4/top+boss8; captureRequested secondary release45000ms native Stop. No independent bit16 objective selector or waveform timing proof; State producer unknown.'
+  elif index in [3,6,7,8,9,10,11,12,13,14]:status='implemented_voice_source_event';reason='Fresh landing; exact nearby F29 volumes and earned lift/top/chasm/Servitor/capture boundaries; C13 authored combined sequence separate from native retirementC14. F5 elapsed seek/native prerequisites/priority can shorten/drop audio.'
+  else:status='source_objective_wrapper_no_concrete_audio_root';reason='14 incoming/completion wrapper registrations independent of direct dialogue; no concrete sequence root in verified export. Do not claim extra direct missing voices.'
+ elif row['key']=='8a595800' and row['index']==43 and row['variant']==5:status='remaining_actor_sound_callback_gap';reason='captain_announce_sequence primary Play→Sound owns captain_ultra_roar, duration0/mode0. No stable waveform positive or independent actor-aggro/announcement callback; firing at broad upper admission could duplicate native Captain roar or predate actual spawn. Preserve gameplay-owned source.'
+ elif row['variant']==40:status='preserved_native_capture_performance';reason='Own80fe77b3 binds exact SkolasF2:21; current positive decline requests typed escape/capture; newer bound native retirement completes, no synthetic timer.'
+ else:status='shared_world_or_variant_source_not_admitted';reason='Catalogue scope retained; shared ambient/public/event/other activity producer. Single voice/media identity never implies mission ownership.'
+ assess.append(dict(source_key=key,name=row['name'],status=status,reason=reason,has_concrete_audio_root=key in bundled,scopes=row['scopes']))
+(p/'controller-assessment.json').write_text(json.dumps(dict(presentation_counts={'5':308,'6':0,'11':0,'40':1},concrete_f5_roots=293,rootless_f5=15,rootless_details=[dict(key=r['source_key'],name=r['name']) for r in assess if r['source_key'].split(':')[1]=='5' and not r['has_concrete_audio_root']],controllers=assess),indent=2)+'\n')
+hyp=dict(format_version=1,hypotheses=[
+ dict(id='source-travel-voice',claim='Source-adjacent admitted F29 events and earned interaction/progress recover compatible voice output without a speech queue.',status='supported',evidence_ids=['source:134fresh-tags','video:-EZ4DToMm5I:gravity-view','video:Z445nYAR-dc:midjump','audio:17-reviewed-identities'],controller_candidates=['532e5a33:5:6/7/8/9/10/11/13'],alternatives=['Exact native callbacks/priority differ; retained F5 age can seek beyond finite speech while predicates wait.','C4/C5 road/corridor have no safely correlated existing reported event.'],discriminator='Frozen registered driver and actual selected writer/source F29 admission/ordering controls; no synthetic clock comparison.',candidate_change='C6local39,C7earnedlift,C8top,C9mission45,C10top79,C11chasm,C13captureRequested; C14native retirement remains separate.'),
+ dict(id='exclusive-tower-music',claim='One C1 policy uses source-declared2/4/8 with native ending secondary, retaining age across argument changes.',status='supported',evidence_ids=['source:816560ef-bank-raw-tree','source:C1-choice-predicates','runtime:actual-writer-age'],controller_candidates=['532e5a33:5:0','532e5a33:5:1'],alternatives=['No supported music fingerprint in either recording; State556e3739 still unknown.','Bits16/32/64 share identical playlist but no objective-to-selector proof; do not infer intensification.'],discriminator='Exact bank primary/secondary actions, independently located choice predicates and actual writer exclusive masks/retained age.',candidate_change='Fresh intro,lower2,beam4,top+boss8,earned captureRequested secondary release.'),
+ dict(id='finite-optional-ground',claim='Source-local finite ground opponents improve traversal without adding kills to required gates.',status='supported',evidence_ids=['source:all420F1F2inventory','source:44privateF1placements','video:-EZ4DToMm5I:lower-combat','video:Z445nYAR-dc:upper-combat','runtime:optional-alive-no-gate'],controller_candidates=['253d3c66:F1','8a595800:F1'],alternatives=['Hidden enemies/co-op and repeating retail reinforcements prevent exact census.','Native transport/gate/pilot choreography and lower fixed Captain route remain unresolved.'],discriminator='Source categories/positions, guide corroboration, actual writer positive allocations, survivor/partial/cold/frozen retry; optional native quota clears only itself.',candidate_change='14new optional F1 groups one/category; retain live allocations, explicit committed retry renews unsatisfied groups; no new mandatory gates.'),
+])
+(p/'hypotheses.json').write_text(json.dumps(hyp,indent=2)+'\n')
+print(json.dumps({'groups':len(groups),'private':sum(r['source_key'].split(':')[0] in ['253d3c66','8a595800'] for r in groups),'presentation':len(assess),'rootless15':[r['name'] for r in assess if r['source_key'].split(':')[1]=='5' and not r['has_concrete_audio_root']]}))

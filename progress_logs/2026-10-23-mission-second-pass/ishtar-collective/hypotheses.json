@@ -1,0 +1,177 @@
+{
+  "format_version": 1,
+  "hypotheses": [
+    {
+      "id": "Q1",
+      "claim": "Biology can safely share the recovered core or Waking Ruins entry anchor",
+      "status": "unresolved",
+      "evidence_ids": [
+        "source-config-review.json:80fec255",
+        "viewing-coverage.json:8VRhdFv_yHM:920-962",
+        "prior:followup.md:biology",
+        "prior:audio-ledger-final:audio:p-4IJJJUSXE:942432493.wav:0"
+      ],
+      "controller_candidates": [
+        "7e8804eb:5:3",
+        "7e8804eb:5:5",
+        "7e8804eb:5:7"
+      ],
+      "alternatives": [
+        "Unrecovered activation against F58:22 in the corridor",
+        "A native priority/deferral mechanism with its own activation boundary"
+      ],
+      "discriminator": "A current qualified reportable corridor producer, or original activation publication; existing pickup already starts s024 and current224 starts ruins speech.",
+      "candidate_change": null,
+      "timing": {
+        "recording_id": "8VRhdFv_yHM",
+        "endpoint_event_ids": [
+          "biology-visible-in-cliffs-938-bin",
+          "waking-title-946-bin",
+          "ruins-subtitle-954-bin"
+        ],
+        "interval_seconds": [
+          936,
+          962
+        ],
+        "meaning": "observed_event_bracket"
+      }
+    },
+    {
+      "id": "Q2",
+      "claim": "The warning should start in the same publication as the capture-backed analysis voice",
+      "status": "contradicted",
+      "evidence_ids": [
+        "after-final-tests.jsonl.gz:TestIshtarCollectiveSecondPassOriginalAnalysisPublicationScope",
+        "source-config-review.json:80fec25b",
+        "source-config-review.json:80fec25c",
+        "retail:ishtar-brackets:s0:c2:f16241:i298:o103722",
+        "retail:ishtar-brackets:s0:c2:f17563:i620:o235886",
+        "retail:ishtar-brackets:s0:c2:f19106:i927:o347597"
+      ],
+      "controller_candidates": [
+        "7e8804eb:5:11",
+        "7e8804eb:5:12"
+      ],
+      "alternatives": [
+        "A distinct later activation can produce warning during defense",
+        "Earlier authority outside these output packets remains possible"
+      ],
+      "discriminator": "Complete original three analysis S05s each update F5:11 alone. Warning has zero authored action delay and no prerequisite rows, so bundling adds an unproved simultaneous independent start.",
+      "candidate_change": null
+    },
+    {
+      "id": "Q3",
+      "claim": "A fourth ordinary defense wave or delayed Captain cohort is sufficiently identified to replace current staging",
+      "status": "unresolved",
+      "evidence_ids": [
+        "viewing-coverage.json",
+        "prior:population-inventory.json.gz",
+        "guide:gamepressure-z168ba",
+        "guide:prima-ishtar-collective"
+      ],
+      "controller_candidates": [
+        "4e2c28e6:F1:sq_fallen06",
+        "4e2c28e6:F1:sq_wave3_v1",
+        "4e2c28e6:F1:sq_wave3_v3",
+        "4e2c28e6:F1:unused-wave4-alternatives"
+      ],
+      "alternatives": [
+        "Guide counts visual subgroups as waves",
+        "Difficulty or version adds another group",
+        "Captain is allocated earlier but remains unseen until approached"
+      ],
+      "discriminator": "A source-qualified ordinary input/allocation or dense full-view spawn boundary with independent category/count evidence; late visibility alone does not distinguish allocation time.",
+      "candidate_change": null
+    },
+    {
+      "id": "Q4",
+      "claim": "A modern pending wipe must retain the current defense music occurrence until committed retry",
+      "status": "supported",
+      "evidence_ids": [
+        "before-final-tests.jsonl.gz",
+        "after-final-tests.jsonl.gz",
+        "before-writer.json.gz",
+        "after-writer.json.gz",
+        "source-pins.json"
+      ],
+      "controller_candidates": [
+        "7e8804eb:5:19"
+      ],
+      "alternatives": [
+        "Historical immediate interruption has already released the occurrence and requires a fresh start on accepted respawn"
+      ],
+      "discriminator": "Actual selected writer old-policy comparison: pending proposal emits stopped marker255 before cancellation; candidate retains tick10005. Failed earlier writer leaves a later unprepared defense intent, which must not acquire a subsequent release.",
+      "candidate_change": "Keep music during matching current-scene/phase/epoch proposal; release after retry commits and before restored wave; restore already released legacy defense on accepted respawn."
+    }
+  ],
+  "runs": [
+    {
+      "command": [
+        "GOMAXPROCS=2",
+        "go",
+        "test",
+        "./v2/internal/game",
+        "./v2/internal/bap",
+        "-run",
+        "TestIshtarCollective|TestVenusMarsRetailIshtar|TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects",
+        "-count=1",
+        "-json"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "after-final-tests.jsonl.gz",
+      "result": "177 cases pass; original hardware analysis input replay is included; no native gameplay."
+    },
+    {
+      "command": [
+        "GOMAXPROCS=2",
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "TestIshtarCollectiveSecondPass|TestIshtarCollectiveAVRuntimeDriver",
+        "-count=1",
+        "-json"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "before-final-tests.jsonl.gz",
+      "result": "Frozen intake script with exact final tests: four lifecycle assertions fail, original publication audit and unchanged Results driver pass."
+    },
+    {
+      "command": [
+        "python3",
+        "tools/encounter_audio_evidence.py",
+        "evaluate",
+        "--ledger",
+        "prior/audio-ledger-final.json.gz",
+        "--candidate",
+        "after-runtime.json",
+        "--coverage",
+        "prior/covered-controllers.json",
+        "--out",
+        "after-audio-evaluation.json.gz"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "after-audio-evaluation.json.gz",
+      "result": "Identical before/after 21-step content emissions;10 supported voice-compatible,7 unresolved music bindings,1biology gap."
+    },
+    {
+      "command": [
+        "GOMAXPROCS=2",
+        "go",
+        "build",
+        "-o",
+        "/tmp/d1-mission-second-pass-20261023/ishtar-collective/d1-v2-server",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "runtime_kind": "static_analysis",
+      "feedback_path": "source-pins.json",
+      "result": "Plain production server build exits0."
+    }
+  ],
+  "remaining_gaps": [
+    "Biology corridor has no independently qualified serving ingress; do not co-start at pickup or ruins.",
+    "Warning and near-finish cues have no separate earned activation, and no native FIFO is established.",
+    "Three-vs-four guide discrepancy, exact finite populations, selector alternatives and cosmetics/transport remain unresolved.",
+    "Music State eligibility, native audible wipe/retry and exact retail timing require native observation."
+  ]
+}

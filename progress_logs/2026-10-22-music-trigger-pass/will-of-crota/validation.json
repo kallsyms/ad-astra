@@ -1,0 +1,55 @@
+{
+  "commands": {
+    "final": "go test -json ./v2/internal/game ./v2/internal/bap -run \"TestWill|TestOrdinaryStrikeArrivals|TestAuthoredStrike.*Trigger\" -count=1 -v",
+    "removal_control": "go test -json ./v2/internal/game ./v2/internal/bap -run TestWillMusic -count=1 -v"
+  },
+  "results": {
+    "complete-tests": {
+      "passes": 26,
+      "failed_tests": [],
+      "build_failures": []
+    },
+    "after-tests": {
+      "passes": 10,
+      "failed_tests": [],
+      "build_failures": [
+        {
+          "ImportPath": "github.com/kallsyms/ad-astra/v2/internal/bap [github.com/kallsyms/ad-astra/v2/internal/bap.test]",
+          "Action": "build-output",
+          "Output": "# github.com/kallsyms/ad-astra/v2/internal/bap [github.com/kallsyms/ad-astra/v2/internal/bap.test]\n"
+        },
+        {
+          "ImportPath": "github.com/kallsyms/ad-astra/v2/internal/bap [github.com/kallsyms/ad-astra/v2/internal/bap.test]",
+          "Action": "build-output",
+          "Output": "v2/internal/bap/will_of_crota.go:214:31: undefined: sequenceCommand\n"
+        }
+      ]
+    },
+    "final-coverage-tests": {
+      "passes": 73,
+      "failed_tests": [],
+      "build_failures": []
+    },
+    "final-control-tests": {
+      "passes": 1,
+      "failed_tests": [
+        "TestWillMusicRequiresEarnedDefenseAndFinalChamber",
+        "TestWillMusicRetainsAgeAcrossReplacementInterruptionAndRetry"
+      ],
+      "build_failures": []
+    },
+    "final-tests": {
+      "passes": 26,
+      "failed_tests": [],
+      "build_failures": []
+    },
+    "before-tests": {
+      "passes": 1,
+      "failed_tests": [
+        "TestWillMusicRequiresEarnedDefenseAndFinalChamber",
+        "TestWillMusicRetainsAgeAcrossReplacementInterruptionAndRetry"
+      ],
+      "build_failures": []
+    }
+  }
+}

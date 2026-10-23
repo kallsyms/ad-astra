@@ -1,0 +1,151 @@
+package bap
+
+import (
+	"context"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"os"
+	"testing"
+	"time"
+)
+
+// Exploratory cutoff probes, not full-mission replay. Each has an actual retail
+// F29 incident and nearby F5 observation. Timing and causal completeness remain
+// separate from whether the owned handler emits that controller at this input.
+func TestArgonGuardianCollisionProbes(t *testing.T) {
+	var inputs []struct {
+		Frame  int
+		Owner  uint64
+		Sensor StorySensorKey
+		Schema string
+	}
+	data, err := os.ReadFile("/home/nickgregory/d1-argon-baseline-20261018/guardian-inputs.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = json.Unmarshal(data, &inputs); err != nil {
+		t.Fatal(err)
+	}
+	type observation struct {
+		Index     int
+		Arguments []uint32
+		Marker    uint8
+	}
+	type result struct {
+		Frame          int
+		Expected       int
+		Actual         []observation
+		RepeatedActual []observation
+		Matched        bool
+		Error          string
+	}
+	var results []result
+	for _, sample := range []struct{ frame, expected int }{{923, 9}, {987, 10}, {1073, 14}, {1077, 15}, {1318, 20}, {1722, 24}, {2175, 22}, {2246, 27}, {2273, 28}, {2873, 30}, {3065, 31}} {
+		t.Run(fmt.Sprint(sample.frame), func(t *testing.T) {
+			ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+			defer cancel()
+			main := newPeerPublicationSession(t, NewRegistry(), nil, t.Name())
+			_, character, err := main.accountProjectionState(ctx)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var schema []byte
+			var owner uint64
+			for _, input := range inputs {
+				if input.Frame == sample.frame {
+					schema, _ = hex.DecodeString(input.Schema)
+					owner = input.Owner
+					break
+				}
+			}
+			if len(schema) == 0 {
+				t.Fatal("missing original input")
+			}
+			if _, err = main.server.Store.DB().ExecContext(ctx, "UPDATE characters SET runtime_key_hex=? WHERE id=?", fmt.Sprintf("%016x", owner), character.ID); err != nil {
+				t.Fatal(err)
+			}
+			_, _ = main.resourceActivity.selectActivity(guardianActivity)
+			a := &activityInstance{kind: "guardian-intro", id: t.Name()}
+			main.activity = a
+			s, req := admitGeneratedMissionForTest(t, main, "collision-probe", guardianActivity)
+			if err = s.attachGeneratedMission(a.kind); err != nil {
+				t.Fatal(err)
+			}
+			if _, err = s.publishSelectedAccountCore(req); err != nil {
+				t.Fatal(err)
+			}
+			s.restorationSent = map[string]bool{"guardian-gameplay-current": true}
+			s.outbound = make(chan outboundBatch, 16)
+			s.conn = &storyPartialWriteConn{}
+			s.cryptoReady = true
+			s.crypto = newSessionCryptoFromPlaintext(sessionPlaintext())
+			batches := make(chan []SelectedAccountResponse, 32)
+			writerDone := make(chan struct{})
+			go func() {
+				defer close(writerDone)
+				for {
+					select {
+					case batch := <-s.outbound:
+						batches <- feedbackBatchRows(t, batch)
+						if e := finishStoryBatch(s, batch); e != nil {
+							t.Error(e)
+						}
+					case <-ctx.Done():
+						return
+					}
+				}
+			}()
+			row := result{Frame: sample.frame, Expected: sample.expected}
+			if err = s.handleGuardianIncident(ctx, req, schema); err != nil {
+				row.Error = err.Error()
+			}
+			firstBatches := len(batches)
+			if err = s.handleGuardianIncident(ctx, req, schema); err != nil {
+				row.Error += " repeat: " + err.Error()
+			}
+			cancel()
+			<-writerDone
+			close(batches)
+			batchIndex := 0
+			for batch := range batches {
+				batchIndex++
+				for _, wire := range batch {
+					if wire.RowKind != SASensorAuthUpdate {
+						continue
+					}
+					stream, e := parseSensorInitializationRecords(wire.Body)
+					if e != nil {
+						t.Fatal(e)
+					}
+					for _, record := range stream.Records {
+						if record.Key.Key != 0x3c2f5ed5 || record.Key.Variant != 5 {
+							continue
+						}
+						state, e := decodeRetailPresentationSequence(record.initialSensorRecord)
+						if e != nil {
+							t.Fatal(e)
+						}
+						observed := observation{record.Key.Index, state.Arguments, state.Marker}
+						if batchIndex <= firstBatches {
+							row.Actual = append(row.Actual, observed)
+							if record.Key.Index == sample.expected && state.Marker != SequenceStoppedMarker {
+								row.Matched = true
+							}
+						} else {
+							row.RepeatedActual = append(row.RepeatedActual, observed)
+						}
+					}
+				}
+			}
+			results = append(results, row)
+		})
+	}
+	output, err := json.MarshalIndent(results, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = os.WriteFile("/home/nickgregory/d1-argon-baseline-20261018/collision-results.json", output, 0600); err != nil {
+		t.Fatal(err)
+	}
+}

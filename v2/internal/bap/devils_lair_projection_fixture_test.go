@@ -44,8 +44,11 @@ var devilsLairProjectionRows = map[string][]storyProjectionRow{
 	"encounter.activate/devils_lair_refinery_3c":        {{1, 7019, 71}, {1, 7025, 55}, {1, 7029, 55}, {1, 7040, 55}},
 	"encounter.activate/devils_lair_refinery_3d":        {{1, 7205, 68}},
 	"encounter.activate/devils_lair_refinery_3e":        {{1, 7445, 124}, {1, 7485, 194}},
-	"objective.complete/devils_lair_refinery_wave_3":    {{1, 8391, 63}, {1, 8393, 226}, {1, 8397, 147}, {1, 8400, 751}},
-	"objective.activate/devils_lair_reach_blast":        {{1, 8412, 388}, {1, 8412, 163}, {1, 8420, 358}},
+	// This remains the original raw batch grouping. Production separates the
+	// captured8400 spatial alarm stop from the earned wave-complete requests;
+	// the audio regression checks its original8399 acknowledgement boundary.
+	"objective.complete/devils_lair_refinery_wave_3": {{1, 8391, 63}, {1, 8393, 226}, {1, 8397, 147}, {1, 8400, 751}},
+	"objective.activate/devils_lair_reach_blast":     {{1, 8412, 388}, {1, 8412, 163}, {1, 8420, 358}},
 }
 
 type devilsLairProjectionRecord struct {

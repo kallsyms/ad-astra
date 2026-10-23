@@ -1,0 +1,311 @@
+{
+  "expected_executions": 117,
+  "completed_executions": 117,
+  "pending_or_failed": [],
+  "condition_counts": {
+    "full": 81,
+    "dense": 6,
+    "numeric": 6,
+    "rendered": 6,
+    "staged": 12,
+    "surfaces": 3,
+    "cross_review": 3
+  },
+  "lanes": [
+    {
+      "model": "sol",
+      "mission": "guardian",
+      "completed_chunks": 15,
+      "expected_chunks": 15,
+      "delivered_core_samples": 1414,
+      "expected_core_samples": 1414,
+      "missing_core_samples": [],
+      "successful_call_seconds": 4718.27,
+      "first_launch_to_last_completion_seconds": 4719.66
+    },
+    {
+      "model": "sol",
+      "mission": "spire",
+      "completed_chunks": 12,
+      "expected_chunks": 12,
+      "delivered_core_samples": 1157,
+      "expected_core_samples": 1157,
+      "missing_core_samples": [],
+      "successful_call_seconds": 4070.83,
+      "first_launch_to_last_completion_seconds": 4072.08
+    },
+    {
+      "model": "astra",
+      "mission": "guardian",
+      "completed_chunks": 15,
+      "expected_chunks": 15,
+      "delivered_core_samples": 1414,
+      "expected_core_samples": 1414,
+      "missing_core_samples": [],
+      "successful_call_seconds": 3918.77,
+      "first_launch_to_last_completion_seconds": 3920.03
+    },
+    {
+      "model": "astra",
+      "mission": "spire",
+      "completed_chunks": 12,
+      "expected_chunks": 12,
+      "delivered_core_samples": 1157,
+      "expected_core_samples": 1157,
+      "missing_core_samples": [],
+      "successful_call_seconds": 3530.51,
+      "first_launch_to_last_completion_seconds": 3531.67
+    },
+    {
+      "model": "opus",
+      "mission": "guardian",
+      "completed_chunks": 15,
+      "expected_chunks": 15,
+      "delivered_core_samples": 1414,
+      "expected_core_samples": 1414,
+      "missing_core_samples": [],
+      "successful_call_seconds": 1835.78,
+      "first_launch_to_last_completion_seconds": 1837.34
+    },
+    {
+      "model": "opus",
+      "mission": "spire",
+      "completed_chunks": 12,
+      "expected_chunks": 12,
+      "delivered_core_samples": 1157,
+      "expected_core_samples": 1157,
+      "missing_core_samples": [],
+      "successful_call_seconds": 2114.92,
+      "first_launch_to_last_completion_seconds": 2116.36
+    }
+  ],
+  "format_recoveries": [
+    {
+      "name": "opus-guardian-04-staged-observe",
+      "recovery": {
+        "method": "last complete top-level answer object; no field edits",
+        "complete_answer_objects": 2,
+        "prefix_characters": 680,
+        "suffix_characters": 0,
+        "original_result_sha256": "3eebe78a97271b21be029ff744e991594832f36c803537c658014bc6b86d1cb8"
+      }
+    },
+    {
+      "name": "opus-guardian-08-full-combined",
+      "recovery": {
+        "method": "last complete top-level answer object; no field edits",
+        "complete_answer_objects": 1,
+        "prefix_characters": 71,
+        "suffix_characters": 0,
+        "original_result_sha256": "f69cda5498bac612d1306047f16b9fcf8bb14c39b1fe30303884c0c36a91b5c8"
+      }
+    },
+    {
+      "name": "opus-spire-00-full-combined",
+      "recovery": {
+        "method": "last complete top-level answer object; no field edits",
+        "complete_answer_objects": 1,
+        "prefix_characters": 96,
+        "suffix_characters": 0,
+        "original_result_sha256": "565bbefb69b19beccd6b6d186029eaa208f5097f1e1180717efe3a60e972da97"
+      }
+    },
+    {
+      "name": "opus-spire-04-dense-combined",
+      "recovery": {
+        "method": "Parse the single complete JSON object after a prose prefix; no field edits.",
+        "prefix": "I have enough evidence now and am writing the final JSON.\n\n",
+        "original_result_sha256": "44df8d8b726dfdd2fee3763ac16623af670f69caa54dd12d39d792934313d092"
+      }
+    },
+    {
+      "name": "opus-spire-04-staged-observe",
+      "recovery": {
+        "method": "last complete top-level answer object; no field edits",
+        "complete_answer_objects": 1,
+        "prefix_characters": 104,
+        "suffix_characters": 0,
+        "original_result_sha256": "252b3bc21542ffbf63a9f9f6bb351e3a9b9b685413999cdaddf8b9c6d37ed84b"
+      }
+    },
+    {
+      "name": "opus-spire-05-full-combined",
+      "recovery": {
+        "method": "last complete top-level answer object; no field edits",
+        "complete_answer_objects": 1,
+        "prefix_characters": 44,
+        "suffix_characters": 0,
+        "original_result_sha256": "2101e90c5652a152d2e337756dda9685b99a8a1e4d9616f91a3f349da2fd693e"
+      }
+    },
+    {
+      "name": "opus-spire-08-full-combined",
+      "recovery": {
+        "method": "last complete top-level answer object; no field edits",
+        "complete_answer_objects": 1,
+        "prefix_characters": 103,
+        "suffix_characters": 0,
+        "original_result_sha256": "39fee6dc7eddc9c0b589cc3c9d25e81d05ed00478bf55ce578343ac288a4cc73"
+      }
+    },
+    {
+      "name": "opus-spire-09-full-combined",
+      "recovery": {
+        "method": "last complete top-level answer object; no field edits",
+        "complete_answer_objects": 1,
+        "prefix_characters": 70,
+        "suffix_characters": 0,
+        "original_result_sha256": "3a623010d015885a09b49f006484f3bd2f045f7f2361109542ae9017b637ebfc"
+      }
+    }
+  ],
+  "retained_unsuccessful_attempts": [
+    {
+      "path": "astra-guardian-04-numeric-combined/attempt-01-node-launch",
+      "receipt": {
+        "exit_code": -6,
+        "seconds": 0.04,
+        "valid": false,
+        "error": "[Errno 2] No such file or directory: '/private/tmp/d1-model-video-20261021/jobs/astra-guardian-04-numeric-combined/final.txt'"
+      },
+      "stream_errors": [],
+      "artifact_hashes": {
+        "stderr.log": "c3f18ca70e9f603df5b331552675b980560b00bad80525b08c016660a6350f92",
+        "launch.json": "7fc6372b5530953f32000685f080c9eaedf36a4b27b3ebb0108aac21753be570",
+        "events.jsonl.gz": "41ea96b59ae338a8f1042e0262fcaf07381361e7fb232759c4a518bdc3d6a561",
+        "receipt.json": "f249c5a52afe5e1273dcc45b989a9297ec0fb9e4bc98b61e63d4518d1a2b4d09"
+      }
+    },
+    {
+      "path": "astra-guardian-04-numeric-combined/attempt-02-initialization",
+      "receipt": {
+        "exit_code": 1,
+        "seconds": 0.02,
+        "valid": false,
+        "error": "[Errno 2] No such file or directory: '/private/tmp/d1-model-video-20261021/jobs/astra-guardian-04-numeric-combined/final.txt'"
+      },
+      "stream_errors": [],
+      "artifact_hashes": {
+        "stderr.log": "b5bd28a8697c502f84e124ef0e690705c19eca1cf10e38f6d12fb0dbd587227b",
+        "launch.json": "49065d723e1c8047920c048f8f86f527b449c77b2b7ad3dcbddb4d54124baf66",
+        "events.jsonl.gz": "88e79b1e3ce0b64085dbdc6de25157dd15088432c776a535c997fb93b223c09e",
+        "receipt.json": "cc852ebe8644d80cffe5101d37727b49deffbad58bfb70c57d993b918d211445"
+      }
+    },
+    {
+      "path": "astra-spire-04-numeric-combined/attempt-01-node-launch",
+      "receipt": {
+        "exit_code": -6,
+        "seconds": 0.03,
+        "valid": false,
+        "error": "[Errno 2] No such file or directory: '/private/tmp/d1-model-video-20261021/jobs/astra-spire-04-numeric-combined/final.txt'"
+      },
+      "stream_errors": [],
+      "artifact_hashes": {
+        "stderr.log": "197d64e962cd1faf5b4fa6b3b95e19d9674261efa79bab2e5391296d425967dd",
+        "launch.json": "c9fe0aaec557ebe32d80f9212cf88aaaa45a8de97d94bee6586e34e09cdde5eb",
+        "events.jsonl.gz": "41ea96b59ae338a8f1042e0262fcaf07381361e7fb232759c4a518bdc3d6a561",
+        "receipt.json": "071c6adfa7c8495823e7c399db6bec549517486a09e103858336c30ad39c999f"
+      }
+    },
+    {
+      "path": "astra-spire-04-numeric-combined/attempt-02-initialization",
+      "receipt": {
+        "exit_code": 1,
+        "seconds": 0.02,
+        "valid": false,
+        "error": "[Errno 2] No such file or directory: '/private/tmp/d1-model-video-20261021/jobs/astra-spire-04-numeric-combined/final.txt'"
+      },
+      "stream_errors": [],
+      "artifact_hashes": {
+        "stderr.log": "b5bd28a8697c502f84e124ef0e690705c19eca1cf10e38f6d12fb0dbd587227b",
+        "launch.json": "9280c67d375026e0074e7810ac3e948fc3ea034ad14236ab8989e993d68d1a39",
+        "events.jsonl.gz": "88e79b1e3ce0b64085dbdc6de25157dd15088432c776a535c997fb93b223c09e",
+        "receipt.json": "b191755909431bd29c44858c34b3957372f1eb215b45c6902ad5fe12ea96efdd"
+      }
+    },
+    {
+      "path": "sol-guardian-04-numeric-combined/attempt-01-node-launch",
+      "receipt": {
+        "exit_code": -6,
+        "seconds": 0.04,
+        "valid": false,
+        "error": "[Errno 2] No such file or directory: '/private/tmp/d1-model-video-20261021/jobs/sol-guardian-04-numeric-combined/final.txt'"
+      },
+      "stream_errors": [],
+      "artifact_hashes": {
+        "stderr.log": "08a2ce1f14eb0933359881765bc0694c0fa52b75737f1ddebe73b7a62f6ba470",
+        "launch.json": "e7db7148f7066e89a101f858e61884825693ffc7c43d939734565bd6c8a38ae1",
+        "events.jsonl.gz": "41ea96b59ae338a8f1042e0262fcaf07381361e7fb232759c4a518bdc3d6a561",
+        "receipt.json": "24f98179db199d7ec0d46c038a0c41a2d16b5643f19e20f847737fb6bc7e4108"
+      }
+    },
+    {
+      "path": "sol-guardian-04-numeric-combined/attempt-02-initialization",
+      "receipt": {
+        "exit_code": 1,
+        "seconds": 0.02,
+        "valid": false,
+        "error": "[Errno 2] No such file or directory: '/private/tmp/d1-model-video-20261021/jobs/sol-guardian-04-numeric-combined/final.txt'"
+      },
+      "stream_errors": [],
+      "artifact_hashes": {
+        "stderr.log": "b5bd28a8697c502f84e124ef0e690705c19eca1cf10e38f6d12fb0dbd587227b",
+        "launch.json": "553401a60dec2f0601b19446f706102552507a308d93ed39d28ad2510a036aef",
+        "events.jsonl.gz": "88e79b1e3ce0b64085dbdc6de25157dd15088432c776a535c997fb93b223c09e",
+        "receipt.json": "3b595340569c60edc60200969ce4f951d0190a6102fde37c707f72946fe03689"
+      }
+    },
+    {
+      "path": "sol-guardian-04-numeric-combined/attempt-03-transport-timeout",
+      "receipt": {
+        "exit_code": "timeout",
+        "seconds": 1200.05,
+        "valid": false,
+        "error": "[Errno 2] No such file or directory: '/private/tmp/d1-model-video-20261021/jobs/sol-guardian-04-numeric-combined/final.txt'"
+      },
+      "stream_errors": [
+        "Reconnecting... 2/5 (stream disconnected before completion: idle timeout waiting for websocket)"
+      ],
+      "artifact_hashes": {
+        "stderr.log": "5d48e434926099f48dad14706b9c141929225786246da6ac5c1d00b26167538e",
+        "launch.json": "c70a3d23835daa31e5137c9e33a79727618943a63f28d37e399c34f59062ec13",
+        "events.jsonl.gz": "f5f9f34648206dd6638b6c5c53c69101c17dc1a89abf052f18f1eb1c1685cca2",
+        "receipt.json": "16c85930f1365dde607fb5c4ba68a7f54e321c705d10151f764201f3e736a60f"
+      }
+    },
+    {
+      "path": "sol-spire-04-numeric-combined/attempt-01-node-launch",
+      "receipt": {
+        "exit_code": -6,
+        "seconds": 0.03,
+        "valid": false,
+        "error": "[Errno 2] No such file or directory: '/private/tmp/d1-model-video-20261021/jobs/sol-spire-04-numeric-combined/final.txt'"
+      },
+      "stream_errors": [],
+      "artifact_hashes": {
+        "stderr.log": "7a7bbae6d07746896fcb6c52754aa74a9bd9cbc570540bf584086b38da26cd96",
+        "launch.json": "86c521b542a50181cc53ab066be86c4c6a2d9df0e479c61e42d384755508f4bb",
+        "events.jsonl.gz": "41ea96b59ae338a8f1042e0262fcaf07381361e7fb232759c4a518bdc3d6a561",
+        "receipt.json": "b274a08c1b817efd3540fa811c563dd17d1318b064ddda5bbd36ce7e462305f8"
+      }
+    },
+    {
+      "path": "sol-spire-04-numeric-combined/attempt-02-initialization",
+      "receipt": {
+        "exit_code": 1,
+        "seconds": 0.02,
+        "valid": false,
+        "error": "[Errno 2] No such file or directory: '/private/tmp/d1-model-video-20261021/jobs/sol-spire-04-numeric-combined/final.txt'"
+      },
+      "stream_errors": [],
+      "artifact_hashes": {
+        "stderr.log": "b5bd28a8697c502f84e124ef0e690705c19eca1cf10e38f6d12fb0dbd587227b",
+        "launch.json": "26d0be6d4ed5a11981e0228ef74d6101fae5423763aa197daca60ca3a55d2cdb",
+        "events.jsonl.gz": "88e79b1e3ce0b64085dbdc6de25157dd15088432c776a535c997fb93b223c09e",
+        "receipt.json": "1ee39f9d35b5521d23d2c31ce72c168997999d9839a8dfe0abad74665ec49844"
+      }
+    }
+  ],
+  "limits": "Delivery, timing and artifact checks do not establish exhaustive perception or semantic correctness. Reported token usage is cumulative across tool calls and may include repeated cached context. Provider list-price metadata is not an account bill."
+}

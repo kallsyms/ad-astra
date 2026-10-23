@@ -62,15 +62,15 @@ func TestHungerPangsTerminalBindingMatchesIndependentPlacement(t *testing.T) {
 		generation := uint32(4)
 		demand := []int16{1}
 		authority := map[StorySensorKey]missionSensorState{key: SquadSensorState{Generation: &generation, DesiredMemberCounts: &demand}}
-		got, current, admitted := authoredStrikeQuestCombatant(scene, authority, combatant)
+		got, current, admitted := authoredStrikeQuestCombatant(scene, authority, nil, combatant)
 		if admitted != quest || quest && (got.ID != binding.ID || current != generation) {
 			t.Fatalf("quest=%v terminal ownership admission: %+v generation=%d admitted=%v", quest, got, current, admitted)
 		}
-		if _, _, admitted := authoredStrikeQuestCombatant(scene, authority, 0x3699bd3d); admitted {
+		if _, _, admitted := authoredStrikeQuestCombatant(scene, authority, nil, 0x3699bd3d); admitted {
 			t.Fatal("secondary AI identity admitted Morgath credit")
 		}
 		demand[0] = 0
-		if _, _, admitted := authoredStrikeQuestCombatant(scene, authority, combatant); admitted {
+		if _, _, admitted := authoredStrikeQuestCombatant(scene, authority, nil, combatant); admitted {
 			t.Fatal("retired named-knight demand still admitted terminal credit")
 		}
 	}

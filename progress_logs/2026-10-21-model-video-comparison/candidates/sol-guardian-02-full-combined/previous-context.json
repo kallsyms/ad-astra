@@ -1,0 +1,298 @@
+{
+  "evidence_status": "Previous chunk model output, not independently verified ground truth. Re-evaluate inferred map IDs and causal explanations against current imagery.",
+  "last_location": {
+    "time_seconds": 209,
+    "region": null,
+    "map_bubble": null,
+    "visible_landmarks": [],
+    "player_xyz": null,
+    "uncertainty": [
+      "The final sample is black with a faint lower-right geometric symbol; it provides no physical location.",
+      "The last visible physical setting was the cinematic rocky ridge beneath an immense sphere at 116 seconds.",
+      "That cinematic setting does not establish the playable Guardian's location.",
+      "The atlas's eventual Cosmodrome start does not prove that map 14 is active during this black-screen interval."
+    ]
+  },
+  "recent_events": [
+    {
+      "id": "e23",
+      "start_seconds": 170,
+      "end_seconds": 178,
+      "kind": "dialogue_subtitle",
+      "description": "The subtitle describes the Darkness reaching humanity centuries into its Golden Age. Dark curling forms with pale granular edges increasingly surround the diagram while the central gold light grows smaller and dimmer.",
+      "evidence_frames": [
+        170,
+        171,
+        172,
+        173,
+        174,
+        175,
+        176,
+        177,
+        178
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The encroaching forms are cinematic graphics; no individual hostile actors or combat are visible."
+      ]
+    },
+    {
+      "id": "e24",
+      "start_seconds": 179,
+      "end_seconds": 180,
+      "kind": "dialogue_subtitle",
+      "description": "The subtitle describes a catastrophic ending as the remaining central light fades within the enclosing dark forms.",
+      "evidence_frames": [
+        179,
+        180
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The narration does not establish a player death, mission failure or completion."
+      ]
+    },
+    {
+      "id": "e25",
+      "start_seconds": 181,
+      "end_seconds": 183,
+      "kind": "cinematic",
+      "description": "The diagram fades to near-black and then black while the preceding subtitle remains visible at the bottom.",
+      "evidence_frames": [
+        181,
+        182,
+        183
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Black presentation alone does not establish a loading state."
+      ]
+    },
+    {
+      "id": "e26",
+      "start_seconds": 184,
+      "end_seconds": 188,
+      "kind": "dialogue_subtitle",
+      "description": "Over a black screen, a new subtitle reframes the ending as a beginning.",
+      "evidence_frames": [
+        184,
+        185,
+        186,
+        187,
+        188
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "No audible delivery or physical scene is available."
+      ]
+    },
+    {
+      "id": "e27",
+      "start_seconds": 189,
+      "end_seconds": 191,
+      "kind": "waiting",
+      "description": "The subtitle has disappeared, leaving a black screen without visible environment or gameplay HUD.",
+      "evidence_frames": [
+        189,
+        190,
+        191
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "This could be a transition hold or loading before an indicator becomes visible."
+      ]
+    },
+    {
+      "id": "e28",
+      "start_seconds": 192,
+      "end_seconds": 195,
+      "kind": "loading",
+      "description": "A faint geometric symbol appears near the lower right and changes configuration across successive black-screen samples. A separate small outlined graphic begins appearing near the upper-right edge at 195.",
+      "evidence_frames": [
+        192,
+        193,
+        194,
+        195
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The changing lower-right symbol supports a loading interpretation, but no loading text, destination or completion is shown."
+      ]
+    },
+    {
+      "id": "e29",
+      "start_seconds": 196,
+      "end_seconds": 201,
+      "kind": "loading",
+      "description": "A notice labeled Happy Horn appears at the upper right beside a green circular icon, with purple geometric decoration visible in several samples. The lower-right symbol continues changing against the black background.",
+      "evidence_frames": [
+        196,
+        197,
+        198,
+        199,
+        200,
+        201
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The notice's source and meaning are not established; it does not independently prove item acquisition or a mission reward.",
+        "Its timing does not prove it caused or completed loading."
+      ]
+    },
+    {
+      "id": "e30",
+      "start_seconds": 202,
+      "end_seconds": 209,
+      "kind": "loading",
+      "description": "The Happy Horn notice is absent. The screen remains black while the lower-right geometric symbol continues changing through the final supplied sample.",
+      "evidence_frames": [
+        202,
+        203,
+        204,
+        205,
+        206,
+        207,
+        208,
+        209
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "No destination scene, playable movement, mission result or loading completion appears before coverage ends."
+      ]
+    }
+  ],
+  "recent_movement": [
+    {
+      "start_seconds": 125,
+      "end_seconds": 180,
+      "description": "Graphic assembly, cuts and outward framing move between a pale sphere, colored planets, an Earth-like globe and a larger celestial diagram. These are illustrated presentation changes rather than evidence of player travel between locations.",
+      "region": null,
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        125,
+        128,
+        129,
+        132,
+        137,
+        138,
+        141,
+        145,
+        146,
+        149,
+        153,
+        158,
+        163,
+        169,
+        174,
+        178,
+        180
+      ],
+      "uncertainty": [
+        "Planetary imagery and narration cannot be assigned to the mission atlas's map bubbles.",
+        "No physical camera pose or playable surface is supplied for these graphics."
+      ]
+    },
+    {
+      "start_seconds": 181,
+      "end_seconds": 191,
+      "description": "The illustrated scene fades away. Subtitles persist and then disappear over black; no location or movement remains visible.",
+      "region": null,
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        181,
+        182,
+        183,
+        184,
+        185,
+        186,
+        187,
+        188,
+        189,
+        190,
+        191
+      ],
+      "uncertainty": [
+        "The absence of scenery does not establish whether the player is stationary, uninstantiated or being transferred."
+      ]
+    },
+    {
+      "start_seconds": 192,
+      "end_seconds": 209,
+      "description": "Black-screen presentation continues with a changing lower-right symbol and a temporary upper-right notice. No destination environment becomes visible.",
+      "region": null,
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        192,
+        193,
+        194,
+        195,
+        196,
+        197,
+        198,
+        199,
+        200,
+        201,
+        202,
+        203,
+        204,
+        205,
+        206,
+        207,
+        208,
+        209
+      ],
+      "uncertainty": [
+        "Loading is plausible, but neither the source nor destination map is observable.",
+        "The eventual Cosmodrome start supplied by the index is not a measured current location."
+      ]
+    }
+  ],
+  "unresolved": [
+    {
+      "issue": "The cinematic setting remains outside any justified atlas registration.",
+      "details": "Previous continuity attributes the rocky setting to Mars using an earlier title, which is not visible here. geometry/index.json instead supplies the eventual known start as the Cosmodrome highway outside the wall, map 14, with exact_player_xyz null. The provided map-14 alias is context, not evidence that the cinematic figures occupy that map."
+    },
+    {
+      "issue": "The authored highway intro controllers are verified static candidates, not identified playback.",
+      "controller_ids": [
+        "992bb471:6:1",
+        "992bb471:6:2"
+      ],
+      "details": "Both have family cinematic, key 992bb471, placement map -1 unresolved, phase_hash 00bc0bb1, object 80cb8d51, and scope state_hash 00bc0bb1/map_bubble 14/state_index 1. Index 1 is cosmo_m0_phase00_highway_intro.pf_104_res._cinematic, placed_tag 80cb8d52, config/source definition 80cb8d56. Index 2 is cosmo_m0_phase00_highway_intro.pf_104_res_fp._cinematic, placed_tag 80cb8d53, config/source definition 80cb8d57. The inspected definitions provide names and layouts but no resolved media references identifying the visible prologue."
+    },
+    {
+      "issue": "Intro and resurrection feature names do not establish a spatial trigger for this interval.",
+      "feature_ids": [
+        "G168",
+        "G086"
+      ],
+      "details": "G168 is the map-14 object origin cosmo_m0_phase00_highway_intro.skeleton_static_1, source_tag 80cb8d66, object controller family 4/key 992bb471/index 0, phase 00bc0bb1, scope state_hash 00bc0bb1/map_bubble 14/state_index 1. G086 is map-14 volume tv_player_rez, source_tag 80cb915b, source key 3c2f5ed5:58:72, with no linked controller listed in its map record. No matching skeleton, resurrection or registered volume entry is visible. Their authored coordinates are not player coordinates."
+    },
+    {
+      "issue": "The title and black screens do not establish a mission outro or completion.",
+      "controller_ids": [
+        "992bb471:6:29"
+      ],
+      "details": "The graph contains cinematic family 6/key 992bb471/index 29, cosmo_m0_phase04_outro.pf_105_cto._cinematic, object 80cb8701, placed_tag 80cb8702, config/source definition 80cb8704, placement map -1 unresolved, phase_hash 439d9d22 and scope state_hash 439d9d22/map_bubble 13/state_index 1. Its inspected definition does not identify this footage. The visible title and narrated introduction are insufficient to associate it with this controller."
+    },
+    {
+      "issue": "Activation timing and transition prerequisites remain unknown.",
+      "details": "No runtime controller reports, input trace or sensor reports are supplied. Playback could have been armed before visible presentation. No visible boundary entry supports a spatial trigger, and no sampled playback onset can be equated with native activation time."
+    },
+    {
+      "issue": "The black-screen interval ends without a visible destination.",
+      "details": "The changing lower-right symbol supports a loading interpretation. The temporary Happy Horn notice does not identify a destination, prove a reward or establish a mission-state transition. Coverage ends before scenery or playable control returns."
+    }
+  ]
+}

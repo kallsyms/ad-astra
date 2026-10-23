@@ -14,6 +14,7 @@ const (
 	summoningPitsGate     uint32 = 0xc592553b
 	summoningPitsArena    uint32 = 0x7ae7a451
 	summoningPitsScan     uint32 = 0x80296306
+	summoningPitsDialogue uint32 = 0x62b032e4
 	// Candidate80801348 in squad80d5684b supplies this combatant name at+84.
 	// It is distinct from the fixed member's FNV1("ogre") ce573cc0.
 	phogothCombatant uint32 = 0xfaccfdb1
@@ -79,6 +80,7 @@ func summoningPitsSpec() authoredStrikeSpec {
 		}
 		scene := authoredStrikeScene{ID: name, Index: mapIndex << 3,
 			Bindings: []authoredStrikeBinding{{ID: "player", Registry: storyCommonRegistry, Name: "players[0]", Family: 12}}}
+		scene.Bindings = append(scene.Bindings, summoningPitsNarrativeTriggers()...)
 		if mapIndex == 12 {
 			scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: "gate-ghost", Registry: summoningPitsGate,
 				Name: "pf_i_door_placement._object", Family: 4, InteractionToken: summoningPitsScan})
@@ -111,6 +113,17 @@ func summoningPitsSpec() authoredStrikeSpec {
 	return spec
 }
 
+func summoningPitsNarrativeTriggers() []authoredStrikeBinding {
+	// Four distinct config808007e8 sources refer to authored volumes34,48,31,30
+	// in80d4d901. The global placement is declared in every selected scene.
+	return []authoredStrikeBinding{
+		{ID: "narrative-landing", Registry: summoningPitsDialogue, Name: "mns01_010_020_trigger._player_trigger", Family: 29},
+		{ID: "narrative-descent", Registry: summoningPitsDialogue, Name: "mns01_010_030_trigger._player_trigger", Family: 29},
+		{ID: "narrative-gate", Registry: summoningPitsDialogue, Name: "mns01_020_010_trigger._player_trigger", Family: 29},
+		{ID: "narrative-closer", Registry: summoningPitsDialogue, Name: "mns01_030_010_trigger._player_trigger", Family: 29},
+	}
+}
+
 func summoningPitsInitial(scene packageSceneDefinition) ([]namedSensorInitialState, []storySensorCommand, error) {
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
 		Registries: []uint32{storyCommonRegistry, summoningPitsScenario, summoningPitsGate, summoningPitsArena},
@@ -122,6 +135,15 @@ func summoningPitsInitial(scene packageSceneDefinition) ([]namedSensorInitialSta
 	commands, err = ordinaryStrikePresentationInitial("summoning-pits", scene, commands)
 	if err != nil {
 		return nil, nil, err
+	}
+	music, err := stoppedSequenceInitialCommands(scene, summoningPitsDialogue, "cue1", "cue2")
+	if err != nil {
+		return nil, nil, err
+	}
+	commands = append(commands, music...)
+	for _, trigger := range summoningPitsNarrativeTriggers() {
+		commands = append(commands, storySensorCommand{Role: 1, Registry: trigger.Registry,
+			Name: trigger.Name, Family: 29, State: TriggerInitialState{Enabled: true}})
 	}
 	if scene.MapBubble == 12 {
 		commands = append(commands,
@@ -164,6 +186,16 @@ func summoningPitsEffects(command game.Command, snapshot map[string]any) ([]stor
 		return nil, fmt.Errorf("unsupported Summoning Pits command %s/%s", command.Type, command.Objective)
 	}
 	switch command.Objective {
+	case "pits_music_gate":
+		return []storySensorCommand{primarySequenceCommand(summoningPitsDialogue, "cue1", 0, 2)}, nil
+	case "pits_music_boss":
+		return []storySensorCommand{primarySequenceCommand(summoningPitsDialogue, "cue2", 0, 2)}, nil
+	case "pits_music_gate_stop":
+		return []storySensorCommand{stopSequenceCommand(summoningPitsDialogue, "cue1")}, nil
+	case "pits_music_boss_stop":
+		// Both banks author their ending Switch and delayed Stop. Keep their
+		// lifecycle native rather than scheduling a server ending timer.
+		return []storySensorCommand{stopSequenceCommand(summoningPitsDialogue, "cue2")}, nil
 	case "gate-restore-1", "gate-restore-2", "gate-restore-3":
 		return summoningPitsRestoreGate(int(command.Objective[len(command.Objective)-1]-'1'), snapshot)
 	case "gate-approach":

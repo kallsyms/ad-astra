@@ -1,0 +1,63 @@
+{
+  "format_version": 1,
+  "controls": [
+    {
+      "name": "removed-script-proposal-guard",
+      "source": "v2/internal/game/scripts/blighted_chalice.js",
+      "candidate_sha256": "215bbbf724d003e512fae96178927f884dd4f26727ecf8467b3ffa77899b2b99",
+      "control_sha256": "35e1f555d7fb22feda5042894070d25ec58a2601da10c97944cd67fc55685e0c",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "./v2/internal/game",
+        "-run",
+        "^TestBlightedChaliceSecondPassCancellationBeforeOutboxDrainDoesNotClose$",
+        "-count=1",
+        "-v"
+      ],
+      "exit_code": 1,
+      "expected": "cancellable proposal released actual F11 handle",
+      "result": "expected invariant failure"
+    },
+    {
+      "name": "old-unprepared-projector",
+      "source": "v2/internal/bap/blighted_chalice_effects.go",
+      "candidate_sha256": "1b58d228ea384219970891ef0e5957262178af349d201317f1cc8f92bf4ff8f6",
+      "control_sha256": "119215368cfa77c7a6cc02fadfd183b39f6764196e86a4eaafae4636ebdfcb3f",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "./v2/internal/game",
+        "-run",
+        "^TestBlightedChaliceSecondPassPendingProposalRetainsEarlierUnpreparedChoice$",
+        "-count=1",
+        "-v"
+      ],
+      "exit_code": 1,
+      "expected": "wrong actual F11 music publication",
+      "result": "expected invariant failure"
+    },
+    {
+      "name": "removed-committed-close",
+      "source": "v2/internal/game/scripts/blighted_chalice.js",
+      "candidate_sha256": "215bbbf724d003e512fae96178927f884dd4f26727ecf8467b3ffa77899b2b99",
+      "control_sha256": "1c71290e588a268e9cb843eb06e84c27c3e201d3167d1e43b41e66c7f6ac6ba7",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "./v2/internal/game",
+        "-run",
+        "^(TestBlightedChaliceSecondPassCommittedRetryClosesBeforeReselect|TestBlightedChaliceRequiresEarnedDepositsAndBoundBossDeath)$",
+        "-count=1",
+        "-v"
+      ],
+      "exit_code": 1,
+      "expected": "committed retry lacked actual F11 close before reselect",
+      "result": "expected invariant failure"
+    }
+  ],
+  "restoration": "Exact bytes restored in finally after each isolated mutation; restored suite and plain build run separately"
+}

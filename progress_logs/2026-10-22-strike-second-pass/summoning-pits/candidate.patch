@@ -1,0 +1,177 @@
+--- a/v2/internal/game/scripts/summoning_pits.js
++++ b/v2/internal/game/scripts/summoning_pits.js
+@@ -290,6 +290,9 @@
+         if (ctx.state.completed || !ctx.state.interrupted || event.scene !== MissionCommon.checkpointScene(ctx.state) ||
+             event.epoch !== ctx.state.sceneEpoch + 1) return;
+         if (!MissionCommon.beginCheckpointRetry(ctx.state, event)) return;
++        // A proposed wipe can still be cancelled. Retire the playing native
++        // occurrence only after the owned checkpoint reload commits.
++        stopMusic();
+         AuthoredStrikeCommon.retry(ctx.state);
+         if (ctx.state.scene === "gatehouse" && !ctx.state.gateComplete) {
+             ctx.state.gateWave = 0;
+@@ -310,7 +313,7 @@
+                     (MissionCommon.checkpointScene(ctx.state, event) === "gatehouse" || MissionCommon.checkpointScene(ctx.state, event) === "route-5")))) {
+             var wasInterrupted = ctx.state.interrupted;
+             MissionCommon.interruptCheckpoint(ctx.state, event);
+-            if (!wasInterrupted && ctx.state.interrupted) stopMusic();
++            if (!wasInterrupted && ctx.state.interrupted && event.checkpointWipe !== true) stopMusic();
+             if (event.checkpointWipe !== true) forgetCampingObservations();
+         }
+     });
+--- a/v2/internal/bap/summoning_pits_music_test.go
++++ b/v2/internal/bap/summoning_pits_music_test.go
+@@ -66,6 +66,8 @@
+ 	activity = attached
+ 	activity.game = runtime
+ 	core := session.selectedCore
++	connection := &retailPresentationConn{}
++	session.conn = connection
+ 	recorder := &retailPresentationTrial{origin: time.Now()}
+ 	writerDone := make(chan struct{})
+ 	go func() {
+@@ -146,15 +148,41 @@
+ 		}
+ 		return states
+ 	}
+-	wipe := func(scene, phase string, index int32) {
++	proposeWipe := func(scene, phase string, index int32) {
+ 		t.Helper()
+ 		send("combat.report", map[string]any{"kind": "death", "checkpointWipe": true,
+ 			"checkpointTarget": map[string]any{"scene": scene, "phase": phase, "index": index, "epoch": runtime.Snapshot().State["sceneEpoch"]}})
++	}
++	legacyWipe := func() {
++		t.Helper()
++		send("combat.report", map[string]any{"kind": "death", "solo": true})
+ 		refresh(SequenceStoppedMarker, SequenceStoppedMarker)
+ 	}
+-	retry := func() {
+-		t.Helper()
+-		send("strike.checkpoint.retry", map[string]any{"epoch": runtime.Snapshot().State["sceneEpoch"].(float64) + 1})
++	retry := func(failFirst bool) {
++		t.Helper()
++		serial++
++		state := runtime.Snapshot().State
++		if err := runtime.Dispatch(ctx, game.Event{ID: fmt.Sprint(serial), Type: "strike.checkpoint.retry", Data: map[string]any{
++			"scene": state["scene"], "epoch": state["sceneEpoch"].(float64) + 1, "observationEpoch": state["observationEpoch"],
++		}}); err != nil {
++			t.Fatal("committed checkpoint retry", err)
++		}
++		if failFirst {
++			key := StorySensorKey{summoningPitsDialogue, 5, 0}
++			before := activity.publishedStrikeCaptureAuthority(session, core, key)
++			mark := len(recorder.Observations())
++			connection.fail.Store(true)
++			err := activity.drain(ctx)
++			connection.fail.Store(false)
++			if err == nil || len(recorder.Observations()) != mark ||
++				!reflect.DeepEqual(before, activity.publishedStrikeCaptureAuthority(session, core, key)) {
++				t.Fatal("partial checkpoint stop became published", err, before)
++			}
++			clock(3500)
++		}
++		if err := activity.drain(ctx); err != nil {
++			t.Fatal("frozen checkpoint output retry", err)
++		}
+ 	}
+ 	clear := func(name string) {
+ 		send("strike.squad", map[string]any{"name": name, "sequence": serial + 1,
+@@ -166,26 +194,47 @@
+ 	refresh(SequenceStoppedMarker, SequenceStoppedMarker)
+ 	send("strike.interaction", map[string]any{"name": "gate-ghost"})
+ 	gate := refresh(0, SequenceStoppedMarker)[0]
++	initialGate := gate
+ 	clock(2000)
+ 	send("strike.interaction", map[string]any{"name": "gate-ghost"})
+ 	send("strike.observation.restarted", nil)
+ 	runtime = open()
+ 	activity.game = runtime
+-	send("strike.observation.restarted", nil)
++	if err := activity.missionAdapter().Resume(ctx, activity, fmt.Sprintf("pits-retained-observer-%d", serial)); err != nil {
++		t.Fatal("registered retained observer Resume", err)
++	}
++	if err := activity.drain(ctx); err != nil {
++		t.Fatal("registered retained observer output", err)
++	}
+ 	if got := refresh(0, SequenceStoppedMarker)[0]; got.StartTick != gate.StartTick {
+ 		t.Fatal("duplicate deployment or VM restoration restarted gate music", gate, got)
+ 	}
+-	wipe("gatehouse", "gate-defense", 96)
++	// A rejected proposal must not stop the currently published controller.
++	send("combat.report", map[string]any{"kind": "death", "checkpointWipe": true,
++		"checkpointTarget": map[string]any{"scene": "gatehouse", "phase": "gate-defense", "index": int32(96), "epoch": -1}})
++	if got := refresh(0, SequenceStoppedMarker)[0]; got.StartTick != gate.StartTick {
++		t.Fatal("rejected checkpoint target changed gate music", gate, got)
++	}
++	proposeWipe("gatehouse", "gate-defense", 96)
++	if got := refresh(0, SequenceStoppedMarker)[0]; got.StartTick != gate.StartTick {
++		t.Fatal("cancellable checkpoint proposal changed gate music", gate, got)
++	}
+ 	clock(2500)
+ 	send("player.respawned", map[string]any{"checkpointCancelled": true, "epoch": -1})
+-	refresh(SequenceStoppedMarker, SequenceStoppedMarker)
++	refresh(0, SequenceStoppedMarker)
+ 	send("player.respawned", map[string]any{"checkpointCancelled": true})
+-	if got := refresh(0, SequenceStoppedMarker)[0]; got.StartTick <= gate.StartTick {
+-		t.Fatal("accepted cancellation did not resume earned gate defense", got)
+-	}
+-	wipe("gatehouse", "gate-defense", 96)
++	if got := refresh(0, SequenceStoppedMarker)[0]; got.StartTick != gate.StartTick {
++		t.Fatal("accepted cancellation restarted earned gate defense", gate, got)
++	}
++	send("player.respawned", map[string]any{"checkpointCancelled": true})
++	proposeWipe("gatehouse", "gate-defense", 96)
++	send("player.respawned", map[string]any{"checkpointCancelled": true})
++	if got := refresh(0, SequenceStoppedMarker)[0]; got.StartTick != gate.StartTick {
++		t.Fatal("duplicate cancellation or repeated proposal changed gate music age", gate, got)
++	}
++	proposeWipe("gatehouse", "gate-defense", 96)
+ 	clock(3000)
+-	retry()
++	retry(true)
+ 	refresh(SequenceStoppedMarker, SequenceStoppedMarker)
+ 	send("strike.interaction", map[string]any{"name": "gate-ghost"})
+ 	restartedGate := refresh(0, SequenceStoppedMarker)[0]
+@@ -222,11 +271,16 @@
+ 	send("strike.observation.restarted", nil)
+ 	runtime = open()
+ 	activity.game = runtime
+-	send("strike.observation.restarted", nil)
++	if err := activity.missionAdapter().Resume(ctx, activity, fmt.Sprintf("pits-retained-observer-%d", serial)); err != nil {
++		t.Fatal("registered retained observer Resume", err)
++	}
++	if err := activity.drain(ctx); err != nil {
++		t.Fatal("registered retained observer output", err)
++	}
+ 	if got := refresh(SequenceStoppedMarker, 0)[1]; got.StartTick != boss.StartTick {
+ 		t.Fatal("observer or persisted VM restoration restarted boss music", got)
+ 	}
+-	wipe("pits", "phogoth", 112)
++	legacyWipe()
+ 	clock(7000)
+ 	send("player.respawned", map[string]any{"epoch": -1})
+ 	refresh(SequenceStoppedMarker, SequenceStoppedMarker)
+@@ -239,9 +293,12 @@
+ 	if got := refresh(SequenceStoppedMarker, 0)[1]; got.StartTick != resumed.StartTick {
+ 		t.Fatal("duplicate respawn restarted boss music", got)
+ 	}
+-	wipe("pits", "phogoth", 112)
++	proposeWipe("pits", "phogoth", 112)
++	if got := refresh(SequenceStoppedMarker, 0)[1]; got.StartTick != resumed.StartTick {
++		t.Fatal("cancellable boss retry proposal restarted or stopped music", resumed, got)
++	}
+ 	clock(8000)
+-	retry()
++	retry(false)
+ 	refresh(SequenceStoppedMarker, SequenceStoppedMarker)
+ 	send("strike.actor", map[string]any{"name": "phogoth", "sequence": 1,
+ 		"generation": 1, "authorityGeneration": 1, "bodyVitality": 14})
+@@ -250,6 +307,7 @@
+ 	}
+ 	enter("route-5", 40)
+ 	refresh(SequenceStoppedMarker, SequenceStoppedMarker)
+-	t.Logf("Pits selected writer: %d decoded publications; gate/boss prerequisites, retained restoration, stop/resume and retry verified",
++	t.Logf("D1_PITS_CHECKPOINT_MUSIC_JSON gate_initial=%d gate_after_committed_retry=%d boss_initial=%d boss_after_legacy_respawn=%d", initialGate.StartTick, restartedGate.StartTick, boss.StartTick, resumed.StartTick)
++	t.Logf("Pits selected writer: %d decoded publications; gate/boss prerequisites, retained restoration, cancellable proposal age, legacy stop/resume and committed retry verified",
+ 		len(recorder.Observations()))
+ }

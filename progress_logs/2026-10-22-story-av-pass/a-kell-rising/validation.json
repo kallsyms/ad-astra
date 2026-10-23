@@ -1,0 +1,202 @@
+{
+  "format_version": 1,
+  "mission": "a-kell-rising",
+  "node": 211,
+  "excluded_alias": 212,
+  "offline_only": true,
+  "source_receipt_sha256": "0bb7aef8d12eeae9cb92e20bc6218098b7cde411984621cb9dd3260d511aa159",
+  "focused": {
+    "command": [
+      "go",
+      "test",
+      "./v2/internal/game",
+      "./v2/internal/bap",
+      "-run",
+      "TestAKellRising|TestVenusMarsPresentation",
+      "-count=1",
+      "-timeout=120s",
+      "-json"
+    ],
+    "environment": {
+      "GOMAXPROCS": "4",
+      "GOCACHE": "/home/nickgregory/.cache/go-build",
+      "GOTMPDIR": "/tmp/d1-story-av-20261022/a-kell-rising/go-tmp"
+    },
+    "counts": {
+      "TestAKellRising": {
+        "cases": 119,
+        "top_level": 29
+      },
+      "TestVenusMarsPresentation": {
+        "cases": 136,
+        "top_level": 7
+      }
+    },
+    "total_cases": 255,
+    "failures": 0,
+    "output": "final-door-focused-tests-v2.jsonl.gz"
+  },
+  "quest": {
+    "command": [
+      "go",
+      "test",
+      "./v2/internal/db",
+      "-run",
+      "TestMainStoryQuestCreditRequiresOwnedCompletedOrdinaryMission",
+      "-count=1",
+      "-timeout=120s",
+      "-json"
+    ],
+    "cases": 19,
+    "kell_case_executed": true,
+    "output": "quest-preservation-tests.jsonl.gz"
+  },
+  "controls": {
+    "original": [
+      {
+        "name": "early-defense-music-control",
+        "command": [
+          "go",
+          "test",
+          "./v2/internal/bap",
+          "-run",
+          "^TestAKellRisingAVFullFlowMusicMasksAndFiveEarnedVoiceCues$",
+          "-count=1",
+          "-timeout=90s",
+          "-json"
+        ],
+        "expected_exit": 1,
+        "actual_exit": 1,
+        "failed_tests": [
+          "TestAKellRisingAVFullFlowMusicMasksAndFiveEarnedVoiceCues"
+        ],
+        "source_sha256": {
+          "v2/internal/game/scripts/a_kell_rising.js": "56f7eb9ff67aac0e88e8ad69f43924124b98c19083c3cfe49a8face03f8acb6a",
+          "v2/internal/bap/a_kell_rising_music.go": "b48dbdcec19967d1548cf51da96935101cd9f102a8daac2672f2bb6b4ef36a2b",
+          "v2/internal/bap/a_kell_rising_population.go": "a4e901f5e19bdea7a4535a0fd0bf21fdd331fcc47532638a6895929a773495e9"
+        }
+      },
+      {
+        "name": "survivor-restart-control",
+        "command": [
+          "go",
+          "test",
+          "./v2/internal/bap",
+          "-run",
+          "^TestAKellRisingAVOptionalAndMandatorySurvivorsResumeColdAndRetry$",
+          "-count=1",
+          "-timeout=90s",
+          "-json"
+        ],
+        "expected_exit": 1,
+        "actual_exit": 1,
+        "failed_tests": [
+          "TestAKellRisingAVOptionalAndMandatorySurvivorsResumeColdAndRetry"
+        ],
+        "source_sha256": {
+          "v2/internal/game/scripts/a_kell_rising.js": "56f7eb9ff67aac0e88e8ad69f43924124b98c19083c3cfe49a8face03f8acb6a",
+          "v2/internal/bap/a_kell_rising_music.go": "d3a5ea3a3b169f8a32e4b8bbd7de06ef0878422c21371a65dcbefb811a86ea66",
+          "v2/internal/bap/a_kell_rising_population.go": "96e090d2c1f375b88286723936b0c14787394f1a2e2d40f7f99de7e17b707c68"
+        }
+      },
+      {
+        "name": "early-flee-voice-control",
+        "command": [
+          "go",
+          "test",
+          "./v2/internal/bap",
+          "-run",
+          "^TestAKellRisingAVNativeTriggersCannotBypassNewVoicePrerequisites$",
+          "-count=1",
+          "-timeout=90s",
+          "-json"
+        ],
+        "expected_exit": 1,
+        "actual_exit": 1,
+        "failed_tests": [
+          "TestAKellRisingAVNativeTriggersCannotBypassNewVoicePrerequisites"
+        ],
+        "source_sha256": {
+          "v2/internal/game/scripts/a_kell_rising.js": "a541a9d14c8d9396547108589426d19ba544654ef9e25391ab550cd3caf3736f",
+          "v2/internal/bap/a_kell_rising_music.go": "d3a5ea3a3b169f8a32e4b8bbd7de06ef0878422c21371a65dcbefb811a86ea66",
+          "v2/internal/bap/a_kell_rising_population.go": "a4e901f5e19bdea7a4535a0fd0bf21fdd331fcc47532638a6895929a773495e9"
+        }
+      },
+      {
+        "name": "after",
+        "command": [
+          "go",
+          "test",
+          "./v2/internal/bap",
+          "-run",
+          "^TestAKellRisingAVExportWithoutPresentationAssertions$",
+          "-count=1",
+          "-timeout=90s",
+          "-json"
+        ],
+        "expected_exit": 0,
+        "actual_exit": 0,
+        "failed_tests": [],
+        "source_sha256": {
+          "v2/internal/game/scripts/a_kell_rising.js": "56f7eb9ff67aac0e88e8ad69f43924124b98c19083c3cfe49a8face03f8acb6a",
+          "v2/internal/bap/a_kell_rising_music.go": "d3a5ea3a3b169f8a32e4b8bbd7de06ef0878422c21371a65dcbefb811a86ea66",
+          "v2/internal/bap/a_kell_rising_population.go": "a4e901f5e19bdea7a4535a0fd0bf21fdd331fcc47532638a6895929a773495e9"
+        }
+      }
+    ],
+    "cold_door": {
+      "control_exit": 1,
+      "removed_hash": "407df23a8a555ae738ca958b96d3946a77398d35991e1bcdca245adc0167ead2",
+      "restored": true,
+      "final_hash": "f0488713802f509feda364eea12265cc42d82c7ddfea1137cbda1847ec36da6c",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestAKellRisingAVColdPursuitRestorePreservesEarnedDoor$",
+        "-count=1",
+        "-timeout=90s",
+        "-json"
+      ]
+    },
+    "frozen_input_hashes_unchanged": true,
+    "actual_av_emissions_identical_after_cold_door_fix": true
+  },
+  "feedback": {
+    "observations": 608,
+    "supported_audio_observations": 53,
+    "before_compatible_voice": 17,
+    "after_compatible_voice": 25,
+    "before_missing": 14,
+    "after_missing": 6,
+    "music_possible_binding_unresolved_action_role": 22,
+    "synthetic_time_registration": false,
+    "native_audible_claim": false
+  },
+  "formatting": {
+    "owned_go_gofmt": true,
+    "owned_and_leased_diff_check": true
+  },
+  "shared_dependency_variance": [
+    {
+      "category": "shared_dependencies",
+      "path": "v2/internal/bap/authored_strike_input.go",
+      "tested_sha256": "8e10f0c62c6a25b80c6fd10d8318b9adcd8b28283a68c8633180658bb664c71b",
+      "current_local_sha256": "683877bd687fb9d0a3c42c55f9647724ccf79e44ac44db3c48d836282c77be3b"
+    }
+  ],
+  "limits": [
+    "Whole route squad boundaries declared at decoder interface; actual native C06 optional/mandatory collector continuations tested separately.",
+    "AV driver records activity/quest transaction requests; actual database rules independently tested.",
+    "One confirmed Normal16 recording; other recordings qualified as Hard30 or unknown co-op. Exact counts/callbacks remain reconstructed.",
+    "Root owns broad coherent integration. No RPCS3, commit, push or full retail parity claim."
+  ],
+  "final_source_graph_reproduction": {
+    "parsed_equal": true,
+    "unresolved": 0,
+    "controllers": 1726,
+    "definitions": 4101,
+    "frozen_sha256": "69334a9c0028516b65136857a6d4c52c26de04bce279c33676cb32ed620a0a45"
+  }
+}

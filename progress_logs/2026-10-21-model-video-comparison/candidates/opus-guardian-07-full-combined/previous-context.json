@@ -1,0 +1,272 @@
+{
+  "evidence_status": "Previous chunk model output, not independently verified ground truth. Re-evaluate inferred map IDs and causal explanations against current imagery.",
+  "last_location": {
+    "time_seconds": 709,
+    "region": "Interior orange-walled room of the garage/building reached from the graveyard, en route to the ship (candidate for the hangar approach)",
+    "map_bubble": null,
+    "visible_landmarks": [
+      "orange and peach walls with a horizontal stripe",
+      "doorway with fire or light inside",
+      "white light stand at right",
+      "floor debris",
+      "FIND THE SHIP waypoint diamond at left"
+    ],
+    "player_xyz": null,
+    "uncertainty": [
+      "Could be map 12 or map 13. G100 tv_hangar1 (map -1) and map-13 G047/G062 are candidates only."
+    ]
+  },
+  "recent_events": [
+    {
+      "id": "e22",
+      "start_seconds": 679,
+      "end_seconds": 689,
+      "kind": "enemy_appearance",
+      "description": "Shanks (labelled at 680, 681 and 688) and Dregs (683, 685, 686) engage the player in front of a building with a sign and a small tree. One Dreg closes to melee range at 686. The player fires continuously.",
+      "evidence_frames": [
+        679,
+        680,
+        681,
+        682,
+        683,
+        684,
+        685,
+        686,
+        687,
+        688,
+        689
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "When the Shanks first appeared or spawned is unknown."
+      ]
+    },
+    {
+      "id": "e23",
+      "start_seconds": 690,
+      "end_seconds": 695,
+      "kind": "combat",
+      "description": "A Dreg body ragdolls at 690. A remaining Dreg is shot in a garage doorway beside a rusted yellow truck (693\u2013695).",
+      "evidence_frames": [
+        690,
+        691,
+        692,
+        693,
+        694,
+        695
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "A visible final kill does not prove the whole group is dead."
+      ]
+    },
+    {
+      "id": "e24",
+      "start_seconds": 696,
+      "end_seconds": 699,
+      "kind": "combat",
+      "description": "The player enters the dark garage interior (debris, crates, a red tarp-covered object), confronts a Dreg at close range (698) and lands a hit at 699 with a damage or XP number. The auto rifle shows 0 ammo.",
+      "evidence_frames": [
+        696,
+        697,
+        698,
+        699
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e25",
+      "start_seconds": 700,
+      "end_seconds": 707,
+      "kind": "menu",
+      "description": "A 'LEVEL UP / LEVEL 2' banner is displayed.",
+      "evidence_frames": [
+        700,
+        701,
+        702,
+        703,
+        704,
+        705,
+        706
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "It is probably caused by accumulated combat XP, not a scripted trigger."
+      ]
+    },
+    {
+      "id": "e26",
+      "start_seconds": 702,
+      "end_seconds": 707,
+      "kind": "dialogue_subtitle",
+      "description": "Ghost subtitle: picking up signs of an old jumpship that could be their way out.",
+      "evidence_frames": [
+        702,
+        703,
+        704,
+        705,
+        706,
+        707
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The text matches seq_d_o5_10 (3c2f5ed5:5:30, resource 80cb917d, about 4.2 s)."
+      ]
+    },
+    {
+      "id": "e27",
+      "start_seconds": 701,
+      "end_seconds": 707,
+      "kind": "movement",
+      "description": "The player crosses the interior over a grated floor, climbs stairs toward an orange-lit doorway and reaches a room with peach and orange walls and a door. Meanwhile the shotgun-like weapon is reloaded (1\u21925).",
+      "evidence_frames": [
+        701,
+        702,
+        703,
+        704,
+        705,
+        706,
+        707
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e28",
+      "start_seconds": 707,
+      "end_seconds": 709,
+      "kind": "objective",
+      "description": "An objective notice 'FIND THE SHIP' appears with a white diamond waypoint marker (707 at right, 709 at left).",
+      "evidence_frames": [
+        707,
+        708,
+        709
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The native objective identity is unconfirmed."
+      ]
+    },
+    {
+      "id": "e29",
+      "start_seconds": 708,
+      "end_seconds": 709,
+      "kind": "menu",
+      "description": "An 'UPGRADE UNLOCKED' notice appears as the player moves through an orange-walled room with debris, a light stand and a doorway with a fire or light inside.",
+      "evidence_frames": [
+        708,
+        709
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "It is probably a progression unlock tied to the level-up, not a mission trigger."
+      ]
+    }
+  ],
+  "recent_movement": [
+    {
+      "start_seconds": 651,
+      "end_seconds": 671,
+      "description": "Advances across shrubs and snow toward a retaining wall with orange segmented pipes, then to a building with a lit doorway and crates.",
+      "region": "Graveyard west side (candidate)",
+      "map_bubble": 12,
+      "feature_ids": [
+        "G039",
+        "G040",
+        "G099",
+        "G059",
+        "G051",
+        "G133"
+      ],
+      "controller_ids": [
+        "992bb471:29:39"
+      ],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        651,
+        654,
+        656,
+        663,
+        667,
+        671
+      ],
+      "uncertainty": [
+        "G051 (obj_m0_m04 nav point, 141,-609,4) coincides with the gating object G133. Whether the lit doorway is that gate is unverified."
+      ]
+    },
+    {
+      "start_seconds": 672,
+      "end_seconds": 695,
+      "description": "Fights along a container in front of a garage and storefront with a sign, a small tree, a red vehicle and a rusted yellow truck.",
+      "region": "Garage frontage before the hangar (candidate)",
+      "map_bubble": 12,
+      "feature_ids": [
+        "G036",
+        "G037",
+        "G099",
+        "G100",
+        "G108"
+      ],
+      "controller_ids": [
+        "9243dffb:29:31",
+        "9243dffb:29:32",
+        "3c2f5ed5:29:53"
+      ],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        672,
+        676,
+        680,
+        684,
+        693
+      ],
+      "uncertainty": [
+        "G036 tv_exit_shanks (X 97\u2013182, Y -641..-559) is tied to the Shank presence only by name and by the Shanks being seen. G100 tv_hangar1 is map -1 with unresolved scope."
+      ]
+    },
+    {
+      "start_seconds": 696,
+      "end_seconds": 709,
+      "description": "Enters the dark garage interior, crosses debris and a grated floor, climbs stairs and reaches orange-walled rooms with a doorway.",
+      "region": "Garage/building interior on route to hangar (candidate)",
+      "map_bubble": null,
+      "feature_ids": [
+        "G100",
+        "G108",
+        "G047",
+        "G062"
+      ],
+      "controller_ids": [
+        "3c2f5ed5:29:53",
+        "062dd95d:29:18"
+      ],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        696,
+        698,
+        701,
+        702,
+        707,
+        709
+      ],
+      "uncertainty": [
+        "The interior could still be map 12 or a transition into map 13 (hangar). Map 13 G047 tv_fallen_backup (X 55\u2013119, Y -605..-556) is a candidate only."
+      ]
+    }
+  ],
+  "unresolved": [
+    "Whether pt_ketch_cue/pt_ketch or a sequence chain triggered 'Incoming!' and the warp effect.",
+    "Whether the overhead craft at 627\u2013628 actually delivered the yard enemies.",
+    "The exact native objective controllers for 'FIGHT THROUGH THE FALLEN' and 'FIND THE SHIP'.",
+    "Whether every yard and exit-squad enemy died before the objective changed.",
+    "What the top-center white bar is and why it disappears from 594 to 629.",
+    "The source of the damage at 641\u2013646.",
+    "When reserve ammo rose from 288 to 302 (pickup not seen).",
+    "What the screen distortion at 611\u2013613 is.",
+    "Whether the interior at 696\u2013709 is still map 12 or already the map-13 hangar."
+  ]
+}

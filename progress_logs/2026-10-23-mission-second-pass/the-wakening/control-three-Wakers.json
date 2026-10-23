@@ -1,0 +1,21 @@
+{
+  "format_version": 1,
+  "file": "v2/internal/bap/the_wakening.go",
+  "before_sha256": "cc35b3b63763695a7d285cce3b4195218c7c0116ce94b72a6a7f91f005438bde",
+  "scope": "Attempt a three-member native cohort declaration while unchanged source bindings still require four Wakers.",
+  "mutated_sha256": "04cdc1a1f8b4091be203a33029d0e005599abf53460e905602fc252370425745",
+  "command": [
+    "go",
+    "test",
+    "./v2/internal/bap",
+    "-run",
+    "^TestWakeningAVNativeFourWakerWholeProofAndRecovery$",
+    "-count=1",
+    "-v"
+  ],
+  "returncode": 1,
+  "restored_exact": true,
+  "observed_guard": "Native setup rejects omitted indistinguishable source binding before allocation/terminal progression.",
+  "threshold_claim": false,
+  "initial_expectation_correction": "The wrapper expected a terminal assertion; admission rejected the omitted source binding earlier. Preserve that source-guard result, not a threshold-mutation claim."
+}

@@ -1,0 +1,278 @@
+{
+  "evidence_status": "Previous chunk model output, not independently verified ground truth. Re-evaluate inferred map IDs and causal explanations against current imagery.",
+  "last_location": {
+    "time_seconds": 209,
+    "region": "Firebase Rubicon, Meridian Bay, Mars (HUD 179\u2013186)",
+    "map_bubble": 20,
+    "visible_landmarks": [
+      "lit Cabal barricade or bunker structure with a light strip",
+      "Cabal signpost with horizontal light panels",
+      "Cabal corpse on the sand",
+      "rock ridge and dune slope"
+    ],
+    "player_xyz": null,
+    "uncertainty": [
+      "Bubble 20 rests on the HUD region name matching 'rubicon' controller names; the position inside S301 is unknown"
+    ]
+  },
+  "recent_events": [
+    {
+      "id": "e17",
+      "start_seconds": 174,
+      "end_seconds": 179,
+      "kind": "dialogue_subtitle",
+      "description": "A 'GHOST' speaker tag appears at upper right with a yellow subtitle. Paraphrased, the Ghost says they need to locate the Spire, should keep moving, and it will scan for a good vantage point.",
+      "evidence_frames": [
+        174,
+        175,
+        176,
+        177,
+        178,
+        179
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "No audio; the timing comes from the subtitle display only"
+      ]
+    },
+    {
+      "id": "e18",
+      "start_seconds": 179,
+      "end_seconds": 186,
+      "kind": "environment",
+      "description": "The region notice 'FIREBASE RUBICON' appears at 179, with 'MERIDIAN BAY, MARS' added from 180, and stays through about 186. The player is on foot in first person by 180, on a slope with mesas and a distant thin tower or antenna on the skyline.",
+      "evidence_frames": [
+        179,
+        180,
+        181,
+        182,
+        183,
+        184,
+        185,
+        186
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The dismount between 179 and 180 isn't shown"
+      ]
+    },
+    {
+      "id": "e19",
+      "start_seconds": 181,
+      "end_seconds": 188,
+      "kind": "objective",
+      "description": "An objective entry with a diamond icon fades in at 181\u2013182 and reads 'LOCATE THE SPIRE' with a 'for details' hint at 183\u2013188.",
+      "evidence_frames": [
+        181,
+        182,
+        183,
+        184,
+        185,
+        186,
+        187,
+        188
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "It may have been issued slightly before 181 and still be fading in"
+      ]
+    },
+    {
+      "id": "e20",
+      "start_seconds": 182,
+      "end_seconds": 184,
+      "kind": "enemy_appearance",
+      "description": "A distant enemy tagged 'Psion' (level 16) is visible downslope at 182. The player fires at a distant target at 183, and a 259 damage number shows at 184.",
+      "evidence_frames": [
+        182,
+        183,
+        184
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The Psion first entering view is not proof it spawned then"
+      ]
+    },
+    {
+      "id": "e21",
+      "start_seconds": 188,
+      "end_seconds": 195,
+      "kind": "combat",
+      "description": "The player descends into a hollow and fights Psions (tags at 190 and 192\u2013193; damage numbers 259 and 87 at 191 and 194). A second Psion appears at right at 191. Psion corpses are on the ground. A green glowing object appears at 192\u2013193, and there is a melee at 195 with a skull-diamond marker at right.",
+      "evidence_frames": [
+        188,
+        189,
+        190,
+        191,
+        192,
+        193,
+        194,
+        195
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The green glow could be an ammo or orb drop or an ability effect",
+        "The meaning of the skull marker is uncertain"
+      ]
+    },
+    {
+      "id": "e22",
+      "start_seconds": 196,
+      "end_seconds": 200,
+      "kind": "interaction",
+      "description": "Pickup notifications 'Illyrian Type 0' and 'Illyrian Type 1' show at right from 196 to 200. A Cabal craft or turret hovers over a structure in the distance at 196, and a Cabal stands on a ridge structure at 197.",
+      "evidence_frames": [
+        196,
+        197,
+        198,
+        199,
+        200
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "What the items are isn't established; they're probably loot from the Psion kills"
+      ]
+    },
+    {
+      "id": "e23",
+      "start_seconds": 198,
+      "end_seconds": 203,
+      "kind": "combat",
+      "description": "In a canyon gap the player engages a Cabal: a tag reads 'Legionary' at 200 with 185 damage, and the ammo drops 23\u219218\u219215. At 201 a Cabal disintegrates in blue particles beside a 'Phalanx' tag. A Phalanx near a lit Cabal structure is tracked at 202\u2013203. The top-center white bar is back from about 198.",
+      "evidence_frames": [
+        198,
+        199,
+        200,
+        201,
+        202,
+        203
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "Which unit died at 201 is uncertain",
+        "Why the white bar returned is unknown"
+      ]
+    },
+    {
+      "id": "e24",
+      "start_seconds": 204,
+      "end_seconds": 209,
+      "kind": "combat",
+      "description": "A Phalanx (tag at 204 and 206) is hit with arc/electric effects next to a lit Cabal barricade structure and a signpost. Damage numbers show at 206\u2013207. A Cabal corpse is on the ground at 207\u2013209. There is a melee or arm motion at 208, and an 'Illyrian Type' notification again at 209.",
+      "evidence_frames": [
+        204,
+        205,
+        206,
+        207,
+        208,
+        209
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The source of the arc effect is unknown",
+        "It's unclear whether every enemy in the area died"
+      ]
+    }
+  ],
+  "recent_movement": [
+    {
+      "start_seconds": 169,
+      "end_seconds": 179,
+      "description": "Ghost menu, then a sparrow drive north through a narrow dark canyon toward the waypoint, crossing into the area announced as Firebase Rubicon.",
+      "region": "Canyon between the Scablands outpost and Firebase Rubicon",
+      "map_bubble": null,
+      "feature_ids": [
+        "S039",
+        "S040"
+      ],
+      "controller_ids": [
+        "3d68033c:58:42",
+        "3d68033c:58:43",
+        "3d68033c:5:6"
+      ],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        170,
+        171,
+        173,
+        174,
+        176,
+        179
+      ],
+      "uncertainty": [
+        "The Ghost subtitle at 174 could come from the map -1 dialogue volume S040 tv_seq_d_o1_s03 (x 254\u2013331, y \u2212420 to \u2212343, at the south edge of bubble 20), which sequence seq_d_o1_s03 references. That is name and adjacency only; map -1 scope is unresolved",
+        "'North' assumes an approach from the south toward bubble 20, which isn't registered"
+      ]
+    },
+    {
+      "start_seconds": 179,
+      "end_seconds": 195,
+      "description": "On foot on a slope above a hollow, with a mesa skyline and a distant thin tower. The player descends into the hollow and fights Psions.",
+      "region": "Firebase Rubicon, Meridian Bay (HUD)",
+      "map_bubble": 20,
+      "feature_ids": [
+        "S301",
+        "S024",
+        "S303"
+      ],
+      "controller_ids": [
+        "21709520:58:55",
+        "33ccb0f0:44:83",
+        "33ccb0f0:29:44",
+        "33ccb0f0:55:87",
+        "21709520:58:57"
+      ],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        179,
+        180,
+        182,
+        188,
+        190,
+        192,
+        194
+      ],
+      "uncertainty": [
+        "Bubble 20 follows from the HUD 'Firebase Rubicon' text matching 'rubicon' names (bubble_reference 33ccb0f0:55:87, tv_bubble S301). This is name-based",
+        "Being inside S303 tv_psions (x 266\u2013353, y \u2212324 to \u2212249) is not shown; the Psion tags only match the name"
+      ]
+    },
+    {
+      "start_seconds": 196,
+      "end_seconds": 209,
+      "description": "Through a rocky canyon gap to a lit Cabal barricade structure with a signpost, fighting a Legionary and a Phalanx.",
+      "region": "Firebase Rubicon (HUD at 179\u2013186)",
+      "map_bubble": 20,
+      "feature_ids": [
+        "S301"
+      ],
+      "controller_ids": [
+        "21709520:58:55"
+      ],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        197,
+        198,
+        200,
+        202,
+        204,
+        207,
+        209
+      ],
+      "uncertainty": [
+        "No evidence places the player in S041, S302 or S042"
+      ]
+    }
+  ],
+  "unresolved": [
+    "What the top-center white bar is: present from 89 to about 168, absent from about 169 to 197, back from about 198",
+    "Which supplied bubble, if any, covers the Scablands outpost at 85\u2013168",
+    "Whether the Ghost line at 174 came from S040/S039 dialogue volumes or a phase_1 completion sequence",
+    "Whether 'LOCATE THE SPIRE' maps to phase_3_mesa_goto (S025)",
+    "The text block at 169",
+    "Enemy ranks behind the blurred tags, and whether the outpost was fully cleared"
+  ]
+}

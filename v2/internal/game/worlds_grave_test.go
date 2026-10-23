@@ -125,7 +125,16 @@ func TestWorldsGraveGhostBeforeGuardDeathAndOrderedDefenseCompleteOnce(t *testin
 	if run.Snapshot().State["defenseWave"] != float64(1) {
 		t.Fatal("later wave bypassed first cohort")
 	}
+	// Source placement separates entry-tunnel Thrall from the pool slots.
+	// An old tunnel quota cannot substitute for the current defense actors.
 	clear("sq_m3_thrall_intro", []int{1, 1, 1, 0, 0, 0, 0, 0})
+	worldsGraveDestroy(send, "late-cleaver-1", true)
+	if run.Snapshot().State["defenseWave"] != float64(1) {
+		t.Fatal("future terminal or tunnel quota bypassed pool defense")
+	}
+	for _, name := range []string{"pool-thrall-a", "pool-thrall-b", "pool-thrall-c", "pool-thrall-d"} {
+		worldsGraveDestroy(send, name, true)
+	}
 	clear("sq_m3_push_a_c", []int{2, 1})
 	clear("sq_m3_push_b_a", []int{1})
 	if run.Snapshot().State["completed"] == true {
@@ -139,6 +148,11 @@ func TestWorldsGraveGhostBeforeGuardDeathAndOrderedDefenseCompleteOnce(t *testin
 	send("strike.scene.ready", map[string]any{"id": "grave"})
 	clear("sq_m3_push_b_c", []int{1})
 	clear("sq_m3_push_b_c", []int{1})
+	if run.Snapshot().State["completed"] == true {
+		t.Fatal("remaining fixed Cleaver pair was bypassed")
+	}
+	worldsGraveDestroy(send, "late-cleaver-1", true)
+	worldsGraveDestroy(send, "late-cleaver-2", true)
 	send("mission.countdown.elapsed", nil)
 	send("mission.countdown.elapsed", nil)
 	if run.Snapshot().State["phase"] != "postgame" {

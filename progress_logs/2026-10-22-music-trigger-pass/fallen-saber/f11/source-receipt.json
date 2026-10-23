@@ -1,0 +1,40 @@
+{
+  "source_stable": true,
+  "remote_workspace": "/tmp/d1-music-trigger-20261022-fallen-saber-f11",
+  "command": "go test -json ./v2/internal/game ./v2/internal/bap -run \"TestFallenSaber|TestOrdinaryStrikeArrivals|TestMusic|TestStoppedMusic\" -count=1 -v",
+  "test_log": "f11-final2-tests.jsonl",
+  "passing_tests_and_subtests": 145,
+  "failed_tests": 0,
+  "files": [
+    {
+      "path": "v2/internal/bap/fallen_saber.go",
+      "sha256": "423c15f80355d048e91d90fbe15dd1173588b19b23a1efb49ccb25b598bbf69a",
+      "remote_sha256": "423c15f80355d048e91d90fbe15dd1173588b19b23a1efb49ccb25b598bbf69a"
+    },
+    {
+      "path": "v2/internal/bap/fallen_saber_music_test.go",
+      "sha256": "5f408f8b95d40c056ada1f29eb7efbcf53ba3a4494924e6938df5508aeb3b7fa",
+      "remote_sha256": "5f408f8b95d40c056ada1f29eb7efbcf53ba3a4494924e6938df5508aeb3b7fa"
+    },
+    {
+      "path": "v2/internal/bap/fallen_saber_audio_presentation_test.go",
+      "sha256": "524dc59abcf2122b5eb0019bcd4ce9b4578f6da979b083316f47da9860cef130",
+      "remote_sha256": "524dc59abcf2122b5eb0019bcd4ce9b4578f6da979b083316f47da9860cef130"
+    },
+    {
+      "path": "v2/internal/bap/fallen_saber_shore_scan_native_test.go",
+      "sha256": "415360e90126671a5bd8c0c57dd9acb334d92cf69992ee1485d5aa13f967061b",
+      "remote_sha256": "415360e90126671a5bd8c0c57dd9acb334d92cf69992ee1485d5aa13f967061b"
+    },
+    {
+      "path": "v2/internal/game/scripts/fallen_saber.js",
+      "sha256": "9a7a885339111e0f242311eee70b89b05821969179a170a2b8fb878487b89450",
+      "remote_sha256": "9a7a885339111e0f242311eee70b89b05821969179a170a2b8fb878487b89450"
+    },
+    {
+      "path": "v2/internal/game/fallen_saber_definition.go",
+      "sha256": "f4e074fdc893f3dfe560e16e32c0e48e7237c32b6b59e1fc32297d2ea512d6a7",
+      "remote_sha256": "f4e074fdc893f3dfe560e16e32c0e48e7237c32b6b59e1fc32297d2ea512d6a7"
+    }
+  ]
+}

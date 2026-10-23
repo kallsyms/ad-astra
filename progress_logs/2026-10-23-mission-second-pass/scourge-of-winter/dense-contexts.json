@@ -1,0 +1,139 @@
+{
+  "windows": [
+    {
+      "label": "solo-dock-entry",
+      "source": "/mnt/nas/srv/tmp/d1-story-av-20261022/media/scourge-of-winter/15jBJSpDDE4.video.f134.mp4",
+      "source_sha256": "09e9836eba6acd78acc4c6f8a9de2db0d3b81a9523eadada65f8c5b4c3878920",
+      "interval_seconds": [
+        380,
+        480
+      ],
+      "sample_interval": 2,
+      "frames": 50,
+      "contact_sheets": [
+        "/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/media/scourge-of-winter/solo-dock-entry-1.jpg",
+        "/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/media/scourge-of-winter/solo-dock-entry-2.jpg",
+        "/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/media/scourge-of-winter/solo-dock-entry-3.jpg"
+      ],
+      "command": [
+        "/tmp/d1-audio-matching-20261021/python-libs/imageio_ffmpeg/binaries/ffmpeg-linux-x86_64-v7.0.2",
+        "-nostdin",
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-ss",
+        "380",
+        "-i",
+        "/mnt/nas/srv/tmp/d1-story-av-20261022/media/scourge-of-winter/15jBJSpDDE4.video.f134.mp4",
+        "-t",
+        "100",
+        "-vf",
+        "fps=1/2,scale=640:-1",
+        "-q:v",
+        "3",
+        "/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/media/scourge-of-winter/solo-dock-entry/%04d.jpg"
+      ]
+    },
+    {
+      "label": "solo-interior-boss",
+      "source": "/mnt/nas/srv/tmp/d1-story-av-20261022/media/scourge-of-winter/15jBJSpDDE4.video.f134.mp4",
+      "source_sha256": "09e9836eba6acd78acc4c6f8a9de2db0d3b81a9523eadada65f8c5b4c3878920",
+      "interval_seconds": [
+        480,
+        600
+      ],
+      "sample_interval": 2,
+      "frames": 60,
+      "contact_sheets": [
+        "/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/media/scourge-of-winter/solo-interior-boss-1.jpg",
+        "/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/media/scourge-of-winter/solo-interior-boss-2.jpg",
+        "/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/media/scourge-of-winter/solo-interior-boss-3.jpg"
+      ],
+      "command": [
+        "/tmp/d1-audio-matching-20261021/python-libs/imageio_ffmpeg/binaries/ffmpeg-linux-x86_64-v7.0.2",
+        "-nostdin",
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-ss",
+        "480",
+        "-i",
+        "/mnt/nas/srv/tmp/d1-story-av-20261022/media/scourge-of-winter/15jBJSpDDE4.video.f134.mp4",
+        "-t",
+        "120",
+        "-vf",
+        "fps=1/2,scale=640:-1",
+        "-q:v",
+        "3",
+        "/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/media/scourge-of-winter/solo-interior-boss/%04d.jpg"
+      ]
+    },
+    {
+      "label": "coop-interior",
+      "source": "/mnt/nas/srv/tmp/d1-story-av-20261022/media/scourge-of-winter/zuq3oQ0om5Q.video.f243.webm",
+      "source_sha256": "e95bb9ecd40140763a54acec55579d0e0abc0e5315fb2a008caa49df84d97b6e",
+      "interval_seconds": [
+        660,
+        720
+      ],
+      "sample_interval": 2,
+      "frames": 30,
+      "contact_sheets": [
+        "/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/media/scourge-of-winter/coop-interior-1.jpg",
+        "/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/media/scourge-of-winter/coop-interior-2.jpg"
+      ],
+      "command": [
+        "/tmp/d1-audio-matching-20261021/python-libs/imageio_ffmpeg/binaries/ffmpeg-linux-x86_64-v7.0.2",
+        "-nostdin",
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-ss",
+        "660",
+        "-i",
+        "/mnt/nas/srv/tmp/d1-story-av-20261022/media/scourge-of-winter/zuq3oQ0om5Q.video.f243.webm",
+        "-t",
+        "60",
+        "-vf",
+        "fps=1/2,scale=640:-1",
+        "-q:v",
+        "3",
+        "/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/media/scourge-of-winter/coop-interior/%04d.jpg"
+      ]
+    },
+    {
+      "label": "coop-boss",
+      "source": "/mnt/nas/srv/tmp/d1-story-av-20261022/media/scourge-of-winter/zuq3oQ0om5Q.video.f243.webm",
+      "source_sha256": "e95bb9ecd40140763a54acec55579d0e0abc0e5315fb2a008caa49df84d97b6e",
+      "interval_seconds": [
+        772,
+        812
+      ],
+      "sample_interval": 1,
+      "frames": 40,
+      "contact_sheets": [
+        "/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/media/scourge-of-winter/coop-boss-1.jpg",
+        "/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/media/scourge-of-winter/coop-boss-2.jpg"
+      ],
+      "command": [
+        "/tmp/d1-audio-matching-20261021/python-libs/imageio_ffmpeg/binaries/ffmpeg-linux-x86_64-v7.0.2",
+        "-nostdin",
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-ss",
+        "772",
+        "-i",
+        "/mnt/nas/srv/tmp/d1-story-av-20261022/media/scourge-of-winter/zuq3oQ0om5Q.video.f243.webm",
+        "-t",
+        "40",
+        "-vf",
+        "fps=1/1,scale=640:-1",
+        "-q:v",
+        "3",
+        "/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/media/scourge-of-winter/coop-boss/%04d.jpg"
+      ]
+    }
+  ],
+  "clock": "recording sample seconds; samples are bins, not exact callback onsets"
+}

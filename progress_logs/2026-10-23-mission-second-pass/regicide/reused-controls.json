@@ -1,0 +1,103 @@
+{
+  "prior_control_receipt_sha256": "a9a309f2f0d48e3e001a438fe060ced7f45f068065ec5d04ec5b7ca03415ccfb",
+  "controls": [
+    {
+      "control": "simultaneous-baxx",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestRegicideAV(ExportWithoutPresentationAssertions|SourceRouteDialogueAndStagedNativeBaxx)$",
+        "-count=1",
+        "-json"
+      ],
+      "returncode": 1,
+      "expected_failure": [
+        "TestRegicideAVSourceRouteDialogueAndStagedNativeBaxx"
+      ],
+      "full_gameplay_route_passed": true,
+      "mutated_file": "v2/internal/bap/regicide_population.go",
+      "mutated_sha256": "44b4042dc22c73f9a407178af0dff2e18e98c4118fc998a7883af71cea5ba67f",
+      "output": "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/regicide/final-control-simultaneous-baxx"
+    },
+    {
+      "control": "missing-attention",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestRegicideAV(ExportWithoutPresentationAssertions|AsylumAttentionPrecedesAnyDoorCohortClear)$",
+        "-count=1",
+        "-json"
+      ],
+      "returncode": 1,
+      "expected_failure": [
+        "TestRegicideAVAsylumAttentionPrecedesAnyDoorCohortClear"
+      ],
+      "full_gameplay_route_passed": true,
+      "mutated_file": "v2/internal/game/scripts/regicide.js",
+      "mutated_sha256": "2ce224f24b7f870f704b559ff0ce189bb173f5a072c0833e24ea2cf99f79303c",
+      "output": "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/regicide/final-control-missing-attention"
+    },
+    {
+      "control": "late-attention",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestRegicideAV(ExportWithoutPresentationAssertions|AsylumAttentionPrecedesAnyDoorCohortClear)$",
+        "-count=1",
+        "-json"
+      ],
+      "returncode": 1,
+      "expected_failure": [
+        "TestRegicideAVAsylumAttentionPrecedesAnyDoorCohortClear"
+      ],
+      "full_gameplay_route_passed": true,
+      "mutated_file": "v2/internal/game/scripts/regicide.js",
+      "mutated_sha256": "f5697270db50046edbcd522ff5baef34f3eada27b3144771be965b166aa5c32d",
+      "output": "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/regicide/final-control-late-attention"
+    },
+    {
+      "control": "missing-late-music",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestRegicideAV(ExportWithoutPresentationAssertions|LowQuarterMusicRequiresPositiveDamageAndKeepsGameplayGate)$",
+        "-count=1",
+        "-json"
+      ],
+      "returncode": 1,
+      "expected_failure": [
+        "TestRegicideAVLowQuarterMusicRequiresPositiveDamageAndKeepsGameplayGate"
+      ],
+      "full_gameplay_route_passed": true,
+      "mutated_file": "v2/internal/game/scripts/regicide.js",
+      "mutated_sha256": "ef7cd11263672fcbe1f280eea5cccf13f3dfaccbdd2bc64711b8cd72f2f89088",
+      "output": "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/regicide/final-control-missing-late-music"
+    },
+    {
+      "restored_source_hashes": {
+        "v2/internal/game/scripts/regicide.js": "e0ae709c862052f7b856fd6c597f40c1fa05972f87eb5ecf94433a26a4a82236",
+        "v2/internal/bap/regicide_population.go": "4940b93e0d0806c05fbdc109149878e2e25db58930b7fc461645d993ec72f4bf"
+      },
+      "byte_exact_restored": true
+    }
+  ],
+  "current_target_pins": {
+    "v2/internal/game/scripts/regicide.js": {
+      "sha256": "e0ae709c862052f7b856fd6c597f40c1fa05972f87eb5ecf94433a26a4a82236",
+      "same_as_prior_restored_target": true
+    },
+    "v2/internal/bap/regicide_population.go": {
+      "sha256": "4940b93e0d0806c05fbdc109149878e2e25db58930b7fc461645d993ec72f4bf",
+      "same_as_prior_restored_target": true
+    }
+  },
+  "limit": "Historical independently failing controls preserved; no new production improvement or repeated mutation run claimed."
+}

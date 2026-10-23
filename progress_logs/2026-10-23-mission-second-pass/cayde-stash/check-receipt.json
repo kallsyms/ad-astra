@@ -1,0 +1,74 @@
+[
+  {
+    "label": "focused-candidate",
+    "command": [
+      "go",
+      "test",
+      "./v2/internal/bap",
+      "./v2/internal/game",
+      "-run",
+      "CaydeStash",
+      "-count=1",
+      "-v"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "elapsed_seconds": 41.18,
+    "log_sha256": "73c6bca70df0693c34b4ed8a2af92bead8421529eb70e40960f4aa0785623d3d",
+    "binding_sha256": "4e660136f199eb4102cd2eb0ab54ac4efe9ddbe7d9463ef5fd6f3a170192bc18",
+    "production_script_sha256": "e2387e3d43e1e19a8daa03b325b56886389d32c77c6e2e52861e427b6c19e03a"
+  },
+  {
+    "label": "passive-opt-in-omission",
+    "command": [
+      "go",
+      "test",
+      "./v2/internal/bap",
+      "-run",
+      "^TestCaydeStashSecondPass",
+      "-count=1",
+      "-v"
+    ],
+    "exit_code": 1,
+    "expected_exit": 1,
+    "elapsed_seconds": 37.778,
+    "log_sha256": "c354eaef1320bb44309ee650d9781ff1eaf7edb3b7d7aaafdabf45e0ab7307a5",
+    "binding_sha256": "87d27ef7e411944a25f971c7178e41450d6535f77d17d55195f806a6ca02f8ce",
+    "production_script_sha256": "e2387e3d43e1e19a8daa03b325b56886389d32c77c6e2e52861e427b6c19e03a"
+  },
+  {
+    "label": "focused-final",
+    "command": [
+      "go",
+      "test",
+      "./v2/internal/bap",
+      "./v2/internal/game",
+      "-run",
+      "CaydeStash",
+      "-count=1",
+      "-v"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "elapsed_seconds": 5.212,
+    "log_sha256": "cf602a5fb0eed487f160b661521528fc06889dfa6ca10cf6e80f1c10df42fc12",
+    "binding_sha256": "4e660136f199eb4102cd2eb0ab54ac4efe9ddbe7d9463ef5fd6f3a170192bc18",
+    "production_script_sha256": "e2387e3d43e1e19a8daa03b325b56886389d32c77c6e2e52861e427b6c19e03a"
+  },
+  {
+    "label": "production-build",
+    "command": [
+      "go",
+      "build",
+      "-o",
+      "/tmp/d1-mission-second-pass-20261023/cayde-stash/d1-v2-server",
+      "./v2/cmd/d1-v2-server"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "elapsed_seconds": 13.471,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "binding_sha256": "4e660136f199eb4102cd2eb0ab54ac4efe9ddbe7d9463ef5fd6f3a170192bc18",
+    "production_script_sha256": "e2387e3d43e1e19a8daa03b325b56886389d32c77c6e2e52861e427b6c19e03a"
+  }
+]

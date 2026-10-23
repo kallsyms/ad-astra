@@ -1,0 +1,287 @@
+{
+  "date": "2026-10-18",
+  "scope": "One short retail walkthrough segment, not full mission or all-video capability validation. No runtime server changes.",
+  "media": {
+    "clip_original_video_offset_seconds": 410,
+    "duration_seconds": 60.07,
+    "streams": [
+      "video"
+    ],
+    "note": "Offset from prior extract filename; original source citation checked separately. No audio track. Model blind to mission/policy and track count in initial clip prompt.",
+    "source_url": "https://www.youtube.com/watch?v=DPwD2PomI74",
+    "source_title": "Destiny The Dark Below DLC Walkthrough Part 2 - Siege of the Warmind Campaign Story Hard Mode",
+    "source_upload_date": "2014-12-09",
+    "durable_video_provenance": "captures/rpcs3/analysis/20261011-siege-retail-entrance-reference/core-console-reference.json",
+    "audio_request_seconds": [
+      410,
+      470
+    ],
+    "audio_sha256": "235594d47dd1d5b80409f567baaff00f9dc24886fd0b9967bc4d02832fa184f0",
+    "audio_source": "Public YouTube bestaudio, bounded segment; no cookies/login. Converted to mono16k PCM for tool input.",
+    "sync_limit": "Original stream-copy audio has preroll. Use accurate re-decoded audio; see independent alignment checks. Model-provided audio timestamps remain approximate.",
+    "video_sha256": "bcd22bde8351b1fe894db2fa6a7b7270ddb33a5fac277f86172593ce828ea26d",
+    "audio_accurate_sha256": "0b4fab0c79dcd8afd1977201b13c4f10d9a4008d5c2db8a818389b8a227fe75b"
+  },
+  "video_alignment": {
+    "method": "Compare first4seconds of old clip against accurate decoded source410\u2013422s; 2fps,64x36 grayscale, aggregate MSE. Half-second coarse alignment, not sub-frame proof.",
+    "source_url": "https://www.youtube.com/watch?v=DPwD2PomI74",
+    "source_interval": [
+      410,
+      422
+    ],
+    "best_candidates": [
+      {
+        "offset_seconds": 0.0,
+        "mean_squared_error": 0.659
+      },
+      {
+        "offset_seconds": 0.5,
+        "mean_squared_error": 1197.858
+      },
+      {
+        "offset_seconds": 4.5,
+        "mean_squared_error": 1447.998
+      },
+      {
+        "offset_seconds": 6.0,
+        "mean_squared_error": 1466.499
+      },
+      {
+        "offset_seconds": 5.0,
+        "mean_squared_error": 1527.739
+      }
+    ],
+    "model_inferred_offset_seconds": [
+      6.2,
+      6.5
+    ]
+  },
+  "audio_alignment": {
+    "method": "Align first5seconds accurate decode against original stream-copy audio via 10ms RMS energy envelopes; approximate media alignment, not exact VO boundary.",
+    "best_candidates": [
+      {
+        "old_audio_offset_seconds": 9.94,
+        "rms_envelope_mse": 19957.4206
+      },
+      {
+        "old_audio_offset_seconds": 9.95,
+        "rms_envelope_mse": 40060.2039
+      },
+      {
+        "old_audio_offset_seconds": 9.93,
+        "rms_envelope_mse": 95807.2864
+      },
+      {
+        "old_audio_offset_seconds": 9.96,
+        "rms_envelope_mse": 109780.9192
+      },
+      {
+        "old_audio_offset_seconds": 9.92,
+        "rms_envelope_mse": 151800.2694
+      }
+    ]
+  },
+  "source_join_checks": [
+    {
+      "config_tag": "80cb9674",
+      "sha256": "2740ce17d871effa513904315a3ed36addc52525c956ea64f74c02c026477177",
+      "reference_offset": 448,
+      "reference_hex": "a303830e3a00001f",
+      "reference": "a303830e:58:31"
+    },
+    {
+      "config_tag": "80cb9676",
+      "sha256": "2f4272c64741ba591f27a7e7224696491f63a2fd2ecff0d27ba30d88075671b4",
+      "reference_offset": 448,
+      "reference_hex": "a303830e3a00001b",
+      "reference": "a303830e:58:27"
+    }
+  ],
+  "trials": [
+    {
+      "label": "blind",
+      "model": "gemini-3.8-flash-high",
+      "status": "SUCCESS",
+      "empty_response": true,
+      "denied_actions": [
+        {
+          "action": "command",
+          "display_name": "RunCommand"
+        }
+      ],
+      "conversation_id": "bf68ca9e-9a33-4728-ae6f-03915ad3abd9",
+      "usage_as_reported": {
+        "input_tokens": 18857,
+        "output_tokens": 2020,
+        "thinking_tokens": 1933,
+        "cache_read_tokens": 0,
+        "total_tokens": 20877
+      },
+      "usage_limit": "Continuation statistics may be cumulative; do not sum these rows."
+    },
+    {
+      "label": "retry",
+      "model": "gemini-3.8-flash-high",
+      "status": "SUCCESS",
+      "empty_response": true,
+      "denied_actions": [
+        {
+          "action": "read_url",
+          "display_name": "ReadUrlContent"
+        }
+      ],
+      "conversation_id": "bf68ca9e-9a33-4728-ae6f-03915ad3abd9",
+      "usage_as_reported": {
+        "input_tokens": 21372,
+        "output_tokens": 2359,
+        "thinking_tokens": 2219,
+        "cache_read_tokens": 18851,
+        "total_tokens": 23731
+      },
+      "usage_limit": "Continuation statistics may be cumulative; do not sum these rows."
+    },
+    {
+      "label": "authorized",
+      "model": "gemini-3.8-flash-high",
+      "status": "SUCCESS",
+      "empty_response": false,
+      "denied_actions": [],
+      "conversation_id": "5fa5a8b6-2f54-4956-9b39-b44005ecaa6d",
+      "usage_as_reported": {
+        "input_tokens": 131634,
+        "output_tokens": 6451,
+        "thinking_tokens": 5083,
+        "cache_read_tokens": 284664,
+        "total_tokens": 138085
+      },
+      "usage_limit": "Continuation statistics may be cumulative; do not sum these rows."
+    },
+    {
+      "label": "argon",
+      "model": "gemini-4-argon-high",
+      "status": "SUCCESS",
+      "empty_response": false,
+      "denied_actions": [],
+      "conversation_id": "20c5ff81-cbfd-499f-9065-a1fc3b69fc66",
+      "usage_as_reported": {
+        "input_tokens": 18531,
+        "output_tokens": 1918,
+        "thinking_tokens": 1512,
+        "cache_read_tokens": 0,
+        "total_tokens": 20449
+      },
+      "usage_limit": "Continuation statistics may be cumulative; do not sum these rows."
+    },
+    {
+      "label": "local-video",
+      "model": "gemini-3.8-flash-high",
+      "status": "SUCCESS",
+      "empty_response": false,
+      "denied_actions": [],
+      "conversation_id": "7b469fcd-355e-4525-8f26-d2d1d9f64c78",
+      "usage_as_reported": {
+        "input_tokens": 42141,
+        "output_tokens": 4500,
+        "thinking_tokens": 3338,
+        "cache_read_tokens": 0,
+        "total_tokens": 46641
+      },
+      "usage_limit": "Continuation statistics may be cumulative; do not sum these rows."
+    },
+    {
+      "label": "static-followup",
+      "model": "gemini-3.8-flash-high",
+      "status": "SUCCESS",
+      "empty_response": false,
+      "denied_actions": [],
+      "conversation_id": "7b469fcd-355e-4525-8f26-d2d1d9f64c78",
+      "usage_as_reported": {
+        "input_tokens": 66299,
+        "output_tokens": 10831,
+        "thinking_tokens": 7484,
+        "cache_read_tokens": 93266,
+        "total_tokens": 77130
+      },
+      "usage_limit": "Continuation statistics may be cumulative; do not sum these rows."
+    },
+    {
+      "label": "geometry",
+      "model": "gemini-3.8-flash-high",
+      "status": "SUCCESS",
+      "empty_response": false,
+      "denied_actions": [],
+      "conversation_id": "7b469fcd-355e-4525-8f26-d2d1d9f64c78",
+      "usage_as_reported": {
+        "input_tokens": 143909,
+        "output_tokens": 13356,
+        "thinking_tokens": 9045,
+        "cache_read_tokens": 206813,
+        "total_tokens": 157265
+      },
+      "usage_limit": "Continuation statistics may be cumulative; do not sum these rows."
+    },
+    {
+      "label": "audio",
+      "model": "gemini-3.8-flash-high",
+      "status": "SUCCESS",
+      "empty_response": false,
+      "denied_actions": [],
+      "conversation_id": "acf17042-a7dd-4717-8270-dc58cd239cfb",
+      "usage_as_reported": {
+        "input_tokens": 21270,
+        "output_tokens": 853,
+        "thinking_tokens": 660,
+        "cache_read_tokens": 16517,
+        "total_tokens": 22123
+      },
+      "usage_limit": "Continuation statistics may be cumulative; do not sum these rows."
+    },
+    {
+      "label": "argon-local",
+      "model": "gemini-4-argon-high",
+      "status": "SUCCESS",
+      "empty_response": false,
+      "denied_actions": [],
+      "conversation_id": "e4a3250b-12be-46c0-b22e-21fc69942bbd",
+      "usage_as_reported": {
+        "input_tokens": 23330,
+        "output_tokens": 6245,
+        "thinking_tokens": 4230,
+        "cache_read_tokens": 18555,
+        "total_tokens": 29575
+      },
+      "usage_limit": "Continuation statistics may be cumulative; do not sum these rows."
+    },
+    {
+      "label": "argon-evidence",
+      "model": "gemini-4-argon-high",
+      "status": "SUCCESS",
+      "empty_response": false,
+      "denied_actions": [],
+      "conversation_id": "e4a3250b-12be-46c0-b22e-21fc69942bbd",
+      "usage_as_reported": {
+        "input_tokens": 66683,
+        "output_tokens": 16576,
+        "thinking_tokens": 11425,
+        "cache_read_tokens": 132031,
+        "total_tokens": 83259
+      },
+      "usage_limit": "Continuation statistics may be cumulative; do not sum these rows."
+    },
+    {
+      "label": "argon-aligned",
+      "model": "gemini-4-argon-high",
+      "status": "SUCCESS",
+      "empty_response": false,
+      "conversation_id": "e4a3250b-12be-46c0-b22e-21fc69942bbd",
+      "usage_as_reported": {
+        "input_tokens": 81219,
+        "output_tokens": 19441,
+        "thinking_tokens": 12984,
+        "cache_read_tokens": 276580,
+        "total_tokens": 100660
+      },
+      "usage_limit": "Continuation statistics may be cumulative; do not sum these rows."
+    }
+  ]
+}

@@ -1,0 +1,132 @@
+{
+  "format_version": 1,
+  "driver_sha256": "0fa042c0ed4ea5ad0a065df69d43e47fb894298552c04e5c9c615288f64662b2",
+  "candidate_script_sha256": "f78834031b672ff00ba3609122f58d8ed89c1cd4317d974a77103b180591194b",
+  "ledger_sha256": "b5dfe7fdd5c716e8bf8566ea5b87c50876e0b955e7ae36d90d87c4f133843883",
+  "controls": {
+    "removal": {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestTheDreadnaughtAVRuntimeDriver$",
+        "-count=1",
+        "-v"
+      ],
+      "exit_code": 0,
+      "log_sha256": "b29f1573f949ca294c56b5ac474bc11557b1771c6d97040f1591fb6ad13ce969"
+    },
+    "misordering": {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/game",
+        "-run",
+        "^TestTheDreadnaughtAVWavesWaitForTheirOwnEarnedInputs$",
+        "-count=1",
+        "-v"
+      ],
+      "exit_code": 1,
+      "log_sha256": "aa564251ff75551d4dbab2109b1dd4d10d9d0f2718e85a6a1bdb7e156d15db92"
+    }
+  },
+  "feedback": {
+    "before": {
+      "observation_counts": {
+        "not_scored_identity_unresolved": 529,
+        "missing_compatible_controller_output": 24,
+        "compatible_controller_emitted": 4
+      },
+      "unique_controller_keys_by_status": {
+        "missing_compatible_controller_output": [
+          "0c6ea3a4:5:40",
+          "45de78dc:5:30",
+          "5476e5b1:5:0",
+          "5476e5b1:5:1",
+          "5476e5b1:5:18",
+          "5476e5b1:5:19",
+          "5476e5b1:5:2",
+          "5476e5b1:5:22",
+          "5476e5b1:5:25",
+          "5476e5b1:5:27",
+          "5476e5b1:5:28",
+          "5476e5b1:5:3",
+          "5476e5b1:5:8",
+          "5476e5b1:5:9",
+          "9e7d3c02:5:61"
+        ],
+        "compatible_controller_emitted": [
+          "5476e5b1:5:12",
+          "5476e5b1:5:13"
+        ]
+      }
+    },
+    "after": {
+      "observation_counts": {
+        "not_scored_identity_unresolved": 529,
+        "compatible_controller_emitted": 27,
+        "missing_compatible_controller_output": 1
+      },
+      "unique_controller_keys_by_status": {
+        "compatible_controller_emitted": [
+          "0c6ea3a4:5:40",
+          "45de78dc:5:30",
+          "5476e5b1:5:0",
+          "5476e5b1:5:1",
+          "5476e5b1:5:12",
+          "5476e5b1:5:13",
+          "5476e5b1:5:18",
+          "5476e5b1:5:19",
+          "5476e5b1:5:2",
+          "5476e5b1:5:22",
+          "5476e5b1:5:27",
+          "5476e5b1:5:28",
+          "5476e5b1:5:3",
+          "5476e5b1:5:8",
+          "5476e5b1:5:9",
+          "9e7d3c02:5:61"
+        ],
+        "missing_compatible_controller_output": [
+          "5476e5b1:5:25"
+        ]
+      }
+    },
+    "removal-control": {
+      "observation_counts": {
+        "not_scored_identity_unresolved": 529,
+        "missing_compatible_controller_output": 24,
+        "compatible_controller_emitted": 4
+      },
+      "unique_controller_keys_by_status": {
+        "missing_compatible_controller_output": [
+          "0c6ea3a4:5:40",
+          "45de78dc:5:30",
+          "5476e5b1:5:0",
+          "5476e5b1:5:1",
+          "5476e5b1:5:18",
+          "5476e5b1:5:19",
+          "5476e5b1:5:2",
+          "5476e5b1:5:22",
+          "5476e5b1:5:25",
+          "5476e5b1:5:27",
+          "5476e5b1:5:28",
+          "5476e5b1:5:3",
+          "5476e5b1:5:8",
+          "5476e5b1:5:9",
+          "9e7d3c02:5:61"
+        ],
+        "compatible_controller_emitted": [
+          "5476e5b1:5:12",
+          "5476e5b1:5:13"
+        ]
+      }
+    }
+  },
+  "limits": [
+    "Contract clocks are not source-video onset registration.",
+    "F11 remains unknown/separate; its intent is verified by actual selected writer and raw source branches.",
+    "The removal mutant removes ten new VO calls and two environmental calls only.",
+    "The misordering mutant must fail the independent Hall-entry-before-core-death invariant."
+  ]
+}

@@ -1,0 +1,231 @@
+{
+  "evidence_status": "Previous chunk model output, not independently verified ground truth. Re-evaluate inferred map IDs and causal explanations against current imagery.",
+  "last_location": {
+    "time_seconds": 109,
+    "region": "Scablands",
+    "map_bubble": 1,
+    "visible_landmarks": [
+      "Tall cylindrical metal tower",
+      "Adjoining high metal wall",
+      "Sandy approach beyond the covered passage",
+      "Low metal cover in the foreground",
+      "Armored enemies ahead"
+    ],
+    "player_xyz": null,
+    "uncertainty": [
+      "The player remains in active combat; no mission completion or death is observed.",
+      "Specific gate or trench volume membership is unresolved.",
+      "Location is established at region scale by continuity from the Scablands banner, not by coordinate registration.",
+      "No sample establishes the state at 110 seconds."
+    ]
+  },
+  "recent_events": [
+    {
+      "id": "e23",
+      "start_seconds": 92,
+      "end_seconds": 94,
+      "kind": "interaction",
+      "description": "The player reloads while moving around the barricade. The magazine returns to 24 rounds at 94 seconds.",
+      "evidence_frames": [
+        92,
+        93,
+        94
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e24",
+      "start_seconds": 94,
+      "end_seconds": 96,
+      "kind": "combat",
+      "description": "A large shield-bearing enemy is directly ahead near a covered metal passage. The player fires at close range, reducing the magazine to 21 and then 15 rounds. Impact effects and damage numbers obscure the enemy, which appears to collapse or disappear.",
+      "evidence_frames": [
+        94,
+        95,
+        96
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "An individual defeat is likely; the brief impact effect does not provide a complete view of the body or prove encounter completion."
+      ]
+    },
+    {
+      "id": "e25",
+      "start_seconds": 97,
+      "end_seconds": 98,
+      "kind": "interaction",
+      "description": "A second reload restores the magazine from 15 to 24 rounds while the player approaches the roofed passage.",
+      "evidence_frames": [
+        97,
+        98
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e26",
+      "start_seconds": 98,
+      "end_seconds": 102,
+      "kind": "movement",
+      "description": "The player advances beneath a low metal canopy with bright strip lights and red-banded cylindrical supports, crossing metal flooring partly covered by sand toward the opposite opening.",
+      "evidence_frames": [
+        98,
+        99,
+        100,
+        101,
+        102
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "This is a visible covered passage; its precise authored gate or trench identity remains unregistered."
+      ]
+    },
+    {
+      "id": "e27",
+      "start_seconds": 98,
+      "end_seconds": 103,
+      "kind": "interaction",
+      "description": "A blue loot notification appears on the right and reads Encrypted Engram in clearer subsequent frames.",
+      "evidence_frames": [
+        98,
+        99,
+        100,
+        101,
+        102,
+        103
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The notification supports an item acquisition, but the exact pickup point and source enemy are not visible."
+      ]
+    },
+    {
+      "id": "e28",
+      "start_seconds": 103,
+      "end_seconds": 104,
+      "kind": "enemy_appearance",
+      "description": "Beyond the covered passage, the player turns toward additional armored enemies beside a tall cylindrical tower and metal wall. Enemy health bars become visible as the player aims.",
+      "evidence_frames": [
+        103,
+        104
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Their appearance after leaving cover does not prove a new wave or spawn."
+      ]
+    },
+    {
+      "id": "e29",
+      "start_seconds": 104,
+      "end_seconds": 107,
+      "kind": "combat",
+      "description": "The player sustains aimed fire, tracking targets across the tower-side approach. The magazine decreases through 18, 13, 8, and 2 rounds. Enemy health bars and damage feedback remain visible.",
+      "evidence_frames": [
+        104,
+        105,
+        106,
+        107
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Target switching and impact glare prevent a reliable count of defeated enemies."
+      ]
+    },
+    {
+      "id": "e30",
+      "start_seconds": 108,
+      "end_seconds": 109,
+      "kind": "combat",
+      "description": "The player reloads from an empty magazine while armored enemies remain close ahead. A red-orange screen-edge effect and reduced shield display indicate incoming damage; the magazine is restored to 24 by 109 seconds. At least one enemy remains upright with a health bar.",
+      "evidence_frames": [
+        108,
+        109
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The exact source of incoming damage is not isolated.",
+        "The interval ends during combat, without an observed objective completion or player death."
+      ]
+    }
+  ],
+  "recent_movement": [
+    {
+      "start_seconds": 92,
+      "end_seconds": 98,
+      "description": "The player moves around the barricade edge during a reload, confronts a shield-bearing enemy near the entrance of the covered structure, then approaches that entrance after firing and reloading.",
+      "region": "Scablands",
+      "map_bubble": 1,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98
+      ],
+      "uncertainty": [
+        "Enemy and player movement are not registered to the atlas's overlapping gate volumes."
+      ]
+    },
+    {
+      "start_seconds": 99,
+      "end_seconds": 102,
+      "description": "The player passes beneath the metal canopy, moves between red-banded supports, and proceeds up the sand-covered floor toward daylight at the far opening.",
+      "region": "Scablands",
+      "map_bubble": 1,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        99,
+        100,
+        101,
+        102
+      ],
+      "uncertainty": [
+        "A lower passage is visually clear, but the name gate_low is insufficient to identify S061 as the occupied volume."
+      ]
+    },
+    {
+      "start_seconds": 103,
+      "end_seconds": 109,
+      "description": "The player emerges beside a large cylindrical tower, aims along the adjoining wall and sandy approach, tracks enemies across the opening, then reloads near low cover while enemies remain ahead.",
+      "region": "Scablands",
+      "map_bubble": 1,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        103,
+        104,
+        105,
+        106,
+        107,
+        108,
+        109
+      ],
+      "uncertainty": [
+        "No observed transition establishes arrival in Firebase Rubicon or any later mission region."
+      ]
+    }
+  ],
+  "unresolved": [
+    "The initiating action for the opening cinematic and the exact mission initialization time are outside direct observation.",
+    "The cinematic briefing's package producer was not established; its displayed content is supported by the frames themselves.",
+    "Arrival subtitle resource identity is strongly supported, but its activation cause and native start time remain unknown.",
+    "The precise Barrens\u2013Scablands physical boundary, native bubble transition, and HUD banner trigger may differ.",
+    "No supplied visual registration links the arrival flag, dune corridor, barricades, canopy, or cylindrical towers to exact atlas coordinates.",
+    "Scablands trench and gate controller candidates cannot be assigned to individual visible enemies; no spawn instant or complete wave roster is observed.",
+    "The apparent individual defeats do not prove all encounter members died or that any kill-gated mission condition completed.",
+    "The Encrypted Engram's originating enemy and collection point remain uncertain.",
+    "No observed event establishes arrival at the map-20 Rubicon objective or completion of BREACH THE WARBASE within this interval."
+  ]
+}

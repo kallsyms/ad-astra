@@ -1,0 +1,91 @@
+[
+  {
+    "label": "frozen-intake",
+    "command": [
+      "go",
+      "test",
+      "-json",
+      "./v2/internal/bap",
+      "-run",
+      "TestHangarStakesNormalAdmissionAndOwnedRetirement|TestHangarStakesFailedRetirementWriteRetainsWholeReceipt|TestMissionCinematicReadmissionThroughRepeatedC03",
+      "-count=1",
+      "-v",
+      "-timeout=120s"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 40.715,
+    "log_sha256": "742485d8e509646502e54f4c2029b0a258f93ed7149a3d8b923537c3d3a19501",
+    "passed_tests": [
+      "TestHangarStakesNormalAdmissionAndOwnedRetirement",
+      "TestHangarStakesFailedRetirementWriteRetainsWholeReceipt",
+      "TestMissionCinematicReadmissionThroughRepeatedC03/single-film",
+      "TestMissionCinematicReadmissionThroughRepeatedC03/two-film-successor",
+      "TestMissionCinematicReadmissionThroughRepeatedC03"
+    ],
+    "failed_tests": []
+  },
+  {
+    "label": "focused-final",
+    "command": [
+      "go",
+      "test",
+      "-json",
+      "./v2/internal/bap",
+      "./v2/internal/game",
+      "-run",
+      "Test(HangarStakes|MissionCinematic|NativeCinematicResult|ScriptedDestinationCaptured)",
+      "-count=1",
+      "-v",
+      "-timeout=120s"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 6.702,
+    "log_sha256": "66fe194fff5c41bcc6bcfde87a6c7148b69a9b008a66f67d2abc413325abd1be",
+    "passed_tests": [
+      "TestHangarStakesAutomaticSelectionResolvesExactResource",
+      "TestHangarStakesCategoryPreservesStoryIntroStatistics",
+      "TestHangarStakesInstalledCinematicSource",
+      "TestHangarStakesColdStatesAndTerminalShape",
+      "TestHangarStakesNormalAdmissionAndOwnedRetirement",
+      "TestHangarStakesFailedRetirementWriteRetainsWholeReceipt",
+      "TestMissionCinematicReadmissionThroughRepeatedC03/single-film",
+      "TestMissionCinematicReadmissionThroughRepeatedC03/two-film-successor",
+      "TestMissionCinematicReadmissionThroughRepeatedC03",
+      "TestMissionCinematicReadmissionFailedWriterRetries",
+      "TestMissionCinematicReadmissionRejectsUnqualifiedState/foreign-current",
+      "TestMissionCinematicReadmissionRejectsUnqualifiedState/foreign-player-ordinal",
+      "TestMissionCinematicReadmissionRejectsUnqualifiedState/mismatched-retained-movie",
+      "TestMissionCinematicReadmissionRejectsUnqualifiedState",
+      "TestMissionCinematicReadmissionAfterRetirementDoesNotReplay",
+      "TestMissionCinematicReadmissionPendingAckSurvivesReplacement",
+      "TestNativeCinematicResultWaitsForWholeWriteAndRetriesOriginalQuestDecision",
+      "TestNativeCinematicResultReplacementReframesOnlyTransport/same_world",
+      "TestNativeCinematicResultReplacementReframesOnlyTransport/other_character",
+      "TestNativeCinematicResultReplacementReframesOnlyTransport/other_world",
+      "TestNativeCinematicResultReplacementReframesOnlyTransport/missing_occurrence",
+      "TestNativeCinematicResultReplacementReframesOnlyTransport",
+      "TestMissionCinematicLoadMovieAndRetirement",
+      "TestMissionCinematicFailedLoadAndReturnReset",
+      "TestMissionCinematicCurrentBeforeLoadCommitResetsPlayer",
+      "TestMissionCinematicRetirementAfterFailedActivationPrefix",
+      "TestMissionCinematicUnresolvedDefinitionChangesNoAuthority",
+      "TestMissionCinematicRejectsForeignSceneAndFreshReplacement",
+      "TestScriptedDestinationCapturedCinematicToPlayable",
+      "TestScriptedDestinationCapturedRetirementRetriesWholeWrite"
+    ],
+    "failed_tests": []
+  },
+  {
+    "label": "production-build",
+    "command": [
+      "go",
+      "build",
+      "-o",
+      "/tmp/d1-mission-second-pass-20261023/hangar-stakes/d1-v2-server",
+      "./v2/cmd/d1-v2-server"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 13.861,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+]

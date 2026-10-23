@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/google/uuid"
 	"github.com/kallsyms/ad-astra/v2/internal/game"
 )
 
@@ -181,6 +182,14 @@ func (s *Session) handleGeneratedStory(ctx context.Context, req SelectedAccountR
 			return err
 		}
 	}
+	if core.Role == SelectedAccountPrimaryStream && core.Story != nil && core.Story.PlayerReadmission {
+		// Retained mission output can require this replacement's Started
+		// receipt. Admit its native player first through the ordinary whole-write
+		// handshake, before an input or cinematic readiness fence can wait on it.
+		if err := a.advanceRetainedStoryStartup(ctx, s, core); err != nil {
+			return err
+		}
+	}
 	if err := a.observeMissionCinematic(ctx, s, req); err != nil {
 		return err
 	}
@@ -336,12 +345,20 @@ func (a *activityInstance) advancePlayerAdmission(ctx context.Context, s *Sessio
 	}
 	s.mu.Lock()
 	player := core.currentMissionPlayer(core.primaryPlayerSensorKey())
+	if core.playerAdmissionID == "" {
+		core.playerAdmissionID = uuid.NewString()
+	}
+	admissionID := core.playerAdmissionID
 	s.mu.Unlock()
 	stage := "admission.player-ready"
 	if started {
 		player.Unknown44 = 1
 		stage = "admission.player-started"
 	}
+	// The activity's delivery ledger outlives a transport. A new native
+	// manager needs its own acknowledgement even when C03 reclaims the same
+	// service token and selection generation. Retry this core's frozen plan.
+	stage += "/" + admissionID
 	if err := a.projectStoryCommands(ctx, stage, []storySensorCommand{{Role: 1, Registry: core.primaryPlayerSensorKey().Key, Name: "players[0]", Family: 12, State: missionPlayerState{player}}}); err != nil {
 		return err
 	}

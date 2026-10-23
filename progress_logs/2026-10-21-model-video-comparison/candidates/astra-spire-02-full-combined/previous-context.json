@@ -1,0 +1,257 @@
+{
+  "evidence_status": "Previous chunk model output, not independently verified ground truth. Re-evaluate inferred map IDs and causal explanations against current imagery.",
+  "last_location": {
+    "time_seconds": 209,
+    "region": "Firebase Rubicon",
+    "map_bubble": 20,
+    "visible_landmarks": [
+      "Low metal bunker with illuminated roof edge",
+      "Sandy approach containing a defeated armored enemy",
+      "Upright rocks beside the bunker",
+      "Layered rock wall and elevated rectangular sign-like fixture",
+      "Dunes beyond the nearby structures"
+    ],
+    "player_xyz": null,
+    "uncertainty": [
+      "Region-scale identity follows the 179\u2013180 banner and uninterrupted visible movement.",
+      "The bunker and player position are not registered to exact authored geometry.",
+      "The last visible Phalanx defeat does not establish complete encounter clearance.",
+      "LOCATE THE SPIRE has appeared, but no completion of that objective is shown.",
+      "The state at 210 seconds is unseen."
+    ]
+  },
+  "recent_events": [
+    {
+      "id": "e23",
+      "start_seconds": 182,
+      "end_seconds": 184,
+      "kind": "combat",
+      "description": "A level-16 Psion is visible ahead on the path. The player aims and fires a short rifle burst; damage feedback appears, after which the player turns toward the rocks on the left.",
+      "evidence_frames": [
+        182,
+        183,
+        184
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The target's final body state is not shown clearly enough to confirm its defeat."
+      ]
+    },
+    {
+      "id": "e24",
+      "start_seconds": 185,
+      "end_seconds": 189,
+      "kind": "movement",
+      "description": "The player moves around a large angular boulder, looks across the lower basin and its metal structures, then descends or follows the sloping path between the boulder and the right-hand cliff. The sights are raised toward the route ahead at 189.",
+      "evidence_frames": [
+        185,
+        186,
+        187,
+        188,
+        189
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The exact vertical displacement is unregistered."
+      ]
+    },
+    {
+      "id": "e25",
+      "start_seconds": 190,
+      "end_seconds": 194,
+      "kind": "combat",
+      "description": "At least two Psions are visible along the lower sandy route. The player shoots the nearer one, reloads while another remains active beside the right rock wall, then fires at that second target. Bodies and damage numbers are visible afterward.",
+      "evidence_frames": [
+        190,
+        191,
+        192,
+        193,
+        194
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "Individual defeats are supported, but the complete group size and any remaining enemies are unknown.",
+        "These first sightings do not establish spawn times."
+      ]
+    },
+    {
+      "id": "e26",
+      "start_seconds": 195,
+      "end_seconds": 196,
+      "kind": "interaction",
+      "description": "The player moves past a glowing green pickup and reloads. Two equipment notifications appear on the right, labeled Illyrian Type 0 and Illyrian Type 1.",
+      "evidence_frames": [
+        195,
+        196
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The notifications support acquisition, but the exact item-to-drop and enemy-to-drop relationships are unresolved."
+      ]
+    },
+    {
+      "id": "e27",
+      "start_seconds": 197,
+      "end_seconds": 201,
+      "kind": "combat",
+      "description": "An armored enemy is airborne above the approach to a low metal bunker. The player fires at a Legionary in front of the structure; by 201 it slumps amid a blue effect while a Phalanx remains visible to its right.",
+      "evidence_frames": [
+        197,
+        198,
+        199,
+        200,
+        201
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The airborne movement is not evidence of a new spawn.",
+        "The Legionary's defeat is strongly suggested; the Phalanx is still active."
+      ]
+    },
+    {
+      "id": "e28",
+      "start_seconds": 202,
+      "end_seconds": 203,
+      "kind": "interaction",
+      "description": "The player reloads beside the right-hand rock while the Phalanx remains ahead near the bunker. Damage tint appears at the screen edges, and the magazine returns to 24.",
+      "evidence_frames": [
+        202,
+        203
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The source of incoming damage is not isolated."
+      ]
+    },
+    {
+      "id": "e29",
+      "start_seconds": 204,
+      "end_seconds": 207,
+      "kind": "combat",
+      "description": "The player advances and fires at the Phalanx beside the bunker and upright rocks. Electrical effects and repeated damage numbers surround it; it falls or dissolves by 207.",
+      "evidence_frames": [
+        204,
+        205,
+        206,
+        207
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "No objective completion or complete squad clearance is demonstrated."
+      ]
+    },
+    {
+      "id": "e30",
+      "start_seconds": 208,
+      "end_seconds": 209,
+      "kind": "interaction",
+      "description": "The player reloads to 24 rounds while approaching the defeated enemy and bunker. A green equipment notification appears on the right. The interval ends overlooking the low structure and sandy approach.",
+      "evidence_frames": [
+        208,
+        209
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The new notification's full label is not confidently readable.",
+        "No frame at 210 seconds is supplied."
+      ]
+    }
+  ],
+  "recent_movement": [
+    {
+      "start_seconds": 179,
+      "end_seconds": 184,
+      "description": "The rider emerges onto an open sandy slope beside a tall right-hand rock face, dismounts, and proceeds toward a Psion. The Firebase Rubicon banner supports region-scale map 20 association. S024 is the authored Rubicon goto nav point, not a measured arrival position.",
+      "region": "Firebase Rubicon",
+      "map_bubble": 20,
+      "feature_ids": [
+        "S024"
+      ],
+      "controller_ids": [
+        "33ccb0f0:29:44",
+        "33ccb0f0:55:87"
+      ],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        179,
+        180,
+        181,
+        182,
+        183,
+        184
+      ],
+      "uncertainty": [
+        "S024 is 33ccb0f0:44:83 from source 80d0bb84.",
+        "The phase_1_rubicon_goto player trigger, family 29/index 44/config 80d0069e, references bubble-reference family 55/index 87/config 80d0069f; both are phase 2ce0643f, scope state 06c81f49/map 20/index 0.",
+        "The banner does not prove crossing S024 or any exact volume boundary."
+      ]
+    },
+    {
+      "start_seconds": 185,
+      "end_seconds": 196,
+      "description": "The player rounds the large boulder and follows the descending sandy channel between rocks, fights Psions near the right wall, and passes their bodies and a glowing pickup. S303 is a candidate encounter-area association only.",
+      "region": "Firebase Rubicon",
+      "map_bubble": 20,
+      "feature_ids": [
+        "S303"
+      ],
+      "controller_ids": [
+        "21709520:29:47"
+      ],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        185,
+        187,
+        188,
+        190,
+        191,
+        193,
+        194,
+        195,
+        196
+      ],
+      "uncertainty": [
+        "S303 is tv_psions, resource 21709520:58:57, source 80d1a7e6.",
+        "Its family-29 player trigger index 47/config 80d1a7ec has phase 811c9dc5, scope state 06c81f49/map 20/index 0.",
+        "The actor type and region make it relevant, but do not prove the player entered this volume or that it spawned these actors."
+      ]
+    },
+    {
+      "start_seconds": 197,
+      "end_seconds": 209,
+      "description": "The player advances between upright rocks toward a low illuminated metal bunker, uses the right rock during a reload, then approaches the bunker edge and defeated Phalanx. No finer authored landmark match is established.",
+      "region": "Firebase Rubicon",
+      "map_bubble": 20,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        197,
+        198,
+        200,
+        201,
+        202,
+        204,
+        207,
+        209
+      ],
+      "uncertainty": [
+        "High confidence is limited to regional continuity and the visible approach.",
+        "The bunker is not registered to a particular authored squad, objective point, or trigger."
+      ]
+    }
+  ],
+  "unresolved": [
+    "Which Scablands gate, trench, or other controllers supplied each observed enemy, and whether any activated before the interval.",
+    "Whether the route out of Scablands had any combat prerequisite; no opening barrier or explicit clearance transition is shown.",
+    "The exact elevated surfaces traversed at 130\u2013141 and their relationship to overlapping gate volumes.",
+    "The runtime arming, sensor-report, and playback times for sequence 3d68033c:5:6; S040 remains map -1 rather than being reassigned to a guessed canyon location.",
+    "Whether the Rubicon arrival condition, dialogue sequence, location banner, and LOCATE THE SPIRE update are directly linked or separately scheduled.",
+    "Whether S301, S303, or a bubble-wide monitor activated the Rubicon defenders. S302/tv_countdown exists in the atlas, but no visible countdown supports assigning it to this interval.",
+    "The observation-tower subtitle catalog entry is not evidence that it played here; the displayed dialogue in this interval is the instruction to continue while searching for a vantage point.",
+    "Exact pickup provenance, full squad rosters, offscreen survivors, and precise native map-boundary crossing times remain unavailable."
+  ]
+}

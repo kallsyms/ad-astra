@@ -1,0 +1,52 @@
+{
+  "format_version": 1,
+  "activity": "scourge-of-winter",
+  "node": 188,
+  "source": "captures/rpcs3/analysis/20261012-scourge-winter-completion-native-final2/final-safe-inner83.jsonl.gz",
+  "source_sha256": "7c3b14b5a4ef5ee242d7680dd1a50fa7167c3ba44337cc687af89612a16d4010",
+  "independent_review": "captures/rpcs3/analysis/20261012-scourge-winter-completion-native-final2/independent-final-review.json",
+  "owner_character_key": "2000000011f35ec8",
+  "frames": [
+    {
+      "frame": 5027,
+      "time": 1791845268.2355888,
+      "connection": 1,
+      "direction": "client_to_server",
+      "kind": 6,
+      "inner_body_hex": "002e95a2a620a003f000000022289400000003ba568a98838010c0000000a000000042410000000290eb7097858010c0000000e000000000000000400000001c040153a40000000400000000000000040000000400000000000000040000001c00000000000000000000001dd2b454c41400742289400000003ba568a988280118449280000000774ad153105002708b2500000000c0",
+      "body_sha256": "649fcc71e4a73a69e9a6a1329db5a93a53f91e9fa83a5b41f8890ce57b385258"
+    },
+    {
+      "frame": 5579,
+      "time": 1791845482.744716,
+      "connection": 1,
+      "direction": "client_to_server",
+      "kind": 6,
+      "inner_body_hex": "002e95a2a620e004202890000006e0",
+      "body_sha256": "7d1c45c30a2235a2775e67e17446fcaa1fe6958e6e5e5b021b2b3379b7ef3cab"
+    },
+    {
+      "frame": 5639,
+      "time": 1791845509.2983356,
+      "connection": 1,
+      "direction": "client_to_server",
+      "kind": 18,
+      "inner_body_hex": "712f2e63b2cae3ce3e32c1df207edf6a2d25a5c5228998b5e93e8888000000047cd7b230d7fc2985a69442d100842e0966cc02ad058000038a175cca0000002dc00000000201200000800342012010100000003c000000604727715219811c9dc5c08e4ee2c8000000047cd7b2399e3754c5c67cad7fd941478e0cfb62690bbf93ea28aff9cb7f0a9b895597000000000000000080000000000000004000000000000000010537ee81e58ba866f7b9663fb67838786e5db89f8d64c7ab6f315864b6b19e2ccf67838786e5db89f8d64c7ab493712ab2e2a9baf2000000000000000000",
+      "body_sha256": "25ae88675080a7ff247179ff0bbf60f1024a2e3e6b79e6b64aad5d95558b9fe9"
+    },
+    {
+      "frame": 5642,
+      "time": 1791845509.3606791,
+      "connection": 1,
+      "direction": "client_to_server",
+      "kind": 6,
+      "inner_body_hex": "002e95a2a620a003e207f9580000004174ad153107002101418000003780",
+      "body_sha256": "67faed6f35d0873f88d03bc4a4e6613db7ecaf60fa94b04468a9afbacc8c9954"
+    }
+  ],
+  "limits": [
+    "Original custom-server native client inputs from an assisted historical run, not original retail server output.",
+    "Unmodified whole C12/C06 bodies; authority and retained decoder context must match generation 1.",
+    "Frame5027 is the original generation1 seed required before the later sparse vitality/retirement deltas."
+  ]
+}

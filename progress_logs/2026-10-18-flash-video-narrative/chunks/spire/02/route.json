@@ -1,0 +1,641 @@
+{
+  "mission": "spire",
+  "chunk": 2,
+  "media_read": {
+    "video": true,
+    "audio": false
+  },
+  "atlas_files_read": [
+    "atlas/index.json",
+    "atlas/map-20.json",
+    "atlas/map-20.png",
+    "atlas/map--1.json",
+    "atlas/map--1.png",
+    "atlas/map-14.json",
+    "atlas/map-14.png"
+  ],
+  "segments": [
+    {
+      "start_seconds": 190,
+      "end_seconds": 196,
+      "observation_event_ids": [
+        "spire-02-e01",
+        "spire-02-e02",
+        "spire-02-e03"
+      ],
+      "movement": "Player walks forward along the reddish sand canyon path between weathered rock walls, firing pulse rifle bursts to eliminate two Psions ahead and collecting Illyrian armor pickups.",
+      "visible_landmarks": [
+        "Red sand canyon path",
+        "Weathered cliff boulders",
+        "Distant metallic bunker entrance"
+      ],
+      "region_hypothesis": "Firebase Rubicon, Meridian Bay, Mars",
+      "map_bubble": 20,
+      "feature_candidates": [
+        {
+          "id": "S024",
+          "relationship": "approach",
+          "reason": "Authored mission objective nav point phase_1_rubicon_goto located along the desert canyon approach path",
+          "confidence": "high",
+          "alternatives": [
+            "S040"
+          ]
+        },
+        {
+          "id": "S040",
+          "relationship": "cross",
+          "reason": "Sequence trigger volume tv_seq_d_o1_s03 in map -1 spanning the southern canyon approach into Firebase Rubicon",
+          "confidence": "medium",
+          "alternatives": [
+            "S301"
+          ]
+        },
+        {
+          "id": "S301",
+          "relationship": "same_region",
+          "reason": "Map bubble 20 enclosing volume tv_bubble enclosing the Firebase Rubicon entrance canyon and bunker zone",
+          "confidence": "high",
+          "alternatives": []
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        367.62,
+        -343.07,
+        30.23
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Exact player coordinates along the canyon floor are unmeasured; landmark coordinates cite package nav point S024."
+      ]
+    },
+    {
+      "start_seconds": 196,
+      "end_seconds": 210,
+      "observation_event_ids": [
+        "spire-02-e01",
+        "spire-02-e04",
+        "spire-02-e05",
+        "spire-02-e06"
+      ],
+      "movement": "Player advances forward along the narrowing sand path toward the fortified bunker entrance, engaging and eliminating a Legionary and shielded Phalanx atop the bunker roof; super meter fills completely as player reaches the entrance doorway.",
+      "visible_landmarks": [
+        "Fortified metal Cabal bunker structure and doorway",
+        "Bunker roof platform with defensive railing",
+        "Communications antenna mast visible on upper ridge",
+        "Red sand dunes flanking the bunker"
+      ],
+      "region_hypothesis": "Firebase Rubicon, Meridian Bay, Mars",
+      "map_bubble": 20,
+      "feature_candidates": [
+        {
+          "id": "S303",
+          "relationship": "cross",
+          "reason": "Trigger volume tv_psions in map bubble 20 covering the approach immediately outside the bunker entrance",
+          "confidence": "high",
+          "alternatives": [
+            "S302"
+          ]
+        },
+        {
+          "id": "S302",
+          "relationship": "approach",
+          "reason": "Trigger volume tv_countdown in map bubble 20 positioned across the bunker entrance facade",
+          "confidence": "medium",
+          "alternatives": [
+            "S041"
+          ]
+        },
+        {
+          "id": "S041",
+          "relationship": "approach",
+          "reason": "Sequence volume tv_seq_d_o1_s04 in map bubble 20 enclosing the bunker structure and passage",
+          "confidence": "medium",
+          "alternatives": [
+            "S301"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        309.14,
+        -286.3,
+        40.05
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Core boundary begins at 200s; segment spans context-to-core transition as player reaches the bunker threshold."
+      ]
+    },
+    {
+      "start_seconds": 210,
+      "end_seconds": 216,
+      "observation_event_ids": [
+        "spire-02-e01",
+        "spire-02-e06",
+        "spire-02-e07",
+        "spire-02-e08"
+      ],
+      "movement": "Player crosses the threshold through the rectangular metal doorway into the dim interior bunker corridor, firing pulse rifle bursts to eliminate an interior Psion before turning left.",
+      "visible_landmarks": [
+        "Interior metal bunker corridor",
+        "Bunker entryway frame and overhead lighting fixtures",
+        "Interior storage crates and barricades"
+      ],
+      "region_hypothesis": "Firebase Rubicon, Meridian Bay, Mars",
+      "map_bubble": 20,
+      "feature_candidates": [
+        {
+          "id": "S041",
+          "relationship": "cross",
+          "reason": "Sequence trigger volume tv_seq_d_o1_s04 in map bubble 20 enclosing the bunker corridor and interior space",
+          "confidence": "high",
+          "alternatives": [
+            "S302"
+          ]
+        },
+        {
+          "id": "S302",
+          "relationship": "cross",
+          "reason": "Trigger volume tv_countdown spanning the interior threshold of the bunker entrance",
+          "confidence": "medium",
+          "alternatives": [
+            "S303"
+          ]
+        },
+        {
+          "id": "S301",
+          "relationship": "same_region",
+          "reason": "Map bubble 20 enclosing volume tv_bubble",
+          "confidence": "high",
+          "alternatives": []
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        307.48,
+        -265.77,
+        42.84
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Interior bunker corridor dimensions are unmeshed in the atlas; package volume S041 provides bounds rather than precise walkable floor."
+      ]
+    },
+    {
+      "start_seconds": 216,
+      "end_seconds": 220,
+      "observation_event_ids": [
+        "spire-02-e01",
+        "spire-02-e09"
+      ],
+      "movement": "Player turns left inside the corridor and activates jump thrusters (Lift) to ascend vertically through an overhead opening onto exterior rocks and an elevated catwalk above the bunker.",
+      "visible_landmarks": [
+        "Upper vertical exit opening of bunker corridor",
+        "Exterior weathered cliff rocks above bunker",
+        "Elevated metal grated catwalk"
+      ],
+      "region_hypothesis": "Firebase Rubicon, Meridian Bay, Mars",
+      "map_bubble": 20,
+      "feature_candidates": [
+        {
+          "id": "S041",
+          "relationship": "cross",
+          "reason": "Vertical span of tv_seq_d_o1_s04 (Z: 22.8m to 62.8m) encompasses both the lower corridor and upper exit ledge",
+          "confidence": "high",
+          "alternatives": [
+            "S302"
+          ]
+        },
+        {
+          "id": "S301",
+          "relationship": "same_region",
+          "reason": "Map bubble 20 volume tv_bubble",
+          "confidence": "high",
+          "alternatives": []
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        307.48,
+        -265.77,
+        42.84
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Vertical jump elevation is approximate; Z bounds of S041 cover the full vertical transition."
+      ]
+    },
+    {
+      "start_seconds": 220,
+      "end_seconds": 230,
+      "observation_event_ids": [
+        "spire-02-e01",
+        "spire-02-e10",
+        "spire-02-e11"
+      ],
+      "movement": "Player advances forward along an elevated grated metal catwalk lined with defensive metal barricades overlooking the desert canyon below; stops to aim down sights and eliminates a distant enemy positioned beside a communications relay antenna.",
+      "visible_landmarks": [
+        "Elevated metal grated catwalk with railing and barricades",
+        "Desert canyon overlook to the right",
+        "Distant communications relay antenna and console",
+        "High rock cliff face on left"
+      ],
+      "region_hypothesis": "Firebase Rubicon, Meridian Bay, Mars",
+      "map_bubble": 20,
+      "feature_candidates": [
+        {
+          "id": "S041",
+          "relationship": "cross",
+          "reason": "tv_seq_d_o1_s04 covers the upper catwalk section directly over the bunker",
+          "confidence": "high",
+          "alternatives": [
+            "S042"
+          ]
+        },
+        {
+          "id": "S042",
+          "relationship": "approach",
+          "reason": "Subsequent sequence volume tv_seq_d_o1_s05 in map -1 situated immediately ahead along the catwalk/ledge trajectory",
+          "confidence": "medium",
+          "alternatives": []
+        },
+        {
+          "id": "S301",
+          "relationship": "same_region",
+          "reason": "Enclosing map bubble 20 volume tv_bubble",
+          "confidence": "high",
+          "alternatives": []
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        307.48,
+        -265.77,
+        42.84
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Catwalk orientation is inferred from screen-relative forward motion along the cliff edge overlooking the desert."
+      ]
+    },
+    {
+      "start_seconds": 230,
+      "end_seconds": 238,
+      "observation_event_ids": [
+        "spire-02-e01",
+        "spire-02-e12",
+        "spire-02-e13"
+      ],
+      "movement": "Player drops down from the high catwalk onto a lower metal roof section and adjoining rocky ledge, aiming down sights to eliminate an advancing Legionary at the rock corner.",
+      "visible_landmarks": [
+        "Lower metal roof and platform edge",
+        "Rocky outcrop corner and descending ledge path",
+        "Metal barrier plates"
+      ],
+      "region_hypothesis": "Firebase Rubicon, Meridian Bay, Mars",
+      "map_bubble": 20,
+      "feature_candidates": [
+        {
+          "id": "S042",
+          "relationship": "near",
+          "reason": "Sequence trigger volume tv_seq_d_o1_s05 in map -1 covering the transitional ledge and path between the bunker catwalk and open platform",
+          "confidence": "high",
+          "alternatives": [
+            "S041"
+          ]
+        },
+        {
+          "id": "S041",
+          "relationship": "cross",
+          "reason": "Exit boundary of tv_seq_d_o1_s04 at the catwalk descent",
+          "confidence": "medium",
+          "alternatives": [
+            "S301"
+          ]
+        },
+        {
+          "id": "S301",
+          "relationship": "same_region",
+          "reason": "tv_bubble polygon encompasses this descent zone horizontally",
+          "confidence": "high",
+          "alternatives": []
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        372.52,
+        -270.2,
+        37.84
+      ],
+      "confidence": "medium",
+      "uncertainty": [
+        "Feature S042 is assigned map_bubble -1 in the atlas package, but lies geometrically within the horizontal bounds of bubble 20."
+      ]
+    },
+    {
+      "start_seconds": 238,
+      "end_seconds": 248,
+      "observation_event_ids": [
+        "spire-02-e01",
+        "spire-02-e14",
+        "spire-02-e15"
+      ],
+      "movement": "Player moves forward along a dirt and rock cliffside path flanking a massive rock outcrop, receiving an Upgrade Unlocked notification and swapping equipped weapon from pulse rifle to hand cannon in anticipation of the upcoming combat space.",
+      "visible_landmarks": [
+        "Curving dirt/rock path along cliff wall",
+        "Large rounded rock outcrop",
+        "Exposed metal pipes along path edge",
+        "Defensive barricades visible ahead"
+      ],
+      "region_hypothesis": "Firebase Rubicon, Meridian Bay, Mars",
+      "map_bubble": 20,
+      "feature_candidates": [
+        {
+          "id": "S042",
+          "relationship": "cross",
+          "reason": "tv_seq_d_o1_s05 spans X: 347.7-397.3, Y: -286.9--253.4 along this cliffside connector path",
+          "confidence": "high",
+          "alternatives": [
+            "S043"
+          ]
+        },
+        {
+          "id": "S043",
+          "relationship": "approach",
+          "reason": "tv_seq_d_o1_s06 in map bubble 14 begins at Y: -254.0 where this connector enters the platform complex",
+          "confidence": "medium",
+          "alternatives": [
+            "S181"
+          ]
+        },
+        {
+          "id": "S181",
+          "relationship": "approach",
+          "reason": "sp_dropship_lz_path trigger volume in map 14 approaching the platform",
+          "confidence": "low",
+          "alternatives": []
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        372.52,
+        -270.2,
+        37.84
+      ],
+      "confidence": "medium",
+      "uncertainty": [
+        "Transition point between map bubble 20 and map bubble 14 occurs near Y ~ -254; S042 sits in unresolved map -1 scope overlapping bubble 20."
+      ]
+    },
+    {
+      "start_seconds": 248,
+      "end_seconds": 270,
+      "observation_event_ids": [
+        "spire-02-e01",
+        "spire-02-e16",
+        "spire-02-e17",
+        "spire-02-e18"
+      ],
+      "movement": "Player takes defensive position behind rock cover at the edge of the open platform complex, engaging multiple Legionaries and shielded Phalanxes across the metal deck with pulse rifle; when an aggressive Legionary flanker jumps down from the rocks on the right, player quickly swaps to hand cannon and eliminates it at close range.",
+      "visible_landmarks": [
+        "Open metal platform complex with industrial flooring",
+        "Rock boulder cover at path entrance",
+        "Cabal metal barricades and supply containers on platform",
+        "Elevated catwalk bridge and communications structures in background"
+      ],
+      "region_hypothesis": "Firebase Rubicon, Meridian Bay, Mars",
+      "map_bubble": 14,
+      "feature_candidates": [
+        {
+          "id": "S043",
+          "relationship": "cross",
+          "reason": "Mission sequence volume tv_seq_d_o1_s06 in map bubble 14 enclosing the entrance to the platform complex",
+          "confidence": "high",
+          "alternatives": [
+            "S181"
+          ]
+        },
+        {
+          "id": "S181",
+          "relationship": "near",
+          "reason": "sp_dropship_lz_path._trigger_volume covering the access corridor to the central platform",
+          "confidence": "high",
+          "alternatives": [
+            "S179"
+          ]
+        },
+        {
+          "id": "S179",
+          "relationship": "near",
+          "reason": "sp_simple_carrot._trigger_volume covering the southern platform approach",
+          "confidence": "medium",
+          "alternatives": [
+            "S480"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        421.55,
+        -167.07,
+        47.84
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Player remains largely stationary behind rock cover while engaging enemies; exact position relative to platform threshold is unmeasured."
+      ]
+    },
+    {
+      "start_seconds": 270,
+      "end_seconds": 284,
+      "observation_event_ids": [
+        "spire-02-e01",
+        "spire-02-e19",
+        "spire-02-e20",
+        "spire-02-e21",
+        "spire-02-e22"
+      ],
+      "movement": "Player advances forward past barricades into the central platform area, executes an electric arc melee strike around a supply container corner causing a visual screen flash, collects dropped ammo, and eliminates a shielded Phalanx at point-blank range with pulse rifle bursts around its shield.",
+      "visible_landmarks": [
+        "Central platform industrial deck with metal plates",
+        "White and grey Cabal supply containers",
+        "Defensive barricades and cylindrical canisters",
+        "Dropped ammo bricks on platform"
+      ],
+      "region_hypothesis": "Firebase Rubicon, Meridian Bay, Mars",
+      "map_bubble": 14,
+      "feature_candidates": [
+        {
+          "id": "S181",
+          "relationship": "cross",
+          "reason": "sp_dropship_lz_path._trigger_volume spanning across the central platform corridor",
+          "confidence": "high",
+          "alternatives": [
+            "S043"
+          ]
+        },
+        {
+          "id": "S043",
+          "relationship": "cross",
+          "reason": "tv_seq_d_o1_s06 volume covering platform traversal",
+          "confidence": "high",
+          "alternatives": [
+            "S175"
+          ]
+        },
+        {
+          "id": "S175",
+          "relationship": "near",
+          "reason": "sp_dropship_lz_east._trigger_volume enclosing eastern/central platform zone",
+          "confidence": "medium",
+          "alternatives": []
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        307.76,
+        -198.07,
+        34.4
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Dense container placements in the central platform are omitted from the landmark atlas per index contract."
+      ]
+    },
+    {
+      "start_seconds": 284,
+      "end_seconds": 300,
+      "observation_event_ids": [
+        "spire-02-e01",
+        "spire-02-e23",
+        "spire-02-e24",
+        "spire-02-e25"
+      ],
+      "movement": "Player continues advancing forward across the platform along the central catwalk, aiming upward to eliminate an elevated Legionary standing on an overhead catwalk bridge, and then eliminates a Psion taking cover behind a barricade at the far edge of the platform.",
+      "visible_landmarks": [
+        "Overhead metal catwalk bridge spanning above platform",
+        "Far edge of metal platform with barricades",
+        "Communications antenna mast on ridge",
+        "Rock cliff wall at far end of platform"
+      ],
+      "region_hypothesis": "Firebase Rubicon, Meridian Bay, Mars",
+      "map_bubble": 14,
+      "feature_candidates": [
+        {
+          "id": "S176",
+          "relationship": "near",
+          "reason": "sp_simple_tower1._trigger_volume covering the elevated tower/bridge structure spanning over the platform",
+          "confidence": "high",
+          "alternatives": [
+            "S178"
+          ]
+        },
+        {
+          "id": "S043",
+          "relationship": "cross",
+          "reason": "tv_seq_d_o1_s06 spanning across this section of the platform",
+          "confidence": "high",
+          "alternatives": [
+            "S181"
+          ]
+        },
+        {
+          "id": "S181",
+          "relationship": "cross",
+          "reason": "sp_dropship_lz_path._trigger_volume ending near the far platform boundary",
+          "confidence": "medium",
+          "alternatives": []
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        421.78,
+        -136.85,
+        61.06
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Core interval concludes at 300s as player approaches the far edge of the platform complex."
+      ]
+    },
+    {
+      "start_seconds": 300,
+      "end_seconds": 310,
+      "observation_event_ids": [
+        "spire-02-e01",
+        "spire-02-e26",
+        "spire-02-e27"
+      ],
+      "movement": "Player advances past barricades and supply containers at the edge of the metal platform, approaching a dark rock archway and carved stone tunnel entrance, aiming down sights to fire pulse rifle bursts at distant enemies positioned inside and around the tunnel entrance.",
+      "visible_landmarks": [
+        "Dark carved rock archway and tunnel entrance",
+        "Perimeter metal barricades and supply containers",
+        "Cliff face surrounding tunnel mouth",
+        "Metal ramp leading toward tunnel portal"
+      ],
+      "region_hypothesis": "Firebase Rubicon, Meridian Bay, Mars",
+      "map_bubble": 14,
+      "feature_candidates": [
+        {
+          "id": "S173",
+          "relationship": "approach",
+          "reason": "sp_simple_tunnel_front._trigger_volume representing the tunnel entrance portal leading into the mountain pass",
+          "confidence": "high",
+          "alternatives": [
+            "S167"
+          ]
+        },
+        {
+          "id": "S167",
+          "relationship": "near",
+          "reason": "sp_simple_garage_ext._trigger_volume covering the exterior structure adjacent to the tunnel portal",
+          "confidence": "medium",
+          "alternatives": [
+            "S175"
+          ]
+        },
+        {
+          "id": "S043",
+          "relationship": "same_region",
+          "reason": "Mission sequence volume tv_seq_d_o1_s06 covering the platform approach to the tunnel",
+          "confidence": "medium",
+          "alternatives": []
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        159.81,
+        -86.67,
+        37.45
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Segment is in post-core context window (300-310s); player approaches but does not enter the interior tunnel volume before clip terminates."
+      ]
+    }
+  ],
+  "last_location": {
+    "at_seconds": 309,
+    "region": "Firebase Rubicon, Meridian Bay, Mars",
+    "map_bubble": 14,
+    "feature_ids": [
+      "S173",
+      "S167",
+      "S043"
+    ],
+    "player_xyz_estimate": null,
+    "visible_landmarks": [
+      "Dark carved rock archway and tunnel entrance",
+      "Metal platform edge with barricades and supply containers",
+      "Cliff face portal leading toward mountain pass"
+    ],
+    "confidence": "high",
+    "basis": "Visual confirmation of player on foot at the edge of the metal platform firing at enemies inside the dark rock archway and tunnel entrance (sp_simple_tunnel_front S173) in Firebase Rubicon at 309s (last observed combat frame; clip ends at 310s, core boundary at 300s), within map bubble 14 coverage."
+  },
+  "continuity_corrections": [],
+  "unresolved": [
+    "Exact player coordinates along the path and platform are unmeshed in the landmark atlas; package volumes provide boundary envelopes and landmark references rather than measured player feet, preserving genuine coordinate uncertainty.",
+    "Connector path between catwalk descent and platform entrance traverses S042 (authored under unresolved map bubble -1 in the atlas package), though geometrically bounded within the horizontal footprint of map bubble 20 prior to entering bubble 14."
+  ]
+}

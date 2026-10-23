@@ -203,6 +203,13 @@ func (p undyingMindPolicy) initial(scene packageSceneDefinition) ([]namedSensorI
 	if err != nil {
 		return nil, nil, err
 	}
+	if !p.taken {
+		music, err := stoppedSequenceInitialCommands(scene, 0x26b38439, "seq_mars_portal3_cue1", "seq_mars_portal3_cue2")
+		if err != nil {
+			return nil, nil, err
+		}
+		commands = append(commands, music...)
+	}
 	for _, object := range p.polyps() {
 		if object.Map == scene.MapBubble {
 			commands = append(commands, undyingMindBoundObject(object, false))
@@ -253,13 +260,21 @@ func (p undyingMindPolicy) effects(command game.Command, state map[string]any) (
 		return commands, err
 	}
 	if command.Type == "objective.activate" {
-		return p.objectiveState(command.Objective, state)
+		commands, err := p.objectiveState(command.Objective, state)
+		return append(commands, p.musicState(state)...), err
 	}
 	if command.Type != "encounter.activate" {
 		return nil, fmt.Errorf("unsupported Undying Mind effect %s/%s", command.Type, command.Objective)
 	}
 	var commands []storySensorCommand
 	switch command.Objective {
+	case "music-state":
+		return p.musicState(state), nil
+	case "music-stop":
+		if p.taken {
+			return nil, nil
+		}
+		return undyingMindMusicCommands(SequenceStoppedMarker, SequenceStoppedMarker), nil
 	case "lower-finished":
 		commands = append(commands,
 			undyingMindObject(p.lower, "o_lowergarden_door", false),
@@ -273,8 +288,8 @@ func (p undyingMindPolicy) effects(command game.Command, state map[string]any) (
 			commands = append(commands, undyingMindObject(p.upper, "o_door_uppergarden_taken", false))
 		}
 	case "boss-finished":
-		return []storySensorCommand{{Role: 1, Registry: p.boss, Name: "sq_boss__ultra_hydra", Family: 2,
-			State: ActorSensorState{Enabled: false}}}, nil
+		commands = append(commands, storySensorCommand{Role: 1, Registry: p.boss, Name: "sq_boss__ultra_hydra", Family: 2,
+			State: ActorSensorState{Enabled: false}})
 	default:
 		batch, err := p.populationCommands(command.Objective)
 		if err != nil {
@@ -293,7 +308,48 @@ func (p undyingMindPolicy) effects(command game.Command, state map[string]any) (
 			}
 		}
 	}
-	return commands, nil
+	return append(commands, p.musicState(state)...), nil
+}
+
+// Recordings place cue1 on the earned ascent and cue2 in the Hydra fight.
+// These are reconstructed gameplay boundaries, not recovered retail callbacks.
+// Only cue2's authored playing bit2 is selected; its ending branch has no
+// exported argument and is not synthesized here. Music restores as authority.
+func (p undyingMindPolicy) musicState(state map[string]any) []storySensorCommand {
+	if p.taken {
+		return nil
+	}
+	// A replacement service can temporarily lack Current while the mission
+	// retains its owned scene. Missing observation is not an earned departure.
+	scene, knownScene := state["scene"].(string)
+	if !knownScene || scene == "" {
+		return nil
+	}
+	// A qualified modern target is a cancellable proposal. Preserve the
+	// already published authority even if another effect is projected while
+	// that proposal is pending; the committed retry has its own stop effect.
+	if _, pending := state["checkpointTarget"].(map[string]any); state["interrupted"] == true && pending {
+		return nil
+	}
+	ascent, boss := uint8(SequenceStoppedMarker), uint8(SequenceStoppedMarker)
+	if state["completed"] != true && state["interrupted"] != true {
+		if scene == "upper" && state["lowerCleared"] == true && state["upperCleared"] != true &&
+			(state["phase"] == "upper-residents" || state["phase"] == "cyclops") {
+			ascent = 0
+		}
+		if scene == "boss-room" && state["phase"] == "boss" && state["upperCleared"] == true &&
+			state["entryCleared"] == true && state["bossTrigger"] == true {
+			boss = 0
+		}
+	}
+	return undyingMindMusicCommands(ascent, boss)
+}
+
+func undyingMindMusicCommands(ascent, boss uint8) []storySensorCommand {
+	return []storySensorCommand{
+		primarySequenceCommand(0x26b38439, "seq_mars_portal3_cue1", ascent),
+		primarySequenceCommand(0x26b38439, "seq_mars_portal3_cue2", boss, 2),
+	}
 }
 
 func (p undyingMindPolicy) objectives() []struct{ ID, Name string } {

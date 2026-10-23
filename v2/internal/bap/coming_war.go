@@ -15,6 +15,9 @@ const (
 	comingWarAirfield   uint32 = 0x15823806
 	comingWarDialogue   uint32 = 0x1702136e
 	comingWarSyrok      uint32 = 0xe5fc1e9e
+	// Resident0's upper doorway group, independently used in the accepted
+	// native panel-passage capture. This is not a recovered plaintext name.
+	comingWarAirfieldEntranceSpawn uint32 = 0xad82cd01
 )
 
 var comingWarSelection = DirectorSelection{ActivityHash: 0x8c78c021, ActivityType: directorActivityTypeStory}
@@ -56,6 +59,9 @@ func comingWarDefinition() activityDefinition {
 		RespawnRestriction: comingWarRespawnRestriction(),
 		Checkpoints: spec.checkpointPolicy(comingWarSelection, map[string]checkpointEncounter{
 			"base": {Scene: checkpointScenePolicy{Index: 8, Registry: storyCommonRegistry, EntryPhaseIndex: 2}, Phases: []string{"investigate", "survive"}},
+			// Authored resident0 group ad82cd01 is the upper entrance already
+			// qualified by the native panel passage trial, before the descent.
+			"airfield": {Scene: checkpointScenePolicy{Index: 0, Registry: storyCommonRegistry, EntryPhaseIndex: 5, SpawnPointName: comingWarAirfieldEntranceSpawn}, Phases: []string{"ship"}},
 		}, 4*time.Second, comingWarLifetime),
 	}
 }
@@ -66,11 +72,14 @@ func comingWarDefinition() activityDefinition {
 func comingWarRespawnRestriction() *missionRespawnRestrictionPolicy {
 	return &missionRespawnRestrictionPolicy{Evaluate: func(view missionRespawnRestrictionContext) (int32, bool) {
 		state := view.State
-		if state["completed"] == true || view.SceneIndex != 8 {
+		if state["completed"] == true {
 			return -1, false
 		}
-		if state["phase"] == "investigate" || state["phase"] == "survive" && state["investigated"] == true {
+		if view.SceneIndex == 8 && (state["phase"] == "investigate" || state["phase"] == "survive" && state["investigated"] == true) {
 			return 8, true
+		}
+		if view.SceneIndex == 0 && state["phase"] == "ship" && comingWarEarnedAirfieldEscape(state) {
+			return 0, true
 		}
 		return -1, false
 	}}
@@ -92,7 +101,7 @@ func comingWarSpec() authoredStrikeSpec {
 		for _, trigger := range comingWarTriggers {
 			if trigger.scene == route.index {
 				scene.Bindings = append(scene.Bindings, authoredStrikeBinding{
-					ID: trigger.id, Registry: comingWarMission, Name: trigger.name, Family: 29,
+					ID: trigger.id, Registry: trigger.registry, Name: trigger.name, Family: 29,
 				})
 			}
 		}
@@ -137,12 +146,21 @@ func comingWarSpec() authoredStrikeSpec {
 var comingWarTriggers = []struct {
 	id, name string
 	scene    int32
+	registry uint32
 }{
-	{"enter-base", "kill_cabal_stronghold_phase.enter_base_trigger_volume_objective._player_trigger", 24},
-	{"investigate", "enter_base_phase.investigate_base_trigger_volume_objective._player_trigger", 8},
-	{"reveal", "taken_reveal_base_phase.reveal_trigger", 8},
-	{"airfield", "goto_airfield_phase.goto_airfield_trigger_volume_objective._player_trigger", 0},
-	{"exfil", "exfil_airfield_phase.exfil_trigger_volume_objective._player_trigger", 0},
+	{"enter-base", "kill_cabal_stronghold_phase.enter_base_trigger_volume_objective._player_trigger", 24, comingWarMission},
+	{"investigate", "enter_base_phase.investigate_base_trigger_volume_objective._player_trigger", 8, comingWarMission},
+	{"reveal", "taken_reveal_base_phase.reveal_trigger", 8, comingWarMission},
+	{"airfield", "goto_airfield_phase.goto_airfield_trigger_volume_objective._player_trigger", 0, comingWarMission},
+	{"exfil", "exfil_airfield_phase.exfil_trigger_volume_objective._player_trigger", 0, comingWarMission},
+	{"evacuation-bridge", "bridge_trigger", 24, comingWarImpactsite},
+	{"base-elevator", "cabal_elevator_trigger", 8, comingWarBase},
+	{"base-ceiling", "scare_tactics_ceiling_dead_body_trigger", 8, comingWarBase},
+	{"airfield-hallway", "hallway_trigger", 0, comingWarAirfield},
+	{"airfield-upper", "upper_blight_trigger", 0, comingWarAirfield},
+	{"airfield-elevator", "elevator_blight_trigger", 0, comingWarAirfield},
+	{"airfield-bridge", "bridge_blight_trigger", 0, comingWarAirfield},
+	{"airfield-exfil", "phalanx_exfil_spawn_trigger", 0, comingWarAirfield},
 }
 
 func comingWarLifetime(phase int32) ActivityLifetimeState {
@@ -157,6 +175,11 @@ func comingWarLifetime(phase int32) ActivityLifetimeState {
 	}
 	if phase >= 0 && int(phase) < len(phases) {
 		life.PhaseHash, life.MapBubble = phases[phase].hash, phases[phase].bubble
+	}
+	if phase == 5 {
+		// The normal Playing objective and post-reset reconstruction retain
+		// the same authored entrance group as the checkpoint Initial lifetime.
+		checkpointScenePolicy{Index: 0, SpawnPointName: comingWarAirfieldEntranceSpawn}.applySpawnOverride(&life)
 	}
 	return life
 }
@@ -182,10 +205,20 @@ func comingWarInitial(scene packageSceneDefinition) ([]namedSensorInitialState, 
 		return nil, nil, err
 	}
 	commands = append(commands, presentation...)
+	if scene.StateIndex == 0 {
+		music, err := stoppedMusicInitialCommands(scene, comingWarDialogue, "music")
+		if err != nil {
+			return nil, nil, err
+		}
+		commands = append(commands, music...)
+	}
 	return annotations, commands, nil
 }
 
 func comingWarEffects(command game.Command, state map[string]any) ([]storySensorCommand, error) {
+	if commands, handled, err := comingWarMusic(command); handled {
+		return commands, err
+	}
 	if commands, handled, err := ttkCampaignPresentation("coming-war", command, state); handled {
 		return commands, err
 	}
@@ -193,6 +226,9 @@ func comingWarEffects(command game.Command, state map[string]any) ([]storySensor
 	case "objective.activate":
 		return comingWarObjective(command.Objective)
 	case "encounter.activate":
+		if command.Objective == "airfield-restore" || command.Objective == "airfield-reset" {
+			return comingWarAirfieldRecovery(state, command.Objective == "airfield-reset")
+		}
 		commands, err := comingWarPopulation(command.Objective)
 		if err != nil {
 			return nil, err

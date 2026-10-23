@@ -1,0 +1,54 @@
+from pathlib import Path
+import sys,json,hashlib,subprocess,os,shutil
+root=Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/wolves-gambit');tools=root/'tools';tools.mkdir(exist_ok=True)
+for p in Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/a-kell-rising/tools').glob('*.py'):shutil.copy2(p,tools/p.name)
+sys.path[:0]=[str(tools),'/tmp/d1-story-av-seed-20261022/tools']
+import package_sensor_catalog as p,package_encounter_graph as e,package_sequence_graph as s,package_audio_bundle as a
+from verify_package_tag_blocks import verify
+packages=Path('/home/nickgregory/d1-nexus-population-20261016/packages');manifest=Path('/home/nickgregory/d1-destination-core-20260926/manifest-package-report.json');report=json.loads(manifest.read_text());assert {p.name for p in packages.glob('*.pkg')}=={x['filename']for x in report['registrations']}
+extractor=root/'extractor';extractor.mkdir(exist_ok=True)
+for n in ['tag_meta','liblinoodle3.so','oo2core_3_win64.dll']:shutil.copy2(Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/a-kell-rising/extractor')/n,extractor/n)
+out=root/'source-tags';out.mkdir(exist_ok=True);receipts=[];tags=p.load_tags(out)
+def save(n,x):(root/n).write_text(json.dumps(x,indent=2)+'\n')
+def extract(values,label):
+ global tags
+ values=sorted(set(str(x)for x in values)-{'ffffffff'});values=[v for v in values if int(v,16)not in tags]
+ if not values:return
+ receipt=verify(packages,values);assert not receipt['issues'],receipt['issues'];receipts.append(dict(label=label,requested_tags=values,**receipt));save('source-integrity.json',dict(manifest_sha256=report['manifest_sha256'],rounds=receipts))
+ with(root/(label+'.log')).open('w')as log:
+  subprocess.run([str(extractor/'tag_meta'),str(packages),'-v','d1_ttk','-p','ps3','--extract-dir',str(out),*['0x'+t for t in values]],cwd=extractor,env=dict(os.environ,LD_LIBRARY_PATH=str(extractor)),stdout=log,stderr=log,check=True)
+ tags=p.load_tags(out);print(label,len(values),'tags',len(tags),flush=True)
+extract(['80fe00cd'],'scenario')
+scenario=p.parse_scenario(tags[0x80fe00cd][1]);assert len(scenario['states'])==27
+extract([x['entry_tag']for x in scenario['states']],'scene-entries')
+extract([p.parse_scene_entry(tags[int(x['entry_tag'],16)][1])['resource_list']for x in scenario['states']],'scene-resources')
+objects={t for x in scenario['states']for group in p.parse_resource_list(tags[int(p.parse_scene_entry(tags[int(x['entry_tag'],16)][1])['resource_list'],16)][1])for t in group};extract(objects,'object-tables')
+scenes=[{**state,**p.scene_objects(tags,int(state['entry_tag'],16))}for state in scenario['states']];save('source-contract.json',dict(scenario='80fe00cd',source_scenario_sha256=hashlib.sha256(tags[0x80fe00cd][1]).hexdigest(),scenes=scenes))
+for i in range(8):
+ catalog=p.build_catalog(tags,{int(v,16)for v in objects})
+ if not catalog['missing_tags']:break
+ extract(catalog['missing_tags'],f'catalog-round{i}')
+else:raise ValueError('Catalog source dependencies did not converge')
+catalog['scenario']=dict(tag='80fe00cd',name=scenario['name'],scenes=scenes);save('full-source-catalog.json',catalog)
+for i in range(8):
+ graph=e.export(catalog,tags,max_depth=3);missing={x['tag']for x in graph['unresolved']if x['reason']=='missing_explicit_reference'}
+ if not missing:break
+ extract(missing,f'encounter-round{i}')
+else:raise ValueError('Source explicit dependencies did not converge')
+# Export once after the final extraction; the prior Kell loop needed this extra pass.
+graph=e.export(catalog,tags,max_depth=3);save('encounter-graph-final.json',graph)
+# All-family source graph remains complete. Restrict media preparation to this
+# mission's exact retained private registries, keeping public bindings separate.
+inv=s.read_json(Path('/home/nickgregory/d1-presentation-pass-20261017/presentation_assets/binding-inventory.json.gz'))
+print('inventorytype',type(inv).__name__,flush=True)
+# Binding inventory is a list in the shared producer contract.
+if isinstance(inv,dict):
+ print('inventorykeys',list(inv),flush=True)
+ raise ValueError('Expected shared binding list; inspect rather than guessing a new schema')
+scoped=[x for x in inv if x.get('catalog')=='wolves-gambit'and x.get('key')in ['38ad3280','df991594','f300fb1f']]
+save('binding-inventory-scoped.json',scoped)
+bindings=s.sequence_bindings(scoped,['wolves-gambit']);combined=p.load_tags(Path('/home/nickgregory/d1-presentation-pass-20261017/presentation_assets/complete-v2/tags'));combined.update(tags)
+seq=s.export(combined,{int(x['resource'],16)for x in bindings},bindings,include_text=False);extract(seq['sources'],'sequence-source');combined.update(tags)
+seq=s.export(combined,{int(x['resource'],16)for x in bindings},bindings,include_text=False);save('sequence-graph-scoped.json',seq)
+bundle=a.build_bundle(seq,scoped,['wolves-gambit'],tags=a.tag_index([out]),include_text=False);save('mission-bundle-request-scoped.json',bundle)
+print(json.dumps(dict(objects=len(objects),controllers=len(graph['controllers']),definitions=len(graph['definitions']),unresolved=graph['unresolved'],selected_f5=len(bundle['controllers']))),flush=True)

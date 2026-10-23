@@ -38,11 +38,15 @@ func sunlessCellSwordQuestDefinition() activityDefinition {
 
 func sunlessCellActivityDefinition(node int16, level uint8, swordQuest bool) activityDefinition {
 	spec := sunlessCellVariantSpec(swordQuest)
+	mission := spec.adapter()
+	if !swordQuest {
+		mission = sunlessCellRecoveryAdapter(mission)
+	}
 	return activityDefinition{
 		Kind: "sunless-cell", Catalog: "sunless-cell", WorldCatalog: "dreadnaught_world", Destination: "dreadnaught",
 		RespawnRestriction: sunlessCellRespawnRestrictionPolicy(),
 		MissionLevel:       level, StoryProtocol: true, PrimaryHostsPrivateGlobals: true, PrimaryHostsPrivateAreas: true,
-		Completes: true, Mission: spec.adapter(),
+		Completes: true, Mission: mission,
 		Global: ActivityGlobalDefinition{ActivityIdentifier: "strike_pandora", BubbleCount: 20, DisabledBubbles: []int{7},
 			InitialInsertion: 19 * 8, InitialSpawnHash: EmptyDefinitionHash,
 			PrimaryChecksum: 0xb8780178, WorldChecksum: 0x3608a83b, InitialVariables: missionObjectiveVariables()},
@@ -67,6 +71,7 @@ func sunlessCellVariantSpec(swordQuest bool) authoredStrikeSpec {
 	}
 	if swordQuest {
 		spec.Definition = game.SunlessCellSwordQuestDefinition
+		spec.Initialize = sunlessCellInitializeBase
 		spec.Effects = sunlessCellSwordQuestEffects
 	}
 	for _, route := range []struct {
@@ -105,9 +110,11 @@ func sunlessCellVariantSpec(swordQuest bool) authoredStrikeSpec {
 			}
 		} else if route.id == "crypts" {
 			scene.Bindings = append(scene.Bindings,
+				authoredStrikeBinding{ID: "crypts-entry", Registry: sunlessMission, Name: "pandora_cell_goto_phase.pf_goto_cell._player_trigger", Family: 29},
 				authoredStrikeBinding{ID: "bridge", Registry: sunlessMission, Name: "pandora_cell_intro_phase.pt_bridge01", Family: 29},
 				authoredStrikeBinding{ID: "descended", Registry: sunlessMission, Name: "pandora_cell_boss_phase.pt_descended_into_pit01", Family: 29},
-				authoredStrikeBinding{ID: "darkblade", Registry: sunlessCrypts, Name: "sq_boss__boss", Family: 2, CombatantHash: sunlessBossCombatant})
+				authoredStrikeBinding{ID: "darkblade", Registry: sunlessCrypts, Name: "sq_boss__boss", Family: 2,
+					CombatantHash: sunlessBossCombatant, TrackActorAvailability: !swordQuest})
 			if swordQuest {
 				// C12 uses the resolved initializer+10 identity for these
 				// ordinary squad members, as it does for fixed actors.
@@ -188,6 +195,15 @@ func sunlessCellRune(index int, enabled bool) storySensorCommand {
 }
 
 func sunlessCellInitialize(scene packageSceneDefinition) ([]namedSensorInitialState, []storySensorCommand, error) {
+	annotations, commands, err := sunlessCellInitializeBase(scene)
+	if err != nil {
+		return nil, nil, err
+	}
+	music, err := stoppedMusicInitialCommands(scene, 0x822c64ec, "ms_pandora")
+	return annotations, append(commands, music...), err
+}
+
+func sunlessCellInitializeBase(scene packageSceneDefinition) ([]namedSensorInitialState, []storySensorCommand, error) {
 	annotations, commands, err := authoredStrikeBaseline(scene, authoredStrikeInitialPolicy{
 		Registries: []uint32{strikeCommonRegistry, sunlessMission, sunlessFounts, sunlessAsylum, sunlessCrypts, sunlessFountDoors, sunlessCryptDoors},
 		Lifetime:   sunlessCellLifetime(0), EnableTriggers: true,
@@ -233,6 +249,32 @@ func sunlessCellInitialize(scene packageSceneDefinition) ([]namedSensorInitialSt
 func sunlessCellEffects(command game.Command, state map[string]any) ([]storySensorCommand, error) {
 	if commands, handled, err := ordinaryStrikePresentationCommands("sunless-cell", command.Type+"/"+command.Objective); handled {
 		return commands, err
+	}
+	if command.Type == "encounter.activate" {
+		var musicMask uint32
+		switch command.Objective {
+		case "music/arrival":
+			musicMask = 1 << 0
+		case "music/combat":
+			musicMask = 1 << 2
+		case "music/defense-final":
+			// The final earned cohort is a lower-confidence event inference;
+			// this row's source playlist carries the matched late-defense cut.
+			musicMask = 1 << 4
+		case "music/boss":
+			musicMask = 1 << 7
+		case "music/victory":
+			musicMask = 1 << 9
+		case "music/stop":
+			musicMask = 0
+		default:
+			return sunlessCellPopulation(command.Objective, state)
+		}
+		music, err := primaryMusicCommand(0x822c64ec, "ms_pandora", musicMask)
+		if err != nil {
+			return nil, err
+		}
+		return []storySensorCommand{music}, nil
 	}
 	switch command.Type {
 	case "objective.activate":

@@ -1,0 +1,47 @@
+{
+  "date": "2026-10-23",
+  "corrects": "source-audit.json speech_configs field labeling",
+  "explanation": "Original receipt mislabeled initializer+80/+84 as prerequisite count/pointer. Correct recovered native contract is count+76, pointer+80, modebyte+84. Values at the correct fields are also zero for all three sources, so no-prerequisite/no-playable-bank conclusion is unchanged. Accepted original artifact and handoff pins remain preserved.",
+  "native_contract": "progress_logs/2026-10-22-story-av-pass/eye-of-a-gate-lord/native-f5/contract.json",
+  "corrected_rows": [
+    {
+      "tag": "80cc1f44",
+      "sha256": "883919af2590e20fc79cba9682d6e2dae7405be6875135cb28b0edd0e2aa8574",
+      "initializer_offset": 404,
+      "prerequisite_count_offset": 76,
+      "prerequisite_count": 0,
+      "relative_pointer_offset": 80,
+      "relative_pointer": 0,
+      "mode_byte_offset": 84,
+      "mode": 0,
+      "span_offset": 480,
+      "span_hex": "0000000000000000000000000000000000000000"
+    },
+    {
+      "tag": "80cc1f45",
+      "sha256": "4cadd5dc5b3054d646377540447141216758f7751b82d14604dde77dc67f8c8b",
+      "initializer_offset": 404,
+      "prerequisite_count_offset": 76,
+      "prerequisite_count": 0,
+      "relative_pointer_offset": 80,
+      "relative_pointer": 0,
+      "mode_byte_offset": 84,
+      "mode": 0,
+      "span_offset": 480,
+      "span_hex": "0000000000000000000000000000000000000000"
+    },
+    {
+      "tag": "80cc1f46",
+      "sha256": "fd81189c5479a55972e76be34e6f54d7b302ced29eef3e92520dcf8a94500e5d",
+      "initializer_offset": 404,
+      "prerequisite_count_offset": 76,
+      "prerequisite_count": 0,
+      "relative_pointer_offset": 80,
+      "relative_pointer": 0,
+      "mode_byte_offset": 84,
+      "mode": 0,
+      "span_offset": 480,
+      "span_hex": "0000000000000000000000000000000000000000"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+import pathlib,subprocess,json,hashlib
+from PIL import Image,ImageDraw
+root=pathlib.Path("/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/media/ruling-house")
+ff="/tmp/d1-audio-matching-20261021/python-libs/imageio_ffmpeg/binaries/ffmpeg-linux-x86_64-v7.0.2"
+old=pathlib.Path("/mnt/nas/srv/tmp/d1-story-av-20261022/media/ruling-house")
+items=[]
+for name,video,times in [("normal-cave","W42j2uI9SOY",[x+.5 for x in range(140,185,2)]),("compatible-cave","-fOQU5F2M84",[x+.5 for x in range(175,216,2)]),("normal-exit","W42j2uI9SOY",[x+.5 for x in range(347,370,2)]),("compatible-exit","-fOQU5F2M84",[x+.5 for x in range(373,396,2)]),("normal-music","W42j2uI9SOY",[x+.5 for x in range(516,531,2)])]:
+ folder=root/name;folder.mkdir(exist_ok=True)
+ rows=[]
+ sheet=Image.new("RGB",(1600,248*((len(times)+3)//4)),(20,20,20));draw=ImageDraw.Draw(sheet)
+ for i,t in enumerate(times):
+  out=folder/f"{t:06.1f}.jpg"
+  subprocess.run([ff,"-hide_banner","-loglevel","error","-ss",str(t),"-i",str(old/(video+".mp4")),"-frames:v","1","-vf","scale=400:225","-q:v","3","-y",str(out)],check=True)
+  image=Image.open(out);x=(i%4)*400;y=(i//4)*248;sheet.paste(image,(x,y));draw.text((x+6,y+228),str(t)+"s",fill="white")
+  rows.append({"seconds":t,"path":str(out),"sha256":hashlib.sha256(out.read_bytes()).hexdigest()})
+ contact=root/(name+".jpg");sheet.save(contact,quality=85)
+ items.append({"recording":video,"source":str(old/(video+".mp4")),"source_sha256":hashlib.sha256((old/(video+".mp4")).read_bytes()).hexdigest(),"window":name,"frames":rows,"contact_sheet":str(contact),"contact_sha256":hashlib.sha256(contact.read_bytes()).hexdigest(),"reviewed":False})
+(root/"viewing-manifest.json").write_text(json.dumps({"items":items,"limits":["Sampled image-only review; no audible onset or exact controller/callback attribution.","W42j2uI9SOY explicitly26NORMAL; -fOQU5F2M84 normal-compatible, menu/build/party size unconfirmed. Heroic source excluded. Prior qualification retained."]},indent=2)+"\n")
+print("Extracted",sum(len(x["frames"]) for x in items),"new source frames")

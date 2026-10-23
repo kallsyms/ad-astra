@@ -1,0 +1,452 @@
+{
+  "mission": "guardian",
+  "chunk": 2,
+  "coverage": {
+    "video_read": true,
+    "audio_read": true,
+    "limitations": [
+      "Video is sampled at 1fps, limiting visual event onset and cut precision to 1-second intervals.",
+      "Continuous audio provides higher temporal precision than the 1fps video, though ambient music partially masks subtle mechanical sounds."
+    ]
+  },
+  "events": [
+    {
+      "id": "guardian-02-e01",
+      "start_seconds": 190.0,
+      "end_seconds": 216.0,
+      "time_uncertainty_seconds": 0.5,
+      "in_core": false,
+      "kind": "loading",
+      "description": "Black loading screen is displayed preceding the cinematic cutscene, with an animated loading emblem appearing in the lower-right corner.",
+      "evidence": [
+        "visual"
+      ],
+      "onset_observed": false,
+      "speech_paraphrase": null,
+      "short_quote": null,
+      "apparent_immediate_context": "Active at clip start; an achievement/system notification displays during this screen before the cinematic fades in.",
+      "confidence": "high",
+      "uncertainty": []
+    },
+    {
+      "id": "guardian-02-e02",
+      "start_seconds": 192.0,
+      "end_seconds": 215.0,
+      "time_uncertainty_seconds": 0.5,
+      "in_core": false,
+      "kind": "loading",
+      "description": "Geometric wireframe loading emblem animates in the lower-right corner of the black screen.",
+      "evidence": [
+        "visual"
+      ],
+      "onset_observed": true,
+      "speech_paraphrase": null,
+      "short_quote": null,
+      "apparent_immediate_context": "Appears on the black loading screen and animates continuously until fading out prior to the cinematic.",
+      "confidence": "high",
+      "uncertainty": []
+    },
+    {
+      "id": "guardian-02-e03",
+      "start_seconds": 195.4,
+      "end_seconds": 196.5,
+      "time_uncertainty_seconds": 0.2,
+      "in_core": false,
+      "kind": "sfx",
+      "description": "System notification chime sound effect plays as a banner slides in at the top right of the screen.",
+      "evidence": [
+        "audio"
+      ],
+      "onset_observed": true,
+      "speech_paraphrase": null,
+      "short_quote": null,
+      "apparent_immediate_context": "Synchronous with the appearance of the 'Happy Horn' notification banner during the loading screen.",
+      "confidence": "high",
+      "uncertainty": []
+    },
+    {
+      "id": "guardian-02-e04",
+      "start_seconds": 195.0,
+      "end_seconds": 202.0,
+      "time_uncertainty_seconds": 0.5,
+      "in_core": false,
+      "kind": "menu",
+      "description": "Console notification banner displaying 'Happy Horn' and a green emblem slides in at top right and remains visible until abs 202.0s.",
+      "evidence": [
+        "visual"
+      ],
+      "onset_observed": true,
+      "speech_paraphrase": null,
+      "short_quote": null,
+      "apparent_immediate_context": "Overlays the black loading screen concurrent with the notification chime.",
+      "confidence": "high",
+      "uncertainty": []
+    },
+    {
+      "id": "guardian-02-e05",
+      "start_seconds": 216.0,
+      "end_seconds": 310.0,
+      "time_uncertainty_seconds": 0.5,
+      "in_core": true,
+      "kind": "cinematic",
+      "description": "Letterboxed widescreen cinematic cutscene begins, fading in from black to reveal sunlit clouds over mountains and wasteland.",
+      "evidence": [
+        "visual"
+      ],
+      "onset_observed": true,
+      "speech_paraphrase": null,
+      "short_quote": null,
+      "apparent_immediate_context": "Follows the loading screen; orchestral score and location text appear shortly after.",
+      "confidence": "high",
+      "uncertainty": []
+    },
+    {
+      "id": "guardian-02-e06",
+      "start_seconds": 217.0,
+      "end_seconds": 310.0,
+      "time_uncertainty_seconds": 0.5,
+      "in_core": true,
+      "kind": "music",
+      "description": "Orchestral score begins softly with strings and builds into a dramatic brass and string theme across the landscape shots.",
+      "evidence": [
+        "audio"
+      ],
+      "onset_observed": true,
+      "speech_paraphrase": null,
+      "short_quote": null,
+      "apparent_immediate_context": "Fades in shortly after the cutscene visual fade-in and continues throughout the cinematic.",
+      "confidence": "high",
+      "uncertainty": []
+    },
+    {
+      "id": "guardian-02-e07",
+      "start_seconds": 217.0,
+      "end_seconds": 222.0,
+      "time_uncertainty_seconds": 0.5,
+      "in_core": true,
+      "kind": "cinematic",
+      "description": "On-screen location text displays 'COSMODROME' and 'OLD RUSSIA, EARTH' in the lower-left area before fading out.",
+      "evidence": [
+        "visual"
+      ],
+      "onset_observed": true,
+      "speech_paraphrase": null,
+      "short_quote": null,
+      "apparent_immediate_context": "Appears over the opening sunrise cloudscape as music begins.",
+      "confidence": "high",
+      "uncertainty": []
+    },
+    {
+      "id": "guardian-02-e08",
+      "start_seconds": 229.0,
+      "end_seconds": 251.0,
+      "time_uncertainty_seconds": 1.0,
+      "in_core": true,
+      "kind": "cinematic",
+      "description": "Cinematic camera sweeps down over snowy hills and cliffs, revealing a vast wasteland packed with rusted, abandoned automobiles.",
+      "evidence": [
+        "visual"
+      ],
+      "onset_observed": true,
+      "speech_paraphrase": null,
+      "short_quote": null,
+      "apparent_immediate_context": "Transitions from the sky vista to the vehicle graveyard as the orchestral music swells.",
+      "confidence": "high",
+      "uncertainty": []
+    },
+    {
+      "id": "guardian-02-e09",
+      "start_seconds": 251.0,
+      "end_seconds": 260.0,
+      "time_uncertainty_seconds": 1.0,
+      "in_core": true,
+      "kind": "cinematic",
+      "description": "Cinematic shot tracks low between two broken elevated overpass ramp structures and descends among rusted cars and concrete dividers.",
+      "evidence": [
+        "visual"
+      ],
+      "onset_observed": true,
+      "speech_paraphrase": null,
+      "short_quote": null,
+      "apparent_immediate_context": "Follows the wide landscape pan, moving closer to ground level among rusted vehicle wreckage.",
+      "confidence": "high",
+      "uncertainty": []
+    },
+    {
+      "id": "guardian-02-e10",
+      "start_seconds": 260.0,
+      "end_seconds": 267.0,
+      "time_uncertainty_seconds": 1.0,
+      "in_core": true,
+      "kind": "cinematic",
+      "description": "Ground-level tracking shot glides past lines of abandoned rusted cars and concrete traffic barriers in gridlock formation.",
+      "evidence": [
+        "visual"
+      ],
+      "onset_observed": true,
+      "speech_paraphrase": null,
+      "short_quote": null,
+      "apparent_immediate_context": "Moves through the traffic jam before cutting to an aerial angle.",
+      "confidence": "high",
+      "uncertainty": []
+    },
+    {
+      "id": "guardian-02-e11",
+      "start_seconds": 267.0,
+      "end_seconds": 271.0,
+      "time_uncertainty_seconds": 0.5,
+      "in_core": true,
+      "kind": "cinematic",
+      "description": "Overhead bird's-eye camera shot looks directly downward at rusted cars parked in gridlock on a snow-dusted roadway.",
+      "evidence": [
+        "visual"
+      ],
+      "onset_observed": true,
+      "speech_paraphrase": null,
+      "short_quote": null,
+      "apparent_immediate_context": "Precedes the first visible appearance of the floating drone among the cars.",
+      "confidence": "high",
+      "uncertainty": []
+    },
+    {
+      "id": "guardian-02-e12",
+      "start_seconds": 273.0,
+      "end_seconds": 277.0,
+      "time_uncertainty_seconds": 0.5,
+      "in_core": true,
+      "kind": "cinematic",
+      "description": "A small white geometric robotic drone with a glowing blue core flies into view, navigating between abandoned rusted cars.",
+      "evidence": [
+        "visual",
+        "audio"
+      ],
+      "onset_observed": true,
+      "speech_paraphrase": null,
+      "short_quote": null,
+      "apparent_immediate_context": "Accompanied by faint mechanical hovering sounds as it weaves through the vehicle wreckage.",
+      "confidence": "high",
+      "uncertainty": []
+    },
+    {
+      "id": "guardian-02-e13",
+      "start_seconds": 278.0,
+      "end_seconds": 286.0,
+      "time_uncertainty_seconds": 0.5,
+      "in_core": true,
+      "kind": "cinematic",
+      "description": "The small robotic drone flies into a rusted van through a broken window, moving past vines and a skeletal ribcage on the seat before exiting forward.",
+      "evidence": [
+        "visual",
+        "audio"
+      ],
+      "onset_observed": true,
+      "speech_paraphrase": null,
+      "short_quote": null,
+      "apparent_immediate_context": "Accompanied by rustling sounds and mechanical whirring, leading into a spoken vocal reaction.",
+      "confidence": "high",
+      "uncertainty": []
+    },
+    {
+      "id": "guardian-02-e14",
+      "start_seconds": 281.4,
+      "end_seconds": 282.1,
+      "time_uncertainty_seconds": 0.3,
+      "in_core": true,
+      "kind": "dialogue",
+      "description": "The small robotic drone speaks a brief one-word exclamation after contacting foliage inside the vehicle interior.",
+      "evidence": [
+        "audio"
+      ],
+      "onset_observed": true,
+      "speech_paraphrase": "The drone expresses minor discomfort or surprise upon brushing obstacles.",
+      "short_quote": "Ouch",
+      "apparent_immediate_context": "Spoken while the drone maneuvers through the tangled interior of the rusted van; no subtitles display.",
+      "confidence": "high",
+      "uncertainty": []
+    },
+    {
+      "id": "guardian-02-e15",
+      "start_seconds": 287.0,
+      "end_seconds": 290.0,
+      "time_uncertainty_seconds": 0.5,
+      "in_core": true,
+      "kind": "cinematic",
+      "description": "Camera switches to a scoped optic POV with an oval vignette and glowing blue reticle scanning across the terrain.",
+      "evidence": [
+        "visual",
+        "hud"
+      ],
+      "onset_observed": true,
+      "speech_paraphrase": null,
+      "short_quote": null,
+      "apparent_immediate_context": "Follows the drone's exit from the van; immediately precedes the sighting of alien scouts.",
+      "confidence": "high",
+      "uncertainty": []
+    },
+    {
+      "id": "guardian-02-e16",
+      "start_seconds": 291.0,
+      "end_seconds": 298.0,
+      "time_uncertainty_seconds": 0.5,
+      "in_core": true,
+      "kind": "enemy_appearance",
+      "description": "Three armed humanoid alien figures in crested helmets and cloaks appear perched on rusted car wreckage. The central one holds a rifle, crouches, and rises.",
+      "evidence": [
+        "visual",
+        "audio"
+      ],
+      "onset_observed": true,
+      "speech_paraphrase": null,
+      "short_quote": null,
+      "apparent_immediate_context": "Cuts from the scoped optic view; alien vocalizations and a roar accompany their movements.",
+      "confidence": "high",
+      "uncertainty": []
+    },
+    {
+      "id": "guardian-02-e17",
+      "start_seconds": 293.5,
+      "end_seconds": 299.5,
+      "time_uncertainty_seconds": 0.5,
+      "in_core": true,
+      "kind": "sfx",
+      "description": "Guttural alien vocal clicks, snarls, and a loud harsh roar sound as the alien scouts observe from the wreckage.",
+      "evidence": [
+        "audio"
+      ],
+      "onset_observed": true,
+      "speech_paraphrase": null,
+      "short_quote": null,
+      "apparent_immediate_context": "Synchronous with the movement and posture changes of the perched alien scouts.",
+      "confidence": "high",
+      "uncertainty": []
+    },
+    {
+      "id": "guardian-02-e18",
+      "start_seconds": 299.0,
+      "end_seconds": 305.8,
+      "time_uncertainty_seconds": 0.5,
+      "in_core": true,
+      "kind": "cinematic",
+      "description": "Wide shot reveals a towering industrial wall facility with rusted cars in the foreground as the floating drone approaches across the field.",
+      "evidence": [
+        "visual"
+      ],
+      "onset_observed": true,
+      "speech_paraphrase": null,
+      "short_quote": null,
+      "apparent_immediate_context": "Transitions from the alien scout shot back to following the drone's approach toward camera.",
+      "confidence": "high",
+      "uncertainty": []
+    },
+    {
+      "id": "guardian-02-e19",
+      "start_seconds": 305.8,
+      "end_seconds": 307.2,
+      "time_uncertainty_seconds": 0.3,
+      "in_core": false,
+      "kind": "dialogue",
+      "description": "The small robotic drone speaks in an inquisitive synthesized voice as it draws near to the camera.",
+      "evidence": [
+        "audio"
+      ],
+      "onset_observed": true,
+      "speech_paraphrase": "The drone inquires whether the discovery it made could truly be possible.",
+      "short_quote": "Is it possible?",
+      "apparent_immediate_context": "Spoken as the drone approaches close to the foreground; accompanied by an on-screen subtitle.",
+      "confidence": "high",
+      "uncertainty": []
+    },
+    {
+      "id": "guardian-02-e20",
+      "start_seconds": 306.0,
+      "end_seconds": 309.5,
+      "time_uncertainty_seconds": 0.5,
+      "in_core": false,
+      "kind": "dialogue",
+      "description": "Yellow subtitle text appears in bottom center displaying: 'Is it possible?'.",
+      "evidence": [
+        "visual",
+        "subtitle"
+      ],
+      "onset_observed": true,
+      "speech_paraphrase": null,
+      "short_quote": "Is it possible?",
+      "apparent_immediate_context": "Displays concurrently with the drone's spoken dialogue turn.",
+      "confidence": "high",
+      "uncertainty": []
+    },
+    {
+      "id": "guardian-02-e21",
+      "start_seconds": 307.5,
+      "end_seconds": 310.0,
+      "time_uncertainty_seconds": 0.5,
+      "in_core": false,
+      "kind": "sfx",
+      "description": "The small robotic drone halts in extreme close-up before the camera as its geometric shell plates expand outward with mechanical whirs and a resonant chime.",
+      "evidence": [
+        "visual",
+        "audio"
+      ],
+      "onset_observed": true,
+      "speech_paraphrase": null,
+      "short_quote": null,
+      "apparent_immediate_context": "Occurs immediately following the spoken dialogue line as the clip reaches its conclusion.",
+      "confidence": "high",
+      "uncertainty": []
+    }
+  ],
+  "movement_summary": {
+    "start_visible_location": "Black screen during initial loading phase; upon cutscene fade-in at abs 216s, high-altitude vista of clouds and sun over mountains and an expansive rusted vehicle graveyard.",
+    "segments": [
+      {
+        "start_seconds": 216.0,
+        "end_seconds": 251.0,
+        "description": "Cinematic camera sweeps across sunlit sky and clouds, descending over snowy hills to reveal the vast rusted automobile graveyard.",
+        "evidence_event_ids": [
+          "guardian-02-e05",
+          "guardian-02-e07",
+          "guardian-02-e08"
+        ]
+      },
+      {
+        "start_seconds": 251.0,
+        "end_seconds": 271.0,
+        "description": "Cinematic camera tracks low between broken highway overpasses and over rows of gridlocked rusted vehicles, culminating in a top-down aerial view.",
+        "evidence_event_ids": [
+          "guardian-02-e09",
+          "guardian-02-e10",
+          "guardian-02-e11"
+        ]
+      },
+      {
+        "start_seconds": 271.0,
+        "end_seconds": 298.0,
+        "description": "Camera tracks at ground level following a small floating drone through the graveyard and into a rusted van interior, then transitions to a scoped optic POV and alien scouts on wreckage.",
+        "evidence_event_ids": [
+          "guardian-02-e12",
+          "guardian-02-e13",
+          "guardian-02-e15",
+          "guardian-02-e16"
+        ]
+      },
+      {
+        "start_seconds": 298.0,
+        "end_seconds": 310.0,
+        "description": "Camera cuts to a wide view before a massive industrial wall facility as the floating drone approaches across the wreckage into extreme close-up.",
+        "evidence_event_ids": [
+          "guardian-02-e18",
+          "guardian-02-e21"
+        ]
+      }
+    ],
+    "end_visible_location": "Ground-level view facing a rusted vehicle field before a massive industrial facility wall, with a small robotic drone hovering in extreme close-up.",
+    "continuity_breaks": [
+      "Loading screen from abs 190.0s to 216.0s precedes narrative visual rendering.",
+      "Sequence from abs 216.0s to 310.0s is entirely a non-interactive cinematic cutscene; no player-controlled movement occurs."
+    ]
+  },
+  "unresolved": [
+    "Identity of the entity operating the scoped optic display at abs 287-290s is not definitively shown, though followed immediately by three perched alien scouts.",
+    "Faction and entity names (Ghost, Fallen/Eliksni) are unmentioned in spoken dialogue; only the location 'COSMODROME / OLD RUSSIA, EARTH' and subtitle 'Is it possible?' are explicitly displayed."
+  ]
+}

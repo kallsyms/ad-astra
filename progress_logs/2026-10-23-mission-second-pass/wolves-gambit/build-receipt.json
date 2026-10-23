@@ -1,0 +1,35 @@
+[
+  {
+    "command": [
+      "go",
+      "test",
+      "-json",
+      "./v2/internal/game",
+      "./v2/internal/bap",
+      "-run",
+      "^(TestWolves|TestWolvesGambit)",
+      "-count=1",
+      "-timeout=120s"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 47.077,
+    "log": "focused-tests.jsonl"
+  },
+  {
+    "command": [
+      "go",
+      "build",
+      "-o",
+      "/tmp/d1-mission-second-pass-20261023/wolves-gambit/d1-v2-server",
+      "./v2/cmd/d1-v2-server"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 13.273,
+    "log": "build.log"
+  },
+  {
+    "binary": "/tmp/d1-mission-second-pass-20261023/wolves-gambit/d1-v2-server",
+    "bytes": 162411570,
+    "sha256": "664f4ff5a7cc3a5977708ff4068b71ea019855eb1292e2b587c0a2b3c8e7f488"
+  }
+]

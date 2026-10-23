@@ -1,0 +1,203 @@
+package bap
+
+// Export-only driver. Copy into this package in an isolated exact source tree
+// and run TestExclusionZoneAVExport with go test -json -v. No report-path flags.
+// Driver times are synthetic and never registered to video or packet clocks.
+import (
+	"compress/gzip"
+	"encoding/json"
+	"fmt"
+	"os"
+	"testing"
+	"testing/synctest"
+	"time"
+
+	"github.com/kallsyms/ad-astra/v2/internal/game"
+)
+
+func TestExclusionZoneAVExport(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		file, err := os.Open("testdata/exclusion-zone-av-original.json.gz")
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer file.Close()
+		z, err := gzip.NewReader(file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer z.Close()
+		var source struct{ Segments []retailPresentationSegment }
+		if err = json.NewDecoder(z).Decode(&source); err != nil || len(source.Segments) != 1 {
+			t.Fatal(err)
+		}
+		var all []map[string]any
+		var cases []map[string]any
+		for _, mode := range []string{"source_full_route_contract", "original_post_retry_adapter_inputs"} {
+			options := retailPresentationOptions{Kind: "exclusion-zone", Selection: marsExclusionZoneActivity, Scenes: map[int]int32{1: 144, 2: 208}, OwnerCharacterKey: 0x200000000ef35ec8, OriginUS: source.Segments[0].OriginalInputs[0].TimestampUS}
+			if mode == "original_post_retry_adapter_inputs" {
+				options.SensorEpochs = map[int]byte{1: 1}
+				options.CutoffEvidence = []string{"original connection20 post-retry epoch1 beginning38647; prior vent/control explicit, no native quota or ACK seeded"}
+			}
+			trial := newRetailPresentationTrial(t, options)
+			for _, session := range trial.sessions {
+				session.lifetime = trial.ctx
+			}
+			serial := 0
+			send := func(kind string, data map[string]any) {
+				serial++
+				time.Sleep(time.Second)
+				if data == nil {
+					data = map[string]any{}
+				}
+				snapshot := trial.activity.game.Snapshot().State
+				for key, field := range map[string]string{"scene": "scene", "epoch": "sceneEpoch", "observationEpoch": "observationEpoch"} {
+					if _, ok := data[key]; !ok {
+						data[key] = snapshot[field]
+					}
+				}
+				if _, ok := data["sequence"]; !ok {
+					data["sequence"] = serial
+				}
+				a := trial.activity
+				a.mu.Lock()
+				defer a.mu.Unlock()
+				if err := a.game.Dispatch(trial.ctx, game.Event{ID: fmt.Sprintf("export/%s/%d", mode, serial), Type: kind, Data: data}); err != nil {
+					t.Fatal(err)
+				}
+				snapshot = a.game.Snapshot().State
+				if err := a.game.Drain(trial.ctx, func(command game.Command) error {
+					if command.Type == "activity.complete" || command.Type == "activity.results" || command.Type == "activity.stats" {
+						return nil
+					}
+					return a.policy.Mission.Project(trial.ctx, a, command, snapshot)
+				}); err != nil {
+					t.Fatal(err)
+				}
+			}
+			scene := func(name string, index int32) {
+				s := trial.sessions[1]
+				s.mu.Lock()
+				s.restorationWire().current = &bubbleReference{Index: index, Ordinal: index, Kind: 1}
+				s.selectedCore.PhaseScenes.observeCurrent(*s.restorationWire().current)
+				_, err := s.selectedCore.buildDestinationSensorSnapshot(index, true, true)
+				s.mu.Unlock()
+				if err != nil {
+					t.Fatal(err)
+				}
+				clock := s.restorationWire().sensorClock()
+				admitStrikePresentationSceneForTest(t, s)
+				s.restorationWire().restoreSensorClock(clock)
+				send("strike.scene.ready", map[string]any{"id": name})
+			}
+			send("activity.ready", nil)
+			send("strike.scene.ready", map[string]any{"id": "bunker"})
+			clock := trial.sessions[1].restorationWire().sensorClock()
+			admitStrikePresentationSceneForTest(t, trial.sessions[1])
+			trial.sessions[1].restorationWire().restoreSensorClock(clock)
+			send("strike.trigger", map[string]any{"name": "dunes"})
+			send("strike.interaction", map[string]any{"name": "vent"})
+			send("strike.trigger", map[string]any{"name": "control-approach"})
+			send("strike.trigger", map[string]any{"name": "control-near"})
+			send("strike.interaction", map[string]any{"name": "control"})
+			inputCount := 0
+			if mode == "original_post_retry_adapter_inputs" {
+				for _, input := range source.Segments[0].OriginalInputs {
+					if input.FrameOrder < 38647 || input.FrameOrder > 40189 || (input.Kind != SAKind06 && input.Kind != SAIncident) {
+						continue
+					}
+					trial.AdvanceTo(t, input.TimestampUS)
+					s, request := trial.request(t, 1, input)
+					if request.Kind == SAKind06 {
+						if _, err := s.destinationCoreSensorFeedback(request); err != nil {
+							t.Fatal(err)
+						}
+					}
+					trial.activity.mu.Lock()
+					err := trial.activity.policy.Mission.Input(trial.ctx, trial.activity, s, request)
+					trial.activity.mu.Unlock()
+					if err != nil {
+						t.Fatal(err)
+					}
+					inputCount++
+				}
+			} else {
+				ship := func(name string) {
+					index := 6
+					registry := uint32(0x420903e4)
+					path := 1
+					if name == "sand" {
+						index = 8
+					}
+					if name == "boss" {
+						index = 25
+						registry = 0x20e6676d
+						path = 3
+					}
+					generation := uint32(1)
+					if state, ok := trial.sessions[1].selectedCore.MissionAuthority[StorySensorKey{registry, 2, index}].(ActorSensorState); ok && state.Generation != nil {
+						generation = *state.Generation
+					}
+					for _, ack := range []int{0, 1, 2, 3, 4} {
+						send("exclusion.transport", map[string]any{"name": name, "path": path, "passengers": ack, "generation": generation, "authorityGeneration": generation})
+					}
+				}
+				clear := func(name string, quota []int) {
+					registry := uint32(0x420903e4)
+					if trial.activity.game.Snapshot().State["scene"] == "checkpoint" {
+						registry = 0x20e6676d
+					}
+					key, err := (storySensorCommand{Registry: registry, Name: name, Family: 1}).sensorKey("exclusion-zone")
+					if err != nil {
+						t.Fatal(err)
+					}
+					generation := uint32(1)
+					if state, ok := trial.sessions[1].selectedCore.MissionAuthority[key].(SquadSensorState); ok && state.Generation != nil {
+						generation = *state.Generation
+					}
+					send("strike.squad", map[string]any{"name": name, "generation": generation, "authorityGeneration": generation, "quota": quota, "consumedByTemplate": quota})
+				}
+				ship("base")
+				for _, name := range []string{"sq_base_legionary_a", "sq_base_legionary_b", "sq_base_legionary_c"} {
+					clear(name, []int{1})
+				}
+				clear("sq_base_phalanx", []int{2})
+				send("strike.trigger", map[string]any{"name": "assault-door"})
+				ship("sand")
+				clear("sq_anchor_centurion", []int{1})
+				for _, name := range []string{"sq_sand_legionary_a", "sq_sand_legionary_b", "sq_sand_legionary_c", "sq_backup_legionary_a", "sq_backup_legionary_b"} {
+					clear(name, []int{3})
+				}
+				send("strike.trigger", map[string]any{"name": "checkpoint-music"})
+				scene("checkpoint", 24)
+				for _, name := range []string{"checkpoint-road", "checkpoint-enter", "checkpoint-bunker"} {
+					send("strike.trigger", map[string]any{"name": name})
+				}
+				send("strike.interaction", map[string]any{"name": "console"})
+				ship("boss")
+				generation := uint32(1)
+				if state, ok := trial.sessions[1].selectedCore.MissionAuthority[StorySensorKey{0x20e6676d, 2, 15}].(ActorSensorState); ok && state.Generation != nil {
+					generation = *state.Generation
+				}
+				send("strike.actor", map[string]any{"name": "bracus", "generation": generation, "authorityGeneration": generation, "bodyVitality": 14, "retired": false})
+				send("strike.actor.killed", map[string]any{"name": "bracus", "killed": true, "authorityGeneration": generation, "requiresDeathWitness": true, "allowsRetiredDeathWitness": true})
+				send("strike.actor", map[string]any{"name": "bracus", "generation": generation, "authorityGeneration": generation, "bodyVitality": 0, "retired": true})
+				send("strike.pickup", map[string]any{"name": "key", "trusted": true, "target": uint32(0x0cd4d5f7), "mapBubble": 3, "serial": 31})
+				scene("valley", 208)
+				send("strike.interaction", map[string]any{"name": "monitor"})
+				send("mission.countdown.elapsed", nil)
+			}
+			trial.Refresh(t, 1)
+			for _, row := range trial.Observations() {
+				all = append(all, map[string]any{"controller_key": fmt.Sprintf("%08x:%d:%d", row.Key.Key, row.Key.Variant, row.Key.Index), "marker": row.State.Marker, "arguments": row.State.Arguments, "start_tick": row.State.StartTick, "source_reference": row.State.Source, "driver_seconds": row.At.Seconds(), "case": mode, "refresh": row.Refresh, "runtime_role": row.Role, "source": "registered mission VM/projector + selected writer"})
+			}
+			cases = append(cases, map[string]any{"name": mode, "original_input_count": inputCount, "final_state": trial.activity.game.Snapshot().State, "limits": []string{"Source full-route case uses declared semantic driver inputs; only the bounded second case replays original native C06/C12 inputs.", "Post-retry original native epoch1 is a premise; prior vent/control are explicit. Fresh driver music retains7 rather than original retry4.", "The driver does not model physics, native audio playback, movie/admission/load, or all multiplayer/alternate branches."}})
+		}
+		result := map[string]any{"format_version": 1, "runtime_kind": "registered_mission_vm_projector_selected_writer_offline", "presentation_emissions": all, "cases": cases, "clock": "synthetic driver seconds; not video/retail packet time"}
+		raw, err := json.Marshal(result)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Log("EXCLUSION_AV_RUNTIME " + string(raw))
+	})
+}

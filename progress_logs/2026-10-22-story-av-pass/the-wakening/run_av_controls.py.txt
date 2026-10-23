@@ -1,0 +1,34 @@
+from pathlib import Path
+import json,hashlib,subprocess,os
+S=Path('/tmp/d1-story-av-20261022/the-wakening/source');R=Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/the-wakening/controls');R.mkdir(exist_ok=True)
+js=S/'v2/internal/game/scripts/the_wakening.js';av=S/'v2/internal/bap/the_wakening_av.go'
+original={p:p.read_bytes() for p in (js,av)}
+variants=[
+ ('missing-selection-vo',js,'if (event.name === "selection-near") { travel("selection-near"); return; }','if (event.name === "selection-near") { return; }','^TestWakeningAVRuntimeLedger$'),
+ ('late-selection-vo',js,'if (event.name === "selection-near") { travel("selection-near"); return; }','if (event.name === "selection-near") { return; }','^TestWakeningAVSourceSpeechWaitsForOwnVolume$'),
+ ('unsupported-music8',av,'mask = 4','mask = 8','^TestWakeningAVMusicNativeBranchesRetainAgeAndCompletionSurvivors$'),
+ ('restart-on-resume',av,'theWakeningResumeCommands(commands)','/* removed resume retention */','^TestWakeningAVNativeTempleStagesAndRetainedResume$'),
+ ('lost-waker-refight',js,'ctx.state.recoverActors.wakers = true;','/* removed lost-proof recovery */','^TestWakeningAVNativeFourWakerWholeProofAndRecovery/observation-reset$')]
+results=[]
+try:
+ for name,path,old,new,regex in variants:
+  for p,b in original.items():p.write_bytes(b)
+  text=path.read_text();assert text.count(old)==1,(name,text.count(old))
+  text=text.replace(old,new)
+  if name=='late-selection-vo':text=text.replace('if (advance.stage === "deck") travel("deck-near");','if (advance.stage === "deck") { travel("deck-near"); travel("selection-near"); }')
+  path.write_text(text)
+  cmd=['go','test','./v2/internal/bap','-run',regex,'-count=1','-timeout','120s','-json']
+  env=dict(os.environ,GOMAXPROCS='4',GOCACHE='/home/nickgregory/.cache/go-build',GOTMPDIR='/tmp/d1-story-av-20261022/the-wakening/go-tmp')
+  result=subprocess.run(cmd,cwd=S,env=env,capture_output=True)
+  log=R/(name+'.jsonl');log.write_bytes(result.stdout+result.stderr)
+  row=dict(variant=name,command=cmd,returncode=result.returncode,log=str(log),log_sha256=hashlib.sha256(log.read_bytes()).hexdigest(),mutated_file=str(path.relative_to(S)),mutated_sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+  output=''.join(json.loads(line).get('Output','') for line in result.stdout.splitlines() if line.startswith(b'{'))
+  marker='D1_AUDIO_RUNTIME_JSON='
+  if marker in output:
+   runtime=json.JSONDecoder().raw_decode(output.split(marker,1)[1])[0]
+   (R/(name+'.runtime.json')).write_text(json.dumps(runtime,indent=2)+'\n')
+  row['assertion_output']=[line for line in output.splitlines() if '.go:' in line]
+  results.append(row);print(name,result.returncode,flush=True)
+finally:
+ for p,b in original.items():p.write_bytes(b)
+ (R/'receipt.json').write_text(json.dumps(dict(runs=results,restored={str(p.relative_to(S)):hashlib.sha256(p.read_bytes()).hexdigest() for p in original}),indent=2)+'\n')

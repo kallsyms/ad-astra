@@ -1,0 +1,125 @@
+{
+  "format_version": 1,
+  "activity": "nexus",
+  "ordinary_director_node": 306,
+  "date_utc": "2026-10-22T06:51:44.241434+00:00",
+  "status": "two source-qualified missing narration cues repaired; music scheduling remains explicit gap",
+  "changed_files": {
+    "v2/internal/game/scripts/nexus.js": "d988e86d88e5b169f2d91dea4c78dbad9fe06aadaececc2765e7a8b6eb02828c",
+    "v2/internal/game/nexus_definition.go": "8a23f3edcbe617408ddd4b5cbde60894ed56d7bc974b629786abbc983129e3d0",
+    "v2/internal/bap/nexus.go": "88cca3f8f90e08a784ccfe7a46fad9570ab4101f51b0bc8f9f5aaf67055d5120",
+    "v2/internal/game/nexus_audio_presentation_test.go": "b17f85d25610a3bba2aaae8db3f890f083aa8510c2c736449795f10adf79eed9",
+    "v2/internal/bap/nexus_audio_presentation_test.go": "9c6be406800e828a8ea154a1997f5b9d6272dea9626b9ca14d9a275b7d84fa62"
+  },
+  "shared_integration_proposal": "shared-map-entries.json",
+  "added_cues": [
+    {
+      "cue": "dig-site",
+      "key": "a8608b10:5:9",
+      "reference": "77019973.wav",
+      "support": "19 landmarks in 6 half-second bins vs shuffled 2; first earned scene admission is reconstructed."
+    },
+    {
+      "cue": "overlook",
+      "key": "a8608b10:5:11",
+      "reference": "621546504.wav",
+      "support": "14 landmarks in 5 half-second bins vs shuffled 2; exact authored F29:12 bound through owned enabled incident."
+    }
+  ],
+  "baseline_cues_preserved": [
+    "arrival",
+    "servitors",
+    "upper-open",
+    "boss-open",
+    "complete"
+  ],
+  "reviewed_positive_audio_observations": 12,
+  "source_action_paths_verified": 18,
+  "feedback_before": {
+    "not_scored_identity_unresolved": 369,
+    "missing_compatible_controller_output": 6,
+    "compatible_controller_emitted": 4,
+    "unknown_runtime_coverage": 2
+  },
+  "feedback_after": {
+    "not_scored_identity_unresolved": 369,
+    "missing_compatible_controller_output": 4,
+    "compatible_controller_emitted": 6,
+    "unknown_runtime_coverage": 2
+  },
+  "feedback_scope": "Same trusted playing-controller coverage and same immutable reviewed positives for both trials; no video/runtime clock registration.",
+  "unresolved_music_observations": 4,
+  "unknown_prelaunch_coverage_observations": 2,
+  "remaining_gaps": [
+    "Music01 is positively supported in both recordings, but its exact mission predicate/native eligibility and phase schedule remain unresolved. No music masks or timers were guessed.",
+    "The parameter table gives allowed bits1/2/4/8 and bank paths, not their server event policy. The media reachable through bit4 is heard while Sekrion remains alive, contradicting a completion-only interpretation.",
+    "Controller0 intro, controller5 loading narration and controller10 ascent are outside the Ready-to-Results contract. The existing native loading speech owner was not duplicated.",
+    "Dig Site cue activation uses a disclosed first-earned-scene reconstruction. Its exact retail spatial predicate remains unresolved.",
+    "Synthetic driver time is not registered to video/native clocks; no audible/subtitle/native gameplay acceptance is claimed.",
+    "Secondary gzdev_Cok2g is pre-TTK; older Ghost voice and encounter revisions constrain negative comparisons. Existing arrival/Servitor cues remain despite weak/unmatched fingerprints."
+  ],
+  "production_edits_exclusive": true,
+  "native_trials": 0,
+  "commit_push": false,
+  "checks": {
+    "host": "a3950x",
+    "source_root": "/tmp/d1-strike-audio-repair-20261022-nexus/source",
+    "command": [
+      "go",
+      "test",
+      "./v2/internal/game",
+      "./v2/internal/bap",
+      "-run",
+      "Nexus|OrdinaryStrikePresentationSourceAndColdRegistration",
+      "-count=1",
+      "-v"
+    ],
+    "exit_code": 0,
+    "top_level_passes": 17,
+    "game_passes": 7,
+    "bap_passes": 10,
+    "shared_registration_subtests": 14,
+    "retained_music_restoration": "passed; retained marker, arguments and StartTick survive scene refresh",
+    "permanent_test_export": "compact prefixed t.Log JSON; no environment flag or filesystem write",
+    "final_runtime_equal_to_graded_after": true,
+    "log": "focused-checks.log.gz",
+    "log_sha256": "fd257bb2cb01fec980cea2ebd56136d97fddc3571db42a47838712def08370f6",
+    "diff_check": "passed on exclusive Nexus production/tests and report paths",
+    "fixture_copy_recovery": "Initial broader run failed only because the minimal remote seed lacked the independent traversal source contract. Copied the exact small tracked fixture, then final run passed.",
+    "extra_tracked_fixtures_beyond_go_tree": [
+      {
+        "path": "captures/ps3/analysis/20261016-nexus-traversal/source-contract.json",
+        "bytes": 117103,
+        "sha256": "db667b35e95f55813cddfcf142d03e423789e36931b53e4524beca975e0e4dec"
+      }
+    ],
+    "shared_integration_snapshot": "Parent integrated Nexus entries:55 total source rows. Later strike integrations are outside this focused remote snapshot; parent runs final combined checks.",
+    "exclusive_source_copy_hashes_verified": true
+  },
+  "evidence_hashes": {
+    "bank-review.json": "b293f1703e6c768a21a6fb3ce24332c06a044a68ac11045772d381c50eff8921",
+    "audio-ledger.json.gz": "4ec11529ee1d76e71b11de3e178d0f8596e579b63bb90f0aea9d6f94ebb106e2",
+    "feedback-after.json.gz": "21b9649419de29b265d8aff33cdf4f7a9b45cda505826a4bdcfdaed52266bb52",
+    "feedback-before.json.gz": "d0f1d22f53bcbf42fcd1033ba20b59c9b617dbe4bcee7903e1246f2f5a81cce0",
+    "trusted-playing-controller-coverage.json": "5301ff5e9cc9965fcbceae7b2069cc67fcefaf649f5cf1a280901da0ae272351",
+    "reviews.json": "85354cdef514ebeeb0ed98637fe1008b9acf2091be6c42c7a95219550266a0ce",
+    "event-path-review.json": "bfc671a559875836e1d9daa3504cca51559acff8ae2df3303fe361377008ed88",
+    "coverage-audit.json": "5549c569067b068af298c7ae36b3bac0e4e9949753d5f325dacd057495c99d48",
+    "runtime-before.json": "3b3c039f6f68991ae3b7fd2948715c4e0846d269fcb1153d7c446f372608a9a4",
+    "focused-checks.log.gz": "fd257bb2cb01fec980cea2ebd56136d97fddc3571db42a47838712def08370f6",
+    "trusted-controller-coverage.json": "ae5a3ce636a74b7bbb6bbcaa9aaef7c26195b6b5679b2d0fdaa30fc3e1756a31",
+    "source-bundle.json.gz": "8be3303b64d68d67f62f00c0e6d78001690667bca524d85445c551b66c89e334",
+    "feedback-before-playing.json.gz": "b7f3aa3f14b871dc2f2f5cde8c287ab261988d32b4712931bfce2b5beaeeb5af",
+    "hypotheses.json": "c7376b74113490808d39f8d13340b70e4c2bdfd83583aebe12a32b01f881867e",
+    "music-context-review.json": "2281b3a8a3d97a7d8f79e20a0e2f043a65d144d947e22429f06bcc74695e2cb1",
+    "feedback-after-playing.json.gz": "8f4018e1399460dd5d748ea8a73bba56dbb59b5a1f189321adbf60fd1969e666",
+    "shared-map-entries.json": "30a14315e203f668cb67b9870f93cdcda8a7a742de9f46a99e9f31aea32499c3",
+    "runtime-after.json": "0f5eaa32a769fcc6bc9fdd3389b9fcda3471c4d017ae87d78ed1dfce02e15596"
+  },
+  "shared_files_used": {
+    "v2/internal/bap/strike_presentation.go": "d49317ec2ee83254c41011dc50137fa6818fb27e01dc90f9312106155077a407",
+    "v2/internal/bap/strike_presentation_test.go": "ccaed319034afadb6513ada5a96b0476f282d1dded996da3f833825059f19448",
+    "v2/internal/bap/testdata/strike-presentation-source.json": "598fd5a93b2a6cb49526f57311d7f749b8a82cb899ae1072a92609127ac01418"
+  },
+  "source_bundle_freeze": "Alias-normalized asset freeze; primary/secondary source identities and unchanged reviews retained."
+}

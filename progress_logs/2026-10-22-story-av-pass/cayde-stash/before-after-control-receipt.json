@@ -1,0 +1,138 @@
+{
+  "format_version": 1,
+  "driver_sha256": "12427a8fadbcde3096dc064bc6a49d410e12eb73a3008682bf4a85e0d817d684",
+  "candidate_script_sha256": "20eb5025d3b64803e1972d9bbe6bdf2e2559f8b199e206bbe6e834028d39c266",
+  "ledger_sha256": "bb3da1db3428b11b45d16055a12bbecbb0548ac59051b4c4e816c87ff63a49ba",
+  "controls": {
+    "removal": {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestCaydeStashAVRuntimeDriver$",
+        "-count=1",
+        "-v"
+      ],
+      "exit_code": 0,
+      "log_sha256": "a1508ff31fdf1fa88414055c4a2f70a4af8cad880eb9cc7c712f08a82282fd96"
+    },
+    "misordering": {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/game",
+        "-run",
+        "^TestCaydeStashAVClimbWavesWaitForTheirOwnSourceInputs$",
+        "-count=1",
+        "-v"
+      ],
+      "exit_code": 1,
+      "log_sha256": "3445b0dd6e7bc5de8def035e2dcac7ed8df0aa521102f34be18257a9bcbc11bb"
+    }
+  },
+  "feedback": {
+    "before": {
+      "observation_counts": {
+        "not_scored_identity_unresolved": 483,
+        "missing_compatible_controller_output": 37,
+        "compatible_controller_emitted": 10
+      },
+      "unique_controller_keys_by_status": {
+        "missing_compatible_controller_output": [
+          "1142d37d:5:0",
+          "1142d37d:5:1",
+          "1142d37d:5:10",
+          "1142d37d:5:17",
+          "1142d37d:5:19",
+          "1142d37d:5:2",
+          "1142d37d:5:20",
+          "1142d37d:5:22",
+          "1142d37d:5:24",
+          "1142d37d:5:26",
+          "1142d37d:5:27",
+          "1142d37d:5:28",
+          "1142d37d:5:4",
+          "1142d37d:5:5",
+          "1142d37d:5:7",
+          "1142d37d:5:9"
+        ],
+        "compatible_controller_emitted": [
+          "1142d37d:5:23",
+          "1142d37d:5:25",
+          "1142d37d:5:8"
+        ]
+      }
+    },
+    "after": {
+      "observation_counts": {
+        "not_scored_identity_unresolved": 483,
+        "missing_compatible_controller_output": 19,
+        "compatible_controller_emitted": 28
+      },
+      "unique_controller_keys_by_status": {
+        "missing_compatible_controller_output": [
+          "1142d37d:5:0",
+          "1142d37d:5:10",
+          "1142d37d:5:19",
+          "1142d37d:5:20",
+          "1142d37d:5:24",
+          "1142d37d:5:26",
+          "1142d37d:5:28",
+          "1142d37d:5:4"
+        ],
+        "compatible_controller_emitted": [
+          "1142d37d:5:1",
+          "1142d37d:5:17",
+          "1142d37d:5:2",
+          "1142d37d:5:22",
+          "1142d37d:5:23",
+          "1142d37d:5:25",
+          "1142d37d:5:27",
+          "1142d37d:5:5",
+          "1142d37d:5:7",
+          "1142d37d:5:8",
+          "1142d37d:5:9"
+        ]
+      }
+    },
+    "removal-control": {
+      "observation_counts": {
+        "not_scored_identity_unresolved": 483,
+        "missing_compatible_controller_output": 37,
+        "compatible_controller_emitted": 10
+      },
+      "unique_controller_keys_by_status": {
+        "missing_compatible_controller_output": [
+          "1142d37d:5:0",
+          "1142d37d:5:1",
+          "1142d37d:5:10",
+          "1142d37d:5:17",
+          "1142d37d:5:19",
+          "1142d37d:5:2",
+          "1142d37d:5:20",
+          "1142d37d:5:22",
+          "1142d37d:5:24",
+          "1142d37d:5:26",
+          "1142d37d:5:27",
+          "1142d37d:5:28",
+          "1142d37d:5:4",
+          "1142d37d:5:5",
+          "1142d37d:5:7",
+          "1142d37d:5:9"
+        ],
+        "compatible_controller_emitted": [
+          "1142d37d:5:23",
+          "1142d37d:5:25",
+          "1142d37d:5:8"
+        ]
+      }
+    }
+  },
+  "limits": [
+    "Contract step clock is not registered to either source recording.",
+    "F11 is ungraded by this F5 evaluator; selected-writer and raw branch tests prove only emitted intent.",
+    "The misordering mutant must fail the independent event/phase invariant.",
+    "Removal control executes the unchanged registered driver with only the nine owned new VO calls removed."
+  ]
+}

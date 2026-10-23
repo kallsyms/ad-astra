@@ -1,0 +1,31 @@
+{
+  "source_fixture": "v2/internal/bap/testdata/retail-presentation/initial-brackets.json",
+  "source_fixture_sha256": "d5022bfa86f2e91d27a9201d4ca21dd714d0898f4cad7d4cabf6b62979bfa809",
+  "source_capture_derivatives": [
+    {
+      "path": "derived:20260616-161919/corrected-decrypted_bap.jsonl",
+      "sha256": "d8ff4d7888642f675fd584f00b84466b79f19a09c005d33aac06bf3b90bd7a18",
+      "classification": "retail_hardware_proxy",
+      "original_pcap_path": "captures/ps3/traffic/20260616-161919/traffic.pcap",
+      "original_pcap_sha256": "af2d3ff7d2a8e270e32fc8806651f2c8b3e8d2ddadaee3a9fc954a24318f9ba3",
+      "derivation": "tools/ps3_decrypt_capture.py --skip-demonware; captured session material remains outside fixture"
+    }
+  ],
+  "independent_original_selection": {
+    "id": "s0:c0:f1885:selection",
+    "source_index": 0,
+    "source_line": 304,
+    "frame_order": 1885,
+    "frame_index": 134,
+    "conn_index": 0,
+    "timestamp_us": 1781652557233075,
+    "direction": "client_to_server",
+    "opcode": 42,
+    "type": "original_activity_selection",
+    "activity_hash": "b9fccac3",
+    "activity_type_hash": "648999f4",
+    "selection_hex": "08c395f3cf0b10f4b3a6a406",
+    "payload_sha256": "364c4db9c484ba35d110da3ad3f2d0e0d823de6c3b07398a9f0ccf2612faa653"
+  },
+  "qualification": "Original activityb9fccac3/type648999f4 maps to ordinary Restoration163 in the installed activity definition. This selection comes from the separately corrected capture derivative, not a newly decoded row in restoration-network-ack.json. Both derivatives retain the same original pcap pin. No payload or anchor in the network test is rewritten."
+}

@@ -1,0 +1,149 @@
+openjdk version "21.0.3" 2024-04-16 LTS
+OpenJDK Runtime Environment Corretto-21.0.3.9.1 (build 21.0.3+9-LTS)
+OpenJDK 64-Bit Server VM Corretto-21.0.3.9.1 (build 21.0.3+9-LTS, mixed mode)
+Module manifest file error on line 2 of file: /Users/nickgregory/Library/ghidra/ghidra_12.0.4_PUBLIC/Extensions/GhidraMCP/Module.manifest
+	-> Invalid line encountered: GHIDRA_MODULE_NAME=GhidraMCP
+Module manifest file error on line 3 of file: /Users/nickgregory/Library/ghidra/ghidra_12.0.4_PUBLIC/Extensions/GhidraMCP/Module.manifest
+	-> Invalid line encountered: GHIDRA_MODULE_DESC=An HTTP server plugin for Ghidra
+Module manifest file error on line 2 of file: /Users/nickgregory/Library/ghidra/ghidra_12.0.4_PUBLIC/Extensions/GhidraMCP/Module.manifest
+	-> Invalid line encountered: GHIDRA_MODULE_NAME=GhidraMCP
+Module manifest file error on line 3 of file: /Users/nickgregory/Library/ghidra/ghidra_12.0.4_PUBLIC/Extensions/GhidraMCP/Module.manifest
+	-> Invalid line encountered: GHIDRA_MODULE_DESC=An HTTP server plugin for Ghidra
+INFO  Using log config file: jar:file:/opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Framework/Generic/lib/Generic.jar!/generic.log4j.xml (LoggingInitialization)  
+INFO  Using log file: /dev/null (LoggingInitialization)  
+INFO  Loading user preferences: /Users/nickgregory/Library/ghidra/ghidra_12.0.4_PUBLIC/preferences (Preferences)  
+INFO  Searching for classes... (ClassSearcher)  
+INFO  Class search complete (730 ms) (ClassSearcher)  
+INFO  Initializing SSL Context (DefaultSSLContextInitializer)  
+INFO  Initializing Random Number Generator... (SecureRandomFactory)  
+INFO  Random Number Generator initialization complete: NativePRNGNonBlocking (SecureRandomFactory)  
+INFO  Trust manager disabled, cacerts have not been set (DefaultTrustManagerFactory)  
+INFO  Headless startup complete (1279 ms) (AnalyzeHeadless)  
+INFO  Class searcher loaded 59 extension points (18 false positives) (ClassSearcher)  
+INFO  HEADLESS Script Paths:
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/Base/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/SystemEmulation/ghidra_scripts
+    /Users/nickgregory/Library/ghidra/ghidra_12.0.4_PUBLIC/Extensions/Ps3GhidraScripts/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/FileFormats/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/WildcardAssembler/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/BSim/ghidra_scripts
+    /Users/nickgregory/dev/d1/tools
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Processors/8051/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/BytePatterns/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Processors/Atmel/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Debug/Debugger-rmi-trace/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/Jython/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Processors/DATA/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/FunctionID/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/PyGhidra/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/MicrosoftCodeAnalyzer/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/SwiftDemangler/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/PDB/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Processors/JVM/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/Decompiler/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/GnuDemangler/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/VersionTracking/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/DecompilerDependent/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Processors/PIC/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Debug/Debugger/ghidra_scripts (HeadlessAnalyzer)  
+INFO  HEADLESS: execution starts (HeadlessAnalyzer)  
+INFO  Opening existing project: /Users/nickgregory/dev/d1/./destiny (HeadlessAnalyzer)  
+INFO  Opening project: /Users/nickgregory/dev/d1/./destiny (HeadlessProject)  
+INFO  REPORT: Processing read-only project file: /EBOOT.1.24.elf (HeadlessAnalyzer)  
+INFO  REPORT: Execute script: GhidraDecompileRanges.java '0x00c14f4c' '0x00c15080' '0x00c15080' '0x00c15198' '0x00c15198' '0x00c152ac'  (HeadlessAnalyzer)  
+INFO  SCRIPT: /Users/nickgregory/dev/d1/tools/GhidraDecompileRanges.java (HeadlessAnalyzer)  
+INFO  GhidraDecompileRanges.java> program=EBOOT.1.24.elf sha256=c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8 (GhidraScript)  
+INFO  GhidraDecompileRanges.java> Temporary analysis normalization; discard project changes. (GhidraScript)  
+INFO  GhidraDecompileRanges.java> normalize 00c14f50 old=48183ad5 target=00d98a24 (GhidraScript)  
+INFO  GhidraDecompileRanges.java> FUNCTION 00c14f4c END 00c15080 (GhidraScript)  
+INFO  GhidraDecompileRanges.java> 
+void inspect_00c14f4c(int param_1)
+
+{
+  FUN_00155f94();
+  *(undefined1 *)(param_1 + 8) = 0xff;
+  return;
+}
+
+ (GhidraScript)  
+INFO  GhidraDecompileRanges.java> normalize 00c15084 old=48183999 target=00d98a1c (GhidraScript)  
+INFO  GhidraDecompileRanges.java> FUNCTION 00c15080 END 00c15198 (GhidraScript)  
+INFO  GhidraDecompileRanges.java> 
+int inspect_00c15080(int *param_1)
+
+{
+  char *pcVar1;
+  int iVar2;
+  int iVar3;
+  double dVar4;
+  
+  pcVar1 = (char *)param_1[2];
+  iVar2 = *(int *)(pcVar1 + 0xc);
+  if (*pcVar1 != '\0') {
+    iVar2 = (*(code *)**(undefined4 **)*param_1)(param_1);
+    dVar4 = (double)FUN_00996d74((double)((float)(longlong)(iVar2 - *(int *)(pcVar1 + 0x14)) *
+                                         *(float *)(pcVar1 + 0x18)));
+    iVar2 = *(int *)(pcVar1 + 4);
+    if (*(int *)(pcVar1 + 4) < *(int *)(pcVar1 + 0xc) + (int)dVar4) {
+      iVar2 = *(int *)(pcVar1 + 0xc) + (int)dVar4;
+    }
+    if (*(int *)(pcVar1 + 8) < iVar2) {
+      iVar2 = *(int *)(pcVar1 + 8);
+    }
+  }
+  iVar3 = (*(code *)**(undefined4 **)(*param_1 + 4))(param_1);
+  return (int)((float)(longlong)iVar2 * (DAT_0023b0a0 / (float)(longlong)iVar3));
+}
+
+ (GhidraScript)  
+INFO  GhidraDecompileRanges.java> normalize 00c1519c old=48183881 target=00d98a1c (GhidraScript)  
+INFO  GhidraDecompileRanges.java> FUNCTION 00c15198 END 00c152ac (GhidraScript)  
+INFO  GhidraDecompileRanges.java> 
+int inspect_00c15198(int *param_1)
+
+{
+  char *pcVar1;
+  int iVar2;
+  int iVar3;
+  int iVar4;
+  double dVar5;
+  
+  pcVar1 = (char *)param_1[2];
+  iVar4 = *(int *)(pcVar1 + 0x10);
+  if (*pcVar1 != '\0') {
+    iVar2 = (*(code *)**(undefined4 **)*param_1)(param_1);
+    dVar5 = (double)FUN_00996d74((double)((float)(longlong)(iVar2 - *(int *)(pcVar1 + 0x14)) *
+                                         *(float *)(pcVar1 + 0x18)));
+    iVar3 = *(int *)(pcVar1 + 0xc) + (int)dVar5;
+    iVar2 = *(int *)(pcVar1 + 4);
+    if (*(int *)(pcVar1 + 4) < iVar3) {
+      iVar2 = iVar3;
+    }
+    if (*(int *)(pcVar1 + 8) < iVar2) {
+      iVar2 = *(int *)(pcVar1 + 8);
+    }
+    iVar4 = iVar4 - (iVar2 - *(int *)(pcVar1 + 0xc));
+  }
+  iVar2 = (*(code *)**(undefined4 **)(*param_1 + 4))(param_1);
+  return (int)((float)(longlong)iVar4 * (DAT_0023b0a0 / (float)(longlong)iVar2));
+}
+
+ (GhidraScript)  
+INFO  REPORT: Execute script: GhidraFindRefs.java '0x011f7060' '0x0114b238'  (HeadlessAnalyzer)  
+INFO  SCRIPT: /Users/nickgregory/dev/d1/tools/GhidraFindRefs.java (HeadlessAnalyzer)  
+INFO  GhidraFindRefs.java> target 011f7060 (GhidraScript)  
+INFO  GhidraFindRefs.java> refs_to 011f7060 (GhidraScript)  
+INFO  GhidraFindRefs.java> refs_to_count_shown 0 (GhidraScript)  
+INFO  GhidraFindRefs.java> be32_hits 011f7060 pattern=011f7060 (GhidraScript)  
+INFO  GhidraFindRefs.java> be32_hits_count_shown 0 (GhidraScript)  
+INFO  GhidraFindRefs.java> target 0114b238 (GhidraScript)  
+INFO  GhidraFindRefs.java> refs_to 0114b238 (GhidraScript)  
+INFO  GhidraFindRefs.java> refs_to_count_shown 0 (GhidraScript)  
+INFO  GhidraFindRefs.java> be32_hits 0114b238 pattern=0114b238 (GhidraScript)  
+INFO  GhidraFindRefs.java> be32_hits_count_shown 0 (GhidraScript)  
+INFO  REPORT: Execute script: GhidraTraceOpdVtables.java '0x00c14f4c' '0x00c15080' '0x00c15198'  (HeadlessAnalyzer)  
+INFO  SCRIPT: /Users/nickgregory/dev/d1/tools/GhidraTraceOpdVtables.java (HeadlessAnalyzer)  
+INFO  GhidraTraceOpdVtables.java> code 00c14f4c func=inspect_00c14f4c @ 00c14f4c (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java> code 00c15080 func=inspect_00c15080 @ 00c15080 (GhidraScript)  
+INFO  GhidraTraceOpdVtables.java> code 00c15198 func=inspect_00c15198 @ 00c15198 (GhidraScript)  
+INFO  REPORT: Discarding changes to the following read-only file: /EBOOT.1.24.elf (HeadlessAnalyzer)  

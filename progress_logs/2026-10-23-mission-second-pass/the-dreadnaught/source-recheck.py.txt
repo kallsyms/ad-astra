@@ -1,0 +1,69 @@
+import gzip
+import hashlib
+import json
+from pathlib import Path
+import struct
+
+old = Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/the-dreadnaught')
+out = Path('/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/assets/the-dreadnaught')
+graph_path = Path('/home/nickgregory/d1-touchdown-static-20261011-dread/encounter.json')
+raw_root = Path('/home/nickgregory/d1-population-rollout-shared-20261017/verified-source')
+sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+graph = json.loads(graph_path.read_text())
+inventory = json.load(gzip.open(old/'group-inventory-final.json.gz','rt'))
+assert sha(graph_path) == inventory['source_graph_sha256']
+verified = {}
+
+def verify(tag):
+    raw = next(raw_root.glob(tag+'_*'))
+    expected = graph['definitions'][tag]['sha256']
+    assert sha(raw) == expected
+    verified[tag] = dict(path=str(raw),sha256=expected)
+    return raw
+
+regional = []
+for c in graph['controllers']:
+    if c['key'] != '9e7d3c02' or c['variant'] not in (1,2) or not 6 <= c['index'] <= 32:
+        continue
+    verify(c['config_tag'])
+    row = dict(c)
+    prior = next(r for r in inventory['controllers'] if (r['registry'],r['family'],r['index']) == (c['key'],c['variant'],c['index']))
+    row['prior_disposition'] = prior['disposition']
+    row['squad_definitions'] = [dict(tag=d['tag'],sha256=d['sha256'],members=d['members'],
+        placement_templates=sorted({p['placement']['template'] for q in d.get('candidate_placements',[]) for tier in q.get('tiers',[]) for p in tier})) for d in prior.get('squad_definitions',[])]
+    for d in prior.get('squad_definitions',[]): verify(d['tag'])
+    regional.append(row)
+crates = []
+for c in graph['controllers']:
+    if c['key'] == '368a1501' and c['variant'] == 4 and c['index'] in (49,50,51) or c['key'] == '0c6ea3a4' and c['variant'] == 4 and c['index'] == 1:
+        verify(c['config_tag']); crates.append(c)
+bundle = json.load(gzip.open(old/'reviewed-source-audio.json.gz','rt'))
+voices = []
+for c in bundle['controllers']:
+    if c['registry'] != '5476e5b1' or c['index'] not in (22,25): continue
+    source = c['source_definitions'][0]
+    raw = verify(source['config_tag']); blob=raw.read_bytes(); base=source['descriptor_offset']
+    word = lambda o: struct.unpack_from('>I',blob,o)[0]
+    n=word(base+0x4c)
+    header=base+0x50+struct.unpack_from('>i',blob,base+0x50)[0]
+    rows=[]
+    for i in range(n):
+        assert word(header-4)==0x80800184 and word(header+4)==0x808004b1
+        offset=header+16+8*i; packed=word(offset+4)
+        rows.append(dict(key=f'{word(offset):08x}:{packed>>24}:{packed&0xffff}',offset=offset,raw_hex=blob[offset:offset+8].hex()))
+    voices.append(dict(controller=c['key'],name=c['name'],source=source,prerequisite_rows=rows,
+        descriptor_header_hex=blob[base:base+0x58].hex(),
+        action_windows=[dict(kind=kind,delay=e['delay_seconds'],duration=e['duration_seconds']) for co in c['components'] for kind in ('triggers','one_shots') for e in co.get('events',{}).get(kind,[])]))
+verify('8127111d')
+result=dict(evidence_id='DN2-SOURCE-RECHECK',source_graph=dict(path=str(graph_path),sha256=sha(graph_path),controllers=len(graph['controllers']),definitions=len(graph['definitions'])),
+    prior_complete_f1_f2_counts=inventory['counts'],regional_hall_candidates=regional,crate_and_ship_candidates=crates,
+    selected_voice_controllers=voices,raw_verified_payloads=verified,
+    retained_music_config=dict(tag='8127111d',sha256=verified['8127111d']['sha256'],declared_choices_mask=1023,native_active_state_classification_mask=1007,bit16_eligible=True),
+    decisions=dict(ammo='Three source heavy F4 caches exist, but current mission bindings/projections do not allocate them or expose a qualified ship/crate availability callback. Visible crate before advice does not establish spawn or first getter. Immediate beacon/tank co-dispatch can overlap the native beacon sequence; no arbitrary timer added.',
+        wizards='Ordinary and major fixed F2 anchor candidates exist in every core region, with separate finite minion2/3 and summon1/2 cohorts. Reversed final-core recordings show two Wizards around the remaining core, but do not identify source fixed actor identity, activation condition, ordinary/major pairing or summon ownership. No extra positive demand added.'),
+    limits=['Existing installed payload and prior compressed-block qualification reused; no extraction or new native RE session.',
+        'Controller presence, template tiers and placement candidates are not observed ordinary quotas or phase activation proof.',
+        'No source template is assigned a combatant display name solely from its numeric tag.',
+        'F11 active State classification1007 does not remove choice16 from eligibility; all existing stage masks remain unchanged.'])
+(out/'source-recheck.json').write_text(json.dumps(result,indent=2)+'\n')
+print('raw verified',len(verified),'regional graph entries',len(regional),'crate/ship candidates',len(crates),'voice controllers',len(voices))

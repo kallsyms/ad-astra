@@ -64,7 +64,6 @@ func (trial *strangerTrial) reachDefense() {
 	trial.send("strike.interaction", map[string]any{"name": "sensor_1"})
 	trial.send("strike.interaction", map[string]any{"name": "sensor_2"})
 	trial.send("strike.scene.ready", map[string]any{"id": "academy"})
-	trial.clear("sq_center01", "sq_mid_goblins")
 	trial.send("strike.interaction", map[string]any{"name": "conflux"})
 	trial.phase("defense")
 }
@@ -85,11 +84,12 @@ func TestAStrangersCallRequiresBothConsolesThreeWavesAndRetiredOutro(t *testing.
 	trial.phase("sensor_2")
 	trial.send("strike.interaction", map[string]any{"name": "sensor_2"})
 	trial.send("strike.scene.ready", map[string]any{"id": "academy"})
-	trial.phase("entry_clear")
-	trial.send("strike.interaction", map[string]any{"name": "conflux"})
-	trial.phase("entry_clear")
-	trial.clear("sq_center01", "sq_mid_goblins")
 	trial.phase("conflux")
+	for _, command := range trial.run.Snapshot().Pending {
+		if command.Type == "encounter.activate" && (command.Objective == "entry_clear" || command.Objective == "wave_1") {
+			t.Fatal("empty Academy demanded Vex before the actual scan", command)
+		}
+	}
 	trial.send("strike.interaction", map[string]any{"name": "conflux"})
 	trial.clear("sq_def_anchor01")
 	if trial.run.Snapshot().State["wave"] != float64(1) {

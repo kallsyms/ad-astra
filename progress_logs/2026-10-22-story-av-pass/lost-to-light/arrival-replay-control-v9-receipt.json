@@ -1,0 +1,16 @@
+{
+  "command": [
+    "go",
+    "test",
+    "./v2/internal/game",
+    "-run",
+    "^TestLostToLightAVJournalRequiresFirstFreshAdmission$",
+    "-count=1",
+    "-v"
+  ],
+  "exit_code": 1,
+  "expected_failure": true,
+  "mutated_predicate": "Removed first-fresh ownership, recreating historical/middle-entry return intro",
+  "restored_source_exact": true,
+  "log_sha256": "530ca075cbc7f2bb52953278088825b8e29c1a7399befccbd08f61abb6718525"
+}

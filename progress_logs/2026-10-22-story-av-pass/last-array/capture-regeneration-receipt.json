@@ -1,0 +1,25 @@
+{
+  "command": "python3 tools/ps3_decrypt_capture.py --pcap <ownedNAS>/capture-source/traffic.pcap --https-log <ownedNAS>/capture-source/https_flows.jsonl --out-dir <ownedNAS>/capture-source/corrected --skip-demonware",
+  "files": [
+    {
+      "path": "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/last-array/capture-source/traffic.pcap",
+      "bytes": 19643995,
+      "sha256": "a781c33a5e7dc15e4a6b43381db849342ca8c33031f0780cc30cb0b25da16e7e"
+    },
+    {
+      "path": "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/last-array/capture-source/corrected/decrypted_bap.jsonl",
+      "bytes": 32244878,
+      "sha256": "b765d8e7d40af5b03039808da617b5117d952712ee64072533152b86b7727b4b"
+    },
+    {
+      "path": "/tmp/d1-story-av-20261022/last-array/source/tools/ps3_decrypt_capture.py",
+      "bytes": 37526,
+      "sha256": "92c2c6a599ab18556ce74a566aaf80c6df488863af57b7aa396bfbaceba778be"
+    }
+  ],
+  "expected_derivative_sha256": "b765d8e7d40af5b03039808da617b5117d952712ee64072533152b86b7727b4b",
+  "matches_original_inventory": true,
+  "limits": [
+    "Full decrypted session and key-bearing input stay ignored on NAS; no session materials copied to durable report."
+  ]
+}

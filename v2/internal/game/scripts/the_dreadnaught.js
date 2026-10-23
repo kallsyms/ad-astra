@@ -3,6 +3,33 @@
     var cores = ["breech", "passage", "wall"];
     function objective(id) { ctx.emit("objective.activate", {id:id}); }
     function effect(id) { ctx.emit("encounter.activate", {id:id}); }
+    function music(stage) {
+        ctx.state.musicStage = stage;
+        effect("music/" + stage);
+    }
+    function coreCount() {
+        return cores.filter(function(name) { return ctx.state.coreDead[name] === true; }).length;
+    }
+    function wave(id) {
+        var waves = ctx.state.populationWaves || (ctx.state.populationWaves = {});
+        if (waves[id]) return;
+        waves[id] = true;
+        effect("wave/" + id);
+    }
+    function restoreMusic() {
+        if (ctx.state.completed) music("stopped");
+        else if (ctx.state.scene === "hull" && ctx.state.phase === "outro")
+            music(ctx.state.musicStage === "ending" ? "ending" : "stopped");
+        else if (ctx.state.scene === "hull" && ctx.state.phase === "tank")
+            music(ctx.state.tankSeen === true ? "tank" : "beacon");
+        else if ((ctx.state.scene === "cores" || ctx.state.scene === "hull") && allCoresDead())
+            music(ctx.state.musicStage === "core-exit" ? "core-exit" : "hull-travel");
+        else if (ctx.state.scene === "cores" && ctx.state.phase === "cores")
+            music(coreCount() === 2 ? "core-2" : coreCount() === 1 ? "core-1" : "infiltrate");
+        else if (ctx.state.scene === "landing" && ctx.state.phase === "infiltrate")
+            music(ctx.state.musicStage === "arrival" ? "arrival" : "infiltrate");
+        else music("stopped");
+    }
     function allCoresDead() {
         return cores.every(function(name) { return ctx.state.coreDead[name] === true; });
     }
@@ -26,21 +53,39 @@
         ctx.state.traversalReports = {};
         effect("traversal");
     }
-    function resume() {
+    function rememberUnavailableGoliath() {
+        if (ctx.state.phase !== "tank" || ctx.state.tankDead || ctx.state.completed) return;
+        var proof = common.unavailableActorRecovery(ctx.state, "goliath", ctx.state.goliathRecoveryIssued);
+        if (!proof) return;
+        // Passive publication proof survives held gameplay. Record its exact
+        // life before observation invalidation; it never earns Goliath death.
+        ctx.state.goliathRecoveryIssued = {generation:proof.generation, epoch:proof.epoch, issued:true};
+        ctx.state.goliathRecoveryPending = true;
+    }
+    function resume(reset) {
         if (ctx.state.scene === "landing" && ctx.state.phase === "infiltrate") {
             objective("infiltrate");
-            effect("infiltrate");
+            effect(reset ? "population-retry" : "population-restore");
             armTraversal();
         } else if (ctx.state.scene === "cores" && ctx.state.phase === "cores") {
             objective("cores");
             armCores();
             armTraversal();
+            effect(reset ? "population-retry" : "population-restore");
         } else if (ctx.state.scene === "hull" && ctx.state.phase === "beacon") {
             objective("beacon");
             effect("beacon");
+            effect(reset ? "population-retry" : "population-restore");
         } else if (ctx.state.scene === "hull" && ctx.state.phase === "tank") {
             objective("tank");
-            effect("tank");
+            effect(reset ? "tank" : "tank-restore");
+            if (ctx.state.goliathRecoveryPending) {
+                if (!reset) effect("goliath-recover");
+                // The emitted command owns failed/frozen delivery; a repeated
+                // reset without a current getter cannot renew this life again.
+                delete ctx.state.goliathRecoveryPending;
+            }
+            effect(reset ? "population-retry" : "population-restore");
         } else if (ctx.state.scene === "hull" && ctx.state.phase === "outro") {
             ctx.emit("cinematic.activate", {id:"dustoff"});
         }
@@ -59,6 +104,9 @@
         ctx.state.coreDead[name] = true;
         var destroyed = Object.keys(ctx.state.coreDead).filter(function(id) { return ctx.state.coreDead[id] === true; }).length;
         common.presentation(ctx, "core-" + destroyed);
+        effect("sound/core-destroyed");
+        music(destroyed === 3 ? "core-exit" : "core-" + destroyed);
+        if (destroyed === 1) wave("taken-cores");
         effect("core-state");
         if (allCoresDead()) {
             ctx.state.phase = "beacon";
@@ -71,6 +119,8 @@
             !ctx.state.beaconPlaced || !allCoresDead() || !common.actorDead(ctx.state, "goliath")) return;
         ctx.state.tankDead = true;
         ctx.state.phase = "outro";
+        common.presentation(ctx, "tank-defeated");
+        music("ending");
         ctx.emit("cinematic.activate", {id:"dustoff"});
     }
     ctx.on("activity.created", function() {
@@ -88,6 +138,12 @@
         ctx.state.traversalReports = {};
         ctx.state.beaconPlaced = false;
         ctx.state.tankDead = false;
+        ctx.state.landingAdmitted = false;
+        ctx.state.populationWaves = {};
+        ctx.state.cueInputs = {};
+        ctx.state.coreApproached = {};
+        ctx.state.musicStage = "stopped";
+        ctx.state.tankSeen = false;
     });
     ctx.on("activity.ready", function() {
         if (ctx.state.phase !== "loading") return;
@@ -97,11 +153,58 @@
     ctx.on("strike.scene.ready", function(event) {
         if (ctx.state.completed || event.epoch !== ctx.state.sceneEpoch ||
             event.observationEpoch !== ctx.state.observationEpoch || event.id === ctx.state.scene) return;
+        rememberUnavailableGoliath();
         common.enterScene(ctx.state, event.id);
         ctx.state.coreLive = {};
         ctx.state.pendingCoreTerminal = null;
         if (event.id === "cores" && ctx.state.phase === "infiltrate") ctx.state.phase = "cores";
-        resume();
+        var freshLanding = event.id === "landing" && ctx.state.phase === "infiltrate" && ctx.state.landingAdmitted === false;
+        resume(false);
+        if (freshLanding) {
+            ctx.state.landingAdmitted = true;
+            common.presentation(ctx, "landing-briefing");
+            music("arrival");
+        } else restoreMusic();
+    });
+    ctx.on("strike.trigger", function(event) {
+        if (!common.accept(ctx.state, event) || ctx.state.completed) return;
+        var inputs = ctx.state.cueInputs || (ctx.state.cueInputs = {});
+        if (ctx.state.scene === "landing" && ctx.state.phase === "infiltrate") {
+            if (event.name === "near-platform" && !inputs.orb) {
+                inputs.orb = true;
+                common.presentation(ctx, "orb");
+                music("infiltrate");
+            } else if (event.name === "chasm" && !inputs.chasm) {
+                inputs.chasm = true;
+                common.presentation(ctx, "vanished-bridge");
+            } else if (event.name === "cave1") wave("caves");
+        } else if (ctx.state.scene === "cores") {
+            if (ctx.state.phase === "cores") {
+                if (event.name === "core-view" && !inputs.hall) {
+                    inputs.hall = true;
+                    common.presentation(ctx, "hall-arrival");
+                } else if (event.name === "defend") wave("hall-intro");
+                else if (typeof event.name === "string" && event.name.indexOf("capture:") === 0) {
+                    var name = event.name.substring(8);
+                    if (cores.indexOf(name) < 0 || ctx.state.coreDead[name]) return;
+                    var approached = ctx.state.coreApproached || (ctx.state.coreApproached = {});
+                    if (approached[name]) return;
+                    approached[name] = true;
+                    if (!inputs.weapon) {
+                        inputs.weapon = true;
+                        common.presentation(ctx, "weapon-shield");
+                    }
+                }
+            } else if (ctx.state.phase === "beacon" && allCoresDead() && event.name === "core-exit" && !inputs.coreExit) {
+                inputs.coreExit = true;
+                common.presentation(ctx, "hull-directions");
+            }
+        } else if (ctx.state.scene === "hull" && ctx.state.phase === "beacon" && allCoresDead()) {
+            if (event.name === "hull-view" && !inputs.hullView) {
+                inputs.hullView = true;
+                common.presentation(ctx, "cabal-ship");
+            } else if (event.name === "investigate-cabal") wave("hull-brawl");
+        }
     });
     ctx.on("strike.ghost-link", function(event) {
         var name = typeof event.name === "string" && event.name.indexOf("scan:") === 0 ? event.name.slice(5) : "";
@@ -197,10 +300,19 @@
         effect("beacon");
         effect("tank");
         objective("tank");
+        common.presentation(ctx, "beacon-tank");
+        effect("sound/beacon-alarm");
+        music("beacon");
     });
     ctx.on("strike.actor", function(event) {
         if (ctx.state.scene !== "hull" || ctx.state.phase !== "tank" || event.name !== "goliath") return;
-        common.observeActor(ctx.state, event);
+        var observed = common.observeActor(ctx.state, event);
+        var actor = ctx.state.actors && ctx.state.actors.goliath;
+        if (observed && actor && actor.generation === actor.authorityGeneration &&
+            actor.bodyVitality > 0 && actor.retired !== true && !ctx.state.tankSeen) {
+            ctx.state.tankSeen = true;
+            music("tank");
+        }
         finishTank();
     });
     ctx.on("strike.actor.killed", function(event) {
@@ -217,10 +329,13 @@
             !ctx.state.beaconPlaced || !allCoresDead()) return;
         ctx.state.completed = true;
         ctx.state.phase = "mission_complete";
+        common.presentation(ctx, "foothold");
+        music("stopped");
         ctx.emit("activity.complete", {id:"the-dreadnaught"});
         ctx.emit("strike.quest.credit", {id:"the-dreadnaught.complete"});
     });
     ctx.on("strike.observation.restarted", function() {
+        rememberUnavailableGoliath();
         common.restartObservations(ctx.state);
         ctx.state.scene = "";
         ctx.state.scanSequences = {};
@@ -236,7 +351,9 @@
         common.retry(ctx.state);
         ctx.state.coreLive = {};
         ctx.state.pendingCoreTerminal = null;
-        resume();
+        music("stopped");
+        resume(true);
+        restoreMusic();
     });
     ctx.on("combat.report", function(event) {
         if (ctx.state.completed) return;
@@ -252,11 +369,13 @@
         // A teammate revived before the shared reset committed. Keep current
         // populations, scanner challenges and earned attempt state intact.
         if (event.checkpointCancelled === true) return;
+        rememberUnavailableGoliath();
         common.restartObservations(ctx.state);
         ctx.state.coreLive = {};
         ctx.state.pendingCoreTerminal = null;
         ctx.state.scanSequences = {};
-        resume();
+        resume(false);
+        restoreMusic();
     });
     ctx.on("mission.countdown.elapsed", function() {
         if (!ctx.state.completed || ctx.state.phase === "postgame") return;

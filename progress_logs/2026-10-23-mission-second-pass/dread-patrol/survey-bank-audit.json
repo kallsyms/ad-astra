@@ -1,0 +1,108 @@
+{
+  "bank_path": "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/dread-patrol/mission-audio/banks/81657463.bnk",
+  "bank_sha256": "4b56109c570cf07bde16e0e8e4bd4030988bb9ce26741c00da7328122c14dd8b",
+  "bank_name_hash": {
+    "name": "survey_position_entered",
+    "fnv1": "8c984d07",
+    "note": "wwiser resolved fileID/bank name, not an asserted primary Event name."
+  },
+  "primary_event": "9ecf5f2a",
+  "secondary_event": "ce2bb202",
+  "byte_checks": [
+    {
+      "offset": 2183,
+      "label": "Primary Event",
+      "raw_hex": "9ecf5f2a",
+      "value": 2664390442
+    },
+    {
+      "offset": 2191,
+      "label": "Primary action1",
+      "raw_hex": "013580a9",
+      "value": 20283561
+    },
+    {
+      "offset": 2195,
+      "label": "Primary action2",
+      "raw_hex": "18edba6d",
+      "value": 418232941
+    },
+    {
+      "offset": 2199,
+      "label": "Primary action3",
+      "raw_hex": "1dbdbcd5",
+      "value": 498973909
+    },
+    {
+      "offset": 2203,
+      "label": "Primary action4",
+      "raw_hex": "38d2315a",
+      "value": 953299290
+    },
+    {
+      "offset": 2156,
+      "label": "Delayed Play targets layer",
+      "raw_hex": "2fcb1580",
+      "value": 801838464
+    },
+    {
+      "offset": 2164,
+      "label": "Native DelayTime milliseconds",
+      "raw_hex": "000001f4",
+      "value": 500
+    },
+    {
+      "offset": 2168,
+      "label": "Native TransitionTime milliseconds",
+      "raw_hex": "000001f4",
+      "value": 500
+    },
+    {
+      "offset": 2291,
+      "label": "Secondary Event",
+      "raw_hex": "ce2bb202",
+      "value": 3458970114
+    },
+    {
+      "offset": 2299,
+      "label": "Secondary Stop action",
+      "raw_hex": "22fe4b4c",
+      "value": 587090764
+    },
+    {
+      "offset": 2218,
+      "label": "Stop targets same layer",
+      "raw_hex": "2fcb1580",
+      "value": 801838464
+    },
+    {
+      "offset": 1504,
+      "label": "First Loop value",
+      "raw_hex": "00000000",
+      "value": 0
+    },
+    {
+      "offset": 1600,
+      "label": "Second Loop value",
+      "raw_hex": "00000000",
+      "value": 0
+    }
+  ],
+  "loop_property_ids": [
+    {
+      "offset": 1487,
+      "raw_hex": "07"
+    },
+    {
+      "offset": 1587,
+      "raw_hex": "07"
+    }
+  ],
+  "source_scope": "Prior manifest/block-verified source reused; no complete unchanged re-extraction. Exact new raw reads pinned in f5-raw-audit.json and testdata/dread-patrol-survey-source.json.",
+  "policy": "Admitted current scout occupancy starts marker0; empty and earned retirement publish255. Marker refresh retains age. Native500ms delay, transition, loop and secondary event remain client-owned.",
+  "limits": [
+    "Recording occurrence remains unresolved; no new acoustic grade.",
+    "The sourceF58 prerequisite gates pending native start. It does not independently stop an already active sequence.",
+    "Attract survey_position and Cabal alarms retain unresolved specific activation/ownership contexts; this pass does not arm them from names."
+  ]
+}

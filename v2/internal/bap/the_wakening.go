@@ -95,6 +95,11 @@ func theWakeningSpec() authoredStrikeSpec {
 					Name: actor.Name, Family: 2, CombatantHash: actor.Combatant})
 			}
 		}
+		for _, route := range theWakeningAVRoutes {
+			if route.MapBubble == mapBubble {
+				scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: route.ID, Registry: route.Registry, Name: route.Name, Family: 29})
+			}
+		}
 		seen := map[string]bool{}
 		for _, encounter := range theWakeningEncounters {
 			if encounter.MapBubble != mapBubble {
@@ -109,7 +114,7 @@ func theWakeningSpec() authoredStrikeSpec {
 		}
 		spec.Scenes = append(spec.Scenes, scene)
 	}
-	spec.ActorCohorts = []authoredStrikeActorCohort{{ID: "wakers", Scene: "chamber", Actors: []string{"waker-a", "waker-b", "waker-c", "waker-d"}}}
+	spec.ActorCohorts = []authoredStrikeActorCohort{{ID: "wakers", Scene: "chamber", Actors: []string{"waker-a", "waker-b", "waker-c", "waker-d"}, RecoverCancelledCheckpoint: true}}
 	return spec
 }
 
@@ -156,6 +161,11 @@ func theWakeningInitialize(scene packageSceneDefinition) ([]namedSensorInitialSt
 			commands = append(commands, theWakeningTrigger(wakeningSelection, trigger.Name, false))
 		}
 	}
+	for _, route := range theWakeningAVRoutes {
+		if route.MapBubble == scene.MapBubble {
+			commands = append(commands, theWakeningTrigger(route.Registry, route.Name, false))
+		}
+	}
 	return annotations, commands, nil
 }
 
@@ -190,6 +200,9 @@ func theWakeningObjective(id string) ([]storySensorCommand, error) {
 }
 
 func theWakeningEffects(command game.Command, snapshot map[string]any) ([]storySensorCommand, error) {
+	if commands, handled := theWakeningAVPresentation(command, snapshot); handled {
+		return commands, nil
+	}
 	if commands, handled := earthMoonPresentationCommands("the-wakening", command); handled {
 		return commands, nil
 	}
@@ -199,5 +212,5 @@ func theWakeningEffects(command game.Command, snapshot map[string]any) ([]storyS
 	if command.Type != "encounter.activate" {
 		return nil, fmt.Errorf("unsupported Wakening projection %s", command.Type)
 	}
-	return theWakeningPopulation(command.Objective, snapshot)
+	return theWakeningAVPopulation(command.Objective, snapshot)
 }

@@ -1,0 +1,49 @@
+{
+  "status": "offline source frozen; ready for parent review",
+  "source_pins": "final-source-hashes.json",
+  "owned_pins": "owned-source-hashes.json",
+  "full_tested_tree_pins": "tested-full-source-hashes.json.gz",
+  "source_isolation": "source-isolation.json",
+  "results": "test-results.json",
+  "remote_source": "a3950x:/tmp/d1-story-av-20261022/earth-moon-actor-recovery/source",
+  "remote_assets": "a3950x:/mnt/nas/srv/tmp/d1-story-av-20261022/assets/earth-moon-actor-recovery",
+  "commands": {
+    "environment": {
+      "GOMAXPROCS": "4",
+      "GOCACHE": "/home/nickgregory/.cache/go-build",
+      "GOTMPDIR": "/tmp/d1-story-av-20261022/earth-moon-actor-recovery/go-tmp"
+    },
+    "focused": "go test ./v2/internal/bap -run \"^TestEarthMoonRequired\" -count=1 -json",
+    "four_missions": "go test ./v2/internal/bap ./v2/internal/game -run \"Test(SwordCrota|WorldsGrave|ChamberNight|ShrineOryx|EarthMoonRequired)\" -count=1 -json",
+    "before_and_removal": "go test ./v2/internal/bap -run \"^TestEarthMoonRequiredUniqueActorRetiredProofLossRecovery$\" -count=1 -json",
+    "before_tree": "baseline-source with16 independently restored original production files +same final oracle/test factories",
+    "removal_tree": "removal-source cloned from frozen candidate; only4 recovery effect emissions removed; exact mutations in removal-mutations.json"
+  },
+  "outcomes": {
+    "focused": {
+      "cases": 60,
+      "top_level": 6,
+      "failures": 0
+    },
+    "four_missions": {
+      "cases": 371,
+      "top_level": 115,
+      "failures": 0
+    },
+    "before": {
+      "expected_failed_actor_assertions": 14,
+      "unexpected_failures": 0
+    },
+    "removal": {
+      "expected_failed_actor_assertions": 14,
+      "unexpected_failures": 0
+    }
+  },
+  "limits": [
+    "Offline only; no emulator, native audible or physical play acceptance",
+    "Prior accepted normal variant/spawn/VO/music evidence reused; no new waveform score",
+    "Admitted route prerequisites are mixed decoder-boundary test inputs; C06/C12, primary replacement and writer behavior exercised as described",
+    "Earlier mixed generic scratch results excluded; full independent isolated rerun is acceptance",
+    "Existing accepted map82-row dependency differs from later root85-row Siege additions; supplemented mission rows unchanged"
+  ]
+}

@@ -1,0 +1,174 @@
+{
+  "format_version": 1,
+  "hypotheses": [
+    {
+      "id": "Q1",
+      "claim": "Access follow-up6 has an authored predecessor or safely shares an existing Access/threshold activation",
+      "status": "unresolved",
+      "evidence_ids": [
+        "prerequisite-review.json:6",
+        "sequence-action-review.json:6",
+        "viewing-coverage.json:Access-A/B"
+      ],
+      "controller_candidates": [
+        "a7fdba00:5:5",
+        "a7fdba00:5:6",
+        "a7fdba00:5:7"
+      ],
+      "alternatives": [
+        "Separate door endpoint callback",
+        "Unrecovered server activation after Access speech"
+      ],
+      "discriminator": "Config6 requires HallF55:41, not speech5. Dense B287-288 places short follow-up after5 while door is already moving; no endpoint report or independent current input recovered.",
+      "candidate_change": null
+    },
+    {
+      "id": "Q2",
+      "claim": "Deployment warnings12/13 inherit a native speech-completion bridge from combined11",
+      "status": "contradicted",
+      "evidence_ids": [
+        "prerequisite-review.json:8/10/11/12/13",
+        "sequence-action-review.json",
+        "viewing-coverage.json:core-A/B"
+      ],
+      "controller_candidates": [
+        "a7fdba00:5:8",
+        "a7fdba00:5:10",
+        "a7fdba00:5:11",
+        "a7fdba00:5:12",
+        "a7fdba00:5:13"
+      ],
+      "alternatives": [
+        "Distinct later server starts with unresolved producers",
+        "Native priority/budget machinery outside the source-qualified dependency rows"
+      ],
+      "discriminator": "8/10/11/12 check broad VaultF55:43;13 has no prerequisite. Source11 owns three actions. Dense footage separates core330, combined334-339, warning345-349 and later short353-355.",
+      "candidate_change": null
+    },
+    {
+      "id": "Q3",
+      "claim": "A boss-death-only high-music anchor can explain the qualified late passage",
+      "status": "contradicted",
+      "evidence_ids": [
+        "prior:audio:5AxBnno0kx8:2758654.wav:0",
+        "viewing-coverage.json:final-A",
+        "prior:80fe161f-verified.json.gz"
+      ],
+      "controller_candidates": [
+        "a7fdba00:5:25"
+      ],
+      "alternatives": [
+        "Current earned final-cohort anchor",
+        "An unrecovered allocation/phase producer before the first visible boss"
+      ],
+      "discriminator": "High-only source support already present690.98; named boss remains alive716-720 and ReaverVandal730-734. This rejects death-only, while first visibility cannot recover allocation onset.",
+      "candidate_change": null,
+      "timing": {
+        "recording_id": "5AxBnno0kx8",
+        "endpoint_event_ids": [
+          "qualified-high-support",
+          "boss-live-positive",
+          "late-reaver-combat"
+        ],
+        "interval_seconds": [
+          690.9794104308389,
+          745.0586848072562
+        ],
+        "meaning": "landmark_support"
+      }
+    },
+    {
+      "id": "Q4",
+      "claim": "Original held repair input preserves current carried allocation, appropriate speech and low music until the later final cohort",
+      "status": "supported",
+      "evidence_ids": [
+        "testdata/the-archive-native-repairs.json",
+        "final-tests.jsonl.gz:TestTheArchiveSecondPassOriginalRepairsCarryLiveAttackersThroughSelectedWriter",
+        "writer.json.gz"
+      ],
+      "controller_candidates": [
+        "a7fdba00:5:15",
+        "a7fdba00:5:17",
+        "a7fdba00:5:25",
+        "c627cf0b:F1:int1/int2",
+        "c627cf0b:F2:two-vandals"
+      ],
+      "alternatives": [
+        "Wrong-token input remains rejected",
+        "Duplicate correct input cannot replay the response"
+      ],
+      "discriminator": "Four complete original C12 bodies pass production activity.input; other repair token cannot advance or consume valid callback;5/8 owned F1/F2 records retain generations/seeds/demand and music tick10008.",
+      "candidate_change": "New independent native-input fixture and regression only; production unchanged."
+    }
+  ],
+  "runs": [
+    {
+      "command": [
+        "GOMAXPROCS=2",
+        "go",
+        "test",
+        "./v2/internal/game",
+        "./v2/internal/bap",
+        "-run",
+        "TestTheArchive|TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects",
+        "-count=1",
+        "-json"
+      ],
+      "runtime_kind": "original_input_replay",
+      "feedback_path": "final-tests.jsonl.gz",
+      "result": "223 cases pass,0fail; includes two native repair pair replays with explicit earned/combat premises."
+    },
+    {
+      "command": [
+        "GOMAXPROCS=2",
+        "go",
+        "build",
+        "-o",
+        "/tmp/d1-mission-second-pass-20261023/the-archive/d1-v2-server",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "runtime_kind": "static_analysis",
+      "feedback_path": "validation.json",
+      "result": "Plain production server build exits0."
+    },
+    {
+      "command": [
+        "python3",
+        "tools/encounter_audio_evidence.py",
+        "evaluate",
+        "--ledger",
+        "progress_logs/2026-10-22-story-av-pass/the-archive/audio-ledger-qualified.json.gz",
+        "--candidate",
+        "runtime.json",
+        "--coverage",
+        "progress_logs/2026-10-22-story-av-pass/the-archive/coverage.json",
+        "--out",
+        "audio-evaluation.json.gz"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "audio-evaluation.json.gz",
+      "result": "12 compatible supported voice,5missing,3unresolved music,410unscored; normalflow runtime exactly equal to prior accepted output."
+    },
+    {
+      "command": [
+        "GOMAXPROCS=2",
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "TestTheArchiveSecondPass",
+        "-count=1",
+        "-json"
+      ],
+      "runtime_kind": "original_input_replay",
+      "feedback_path": "final-writer-tests.jsonl.gz",
+      "result": "Final logging-only source:3named cases pass,0fail; complete F1/F2 andF5 selected writer records preserved."
+    }
+  ],
+  "remaining_gaps": [
+    "Omitted voice6/10/12/13/19 still lacks separately qualified activation; optional1 activation remains uncertain.",
+    "Eligibility prerequisites are not activation callbacks; native FIFO is not established.",
+    "Native visible/spawn census, six follow groups, device audio ownership and exact music transition timing remain unproved.",
+    "No new native gameplay or audible acceptance."
+  ]
+}

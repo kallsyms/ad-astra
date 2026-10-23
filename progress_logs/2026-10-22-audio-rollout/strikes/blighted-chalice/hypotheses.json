@@ -1,0 +1,155 @@
+{
+  "format_version": 1,
+  "hypotheses": [
+    {
+      "id": "chalice-travel-identity",
+      "claim": "The distinctive reviewed Eris passage and Ghost response resolve to controller7; baseline registered335 has no compatible output, final registered335 does.",
+      "status": "supported",
+      "evidence_ids": [
+        "audio:wxIokoKtOTI:739860320.wav:0",
+        "audio:wxIokoKtOTI:660787308.wav:0",
+        "audio:gRMuv8Ikcfw:739860320.wav:0",
+        "video:primary:hunt",
+        "video:secondary:hunt",
+        "runtime:baseline",
+        "runtime:final:enter-wisdom"
+      ],
+      "controller_candidates": [
+        "0234f6c3:5:7"
+      ],
+      "alternatives": [
+        "Controller4 shares other dialogue with7, but does not own this distinctive matched passage."
+      ],
+      "discriminator": "Original F5 capture would establish retail activation and native branch choice; asset/controller compatibility is already source-qualified.",
+      "candidate_change": "Ordinary335 only: newly earned third deposit arms pending hunt; first Wisdom admission consumes it; Shrine retires a skipped approach."
+    },
+    {
+      "id": "chalice-travel-anchor",
+      "claim": "Earned Wisdom admission is a useful coarse reconstruction for the reviewed Circle of Bones\u2192Hall of Wisdom speech; exact original arming remains unknown.",
+      "status": "unresolved",
+      "evidence_ids": [
+        "video:primary:hunt",
+        "video:secondary:hunt",
+        "source-summary:80d579da",
+        "runtime:final:enter-wisdom"
+      ],
+      "controller_candidates": [
+        "0234f6c3:5:7"
+      ],
+      "alternatives": [
+        "Original activation could be an earlier entrance volume.",
+        "Native scheduling/subevent delays may separate source arming from subtitle/audio."
+      ],
+      "discriminator": "Retail F5 plus scene/position registration, or original script/volume producer.",
+      "candidate_change": "Disclosed inferred earned anchor with no fixed delay; historical pending state remains conservative."
+    },
+    {
+      "id": "chalice-warning-identity",
+      "claim": "The blight warning resolves uniquely to controller6 and is missing from baseline335; the final qualified blight-clear transition emits it.",
+      "status": "supported",
+      "evidence_ids": [
+        "audio:wxIokoKtOTI:210569112.wav:0",
+        "audio:gRMuv8Ikcfw:210569112.wav:0",
+        "video:primary:blight-warning",
+        "video:secondary:warning",
+        "runtime:final:blight-bound-dead"
+      ],
+      "controller_candidates": [
+        "0234f6c3:5:6"
+      ],
+      "alternatives": [
+        "Primary and alternate descriptor events retain one verified waveform, not distinct spoken lines."
+      ],
+      "discriminator": "Original F5 and native trigger would distinguish request time from room-entry subtitle/audio.",
+      "candidate_change": "Ordinary335 only: qualified third deposit arms pending warning; current-generation bound-dead entrance blight consumes it once."
+    },
+    {
+      "id": "chalice-warning-anchor",
+      "claim": "The earned entrance-blight death/acolyte boundary is a coarse reconstruction of the reviewed final-room warning, not a recovered original F29 predicate.",
+      "status": "unresolved",
+      "evidence_ids": [
+        "video:primary:blight-warning",
+        "video:secondary:warning",
+        "source-summary:80d579da"
+      ],
+      "controller_candidates": [
+        "0234f6c3:5:6"
+      ],
+      "alternatives": [
+        "A spatial volume inside the opened gate may own the original trigger.",
+        "Native scheduling can separate the request from the audible warning."
+      ],
+      "discriminator": "Original source producer or packet/position/scene registration; retain the coarse qualification until then.",
+      "candidate_change": "No streaming-absence trigger, fitted timer or unqualified generation can emit the warning."
+    },
+    {
+      "id": "chalice-retained-scope",
+      "claim": "The two new producers remain ordinary335-only and do not manufacture historical narration in old late snapshots or repeat after reopen.",
+      "status": "supported",
+      "evidence_ids": [
+        "test:TestBlightedChaliceDirectorAudioRequiresEarnedProgressAndSurvivesReopen",
+        "test:TestBlightedChaliceAudioScopeAndProductionProjection",
+        "source-fixture-receipt"
+      ],
+      "controller_candidates": [
+        "0234f6c3:5:7",
+        "0234f6c3:5:6"
+      ],
+      "alternatives": [
+        "Audio branch selection and client hearing remain unknown even when an intent is durable."
+      ],
+      "discriminator": "Native playback/reconnect trial would qualify client hearing; tests already exercise durable intent and alias capabilities.",
+      "candidate_change": null
+    }
+  ],
+  "runs": [
+    {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "TestBlightedChaliceAudioFullMissionRuntime",
+        "-count=1",
+        "-v"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "progress_logs/2026-10-22-audio-rollout/strikes/blighted-chalice/baseline-feedback.json.gz",
+      "result": "Baseline12/12 traversal checks,3 F5 outputs;7 compatible/5 missing observations."
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "BlightedChalice|TestOrdinaryStrikePresentationSourceAndColdRegistration",
+        "-count=1",
+        "-v"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "progress_logs/2026-10-22-audio-rollout/strikes/blighted-chalice/final-feedback.json.gz",
+      "result": "Final guarded12/12 traversal checks,5 F5 outputs;12 compatible/0 missing;71-entry source fixture passes."
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestBlightedChaliceAudioFullMissionRuntime$",
+        "-count=1",
+        "-v"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "progress_logs/2026-10-22-audio-rollout/strikes/blighted-chalice/removed-hunt-feedback.json.gz",
+      "result": "Scratch-only hunt removal:12/12 gameplay checks,4 F5 outputs,9 compatible/3 missing; exact script restored."
+    }
+  ],
+  "remaining_gaps": [
+    "Original native F5 activation/volume boundaries and clock registration.",
+    "Primary selector/platform/build and broad alias choreography; new active producers remain335-only.",
+    "Native mixed-branch selection and audible playback/reconnect hearing.",
+    "Loading narration, native F11 music policy, and shrine sphere teardown producer."
+  ]
+}

@@ -1,0 +1,34 @@
+import hashlib,json,pathlib,subprocess,os
+root=pathlib.Path('/tmp/d1-story-av-20261022/scourge-of-winter/source')
+base=pathlib.Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/scourge-of-winter')
+out=base/'controls-intro-guard';out.mkdir(exist_ok=True)
+script=root/'v2/internal/game/scripts/scourge_of_winter.js'
+population=root/'v2/internal/bap/scourge_of_winter_population.go'
+originals={p:p.read_bytes() for p in [script,population]}
+sha=lambda b:hashlib.sha256(b).hexdigest()
+controls=[
+ ('remove-supported-entry-voice',script,'common.presentation(ctx, "md_vn06_010_30");','// Counterfactual removed source-supported entry voice.', 'TestScourgeOfWinterAVRuntimeDriver',0),
+ ('delay-ship-objective-until-quota',script,'effect("dock");\n            objective("storm-ketch");','effect("dock");\n            objective("find-draksis");','TestScourgeOfWinterAVFullWriterFlowUsesSpatialMusicAndFixedTerminals',1),
+ ('wrong-upper-stair-music',script,'event.name === "music-ketch-throne" ? 4 :','event.name === "music-ketch-throne" ? 2 :','TestScourgeOfWinterAVFullWriterFlowUsesSpatialMusicAndFixedTerminals',1),
+ ('restart-surviving-allocation',population,'else if resume {','else if false && resume {','TestScourgeOfWinterAVRestoreRetainsPartialPopulationAndMusicRetrySeparatesAttempts',1),
+ ('replay-finite-intro-on-retry',script,'if (ctx.state.musicOwner === \"intro\") music(\"stop\", 0);\n        else effect(\"music/stop\");','effect(\"music/stop\");','TestScourgeOfWinterAVEncounterRetryCannotReplayFiniteArrivalIntro',1),
+]
+env=dict(os.environ,GOMAXPROCS='4',GOCACHE='/home/nickgregory/.cache/go-build',GOTMPDIR='/tmp/d1-story-av-20261022/scourge-of-winter/go-tmp')
+receipt=[]
+try:
+ for name,path,old,new,test,want in controls:
+  text=originals[path].decode()
+  assert old in text,(name,old)
+  changed=text.replace(old,new)
+  path.write_text(changed)
+  log=out/(name+'.tests.jsonl')
+  with log.open('wb') as stream:
+   result=subprocess.run(['go','test','./v2/internal/bap','-run','^'+test+'$','-count=1','-json'],cwd=root,env=env,stdout=stream,stderr=subprocess.STDOUT)
+  rows=[json.loads(line) for line in log.read_text().splitlines() if line.startswith('{')]
+  receipt.append(dict(name=name,path=str(path.relative_to(root)),candidate_sha256=sha(originals[path]),mutant_sha256=sha(path.read_bytes()),test=test,exit_code=result.returncode,expected_exit=want,log=str(log),log_sha256=sha(log.read_bytes()),failures=[row.get('Output','').strip() for row in rows if '.go:' in row.get('Output','') and 'D1_AUDIO_' not in row.get('Output','')]))
+  assert (result.returncode==0)==(want==0),(name,result.returncode)
+  path.write_bytes(originals[path])
+finally:
+ for path,data in originals.items():path.write_bytes(data)
+ (out/'receipt.json').write_text(json.dumps(dict(test_source_hashes={str(p.relative_to(root)):sha(p.read_bytes()) for p in [root/'v2/internal/bap/scourge_of_winter_av_test.go',root/'v2/internal/bap/scourge_of_winter_av_runtime_test.go']},controls=receipt,restored={str(p.relative_to(root)):sha(p.read_bytes()) for p in originals}),indent=2))
+print(json.dumps(receipt))

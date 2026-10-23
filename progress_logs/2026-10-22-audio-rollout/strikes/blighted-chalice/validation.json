@@ -1,0 +1,97 @@
+{
+  "format_version": 1,
+  "outcome": "two_source_supported_ordinary335_controller_additions_with_coarse_reconstructed_anchors",
+  "owned_files": [
+    {
+      "path": "v2/internal/game/scripts/blighted_chalice.js",
+      "sha256_at_intake": "a1267cae7130add1d659bab5cf6bf499b9256e7bfc78e24d73cab117829579f0",
+      "sha256_at_closure": "efa1b17d9bc48945c1c4737c93329f1bd7a54df088276d74548c5ec1d46b6cac",
+      "changed": true
+    },
+    {
+      "path": "v2/internal/game/blighted_chalice_definition.go",
+      "sha256_at_intake": "5b324dd189a063d3a0a4155cfa27fca42dd37cf5919c07e7c71690af9235f397",
+      "sha256_at_closure": "5680397a729e5eda80a0ba959c57e40b0b2e5702abfec66a2a507d45670dccbe",
+      "changed": true
+    },
+    {
+      "path": "v2/internal/game/blighted_chalice_test.go",
+      "sha256_at_intake": "e347846ef7d1acf2e89afba4971b4f6c97e227d97b99ec13b1fdeac45b7fc145",
+      "sha256_at_closure": "e347846ef7d1acf2e89afba4971b4f6c97e227d97b99ec13b1fdeac45b7fc145",
+      "changed": false
+    },
+    {
+      "path": "v2/internal/bap/blighted_chalice.go",
+      "sha256_at_intake": "9c69cab5dcd524925f99b8f57b41ea6e6f3c4ade0eee7cbfdb2559d590dbc9c2",
+      "sha256_at_closure": "662033a1776258ccdd74f2d8ff9f700264f97fd7a3bbb57a3133d7f8ed2b6995",
+      "changed": true
+    },
+    {
+      "path": "v2/internal/bap/blighted_chalice_effects.go",
+      "sha256_at_intake": "712669c117f9c4088574db28fd7613754b95ffd09f4f03913ffa8f2cbf1327b2",
+      "sha256_at_closure": "712669c117f9c4088574db28fd7613754b95ffd09f4f03913ffa8f2cbf1327b2",
+      "changed": false
+    },
+    {
+      "path": "v2/internal/bap/blighted_chalice_population.go",
+      "sha256_at_intake": "2593ebfd55eebf8219417cd67a81a618d6266625b84179f8bb1c22742a76e6b3",
+      "sha256_at_closure": "2593ebfd55eebf8219417cd67a81a618d6266625b84179f8bb1c22742a76e6b3",
+      "changed": false
+    },
+    {
+      "path": "v2/internal/bap/blighted_chalice_test.go",
+      "sha256_at_intake": "967eda1b65f3cd93158c0db639138d3e04bee12d71987b5f5e384278ae93e7b9",
+      "sha256_at_closure": "967eda1b65f3cd93158c0db639138d3e04bee12d71987b5f5e384278ae93e7b9",
+      "changed": false
+    },
+    {
+      "path": "v2/internal/game/blighted_chalice_audio_presentation_test.go",
+      "sha256_at_closure": "5215da158a41220b1eee5a2123e4706341f0c3b811c354218d63459b35d2ab90",
+      "new": true
+    },
+    {
+      "path": "v2/internal/bap/blighted_chalice_audio_presentation_test.go",
+      "sha256_at_closure": "3593cd0b98e353187eba59b41e1d20bc42fdb9d524f4c7d2e8ce19722e40ec7c",
+      "new": true
+    }
+  ],
+  "shared_integration": "Coordinator integrated two full source rows and map; worker edited no shared files.",
+  "checks": {
+    "game_top_level_tests": 8,
+    "game_all_pass_lines": 25,
+    "bap_top_level_tests": 17,
+    "bap_all_pass_lines": 66,
+    "registered_runtime_checks": 12,
+    "registered_runtime_total": 12,
+    "actual_F5_outputs": 5,
+    "ordinary_source_fixture": {
+      "bindings": 71,
+      "sha256": "9eb4923bee70bc9dcaa3acdeecc6b1f769cb55e37c899316c506e46aa68419fe"
+    },
+    "raw_verified_links": 31,
+    "raw_verified_banks": 28,
+    "reviewed_frames": 75,
+    "supported_observations": 12,
+    "unscored_identities": 178,
+    "baseline_audio": {
+      "compatible": 7,
+      "missing": 5
+    },
+    "final_audio": {
+      "compatible": 12,
+      "missing": 0
+    },
+    "removed_hunt_control": {
+      "compatible": 9,
+      "missing": 3,
+      "restored": true
+    }
+  },
+  "coordinator_reported_integrated_checks": "Root reports exact3304-file copy matching final local: Go ./..., staticcheck@v0.8.1 and Python650 with14optional skips pass. Execution/log ownership remains root.",
+  "limits": [
+    "No audible native gameplay or original retail input replay.",
+    "No exact platform/selector for primary; secondary is explicit quest.",
+    "Two causal anchors remain reconstructed, not original F29/timing proof.",
+    "No new music/native State/mask or broad quest/Heroic producer policy."
+  ]
+}

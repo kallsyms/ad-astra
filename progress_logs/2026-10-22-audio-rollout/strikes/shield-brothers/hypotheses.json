@@ -1,0 +1,217 @@
+{
+  "format_version": 1,
+  "hypotheses": [
+    {
+      "id": "shield-missing-route-vo",
+      "claim": "Installed tracking, bridge, core-approach and munitions identities have no compatible output in the original declared route; the repair supplies them.",
+      "status": "supported",
+      "evidence_ids": [
+        "audio:SdL_wsWfPik:472364520.wav:0",
+        "audio:33TU-Fjgnsc:292269215.wav:0",
+        "audio:SdL_wsWfPik:292269215.wav:0",
+        "audio:SdL_wsWfPik:958782817.wav:0",
+        "audio:SdL_wsWfPik:45564637.wav:0"
+      ],
+      "controller_candidates": [
+        "d1edbe7a:5:4",
+        "d1edbe7a:5:7",
+        "d1edbe7a:5:10",
+        "d1edbe7a:5:11"
+      ],
+      "alternatives": [
+        "A different retail callback can request the same installed controller."
+      ],
+      "discriminator": "Capture original F5 commands around source-boundary traversal; retain controller compatibility separate from exact producer.",
+      "candidate_change": "Add four once-only source-bound route cue requests.",
+      "timing": {
+        "recording_id": null,
+        "endpoint_event_ids": [],
+        "interval_seconds": null,
+        "meaning": "unknown"
+      }
+    },
+    {
+      "id": "shield-hold-is-tank-reveal",
+      "claim": "Broad Hold scene admission is a sufficient boundary for the tank announcement.",
+      "status": "contradicted",
+      "evidence_ids": [
+        "trigger-source.json#/trigger_bindings",
+        "visual:SdL_wsWfPik:121",
+        "controls/old-scene-entry-reveal-rejected.log.gz"
+      ],
+      "controller_candidates": [
+        "d1edbe7a:5:5"
+      ],
+      "alternatives": [
+        "Hold entry begins the earlier tracking passage; a distinct tank volume exists downstream."
+      ],
+      "discriminator": "The old script fails stopped authority before the owned tank-volume callback; a native traversal would still distinguish exact retail callback timing.",
+      "candidate_change": "Move only tank VO to owned tank reveal; retain actual tank spawn and gameplay.",
+      "timing": {
+        "recording_id": null,
+        "endpoint_event_ids": [],
+        "interval_seconds": null,
+        "meaning": "unknown"
+      }
+    },
+    {
+      "id": "shield-retail-route-callbacks",
+      "claim": "The selected five authored F29 callbacks are the exact original retail dialogue producers.",
+      "status": "unresolved",
+      "evidence_ids": [
+        "trigger-source.json",
+        "visual:33TU-Fjgnsc:480",
+        "visual:SdL_wsWfPik:450",
+        "visual:SdL_wsWfPik:540",
+        "visual:SdL_wsWfPik:556"
+      ],
+      "controller_candidates": [
+        "d1edbe7a:5:4",
+        "d1edbe7a:5:5",
+        "d1edbe7a:5:7",
+        "d1edbe7a:5:10",
+        "d1edbe7a:5:11"
+      ],
+      "alternatives": [
+        "A nearby volume, package script condition or retained native action could own a cue."
+      ],
+      "discriminator": "Capture original traversal with trigger observations and sequence updates; source geometry and sparse video frames do not establish callback causality.",
+      "candidate_change": null,
+      "timing": {
+        "recording_id": null,
+        "endpoint_event_ids": [],
+        "interval_seconds": null,
+        "meaning": "unknown"
+      }
+    },
+    {
+      "id": "shield-bridge-clear-producer",
+      "claim": "The supported bridge-clear media has a recovered server producer.",
+      "status": "unresolved",
+      "evidence_ids": [
+        "audio:SdL_wsWfPik:38817070.wav:0"
+      ],
+      "controller_candidates": [
+        "d1edbe7a:5:8"
+      ],
+      "alternatives": [
+        "Named enemy death",
+        "Encounter full clear",
+        "Exit volume or package-owned action"
+      ],
+      "discriminator": "Observe the original Baracus/clear/exit sequence with exact source packets before adding a server request.",
+      "candidate_change": null,
+      "timing": {
+        "recording_id": null,
+        "endpoint_event_ids": [],
+        "interval_seconds": null,
+        "meaning": "unknown"
+      }
+    },
+    {
+      "id": "shield-music-selection",
+      "claim": "A new source-supported music state or argument mask can be selected from the current matches.",
+      "status": "unresolved",
+      "evidence_ids": [
+        "music-review.json",
+        "primary-catalog-matches.json.gz",
+        "secondary-catalog-matches.json.gz"
+      ],
+      "controller_candidates": [
+        "d1edbe7a:5:16",
+        "d1edbe7a:5:17"
+      ],
+      "alternatives": [
+        "Different stems or mix obscure the installed waveform",
+        "Native state and eligibility select another segment",
+        "Music comes from retained or package-owned authority"
+      ],
+      "discriminator": "Review a coherent supported music passage, then recover native state/eligibility and producer observations; weak or absent fingerprints cannot justify removal.",
+      "candidate_change": null,
+      "timing": {
+        "recording_id": null,
+        "endpoint_event_ids": [],
+        "interval_seconds": null,
+        "meaning": "unknown"
+      }
+    }
+  ],
+  "runs": [
+    {
+      "command": [
+        "python3",
+        "tools/encounter_audio_evidence.py",
+        "evaluate",
+        "--ledger",
+        "progress_logs/2026-10-22-audio-rollout/strikes/shield-brothers/audio-ledger-final.json.gz",
+        "--candidate",
+        "progress_logs/2026-10-22-audio-rollout/strikes/shield-brothers/runtime-before.json.gz",
+        "--coverage",
+        "progress_logs/2026-10-22-audio-rollout/strikes/shield-brothers/trusted-controller-coverage.json",
+        "--out",
+        "progress_logs/2026-10-22-audio-rollout/strikes/shield-brothers/feedback-before-durable.json.gz"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "progress_logs/2026-10-22-audio-rollout/strikes/shield-brothers/feedback-before-durable.json.gz",
+      "result": "11 compatible, 5 missing within coverage, 1 unknown coverage; 484 unscored."
+    },
+    {
+      "command": [
+        "python3",
+        "tools/encounter_audio_evidence.py",
+        "evaluate",
+        "--ledger",
+        "progress_logs/2026-10-22-audio-rollout/strikes/shield-brothers/audio-ledger-final.json.gz",
+        "--candidate",
+        "progress_logs/2026-10-22-audio-rollout/strikes/shield-brothers/runtime-final.json.gz",
+        "--coverage",
+        "progress_logs/2026-10-22-audio-rollout/strikes/shield-brothers/trusted-controller-coverage.json",
+        "--out",
+        "progress_logs/2026-10-22-audio-rollout/strikes/shield-brothers/feedback-final.json.gz"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "progress_logs/2026-10-22-audio-rollout/strikes/shield-brothers/feedback-final.json.gz",
+      "result": "16 compatible, 0 missing within coverage, 1 unknown coverage; 484 unscored."
+    },
+    {
+      "command": [
+        "python3",
+        "tools/encounter_audio_evidence.py",
+        "evaluate",
+        "--ledger",
+        "progress_logs/2026-10-22-audio-rollout/strikes/shield-brothers/audio-ledger-final.json.gz",
+        "--candidate",
+        "progress_logs/2026-10-22-audio-rollout/strikes/shield-brothers/runtime-removed-bridge.json.gz",
+        "--coverage",
+        "progress_logs/2026-10-22-audio-rollout/strikes/shield-brothers/trusted-controller-coverage.json",
+        "--out",
+        "progress_logs/2026-10-22-audio-rollout/strikes/shield-brothers/feedback-bridge-removed-durable.json.gz"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "progress_logs/2026-10-22-audio-rollout/strikes/shield-brothers/feedback-bridge-removed-durable.json.gz",
+      "result": "14 compatible, 2 missing within coverage, 1 unknown coverage; 484 unscored."
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/game",
+        "./v2/internal/bap",
+        "-run",
+        "Test(ShieldBrothers|AuthoredStrikeVehicleDestruction|OrdinaryStrikePresentationSourceAndColdRegistration)",
+        "-count=1",
+        "-v"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "progress_logs/2026-10-22-audio-rollout/strikes/shield-brothers/controls/final-focused-regression.log.gz",
+      "result": "15 top-level tests pass, including four new audio tests; all subtests pass. Restored final source; nine F5 emissions across 27 declared steps."
+    }
+  ],
+  "remaining_gaps": [
+    "Original retail callback predicates and live F5 command order are not recovered.",
+    "Bridge-clear and optional reminder producers remain unresolved.",
+    "Both music controllers remain ungraded for media selection and native state producers.",
+    "Weak tank fingerprint candidates remain unresolved.",
+    "No new audible emulator or native full-gameplay acceptance; source recordings have platform/build qualification."
+  ]
+}

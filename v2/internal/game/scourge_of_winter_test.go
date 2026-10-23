@@ -1,6 +1,7 @@
 package game_test
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/kallsyms/ad-astra/v2/internal/game"
@@ -171,7 +172,8 @@ func TestScourgeOfWinterRetryAndRejoinPreserveEarnedGuardAndBoarding(t *testing.
 func scourgeSupportActivations(run *game.Instance) int {
 	count := 0
 	for _, command := range run.Snapshot().Pending {
-		if command.Type == "encounter.activate" && command.Objective == "lair-support" {
+		name := strings.TrimPrefix(strings.TrimPrefix(command.Objective, "resume/"), "restart/")
+		if command.Type == "encounter.activate" && name == "lair-support" {
 			count++
 		}
 	}

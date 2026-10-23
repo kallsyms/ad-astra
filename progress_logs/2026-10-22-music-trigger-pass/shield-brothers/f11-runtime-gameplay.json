@@ -1,0 +1,248 @@
+{
+  "limits": [
+    "Admitted synthetic events, not retail packet replay or native gameplay",
+    "Production effect projection, not audible playback",
+    "Step clock is not the source recording clock",
+    "Unrecovered bridge-anchor death/reminder/music producers are outside trusted coverage"
+  ],
+  "presentation_emissions": [
+    {
+      "arguments": null,
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "controller_key": "d1edbe7a:5:0",
+      "controller_name": "seq_hss_ovr_010_20",
+      "marker": 0,
+      "scene": "mausoleum",
+      "source": "enter-mausoleum",
+      "step_index": 3,
+      "time_us": 3000000
+    },
+    {
+      "arguments": null,
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "controller_key": "d1edbe7a:5:4",
+      "controller_name": "seq_hss_ovr_020_40",
+      "marker": 0,
+      "scene": "hold",
+      "source": "hold-owned",
+      "step_index": 6,
+      "time_us": 6000000
+    },
+    {
+      "arguments": null,
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "controller_key": "d1edbe7a:5:5",
+      "controller_name": "seq_hss_ovr_020_50",
+      "marker": 0,
+      "scene": "hold",
+      "source": "tank-owned",
+      "step_index": 9,
+      "time_us": 9000000
+    },
+    {
+      "arguments": null,
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "controller_key": "d1edbe7a:5:6",
+      "controller_name": "seq_hss_ovr_020_60",
+      "marker": 0,
+      "scene": "hold",
+      "source": "tank-terminal",
+      "step_index": 13,
+      "time_us": 13000000
+    },
+    {
+      "arguments": null,
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "controller_key": "d1edbe7a:5:7",
+      "controller_name": "seq_hss_ovr_020_65",
+      "marker": 0,
+      "scene": "deck",
+      "source": "bridge-owned",
+      "step_index": 15,
+      "time_us": 15000000
+    },
+    {
+      "arguments": null,
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "controller_key": "d1edbe7a:5:10",
+      "controller_name": "seq_hss_ovr_030_10",
+      "marker": 0,
+      "scene": "deck",
+      "source": "core-approach-owned",
+      "step_index": 17,
+      "time_us": 17000000
+    },
+    {
+      "arguments": null,
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "controller_key": "d1edbe7a:5:11",
+      "controller_name": "seq_hss_ovr_040_10",
+      "marker": 0,
+      "scene": "narthex",
+      "source": "core-entry-owned",
+      "step_index": 19,
+      "time_us": 19000000
+    },
+    {
+      "arguments": null,
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "controller_key": "d1edbe7a:5:13",
+      "controller_name": "seq_hss_ovr_040_20",
+      "marker": 0,
+      "scene": "narthex",
+      "source": "scan-owned",
+      "step_index": 23,
+      "time_us": 23000000
+    },
+    {
+      "arguments": null,
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "controller_key": "d1edbe7a:5:14",
+      "controller_name": "seq_hss_ovr_040_30",
+      "marker": 0,
+      "scene": "narthex",
+      "source": "mortar-terminal",
+      "step_index": 37,
+      "time_us": 37000000
+    }
+  ],
+  "runtime_kind": "offline_contract_driver",
+  "schema_version": 1,
+  "steps": [
+    {
+      "id": "ready",
+      "phase": "approach",
+      "scene": ""
+    },
+    {
+      "id": "enter-mausoleum",
+      "phase": "approach",
+      "scene": "mausoleum"
+    },
+    {
+      "id": "tracking-before-hold",
+      "phase": "approach",
+      "scene": "mausoleum"
+    },
+    {
+      "id": "enter-hold",
+      "phase": "tank",
+      "scene": "hold"
+    },
+    {
+      "id": "hold-owned",
+      "phase": "tank",
+      "scene": "hold"
+    },
+    {
+      "id": "hold-duplicate",
+      "phase": "tank",
+      "scene": "hold"
+    },
+    {
+      "id": "tank-old-epoch",
+      "phase": "tank",
+      "scene": "hold"
+    },
+    {
+      "id": "tank-owned",
+      "phase": "tank",
+      "scene": "hold"
+    },
+    {
+      "id": "tank-duplicate",
+      "phase": "tank",
+      "scene": "hold"
+    },
+    {
+      "id": "tank-terminal",
+      "phase": "travel",
+      "scene": "hold"
+    },
+    {
+      "id": "enter-deck",
+      "phase": "travel",
+      "scene": "deck"
+    },
+    {
+      "id": "bridge-owned",
+      "phase": "travel",
+      "scene": "deck"
+    },
+    {
+      "id": "bridge-duplicate",
+      "phase": "travel",
+      "scene": "deck"
+    },
+    {
+      "id": "core-approach-owned",
+      "phase": "travel",
+      "scene": "deck"
+    },
+    {
+      "id": "enter-narthex",
+      "phase": "arena",
+      "scene": "narthex"
+    },
+    {
+      "id": "core-entry-owned",
+      "phase": "arena",
+      "scene": "narthex"
+    },
+    {
+      "id": "arena-cleared",
+      "phase": "scan",
+      "scene": "narthex"
+    },
+    {
+      "id": "scan-owned",
+      "phase": "melee",
+      "scene": "narthex"
+    },
+    {
+      "id": "melee-positive",
+      "phase": "melee",
+      "scene": "narthex"
+    },
+    {
+      "id": "melee-retreat",
+      "phase": "intermission_1",
+      "scene": "narthex"
+    },
+    {
+      "id": "intermission-one",
+      "phase": "mortar",
+      "scene": "narthex"
+    },
+    {
+      "id": "mortar-positive",
+      "phase": "mortar",
+      "scene": "narthex"
+    },
+    {
+      "id": "mortar-retreat",
+      "phase": "intermission_2",
+      "scene": "narthex"
+    },
+    {
+      "id": "intermission-two",
+      "phase": "joint",
+      "scene": "narthex"
+    },
+    {
+      "id": "melee-terminal",
+      "phase": "joint",
+      "scene": "narthex"
+    },
+    {
+      "id": "mortar-terminal",
+      "phase": "mission_complete",
+      "scene": "narthex"
+    },
+    {
+      "id": "results",
+      "phase": "postgame",
+      "scene": "narthex"
+    }
+  ]
+}

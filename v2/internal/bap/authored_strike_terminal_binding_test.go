@@ -31,7 +31,7 @@ func TestAuthoredStrikeFixedBindingsRequireDeathWitness(t *testing.T) {
 				demand := missionRoutedSquadState(SensorReference{binding.Registry, 3, 0}, 0, 0, []int16{1})
 				demand.Generation = resourcePointer(uint32(7))
 				authority := map[StorySensorKey]missionSensorState{key: demand}
-				admitted, generation, found := authoredStrikeQuestCombatant(scene, authority, binding.QuestCombatantHash)
+				admitted, generation, found := authoredStrikeQuestCombatant(scene, authority, nil, binding.QuestCombatantHash)
 				if !found || admitted.ID != binding.ID || generation != 7 || admitted.RequireDeathWitness {
 					t.Errorf("%s/%s/%s lost squad terminal-plus-quota admission: %+v generation=%d found=%v", spec.Catalog, scene.ID, binding.ID, admitted, generation, found)
 				}

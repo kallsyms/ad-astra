@@ -7,6 +7,9 @@ import "maps"
 type nativeSquadGeneration struct {
 	Generation          uint32
 	AuthorityGeneration uint32
+	// Empty means an explicit native F1 generation. Passenger identity keeps
+	// its different, independently audited source in a separate receipt map.
+	Source string
 }
 
 type committedSquadSenseKey struct {
@@ -50,7 +53,7 @@ func (core *selectedAccountCore) admitSenseSequence(record StorySenseRecord) boo
 		if !valid || record.Sequence == 0 {
 			return false
 		}
-		proof, known := core.squadGenerationProofs[record.Sensor]
+		proof, known := core.squadIdentityProof(record.Sensor, demand)
 		current := known && proof.AuthorityGeneration == *demand.Generation && proof.Generation == *demand.Generation
 		if observed.Generation != nil {
 			if *observed.Generation != *demand.Generation {
@@ -96,7 +99,7 @@ func (core *selectedAccountCore) noteCommittedSquadSense(record StorySenseRecord
 	if core.freshSquadSenseGenerations == nil {
 		core.freshSquadSenseGenerations = map[committedSquadSenseKey]committedSquadGeneration{}
 	}
-	proof, known := core.squadGenerationProofs[record.Sensor]
+	proof, known := core.squadIdentityProof(record.Sensor, demand)
 	core.freshSquadSenseGenerations[committedSquadSenseKey{record.Sensor, record.Sequence, recordIndex}] = committedSquadGeneration{Proof: proof, HasProof: known}
 }
 

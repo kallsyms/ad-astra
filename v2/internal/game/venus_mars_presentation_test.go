@@ -56,7 +56,7 @@ func TestVenusMarsPresentationAcceptedEventsSurviveObservationRestart(t *testing
 		{"kell-rising", "tank_done_dialog", aKellRisingReachDock},
 		{"silent-fang", "highway_enter_dialog", silentFangExterior},
 		{"ruling-house", "servitor_b_done_dialog", rulingHouseReachBarons},
-		{"wolves-gambit", "raid_bridge_enter_dialog", wolvesOracleTrial},
+		{"wolves-gambit", "oracle_1_dialog", wolvesOracleTrial},
 		{"queens-ransom", "grav_enter_dialog", queensRansomReachSkolas},
 	}
 	for _, trial := range trials {
@@ -103,17 +103,20 @@ func TestVenusMarsPresentationRejectsFutureAndStaleInteractions(t *testing.T) {
 func TestVenusMarsPresentationKeepsCaptureAndAscentWitnessesDistinct(t *testing.T) {
 	run, send := queensRansomReachLift(t)
 	queensRansomLiftAck(send, 1)
-	if venusMarsCueCount(run, "grav_enter_dialog") != 0 {
-		t.Fatal("console activation borrowed physical ascent")
+	// Source C7 waits on the beam atZ97..147. The earned console is a
+	// nearby reconstructed anchor; native wait/seek does not guarantee a full
+	// clip. The separate top trigger is atZ370 and owns C8 instead.
+	if venusMarsCueCount(run, "grav_enter_dialog") != 1 || venusMarsCueCount(run, "jump_enter_dialog") != 0 {
+		t.Fatal("earned console lost beam narrative or borrowed top arrival")
 	}
 	send("strike.scene.ready", map[string]any{"id": "terminus"})
 	send("strike.trigger", map[string]any{"name": "ascend", "observationEpoch": -1})
-	if venusMarsCueCount(run, "grav_enter_dialog") != 0 {
-		t.Fatal("stale ascent issued Variks narrative")
+	if venusMarsCueCount(run, "jump_enter_dialog") != 0 {
+		t.Fatal("stale ascent issued top narrative")
 	}
 	send("strike.trigger", map[string]any{"name": "ascend"})
-	if venusMarsCueCount(run, "grav_enter_dialog") != 1 {
-		t.Fatal("accepted ascent did not issue narrative")
+	if venusMarsCueCount(run, "jump_enter_dialog") != 1 || venusMarsCueCount(run, "grav_enter_dialog") != 1 {
+		t.Fatal("top arrival lost C8 or replayed historical beam C7")
 	}
 	if venusMarsCueCount(run, "mission_done_dialog") != 0 {
 		t.Fatal("ascent borrowed capture confirmation")
@@ -145,12 +148,30 @@ func TestVenusMarsPresentationLegacyRestoreCannotInventLanding(t *testing.T) {
 		{"kell-rising", "coves", game.AKellRisingDefinition, aKellRisingTrial, aKellRisingReachDock},
 		{"silent-fang", "divide", game.SilentFangDefinition, silentFangTrial, silentFangExterior},
 		{"ruling-house", "grottos", game.RulingHouseDefinition, rulingHouseTrial, rulingHouseReachBarons},
-		{"wolves-gambit", "ruins", game.WolvesGambitDefinition, func(t *testing.T) (*game.Instance, func(string, map[string]any)) {
+		{"wolves-gambit", "headlands", game.WolvesGambitDefinition, func(t *testing.T) (*game.Instance, func(string, map[string]any)) {
 			run, send := authoredMissionTrial(t, game.WolvesGambitDefinition())
 			send("activity.ready", nil)
-			send("strike.scene.ready", map[string]any{"id": "ruins"})
+			send("strike.scene.ready", map[string]any{"id": "headlands"})
 			return run, send
-		}, wolvesOracleTrial},
+		}, func(t *testing.T) (*game.Instance, func(string, map[string]any)) {
+			run, send := authoredMissionTrial(t, game.WolvesGambitDefinition())
+			send("activity.ready", nil)
+			// Ordinary220 first admits Headlands. Ruins/Vault progression
+			// follows that earned landing rather than inventing one in Ruins.
+			send("strike.scene.ready", map[string]any{"id": "headlands"})
+			send("strike.scene.ready", map[string]any{"id": "ruins"})
+			send("strike.trigger", map[string]any{"name": "ruins-arrival"})
+			send("strike.scene.ready", map[string]any{"id": "vault"})
+			send("strike.trigger", map[string]any{"name": "vault-arrival"})
+			send("strike.trigger", map[string]any{"name": "oracle-arrival"})
+			for name, quota := range wolvesOpeningQuotas {
+				wolvesClear(send, name, quota, nil)
+			}
+			if run.Snapshot().State["phase"] != "oracles" {
+				t.Fatal("earned Wolves fixture did not reach the Oracle round")
+			}
+			return run, send
+		}},
 		{"queens-ransom", "ruins", game.QueensRansomDefinition, queensRansomTrial, queensRansomReachSkolas},
 	}
 	for _, trial := range trials {

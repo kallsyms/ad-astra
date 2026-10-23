@@ -2,6 +2,7 @@ package bap
 
 import (
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/game"
@@ -42,6 +43,18 @@ func worldsGraveLifetime(index int32) ActivityLifetimeState {
 func worldsGraveDefinition() activityDefinition {
 	spec := worldsGraveSpec()
 	adapter := spec.adapter()
+	// Original primary1585 activates the music and three mode-2 spatial
+	// controllers together at Playing. Their native prerequisites own audible
+	// eligibility; travel reports must not replace this captured activation age.
+	// Landing3 follows at tick355, 25 ticks after this batch's tick330.
+	adapter.StartupPresentation = &missionStartupPresentationPolicy{AfterPlayingTicks: 25,
+		InitialCommands: []storySensorCommand{
+			primarySequenceCommand(worldsGraveHelper, "seq_music_intro", 0),
+			primarySequenceCommand(worldsGraveHelper, "seq_d_o1_s03", 0),
+			primarySequenceCommand(worldsGraveHelper, "seq_d_o1_s031", 0),
+			primarySequenceCommand(worldsGraveHelper, "seq_d_o1_s05", 0),
+		},
+		Commands: []storySensorCommand{primarySequenceCommand(worldsGraveHelper, "seq_d_o1_s01", 0)}}
 	adapter.Startup = &destinationStartupDefinition{
 		ObjectiveRegistry: worldsGraveMission, ObjectiveName: "phase_wisdom.pf_objective_goto._player_objective",
 		Playable:         WorldLoadReference{Unknown00: 1, Index: 8, Hash: EmptyDefinitionHash},
@@ -89,7 +102,18 @@ func worldsGraveSpec() authoredStrikeSpec {
 					Name: actor.Name, Family: 2, CombatantHash: actor.Combatant})
 			}
 		}
+		if index == 13 {
+			scene.Bindings = append(scene.Bindings,
+				authoredStrikeBinding{ID: "wisdom-landing", Registry: worldsGraveHall, Name: "pt_spawn_landing", Family: 29},
+				authoredStrikeBinding{ID: "wisdom-bridge", Registry: worldsGraveHall, Name: "pt_spawn_thrall", Family: 29})
+			for _, id := range []string{"hall-landing", "hall-bridge"} {
+				for _, group := range worldsGraveEncounters[id].Groups {
+					scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: group.Name, Registry: worldsGraveHall, Name: group.Name, Family: 1})
+				}
+			}
+		}
 		if index == 5 {
+			scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: "knight-near", Registry: worldsGraveMission, Name: "phase_lowercitadel.pf_obj_ultra_trigger._player_trigger", Family: 29})
 			// The private Circle controller reports its source-qualified cb6
 			// callback on the primary socket (native frame 1937). Kranox's
 			// destruction remains a separate mission prerequisite.
@@ -97,10 +121,15 @@ func worldsGraveSpec() authoredStrikeSpec {
 				Name: "phase_lowercitadel.pf_objective_loot._loot", Family: 35,
 				ReportRole: 1, PickupToken: worldsGraveKeyToken})
 		} else if index == 11 {
+			scene.Bindings = append(scene.Bindings,
+				authoredStrikeBinding{ID: "entry-thrall", Registry: worldsGraveRoom, Name: "pt_intro_thrall", Family: 29},
+				authoredStrikeBinding{ID: "grave-objective", Registry: worldsGraveRoom, Name: "pt_obj", Family: 29},
+				authoredStrikeBinding{ID: "strength-music", Registry: worldsGraveMission, Name: "phase_strength.pt_music_str_start", Family: 29},
+				authoredStrikeBinding{ID: "defense-music", Registry: worldsGraveRoom, Name: "pt_bubble", Family: 29})
 			scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: "console", Registry: worldsGraveMission,
 				Name: "phase_strength_b.pf_obj_strength_interact_place._object", Family: 4,
 				InteractionToken: worldsGraveConsoleToken})
-			for _, name := range []string{"sq_m3_thrall_intro", "sq_m3_push_a_c", "sq_m3_push_b_a", "sq_m3_push_b_c"} {
+			for _, name := range []string{"sq_m3_thrall_intro", "sq_m3_rear", "sq_m3_push_a_c", "sq_m3_push_b_a", "sq_m3_push_b_c"} {
 				scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: name, Registry: worldsGraveRoom, Name: name, Family: 1})
 			}
 		}
@@ -229,8 +258,18 @@ func worldsGraveEffects(command game.Command, state map[string]any) ([]storySens
 	if command.Type != "encounter.activate" {
 		return nil, fmt.Errorf("unsupported World's Grave command %s", command.Type)
 	}
-	if encounter, ok := worldsGraveEncounters[command.Objective]; ok {
-		var commands []storySensorCommand
+	if strings.HasPrefix(command.Objective, "recover-actor/") {
+		return worldsGraveRecoverActorCommands(strings.TrimPrefix(command.Objective, "recover-actor/"), state)
+	}
+	restoring := strings.HasPrefix(command.Objective, "restore-")
+	id := strings.TrimPrefix(command.Objective, "restore-")
+	if id == "entry" {
+		id = "grave-entry"
+	} else if id == "rear" {
+		id = "defense-rear"
+	}
+	var commands []storySensorCommand
+	if encounter, ok := worldsGraveEncounters[id]; ok {
 		cleared, _ := state["clearedGroups"].(map[string]any)
 		for _, group := range encounter.Groups {
 			one := encounter
@@ -241,12 +280,34 @@ func worldsGraveEffects(command game.Command, state map[string]any) ([]storySens
 			}
 			commands = append(commands, batch...)
 		}
+	}
+	switch id {
+	case "music/15", "music/31":
+		mask := uint32(15)
+		if id == "music/31" {
+			mask = 31
+		}
+		return []storySensorCommand{primarySequenceCommand(worldsGraveHelper, "seq_strength_music", 0, mask)}, nil
+	case "music/stop":
+		// Own secondarye3a56cdd selects ending2f056c5d, native Stop20s
+		// and the music-active State reset. No independent ending timer.
+		return []storySensorCommand{stopSequenceCommand(worldsGraveHelper, "seq_strength_music")}, nil
+	case "defense-1", "defense-2", "defense-3":
+		if id == "defense-1" && !restoring {
+			// Original S05@8485 re-arms this already enabled bubble trigger;
+			// C12@8487 then precedes the same-age music mask31 update@8496.
+			commands = append(commands, primarySensorCommand(worldsGraveRoom, "pt_bubble", 29, TriggerInitialState{Enabled: true}))
+		}
+		for _, squad := range []string{"sq_m3_thrall_a", "sq_m3_push_b_b"} {
+			active := squad == "sq_m3_thrall_a" && id == "defense-1" || squad == "sq_m3_push_b_b" && id == "defense-3"
+			batch, err := worldsGraveFixedCommands(11, squad, state, !active)
+			if err != nil {
+				return nil, err
+			}
+			commands = append(commands, batch...)
+		}
 		commands = append(commands, worldsGraveConsole(false)...)
 		commands = append(commands, worldsGraveEarnedGates(state)...)
-		return commands, nil
-	}
-	var commands []storySensorCommand
-	switch command.Objective {
 	case "kranox":
 		commands = append(commands, worldsGraveLoot(true))
 		for _, squad := range []string{"sq_arena", "sq_arena_minions"} {
@@ -258,7 +319,7 @@ func worldsGraveEffects(command game.Command, state map[string]any) ([]storySens
 		}
 	case "key-earned":
 		commands = append(commands, worldsGraveLoot(false))
-	case "grave-console":
+	case "grave-console", "console":
 		commands = append(commands, worldsGraveEarnedGates(state)...)
 		for _, squad := range []string{"sq_m3_guard_front", "sq_m3_guard_rear"} {
 			batch, err := worldsGraveFixedCommands(11, squad, state, false)
@@ -268,13 +329,66 @@ func worldsGraveEffects(command game.Command, state map[string]any) ([]storySens
 			commands = append(commands, batch...)
 		}
 		commands = append(commands, worldsGraveConsole(true)...)
-	case "cleanup":
+	case "cleanup", "checkpoint-reset":
 		commands = append(commands, worldsGraveLoot(false))
 		commands = append(commands, worldsGraveConsole(false)...)
 		tokens := []uint32{}
 		commands = append(commands, storySensorCommand{Role: 1, Registry: storyCommonRegistry, Name: "players[0]", Family: 12, PlayerTokens: &tokens})
+		for _, encounterID := range []string{"grave-entry", "defense-rear", "defense-2", "defense-3"} {
+			batch, err := missionEncounterCommands("worlds-grave", worldsGraveEncounters[encounterID], true)
+			if err != nil {
+				return nil, err
+			}
+			if id == "cleanup" {
+				for i := range batch {
+					batch[i].Restart = false
+				}
+			}
+			commands = append(commands, batch...)
+		}
+		for _, squad := range []string{"sq_m3_thrall_a", "sq_m3_push_b_b"} {
+			batch, err := worldsGraveFixedCommands(11, squad, state, true)
+			if err != nil {
+				return nil, err
+			}
+			commands = append(commands, batch...)
+		}
 	default:
-		return nil, fmt.Errorf("unknown World's Grave encounter %s", command.Objective)
+		if _, ok := worldsGraveEncounters[id]; !ok {
+			return nil, fmt.Errorf("unknown World's Grave encounter %s", command.Objective)
+		}
+	}
+	if restoring {
+		worldsGraveResumeCommands(commands)
 	}
 	return commands, nil
+}
+
+// Restore an already earned allocation through the shared published-baseline
+// policy. Zero demand can own fixed actors; cleared/disabled authority opts out.
+func worldsGraveResumeCommands(commands []storySensorCommand) {
+	for i := range commands {
+		command := &commands[i]
+		switch state := command.State.(type) {
+		case ActorSensorState:
+			command.Restart = false
+			command.ResumeAllocation = state.Enabled
+		case SquadSensorState:
+			command.Restart = false
+			live := false
+			if state.DesiredMemberCounts != nil {
+				for _, count := range *state.DesiredMemberCounts {
+					if count > 0 {
+						live = true
+					}
+				}
+			}
+			for _, actor := range commands {
+				if enabled, ok := actor.State.(ActorSensorState); ok && enabled.Enabled && actor.Registry == command.Registry && strings.HasPrefix(actor.Name, command.Name+"__") {
+					live = true
+				}
+			}
+			command.ResumeAllocation = live
+		}
+	}
 }

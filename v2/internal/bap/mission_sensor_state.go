@@ -19,9 +19,13 @@ func missionCommandRecord(state missionSensorState, reset bool) (initialSensorRe
 	// Its complete retained predicate vector has no sensed state to rewind.
 	// Full player authorities likewise reset the authority schema, without
 	// touching the separately framed sensed buffer (July30 Patrol13742/13917).
+	// Family11 music also publishes a complete mandatory configured vector.
+	// The family-independent initial_pending branch001df820–830 discards a
+	// non-reset first authority; resetting this schema does not reset its
+	// separate native playing handle. See sensor-catalog-20260917 reset proof.
 	// Sparse optional-field controllers keep their caller's reset policy.
 	switch state.(type) {
-	case missionPlayerState, ActivityLifetimeState, PassengerSensorState, SequenceSensorState, CinematicSensorState, ObjectFilterState, DeviceControllerState, GhostLinkState:
+	case missionPlayerState, ActivityLifetimeState, PassengerSensorState, SequenceSensorState, MusicSensorState, CinematicSensorState, ObjectFilterState, DeviceControllerState, GhostLinkState:
 		reset = true
 	}
 	return state.record(reset)

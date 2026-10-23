@@ -1,0 +1,136 @@
+{
+  "format_version": 1,
+  "scope": "Final internal/, v2/, testdata/, tools/, module files and preserved required capture fixtures; all14 ordinary Director strike music policies",
+  "remote_source_root": "a3950x:/tmp/d1-music-trigger-integration-20261022",
+  "source_manifest": "tested-source-manifest.json.gz",
+  "source_hash_verification": {
+    "checked_files": 3384,
+    "mismatches": []
+  },
+  "source_changed_during_checks": [],
+  "go_version": "go version go1.26.3 linux/amd64",
+  "python_version": "3.12.3",
+  "python_dependencies": {
+    "numpy": "1.26.4",
+    "Pillow": "10.2.0"
+  },
+  "started_utc": "2026-10-22T17:15:24.622441+00:00",
+  "finished_utc": "2026-10-22T17:19:08.960395+00:00",
+  "environment": {
+    "GOMAXPROCS": "4"
+  },
+  "checks": [
+    {
+      "name": "build",
+      "command": [
+        "go",
+        "build",
+        "./..."
+      ],
+      "exit_code": 0,
+      "duration_seconds": 4.0,
+      "log": "build.log.gz",
+      "result": "pass"
+    },
+    {
+      "name": "go-tests",
+      "command": [
+        "go",
+        "test",
+        "./..."
+      ],
+      "exit_code": 0,
+      "duration_seconds": 180.306,
+      "log": "go-tests.log.gz",
+      "result": "pass"
+    },
+    {
+      "name": "staticcheck",
+      "command": [
+        "go",
+        "run",
+        "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+        "./..."
+      ],
+      "exit_code": 0,
+      "duration_seconds": 36.128,
+      "log": "staticcheck.log.gz",
+      "result": "pass"
+    },
+    {
+      "name": "python-tools",
+      "command": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tools/tests"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 3.461,
+      "log": "python-tools.log.gz",
+      "result": "pass"
+    }
+  ],
+  "python_tests": {
+    "run": 654,
+    "skipped": 14,
+    "limit": "Optional private fixture/setup checks skipped. Existing host dependency versions used, not a new pinned CI environment."
+  },
+  "local_checks": [
+    {
+      "command": "gofmt -l over all tracked Go and intended untracked internal/v2 Go files",
+      "files": 1809,
+      "result": "pass; no output"
+    },
+    {
+      "command": "git diff --check",
+      "result": "pass"
+    },
+    {
+      "command": "SHA256 compare every tested source/fixture against workspace",
+      "files": 3384,
+      "result": "pass; no mismatches"
+    }
+  ],
+  "first_integration": {
+    "result": "Build/staticcheck/Python passed; shared Go assertion failures corrected before final pass",
+    "checks": "first-checks.json.gz",
+    "go_log": "first-go-tests.log.gz",
+    "source_manifest": "first-tested-source-manifest.json.gz",
+    "fixes": [
+      "Restricted travel recovery now explicitly expects Shadow intro-stop and Shield silent cleanup before existing route reconstruction.",
+      "Shared checkpoint tests assert exact allowed music/carry additions and specific finite-presentation retirement, preserving all other state and pending-command comparisons.",
+      "Will arrival ordering accepts the explicit arrival then music-state tail while preserving setup ordering."
+    ],
+    "production_changes_for_these_failures": false,
+    "shared_test_report": "../shared-test-reconciliation/README.md"
+  },
+  "final_source_updates": [
+    "Null presentation_emissions exports normalize to an empty list, with focused missing/empty/null behavior coverage.",
+    "Worker prompt records complete F11 vectors, no fabricated clock, and fresh/retained/historical presentation ownership."
+  ],
+  "independent_review": "../independent-f11-review.md",
+  "limits": [
+    "Offline runtime and wire-publication validation only; no RPCS3 or audible playback run.",
+    "Event policies are best-effort inferences; unused choices and alternatives remain documented.",
+    "Default SQLite test configuration. No additional PostgreSQL or inventory UI run for presentation/tool-only changes.",
+    "No commit, push or GitHub Actions claim."
+  ],
+  "artifact_sha256": {
+    "build-cache-cleanup.json": "1e88284da960ea0357ae102d793d1dcc876ad5329572749ab1e748fe5e902b2e",
+    "build.log.gz": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec",
+    "checks.json": "6aa683ba8a12230f1fe3ef8e5358c4cefd282fdf831878e0e380166a577fdf80",
+    "first-checks.json.gz": "44dc7095e20095b205d02f2a723f171e1f194581c8044433cb6dcb984201482b",
+    "first-go-tests.log.gz": "1e5f74de58e9a0776c2b99988cca7a75f9cd36b2a4cf111d8b9c357ef308e575",
+    "first-tested-source-manifest.json.gz": "a101c05bc9a5dab3d141b5435b08bab4c2485039618a922be9a695f8511dd159",
+    "go-tests.log.gz": "071a6419caa5c8e30d8b34205a31dc1749b6cc5fd0f5079084aeceb838316852",
+    "local-source-verification.json": "1bee2ed6a4a54d574122f6636745bda5f45ba819818c276fbf50b937dda883d6",
+    "python-tools.log.gz": "e8838848127f84a971f385997ac14ce50b242e69b87646a56cb79b6870fa43f9",
+    "staticcheck.log.gz": "c0f9d831ce6880ebd3f044e95ef99c27e8d0f3f0fbdcc887e55bcf9b6050d383",
+    "tested-source-manifest.json.gz": "89a75bbb9808e945abd153a9d33c22462b0aa0a853c22d58eff4dce49a28b39e",
+    "travel-recovery-focused.log.gz": "62095fd846b12fcdbf78d40e0c21f999887b7e366fb1cf282d024f965e883e83",
+    "validation-runner.py.txt": "224057ef1e0b34a6c3d75f91e86e1cdd7129acc467ae2ca08359d437a973118c"
+  }
+}

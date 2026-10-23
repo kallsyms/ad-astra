@@ -1,0 +1,107 @@
+{
+  "top_level_passes": 17,
+  "total_passes": 40,
+  "identical_frozen_test_invariants": true,
+  "identical_fixed_oracle_diagnostics": true,
+  "diagnostics": [
+    {
+      "test": "TestOfflineCityPhaseAnnouncementFromPriorState/immediate",
+      "output": "complete selected retirement/phase window3/5 explicitDispatchfalse"
+    },
+    {
+      "test": "TestOfflineCityPhaseAnnouncementFromPriorState/supplied-dispatch",
+      "output": "complete selected retirement/phase window5/5 explicitDispatchtrue"
+    },
+    {
+      "test": "TestOfflineCityResultOperationFromPriorState",
+      "output": "result row0 kind0b/0b context69/69 bytes28/28 exacttrue"
+    },
+    {
+      "test": "TestOfflineCityResultOperationFromPriorState",
+      "output": "result row1 kind01/01 context70/70 bytes367/367 exacttrue"
+    },
+    {
+      "test": "TestOfflineCityResultOperationFromPriorState",
+      "output": "result row2 kind02/02 context71/71 bytes5/5 exacttrue"
+    },
+    {
+      "test": "TestOfflineCityResultOperationFromPriorState",
+      "output": "result row3 kind12/12 context72/72 bytes87/87 exacttrue"
+    },
+    {
+      "test": "TestOfflineCityResultOperationFromPriorState",
+      "output": "result row4 kind0b/0b context73/73 bytes1679/1679 exacttrue"
+    },
+    {
+      "test": "TestOfflineCityStartupFromPriorState/ready/immediate",
+      "output": "complete selected S05 stages0/1; excluded targets outside selected stage1; explicitDispatchfalse; no retirement/companion-window claim"
+    },
+    {
+      "test": "TestOfflineCityStartupFromPriorState/ready/supplied-dispatch",
+      "output": "complete selected S05 stages0/1; excluded targets outside selected stage1; explicitDispatchtrue; no retirement/companion-window claim"
+    },
+    {
+      "test": "TestOfflineCityStartupFromPriorState/ready-after-coordinator/immediate",
+      "output": "complete selected S05 stages0/1; excluded targets outside selected stage1; explicitDispatchfalse; no retirement/companion-window claim"
+    },
+    {
+      "test": "TestOfflineCityStartupFromPriorState/ready-after-coordinator/supplied-dispatch",
+      "output": "complete selected S05 stages1/1; excluded targets outside selected stage1; explicitDispatchtrue; no retirement/companion-window claim"
+    },
+    {
+      "test": "TestOfflineCityStartupFromPriorState/cinematic/immediate",
+      "output": "complete selected S05 stages0/2; excluded targets outside selected stage0; explicitDispatchfalse; no retirement/companion-window claim"
+    },
+    {
+      "test": "TestOfflineCityStartupFromPriorState/cinematic/supplied-dispatch",
+      "output": "complete selected S05 stages1/2; excluded targets outside selected stage0; explicitDispatchtrue; no retirement/companion-window claim"
+    },
+    {
+      "test": "TestOfflineCityStartupFromPriorState/first-movie-after-handshake/immediate",
+      "output": "complete selected S05 stages0/1; excluded targets outside selected stage1; explicitDispatchfalse; no retirement/companion-window claim"
+    },
+    {
+      "test": "TestOfflineCityStartupFromPriorState/first-movie-after-handshake/supplied-dispatch",
+      "output": "complete selected S05 stages1/1; excluded targets outside selected stage1; explicitDispatchtrue; no retirement/companion-window claim"
+    },
+    {
+      "test": "TestOfflineCityStartupFromPriorState/second-movie/immediate",
+      "output": "complete selected S05 stages0/1; excluded targets outside selected stage0; explicitDispatchfalse; no retirement/companion-window claim"
+    },
+    {
+      "test": "TestOfflineCityStartupFromPriorState/second-movie/supplied-dispatch",
+      "output": "complete selected S05 stages1/1; excluded targets outside selected stage0; explicitDispatchtrue; no retirement/companion-window claim"
+    },
+    {
+      "test": "TestOfflineCityFinalRetirementFromPriorState/immediate",
+      "output": "complete final-retirement selected window0/3 explicitDispatchfalse; subsequentC15/C20 remains separate"
+    },
+    {
+      "test": "TestOfflineCityFinalRetirementFromPriorState/immediate",
+      "output": "unload diagnostic generated5 expected5 ordered complete matches4; full original loader window through3740; earlier3736-only scope excluded legitimate claim/globals"
+    },
+    {
+      "test": "TestOfflineCityFinalRetirementFromPriorState/supplied-dispatch",
+      "output": "complete final-retirement selected window3/3 explicitDispatchtrue; subsequentC15/C20 remains separate"
+    },
+    {
+      "test": "TestOfflineCityFinalRetirementFromPriorState/supplied-dispatch",
+      "output": "unload diagnostic generated5 expected5 ordered complete matches5; full original loader window through3740; earlier3736-only scope excluded legitimate claim/globals"
+    }
+  ],
+  "original_hardware": {
+    "path": "captures/ps3/analysis/guardian-intro/reassembled-city-arrival.jsonl",
+    "size": 436883,
+    "sha256": "852f19af680ff706366af5c1e6b222fd3bdf876653cbc326c4a798ec147659be"
+  },
+  "frozen_log": {
+    "path": "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/city-arrival/final-tests.jsonl",
+    "sha256": "fea7db7cf9569ef8937874a4ca9353d79183b4fc10b36affd6ba6f2d0748866f"
+  },
+  "limits": [
+    "Five-row applied-load result oracle is exact without supplied dispatch.",
+    "Other supplied-dispatch windows do not recover retail scheduler timing; immediate-clock gaps remain.",
+    "Original hardware oracle is separate from qualified2017/2020 video clocks and historical server-native acceptance.",
+    "No full retail/native playhead continuity or new audiovisual acceptance is claimed."
+  ]
+}

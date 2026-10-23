@@ -1,0 +1,121 @@
+{
+  "format_version": 1,
+  "cache_index_sha256": "d6ebfce89993acba26c74a38aafe3e53cc4d326aad7d08db4f5023059183290d",
+  "reference_pipeline_sources": {
+    "audio_landmark_match.py": "74964af2e5af847696cb8d61df9d7772aaf64ad4b5a52f67360a9b62da92f752",
+    "audio_reference_fingerprints.py": "5c4be826e53f01ce2164675e066071705f200fd39de9f292d777d75d60877ca3"
+  },
+  "dependency_sources": {
+    "__init__.py": "7a867a19f89f6ea84c2cdce396a44356297ecb20643a654df6e8d280958d0656",
+    "audfprint.py": "039b5807386da29febc94707b428ad8a1ef03dca6e2d2bc0ca208a6175a371d9",
+    "audfprint_analyze.py": "46a9401e04cd31b1ffff1ce327c0dc84d852d3fb557e8195940e895d4391f9e1",
+    "audfprint_match.py": "58f609722a4623c56bb18ac28bd099ea7e29f0784cf5e4c86cf5813c484d016f",
+    "audio_read.py": "a09f1477115560aaf4c9fd85fc19e6d39ace8ad790f2c300759f17ae335f1cfa",
+    "comp_file_lines.py": "8c709771f484dec722f29f24acee6a8360e515eed1e5be75e0d4f0042cfe4b02",
+    "dpwe_builder.py": "52718a0f123afd6038878b5866b7e45c539b5b24afeae7edd36159d6ac1e029a",
+    "dpwe_matcher.py": "269ca9540162cedba3c9f32824858e1c9c9e6430fce17047d3cdcb0078c0caf2",
+    "hash_table.py": "6e112ece3298e2d1f20bb44e640b2a78d1f8a994c31b75f4df8a0449f1a4a201",
+    "stft.py": "bb865cfc8c1f5404e085fac9b108cdf312b1ba58e6fdfdb3037945269c0ede2a"
+  },
+  "parameters": {
+    "sample_rate": 11025,
+    "density": 30,
+    "hop_seconds": 0.023219954648526078
+  },
+  "references": 579,
+  "landmarks": 434880,
+  "positive_controls": [
+    {
+      "catalog": "blighted-chalice",
+      "cached_reference_results_equal": true,
+      "references": 23
+    },
+    {
+      "catalog": "cerberus-vae-iii",
+      "cached_reference_results_equal": true,
+      "references": 14
+    },
+    {
+      "catalog": "devils-lair",
+      "cached_reference_results_equal": true,
+      "references": 39
+    },
+    {
+      "catalog": "dust-palace",
+      "cached_reference_results_equal": true,
+      "references": 29
+    },
+    {
+      "catalog": "echo-chamber",
+      "cached_reference_results_equal": true,
+      "references": 23
+    },
+    {
+      "catalog": "fallen-saber",
+      "cached_reference_results_equal": true,
+      "references": 75
+    },
+    {
+      "catalog": "nexus",
+      "cached_reference_results_equal": true,
+      "references": 18
+    },
+    {
+      "catalog": "shadow-thief",
+      "cached_reference_results_equal": true,
+      "references": 34
+    },
+    {
+      "catalog": "shield-brothers",
+      "cached_reference_results_equal": true,
+      "references": 52
+    },
+    {
+      "catalog": "summoning-pits",
+      "cached_reference_results_equal": true,
+      "references": 37
+    },
+    {
+      "catalog": "sunless-cell",
+      "cached_reference_results_equal": true,
+      "references": 53
+    },
+    {
+      "catalog": "undying-mind",
+      "cached_reference_results_equal": true,
+      "references": 18
+    },
+    {
+      "catalog": "will-of-crota",
+      "cached_reference_results_equal": true,
+      "references": 41
+    },
+    {
+      "catalog": "winters-run",
+      "cached_reference_results_equal": true,
+      "references": 19
+    }
+  ],
+  "negative_controls": [
+    {
+      "control": "different_density",
+      "returncode": 2,
+      "error": "error: reference fingerprint parameters or analyzer sources differ"
+    },
+    {
+      "control": "old_preprocessing_code",
+      "returncode": 2,
+      "error": "error: reference fingerprint parameters or analyzer sources differ"
+    },
+    {
+      "control": "changed_waveform",
+      "returncode": 2,
+      "error": "error: reference fingerprint WAV missing or changed: 194863519.wav"
+    },
+    {
+      "control": "changed_cached_array",
+      "returncode": 2,
+      "error": "error: reference fingerprint cache changed: 1015524821.wav"
+    }
+  ]
+}

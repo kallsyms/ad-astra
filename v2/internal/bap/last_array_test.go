@@ -108,7 +108,13 @@ func TestLastArrayInstalledIdentityScopeAndNoLootSense(t *testing.T) {
 	for _, scene := range resolved {
 		for _, binding := range scene.bindings {
 			if binding.Family == 2 {
-				t.Fatal("repeated fixed-actor identities became required individual kill credit")
+				qualified := false
+				for _, actor := range lastArrayFixedActors {
+					qualified = qualified || binding.ID == actor.ID && binding.Registry == lastArrayRoom && binding.Name == actor.Name && binding.CombatantHash == actor.Combatant && binding.RequireDeathWitness
+				}
+				if !qualified {
+					t.Fatal("unqualified fixed-actor binding became individual kill credit", binding)
+				}
 			}
 		}
 	}

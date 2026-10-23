@@ -64,10 +64,11 @@ func TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization(t *te
 	if core.Role != SelectedAccountPrimaryStream || core.Definition.InitialInsertion != 112 {
 		t.Fatal("test did not use actual ordinary primary admission")
 	}
-	// These two controllers are named in the independent dependency fixture.
-	// The presentation pass supplies stopped constructors for these exact
-	// reviewed lines; the remaining dialogue dependencies stay unarmed.
+	// These controllers are named in the independent dependency fixture.
+	// Reviewed speech and the source-backed music policy have exact stopped
+	// constructors; the remaining dependencies stay unarmed.
 	presentation := map[StorySensorKey]string{
+		{0x83f52850, 5, 1}:  "cue1",
 		{0x83f52850, 5, 3}:  "mss02_010_030_trigger._dialog_sequence",
 		{0x83f52850, 5, 12}: "mss02_030_020_trigger._dialog_sequence",
 	}

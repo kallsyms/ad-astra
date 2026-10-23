@@ -1,0 +1,46 @@
+{
+  "source_restored": true,
+  "controls": [
+    {
+      "id": "missing_gate_refight_final",
+      "path": "v2/internal/game/scripts/rising_tide.js",
+      "test": "^TestRisingTidePartialGateRecoveryRefightsUnsatisfiedCohort$",
+      "exit_code": 1,
+      "failed_cases": [
+        "TestRisingTidePartialGateRecoveryRefightsUnsatisfiedCohort/observer",
+        "TestRisingTidePartialGateRecoveryRefightsUnsatisfiedCohort/replacement",
+        "TestRisingTidePartialGateRecoveryRefightsUnsatisfiedCohort/departure-return",
+        "TestRisingTidePartialGateRecoveryRefightsUnsatisfiedCohort/legacy-respawn",
+        "TestRisingTidePartialGateRecoveryRefightsUnsatisfiedCohort"
+      ],
+      "assertions": [
+        "rising_tide_gate_recovery_test.go:147: ambiguous partial proof was discarded without a recoverable refight 1 1",
+        "rising_tide_gate_recovery_test.go:147: ambiguous partial proof was discarded without a recoverable refight 1 1",
+        "rising_tide_gate_recovery_test.go:147: ambiguous partial proof was discarded without a recoverable refight 1 1",
+        "rising_tide_gate_recovery_test.go:147: ambiguous partial proof was discarded without a recoverable refight 1 1"
+      ],
+      "mutation": {
+        "old": "effect(\"gate-refight\");",
+        "new": "// control removes ambiguous gate recovery"
+      },
+      "log": "missing_gate_refight_final-gate-final-control.jsonl"
+    },
+    {
+      "id": "refight_on_pending_cancel",
+      "path": "v2/internal/game/scripts/rising_tide.js",
+      "test": "^TestRisingTidePendingCancelRetainsPartialGateProofAndLifetime$",
+      "exit_code": 1,
+      "failed_cases": [
+        "TestRisingTidePendingCancelRetainsPartialGateProofAndLifetime"
+      ],
+      "assertions": [
+        "rising_tide_gate_recovery_test.go:254: pending cancellation refought gates or discarded valid partial proof 1 2 &{{0x203bf7419908 0x203bf798b008 rising-tide-868efb1190803de740b758d09b657995 rpcn-a879e7af5415fe31a6040e8b463bcc6a/character-200000000ef38648 rising-tide 176 {1403880579 1686739444} 5658527564949694675 2305843009514856136 1 4 0 1 true true true} map[gate-1:100 gate-2:100 gate-3:100 gate-4:100 gate-5:100] map[gate-1:101] [259969587] false}"
+      ],
+      "mutation": {
+        "old": "if (event.checkpointCancelled === true) { effect(\"music\"); return; }",
+        "new": "if (event.checkpointCancelled === true) { effect(\"gate-refight\"); effect(\"music\"); return; }"
+      },
+      "log": "refight_on_pending_cancel-gate-final-control.jsonl"
+    }
+  ]
+}

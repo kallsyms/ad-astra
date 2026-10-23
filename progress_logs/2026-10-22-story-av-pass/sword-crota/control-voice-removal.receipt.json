@@ -1,0 +1,19 @@
+{
+  "control": "voice-removal",
+  "file": "v2/internal/game/scripts/sword_crota.js",
+  "before_sha256": "63f34129e06c0d74e1e6f6356ca8272c9a7aa3ad168667988199500a13a8857d",
+  "mutant_sha256": "9bee26fef22216a26f31a9f8dd2188b64599e5109b52d2e7531a99aba41178e4",
+  "restored_sha256": "63f34129e06c0d74e1e6f6356ca8272c9a7aa3ad168667988199500a13a8857d",
+  "command": [
+    "go",
+    "test",
+    "./v2/internal/bap",
+    "-run",
+    "TestSwordCrotaAVRuntimeLedger|TestSwordCrotaAVTravelVoiceRequiresFreshLandingAndOwnedTriggers",
+    "-count=1",
+    "-v"
+  ],
+  "exit_code": 1,
+  "log": "/tmp/d1-story-av-20261022/sword-crota/control-voice-removal.log",
+  "log_sha256": "7ab972bde6bdff24afc9f5b488e980d5caffbe0aeedc4edeeaa192d3658772db"
+}

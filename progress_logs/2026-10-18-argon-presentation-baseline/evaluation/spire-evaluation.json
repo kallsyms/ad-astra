@@ -1,0 +1,49 @@
+{
+  "target": "/home/nickgregory/d1-argon-baseline-20261018/spire-evaluation",
+  "overlay": [
+    {
+      "path": "v2/internal/bap/gardens_spire.go",
+      "sha256": "46797f437d7a4ee69f7d8116455c24884947bfaa497cd9b4f7940092c4fc86ef",
+      "size": 14004,
+      "new": false
+    },
+    {
+      "path": "v2/internal/bap/gardens_spire_population.go",
+      "sha256": "902edd5aeaedc9ae3efe75b3d80a4136be8604ec0d5c58a70ba71e45897c9097",
+      "size": 12509,
+      "new": false
+    },
+    {
+      "path": "v2/internal/bap/venus_mars_presentation.go",
+      "sha256": "d438caf60923a578f41ed10317059a95656b2693b2265dd85e4bd2c6487b103c",
+      "size": 4477,
+      "new": false
+    },
+    {
+      "path": "v2/internal/game/scripts/gardens_spire.js",
+      "sha256": "d4629ab7606a24e1ca3416783709128ffc56be896f45934afa2115b473d91163",
+      "size": 14193,
+      "new": false
+    }
+  ],
+  "checks": {
+    "build": {
+      "command": "go build ./v2/internal/bap ./v2/internal/game",
+      "exit_code": 0,
+      "seconds": 6.060065031051636,
+      "log": "spire-build.log"
+    },
+    "capture-check": {
+      "command": "go test ./v2/internal/bap -run '^TestVenusMarsRetailSpireWakeRetainsMusicAgeBeforeVoice$' -count=1",
+      "exit_code": 1,
+      "seconds": 15.961982011795044,
+      "log": "spire-capture-check.log"
+    },
+    "gameplay-check": {
+      "command": "go test ./v2/internal/game -run ^TestGardensSpire -count=1",
+      "exit_code": 1,
+      "seconds": 3.6856069564819336,
+      "log": "spire-gameplay-check.log"
+    }
+  }
+}

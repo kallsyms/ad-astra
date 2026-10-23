@@ -1,0 +1,98 @@
+{
+  "format_version": 1,
+  "kind": "dark-beyond",
+  "activity_index": 171,
+  "selection": "dd37b124/648999f4",
+  "status": "offline_complete_pending_root_review",
+  "commands": [
+    {
+      "id": "baseline-v1",
+      "command": "GOMAXPROCS=2 GOCACHE=/home/nickgregory/.cache/go-build GOTMPDIR=/tmp/d1-mission-second-pass-20261023/dark-beyond/go-tmp go test ./v2/internal/bap -run \"^TestDarkBeyondSecondPass|^TestDarkBeyondAVRuntimeLedger$\" -count=1 -v",
+      "log": "baseline.log.gz",
+      "result": "Expected FAILnewHUD2cases;oldfrozenruntimePASS."
+    },
+    {
+      "id": "candidate-v1",
+      "command": "GOMAXPROCS=2 GOCACHE=/home/nickgregory/.cache/go-build GOTMPDIR=/tmp/d1-mission-second-pass-20261023/dark-beyond/go-tmp go test ./v2/internal/bap -run \"^TestDarkBeyondSecondPass|^TestDarkBeyondAVRuntimeLedger$\" -count=1 -v",
+      "log": "candidate.log.gz",
+      "result": "PASS3cases."
+    },
+    {
+      "id": "initial-focused",
+      "command": "GOMAXPROCS=2 GOCACHE=/home/nickgregory/.cache/go-build GOTMPDIR=/tmp/d1-mission-second-pass-20261023/dark-beyond/go-tmp go test ./v2/internal/bap ./v2/internal/game ./v2/internal/db ./v2/internal/investment -run \"DarkBeyond|EarthMoonPresentation|EarthMoonRespawnRestriction|TestEarthMoonRetailStartupSeparatesLandingPresentation/dark-beyond|TestAllStoryMissionPoliciesAtCompletionBoundary/dark-beyond|TestMainStoryCreditsMatchIndependentExistingQuestObjectives/dark-beyond\" -count=1 -v",
+      "log": "final-focused.log.gz",
+      "result": "PASS167cases/39top-level."
+    },
+    {
+      "id": "baseline-v2",
+      "command": "GOMAXPROCS=2 GOCACHE=/home/nickgregory/.cache/go-build GOTMPDIR=/tmp/d1-mission-second-pass-20261023/dark-beyond/go-tmp go test ./v2/internal/bap -run \"^TestDarkBeyondSecondPass\" -count=1 -v",
+      "source": "Exact immutable3productionfiles plus finalnewtest; onlynewtestlogging changed fromv1 toretainboth completeF32records evenonfailure.",
+      "log": "baseline-v2.log.gz",
+      "result": "Expected FAILboth;oldmapping29inactive/32active."
+    },
+    {
+      "id": "farther-room",
+      "command": "GOMAXPROCS=2 GOCACHE=/home/nickgregory/.cache/go-build GOTMPDIR=/tmp/d1-mission-second-pass-20261023/dark-beyond/go-tmp go test ./v2/internal/bap -run \"^TestDarkBeyondSecondPassFindGhostBeforeOwnedWizardApproach$\" -count=1 -v",
+      "source": "Onlybindingwizard-near moved fromsource49foyer tosource48Ghostroom.",
+      "log": "control-farther-room.log.gz",
+      "manifest": "control-farther-room.json",
+      "result": "Expected FAILpremature32 atfarther-roomnegative;exactsource restored."
+    },
+    {
+      "id": "legacy-rewind",
+      "command": "GOMAXPROCS=2 GOCACHE=/home/nickgregory/.cache/go-build GOTMPDIR=/tmp/d1-mission-second-pass-20261023/dark-beyond/go-tmp go test ./v2/internal/bap -run \"^TestDarkBeyondSecondPassTravelObjectiveRestoreLegacyAndRetry$\" -count=1 -v",
+      "source": "Onlylegacyfallback changed torequiretrue, rewindingmissing-fieldCourtHUD.",
+      "log": "control-legacy-rewind.log.gz",
+      "manifest": "control-legacy-rewind.json",
+      "result": "Expected FAILlegacy32\u219229rewind;exactsource restored."
+    },
+    {
+      "id": "final-restored",
+      "command": "GOMAXPROCS=2 GOCACHE=/home/nickgregory/.cache/go-build GOTMPDIR=/tmp/d1-mission-second-pass-20261023/dark-beyond/go-tmp go test ./v2/internal/bap ./v2/internal/game ./v2/internal/db ./v2/internal/investment -run \"DarkBeyond|EarthMoonPresentation|EarthMoonRespawnRestriction|TestEarthMoonRetailStartupSeparatesLandingPresentation/dark-beyond|TestAllStoryMissionPoliciesAtCompletionBoundary/dark-beyond|TestMainStoryCreditsMatchIndependentExistingQuestObjectives/dark-beyond\" -count=1 -v",
+      "log": "final-restored.log.gz",
+      "result": "PASS167cases/39top-level,0failures onexactfinalsource."
+    },
+    {
+      "id": "plain-build",
+      "command": "GOMAXPROCS=2 GOCACHE=/home/nickgregory/.cache/go-build GOTMPDIR=/tmp/d1-mission-second-pass-20261023/dark-beyond/go-tmp go build -o /tmp/d1-mission-second-pass-20261023/dark-beyond/d1-v2-server ./v2/cmd/d1-v2-server",
+      "log": "plain-build.log.gz",
+      "result": "PASSexactfinalsource."
+    }
+  ],
+  "fixed_oracles": {
+    "retail_startup": "Unchanged originaldark-beyond-brackets C06/S05startup and535disabledactor controls included infocused suite.",
+    "audio_ledger": "progress_logs/2026-10-22-story-av-pass/dark-beyond/audio-ledger-v2.json.gz",
+    "coverage": "progress_logs/2026-10-22-story-av-pass/dark-beyond/covered-controllers.json",
+    "driver": "Existing TestDarkBeyondAVRuntimeLedger notmodified; same tenstepIDs/indices/states",
+    "before": "baseline-ledger.json",
+    "after": "candidate-ledger.json",
+    "counts_both": {
+      "compatible": 14,
+      "missing": 0,
+      "unresolved_action_role": 5,
+      "outside_coverage": 4,
+      "weak_unscored": 316
+    },
+    "new_HUD_comparison": "objective-writer-comparison.json; this checksanindependentcontentboundary notgradedbyaudiocounts."
+  },
+  "source_proof": "final-source-pins.json",
+  "bundle": "changed-files.tar.gz",
+  "patch": "changes.patch",
+  "new_phases": false,
+  "legacy_checkpoint_policy": "MissingwizardApproached preservesoldWizardHUD; false/true currentjournals restoretheir ownHUD; committedretry resetsfalsewithexistingHivephase.",
+  "owned_files": [
+    "v2/internal/bap/dark_beyond.go",
+    "v2/internal/bap/dark_beyond_second_pass_test.go",
+    "v2/internal/game/scripts/dark_beyond.js",
+    "v2/internal/game/dark_beyond_definition.go"
+  ],
+  "source_dependencies": "Immutable3820-fileseed alreadyincludesrequiredsmallDirector/source/capturetestfixtures; noextraoverlay needed. NAS assets/media are researchonly, notGo runtime/testdependencies.",
+  "limits": [
+    "Foyer49 is best-effortsource-qualifiedHUDanchor; originalretailservercallbackunrecovered.",
+    "Combatstimuliinnewtests are typeddecoder-boundarypremises;2665triggerusesrecoverednativelayout, notoriginalretailtriggerbytes.",
+    "No source/video/serverclockregistration,nativeHUDorAV/gameplayacceptance.",
+    "No newpopulation/audio/music/phase/completion/rewardpolicy.",
+    "Rootowns coherentfullsuite/staticcheck; nopush performed."
+  ],
+  "teardown": "Go commandsfinished;buildlane released. No emulator/server/assist started. Ownedsource/temp/binary retained pendingrootacceptance."
+}

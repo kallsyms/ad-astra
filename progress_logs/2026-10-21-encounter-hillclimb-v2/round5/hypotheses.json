@@ -1,0 +1,231 @@
+{
+  "round": 5,
+  "scope": "Observed F5 marker/argument controller changes; audible content/onset and Source semantics remain ungraded and unproven.",
+  "cues": [
+    {
+      "cue": "seq_d_o2_s065",
+      "controller": "3d68033c:5:20",
+      "decision": "withheld",
+      "ledger_ids": [
+        "e051",
+        "e053",
+        "e054",
+        "e057"
+      ],
+      "captured_state": {
+        "start_tick": 4684,
+        "marker": 0,
+        "arguments": [],
+        "source": {
+          "registry": "811c9dc5",
+          "family": -1,
+          "index": -1
+        }
+      },
+      "source_confidence": "High controller identity/marker; low resource-to-story-event join.",
+      "event_association": "Unresolved post-ambush/pre-action narrative change.",
+      "falsifying_evidence": "Package event join or native counterfactual proves a qualified ambush-complete event triggers this controller.",
+      "new_controls_needed": [
+        "Vary final quota and alarm stage separately; observe F5.",
+        "Audio/transcript mapping required before assigning words."
+      ]
+    },
+    {
+      "cue": "seq_d_o2_s07",
+      "controller": "3d68033c:5:21",
+      "decision": "withheld",
+      "ledger_ids": [
+        "e055",
+        "e057",
+        "e058",
+        "e059",
+        "e060"
+      ],
+      "captured_state": {
+        "start_tick": 4835,
+        "marker": 0,
+        "arguments": [],
+        "source": {
+          "registry": "811c9dc5",
+          "family": -1,
+          "index": -1
+        }
+      },
+      "source_confidence": "High observed change; medium action association; low exact trigger.",
+      "event_association": "Unresolved action/device-stage/sequence association.",
+      "falsifying_evidence": "Native counterfactual isolates the admitted action as sufficient despite independently withheld device progression.",
+      "new_controls_needed": [
+        "Shift/withhold action and qualified device feedback separately; observe controller.",
+        "Do not turn device integer values into speech predicates without evidence."
+      ]
+    },
+    {
+      "cue": "seq_d_o3_s01",
+      "controller": "3d68033c:5:23",
+      "decision": "withheld",
+      "ledger_ids": [
+        "e057",
+        "e060",
+        "e061",
+        "e062",
+        "e063",
+        "e066"
+      ],
+      "captured_state": {
+        "start_tick": 4897,
+        "marker": 0,
+        "arguments": [],
+        "source": {
+          "registry": "811c9dc5",
+          "family": -1,
+          "index": -1
+        }
+      },
+      "source_confidence": "High observed change; low reveal/travel predicate.",
+      "event_association": "Unresolved later narrative change after post-gate release and door feedback.",
+      "falsifying_evidence": "Authored join or native intervention identifies reveal/door/travel predicate independently.",
+      "new_controls_needed": [
+        "Separate cohort release, physical opening and travel in native counterfactuals.",
+        "Do not tie to optional deaths or warbase arrival from the resource name."
+      ]
+    },
+    {
+      "cue": "seq_alarm",
+      "controller": "db9e22b4:5:42",
+      "decision": "withheld",
+      "ledger_ids": [
+        "e042",
+        "e051",
+        "e053",
+        "e054",
+        "e057"
+      ],
+      "captured_state": {
+        "start_tick": -1,
+        "marker": 255,
+        "arguments": [],
+        "source": {
+          "registry": "811c9dc5",
+          "family": -1,
+          "index": -1
+        }
+      },
+      "source_confidence": "High observed stopped controller; low exact causal predicate.",
+      "event_association": "Unresolved clear-associated stop; no command added.",
+      "falsifying_evidence": "Native counterfactual establishes final quota directly schedules the stop independently of action/device stages.",
+      "new_controls_needed": [
+        "Independently shift/withhold final quota and action; inspect alarm stop.",
+        "Do not assume an alarm start from the observed stop."
+      ]
+    },
+    {
+      "cue": "seq_wave_announce2",
+      "controller": "db9e22b4:5:44",
+      "decision": "added",
+      "ledger_ids": [
+        "e000",
+        "e001",
+        "e002"
+      ],
+      "captured_state": {
+        "start_tick": 3319,
+        "marker": 0,
+        "arguments": [],
+        "source": {
+          "registry": "db9e22b4",
+          "family": 44,
+          "index": 94
+        }
+      },
+      "source_confidence": "High: same-frame/time publication with the wave2 requests; catalog confirms exact F5 authority. Context meaning and sound unverified.",
+      "event_association": "Wave2 encounter release, through durable presentation intent.",
+      "falsifying_evidence": "A capture dissociates this controller change from wave2 release, or native replay rejects the exact Source.",
+      "new_controls_needed": [
+        "Withhold wave1 prerequisites; no wave2 or cue.",
+        "Duplicate/refresh/reopen must not restart; inspect Source separately."
+      ]
+    },
+    {
+      "cue": "seq_wave_announce3",
+      "controller": "db9e22b4:5:45",
+      "decision": "added",
+      "ledger_ids": [
+        "e023",
+        "e025",
+        "e028",
+        "e029",
+        "e030"
+      ],
+      "captured_state": {
+        "start_tick": 3939,
+        "marker": 0,
+        "arguments": [],
+        "source": {
+          "registry": "db9e22b4",
+          "family": 44,
+          "index": 95
+        }
+      },
+      "source_confidence": "High for co-publication with wave3; current release predicate/timing remains approximate.",
+      "event_association": "Wave3 encounter release, through durable presentation intent.",
+      "falsifying_evidence": "A capture separates cue from release or shows a different context; native audio acceptance fails.",
+      "new_controls_needed": [
+        "Withhold either wave2 saturation; no wave3/cue.",
+        "Wrong generation/epoch and duplicate/reopen controls.",
+        "Retain and report 3.947094s early release; no fitted delay."
+      ]
+    }
+  ],
+  "implementation": {
+    "durability": "Existing AuthoredStrikeCommon.presentation / MissionCommon.presentation with durable scene-owned intent; two exact capabilities and local dispatch.",
+    "initialization": "Stopped adoption only for the two added gatehouse controllers in map9/state0.",
+    "source_policy": "Preserve witnessed non-null Source db9e22b4:44:94/95 separately from marker0 and empty arguments; no inferred spatial meaning. Withheld cues have null Source 811c9dc5:-1:-1.",
+    "timing": "No timers; wave3 retains 3.947094s early release; post-gate native residual 6.227089s remains unresolved."
+  },
+  "recovery": {
+    "known_state": [
+      "gateScanned",
+      "clearedGroups",
+      "presentationCues",
+      "travel objective",
+      "commanded device state"
+    ],
+    "unrecovered_state": [
+      "optional surviving actor identity",
+      "member lifetime",
+      "health and position"
+    ],
+    "limitation": "Cold authority can omit optional survivors. VM reopen retains admitted authority and is not checkpoint recovery. No expansion of recovery policy.",
+    "ledger_ids": [
+      "e057",
+      "e061",
+      "e062",
+      "e068",
+      "e069",
+      "e072"
+    ],
+    "falsifying_evidence": "A proven member/lifetime recovery mechanism or native evidence contradicting omission policy requires revisiting recovery; aggregate quota alone is insufficient.",
+    "new_controls_needed": [
+      "Compare retained authority against cold authority using the same durable state.",
+      "At post-action and partial e069 cuts, measure navigation separately from omissions/duplicate actors; use an independent survivor identity manifest.",
+      "Test real checkpoint wipe/retry with independently evidenced epochs; do not label serialized VM reopen as checkpoint coverage."
+    ]
+  },
+  "validation": {
+    "performed": [
+      "Node syntax check",
+      "gofmt",
+      "Adapter-level unchanged-helper durable wave emission/forced projection/serialized reopen checks"
+    ],
+    "not_performed": [
+      "Go builds",
+      "native original-byte controls",
+      "audio playback verification",
+      "checkpoint recovery test",
+      "RPCS3",
+      "network/remote access",
+      "other models"
+    ],
+    "coordinator": "Compiles and runs original-byte controls and scores controller changes; no evaluator input modifications or self-grading."
+  }
+}

@@ -1,0 +1,115 @@
+[
+  {
+    "id": "disable_lunchroom_controller",
+    "path": "v2/internal/bap/ruling_house_presentation.go",
+    "original_sha256": "ed45bcec5859afaf147754731fcaa6189596772a544ba947c14f6de073676eae",
+    "mutant_sha256": "438ca4862882b45d0263916b310a7f39c6e5d243c34cbb08654d9e608073600d",
+    "test_expression": "^TestRulingHouseAVWholeRouteNativeStagesQuotasAndSelectedWriter$",
+    "failed_tests": [
+      "TestRulingHouseAVWholeRouteNativeStagesQuotasAndSelectedWriter"
+    ],
+    "assertions": [
+      "ruling_house_av_test.go:233: written cohort demand sq_fallen_lunchroom01 [0] [1]"
+    ],
+    "rejected": true,
+    "restored_exactly": true,
+    "control_test_cohort": "control-tested-ruling_house_av_test.go.txt"
+  },
+  {
+    "id": "early_lunchroom_population",
+    "path": "v2/internal/bap/ruling_house_presentation.go",
+    "original_sha256": "ed45bcec5859afaf147754731fcaa6189596772a544ba947c14f6de073676eae",
+    "mutant_sha256": "a5051733f7975de9d6c78184d8f6c5af57f0151488c50dfd3a7393a0ccd948dc",
+    "test_expression": "^TestRulingHouseAVWholeRouteNativeStagesQuotasAndSelectedWriter$",
+    "failed_tests": [
+      "TestRulingHouseAVWholeRouteNativeStagesQuotasAndSelectedWriter"
+    ],
+    "assertions": [
+      "ruling_house_av_test.go:231: written cohort demand sq_fallen_lunchroom01 [1] [0]"
+    ],
+    "rejected": true,
+    "restored_exactly": true,
+    "control_test_cohort": "control-tested-ruling_house_av_test.go.txt"
+  },
+  {
+    "id": "restart_observer_survivor",
+    "path": "v2/internal/bap/ruling_house_population.go",
+    "original_sha256": "ac82faf3162618b15c4ab2a98c374b4192a8c7b51302a0a68fa2d2ddbc5351dd",
+    "mutant_sha256": "d1b5b0792aafef1111ad923b7687d5c7e4439918ce5c7a0ce0b121a52ba86b5e",
+    "test_expression": "^TestRulingHouseAVObserverReopenAndReplacementRetainSurvivors$",
+    "failed_tests": [
+      "TestRulingHouseAVObserverReopenAndReplacementRetainSurvivors"
+    ],
+    "assertions": [
+      "ruling_house_av_test.go:579: observer recreated survivor"
+    ],
+    "rejected": true,
+    "restored_exactly": true,
+    "control_test_cohort": "control-tested-ruling_house_av_test.go.txt"
+  },
+  {
+    "id": "stop_pending_wipe",
+    "path": "v2/internal/game/scripts/ruling_house.js",
+    "original_sha256": "991b1c33614e039ad9d2537f43fcd713198d60ff82c01de944d15c3dc913ce6f",
+    "mutant_sha256": "7cfade2548bab9df7f5b09e9543f9bd66d37389706ba84a66738ee19614ed871",
+    "test_expression": "^TestRulingHouseAVPendingCancelCommittedRetryAndClearRetention$",
+    "failed_tests": [
+      "TestRulingHouseAVPendingCancelCommittedRetryAndClearRetention"
+    ],
+    "assertions": [
+      "ruling_house_av_test.go:523: actual writer missing sequence2 marker0 args[4]"
+    ],
+    "rejected": true,
+    "restored_exactly": true,
+    "control_test_cohort": "control-tested-ruling_house_av_test.go.txt"
+  },
+  {
+    "id": "omit_retry_generation",
+    "path": "v2/internal/bap/ruling_house_population.go",
+    "original_sha256": "ac82faf3162618b15c4ab2a98c374b4192a8c7b51302a0a68fa2d2ddbc5351dd",
+    "mutant_sha256": "15ffe36250db06daa8bb64f395a696fe382653acdefb5fee8c0ae4d5175aba32",
+    "test_expression": "^TestRulingHouseAVPendingCancelCommittedRetryAndClearRetention$",
+    "failed_tests": [
+      "TestRulingHouseAVPendingCancelCommittedRetryAndClearRetention"
+    ],
+    "assertions": [
+      "ruling_house_av_test.go:551: retry did not renew unsatisfied captain"
+    ],
+    "rejected": true,
+    "restored_exactly": true,
+    "control_test_cohort": "control-tested-ruling_house_av_test.go.txt"
+  },
+  {
+    "id": "wrong_arena_choice",
+    "path": "v2/internal/bap/ruling_house_presentation.go",
+    "original_sha256": "ed45bcec5859afaf147754731fcaa6189596772a544ba947c14f6de073676eae",
+    "mutant_sha256": "29a488478a25d6fd437361c9ef115fe11e4719423492e09a08042e464a96ef07",
+    "test_expression": "^TestRulingHouseAVWholeRouteNativeStagesQuotasAndSelectedWriter$",
+    "failed_tests": [
+      "TestRulingHouseAVWholeRouteNativeStagesQuotasAndSelectedWriter"
+    ],
+    "assertions": [
+      "ruling_house_av_test.go:246: actual writer missing sequence2 marker0 args[4]"
+    ],
+    "rejected": true,
+    "restored_exactly": true,
+    "control_test_cohort": "control-tested-ruling_house_av_test.go.txt"
+  },
+  {
+    "id": "prepared_monitor_is_not_written",
+    "path": "v2/internal/bap/ruling_house_monitor.go",
+    "original_sha256": "b65fe34cb2c65c31bc10ed1ea6d281105a613c8f57d3d91b01232de3a8b4601d",
+    "mutant_sha256": "cbc656f95c39ccaa20ed74521ef215046bddc66fa3cffe1b9a614cb8eb5fda57",
+    "test_expression": "^TestRulingHouseAVExitMonitorUsesWholeWriteDuringUnrelatedPendingOutput$",
+    "failed_tests": [
+      "TestRulingHouseAVExitMonitorUsesWholeWriteDuringUnrelatedPendingOutput/false",
+      "TestRulingHouseAVExitMonitorUsesWholeWriteDuringUnrelatedPendingOutput"
+    ],
+    "assertions": [
+      "ruling_house_av_test.go:447: prepared demand counted as written or unrelated output fenced input false true"
+    ],
+    "rejected": true,
+    "restored_exactly": true,
+    "control_test_cohort": "final owned AV test"
+  }
+]

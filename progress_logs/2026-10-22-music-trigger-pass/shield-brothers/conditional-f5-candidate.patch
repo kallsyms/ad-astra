@@ -1,0 +1,728 @@
+--- a/v2/internal/game/scripts/shield_brothers.js
++++ b/v2/internal/game/scripts/shield_brothers.js
+@@ -2,6 +2,22 @@
+     function present(id) { if (!shotgunQuest) MissionCommon.presentation(ctx, id); }
+     var common = AuthoredStrikeCommon;
+     var shotgunQuest = !!(variant && variant.shotgunQuest);
++    var musicEnabled = !shotgunQuest && typeof ShieldBrothersDirectorMusic === "boolean" && ShieldBrothersDirectorMusic;
++    function music(stage, restore) {
++        if (!musicEnabled || !restore && ctx.state.musicStage === stage) return;
++        ctx.state.musicStage = stage;
++        encounter("music/" + (restore ? "restore-" : "") + stage);
++    }
++    function sceneMusic(restore) {
++        var stage = "silent";
++        if (!ctx.state.completed) {
++            if (ctx.state.scene === "hold" && !ctx.state.tankComplete && ctx.state.tankMusicArmed) stage = "tank";
++            else if (ctx.state.scene === "narthex" && ctx.state.tankComplete &&
++                ["melee", "intermission_1", "mortar", "intermission_2", "joint"].indexOf(ctx.state.phase) >= 0)
++                stage = "brothers";
++        }
++        music(stage, restore);
++    }
+     var cohorts = {
+         arena: ["sq_psions01", "sq_phalanx01", "sq_legionary01"],
+         intermission_1: ["sq_enforcers_lite01", "sq_legionary02"],
+@@ -16,6 +32,7 @@
+     function restoreCompletedHold() {
+         objective("travel", "deck");
+         encounter("hold_open");
++        sceneMusic(false);
+     }
+     function startArena() {
+         ctx.state.arenaStarted = true;
+@@ -27,12 +44,14 @@
+         encounter("arena_reset");
+         objective("arena", "arena");
+         encounter("arena_initial");
++        sceneMusic(false);
+     }
+     function finish() {
+         if (ctx.state.phase !== "joint" || !ctx.state.brotherDeaths.melee ||
+             !ctx.state.brotherDeaths.mortar) return;
+         ctx.state.completed = true;
+         ctx.state.phase = "mission_complete";
++        sceneMusic(false);
+         encounter("finished");
+         ctx.emit("strike.quest.credit", {id:"shield.complete"});
+         present("complete");
+@@ -95,6 +114,7 @@
+         common.initialize(ctx.state);
+         ctx.state.ready = true;
+         ctx.state.tankComplete = false;
++        if (musicEnabled) ctx.state.tankMusicArmed = false;
+         ctx.state.brotherDeaths = {};
+         ctx.state.presentationArrivalPending = true;
+         objective("approach", "approach");
+@@ -131,6 +151,7 @@
+             if (ctx.state.arenaStarted) resumeArena();
+             else startArena();
+         }
++        sceneMusic(false);
+         if (ctx.state.presentationArrivalPending) {
+             present("arrival");
+             delete ctx.state.presentationArrivalPending;
+@@ -140,7 +161,11 @@
+         if (!common.accept(ctx.state, event)) return;
+         if (ctx.state.scene === "hold" && ctx.state.phase === "tank" && !ctx.state.tankComplete) {
+             if (event.name === "hold-entry") present("tracking");
+-            else if (event.name === "tank-reveal") present("tank");
++            else if (event.name === "tank-reveal") {
++                if (musicEnabled) ctx.state.tankMusicArmed = true;
++                sceneMusic(false);
++                present("tank");
++            }
+         } else if (ctx.state.scene === "deck" && ctx.state.phase === "travel" && ctx.state.tankComplete) {
+             if (event.name === "bridge-entry") present("bridge");
+             else if (event.name === "core-approach") present("core-approach");
+@@ -156,6 +181,7 @@
+         present("scan");
+         objective("melee", "brothers");
+         encounter("melee");
++        sceneMusic(false);
+     });
+     ctx.on("strike.squad", function(event) {
+         var required = cohorts[ctx.state.phase];
+@@ -210,7 +236,10 @@
+         if (ctx.state.phase === event.name && common.actorDead(ctx.state, event.name)) retreat(event.name);
+     });
+     ctx.on("strike.observation.restarted", function() {
+-        if (ctx.state.ready) common.restartObservations(ctx.state);
++        if (ctx.state.ready) {
++            common.restartObservations(ctx.state);
++            sceneMusic(true);
++        }
+     });
+     ctx.on("strike.checkpoint.retry", function(event) {
+         // The shared owned-death/reload handshake carries scene and next scene
+@@ -220,6 +249,12 @@
+         if (!MissionCommon.beginCheckpointRetry(ctx.state, event)) return;
+         common.retry(ctx.state);
+         ctx.state.sceneEpoch = event.epoch;
++        // A committed retry retires this attempt's music. The next reveal or
++        // owned scan must be earned again; cancellation keeps retained age.
++        if (musicEnabled) {
++            ctx.state.tankMusicArmed = false;
++            music("silent", false);
++        }
+         if (ctx.state.scene === "hold") {
+             if (ctx.state.tankComplete) restoreCompletedHold();
+             else {
+--- a/v2/internal/game/shield_brothers_definition.go
++++ b/v2/internal/game/shield_brothers_definition.go
+@@ -8,6 +8,18 @@
+ // ShieldBrothersDefinition describes the ordinary Taken King strike.
+ func ShieldBrothersDefinition() Definition {
+ 	return shieldBrothersDefinition(false)
++}
++
++// ShieldBrothersDirectorMusicDefinition adds source-linked, argument-free
++// music for ordinary Director291 without changing the Chaperone policy.
++func ShieldBrothersDirectorMusicDefinition() Definition {
++	definition := ShieldBrothersDefinition()
++	definition.Source = "var ShieldBrothersDirectorMusic = true;\n" + definition.Source
++	definition.Commands = append(definition.Commands, CommandCapability{Type: "encounter.activate", Names: []string{
++		"music/tank", "music/brothers", "music/silent",
++		"music/restore-tank", "music/restore-brothers", "music/restore-silent",
++	}})
++	return definition
+ }
+ 
+ // ShieldBrothersShotgunQuestDefinition credits each brother independently when
+--- a/v2/internal/bap/shield_brothers.go
++++ b/v2/internal/bap/shield_brothers.go
+@@ -3,6 +3,8 @@
+ import (
+ 	"fmt"
+ 	"sort"
++	"strings"
++	"sync"
+ 	"time"
+ 
+ 	"github.com/kallsyms/ad-astra/v2/internal/game"
+@@ -41,6 +43,9 @@
+ 
+ func shieldBrothersActivityDefinition(node int16, level uint8, shotgunQuest bool) activityDefinition {
+ 	spec := shieldBrothersVariantSpec(shotgunQuest)
++	if node == 291 {
++		spec = shieldBrothersSpec()
++	}
+ 	return activityDefinition{
+ 		Kind: "shield-brothers", Catalog: "shield-brothers", WorldCatalog: "dreadnaught_world", Destination: "dreadnaught",
+ 		RespawnRestriction: shieldBrothersRespawnRestrictionPolicy(),
+@@ -59,7 +64,75 @@
+ }
+ 
+ func shieldBrothersSpec() authoredStrikeSpec {
+-	return shieldBrothersVariantSpec(false)
++	spec := shieldBrothersVariantSpec(false)
++	spec.Definition = game.ShieldBrothersDirectorMusicDefinition
++	spec.Initialize = shieldBrothersMusicInitialize
++	spec.Effects = shieldBrothersMusicEffects
++	spec.SceneGlobals = shieldBrothersMusicSceneGlobals
++	return spec
++}
++
++const shieldBrothersMusicRegistry uint32 = 0xd1edbe7a
++
++var shieldBrothersMusicGlobals = sync.OnceValues(func() (map[StorySensorKey]SensorInitialDefinition, error) {
++	catalogs, err := loadPackageScenes()
++	if err != nil {
++		return nil, err
++	}
++	return globalSensorDefinitions(catalogs["shield-brothers"])
++})
++
++func shieldBrothersMusicSceneGlobals(scene packageSceneDefinition) (packageSceneDefinition, error) {
++	globals, err := shieldBrothersMusicGlobals()
++	if err != nil {
++		return scene, err
++	}
++	return sceneWithGlobalDefinitions(scene, globals)
++}
++
++func shieldBrothersMusicInitialize(scene packageSceneDefinition) ([]namedSensorInitialState, []storySensorCommand, error) {
++	annotations, commands, err := shieldBrothersInitialize(scene)
++	if err != nil {
++		return nil, nil, err
++	}
++	music, err := stoppedSequenceInitialCommands(scene, shieldBrothersMusicRegistry, "cue0", "cue1")
++	if err != nil {
++		return nil, nil, err
++	}
++	return annotations, append(commands, music...), nil
++}
++
++func shieldBrothersMusicEffects(command game.Command, state map[string]any) ([]storySensorCommand, error) {
++	if command.Type != "encounter.activate" || !strings.HasPrefix(command.Objective, "music/") {
++		return shieldBrothersEffects(command, state)
++	}
++	stage := strings.TrimPrefix(command.Objective, "music/")
++	restore := strings.HasPrefix(stage, "restore-")
++	stage = strings.TrimPrefix(stage, "restore-")
++	active := ""
++	switch stage {
++	case "tank":
++		active = "cue0"
++	case "brothers":
++		active = "cue1"
++	case "silent":
++	default:
++		return nil, fmt.Errorf("unsupported Shield Brothers music stage %s", stage)
++	}
++	var commands []storySensorCommand
++	for _, name := range []string{"cue0", "cue1"} {
++		if restore && name == active {
++			continue
++		}
++		commands = append(commands, stopSequenceCommand(shieldBrothersMusicRegistry, name))
++	}
++	if active != "" {
++		// Shield's two configs have no authored parameter choices. These bank
++		// aliases do not authorize borrowing another mission's argument mask.
++		// A repeated target also separates the native State reset from Play.
++		commands = append(commands, primarySequenceCommand(shieldBrothersMusicRegistry, active, 0))
++	}
++	return commands, nil
+ }
+ 
+ func shieldBrothersVariantSpec(shotgunQuest bool) authoredStrikeSpec {
+--- /dev/null
++++ b/v2/internal/game/shield_brothers_music_test.go
+@@ -0,0 +1,59 @@
++package game_test
++
++import (
++	"strings"
++	"testing"
++
++	"github.com/kallsyms/ad-astra/v2/internal/game"
++)
++
++func TestShieldBrothersMusicRequiresRevealAndReearnedRetry(t *testing.T) {
++	runtime, send := authoredMissionTrial(t, game.ShieldBrothersDirectorMusicDefinition())
++	send("activity.ready", nil)
++	send("strike.scene.ready", map[string]any{"id": "hold"})
++	if runtime.Snapshot().State["musicStage"] != "silent" {
++		t.Fatal("broad Hold admission started tank music")
++	}
++	send("strike.trigger", map[string]any{"name": "tank-reveal", "epoch": 0})
++	if runtime.Snapshot().State["musicStage"] != "silent" {
++		t.Fatal("stale trigger started music")
++	}
++	send("strike.trigger", map[string]any{"name": "tank-reveal"})
++	if runtime.Snapshot().State["musicStage"] != "tank" {
++		t.Fatal("qualified reveal did not start tank music")
++	}
++	send("combat.report", map[string]any{"kind": "death", "solo": true})
++	if runtime.Snapshot().State["musicStage"] != "tank" {
++		t.Fatal("pending interruption changed retained music")
++	}
++	epoch := runtime.Snapshot().State["sceneEpoch"].(float64)
++	send("strike.checkpoint.retry", map[string]any{"epoch": epoch + 1})
++	if runtime.Snapshot().State["musicStage"] != "silent" || runtime.Snapshot().State["tankMusicArmed"] != false {
++		t.Fatal("retry borrowed prior reveal")
++	}
++	send("strike.trigger", map[string]any{"name": "tank-reveal", "epoch": epoch})
++	if runtime.Snapshot().State["musicStage"] != "silent" {
++		t.Fatal("old attempt rearmed music")
++	}
++	send("strike.trigger", map[string]any{"name": "tank-reveal"})
++	if runtime.Snapshot().State["musicStage"] != "tank" {
++		t.Fatal("reearned reveal did not replay music")
++	}
++}
++
++func TestShieldBrothersMusicDoesNotAlterBaseOrChaperoneDefinitions(t *testing.T) {
++	for _, definition := range []game.Definition{game.ShieldBrothersDefinition(), game.ShieldBrothersShotgunQuestDefinition()} {
++		runtime, send := authoredMissionTrial(t, definition)
++		send("activity.ready", nil)
++		send("strike.scene.ready", map[string]any{"id": "hold"})
++		send("strike.trigger", map[string]any{"name": "tank-reveal"})
++		for _, command := range runtime.Snapshot().Pending {
++			if strings.HasPrefix(command.Objective, "music/") {
++				t.Fatal("ordinary291 music escaped its definition", definition.Activity, command)
++			}
++		}
++		if _, exists := runtime.Snapshot().State["tankMusicArmed"]; exists {
++			t.Fatal("ordinary291 music state escaped its definition")
++		}
++	}
++}
+--- /dev/null
++++ b/v2/internal/bap/shield_brothers_music_test.go
+@@ -0,0 +1,434 @@
++package bap
++
++import (
++	"context"
++	"encoding/json"
++	"fmt"
++	"strings"
++	"testing"
++	"testing/synctest"
++	"time"
++
++	"github.com/kallsyms/ad-astra/v2/internal/game"
++)
++
++// Native-shaped Started feedback uses the real registered input adapter.
++// Other gameplay events are explicitly reconstructed admitted contract inputs.
++type shieldMusicTrial struct {
++	*retailPresentationTrial
++	serial int
++}
++
++func newShieldMusicTrial(t *testing.T) *shieldMusicTrial {
++	t.Helper()
++	trial := &shieldMusicTrial{retailPresentationTrial: newRetailPresentationTrial(t, retailPresentationOptions{
++		Kind: "shield-brothers", Selection: installedStrikeActivities[291].Selection, Scenes: map[int]int32{1: 152},
++	})}
++	trial.activity.selection = installedStrikeActivities[291].Selection
++	trial.activity.startedAt = time.Now()
++	// The generic presentation fixture omits the persisted launch hash because
++	// it normally stops before awards. Supply the exact registered launch
++	// metadata used by Session.selectMissionInstance for this full traversal.
++	snapshot := trial.activity.game.Snapshot()
++	prior := snapshot.Revision
++	snapshot.ActivityHash = trial.activity.selection.ActivityHash
++	definition, _ := trial.activity.policy.gameDefinition()
++	definition.ActivityHash = snapshot.ActivityHash
++	launch, err := game.OpenDefinition(t.Context(), trial.activity.id, trial.activity.owner, definition, nil)
++	if err != nil {
++		t.Fatal(err)
++	}
++	snapshot.DefinitionHash = launch.Snapshot().DefinitionHash
++	snapshot.Revision++
++	encoded, err := json.Marshal(snapshot)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if err := trial.main.server.Store.CommitGameState(t.Context(), trial.activity.id, prior, encoded, []byte(`{"type":"test.normal-director-launch"}`)); err != nil {
++		t.Fatal(err)
++	}
++	trial.activity.game, err = game.OpenDefinition(t.Context(), trial.activity.id, trial.activity.owner, definition, trial.main.server.Store)
++	if err != nil {
++		t.Fatal(err)
++	}
++	// The trial declares the normal resource preparation preceding gameplay;
++	// completion still runs the registered policy and its real service guard.
++	primary := trial.sessions[1]
++	trial.main.resourceActivity.prepare(primary.resourceJoinGeneration, primary.selectedCore.Join.ServiceToken)
++	account, character, err := trial.main.accountProjectionState(t.Context())
++	if err != nil {
++		t.Fatal(err)
++	}
++	publishInitialMissionLevelForTest(t, trial.main, account, character)
++	// Full completion also writes the investment stream; the generic music
++	// fixture otherwise runs only the selected-account writer.
++	trial.main.outbound = make(chan outboundBatch, 8)
++	trial.main.crypto = newSessionCryptoFromPlaintext(sessionPlaintext())
++	trial.main.cryptoReady = true
++	ctx, cancel := context.WithCancel(t.Context())
++	done := make(chan struct{})
++	go func() {
++		defer close(done)
++		for {
++			select {
++			case <-ctx.Done():
++				return
++			case batch := <-trial.main.outbound:
++				err := trial.main.writeMessages(batch.messages)
++				if batch.done != nil {
++					batch.done <- err
++				}
++			}
++		}
++	}()
++	t.Cleanup(func() { cancel(); <-done })
++	return trial
++}
++
++func (trial *shieldMusicTrial) send(t *testing.T, kind string, data map[string]any) {
++	t.Helper()
++	trial.serial++
++	if data == nil {
++		data = map[string]any{}
++	}
++	state := trial.activity.game.Snapshot().State
++	for _, key := range []string{"scene", "epoch", "observationEpoch"} {
++		if _, exists := data[key]; exists {
++			continue
++		}
++		stateKey := key
++		if key == "epoch" {
++			stateKey = "sceneEpoch"
++		}
++		data[key] = state[stateKey]
++	}
++	if _, supplied := data["sequence"]; !supplied {
++		data["sequence"] = trial.serial
++	}
++	trial.Dispatch(t, game.Event{ID: fmt.Sprintf("music/%d", trial.serial), Type: kind, Data: data})
++}
++
++func (trial *shieldMusicTrial) scene(t *testing.T, index int32, name string) {
++	t.Helper()
++	trial.serial++
++	session := trial.sessions[1]
++	core := session.selectedCore
++	session.restorationWire().current = &bubbleReference{Index: index, Ordinal: index, Kind: 1}
++	core.PhaseScenes.observeCurrent(*session.restorationWire().current)
++	if _, err := core.buildDestinationSensorSnapshot(index, true, true); err != nil {
++		t.Fatal(err)
++	}
++	ready := startupPlayerSensorRequest(t, NewSelectedAccountRequest(session.serviceToken, SAKind06, nil, 0), core.primaryPlayerSensorKey(), index>>3, uint32(10001+trial.serial), true, true)
++	if _, err := session.destinationCoreSensorFeedback(ready); err != nil {
++		t.Fatal("admitted native-shaped Started", err)
++	}
++	trial.activity.mu.Lock()
++	err := trial.activity.input(trial.ctx, session, ready)
++	trial.activity.mu.Unlock()
++	if err != nil {
++		t.Fatal("real Started scene admission", err)
++	}
++	if trial.activity.game.Snapshot().State["scene"] != name {
++		t.Fatal("native-shaped admission did not commit expected scene", name, trial.activity.game.Snapshot().State)
++	}
++}
++
++func (trial *shieldMusicTrial) clear(t *testing.T, names ...string) {
++	t.Helper()
++	for _, name := range names {
++		trial.send(t, "strike.squad", map[string]any{"name": name, "sequence": 1, "generation": 7, "authorityGeneration": 7, "quota": []int{1}, "consumedByTemplate": []int{1}})
++	}
++}
++
++func (trial *shieldMusicTrial) authority(t *testing.T, index int) SequenceSensorState {
++	t.Helper()
++	state, ok := trial.sessions[1].selectedCore.MissionAuthority[StorySensorKey{shieldBrothersMusicRegistry, 5, index}].(SequenceSensorState)
++	if !ok || state.Marker != 0 || len(state.Arguments) != 0 {
++		t.Fatal("wrong retained music selection", index, state)
++	}
++	return state
++}
++
++func (trial *shieldMusicTrial) retainedRefresh(t *testing.T, index int, expected SequenceSensorState) {
++	t.Helper()
++	mark := trial.Mark()
++	trial.Refresh(t, 1)
++	found := false
++	for _, observation := range trial.Observations()[mark:] {
++		if observation.Key != (StorySensorKey{shieldBrothersMusicRegistry, 5, index}) {
++			continue
++		}
++		found = true
++		if !observation.Refresh || !equalRetailPresentationState(observation.State, expected, true) {
++			t.Fatal("actual refresh changed retained music clock/selection", observation.State, expected)
++		}
++	}
++	if !found {
++		t.Fatal("real refresh omitted watched music controller", index)
++	}
++}
++
++func (trial *shieldMusicTrial) stopped(t *testing.T, index int) {
++	t.Helper()
++	state, ok := trial.sessions[1].selectedCore.MissionAuthority[StorySensorKey{shieldBrothersMusicRegistry, 5, index}].(SequenceSensorState)
++	if !ok || state.Marker != SequenceStoppedMarker || state.StartTick != -1 {
++		t.Fatal("old music remained active", index, state)
++	}
++}
++
++func (trial *shieldMusicTrial) trigger(t *testing.T, name string) {
++	t.Helper()
++	trial.send(t, "strike.trigger", map[string]any{"name": name})
++}
++
++func (trial *shieldMusicTrial) scan(t *testing.T) {
++	t.Helper()
++	trial.send(t, "strike.object", map[string]any{"name": "scan", "generation": 4, "authorityGeneration": 4,
++		"authorityInteractionRevision": 1, "authorityInteractionActive": false, "interactionRevision": 1, "interactionActive": true})
++}
++
++func (trial *shieldMusicTrial) actor(t *testing.T, name string, sequence, vitality int) {
++	t.Helper()
++	trial.send(t, "strike.actor", map[string]any{"name": name, "sequence": sequence, "generation": 4, "authorityGeneration": 4, "bodyVitality": vitality, "retired": false})
++}
++
++func (trial *shieldMusicTrial) death(t *testing.T, name string) {
++	t.Helper()
++	trial.actor(t, name, 20, 15)
++	trial.send(t, "strike.actor.killed", map[string]any{"name": name, "authorityGeneration": 4, "killed": true, "requiresDeathWitness": true})
++	trial.actor(t, name, 21, 0)
++}
++
++func (trial *shieldMusicTrial) arena(t *testing.T) {
++	t.Helper()
++	trial.scene(t, 96, "hold")
++	trial.trigger(t, "tank-reveal")
++	trial.death(t, "tank")
++	trial.scene(t, 88, "deck")
++	trial.scene(t, 80, "narthex")
++}
++
++func (trial *shieldMusicTrial) arenaClear(t *testing.T) {
++	t.Helper()
++	trial.clear(t, "sq_psions01", "sq_phalanx01", "sq_legionary01")
++}
++
++func TestShieldBrothersMusicRegisteredEarnedStagesAndWire(t *testing.T) {
++	synctest.Test(t, func(t *testing.T) {
++		trial := newShieldMusicTrial(t)
++		trial.stopped(t, 16)
++		trial.stopped(t, 17)
++		trial.send(t, "activity.ready", nil)
++		trial.scene(t, 152, "mausoleum")
++		trial.scene(t, 80, "narthex")
++		trial.scan(t)
++		trial.Refresh(t, 1)
++		trial.stopped(t, 16)
++		trial.stopped(t, 17)
++		trial.scene(t, 96, "hold")
++		trial.Refresh(t, 1)
++		trial.stopped(t, 16)
++		for _, data := range []map[string]any{{"name": "tank-reveal", "epoch": 0}, {"name": "tank-reveal", "scene": "deck"}, {"name": "tank-reveal", "observationEpoch": 99}} {
++			trial.send(t, "strike.trigger", data)
++			trial.Refresh(t, 1)
++			trial.stopped(t, 16)
++		}
++		trial.trigger(t, "hold-entry")
++		trial.Refresh(t, 1)
++		trial.stopped(t, 16)
++		mark := trial.Mark()
++		trial.trigger(t, "tank-reveal")
++		tank := trial.authority(t, 16)
++		trial.stopped(t, 17)
++		var stop, start uint32
++		for _, row := range trial.Observations()[mark:] {
++			if row.Key != (StorySensorKey{shieldBrothersMusicRegistry, 5, 16}) {
++				continue
++			}
++			if row.State.Marker == 255 {
++				stop = row.Header
++			} else {
++				start = row.Header
++			}
++		}
++		if stop == 0 || start <= stop {
++			t.Fatal("new music did not separate State reset and Play", stop, start)
++		}
++		time.Sleep(time.Second)
++		trial.trigger(t, "tank-reveal")
++		trial.send(t, "strike.observation.restarted", nil)
++		trial.retainedRefresh(t, 16, tank)
++		trial.scan(t)
++		trial.Refresh(t, 1)
++		trial.stopped(t, 17)
++		trial.death(t, "tank")
++		trial.Refresh(t, 1)
++		trial.stopped(t, 16)
++		trial.scene(t, 88, "deck")
++		trial.trigger(t, "bridge-entry")
++		trial.trigger(t, "core-approach")
++		trial.Refresh(t, 1)
++		trial.stopped(t, 16)
++		trial.stopped(t, 17)
++		trial.scene(t, 80, "narthex")
++		trial.trigger(t, "core-entry")
++		trial.scan(t)
++		trial.Refresh(t, 1)
++		trial.stopped(t, 17)
++		trial.arenaClear(t)
++		epoch := trial.activity.game.Snapshot().State["sceneEpoch"].(float64)
++		trial.send(t, "strike.object", map[string]any{"name": "scan", "epoch": epoch - 1, "generation": 4, "authorityGeneration": 4, "authorityInteractionRevision": 1, "authorityInteractionActive": false, "interactionRevision": 1, "interactionActive": true})
++		trial.Refresh(t, 1)
++		trial.stopped(t, 17)
++		time.Sleep(time.Second)
++		trial.scan(t)
++		brothers := trial.authority(t, 17)
++		trial.stopped(t, 16)
++		trial.scan(t)
++		trial.retainedRefresh(t, 17, brothers)
++		trial.actor(t, "melee", 1, 8)
++		trial.actor(t, "melee", 2, 7)
++		trial.retainedRefresh(t, 17, brothers)
++		trial.clear(t, "sq_enforcers_lite01", "sq_legionary02")
++		trial.actor(t, "mortar", 1, 8)
++		trial.actor(t, "mortar", 2, 7)
++		trial.clear(t, "sq_enforcers_heavy01", "sq_centurion01")
++		trial.retainedRefresh(t, 17, brothers)
++		trial.death(t, "melee")
++		trial.retainedRefresh(t, 17, brothers)
++		trial.death(t, "mortar")
++		trial.Refresh(t, 1)
++		trial.stopped(t, 16)
++		trial.stopped(t, 17)
++		trial.send(t, "strike.observation.restarted", nil)
++		trial.Refresh(t, 1)
++		trial.stopped(t, 17)
++		trial.send(t, "mission.countdown.elapsed", nil)
++		trial.send(t, "mission.countdown.elapsed", nil)
++		if trial.activity.game.Snapshot().State["phase"] != "postgame" {
++			t.Fatal("music policy altered normal completion/results")
++		}
++	})
++}
++
++func TestShieldBrothersMusicWipeCancellationReopenAndReplacement(t *testing.T) {
++	synctest.Test(t, func(t *testing.T) {
++		trial := newShieldMusicTrial(t)
++		trial.send(t, "activity.ready", nil)
++		trial.arena(t)
++		trial.arenaClear(t)
++		trial.scan(t)
++		before := trial.authority(t, 17)
++		trial.send(t, "combat.report", map[string]any{"kind": "death", "solo": true})
++		trial.retainedRefresh(t, 17, before)
++		trial.send(t, "player.respawned", map[string]any{"checkpointCancelled": true})
++		trial.retainedRefresh(t, 17, before)
++		trial.send(t, "combat.report", map[string]any{"kind": "death", "solo": true})
++		trial.send(t, "player.respawned", nil)
++		trial.retainedRefresh(t, 17, before)
++		definition, _ := trial.activity.policy.gameDefinition()
++		definition.ActivityHash = trial.activity.selection.ActivityHash
++		reopened, err := game.OpenDefinition(t.Context(), trial.activity.id, trial.activity.owner, definition, trial.main.server.Store)
++		if err != nil {
++			t.Fatal(err)
++		}
++		trial.activity.game = reopened
++		trial.send(t, "strike.observation.restarted", nil)
++		trial.retainedRefresh(t, 17, before)
++		trial.send(t, "combat.report", map[string]any{"kind": "death", "solo": true})
++		epoch := trial.activity.game.Snapshot().State["sceneEpoch"].(float64)
++		trial.send(t, "strike.checkpoint.retry", map[string]any{"scene": "narthex", "epoch": epoch + 1})
++		trial.Refresh(t, 1)
++		trial.stopped(t, 16)
++		trial.stopped(t, 17)
++		trial.scan(t)
++		trial.Refresh(t, 1)
++		trial.stopped(t, 17)
++		trial.arenaClear(t)
++		trial.send(t, "strike.object", map[string]any{"name": "scan", "epoch": epoch, "generation": 4, "authorityGeneration": 4, "authorityInteractionRevision": 1, "authorityInteractionActive": false, "interactionRevision": 1, "interactionActive": true})
++		trial.Refresh(t, 1)
++		trial.stopped(t, 17)
++		time.Sleep(time.Second)
++		trial.scan(t)
++		replay := trial.authority(t, 17)
++		if replay.StartTick <= before.StartTick {
++			t.Fatal("reearned scan did not start a fresh occurrence", before, replay)
++		}
++		trial.scene(t, 88, "deck")
++		trial.Refresh(t, 1)
++		trial.stopped(t, 17)
++		trial.scene(t, 80, "narthex")
++		retained := trial.authority(t, 17)
++		old := trial.sessions[1]
++		old.closed.Store(true)
++		replacement, _ := admitGeneratedMissionForTest(t, trial.main, t.Name()+"/replacement", installedStrikeActivities[291].Selection, 5678)
++		core := replacement.selectedCore
++		defer core.Publication.stop()
++		if !core.ResumedMission || core.ResumedScene != 80 {
++			t.Fatal("replacement did not use real retained mission admission")
++		}
++		body, err := core.buildDestinationSensorSnapshot(80, true, true)
++		if err != nil {
++			t.Fatal(err)
++		}
++		records, err := readInitialSensorRecords(body)
++		if err != nil {
++			t.Fatal(err)
++		}
++		actual, err := decodeRetailPresentationSequence(records[StorySensorKey{shieldBrothersMusicRegistry, 5, 17}])
++		if err != nil || !equalRetailPresentationState(actual, retained, true) {
++			t.Fatal("replacement lost music selection/age", actual, retained, err)
++		}
++	})
++}
++
++func TestShieldBrothersMusicScopeAndSourceControllers(t *testing.T) {
++	for node, installed := range installedStrikeActivities {
++		definition := activityDefinitions[installed.Selection]
++		if definition.Catalog != "shield-brothers" {
++			continue
++		}
++		enabled := false
++		for _, capability := range definition.Mission.Definition().Commands {
++			for _, name := range capability.Names {
++				enabled = enabled || strings.HasPrefix(name, "music/")
++			}
++		}
++		if enabled != (node == 291) {
++			t.Fatal("ordinary music changed another alias/Chaperone", node, enabled)
++		}
++	}
++	scene, err := destinationPackageScene("shield-brothers", 152)
++	if err != nil {
++		t.Fatal(err)
++	}
++	scene, err = shieldBrothersMusicSceneGlobals(scene)
++	if err != nil {
++		t.Fatal(err)
++	}
++	for name, index := range map[string]int{"cue0": 16, "cue1": 17} {
++		key, err := stopSequenceCommand(shieldBrothersMusicRegistry, name).sensorKey("shield-brothers")
++		if err != nil || key != (StorySensorKey{0xd1edbe7a, 5, index}) {
++			t.Fatal("music key differs from package", name, key, err)
++		}
++		definition, err := scene.sensorNamed("d1edbe7a", name, 5)
++		if err != nil || definition.AuthSchema == nil || *definition.AuthSchema != "808029a1" {
++			t.Fatal("music controller lacks source-backed primary schema", name, err)
++		}
++	}
++	for _, stage := range []string{"tank", "brothers", "restore-tank", "restore-brothers", "silent"} {
++		commands, err := shieldBrothersMusicEffects(game.Command{Type: "encounter.activate", Objective: "music/" + stage}, nil)
++		if err != nil {
++			t.Fatal(err)
++		}
++		for _, command := range commands {
++			state := command.State.(SequenceSensorState)
++			if len(state.Arguments) != 0 {
++				t.Fatal("borrowed argument mask from another mission", stage, state)
++			}
++			if _, err := state.record(false); err != nil {
++				t.Fatal(err)
++			}
++		}
++	}
++}

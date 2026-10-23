@@ -1,0 +1,11 @@
+{"control": "disable_lunchroom_controller", "rejected": ["TestRulingHouseAVWholeRouteNativeStagesQuotasAndSelectedWriter"]}
+{"control": "early_lunchroom_population", "rejected": ["TestRulingHouseAVWholeRouteNativeStagesQuotasAndSelectedWriter"]}
+{"control": "restart_observer_survivor", "rejected": ["TestRulingHouseAVObserverReopenAndReplacementRetainSurvivors"]}
+{"control": "stop_pending_wipe", "rejected": ["TestRulingHouseAVPendingCancelCommittedRetryAndClearRetention"]}
+{"control": "omit_retry_generation", "rejected": ["TestRulingHouseAVPendingCancelCommittedRetryAndClearRetention"]}
+{"control": "wrong_arena_choice", "rejected": ["TestRulingHouseAVWholeRouteNativeStagesQuotasAndSelectedWriter"]}
+Traceback (most recent call last):
+  File "/tmp/d1-story-av-20261022/ruling-house/run-controls.py", line 64, in <module>
+    assert output.returncode != 0 and failed and b'build failed' not in output.stdout, label
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: prepared_monitor_is_not_written

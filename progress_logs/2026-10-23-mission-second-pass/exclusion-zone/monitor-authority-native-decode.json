@@ -1,0 +1,48 @@
+{
+  "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "rows": [
+    {
+      "frame": 44498,
+      "command": [
+        "python3",
+        "tools/decode_bap_schema_bits.py",
+        "--elf-image",
+        ".d1/ps3-capture-update/ca/EBOOT.ps3capture.elf",
+        "--handle",
+        "0x808007d9",
+        "--payload-hex",
+        "e0000000702393b8a01fffec04010a050cd6d1be8a00be000000018080279a80000000800000003f80000080000000800000000000000080000001800000003dcccccd00",
+        "--start-bit",
+        "2",
+        "--max-depth",
+        "6",
+        "--full-body"
+      ],
+      "exit_code": 0,
+      "stdout": "\n== payload len=0x44 body=e0000000702393b8a01fffec04010a050cd6d1be8a00be000000018080279a80000000800000003f80000080000000800000000000000080000001800000003dcccccd00 ==\nroot: handle=0x808007d9 root=0x011e2248 static-inline@0x011e2248 fields=4 stride=0xe0 bit_span=0xe0 extra=0x0 start_bit=0x2\n  root.0: u32-ish width=32 value=0x80000001 decoded=1 off=0x0 bit=0x0 tag=0x0 bit=0x2\n  root.1: bool width=1 value=1 off=0x4 bit=0x4 tag=0x0 bit=0x22\n  root.2: nested handle=0x808004b1 off=0x8 bit=0x8 tag=0x0 bit=0x23\n  root.2: handle=0x808004b1 root=0x0115a90c static-inline@0x0115a90c fields=3 stride=0x8 bit_span=0x8 extra=0x0 start_bit=0x23\n    root.2.0: u32-ish width=32 value=0x811c9dc5 off=0x0 bit=0x0 tag=0x0 bit=0x23\n    root.2.1: u8-ish width=7 value=0x0 decoded=-1 off=0x4 bit=0x4 tag=0x0 bit=0x43\n    root.2.2: s16-ish width=16 value=0x7fff decoded=-1 off=0x6 bit=0x6 tag=0x0 bit=0x4a\n  root.3: nested handle=0x80804117 off=0x10 bit=0x10 tag=0x0 bit=0x5a\n  root.3: handle=0x80804117 root=0x0116f6fc static-inline@0x0116f6fc fields=2 stride=0xd0 bit_span=0xd0 extra=0x0 start_bit=0x5a\n    root.3.0: u32-ish width=2 value=0x2 off=0x0 bit=0x0 tag=0x0 bit=0x5a\n    root.3.1: nested handle=0x80804153 off=0x10 bit=0x10 tag=0x0 bit=0x5c\n    root.3.1: handle=0x80804153 root=0x01186e7c static-inline@0x01186e7c fields=1 stride=0xc0 bit_span=0xc0 extra=0x0 start_bit=0x5c\n      root.3.1: array-wrapper capacity=3 scalar=type34 child_stride=0x40 child_fields=0 count=2 start_bit=0x5c\n      root.3.1[0]: dynamic-schema handle=0x80802140 selector_presence=1\n      root.3.1[0].value: handle=0x80802140 root=0x011b24a8 static-inline@0x011b24a8 fields=4 stride=0x14 bit_span=0x11 extra=0x0 start_bit=0x7d\n        root.3.1[0].value.0: u8-ish width=2 value=0x2 decoded=1 off=0x0 bit=0x0 tag=0x0 bit=0x7d\n        root.3.1[0].value.1: nested handle=0x808004b1 off=0x4 bit=0x4 tag=0x0 bit=0x7f\n        root.3.1[0].value.1: handle=0x808004b1 root=0x0115a90c static-inline@0x0115a90c fields=3 stride=0x8 bit_span=0x8 extra=0x0 start_bit=0x7f\n          root.3.1[0].value.1.0: u32-ish width=32 value=0x866b68df off=0x0 bit=0x0 tag=0x0 bit=0x7f\n          root.3.1[0].value.1.1: u8-ish width=7 value=0x22 decoded=33 off=0x4 bit=0x4 tag=0x0 bit=0x9f\n          root.3.1[0].value.1.2: s16-ish width=16 value=0x802f decoded=47 off=0x6 bit=0x6 tag=0x0 bit=0xa6\n        root.3.1[0].value.2: u32-ish width=32 value=0x80000000 decoded=0 off=0xc bit=0xc tag=0x0 bit=0xb6\n        root.3.1[0].value.3: bool width=1 value=0 off=0x10 bit=0x10 tag=0x0 bit=0xd6\n      root.3.1[1]: dynamic-schema handle=0x8080279a selector_presence=1\n      root.3.1[1].value: handle=0x8080279a root=0x011787cc static-inline@0x011787cc fields=9 stride=0x24 bit_span=0x24 extra=0x0 start_bit=0xf8\n        root.3.1[1].value.0: u32-ish width=32 value=0x80000000 decoded=0 off=0x0 bit=0x0 tag=0x0 bit=0xf8\n        root.3.1[1].value.1: u32-ish width=32 value=0x80000000 decoded=0 off=0x4 bit=0x4 tag=0x0 bit=0x118\n        root.3.1[1].value.2: real32 width=32 value=0x3f800000 decoded=1.0 off=0x8 bit=0x8 tag=0x0 bit=0x138\n        root.3.1[1].value.3: u32-ish width=32 value=0x80000000 decoded=0 off=0xc bit=0xc tag=0x0 bit=0x158\n        root.3.1[1].value.4: u32-ish width=32 value=0x80000000 decoded=0 off=0x10 bit=0x10 tag=0x0 bit=0x178\n        root.3.1[1].value.5: real32 width=32 value=0x00000000 decoded=0.0 off=0x14 bit=0x14 tag=0x0 bit=0x198\n        root.3.1[1].value.6: u32-ish width=32 value=0x80000001 decoded=1 off=0x18 bit=0x18 tag=0x0 bit=0x1b8\n        root.3.1[1].value.7: u32-ish width=32 value=0x80000000 decoded=0 off=0x1c bit=0x1c tag=0x0 bit=0x1d8\n        root.3.1[1].value.8: real32 width=32 value=0x3dcccccd decoded=0.10000000149011612 off=0x20 bit=0x20 tag=0x0 bit=0x1f8\nend_bit=0x218 remaining_bits=0x8\n",
+      "stderr": ""
+    },
+    {
+      "frame": 44650,
+      "command": [
+        "python3",
+        "tools/decode_bap_schema_bits.py",
+        "--elf-image",
+        ".d1/ps3-capture-update/ca/EBOOT.ps3capture.elf",
+        "--handle",
+        "0x808007d9",
+        "--payload-hex",
+        "e0000000702393b8a01fffec04010a050cd6d1be8a00be000000018080279a80000000800000003f80000080000000800000000000000080000002800000003f80000000",
+        "--start-bit",
+        "2",
+        "--max-depth",
+        "6",
+        "--full-body"
+      ],
+      "exit_code": 0,
+      "stdout": "\n== payload len=0x44 body=e0000000702393b8a01fffec04010a050cd6d1be8a00be000000018080279a80000000800000003f80000080000000800000000000000080000002800000003f80000000 ==\nroot: handle=0x808007d9 root=0x011e2248 static-inline@0x011e2248 fields=4 stride=0xe0 bit_span=0xe0 extra=0x0 start_bit=0x2\n  root.0: u32-ish width=32 value=0x80000001 decoded=1 off=0x0 bit=0x0 tag=0x0 bit=0x2\n  root.1: bool width=1 value=1 off=0x4 bit=0x4 tag=0x0 bit=0x22\n  root.2: nested handle=0x808004b1 off=0x8 bit=0x8 tag=0x0 bit=0x23\n  root.2: handle=0x808004b1 root=0x0115a90c static-inline@0x0115a90c fields=3 stride=0x8 bit_span=0x8 extra=0x0 start_bit=0x23\n    root.2.0: u32-ish width=32 value=0x811c9dc5 off=0x0 bit=0x0 tag=0x0 bit=0x23\n    root.2.1: u8-ish width=7 value=0x0 decoded=-1 off=0x4 bit=0x4 tag=0x0 bit=0x43\n    root.2.2: s16-ish width=16 value=0x7fff decoded=-1 off=0x6 bit=0x6 tag=0x0 bit=0x4a\n  root.3: nested handle=0x80804117 off=0x10 bit=0x10 tag=0x0 bit=0x5a\n  root.3: handle=0x80804117 root=0x0116f6fc static-inline@0x0116f6fc fields=2 stride=0xd0 bit_span=0xd0 extra=0x0 start_bit=0x5a\n    root.3.0: u32-ish width=2 value=0x2 off=0x0 bit=0x0 tag=0x0 bit=0x5a\n    root.3.1: nested handle=0x80804153 off=0x10 bit=0x10 tag=0x0 bit=0x5c\n    root.3.1: handle=0x80804153 root=0x01186e7c static-inline@0x01186e7c fields=1 stride=0xc0 bit_span=0xc0 extra=0x0 start_bit=0x5c\n      root.3.1: array-wrapper capacity=3 scalar=type34 child_stride=0x40 child_fields=0 count=2 start_bit=0x5c\n      root.3.1[0]: dynamic-schema handle=0x80802140 selector_presence=1\n      root.3.1[0].value: handle=0x80802140 root=0x011b24a8 static-inline@0x011b24a8 fields=4 stride=0x14 bit_span=0x11 extra=0x0 start_bit=0x7d\n        root.3.1[0].value.0: u8-ish width=2 value=0x2 decoded=1 off=0x0 bit=0x0 tag=0x0 bit=0x7d\n        root.3.1[0].value.1: nested handle=0x808004b1 off=0x4 bit=0x4 tag=0x0 bit=0x7f\n        root.3.1[0].value.1: handle=0x808004b1 root=0x0115a90c static-inline@0x0115a90c fields=3 stride=0x8 bit_span=0x8 extra=0x0 start_bit=0x7f\n          root.3.1[0].value.1.0: u32-ish width=32 value=0x866b68df off=0x0 bit=0x0 tag=0x0 bit=0x7f\n          root.3.1[0].value.1.1: u8-ish width=7 value=0x22 decoded=33 off=0x4 bit=0x4 tag=0x0 bit=0x9f\n          root.3.1[0].value.1.2: s16-ish width=16 value=0x802f decoded=47 off=0x6 bit=0x6 tag=0x0 bit=0xa6\n        root.3.1[0].value.2: u32-ish width=32 value=0x80000000 decoded=0 off=0xc bit=0xc tag=0x0 bit=0xb6\n        root.3.1[0].value.3: bool width=1 value=0 off=0x10 bit=0x10 tag=0x0 bit=0xd6\n      root.3.1[1]: dynamic-schema handle=0x8080279a selector_presence=1\n      root.3.1[1].value: handle=0x8080279a root=0x011787cc static-inline@0x011787cc fields=9 stride=0x24 bit_span=0x24 extra=0x0 start_bit=0xf8\n        root.3.1[1].value.0: u32-ish width=32 value=0x80000000 decoded=0 off=0x0 bit=0x0 tag=0x0 bit=0xf8\n        root.3.1[1].value.1: u32-ish width=32 value=0x80000000 decoded=0 off=0x4 bit=0x4 tag=0x0 bit=0x118\n        root.3.1[1].value.2: real32 width=32 value=0x3f800000 decoded=1.0 off=0x8 bit=0x8 tag=0x0 bit=0x138\n        root.3.1[1].value.3: u32-ish width=32 value=0x80000000 decoded=0 off=0xc bit=0xc tag=0x0 bit=0x158\n        root.3.1[1].value.4: u32-ish width=32 value=0x80000000 decoded=0 off=0x10 bit=0x10 tag=0x0 bit=0x178\n        root.3.1[1].value.5: real32 width=32 value=0x00000000 decoded=0.0 off=0x14 bit=0x14 tag=0x0 bit=0x198\n        root.3.1[1].value.6: u32-ish width=32 value=0x80000002 decoded=2 off=0x18 bit=0x18 tag=0x0 bit=0x1b8\n        root.3.1[1].value.7: u32-ish width=32 value=0x80000000 decoded=0 off=0x1c bit=0x1c tag=0x0 bit=0x1d8\n        root.3.1[1].value.8: real32 width=32 value=0x3f800000 decoded=1.0 off=0x20 bit=0x20 tag=0x0 bit=0x1f8\nend_bit=0x218 remaining_bits=0x8\n",
+      "stderr": ""
+    }
+  ],
+  "limit": "Schema authority decode; sensed device values echo targets and applied revisions, not physical interpolation completion."
+}

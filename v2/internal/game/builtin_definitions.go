@@ -28,7 +28,7 @@ func BuiltinDefinition(activity string) (Definition, bool) {
 	case "guardian-intro":
 		d.Source = GuardianScript
 		d.Commands = []CommandCapability{
-			{Type: "guardian.effect", Names: []string{"ship-ready", "ship-results"}},
+			{Type: "guardian.effect", Names: []string{"ship-ready", "ship-results", "corridor-quota-finished", "dock-initial-quota-finished"}},
 			{Type: "activity.stats", Names: []string{"current"}},
 			{Type: "activity.xp", Names: []string{"combat"}, MinAmount: 1, MaxAmount: 200},
 		}

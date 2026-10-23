@@ -1,0 +1,41 @@
+import difflib
+import gzip
+import hashlib
+import json
+from pathlib import Path
+import tarfile
+
+seed=Path('/tmp/d1-strike-second-pass-20261022/integration-final/source')
+source=Path('/tmp/d1-mission-second-pass-20261023/the-dreadnaught/source')
+out=Path('/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/assets/the-dreadnaught')
+sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+manifest=lambda root:{str(p.relative_to(root)):dict(sha256=sha(p),size_bytes=p.stat().st_size)for p in root.rglob('*')if p.is_file()}
+a,b=manifest(seed),manifest(source)
+added=[dict(path=p,**b[p])for p in sorted(b.keys()-a.keys())]
+modified=[dict(path=p,**b[p],intake_sha256=a[p]['sha256'])for p in sorted(a.keys()&b.keys())if a[p]!=b[p]]
+removed=sorted(a.keys()-b.keys())
+assert [r['path']for r in added]==['v2/internal/bap/the_dreadnaught_second_pass_test.go']
+assert [r['path']for r in modified]==['v2/internal/bap/the_dreadnaught.go','v2/internal/game/scripts/the_dreadnaught.js']
+assert not removed
+for p in a:
+    assert (seed/p).stat().st_ino!=(source/p).stat().st_ino
+(out/'source-delta.json').write_text(json.dumps(dict(immutable_seed=str(seed),source=str(source),seed_files=len(a),final_files=len(b),added=added,modified=modified,removed=removed,no_seed_hardlinks=True,baseline_manifest='progress_logs/2026-10-22-strike-second-pass/integration-final/tested-source-manifest.json.gz'),indent=2)+'\n')
+paths=set(p for p in b if p.startswith('v2/') and ('the_dreadnaught' in p or 'the-dreadnaught' in p))
+paths.update(['v2/internal/bap/authored_strike_actor_availability.go','v2/internal/bap/authored_strike_input.go','v2/internal/bap/a_kell_rising_actor_input_test.go','v2/internal/bap/cayde_stash_unique_recovery_test.go','v2/internal/bap/retail_presentation_harness_test.go','v2/internal/game/authored_strike_definition.go','v2/internal/game/scripts/authored_strike.js'])
+for name,base in [('final',b),('intake',a)]:
+    (out/(name+'-source-pins.json')).write_text(json.dumps(dict(scope='Exact mission and shared passive-helper/test dependencies over immutable full source',files=[dict(path=p,**base[p])for p in sorted(paths)if p in base]),indent=2)+'\n')
+changed=sorted([r['path']for r in added+modified])
+patch=[]
+for p in changed:
+    before=(seed/p).read_text().splitlines(keepends=True)if p in a else []
+    after=(source/p).read_text().splitlines(keepends=True)
+    patch.extend(difflib.unified_diff(before,after,fromfile='a/'+p if p in a else '/dev/null',tofile='b/'+p))
+(out/'owned-code.patch').write_text(''.join(patch))
+bundle=out/'owned-changed-files.tar.gz'
+with tarfile.open(bundle,'w:gz')as t:
+    for p in changed:t.add(source/p,arcname=p,recursive=False)
+with tarfile.open(bundle,'r:gz')as t:
+    assert sorted(t.getnames())==changed
+    for p in changed:assert hashlib.sha256(t.extractfile(p).read()).hexdigest()==b[p]['sha256']
+(out/'owned-change-bundle-receipt.json').write_text(json.dumps(dict(path=str(bundle),sha256=sha(bundle),size_bytes=bundle.stat().st_size,files=[dict(path=p,**b[p])for p in changed],exact_tested_bytes_verified=True,full_repository_archive_created=False),indent=2)+'\n')
+print('exact delta',len(modified),'modified',len(added),'added; pins',len(paths),'bundle',sha(bundle))

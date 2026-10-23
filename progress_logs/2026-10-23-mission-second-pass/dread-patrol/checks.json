@@ -1,0 +1,56 @@
+{
+  "source": "/tmp/d1-mission-second-pass-20261023/dread-patrol/source",
+  "env": {
+    "GOMAXPROCS": "2",
+    "GOCACHE": "/home/nickgregory/.cache/go-build",
+    "GOTMPDIR": "/tmp/d1-mission-second-pass-20261023/dread-patrol/go-tmp",
+    "D1_TEST_POSTGRES": "",
+    "D1_DREAD_AV_EXPORT_DIR": "/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/assets/dread-patrol/runtime"
+  },
+  "checks": [
+    {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "./v2/internal/game",
+        "-run",
+        "TestDreadPatrol|TestAuthoredStrikePrimaryTrigger|TestMusic|TestObjectiveDeadlineSamplesLatePublication",
+        "-count=1",
+        "-json"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 44.668,
+      "log": "/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/assets/dread-patrol/focused-tests.log",
+      "sha256": "3440e54133422d3df0a82d44e92566ebc9e2dcce2c84c3ce7b6da431d6568f14"
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/db",
+        "-run",
+        "TestQuestMarksAdvanceAtomicallyAndSurviveReopen|TestQuestRewardsAllReportedSteps|TestVendorQuestRequestsCompleteOnlyBoundStep|TestImportedCompletedQuestCannotMintReward",
+        "-count=1",
+        "-json"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 5.415,
+      "log": "/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/assets/dread-patrol/quest-tests.log",
+      "sha256": "bca8f91b7feacc57cf172a4aa5dc7697601548522dfea92c654bf21025511566"
+    },
+    {
+      "command": [
+        "go",
+        "build",
+        "-o",
+        "/tmp/d1-mission-second-pass-20261023/dread-patrol/d1-v2-server",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 13.134,
+      "log": "/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/assets/dread-patrol/build.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

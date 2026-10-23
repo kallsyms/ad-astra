@@ -1,0 +1,93 @@
+{
+  "driver_version": 2,
+  "driver_sha256": "4df6f9ed47a94642b2e7ad1e76f77049f96ccb9b8e093c1cd7f8ba5ba8105c50",
+  "ledger_sha256": "e638f60427b94d2b7118ca3a10a42580117524454e5cf7cb4646ef8977a1999d",
+  "scorer_sha256": "cc2e126026e467c734e9ad88a1173d8c3fa167d27af9647626f8e1bba9e7c323",
+  "runs": {
+    "before-runtime-v2": {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestEnemyOfMyEnemyAVRuntimeDriver$",
+        "-count=1",
+        "-v"
+      ],
+      "exit_code": 0,
+      "log_sha256": "d394ab9368958b245729a0cc5b3d279e98af843ec5b7e96ca259c0b7357dad58",
+      "feedback": {
+        "not_scored_identity_unresolved": 399,
+        "missing_compatible_controller_output": 16,
+        "compatible_controller_emitted": 9,
+        "unknown_runtime_controller_semantics": 1
+      }
+    },
+    "after-runtime-v2": {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestEnemyOfMyEnemyAVRuntimeDriver$",
+        "-count=1",
+        "-v"
+      ],
+      "exit_code": 0,
+      "log_sha256": "78be6dba7cca089b7f3e50a1cc2f8c5cb069415b82321def36479e6c671eae55",
+      "feedback": {
+        "not_scored_identity_unresolved": 399,
+        "compatible_controller_emitted": 20,
+        "missing_compatible_controller_output": 5,
+        "unknown_runtime_controller_semantics": 1
+      }
+    },
+    "new-voice-removal-v2": {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestEnemyOfMyEnemyAVRuntimeDriver$",
+        "-count=1",
+        "-v"
+      ],
+      "exit_code": 0,
+      "log_sha256": "ee240bfd1cc4caf1df1b8ee9ee346f313d240064d9518d332c95817a0aeecb92",
+      "feedback": {
+        "not_scored_identity_unresolved": 399,
+        "missing_compatible_controller_output": 16,
+        "compatible_controller_emitted": 9,
+        "unknown_runtime_controller_semantics": 1
+      },
+      "removed_event_ids": [
+        "boots-on-ground",
+        "ship-approach",
+        "cabal-falling-back",
+        "enter-ship",
+        "terminal-discovered",
+        "cabal-team",
+        "first-rupture",
+        "statue-near",
+        "rupture-opening",
+        "thrall-spilling",
+        "get-through",
+        "rupture-repels"
+      ]
+    },
+    "early-echo-control": {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/game",
+        "-run",
+        "^TestEnemyOfMyEnemyAVSecondEntryAndQualifiedEchoArrival$",
+        "-count=1",
+        "-v"
+      ],
+      "exit_code": 1,
+      "log_sha256": "49ad44393cfa115fd5c21746c343723333417c6d9a4d4dc4d5126698808cb138"
+    }
+  },
+  "restored_source_exact": true
+}

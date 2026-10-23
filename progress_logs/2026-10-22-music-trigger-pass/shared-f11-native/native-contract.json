@@ -1,0 +1,183 @@
+{
+  "format_version": 1,
+  "scope": "NativeF11/schema80803116 music; not a retail mission-timing oracle",
+  "elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "native_type_relationship": {
+    "component_class": "808031e2",
+    "initializer": "8080307e",
+    "authority_schema": "80803116",
+    "wrapper": "80805cf5",
+    "scalar_array": "80805c64",
+    "registered_component_type_index": 1091,
+    "type_sources": [
+      "native-types.json",
+      "initializer-types.json",
+      "vector-native-types.json"
+    ]
+  },
+  "schema": "authority-schema.json",
+  "wire_contract": {
+    "authority": "Mandatory nested wrapper, count2bits + counted array of up to3 mandatoryuint32 elements. No marker, clock or lifecycle enum.",
+    "arguments": "Complete configured allowed-choice masks, same bit/predicate/highest-admitted selector as F5. Parameter0 selects the music row; further parameters update that playing audio event.",
+    "sparse_merge": "No absent-field merge; authority callback copies all16nativebytes.",
+    "safe_stop": "Exact configured parameter count with every mask explicitly0 (one parameter\u2192[0]). Never infer stop from an empty/missing vector.",
+    "reason_no_empty_stop": "Filter loops configured derivedparametercount and reads raw argument storage, not the incoming authority count."
+  },
+  "config_layout_relative_to_initializer": {
+    "example": "Chalice initializer380; derivedcomponent404; authorityschema at440",
+    "parameters": "array at+44 (808030c9, each holdsname and80803180choices)",
+    "music_rows": "array at+4c (80803184 descriptor/Switchgroup/Switchvalue, stride12)",
+    "active_state_row_mask": "+54, bit indexed by selected music row",
+    "active_state_group": "+58",
+    "active_state_value": "+5c"
+  },
+  "runtime_layout": {
+    "authority": "+108:16B count+3arguments",
+    "playing_audio_handle": "+118 (-1 absent)",
+    "recompute_counter": "+11c (callback0, constructor-1)",
+    "derived_choices": "+120:count plus per-parameter allowedbits and selectedbyte",
+    "selected_music_row": "+128:first parameter selectedchoicebyte, -1 none"
+  },
+  "operations": [
+    {
+      "event": "construct",
+      "native": "00c8a078\u219200c8a9a8\u219200c8e6ac",
+      "behavior": "Set argumentcount to configuredparamcount andzeroeachargument; choices initialized to no admittedbits and selected-1."
+    },
+    {
+      "event": "authority update",
+      "native": "00c8a93c",
+      "behavior": "Copy16bytes to+108; setrecompute+11c=0."
+    },
+    {
+      "event": "recompute",
+      "native": "00c8a6e8\u219200c8ead4",
+      "behavior": "Clear admittedbits removed frommask; admit newlyallowedbits ifpredicatepasses/null; highestadmittedbit selectschoice. Alreadyadmitted allowedbits are retained without recheckingpredicate onthatiteration."
+    },
+    {
+      "event": "sameaudio descriptor",
+      "native": "00c8a6e8\u219200c8a288",
+      "behavior": "Same descriptor handle with changedchoice updatesSwitch/nameparameters oncurrentplayinghandle, withoutnewstart. Identicalchoices do not callstart/update."
+    },
+    {
+      "event": "different descriptor or no choice",
+      "native": "00c8a6e8\u2192005ec288 then00c8a4d0",
+      "behavior": "Release oldaudiohandle ifpresent, thenstartnewdescriptor ifnot-1. Explicitzeromasks yieldselected-1 and no newdescriptor."
+    },
+    {
+      "event": "native activeState",
+      "native": "00c8a11c and00c8a6e8",
+      "behavior": "Transition inactive\u2192selectedrowwhose+54bit isset applies config+58 group\u2192config+5c. Transition active\u2192inactive applies samegroup\u2192global2ca33bdb initializedby00c8a994."
+    }
+  ],
+  "cross_family_ownership": {
+    "F11": "Creates/retains itsown nativeaudiohandle and updates configuredSwitch perselectedrow.",
+    "F5": "Independently creates sequence-owned audio event handles.",
+    "assessment": "No shared arbitration/dedup recovered; no reason to emit both paths for one passage. Per-missionF11 bank/media branches must be compared to legacy F5 before finalownership."
+  },
+  "proof_functions": [
+    {
+      "role": "constructor",
+      "start": "00c8a078",
+      "end_exclusive": "00c8a11c",
+      "code_sha256": "873ceb71d02771711da7149a84a246d1560d2fea3ad046f3256aa025866ad330"
+    },
+    {
+      "role": "active_state_row_flag",
+      "start": "00c8a11c",
+      "end_exclusive": "00c8a1c4",
+      "code_sha256": "c17b894c75fe31727b7639cadcc7bd08a243bc45ffd1243082bc1bba07da9080"
+    },
+    {
+      "role": "destroy",
+      "start": "00c8a1c4",
+      "end_exclusive": "00c8a288",
+      "code_sha256": "0e272e75ddc53783ff5b3695a3e548653800533329c55ecacfea1e207c6b324c"
+    },
+    {
+      "role": "update_existing_audio_parameters",
+      "start": "00c8a288",
+      "end_exclusive": "00c8a434",
+      "code_sha256": "caecf4455252e6e58be16cd2880ca472ad8e120f7c5918d0325b26fe0cdab292"
+    },
+    {
+      "role": "selected_audio_descriptor",
+      "start": "00c8a434",
+      "end_exclusive": "00c8a4d0",
+      "code_sha256": "425c5892d625233128af8ef3bd4d6a92c4d27169a4d1253346e279ce65514e08"
+    },
+    {
+      "role": "start_selected_audio",
+      "start": "00c8a4d0",
+      "end_exclusive": "00c8a6e8",
+      "code_sha256": "440fb20504bf7d3282ee67b204a5c1e143811dcd3b8af944e5fbf4f840792c41"
+    },
+    {
+      "role": "tick_select_state_and_audio",
+      "start": "00c8a6e8",
+      "end_exclusive": "00c8a93c",
+      "code_sha256": "fcf90048c3a7213a01cb2102b2f90bed73a709c0a36b5402e960f22fad248eda"
+    },
+    {
+      "role": "authority_update",
+      "start": "00c8a93c",
+      "end_exclusive": "00c8a994",
+      "code_sha256": "e5f4b0afa2994e8c75e630b157feeafe65529576a82c271e1f05be97baa25f7b"
+    },
+    {
+      "role": "inactive_state_constant",
+      "start": "00c8a994",
+      "end_exclusive": "00c8a9a8",
+      "code_sha256": "2f9be4bdf4ae53f5f1464a4d68b7ae8c18aa3c8c4efbe600649f720db66febe4"
+    },
+    {
+      "role": "initialize_authority",
+      "start": "00c8e6ac",
+      "end_exclusive": "00c8e708",
+      "code_sha256": "fc0cd5bfea49fc0bb7e89176fa125a19379507cf22157ab5724efa5322d7d3cd"
+    },
+    {
+      "role": "initialize_choices",
+      "start": "00c8ea70",
+      "end_exclusive": "00c8ead4",
+      "code_sha256": "b43aa31f85730428a018257a30629d4a92b51aaf99d39bac8786ee89651115d0"
+    },
+    {
+      "role": "recompute_allowed_choices",
+      "start": "00c8ead4",
+      "end_exclusive": "00c8ec54",
+      "code_sha256": "30d3a2c95cab7a0c2c702222f959f9525be9af270d2884ee9155ff4f75cbfb19"
+    },
+    {
+      "role": "release_audio_handle",
+      "start": "005ec288",
+      "end_exclusive": "005ec2c0",
+      "code_sha256": "fad4de7fcb084ec25c2830edbe39181e16241331ec5e390745546b84aab758b0"
+    }
+  ],
+  "method": "Direct originalELF schema/type reader; read-only headless Ghidra existing destiny project, noanalysis; temporary function/prologue normalization discarded. Local currentELF rejected asdifferentrevision.",
+  "limits": [
+    "No emulator, liveprocess, guestcall or memorywrites.",
+    "No complete originalcallback/missionproducer recovered; workers infer earned triggers separately.",
+    "No native audio execution or acoustic acceptance; same-descriptor continuity follows recovered consumer controlflow.",
+    "Native re-evaluation counter period and lower audio release internals are not fitted into a server timer.",
+    "Two-bit scalar is vectorcount, not a new enum.",
+    "Rawbank Switch/State semantics and media reachability are independently handled by shared-f11-audio asset lane."
+  ],
+  "artifacts": {
+    "README.md": "d316c6e53eb355742dc0d1ae588158b383f8d4cfc314ed32e2e74cf193c737d9",
+    "authority-schema.json": "edba083daa505cd337641cd59a9164dde0e18247cbcea7e425766f90ef14acab",
+    "evaluator-family-guard.json": "30474f3785fb1ade3c03611efcc9abfe71f9e81f4b4ffcad8cfae812c4fcc9ca",
+    "initializer-types.json": "c28302e790f3992499c57583914823006c6378268fb94b2673913c2185cb5822",
+    "music-module-disasm.txt.gz": "97296f8bd29b34b844f51b6f9ff1fd1b187d30ab862f83c9d7ba39f40f977d76",
+    "music-native-actions.log.gz": "a1dd3fc98bfe67582e8459fd891c8b98dd3e1db84b54b6e76f98543c75c397ec",
+    "music-native-authority.log.gz": "6cb733abdd172e47e706cd5a646779154e23b2ff8228ed82f5098153dbf250bb",
+    "music-native-consumer.log.gz": "94d1c605b6ad6e81dca14fed44873d6983a4aa4a5febb574d463602c84d2f52c",
+    "music-native-mask-filter.log.gz": "ad125f4f177a59f098afe944e06bbdccf958507d1a51e307fe1c0971146af478",
+    "music-native-update.log.gz": "ca96f4cadec3d76a517301d30bc9ea099ea0454315f2d545509a6aeddb7ef4f3",
+    "music-release-disasm.txt.gz": "893dd0b0a5092f52da93232a9b634a3341c375b204e138c09379fdb5deb3351d",
+    "native-types.json": "197f661ad9e1f6e2f20b70d393aadf9960ecf413d2d646a30a25acb41f3cbb30",
+    "vector-native-types.json": "46d7e83b737474e701d12c75f9658904c955fc62137befc39d0f42fdff080882"
+  }
+}

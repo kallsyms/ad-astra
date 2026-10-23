@@ -1,0 +1,23 @@
+{
+  "format_version": 1,
+  "scope": "Cayde Stash ordinary238 offline closure",
+  "source_overlay_files": 38,
+  "local_remote_hash_match": true,
+  "focused_validation": "focused-validation.json",
+  "audio_feedback": "before-after-control-receipt.json",
+  "shared_lease": "shared-lease-closure.json",
+  "checks": {
+    "gofmt_owned_go": "pass; no output",
+    "git_diff_check_owned_and_leased": "pass; no output",
+    "durable_json_and_gzip_parse": "pass",
+    "hypotheses_schema": "pass on a3950x installed jsonschema; local module unavailable",
+    "report_links": "pass"
+  },
+  "limits": [
+    "Focused cohort is not full repository CI. Root owns combined ./... and staticcheck.",
+    "No RPCS3 or native gameplay acceptance in this pass.",
+    "Initial fixture failures and controls remain under NAS task root."
+  ],
+  "scratch": "/tmp/d1-story-av-20261022/cayde-stash/source",
+  "bulk_root": "/mnt/nas/srv/tmp/d1-story-av-20261022/{assets,media}/cayde-stash"
+}

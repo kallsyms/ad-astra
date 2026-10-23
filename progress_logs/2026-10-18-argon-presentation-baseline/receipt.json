@@ -1,0 +1,104 @@
+{
+  "status": "completed; candidates frozen and evaluated; neither suitable for production integration",
+  "model": "gemini-4-argon-high",
+  "production_revision": "d93b5ec744ffb6f552d15bb2ca24fda57c712979",
+  "missions": [
+    "A Guardian Rises",
+    "The Garden\u2019s Spire"
+  ],
+  "dynamic_testing": false,
+  "video_sources": {
+    "guardian": "https://www.youtube.com/watch?v=ZPjk3nulFu8",
+    "spire": "https://www.youtube.com/watch?v=6z7JGuC9hj8"
+  },
+  "baseline": "Current gameplay code with target mission VO/music/drone commands removed; actor performances, lighting, cinematic mechanics, objectives and existing collision dispatch remain. Not a reconstruction of the historical original implementation.",
+  "held_out": [
+    "retail BAP captures",
+    "current target presentation commands",
+    "existing regression tests",
+    "earlier implementation notes/logs"
+  ],
+  "workspace_policy": "Separate sanitized copies without history, captures, tests, notes or credentials. Original repo denial verified. Initial sibling rule used /tmp, ineffective against /private/tmp canonicalization; continuations corrected it. Audits found no observed sibling/oracle reads, but some CLI shell summaries truncate. No oracle results fed back.",
+  "oracle_limits": [
+    "Existing weapon-grant and Spire tests cover bounded production paths, not whole mission replay.",
+    "Additional collision probes exercise actual owned incident handler from an explicit initialized cutoff, not full chronological predecessor replay. Near-input captured controller identity is evidence, not proof of complete causal prerequisites.",
+    "Video has 1fps sampled frames and separately decoded audio from the same muxed segment; brief inputs and exact speech onset remain uncertain."
+  ],
+  "local_evidence": ".d1/research/20261018-argon-baseline",
+  "trial_workspaces": "/tmp/d1-argon-baseline-20261018",
+  "baseline_checks": {
+    "go_build": "passed on a3950x for stripped bap/game packages",
+    "production_existing_capture_checks": "both passed",
+    "stripped_existing_capture_checks": "both failed as expected (absent presentation)",
+    "production_collision_cutoff_probes": {
+      "matched": 7,
+      "total": 11,
+      "limits": "No full predecessor chronology or exact timing; misses may require state not supplied by cutoff. Check source before interpreting.",
+      "duplicate_presentations_on_same_input": 0
+    },
+    "spire_gameplay_production_and_stripped": "all six passed"
+  },
+  "cli_startup": {
+    "model_init_events": 0,
+    "plain_help_and_models": "also stalled without extra sandbox",
+    "signature_check": "codesign reports valid on disk and designated requirement satisfied",
+    "user_question": "asked whether macOS approval dialog visible or CLI works in user terminal",
+    "owned_stalled_processes_stopped": true,
+    "resolution": "User approved pending Gatekeeper dialog; plain --help now works and both sandboxed model sessions emitted init.",
+    "successful_initializations_after_resolution": 2
+  },
+  "trials": {
+    "guardian": {
+      "conversation_id": "48f192a5-df3f-4574-ab38-bf9f499f52b7",
+      "status": "finished, frozen, evaluated",
+      "media_tool_delivery": "all eight MP4 and eight WAV parts completed; continuation after disk interruption",
+      "evaluation": "evaluation/guardian-evaluation.json",
+      "raw_model_reports_verified": false,
+      "collision_cutoff_matches": {
+        "candidate": 3,
+        "production_control": 7,
+        "total": 11,
+        "duplicate_presentations": 0
+      },
+      "ledger_integrity": "Final coding turn replaced the 38-entry observation ledger with a 15-entry ledger containing demonstrably wrong times and IDs. Both preserved."
+    },
+    "spire": {
+      "conversation_id": "c6df55d4-3502-4e23-8eb6-cebd2f8f6f52",
+      "status": "finished, frozen, evaluated",
+      "media_tool_delivery": "all seven MP4 and seven WAV parts completed; continuation after HTTP 401 succeeded",
+      "evaluation": "evaluation/spire-evaluation.json",
+      "raw_model_reports_verified": false,
+      "diagnostic_variant": "Separate coordinator framework repairs permit six gameplay checks to pass (one outbox assertion normalized); capture check still fails on sequence ordering, music arguments and extra activation."
+    }
+  },
+  "oracle_inventory": {
+    "guardian": {
+      "distinct_active_narrative_controllers": 35,
+      "removed_presentation_controllers": 26,
+      "retained_choreography_controllers": 9
+    },
+    "spire": {
+      "distinct_active_narrative_controllers": 21
+    },
+    "meaning": "Distinct captured controller identities, not independent audible lines or proved causal triggers."
+  },
+  "continuation_prompts": "continuations.json",
+  "independent_video_spotchecks": [
+    {
+      "mission": "guardian",
+      "original_seconds": 448,
+      "frame": "spotchecks/guardian-448s.jpg",
+      "confirmed": "Rifle equipped, fight-through-wall objective, corresponding Ghost subtitle visible."
+    },
+    {
+      "mission": "spire",
+      "original_seconds": 443,
+      "frame": "spotchecks/spire-443s.jpg",
+      "confirmed": "At the tower terminal with Deploy Ghost prompt and corresponding terminal suggestion subtitle visible."
+    }
+  ],
+  "production_source_changed": false,
+  "report": "comparison.md",
+  "ordinary_tests_withheld_limitation": "All tests were excluded, so the models lacked ordinary lifecycle/capability feedback. Compilation occurred only after freeze.",
+  "staged_interventions": "CLI resumes, ledger-only turns, implementation turns, and explicit Guardian discovery cutoff. This was not an unassisted one-shot."
+}

@@ -1,0 +1,233 @@
+{
+  "format_version": 1,
+  "hypotheses": [
+    {
+      "id": "sunless-missing-crypts-controllers",
+      "claim": "Original declared ordinary traversal omits compatible output for supported Crypts guidance and corridor banter identities.",
+      "status": "supported",
+      "evidence_ids": [
+        "audio:ETfPdyxnD34:637197380.wav:0",
+        "audio:aulT5TxiYuQ:637197380.wav:0",
+        "audio:ETfPdyxnD34:1050437733.wav:0",
+        "audio:aulT5TxiYuQ:1050437733.wav:0",
+        "audio:aulT5TxiYuQ:683688917.wav:0"
+      ],
+      "controller_candidates": [
+        "822c64ec:5:7",
+        "822c64ec:5:8"
+      ],
+      "alternatives": [
+        "Another original callback could request these same installed controllers."
+      ],
+      "discriminator": "Original F5 plus source-volume observations would distinguish callback ownership; current driver establishes compatible output only.",
+      "candidate_change": "Add two once-only requests at owned Crypts entry and existing bridge callbacks before descent.",
+      "timing": {
+        "recording_id": null,
+        "endpoint_event_ids": [],
+        "interval_seconds": null,
+        "meaning": "unknown"
+      }
+    },
+    {
+      "id": "sunless-exact-retail-callbacks",
+      "claim": "The selected entry and bridge callbacks exactly reproduce the original retail dialogue predicates.",
+      "status": "unresolved",
+      "evidence_ids": [
+        "trigger-source.json",
+        "visual:ETfPdyxnD34:560",
+        "visual:ETfPdyxnD34:650",
+        "visual:aulT5TxiYuQ:808",
+        "visual:aulT5TxiYuQ:1002"
+      ],
+      "controller_candidates": [
+        "822c64ec:5:7",
+        "822c64ec:5:8"
+      ],
+      "alternatives": [
+        "Nearby authored volume or package condition",
+        "Retained native-owned cue request"
+      ],
+      "discriminator": "Capture exact original input/sequence updates across the route. Authored source identity and sparse frames do not prove original causality.",
+      "candidate_change": null,
+      "timing": {
+        "recording_id": null,
+        "endpoint_event_ids": [],
+        "interval_seconds": null,
+        "meaning": "unknown"
+      }
+    },
+    {
+      "id": "sunless-wrong-volume-acceptable",
+      "claim": "A pit approach or prior-scene trigger is an acceptable substitute for the source-qualified Crypts entry callback.",
+      "status": "contradicted",
+      "evidence_ids": [
+        "trigger-source.json",
+        "controls/wrong-volume-rejected.log.gz"
+      ],
+      "controller_candidates": [
+        "822c64ec:5:7"
+      ],
+      "alternatives": [
+        "Entry bubble and later pit approach have distinct source references and route context."
+      ],
+      "discriminator": "Wrong-volume mutation fails actual projection before an owned entry request; original retail geometry observation remains a separate research boundary.",
+      "candidate_change": null,
+      "timing": {
+        "recording_id": null,
+        "endpoint_event_ids": [],
+        "interval_seconds": null,
+        "meaning": "unknown"
+      }
+    },
+    {
+      "id": "sunless-death-utterance-scheduling",
+      "claim": "The supported separate boss-death utterance can safely be started simultaneously with the existing outro.",
+      "status": "unresolved",
+      "evidence_ids": [
+        "audio:ETfPdyxnD34:1060251811.wav:0",
+        "audio:aulT5TxiYuQ:1060251811.wav:0",
+        "visual:aulT5TxiYuQ:1359"
+      ],
+      "controller_candidates": [
+        "822c64ec:5:12",
+        "822c64ec:5:13"
+      ],
+      "alternatives": [
+        "Native speech priority/budget serializes, defers or drops a request",
+        "A distinct later earned callback starts the outro",
+        "An authored combined scheduling producer exists outside the inspected sequence"
+      ],
+      "discriminator": "Recover authored combined scheduling or native priority/budget and positive request evidence; do not assume FIFO or invent a delay.",
+      "candidate_change": null,
+      "timing": {
+        "recording_id": null,
+        "endpoint_event_ids": [],
+        "interval_seconds": null,
+        "meaning": "unknown"
+      }
+    },
+    {
+      "id": "sunless-music-state",
+      "claim": "Available soundtrack candidates recover an ordinary music state or argument mask.",
+      "status": "unresolved",
+      "evidence_ids": [
+        "music-review.json",
+        "primary-catalog-matches.json.gz",
+        "secondary-catalog-matches.json.gz"
+      ],
+      "controller_candidates": [
+        "822c64ec:5:14",
+        "822c64ec:5:15"
+      ],
+      "alternatives": [
+        "Stem mixing or version differences obscure media",
+        "Native state/eligibility selects another segment",
+        "Retained or package-owned authority supplies the passage"
+      ],
+      "discriminator": "Review coherent music identity plus independently recover native state/eligibility producers before changing any argument mask.",
+      "candidate_change": null,
+      "timing": {
+        "recording_id": null,
+        "endpoint_event_ids": [],
+        "interval_seconds": null,
+        "meaning": "unknown"
+      }
+    }
+  ],
+  "runs": [
+    {
+      "command": [
+        "python3",
+        "tools/encounter_audio_evidence.py",
+        "evaluate",
+        "--ledger",
+        "progress_logs/2026-10-22-audio-rollout/strikes/sunless-cell/audio-ledger.json.gz",
+        "--candidate",
+        "progress_logs/2026-10-22-audio-rollout/strikes/sunless-cell/runtime-before.json.gz",
+        "--coverage",
+        "progress_logs/2026-10-22-audio-rollout/strikes/sunless-cell/trusted-controller-coverage.json",
+        "--out",
+        "progress_logs/2026-10-22-audio-rollout/strikes/sunless-cell/feedback-before.json.gz"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "progress_logs/2026-10-22-audio-rollout/strikes/sunless-cell/feedback-before.json.gz",
+      "result": "11 compatible, 5 missing, 2 unknown coverage, 468 unscored."
+    },
+    {
+      "command": [
+        "python3",
+        "tools/encounter_audio_evidence.py",
+        "evaluate",
+        "--ledger",
+        "progress_logs/2026-10-22-audio-rollout/strikes/sunless-cell/audio-ledger.json.gz",
+        "--candidate",
+        "progress_logs/2026-10-22-audio-rollout/strikes/sunless-cell/runtime-final.json.gz",
+        "--coverage",
+        "progress_logs/2026-10-22-audio-rollout/strikes/sunless-cell/trusted-controller-coverage.json",
+        "--out",
+        "progress_logs/2026-10-22-audio-rollout/strikes/sunless-cell/feedback-final.json.gz"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "progress_logs/2026-10-22-audio-rollout/strikes/sunless-cell/feedback-final.json.gz",
+      "result": "16 compatible, 0 missing, 2 unknown coverage, 468 unscored."
+    },
+    {
+      "command": [
+        "python3",
+        "tools/encounter_audio_evidence.py",
+        "evaluate",
+        "--ledger",
+        "progress_logs/2026-10-22-audio-rollout/strikes/sunless-cell/audio-ledger.json.gz",
+        "--candidate",
+        "progress_logs/2026-10-22-audio-rollout/strikes/sunless-cell/runtime-banter-removed.json.gz",
+        "--coverage",
+        "progress_logs/2026-10-22-audio-rollout/strikes/sunless-cell/trusted-controller-coverage.json",
+        "--out",
+        "progress_logs/2026-10-22-audio-rollout/strikes/sunless-cell/feedback-banter-removed.json.gz"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "progress_logs/2026-10-22-audio-rollout/strikes/sunless-cell/feedback-banter-removed.json.gz",
+      "result": "13 compatible, 3 missing, 2 unknown coverage, 468 unscored."
+    },
+    {
+      "command": [
+        "python3",
+        "tools/encounter_audio_evidence.py",
+        "evaluate",
+        "--ledger",
+        "progress_logs/2026-10-22-audio-rollout/strikes/sunless-cell/audio-ledger.json.gz",
+        "--candidate",
+        "progress_logs/2026-10-22-audio-rollout/strikes/sunless-cell/runtime-original-control.json.gz",
+        "--coverage",
+        "progress_logs/2026-10-22-audio-rollout/strikes/sunless-cell/trusted-controller-coverage.json",
+        "--out",
+        "progress_logs/2026-10-22-audio-rollout/strikes/sunless-cell/feedback-original-control.json.gz"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "progress_logs/2026-10-22-audio-rollout/strikes/sunless-cell/feedback-original-control.json.gz",
+      "result": "Restored original script independently reproduces baseline output and feedback."
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/game",
+        "./v2/internal/bap",
+        "-run",
+        "Test(SunlessCell|OrdinaryStrikePresentationSourceAndColdRegistration)",
+        "-count=1",
+        "-v"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "progress_logs/2026-10-22-audio-rollout/strikes/sunless-cell/controls/final-focused-regression.log.gz",
+      "result": "14 top-level tests and all subtests pass, including 4 new audio tests; final source restored; 7 F5 emissions across 23 declared steps through Results."
+    }
+  ],
+  "remaining_gaps": [
+    "Exact original retail callback conditions and live selected-account writer/outbox order remain unverified.",
+    "Boss-death utterance speech priority/budget relative to existing outro remains unresolved; no new producer added.",
+    "Optional approach/reminder and alternate selection policies remain qualified.",
+    "Music waveform candidates do not recover native selection or state producers.",
+    "No new audible client or native full-gameplay acceptance; source recordings retain exact-platform/build limits."
+  ]
+}

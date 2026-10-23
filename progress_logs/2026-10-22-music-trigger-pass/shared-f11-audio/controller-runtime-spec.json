@@ -1,0 +1,801 @@
+{
+  "format_version": 1,
+  "source": "Block-verified five configs, raw808030c9/3180/3184 arrays; native authority semantics separately verified by inventory owner",
+  "controllers": [
+    {
+      "catalog": "blighted-chalice",
+      "registry": "0234f6c3",
+      "family": 11,
+      "index": 10,
+      "name": "music",
+      "config_tag": "80d5807c",
+      "config_sha256": "7683c264439595b2d45dc1d711a28500376d7d0c366cec4c40720cb4d75d0108",
+      "config_bytes": 806,
+      "definition_schema": "8080307e",
+      "runtime_schema": "808031e2",
+      "authority_schema": "80803116",
+      "parameters": [
+        {
+          "index": 0,
+          "name_hash": "a91a199e",
+          "declared_mask": 63,
+          "choices": [
+            {
+              "index": 0,
+              "mask_bit": 1,
+              "value_hash": "b7ef9e4a",
+              "predicate_reference": {
+                "key": "811c9dc5",
+                "packed": "ff00ffff"
+              },
+              "switch_group": "4a467c68",
+              "switch_value": "44ed3f6c",
+              "descriptor": "80d5808e",
+              "sets_music_active_state": true
+            },
+            {
+              "index": 1,
+              "mask_bit": 2,
+              "value_hash": "6ba1c1ba",
+              "predicate_reference": {
+                "key": "811c9dc5",
+                "packed": "ff00ffff"
+              },
+              "switch_group": "4a467c68",
+              "switch_value": "44ed3f6f",
+              "descriptor": "80d5808e",
+              "sets_music_active_state": true
+            },
+            {
+              "index": 2,
+              "mask_bit": 4,
+              "value_hash": "e701c893",
+              "predicate_reference": {
+                "key": "811c9dc5",
+                "packed": "ff00ffff"
+              },
+              "switch_group": "4a467c68",
+              "switch_value": "44ed3f6e",
+              "descriptor": "80d5808e",
+              "sets_music_active_state": true
+            },
+            {
+              "index": 3,
+              "mask_bit": 8,
+              "value_hash": "fbf72244",
+              "predicate_reference": {
+                "key": "811c9dc5",
+                "packed": "ff00ffff"
+              },
+              "switch_group": "4a467c68",
+              "switch_value": "44ed3f69",
+              "descriptor": "80d5808e",
+              "sets_music_active_state": true
+            },
+            {
+              "index": 4,
+              "mask_bit": 16,
+              "value_hash": "0758a301",
+              "predicate_reference": {
+                "key": "811c9dc5",
+                "packed": "ff00ffff"
+              },
+              "switch_group": "4a467c68",
+              "switch_value": "44ed3f68",
+              "descriptor": "80d5808e",
+              "sets_music_active_state": true
+            },
+            {
+              "index": 5,
+              "mask_bit": 32,
+              "value_hash": "71633aeb",
+              "predicate_reference": {
+                "key": "811c9dc5",
+                "packed": "ff00ffff"
+              },
+              "switch_group": "4a467c68",
+              "switch_value": "44ed3f6b",
+              "descriptor": "80d5808e",
+              "sets_music_active_state": true
+            }
+          ]
+        }
+      ],
+      "source_initial_state_view": null,
+      "active_flags": {
+        "offset": 464,
+        "value": 63,
+        "hex": "0000003f"
+      },
+      "native_state_group": {
+        "offset": 468,
+        "id": "d72f1b3f"
+      },
+      "native_active_state": {
+        "offset": 472,
+        "id": "6277173e"
+      },
+      "native_inactive_state": "2ca33bdb",
+      "native_semantics_source": "progress_logs/2026-10-22-music-trigger-pass/shared-f11-native/native-contract.json",
+      "native_initial_arguments": [
+        0
+      ],
+      "native_initial_basis": "Native00c8a078\u219200c8a9a8\u219200c8e6ac sets configured argumentcount and zeroes argument masks; no separate lifecycle scalar."
+    },
+    {
+      "catalog": "echo-chamber",
+      "registry": "de6a20d5",
+      "family": 11,
+      "index": 11,
+      "name": "ms_music",
+      "config_tag": "80feb059",
+      "config_sha256": "212f3c43bc14a3d7245aa1562b7d015d3297e072accb7c24a6f94e1fb1d34672",
+      "config_bytes": 809,
+      "definition_schema": "8080307e",
+      "runtime_schema": "808031e2",
+      "authority_schema": "80803116",
+      "parameters": [
+        {
+          "index": 0,
+          "name_hash": "a91a199e",
+          "declared_mask": 63,
+          "choices": [
+            {
+              "index": 0,
+              "mask_bit": 1,
+              "value_hash": "b7ef9e4a",
+              "predicate_reference": {
+                "key": "811c9dc5",
+                "packed": "ff00ffff"
+              },
+              "switch_group": "4a467c68",
+              "switch_value": "44ed3f6c",
+              "descriptor": "80feb071",
+              "sets_music_active_state": false
+            },
+            {
+              "index": 1,
+              "mask_bit": 2,
+              "value_hash": "cad7f372",
+              "predicate_reference": {
+                "key": "811c9dc5",
+                "packed": "ff00ffff"
+              },
+              "switch_group": "4a467c68",
+              "switch_value": "44ed3f6f",
+              "descriptor": "80feb071",
+              "sets_music_active_state": true
+            },
+            {
+              "index": 2,
+              "mask_bit": 4,
+              "value_hash": "9639beb3",
+              "predicate_reference": {
+                "key": "811c9dc5",
+                "packed": "ff00ffff"
+              },
+              "switch_group": "4a467c68",
+              "switch_value": "44ed3f6e",
+              "descriptor": "80feb071",
+              "sets_music_active_state": true
+            },
+            {
+              "index": 3,
+              "mask_bit": 8,
+              "value_hash": "f8dff34e",
+              "predicate_reference": {
+                "key": "811c9dc5",
+                "packed": "ff00ffff"
+              },
+              "switch_group": "4a467c68",
+              "switch_value": "44ed3f69",
+              "descriptor": "80feb071",
+              "sets_music_active_state": true
+            },
+            {
+              "index": 4,
+              "mask_bit": 16,
+              "value_hash": "f8dff34f",
+              "predicate_reference": {
+                "key": "811c9dc5",
+                "packed": "ff00ffff"
+              },
+              "switch_group": "4a467c68",
+              "switch_value": "44ed3f68",
+              "descriptor": "80feb071",
+              "sets_music_active_state": true
+            },
+            {
+              "index": 5,
+              "mask_bit": 32,
+              "value_hash": "71633aeb",
+              "predicate_reference": {
+                "key": "811c9dc5",
+                "packed": "ff00ffff"
+              },
+              "switch_group": "4a467c68",
+              "switch_value": "44ed3f6b",
+              "descriptor": "80feb071",
+              "sets_music_active_state": true
+            }
+          ]
+        }
+      ],
+      "source_initial_state_view": null,
+      "active_flags": {
+        "offset": 464,
+        "value": 62,
+        "hex": "0000003e"
+      },
+      "native_state_group": {
+        "offset": 468,
+        "id": "d72f1b3f"
+      },
+      "native_active_state": {
+        "offset": 472,
+        "id": "6277173e"
+      },
+      "native_inactive_state": "2ca33bdb",
+      "native_semantics_source": "progress_logs/2026-10-22-music-trigger-pass/shared-f11-native/native-contract.json",
+      "native_initial_arguments": [
+        0
+      ],
+      "native_initial_basis": "Native00c8a078\u219200c8a9a8\u219200c8e6ac sets configured argumentcount and zeroes argument masks; no separate lifecycle scalar."
+    },
+    {
+      "catalog": "fallen-saber",
+      "registry": "43d0e587",
+      "family": 11,
+      "index": 45,
+      "name": "music",
+      "config_tag": "80cc2e60",
+      "config_sha256": "07d49d2792728c478115db869572801ea1e7f2bf37569ce92ab410a38d010a1f",
+      "config_bytes": 902,
+      "definition_schema": "8080307e",
+      "runtime_schema": "808031e2",
+      "authority_schema": "80803116",
+      "parameters": [
+        {
+          "index": 0,
+          "name_hash": "a91a199e",
+          "declared_mask": 1023,
+          "choices": [
+            {
+              "index": 0,
+              "mask_bit": 1,
+              "value_hash": "b7ef9e4a",
+              "predicate_reference": {
+                "key": "811c9dc5",
+                "packed": "ff00ffff"
+              },
+              "switch_group": "4a467c68",
+              "switch_value": "44ed3f6c",
+              "descriptor": "80cc2eb8",
+              "sets_music_active_state": true
+            },
+            {
+              "index": 1,
+              "mask_bit": 2,
+              "value_hash": "b7d0d9a8",
+              "predicate_reference": {
+                "key": "811c9dc5",
+                "packed": "ff00ffff"
+              },
+              "switch_group": "4a467c68",
+              "switch_value": "44ed3f6f",
+              "descriptor": "80cc2eb8",
+              "sets_music_active_state": true
+            },
+            {
+              "index": 2,
+              "mask_bit": 4,
+              "value_hash": "e5e3ffca",
+              "predicate_reference": {
+                "key": "811c9dc5",
+                "packed": "ff00ffff"
+              },
+              "switch_group": "4a467c68",
+              "switch_value": "44ed3f6e",
+              "descriptor": "80cc2eb8",
+              "sets_music_active_state": true
+            },
+            {
+              "index": 3,
+              "mask_bit": 8,
+              "value_hash": "78c2b864",
+              "predicate_reference": {
+                "key": "811c9dc5",
+                "packed": "ff00ffff"
+              },
+              "switch_group": "4a467c68",
+              "switch_value": "44ed3f69",
+              "descriptor": "80cc2eb8",
+              "sets_music_active_state": true
+            },
+            {
+              "index": 4,
+              "mask_bit": 16,
+              "value_hash": "d81b1fe7",
+              "predicate_reference": {
+                "key": "811c9dc5",
+                "packed": "ff00ffff"
+              },
+              "switch_group": "4a467c68",
+              "switch_value": "44ed3f68",
+              "descriptor": "80cc2eb8",
+              "sets_music_active_state": true
+            },
+            {
+              "index": 5,
+              "mask_bit": 32,
+              "value_hash": "273c2978",
+              "predicate_reference": {
+                "key": "811c9dc5",
+                "packed": "ff00ffff"
+              },
+              "switch_group": "4a467c68",
+              "switch_value": "44ed3f6b",
+              "descriptor": "80cc2eb8",
+              "sets_music_active_state": true
+            },
+            {
+              "index": 6,
+              "mask_bit": 64,
+              "value_hash": "281191aa",
+              "predicate_reference": {
+                "key": "811c9dc5",
+                "packed": "ff00ffff"
+              },
+              "switch_group": "4a467c68",
+              "switch_value": "44ed3f6a",
+              "descriptor": "80cc2eb8",
+              "sets_music_active_state": true
+            },
+            {
+              "index": 7,
+              "mask_bit": 128,
+              "value_hash": "5cfe4c22",
+              "predicate_reference": {
+                "key": "811c9dc5",
+                "packed": "ff00ffff"
+              },
+              "switch_group": "4a467c68",
+              "switch_value": "44ed3f65",
+              "descriptor": "80cc2eb8",
+              "sets_music_active_state": true
+            },
+            {
+              "index": 8,
+              "mask_bit": 256,
+              "value_hash": "9c15f425",
+              "predicate_reference": {
+                "key": "811c9dc5",
+                "packed": "ff00ffff"
+              },
+              "switch_group": "4a467c68",
+              "switch_value": "44ed3f64",
+              "descriptor": "80cc2eb8",
+              "sets_music_active_state": true
+            },
+            {
+              "index": 9,
+              "mask_bit": 512,
+              "value_hash": "71633aeb",
+              "predicate_reference": {
+                "key": "811c9dc5",
+                "packed": "ff00ffff"
+              },
+              "switch_group": "4a467c68",
+              "switch_value": "43ed3dfa",
+              "descriptor": "80cc2eb8",
+              "sets_music_active_state": true
+            }
+          ]
+        }
+      ],
+      "source_initial_state_view": null,
+      "active_flags": {
+        "offset": 464,
+        "value": 1023,
+        "hex": "000003ff"
+      },
+      "native_state_group": {
+        "offset": 468,
+        "id": "d72f1b3f"
+      },
+      "native_active_state": {
+        "offset": 472,
+        "id": "6277173e"
+      },
+      "native_inactive_state": "2ca33bdb",
+      "native_semantics_source": "progress_logs/2026-10-22-music-trigger-pass/shared-f11-native/native-contract.json",
+      "native_initial_arguments": [
+        0
+      ],
+      "native_initial_basis": "Native00c8a078\u219200c8a9a8\u219200c8e6ac sets configured argumentcount and zeroes argument masks; no separate lifecycle scalar."
+    },
+    {
+      "catalog": "sunless-cell",
+      "registry": "822c64ec",
+      "family": 11,
+      "index": 16,
+      "name": "ms_pandora",
+      "config_tag": "81276ab2",
+      "config_sha256": "21140698953a1af350af84f24b313da18c6a755f81f11d944a209e8e48f93175",
+      "config_bytes": 907,
+      "definition_schema": "8080307e",
+      "runtime_schema": "808031e2",
+      "authority_schema": "80803116",
+      "parameters": [
+        {
+          "index": 0,
+          "name_hash": "a91a199e",
+          "declared_mask": 1023,
+          "choices": [
+            {
+              "index": 0,
+              "mask_bit": 1,
+              "value_hash": "b7ef9e4a",
+              "predicate_reference": {
+                "key": "811c9dc5",
+                "packed": "ff00ffff"
+              },
+              "switch_group": "4a467c68",
+              "switch_value": "44ed3f6c",
+              "descriptor": "81276ad2",
+              "sets_music_active_state": false
+            },
+            {
+              "index": 1,
+              "mask_bit": 2,
+              "value_hash": "91f4c12a",
+              "predicate_reference": {
+                "key": "811c9dc5",
+                "packed": "ff00ffff"
+              },
+              "switch_group": "4a467c68",
+              "switch_value": "44ed3f6f",
+              "descriptor": "81276ad2",
+              "sets_music_active_state": true
+            },
+            {
+              "index": 2,
+              "mask_bit": 4,
+              "value_hash": "e701c893",
+              "predicate_reference": {
+                "key": "811c9dc5",
+                "packed": "ff00ffff"
+              },
+              "switch_group": "4a467c68",
+              "switch_value": "44ed3f6e",
+              "descriptor": "81276ad2",
+              "sets_music_active_state": true
+            },
+            {
+              "index": 3,
+              "mask_bit": 8,
+              "value_hash": "56a597b9",
+              "predicate_reference": {
+                "key": "811c9dc5",
+                "packed": "ff00ffff"
+              },
+              "switch_group": "4a467c68",
+              "switch_value": "44ed3f69",
+              "descriptor": "81276ad2",
+              "sets_music_active_state": true
+            },
+            {
+              "index": 4,
+              "mask_bit": 16,
+              "value_hash": "56a597b8",
+              "predicate_reference": {
+                "key": "811c9dc5",
+                "packed": "ff00ffff"
+              },
+              "switch_group": "4a467c68",
+              "switch_value": "44ed3f68",
+              "descriptor": "81276ad2",
+              "sets_music_active_state": true
+            },
+            {
+              "index": 5,
+              "mask_bit": 32,
+              "value_hash": "7ff373e6",
+              "predicate_reference": {
+                "key": "811c9dc5",
+                "packed": "ff00ffff"
+              },
+              "switch_group": "4a467c68",
+              "switch_value": "44ed3f6b",
+              "descriptor": "81276ad2",
+              "sets_music_active_state": true
+            },
+            {
+              "index": 6,
+              "mask_bit": 64,
+              "value_hash": "36cc9d5e",
+              "predicate_reference": {
+                "key": "811c9dc5",
+                "packed": "ff00ffff"
+              },
+              "switch_group": "4a467c68",
+              "switch_value": "44ed3f6a",
+              "descriptor": "81276ad2",
+              "sets_music_active_state": true
+            },
+            {
+              "index": 7,
+              "mask_bit": 128,
+              "value_hash": "fd9b0d35",
+              "predicate_reference": {
+                "key": "811c9dc5",
+                "packed": "ff00ffff"
+              },
+              "switch_group": "4a467c68",
+              "switch_value": "44ed3f65",
+              "descriptor": "81276ad2",
+              "sets_music_active_state": true
+            },
+            {
+              "index": 8,
+              "mask_bit": 256,
+              "value_hash": "6575e39e",
+              "predicate_reference": {
+                "key": "811c9dc5",
+                "packed": "ff00ffff"
+              },
+              "switch_group": "4a467c68",
+              "switch_value": "44ed3f64",
+              "descriptor": "81276ad2",
+              "sets_music_active_state": true
+            },
+            {
+              "index": 9,
+              "mask_bit": 512,
+              "value_hash": "a1ed3a41",
+              "predicate_reference": {
+                "key": "811c9dc5",
+                "packed": "ff00ffff"
+              },
+              "switch_group": "4a467c68",
+              "switch_value": "43ed3dfa",
+              "descriptor": "81276ad2",
+              "sets_music_active_state": true
+            }
+          ]
+        }
+      ],
+      "source_initial_state_view": null,
+      "active_flags": {
+        "offset": 464,
+        "value": 1022,
+        "hex": "000003fe"
+      },
+      "native_state_group": {
+        "offset": 468,
+        "id": "d72f1b3f"
+      },
+      "native_active_state": {
+        "offset": 472,
+        "id": "6277173e"
+      },
+      "native_inactive_state": "2ca33bdb",
+      "native_semantics_source": "progress_logs/2026-10-22-music-trigger-pass/shared-f11-native/native-contract.json",
+      "native_initial_arguments": [
+        0
+      ],
+      "native_initial_basis": "Native00c8a078\u219200c8a9a8\u219200c8e6ac sets configured argumentcount and zeroes argument masks; no separate lifecycle scalar."
+    },
+    {
+      "catalog": "shield-brothers",
+      "registry": "d1edbe7a",
+      "family": 11,
+      "index": 18,
+      "name": "ms_overlord",
+      "config_tag": "812777f9",
+      "config_sha256": "2bd343ed25b0c42cc1a0f178d5303b212ba33f4af1c4b1b8d24cf1760476fffc",
+      "config_bytes": 972,
+      "definition_schema": "8080307e",
+      "runtime_schema": "808031e2",
+      "authority_schema": "80803116",
+      "parameters": [
+        {
+          "index": 0,
+          "name_hash": "a91a199e",
+          "declared_mask": 8191,
+          "choices": [
+            {
+              "index": 0,
+              "mask_bit": 1,
+              "value_hash": "b7ef9e4a",
+              "predicate_reference": {
+                "key": "811c9dc5",
+                "packed": "ff00ffff"
+              },
+              "switch_group": "4a467c68",
+              "switch_value": "44ed3f6c",
+              "descriptor": "8127781f",
+              "sets_music_active_state": true
+            },
+            {
+              "index": 1,
+              "mask_bit": 2,
+              "value_hash": "2f8787e0",
+              "predicate_reference": {
+                "key": "811c9dc5",
+                "packed": "ff00ffff"
+              },
+              "switch_group": "4a467c68",
+              "switch_value": "44ed3f6f",
+              "descriptor": "8127781f",
+              "sets_music_active_state": true
+            },
+            {
+              "index": 2,
+              "mask_bit": 4,
+              "value_hash": "6d907794",
+              "predicate_reference": {
+                "key": "811c9dc5",
+                "packed": "ff00ffff"
+              },
+              "switch_group": "4a467c68",
+              "switch_value": "44ed3f6e",
+              "descriptor": "8127781f",
+              "sets_music_active_state": true
+            },
+            {
+              "index": 3,
+              "mask_bit": 8,
+              "value_hash": "7971c9de",
+              "predicate_reference": {
+                "key": "811c9dc5",
+                "packed": "ff00ffff"
+              },
+              "switch_group": "4a467c68",
+              "switch_value": "44ed3f69",
+              "descriptor": "8127781f",
+              "sets_music_active_state": true
+            },
+            {
+              "index": 4,
+              "mask_bit": 16,
+              "value_hash": "bf231591",
+              "predicate_reference": {
+                "key": "811c9dc5",
+                "packed": "ff00ffff"
+              },
+              "switch_group": "4a467c68",
+              "switch_value": "44ed3f68",
+              "descriptor": "8127781f",
+              "sets_music_active_state": true
+            },
+            {
+              "index": 5,
+              "mask_bit": 32,
+              "value_hash": "fcb16eea",
+              "predicate_reference": {
+                "key": "811c9dc5",
+                "packed": "ff00ffff"
+              },
+              "switch_group": "4a467c68",
+              "switch_value": "44ed3f6b",
+              "descriptor": "8127781f",
+              "sets_music_active_state": false
+            },
+            {
+              "index": 6,
+              "mask_bit": 64,
+              "value_hash": "baaa364e",
+              "predicate_reference": {
+                "key": "811c9dc5",
+                "packed": "ff00ffff"
+              },
+              "switch_group": "4a467c68",
+              "switch_value": "44ed3f6a",
+              "descriptor": "8127781f",
+              "sets_music_active_state": true
+            },
+            {
+              "index": 7,
+              "mask_bit": 128,
+              "value_hash": "b4b17a2c",
+              "predicate_reference": {
+                "key": "811c9dc5",
+                "packed": "ff00ffff"
+              },
+              "switch_group": "4a467c68",
+              "switch_value": "44ed3f65",
+              "descriptor": "8127781f",
+              "sets_music_active_state": true
+            },
+            {
+              "index": 8,
+              "mask_bit": 256,
+              "value_hash": "55bde16e",
+              "predicate_reference": {
+                "key": "811c9dc5",
+                "packed": "ff00ffff"
+              },
+              "switch_group": "4a467c68",
+              "switch_value": "44ed3f64",
+              "descriptor": "8127781f",
+              "sets_music_active_state": true
+            },
+            {
+              "index": 9,
+              "mask_bit": 512,
+              "value_hash": "b4b17a2f",
+              "predicate_reference": {
+                "key": "811c9dc5",
+                "packed": "ff00ffff"
+              },
+              "switch_group": "4a467c68",
+              "switch_value": "43ed3dfa",
+              "descriptor": "8127781f",
+              "sets_music_active_state": true
+            },
+            {
+              "index": 10,
+              "mask_bit": 1024,
+              "value_hash": "4368dd2b",
+              "predicate_reference": {
+                "key": "811c9dc5",
+                "packed": "ff00ffff"
+              },
+              "switch_group": "4a467c68",
+              "switch_value": "43ed3dfb",
+              "descriptor": "8127781f",
+              "sets_music_active_state": true
+            },
+            {
+              "index": 11,
+              "mask_bit": 2048,
+              "value_hash": "fa9764c8",
+              "predicate_reference": {
+                "key": "811c9dc5",
+                "packed": "ff00ffff"
+              },
+              "switch_group": "4a467c68",
+              "switch_value": "43ed3df8",
+              "descriptor": "8127781f",
+              "sets_music_active_state": true
+            },
+            {
+              "index": 12,
+              "mask_bit": 4096,
+              "value_hash": "60cd26c5",
+              "predicate_reference": {
+                "key": "811c9dc5",
+                "packed": "ff00ffff"
+              },
+              "switch_group": "4a467c68",
+              "switch_value": "43ed3df9",
+              "descriptor": "8127781f",
+              "sets_music_active_state": true
+            }
+          ]
+        }
+      ],
+      "source_initial_state_view": null,
+      "active_flags": {
+        "offset": 464,
+        "value": 8159,
+        "hex": "00001fdf"
+      },
+      "native_state_group": {
+        "offset": 468,
+        "id": "d72f1b3f"
+      },
+      "native_active_state": {
+        "offset": 472,
+        "id": "6277173e"
+      },
+      "native_inactive_state": "2ca33bdb",
+      "native_semantics_source": "progress_logs/2026-10-22-music-trigger-pass/shared-f11-native/native-contract.json",
+      "native_initial_arguments": [
+        0
+      ],
+      "native_initial_basis": "Native00c8a078\u219200c8a9a8\u219200c8e6ac sets configured argumentcount and zeroes argument masks; no separate lifecycle scalar."
+    }
+  ]
+}

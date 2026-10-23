@@ -1,0 +1,707 @@
+{
+  "mission": "spire",
+  "chunk": 4,
+  "media_read": {
+    "video": true,
+    "audio": false
+  },
+  "atlas_files_read": [
+    "atlas/index.json",
+    "atlas/map-14.json",
+    "atlas/map-14.png",
+    "atlas/map-9.json",
+    "atlas/map-9.png",
+    "atlas/map--1.json",
+    "atlas/map--1.png",
+    "atlas/map-20.json",
+    "atlas/map-20.png"
+  ],
+  "segments": [
+    {
+      "start_seconds": 390,
+      "end_seconds": 397,
+      "observation_event_ids": [
+        "spire-04-e01",
+        "spire-04-e02",
+        "spire-04-e03",
+        "spire-04-e04"
+      ],
+      "movement": "Player sprints across open red sand dunes toward the lower base and exterior metal ramp of the observation tower.",
+      "visible_landmarks": [
+        "Red sand dunes",
+        "Observation tower base",
+        "Thick black power conduits",
+        "Lower metal ramp structure",
+        "Metal barricades"
+      ],
+      "region_hypothesis": "Rubicon Wastes",
+      "map_bubble": 14,
+      "feature_candidates": [
+        {
+          "id": "S176",
+          "relationship": "approach",
+          "reason": "Exterior observation tower volume in Rubicon Wastes",
+          "confidence": "high",
+          "alternatives": [
+            "S043",
+            "S024"
+          ]
+        },
+        {
+          "id": "S043",
+          "relationship": "near",
+          "reason": "Mission sequence volume encompassing tower base and surrounding terrain",
+          "confidence": "medium",
+          "alternatives": [
+            "S176"
+          ]
+        },
+        {
+          "id": "S024",
+          "relationship": "near",
+          "reason": "Phase 1 Rubicon navpoint in adjacent border bubble",
+          "confidence": "low",
+          "alternatives": [
+            "S176"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": null,
+      "confidence": "medium",
+      "uncertainty": [
+        "Exact player trajectory and proximity to trigger boundaries cannot be measured without camera-to-world registration."
+      ]
+    },
+    {
+      "start_seconds": 397,
+      "end_seconds": 407,
+      "observation_event_ids": [
+        "spire-04-e04",
+        "spire-04-e05",
+        "spire-04-e06"
+      ],
+      "movement": "Player moves past modular metal crates and turns left into a narrow rocky corridor flanked by boulder cliffs and a dead tree trunk at the base of the tower.",
+      "visible_landmarks": [
+        "Metal cargo crates",
+        "Cabal metal barricades",
+        "Rocky canyon corridor",
+        "Dead tree trunk",
+        "Tower base rock wall"
+      ],
+      "region_hypothesis": "Rubicon Wastes",
+      "map_bubble": 14,
+      "feature_candidates": [
+        {
+          "id": "S043",
+          "relationship": "same_region",
+          "reason": "Mission sequence volume covering the perimeter terrain and lower structures around the tower base",
+          "confidence": "medium",
+          "alternatives": [
+            "S176"
+          ]
+        },
+        {
+          "id": "S176",
+          "relationship": "near",
+          "reason": "Base perimeter of the observation tower structure",
+          "confidence": "medium",
+          "alternatives": [
+            "S043"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": null,
+      "confidence": "medium",
+      "uncertainty": [
+        "Corridor terrain between rock face and tower base lacks discrete package navpoint landmarks."
+      ]
+    },
+    {
+      "start_seconds": 407,
+      "end_seconds": 415,
+      "observation_event_ids": [
+        "spire-04-e07",
+        "spire-04-e08"
+      ],
+      "movement": "Player navigates the rocky corridor while engaging shielded Cabal Phalanxes and a Psion with auto rifle fire and melee strikes, then circles back toward the ramp.",
+      "visible_landmarks": [
+        "Rocky corridor",
+        "Boulder walls",
+        "Dirt path at tower base",
+        "Foot of exterior metal ramp"
+      ],
+      "region_hypothesis": "Rubicon Wastes",
+      "map_bubble": 14,
+      "feature_candidates": [
+        {
+          "id": "S043",
+          "relationship": "same_region",
+          "reason": "Ground sequence volume adjacent to the tower base",
+          "confidence": "medium",
+          "alternatives": [
+            "S176"
+          ]
+        },
+        {
+          "id": "S176",
+          "relationship": "near",
+          "reason": "Exterior observation tower structure base",
+          "confidence": "medium",
+          "alternatives": [
+            "S043"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": null,
+      "confidence": "medium",
+      "uncertainty": [
+        "Local combat loop occurs entirely on dirt terrain outside authored package origins."
+      ]
+    },
+    {
+      "start_seconds": 415,
+      "end_seconds": 427,
+      "observation_event_ids": [
+        "spire-04-e09",
+        "spire-04-e10"
+      ],
+      "movement": "Player turns toward the observation tower and ascends the long exterior metal ramp along the tower structure under hostile fire from a Colossus and Legionaries.",
+      "visible_landmarks": [
+        "Exterior metal ramp",
+        "Yellow railings",
+        "Observation tower outer wall",
+        "Upper landing platform"
+      ],
+      "region_hypothesis": "Rubicon Wastes",
+      "map_bubble": 14,
+      "feature_candidates": [
+        {
+          "id": "S176",
+          "relationship": "cross",
+          "reason": "Vertical trigger volume covering the exterior structure and ramps of the observation tower",
+          "confidence": "high",
+          "alternatives": [
+            "S025",
+            "S043"
+          ]
+        },
+        {
+          "id": "S025",
+          "relationship": "approach",
+          "reason": "Phase 3 Mesa objective goto navpoint at the top landing of the ramp",
+          "confidence": "high",
+          "alternatives": [
+            "S176"
+          ]
+        },
+        {
+          "id": "S043",
+          "relationship": "cross",
+          "reason": "Sequence volume spanning lower ramp elevation",
+          "confidence": "medium",
+          "alternatives": [
+            "S176"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        409.1,
+        -144.8,
+        51.5
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Exact elevation gain along ramp is visible but player feet coordinates are unmeasured."
+      ]
+    },
+    {
+      "start_seconds": 427,
+      "end_seconds": 440,
+      "observation_event_ids": [
+        "spire-04-e11",
+        "spire-04-e12",
+        "spire-04-e13"
+      ],
+      "movement": "Player advances across the upper exterior platform toward the tower entrance doorway while eliminating the remaining Cabal Colossus and Legionary.",
+      "visible_landmarks": [
+        "Upper exterior metal platform",
+        "Observation tower entrance doorway",
+        "Overlook railings facing Rubicon valley"
+      ],
+      "region_hypothesis": "Rubicon Wastes",
+      "map_bubble": 14,
+      "feature_candidates": [
+        {
+          "id": "S025",
+          "relationship": "near",
+          "reason": "Authored objective goto navpoint placed on the upper entrance platform",
+          "confidence": "high",
+          "alternatives": [
+            "S017",
+            "S176"
+          ]
+        },
+        {
+          "id": "S176",
+          "relationship": "same_region",
+          "reason": "Exterior platform enclosure of the observation tower",
+          "confidence": "medium",
+          "alternatives": [
+            "S025"
+          ]
+        },
+        {
+          "id": "S044",
+          "relationship": "approach",
+          "reason": "Sequence trigger volume beginning at the control room entrance threshold",
+          "confidence": "medium",
+          "alternatives": [
+            "S025"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        409.1,
+        -144.8,
+        51.5
+      ],
+      "confidence": "high",
+      "uncertainty": []
+    },
+    {
+      "start_seconds": 440,
+      "end_seconds": 457,
+      "observation_event_ids": [
+        "spire-04-e14",
+        "spire-04-e15",
+        "spire-04-e16",
+        "spire-04-e17",
+        "spire-04-e18",
+        "spire-04-e19"
+      ],
+      "movement": "Player enters the interior tower control room, walks forward to the computer console, and stands stationary while deploying Ghost to scan the terminal with a blue holographic light beam.",
+      "visible_landmarks": [
+        "Observation tower interior control room",
+        "Computer console terminal with Deploy Ghost prompt",
+        "HUD square objective waypoint",
+        "Control room observation window slits"
+      ],
+      "region_hypothesis": "Rubicon Wastes",
+      "map_bubble": 14,
+      "feature_candidates": [
+        {
+          "id": "S474",
+          "relationship": "interact",
+          "reason": "Authored interactive console button object where Ghost is deployed",
+          "confidence": "high",
+          "alternatives": [
+            "S017",
+            "S473"
+          ]
+        },
+        {
+          "id": "S017",
+          "relationship": "interact",
+          "reason": "Phase 4 Mesa objective button navpoint positioned directly at the console",
+          "confidence": "high",
+          "alternatives": [
+            "S474"
+          ]
+        },
+        {
+          "id": "S044",
+          "relationship": "same_region",
+          "reason": "Sequence volume encompassing the interior control room chamber",
+          "confidence": "high",
+          "alternatives": [
+            "S035"
+          ]
+        },
+        {
+          "id": "S035",
+          "relationship": "near",
+          "reason": "Alarm trigger navpoint at the console coordinates triggered at the end of the scan",
+          "confidence": "medium",
+          "alternatives": [
+            "S474"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        406.3,
+        -144.8,
+        52.5
+      ],
+      "confidence": "high",
+      "uncertainty": []
+    },
+    {
+      "start_seconds": 457,
+      "end_seconds": 464,
+      "observation_event_ids": [
+        "spire-04-e20",
+        "spire-04-e21",
+        "spire-04-e22",
+        "spire-04-e23"
+      ],
+      "movement": "Player turns away from the console, exits through the control room doorway onto the exterior elevated walkway overlooking the desert as base sirens sound and objective updates to CROSS THE FIELD.",
+      "visible_landmarks": [
+        "Control room exit doorway",
+        "Elevated metal walkway",
+        "Rubicon Wastes desert overlook"
+      ],
+      "region_hypothesis": "Rubicon Wastes",
+      "map_bubble": 14,
+      "feature_candidates": [
+        {
+          "id": "S044",
+          "relationship": "cross",
+          "reason": "Exiting the control room interior sequence volume",
+          "confidence": "high",
+          "alternatives": [
+            "S035",
+            "S176"
+          ]
+        },
+        {
+          "id": "S035",
+          "relationship": "near",
+          "reason": "Mesa alarm activity navpoint activated upon terminal completion",
+          "confidence": "medium",
+          "alternatives": [
+            "S044"
+          ]
+        },
+        {
+          "id": "S176",
+          "relationship": "same_region",
+          "reason": "Exterior observation tower walkway structure",
+          "confidence": "medium",
+          "alternatives": [
+            "S044"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        406.3,
+        -144.9,
+        53.2
+      ],
+      "confidence": "high",
+      "uncertainty": []
+    },
+    {
+      "start_seconds": 464,
+      "end_seconds": 471,
+      "observation_event_ids": [
+        "spire-04-e24",
+        "spire-04-e25",
+        "spire-04-e26"
+      ],
+      "movement": "Player drops down vertically from the elevated metal walkway onto the desert sand dunes, sprints forward, opens Ghost Nav Mode, and summons a Sparrow vehicle.",
+      "visible_landmarks": [
+        "Sand dunes at the tower base",
+        "Open desert valley",
+        "Sparrow vehicle"
+      ],
+      "region_hypothesis": "Rubicon Wastes",
+      "map_bubble": 14,
+      "feature_candidates": [
+        {
+          "id": "S043",
+          "relationship": "cross",
+          "reason": "Ground terrain sequence volume surrounding the base of the tower",
+          "confidence": "medium",
+          "alternatives": [
+            "S176"
+          ]
+        },
+        {
+          "id": "S176",
+          "relationship": "near",
+          "reason": "Disembarking the footprint of the tower structure onto the dunes below",
+          "confidence": "medium",
+          "alternatives": [
+            "S043"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": null,
+      "confidence": "medium",
+      "uncertainty": [
+        "Player drop point from walkway onto sand is estimated visually without camera calibration."
+      ]
+    },
+    {
+      "start_seconds": 471,
+      "end_seconds": 485,
+      "observation_event_ids": [
+        "spire-04-e27"
+      ],
+      "movement": "Player drives the Sparrow at high boost across the open desert dunes and trenches of Rubicon Wastes under hostile Cabal fire, passing a fortified bunker structure on the right toward the mountain conduit opening.",
+      "visible_landmarks": [
+        "Rubicon Wastes sand dunes",
+        "Cabal fortified bunker/garage with exterior antennas on the right",
+        "Distant cliff walls",
+        "Conduit tunnel mouth"
+      ],
+      "region_hypothesis": "Rubicon Wastes",
+      "map_bubble": 14,
+      "feature_candidates": [
+        {
+          "id": "S167",
+          "relationship": "near",
+          "reason": "Exterior volume for the fortified Cabal bunker/garage passed on the right during traversal",
+          "confidence": "medium",
+          "alternatives": [
+            "S171",
+            "S045"
+          ]
+        },
+        {
+          "id": "S171",
+          "relationship": "same_region",
+          "reason": "Regional strike volume spanning the valley floor between tower and bunker",
+          "confidence": "medium",
+          "alternatives": [
+            "S167"
+          ]
+        },
+        {
+          "id": "S045",
+          "relationship": "approach",
+          "reason": "Sequence volume positioned ahead along the approach to the conduit tunnel",
+          "confidence": "medium",
+          "alternatives": [
+            "S173"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": null,
+      "confidence": "medium",
+      "uncertainty": [
+        "High-speed vehicle traversal crosses open desert terrain between authored trigger volumes."
+      ]
+    },
+    {
+      "start_seconds": 485,
+      "end_seconds": 492,
+      "observation_event_ids": [
+        "spire-04-e28"
+      ],
+      "movement": "Player rides the Sparrow through the curved cylindrical metal conduit tunnel over metal floor grating past interior bulkhead lights.",
+      "visible_landmarks": [
+        "Cylindrical ribbed conduit tunnel interior",
+        "Metal floor grating",
+        "Overhead tunnel lamps",
+        "Bulkhead rings"
+      ],
+      "region_hypothesis": "Rubicon Wastes",
+      "map_bubble": 14,
+      "feature_candidates": [
+        {
+          "id": "S173",
+          "relationship": "cross",
+          "reason": "Trigger volume enclosing the transit tunnel entrance and interior passage",
+          "confidence": "high",
+          "alternatives": [
+            "S045",
+            "S046"
+          ]
+        },
+        {
+          "id": "S045",
+          "relationship": "cross",
+          "reason": "Unzoned sequence volume along the tunnel transit corridor",
+          "confidence": "medium",
+          "alternatives": [
+            "S173"
+          ]
+        },
+        {
+          "id": "S046",
+          "relationship": "approach",
+          "reason": "Sequence volume at the downstream end of the tunnel passage in bubble 9",
+          "confidence": "medium",
+          "alternatives": [
+            "S173"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": null,
+      "confidence": "medium",
+      "uncertainty": [
+        "Conduit tunnel forms an unzoned transition corridor connecting map bubbles 14 and 9."
+      ]
+    },
+    {
+      "start_seconds": 492,
+      "end_seconds": 503,
+      "observation_event_ids": [
+        "spire-04-e29",
+        "spire-04-e30",
+        "spire-04-e31"
+      ],
+      "movement": "Player arrives at the end of the conduit tunnel, dismounts from the Sparrow onto the metal ramp platform, and walks forward on foot toward the sealed circular bulkhead blast door as the Iron Line area banner appears.",
+      "visible_landmarks": [
+        "Sealed circular blast door/bulkhead with blue illuminated accents",
+        "Metal ramp and framing at tunnel terminus",
+        "Taken corruption darkness tendrils",
+        "Overhead lighting fixture"
+      ],
+      "region_hypothesis": "Iron Line",
+      "map_bubble": 9,
+      "feature_candidates": [
+        {
+          "id": "S046",
+          "relationship": "cross",
+          "reason": "Sequence trigger volume covering the tunnel exit ramp leading up to the gatehouse blast door",
+          "confidence": "high",
+          "alternatives": [
+            "S031",
+            "S353"
+          ]
+        },
+        {
+          "id": "S031",
+          "relationship": "approach",
+          "reason": "Trigger volume encompassing the gatehouse blast door portal threshold",
+          "confidence": "high",
+          "alternatives": [
+            "S046"
+          ]
+        },
+        {
+          "id": "S026",
+          "relationship": "approach",
+          "reason": "Phase 5 Gatehouse goto objective navpoint positioned at the blast door",
+          "confidence": "high",
+          "alternatives": [
+            "S020",
+            "S353"
+          ]
+        },
+        {
+          "id": "S353",
+          "relationship": "approach",
+          "reason": "Authored object origin for the circular ambush blast door",
+          "confidence": "high",
+          "alternatives": [
+            "S026"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        41.2,
+        -91.3,
+        64.0
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Region banner IRON LINE appears at 501s while player is on the ramp approaching the blast door."
+      ]
+    },
+    {
+      "start_seconds": 503,
+      "end_seconds": 510,
+      "observation_event_ids": [
+        "spire-04-e32",
+        "spire-04-e33",
+        "spire-04-e34",
+        "spire-04-e35"
+      ],
+      "movement": "Taken corruption bursts open and tears apart the circular blast door; player advances on foot through the breached circular gateway into the dark, rocky interior cavern of Iron Line as objective updates to OPEN THE GATE.",
+      "visible_landmarks": [
+        "Breached circular blast door frame",
+        "Swirling Taken dark energy blights",
+        "Dark rocky interior cavern",
+        "Ambient darkness zone"
+      ],
+      "region_hypothesis": "Iron Line",
+      "map_bubble": 9,
+      "feature_candidates": [
+        {
+          "id": "S353",
+          "relationship": "cross",
+          "reason": "Circular ambush blast door object breached and crossed by the player",
+          "confidence": "high",
+          "alternatives": [
+            "S031",
+            "S020"
+          ]
+        },
+        {
+          "id": "S031",
+          "relationship": "cross",
+          "reason": "Gatehouse trigger wall volume across the blast door threshold",
+          "confidence": "high",
+          "alternatives": [
+            "S353"
+          ]
+        },
+        {
+          "id": "S020",
+          "relationship": "near",
+          "reason": "Phase 6 Gatehouse trigger wall navpoint at the blast door threshold",
+          "confidence": "high",
+          "alternatives": [
+            "S022",
+            "S359"
+          ]
+        },
+        {
+          "id": "S030",
+          "relationship": "same_region",
+          "reason": "Climax volume covering the interior space beyond the gatehouse blast door",
+          "confidence": "medium",
+          "alternatives": [
+            "S003"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        41.2,
+        -91.3,
+        64.0
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Camera view enters darkness zone inside cavern; boundary of interior cavern walkable geometry is unresolved."
+      ]
+    }
+  ],
+  "last_location": {
+    "at_seconds": 510,
+    "region": "Iron Line",
+    "map_bubble": 9,
+    "feature_ids": [
+      "S353",
+      "S031",
+      "S020"
+    ],
+    "player_xyz_estimate": null,
+    "visible_landmarks": [
+      "Dark rocky cavern interior just beyond the breached circular blast door of the Iron Line gatehouse, with swirling Taken blights."
+    ],
+    "confidence": "high",
+    "basis": "Visual passage through the breached circular blast door confirmed by HUD banner 'IRON LINE / MERIDIAN BAY, MARS' at 501s, objective update 'OPEN THE GATE' at 505s, and atlas landmark S353 (ambush_door) / S031 (phase_6_gatehouse.pf_trigger_wall._trigger_volume) in map_bubble 9."
+  },
+  "continuity_corrections": [],
+  "unresolved": [
+    "Precise player XYZ foot coordinates across all segments remain unresolved as no camera-to-world registration or walkable navigation mesh is supplied.",
+    "Exact transition boundary between map_bubble 14 (Rubicon Wastes) and map_bubble 9 (Iron Line) during the conduit tunnel transit (485s-494s) passes through unzoned sequence volume S045 (map -1) into S046 (map 9); specific handoff point is unresolved.",
+    "Authored trigger volume activations (e.g. S176, S044, S035, S031) cannot be conclusively proven to have fired at runtime from observation media alone, and are identified as spatial candidate volumes based on visible layout and landmark proximity."
+  ]
+}

@@ -1,0 +1,490 @@
+{
+  "mission": "spire",
+  "chunk": 0,
+  "media_read": {
+    "video": true,
+    "audio": false
+  },
+  "atlas_files_read": [
+    "atlas/index.json",
+    "atlas/map-10.json",
+    "atlas/map-10.png",
+    "atlas/map-18.json",
+    "atlas/map-18.png",
+    "atlas/map-20.json",
+    "atlas/map-20.png",
+    "atlas/map-26.json",
+    "atlas/map-26.png"
+  ],
+  "segments": [
+    {
+      "start_seconds": 0,
+      "end_seconds": 11,
+      "observation_event_ids": [
+        "spire-0-e01",
+        "spire-0-e02",
+        "spire-0-e03"
+      ],
+      "movement": "Non-playable orbital cinematic; jump ship maneuvers high above Mars before banking right, diving toward the atmosphere, and fading to black.",
+      "visible_landmarks": [
+        "Mars upper atmosphere and planetary curvature",
+        "Sun flare in upper left",
+        "Jump ship"
+      ],
+      "region_hypothesis": "Mars Orbit",
+      "map_bubble": null,
+      "feature_candidates": [],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": null,
+      "confidence": "low",
+      "uncertainty": [
+        "Cinematic sequence in orbit preceding playable mission spawn; no mission atlas map coverage."
+      ]
+    },
+    {
+      "start_seconds": 11,
+      "end_seconds": 39,
+      "observation_event_ids": [
+        "spire-0-e04",
+        "spire-0-e05",
+        "spire-0-e06",
+        "spire-0-e07"
+      ],
+      "movement": "Non-playable atmospheric descent cutscene and loading transition; jump ship streaks into Mars canyons over Cabal fortifications while Ghost gives briefing dialogue, followed by black loading screen.",
+      "visible_landmarks": [
+        "Mars canyon terrain",
+        "Cabal warbase exterior fortifications",
+        "Atmospheric re-entry streak"
+      ],
+      "region_hypothesis": "Mars Atmosphere / Canyon Approach",
+      "map_bubble": null,
+      "feature_candidates": [],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": null,
+      "confidence": "low",
+      "uncertainty": [
+        "Pre-mission cinematic and loading screen; player has not spawned into the playable world space."
+      ]
+    },
+    {
+      "start_seconds": 39,
+      "end_seconds": 47,
+      "observation_event_ids": [
+        "spire-0-e08",
+        "spire-0-e09",
+        "spire-0-e10",
+        "spire-0-e11",
+        "spire-0-e12",
+        "spire-0-e13"
+      ],
+      "movement": "Player stands on foot at initial spawn point in open desert, panning camera right toward a communications relay and banner, looking upward toward Phobos, then centering aim and deploying Ghost.",
+      "visible_landmarks": [
+        "Red sand dunes of The Barrens",
+        "Communications relay console",
+        "Tattered red Cabal flag on staff",
+        "Sandstone rock bluffs to the right",
+        "Phobos visible in sky",
+        "Distant towers on horizon"
+      ],
+      "region_hypothesis": "The Barrens, Mars",
+      "map_bubble": 18,
+      "feature_candidates": [
+        {
+          "id": "S254",
+          "relationship": "same_region",
+          "reason": "tv_bubble in map 18 encompasses The Barrens authored playable region.",
+          "confidence": "high",
+          "alternatives": [
+            "S258"
+          ]
+        },
+        {
+          "id": "S579",
+          "relationship": "near",
+          "reason": "patrol_beacons[1] origin [730.7, -421.7, 22.9] is located near the eastern perimeter where player spawns beside the communications relay console.",
+          "confidence": "medium",
+          "alternatives": [
+            "S519"
+          ]
+        },
+        {
+          "id": "S258",
+          "relationship": "near",
+          "reason": "sp_encounter_simple_dune._trigger_volume [679.5, -470.6, 12.4] occupies the dune field immediately ahead of the eastern spawn point.",
+          "confidence": "medium",
+          "alternatives": [
+            "S254"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        730.7,
+        -421.7,
+        22.9
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Exact player feet coordinates unmeasured; initial spawn location matched to Barrens known start region and landmark cluster."
+      ]
+    },
+    {
+      "start_seconds": 47,
+      "end_seconds": 63,
+      "observation_event_ids": [
+        "spire-0-e14",
+        "spire-0-e15",
+        "spire-0-e16"
+      ],
+      "movement": "Player summons and mounts Sparrow, driving westward at high speed across open red sand dunes past scattered debris and rock outcrops toward distant bluffs.",
+      "visible_landmarks": [
+        "Open undulating sand dunes",
+        "Scattered metal debris",
+        "Rock outcrops on right",
+        "Distant Cabal structures and mesa on horizon"
+      ],
+      "region_hypothesis": "The Barrens, Mars",
+      "map_bubble": 18,
+      "feature_candidates": [
+        {
+          "id": "S258",
+          "relationship": "cross",
+          "reason": "sp_encounter_simple_dune._trigger_volume covers the sand dune field traversed during initial Sparrow acceleration.",
+          "confidence": "medium",
+          "alternatives": [
+            "S254",
+            "S262"
+          ]
+        },
+        {
+          "id": "S254",
+          "relationship": "same_region",
+          "reason": "tv_bubble in map 18 defines The Barrens outer volume encompassing the dune traversal.",
+          "confidence": "high",
+          "alternatives": []
+        },
+        {
+          "id": "S262",
+          "relationship": "approach",
+          "reason": "sp_encounter_simple_central._trigger_volume [604.5, -503.9, 4.0] lies along the westward path across the central Barrens basin.",
+          "confidence": "low",
+          "alternatives": [
+            "S264"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        679.5,
+        -470.6,
+        12.4
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Sparrow travel crosses open dunes without precise intermediate floor telemetry; direction inferred relative to visual landmarks."
+      ]
+    },
+    {
+      "start_seconds": 63,
+      "end_seconds": 78,
+      "observation_event_ids": [
+        "spire-0-e17"
+      ],
+      "movement": "Player steers Sparrow through a winding, descending canyon corridor flanked by tall sandstone cliffs, transitioning from The Barrens toward Scablands.",
+      "visible_landmarks": [
+        "Tall sandstone canyon walls",
+        "Sandy winding corridor floor with surface tracks",
+        "Canyon exit opening"
+      ],
+      "region_hypothesis": "Transit corridor between The Barrens and Scablands, Mars",
+      "map_bubble": 20,
+      "feature_candidates": [
+        {
+          "id": "S024",
+          "relationship": "approach",
+          "reason": "phase_1_rubicon_goto.pf_objective_goto._nav_point [367.6, -343.1, 30.2] in map 20 aligns with the waypoint diamond guiding the player to the canyon entrance route.",
+          "confidence": "medium",
+          "alternatives": [
+            "S301",
+            "S254"
+          ]
+        },
+        {
+          "id": "S301",
+          "relationship": "cross",
+          "reason": "tv_bubble in map 20 encompasses the transition volume between The Barrens and the western canyon path.",
+          "confidence": "medium",
+          "alternatives": [
+            "S254"
+          ]
+        },
+        {
+          "id": "S254",
+          "relationship": "cross",
+          "reason": "tv_bubble in map 18 reaches X=362 at the canyon mouth as the player exits The Barrens.",
+          "confidence": "medium",
+          "alternatives": [
+            "S301"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        367.6,
+        -343.1,
+        30.2
+      ],
+      "confidence": "medium",
+      "uncertainty": [
+        "Canyon transit corridor is sparsely populated with authored volumes between map bubble 18/20 and map bubble 26; exact boundary crossing occurs inside the passage."
+      ]
+    },
+    {
+      "start_seconds": 78,
+      "end_seconds": 85,
+      "observation_event_ids": [
+        "spire-0-e18",
+        "spire-0-e19",
+        "spire-0-e20"
+      ],
+      "movement": "Player exits canyon corridor into the open Scablands basin, steers toward the Cabal outpost perimeter, and leaps off the Sparrow onto a low rock ridge to the right.",
+      "visible_landmarks": [
+        "Scablands basin",
+        "Cabal fortress bunker towers with smoke plumes",
+        "Sunken perimeter trench with curved metal blast barriers",
+        "Low sandstone rock ridge"
+      ],
+      "region_hypothesis": "Scablands, Mars",
+      "map_bubble": 26,
+      "feature_candidates": [
+        {
+          "id": "S307",
+          "relationship": "approach",
+          "reason": "scp_simple_outpost_front._trigger_volume [-512.9, -301.6, -53.4] marks the front defensive boundary of the Scablands Cabal outpost.",
+          "confidence": "high",
+          "alternatives": [
+            "S308",
+            "S541"
+          ]
+        },
+        {
+          "id": "S541",
+          "relationship": "near",
+          "reason": "patrol_beacons[2] [-495.5, -336.6, -52.3] is situated on the perimeter near the outpost approach.",
+          "confidence": "medium",
+          "alternatives": [
+            "S307"
+          ]
+        },
+        {
+          "id": "S308",
+          "relationship": "approach",
+          "reason": "scp_simple_outpost_left._trigger_volume [-497.1, -294.2, -53.4] borders the left flank of the front outpost approach.",
+          "confidence": "medium",
+          "alternatives": [
+            "S310"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        -512.9,
+        -301.6,
+        -53.4
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Exact dismount coordinates on rock ledge estimated by proximity to outpost front trigger volumes."
+      ]
+    },
+    {
+      "start_seconds": 85,
+      "end_seconds": 97,
+      "observation_event_ids": [
+        "spire-0-e21",
+        "spire-0-e22",
+        "spire-0-e23",
+        "spire-0-e24"
+      ],
+      "movement": "Player moves forward on foot down from the rock ridge into the sunken trench, fires auto rifle at a Cabal Legionary behind metal barricades, reloads while advancing past the barricades, and shoots a Phalanx with a shield guarding the underpass entrance.",
+      "visible_landmarks": [
+        "Metal trench barricades / blast shields",
+        "Sunken perimeter trench",
+        "Overhead roadway underpass entrance with support pillars",
+        "Turret bunker dome to the left"
+      ],
+      "region_hypothesis": "Scablands, Mars",
+      "map_bubble": 26,
+      "feature_candidates": [
+        {
+          "id": "S307",
+          "relationship": "cross",
+          "reason": "scp_simple_outpost_front._trigger_volume covers the outer trench barricades and front approach where the Legionary is engaged.",
+          "confidence": "high",
+          "alternatives": [
+            "S308"
+          ]
+        },
+        {
+          "id": "S308",
+          "relationship": "approach",
+          "reason": "scp_simple_outpost_left._trigger_volume spans the underpass portal where the Phalanx defends the roadway passage.",
+          "confidence": "high",
+          "alternatives": [
+            "S307",
+            "S310"
+          ]
+        },
+        {
+          "id": "S326",
+          "relationship": "near",
+          "reason": "taken_invasion_party[0].taken_invasion_spawn[0]._navpoint [-551.5, -338.3, -66.7] reflects the enemy engagement elevation and frontline layout.",
+          "confidence": "low",
+          "alternatives": [
+            "S329"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        -512.9,
+        -301.6,
+        -53.4
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Foot combat movement traverses across outer barrier threshold into underpass threshold; exact weapon kill locations unmeasured."
+      ]
+    },
+    {
+      "start_seconds": 97,
+      "end_seconds": 102,
+      "observation_event_ids": [
+        "spire-0-e25",
+        "spire-0-e26"
+      ],
+      "movement": "Player performs a melee punch animation and sprints eastward through the covered concrete underpass beneath the roadway, passing illuminated support pillars and collecting an Encrypted Engram.",
+      "visible_landmarks": [
+        "Covered roadway underpass",
+        "Concrete and metal support pillars with illuminated markings",
+        "Ceiling light fixtures",
+        "Sand drift on underpass floor"
+      ],
+      "region_hypothesis": "Scablands, Mars",
+      "map_bubble": 26,
+      "feature_candidates": [
+        {
+          "id": "S308",
+          "relationship": "cross",
+          "reason": "scp_simple_outpost_left._trigger_volume [-497.1, -294.2, -53.4] encompasses the covered underpass passage connecting front and rear outpost areas.",
+          "confidence": "high",
+          "alternatives": [
+            "S310"
+          ]
+        },
+        {
+          "id": "S310",
+          "relationship": "approach",
+          "reason": "scp_simple_outpost_back._trigger_volume [-463.5, -308.0, -53.4] begins immediately at the eastern exit of the underpass corridor.",
+          "confidence": "medium",
+          "alternatives": [
+            "S308"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        -497.1,
+        -294.2,
+        -53.4
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Corridor transit is fully bounded within underpass structure; exact player feet coordinates unmeasured."
+      ]
+    },
+    {
+      "start_seconds": 102,
+      "end_seconds": 110,
+      "observation_event_ids": [
+        "spire-0-e27",
+        "spire-0-e28",
+        "spire-0-e29"
+      ],
+      "movement": "Player emerges from underpass into the open fortified courtyard, strafes while firing auto rifle to eliminate a Cabal Psion and an adjacent Legionary, then reloads as another Legionary charges from the left.",
+      "visible_landmarks": [
+        "Fortified military courtyard",
+        "Large cylindrical industrial silos",
+        "Metal blast walls with Cabal insignia",
+        "Concrete ramps with sand drifts",
+        "Underpass rear opening"
+      ],
+      "region_hypothesis": "Scablands, Mars",
+      "map_bubble": 26,
+      "feature_candidates": [
+        {
+          "id": "S310",
+          "relationship": "cross",
+          "reason": "scp_simple_outpost_back._trigger_volume [-463.5, -308.0, -53.4] encompasses the inner courtyard and silo area where combat occurs.",
+          "confidence": "high",
+          "alternatives": [
+            "S311"
+          ]
+        },
+        {
+          "id": "S311",
+          "relationship": "same_region",
+          "reason": "scp_simple_outpost_back2._trigger_volume duplicates coverage of the inner courtyard outpost zone.",
+          "confidence": "high",
+          "alternatives": [
+            "S310"
+          ]
+        },
+        {
+          "id": "S336",
+          "relationship": "near",
+          "reason": "taken_invasion_party[1].taken_invasion_spawn[1]._navpoint [-464.6, -325.5, -58.6] aligns with enemy positions in the courtyard beside the silos.",
+          "confidence": "low",
+          "alternatives": [
+            "S340"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        -463.5,
+        -308.0,
+        -53.4
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Courtyard combat occupies context overlap region (100-110s) following core interval boundary (100s); final player coordinates unmeasured."
+      ]
+    }
+  ],
+  "last_location": {
+    "at_seconds": 110,
+    "region": "Scablands, Mars",
+    "map_bubble": 26,
+    "feature_ids": [
+      "S310",
+      "S311"
+    ],
+    "player_xyz_estimate": null,
+    "visible_landmarks": [
+      "Cabal outpost inner courtyard",
+      "Large cylindrical industrial silos",
+      "Metal blast walls with Cabal insignia",
+      "Concrete ramps with sand drifts",
+      "Rear exit of covered underpass"
+    ],
+    "confidence": "high",
+    "basis": "Visual confirmation of player in Cabal outpost inner courtyard past the underpass at 110s (clip end; core boundary at 100s), corresponding to Scablands map bubble 26 feature scp_simple_outpost_back volumes."
+  },
+  "continuity_corrections": [],
+  "unresolved": [
+    "Exact player XYZ coordinates throughout the route: the atlas contains package-derived trigger volume polygons, object origins, and activity points, but not full visible world geometry, walkable floor meshes, or continuous player position telemetry. Player XYZ is left null to preserve uncertainty without ungrounded interpolation.",
+    "Canyon corridor coverage between The Barrens (map bubble 18) and Scablands (map bubble 26): while navpoint S024 marks the canyon entrance/rubicon goto objective, the interior transit canyon has sparse trigger volumes in the atlas, representing a geometric coverage gap between bubbles 18/20 and 26.",
+    "Pre-gameplay cinematic sequence (0-39s): orbital and re-entry cutscenes take place outside mission playable map space and have no authored gameplay volumes."
+  ]
+}

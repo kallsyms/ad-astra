@@ -1,0 +1,61 @@
+from pathlib import Path
+import gzip
+import hashlib
+import json
+import subprocess
+
+p=Path('progress_logs/2026-10-23-mission-second-pass/enemy-of-my-enemy')
+old=Path('progress_logs/2026-10-22-story-av-pass/enemy-of-my-enemy')
+sha=lambda q:hashlib.sha256(q.read_bytes()).hexdigest()
+def writegz(name,x):
+    (p/name).write_bytes(gzip.compress((json.dumps(x,indent=2)+'\n').encode(),mtime=0))
+def extract(log,marker):
+    rows=[json.loads(l.split(marker,1)[1])for l in (p/log).read_text().splitlines()if marker in l]
+    assert len(rows)==1,(log,marker,len(rows))
+    return rows[0]
+
+for label,log in [('intake','intake-counterexample.log'),('candidate','focused-candidate.log'),('final','focused-final.log')]:
+    for marker,part in [('D1_ENEMY_AV_JSON=','runtime'),('D1_ENEMY_WRITER_JSON=','full-writer'),('D1_ENEMY_SECOND_STATUE_JSON=','statue-writer')]:
+        x=extract(log,marker)
+        if part=='runtime':(p/(label+'-runtime.json')).write_text(json.dumps(x,indent=2)+'\n')
+        else:writegz(label+'-'+part+'.json.gz',x)
+
+baseline=json.loads((p/'intake-runtime.json').read_text());final=json.loads((p/'final-runtime.json').read_text())
+prior=json.loads((old/'after-runtime-v2.json').read_text());assert baseline==prior
+assert baseline['population_emissions']==final['population_emissions']and baseline['steps']==final['steps']
+a,b=baseline['presentation_emissions'],final['presentation_emissions'];assert len(a)==len(b)
+delta=[]
+for i,(before,after)in enumerate(zip(a,b)):
+    if before==after:continue
+    assert before['controller_key']=='9368148a:5:15'and after['controller_key']=='9368148a:5:16'
+    stripped=lambda r:{k:v for k,v in r.items()if k not in('controller_key','controller_name')}
+    assert stripped(before)==stripped(after)
+    delta.append(dict(index=i,before=before,after=after))
+assert len(delta)==1
+one=extract('intake-counterexample.log','D1_ENEMY_SECOND_STATUE_JSON=');two=extract('focused-final.log','D1_ENEMY_SECOND_STATUE_JSON=')
+assert one['inputs']==two['inputs']and one['after_final_scan']==two['after_final_scan']
+assert (one['final16_starts'],one['old15_starts'])==(0,1)
+assert (two['final16_starts'],two['old15_starts'])==(1,0)
+feedback={}
+for version,ledger in [('original',old/'reviewed-audio-ledger.json.gz'),('v2',p/'reviewed-audio-ledger-v2.json.gz')]:
+    for label in ['intake','final']:
+        out=p/(label+'-'+version+'-feedback.json')
+        subprocess.run(['python3','tools/encounter_audio_evidence.py','evaluate','--ledger',str(ledger),'--candidate',str(p/(label+'-runtime.json')),'--coverage',str(old/'coverage.json'),'--out',str(out)],check=True)
+        x=json.loads(out.read_text());feedback[label+'-'+version]=x['controller_output_counts'];writegz(out.name+'.gz',x);out.unlink()
+assert feedback['intake-original']==feedback['final-original']
+receipt=dict(evidence_id='EM2-FIXED-ORACLE',runtime_delta=delta,unchanged_population_and_steps=True,native_f63_inputs_byte_identical=True,earned_after_scan_state_identical=True,
+    intake_starts=dict(final16=0,old15=1),final_starts=dict(final16=1,old15=0),native_inputs=[dict(id=r['id'],sha256=hashlib.sha256(bytes.fromhex(r['body_hex'])).hexdigest())for r in one['inputs']],
+    feedback_counts=feedback,emission_counts={k:len(final[k+'_emissions'])for k in ['presentation','population']},
+    pins={str(q):sha(q)for q in [old/'after-runtime-v2.json',old/'reviewed-audio-ledger.json.gz',old/'coverage.json',Path('tools/encounter_audio_evidence.py'),p/'reviewed-audio-ledger-v2.json.gz',p/'qualification-v2-receipt.json',p/'intake-runtime.json',p/'final-runtime.json',p/'intake-statue-writer.json.gz',p/'final-statue-writer.json.gz']},
+    control='Exact wrong-cue15 projector mutation retains stopped16 constructor but reproduces final16=0/old15=1. The original intake fails identically. No driver, oracle, scan condition or admission guard changed.',
+    limits=['Generated native F63 bodies and the registered earned prefix are not original retail packets.','The versioned supplement qualifies two pre-existing candidate16 peaks using new dense subtitles and independent raw bank/action/source joins; original generic scores remain separately frozen.','F11 remains separately ungraded; video, native input and synthetic writer clocks are not registered.','Native alternative/random ownership for separate15 remains unresolved outside the observed ordinary final-scan response.'])
+(p/'fixed-oracle-receipt.json').write_text(json.dumps(receipt,indent=2)+'\n')
+print('exact one-row response delta; identical native F63 bodies and earned state; counts',feedback)
+
+control=extract('wrong-cue15-control.log','D1_ENEMY_SECOND_STATUE_JSON=')
+assert control['inputs']==two['inputs']and control['after_final_scan']==two['after_final_scan']
+assert (control['final16_starts'],control['old15_starts'])==(0,1)
+writegz('wrong-cue15-writer.json.gz',control)
+q=p/'wrong-cue15-writer.json.gz'
+receipt['wrong_cue_control']=dict(native_inputs_identical=True,earned_state_identical=True,final16_starts=0,old15_starts=1,writer_path=str(q),writer_sha256=sha(q))
+(p/'fixed-oracle-receipt.json').write_text(json.dumps(receipt,indent=2)+'\n')

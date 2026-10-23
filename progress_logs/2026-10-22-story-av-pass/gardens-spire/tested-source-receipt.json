@@ -1,0 +1,83 @@
+{
+  "host": "a3950x",
+  "scratch": "/tmp/d1-story-av-20261022/gardens-spire/source",
+  "seed": "/tmp/d1-story-av-seed-20261022",
+  "scope": "Exact mission-owned sources and tested dependency hashes; parent integration validates coherent current shared tree separately.",
+  "owned_files": [
+    {
+      "path": "v2/internal/game/scripts/gardens_spire.js",
+      "sha256": "ebfc65209b99bfab6ad95bfe1a5300f8d51c5b32c0c034874a2b6dbbaa9145df"
+    },
+    {
+      "path": "v2/internal/game/gardens_spire_definition.go",
+      "sha256": "e76d69cead72cfd7199ff652c33b1c63f8997aa5dda867c11465fa025adbb7f6"
+    },
+    {
+      "path": "v2/internal/game/gardens_spire_test.go",
+      "sha256": "638d0befe5cf81e4f7ff2ed6b95e82474b3dc4834ed83ad51ec57df2c47cce4e"
+    },
+    {
+      "path": "v2/internal/bap/gardens_spire.go",
+      "sha256": "3d624936e92db0ec29318d290f4b3c9e8c58449a3db868014ef1470f8e785340"
+    },
+    {
+      "path": "v2/internal/bap/gardens_spire_population.go",
+      "sha256": "57dfe920f2e5f94bd02f0562c6bfc5292e03f27f58243f4c5f821fa68788871a"
+    },
+    {
+      "path": "v2/internal/bap/gardens_spire_presentation.go",
+      "sha256": "3e98672cdec6b13cfdd67bc1bd798f923c32fbda9bce7ad7fd9d95ed80b141b4"
+    },
+    {
+      "path": "v2/internal/bap/gardens_spire_av_test.go",
+      "sha256": "61cf24a54f726dcfe45bbe21015cf58458546659491335096291a774a7687869"
+    },
+    {
+      "path": "v2/internal/bap/gardens_spire_actor_input_test.go",
+      "sha256": "1e353a54493ca974b1103053ab7456ce363a0a8258f9e1a4a94a276871e763a8"
+    },
+    {
+      "path": "v2/internal/bap/testdata/gardens-spire-av.json",
+      "sha256": "6a6473430a235c84acfa456588f5a3425072a86c16162609c5f9e42d86156708"
+    },
+    {
+      "path": "v2/internal/bap/testdata/retail-presentation/gardens-spire-av-startup.json",
+      "sha256": "93e53e0a6f20dd05cd98f01ecc81c9ce574dab08e447ea43d6f13716fda05a06"
+    }
+  ],
+  "tested_dependencies": [
+    {
+      "path": "v2/internal/bap/authored_strike.go",
+      "sha256": "ee44ca62a4fae6cd057e7c8fb660bcb0b201a81833403fe0910291b93fb7a0a3"
+    },
+    {
+      "path": "v2/internal/bap/mission_sensor_state.go",
+      "sha256": "b37ea10c3c26003cc22c5681a93176657f5725a2da1975db67b5231efa7617d8"
+    },
+    {
+      "path": "v2/internal/bap/venus_mars_presentation.go",
+      "sha256": "d3425d00ce57d6d37b81a1cbd648c4344585ea95ff648eb44b66ae606b1175cf"
+    },
+    {
+      "path": "v2/internal/bap/retail_presentation_harness_test.go",
+      "sha256": "9c623ec0a4e099768e448e84e219e2e4ccf4288819d7618b5e2a01838b755206"
+    },
+    {
+      "path": "v2/internal/bap/mission_music_commands.go",
+      "sha256": "8fd4a20f094fd4262f9faa0c5bd0c1db1e14c9b0e3ee6f2c0b090bf2dbdf4e61"
+    },
+    {
+      "path": "v2/internal/bap/content/gardens-spire_sensor_catalog.json",
+      "sha256": "14682daa05229fd3a6a83cc2f49061045d1b91b0b32594a1fc54d5a221ea4bf9"
+    }
+  ],
+  "replay_binary_sha256": "d6f736615c273949414628369566cfaefd201fe70fc994fb50b7129f6c1517bf",
+  "validation": {
+    "permanent_test_and_subtest_passes": 57,
+    "archive_export_test_passes": 1,
+    "removal_controls_expected_failures": 3,
+    "replay_inputs": 545,
+    "replay_count_vectors": 6,
+    "replay_declared_controls": 11
+  }
+}

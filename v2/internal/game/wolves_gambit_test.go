@@ -49,7 +49,7 @@ func wolvesObject(send func(string, map[string]any), name string, sequence int, 
 	send("strike.object", data)
 }
 
-var wolvesOracleNames = []string{"oracle-ti", "oracle-do", "oracle-fa", "oracle-re", "oracle-mi", "oracle-so"}
+var wolvesOracleNames = []string{"oracle-do", "oracle-ti", "oracle-fa", "oracle-re", "oracle-mi", "oracle-so"}
 
 func TestWolvesGambitApproachesAndQuotasCannotBankFutureProgress(t *testing.T) {
 	run, send := authoredMissionTrial(t, game.WolvesGambitDefinition())
@@ -113,10 +113,10 @@ func TestWolvesGambitSixCurrentBoundDeathsPermitOneShotWithoutMissingRemovalCred
 
 func TestWolvesGambitOracleDeadlineRetriesPartialWindowAndRejectsOldReceipt(t *testing.T) {
 	run, send := wolvesOracleTrial(t)
-	wolvesObject(send, "oracle-ti", 1, nil)
+	wolvesObject(send, "oracle-do", 1, nil)
 	before := run.Snapshot().State
 	deadline := before["oracleWindowDeadline"].(float64)
-	if deadline-1_000_000 != game.WolvesOracleWindowDurationMillis {
+	if deadline-1_000_100 != game.WolvesOracleWindowDurationMillis {
 		t.Fatal("shared window duration mismatch")
 	}
 	send("strike.oracle.window.elapsed", map[string]any{"deadline": deadline, "revision": before["oracleWindowRevision"], "atUnixMilli": deadline - 1})
@@ -140,11 +140,11 @@ func TestWolvesGambitOracleDeadlineRetriesPartialWindowAndRejectsOldReceipt(t *t
 	}
 }
 
-func TestWolvesGambitObservationResetAndDeathDiscardPartialOracles(t *testing.T) {
+func TestWolvesGambitObservationRetainsEarnedOraclesAndDeathDiscardsAttempt(t *testing.T) {
 	for _, kind := range []string{"strike.observation.restarted", "combat.report"} {
 		t.Run(kind, func(t *testing.T) {
 			run, send := wolvesOracleTrial(t)
-			wolvesObject(send, "oracle-ti", 1, nil)
+			wolvesObject(send, "oracle-do", 1, nil)
 			old := run.Snapshot().State
 			if kind == "combat.report" {
 				send(kind, map[string]any{"kind": "death", "solo": true})
@@ -153,8 +153,14 @@ func TestWolvesGambitObservationResetAndDeathDiscardPartialOracles(t *testing.T)
 				send(kind, nil)
 				send("strike.scene.ready", map[string]any{"id": "vault"})
 			}
-			if state := run.Snapshot().State; state["phase"] != "oracle-approach" || state["openingCleared"] != true || len(state["oracleDead"].(map[string]any)) != 0 {
-				t.Fatal("reset borrowed partial Oracles or replayed earned opening")
+			state := run.Snapshot().State
+			if kind == "strike.observation.restarted" {
+				if state["phase"] != "oracles" || state["oracleWindowDeadline"] != old["oracleWindowDeadline"] ||
+					state["oracleDead"].(map[string]any)["oracle-do"] != true || len(state["oracleDead"].(map[string]any)) != 1 {
+					t.Fatal("observer lost earned single-object proof or changed its deadline", state)
+				}
+			} else if state["phase"] != "oracle-approach" || state["openingCleared"] != true || len(state["oracleDead"].(map[string]any)) != 0 {
+				t.Fatal("committed retry borrowed partial Oracles or replayed earned opening")
 			}
 			send("strike.trigger", map[string]any{"name": "oracle-arrival", "atUnixMilli": 2_000_000})
 			wolvesObject(send, "oracle-so", 2, map[string]any{"epoch": old["sceneEpoch"], "observationEpoch": old["observationEpoch"], "atUnixMilli": 2_000_100})

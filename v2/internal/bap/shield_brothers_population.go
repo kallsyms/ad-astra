@@ -105,7 +105,18 @@ func shieldBrothersPopulation(effect string, state map[string]any) ([]storySenso
 			}
 		}
 		encounter.Groups = groups
-		return missionEncounterCommands("shield-brothers", encounter, false)
+		commands, err := missionEncounterCommands("shield-brothers", encounter, false)
+		if err != nil {
+			return nil, err
+		}
+		// Restore the same living cohort and its consumed quota. Explicit
+		// arena reset/finish still retires demand below; checkpoint delivery
+		// clears attempt authority before allocating a new retry.
+		for index := range commands {
+			commands[index].Restart = false
+			commands[index].ResumeAllocation = true
+		}
+		return commands, nil
 	}
 	var commands []storySensorCommand
 	retire := func(ids ...string) error {

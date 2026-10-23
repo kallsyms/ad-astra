@@ -1,0 +1,23 @@
+package bap
+
+import (
+    "encoding/json"
+    "testing"
+    "testing/synctest"
+)
+
+// Export-only observer of the actual registered mission and selected writer.
+// Assertions and immutable original observations live in separate tests.
+func TestRestorationAVNetworkFeedbackExport(t *testing.T) {
+    synctest.Test(t,func(t *testing.T) {
+        trial, segment := restorationNetworkTrial(t)
+        restorationAcceptNetwork(t,trial,segment)
+        before:=trial.Observations()
+        trial.Input(t,2,earthMoonRetailInput(t,segment,3274,SAKind06))
+        trial.Input(t,2,earthMoonRetailInput(t,segment,3313,SAKind06))
+        t.Logf("RESTORATION_FEEDBACK_RUNTIME %s",mustJSONRestorationObservations(t,trial.Observations()))
+        data,err:=json.Marshal(map[string]any{"before_ack":before,"after_ack":trial.Observations()[len(before):],"script_state":trial.activity.game.Snapshot().State})
+        if err!=nil {t.Fatal(err)}
+        t.Logf("RESTORATION_FEEDBACK_BOUNDARY %s",data)
+    })
+}

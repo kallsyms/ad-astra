@@ -1,0 +1,137 @@
+{
+  "format_version": 1,
+  "hypotheses": [
+    {
+      "id": "sole-native-music-owner",
+      "claim": "Use source F11 music with one complete argument: boots_on_ground1 at owned race start, inferred middle2 at earned floor00 (chest fallback), source victory4 at the existing qualified terminal, explicit0 on Results/failure/committed retry/departure.",
+      "status": "supported",
+      "evidence_ids": [
+        "src-config80cc1f43",
+        "src-bank80cc1f4e",
+        "video-primary-insertion",
+        "video-secondary-insertion",
+        "video-secondary-terminal"
+      ],
+      "controller_candidates": [
+        "683d842a:11:0"
+      ],
+      "alternatives": [
+        "Native play may start directly at middle2.",
+        "The exact middle transition may use a later source floor/other mission event instead of floor00.",
+        "Unresolved native State556e3739 can affect audible selection despite allowed row."
+      ],
+      "discriminator": "Original240 F11 authority plus player geometry and native State around the bridge/first floor; no video-fitted timer would resolve this.",
+      "candidate_change": "Explicit sole F11 policy and strict current published floor ingress; no simultaneous F5 music."
+    },
+    {
+      "id": "victory-is-earned-terminal",
+      "claim": "The finite source victory branch follows the last required Wizard, not merely the chest or a fitted elapsed duration.",
+      "status": "supported",
+      "evidence_ids": [
+        "video-primary-terminal",
+        "video-secondary-terminal",
+        "audio-secondary11999682",
+        "src-victory-hash",
+        "runtime-partial-negative"
+      ],
+      "controller_candidates": [
+        "683d842a:11:0"
+      ],
+      "alternatives": [
+        "A later native completion acceptance may be the exact callback; terminal is a qualified best-effort anchor."
+      ],
+      "discriminator": "Original terminal/completion/F11 publication order. Current source keeps native NextBar/Grid transitions and its secondary45s Stop unchanged.",
+      "candidate_change": "Only this attempt's3 unique current-generation deaths plus its same allocation's exhausted quota earn4; historical completed state projects0."
+    },
+    {
+      "id": "cut-dialogue-stubs",
+      "claim": "The three be7daf71 F5 candidates do not supply playable speech in the installed package revision.",
+      "status": "supported",
+      "evidence_ids": [
+        "src-empty-bank80cc1f52",
+        "src-empty-bank80cc1f53",
+        "src-empty-bank80cc1f54",
+        "src-unresolved-english-strings"
+      ],
+      "controller_candidates": [
+        "be7daf71:5:0",
+        "be7daf71:5:1",
+        "be7daf71:5:2"
+      ],
+      "alternatives": [
+        "Another unjoined descriptor/controller could own additional speech; the two recordings and source census did not establish one."
+      ],
+      "discriminator": "A nonempty original-language source bank or independent identified speech source; names/durations alone are insufficient.",
+      "candidate_change": "Preserve existing stopped stubs and generic Hive announcement rather than adding invented or duplicate VO."
+    },
+    {
+      "id": "ascent-demand-and-pace",
+      "claim": "Preserve existing finite routed ascent groups and chest-independent traversal; recordings permit running past living enemies and do not establish additional group demand or timer-fitted waves.",
+      "status": "supported",
+      "evidence_ids": [
+        "video-primary-ascent",
+        "video-secondary-ascent",
+        "src-population-spatial-inventory",
+        "native-shadow-completion-context"
+      ],
+      "controller_candidates": [],
+      "alternatives": [
+        "Some11 unselected local groups may be authored alternatives or native Wizard ability reinforcements; below-insertion placeholders and overlapping upper-room candidates prevent exact assignment."
+      ],
+      "discriminator": "Original F1 allocation/AI selector changes plus tracked visible units; a first sighting or candidate placement alone cannot establish actor count.",
+      "candidate_change": "No population/quest/deadline changes; maintain three final dynamic Wizards with fixed clone disabled."
+    }
+  ],
+  "runs": [
+    {
+      "id": "intake",
+      "candidate": "immutable seed plus current released shared dependencies",
+      "result": "Original timeout/reconnect/HUD/checkpoint tests pass; writer only0.",
+      "command": [
+        "python3",
+        "run-controls-v2.py"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "v2-controls-before-evaluation.json.gz"
+    },
+    {
+      "id": "removed",
+      "candidate": "Final script with all music publication removed to0",
+      "result": "Same full gameplay/Results, expected writer assertions fail.",
+      "command": [
+        "python3",
+        "run-controls-v2.py"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "v2-controls-removed-evaluation.json.gz"
+    },
+    {
+      "id": "early",
+      "candidate": "Final script with early victory at race start",
+      "result": "Same full gameplay/Results; actual4\u21922\u21924\u21920 rejected.",
+      "command": [
+        "python3",
+        "run-controls-v2.py"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "v2-controls-early-evaluation.json.gz"
+    },
+    {
+      "id": "final",
+      "candidate": "Final registered source",
+      "result": "Actual1\u21922\u21924\u21920, native/failed-publication/recovery controls pass; F11 audio score intentionally unknown.",
+      "command": [
+        "python3",
+        "run-controls-v2.py"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "v2-controls-final-evaluation.json.gz"
+    }
+  ],
+  "remaining_gaps": [
+    "Exact original F11 activation callbacks and native State556e3739 producer remain unresolved.",
+    "No new native emulator/audio playback acceptance is claimed.",
+    "Generic Hive announcement waveform remains unmatched; existing behavior is preserved.",
+    "Ascent candidate count and exact reinforcement policies remain reconstruction limits."
+  ]
+}

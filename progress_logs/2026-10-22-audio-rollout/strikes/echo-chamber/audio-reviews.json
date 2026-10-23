@@ -1,0 +1,64 @@
+{
+  "recordings": [
+    {
+      "id": "A",
+      "url": "https://www.youtube.com/watch?v=hW721RU7giI",
+      "version": "TTK-era original strike; exact patch, console and voice edition unverified",
+      "source_clock": "Untrimmed original source media sample zero; no game-clock registration"
+    },
+    {
+      "id": "B",
+      "url": "https://www.youtube.com/watch?v=v6CfRhPcgeE",
+      "version": "TTK-era original strike; exact patch and console unverified",
+      "source_clock": "Both streams start zero; audio863.4804535s/video862.63s tail differs0.85s. Common paired interval only; no inferred internal offset."
+    }
+  ],
+  "events": [
+    {
+      "id": "video:A:capacitor",
+      "recording_id": "A",
+      "interval_seconds": [
+        550,
+        580
+      ],
+      "observation": "Harpies precede Disrupt the Time Bridge objective; capacitor line subtitle at555 precedes carry and first-deposit subtitle at580. No exact server-clock boundary.",
+      "source_context": "context-capacitor-a.json"
+    },
+    {
+      "id": "video:A:capacitor-retry",
+      "recording_id": "A",
+      "interval_seconds": [
+        895,
+        915
+      ],
+      "observation": "After prior guardian deaths/retry, capacitor instruction at903/905 precedes carry and first-deposit subtitle at915. Native replay policy across retries remains distinct from current durable once-only script.",
+      "source_context": "context-capacitor-a.json"
+    },
+    {
+      "id": "video:B:capacitor",
+      "recording_id": "B",
+      "interval_seconds": [
+        565,
+        590
+      ],
+      "observation": "Initial harpy fight before Disrupt the Time Bridge objective at579; capacitor instruction subtitle at581 precedes first-deposit subtitle at590.",
+      "source_context": "context-capacitor-b.json"
+    }
+  ],
+  "decisions": [
+    {
+      "recording_id": "A",
+      "reference": "82013947.wav",
+      "peak_index": 0,
+      "status": "supported",
+      "reason": "7 distributed landmarks at903.56\u2013905.53s agree with visible matching subtitle at903/905 and independent stronger B waveform. Identity only; no primary-event reachability, onset or trigger-clock claim."
+    },
+    {
+      "recording_id": "B",
+      "reference": "82013947.wav",
+      "peak_index": 0,
+      "status": "supported",
+      "reason": "35 landmarks span579.62\u2013581.54s with matching capacitor subtitle at581, after initial harpy fight and before first deposit. Unique installed controller; native event role remains unresolved."
+    }
+  ]
+}

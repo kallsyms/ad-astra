@@ -1,0 +1,217 @@
+{
+  "format_version": 1,
+  "source_bank_sha256": "0786d9c012bd9a8b779dbb9a588cf91c13e6ed37af334afba9009f9174f68e18",
+  "controller": "04e6ac69:5:1",
+  "source_qualified_choices": [
+    {
+      "controller": "04e6ac69:5:1",
+      "name": "seq_m_climax_s01",
+      "argument_index": 0,
+      "allowed_mask_bit": 1,
+      "game_sync": {
+        "group": "a26a34dd",
+        "type": 0
+      },
+      "value_hash": "4c66e1f7",
+      "predicate_reference": {
+        "key": "04e6ac69",
+        "packed": "37000017",
+        "family": 55,
+        "unknown_08": 0,
+        "index": 23
+      },
+      "tree_object_id": "1d323336",
+      "paths": [
+        {
+          "keys": [
+            "4c66e1f7",
+            "2ca33bdb"
+          ],
+          "audio_node_id": "00000000",
+          "leaf_index": 9
+        }
+      ],
+      "source_bank_evidence": {
+        "status": "direct_descriptor_bank",
+        "matching_descriptors": [
+          {
+            "descriptor": "80d00caf",
+            "bank_tag": "80d00cbd",
+            "bank_sha256": "0786d9c012bd9a8b779dbb9a588cf91c13e6ed37af334afba9009f9174f68e18"
+          }
+        ],
+        "other_direct_banks": [],
+        "unresolved_descriptors": []
+      }
+    },
+    {
+      "controller": "04e6ac69:5:1",
+      "name": "seq_m_climax_s01",
+      "argument_index": 0,
+      "allowed_mask_bit": 2,
+      "game_sync": {
+        "group": "a26a34dd",
+        "type": 0
+      },
+      "value_hash": "419c2c76",
+      "predicate_reference": {
+        "key": "04e6ac69",
+        "packed": "3a000010",
+        "family": 58,
+        "unknown_08": 0,
+        "index": 16
+      },
+      "tree_object_id": "1d323336",
+      "paths": [
+        {
+          "keys": [
+            "419c2c76",
+            "2ca33bdb"
+          ],
+          "audio_node_id": "0aaf2c7e",
+          "leaf_index": 8
+        }
+      ],
+      "source_bank_evidence": {
+        "status": "direct_descriptor_bank",
+        "matching_descriptors": [
+          {
+            "descriptor": "80d00caf",
+            "bank_tag": "80d00cbd",
+            "bank_sha256": "0786d9c012bd9a8b779dbb9a588cf91c13e6ed37af334afba9009f9174f68e18"
+          }
+        ],
+        "other_direct_banks": [],
+        "unresolved_descriptors": []
+      }
+    },
+    {
+      "controller": "04e6ac69:5:1",
+      "name": "seq_m_climax_s01",
+      "argument_index": 0,
+      "allowed_mask_bit": 4,
+      "game_sync": {
+        "group": "a26a34dd",
+        "type": 0
+      },
+      "value_hash": "bed9fdf0",
+      "predicate_reference": {
+        "key": "04e6ac69",
+        "packed": "3a000011",
+        "family": 58,
+        "unknown_08": 0,
+        "index": 17
+      },
+      "tree_object_id": "1d323336",
+      "paths": [
+        {
+          "keys": [
+            "bed9fdf0",
+            "2ca33bdb"
+          ],
+          "audio_node_id": "25bcbc10",
+          "leaf_index": 10
+        }
+      ],
+      "source_bank_evidence": {
+        "status": "direct_descriptor_bank",
+        "matching_descriptors": [
+          {
+            "descriptor": "80d00caf",
+            "bank_tag": "80d00cbd",
+            "bank_sha256": "0786d9c012bd9a8b779dbb9a588cf91c13e6ed37af334afba9009f9174f68e18"
+          }
+        ],
+        "other_direct_banks": [],
+        "unresolved_descriptors": []
+      }
+    },
+    {
+      "controller": "04e6ac69:5:1",
+      "name": "seq_m_climax_s01",
+      "argument_index": 0,
+      "allowed_mask_bit": 8,
+      "game_sync": {
+        "group": "a26a34dd",
+        "type": 0
+      },
+      "value_hash": "2f056c5d",
+      "predicate_reference": {
+        "key": "811c9dc5",
+        "packed": "ff00ffff",
+        "family": 255,
+        "unknown_08": 0,
+        "index": 65535
+      },
+      "tree_object_id": "1d323336",
+      "paths": [
+        {
+          "keys": [
+            "2f056c5d",
+            "2ca33bdb"
+          ],
+          "audio_node_id": "1fd12518",
+          "leaf_index": 7
+        }
+      ],
+      "source_bank_evidence": {
+        "status": "direct_descriptor_bank",
+        "matching_descriptors": [
+          {
+            "descriptor": "80d00caf",
+            "bank_tag": "80d00cbd",
+            "bank_sha256": "0786d9c012bd9a8b779dbb9a588cf91c13e6ed37af334afba9009f9174f68e18"
+          }
+        ],
+        "other_direct_banks": [],
+        "unresolved_descriptors": []
+      }
+    }
+  ],
+  "chosen_policy": [
+    {
+      "mask": 2,
+      "anchor": "0c4fdbf5:29:35",
+      "source_eligibility": "04e6ac69:58:16 allgates",
+      "media_ids": [
+        "04445015",
+        "047c7b77"
+      ]
+    },
+    {
+      "mask": 4,
+      "anchor": "c38f3243:29:51",
+      "source_eligibility": "04e6ac69:58:17 endhall",
+      "media_ids": [
+        "0291c818"
+      ]
+    }
+  ],
+  "required_additional_game_sync_state": {
+    "group": "556e3739",
+    "value": "2ca33bdb",
+    "owner": "client/native; not independently observed by offline driver"
+  },
+  "release": {
+    "marker": 255,
+    "event": "b75ba7d4",
+    "actions": [
+      "SetSwitch a26a34dd=2f056c5d",
+      "native Stop with20000ms delay",
+      "SetState d72f1b3f=37798a64"
+    ],
+    "anchor": "Both gate cohort and finite Vex cleared; departure or committed retry also releases owner."
+  },
+  "intro": {
+    "controller": "04e6ac69:5:0",
+    "primary": "dd6220ea",
+    "source": "intro-primary-event-path-v2.json",
+    "native_secondary": "Stop delay70000ms plus5000ms transition, owned by bank; no server timer"
+  },
+  "limits": [
+    "Masks are allowed native choice bits, not ordinals. Native highest eligible allowed bit and unresolved secondary State still apply.",
+    "Observed support B75266935@782\u2013787,C75266935@690\u2013757,C43108376@805\u2013815 supplies contextual compatibility, not exact causal trigger or time alignment.",
+    "No bit8 ending forced; existing secondary event already selects native ending branch.",
+    "Music selection/audio occurrence remains ungraded beyond applicable source constraints and actual emitted vectors."
+  ]
+}

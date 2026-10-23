@@ -144,6 +144,7 @@
         // Restart the Hangar entry, retaining the earlier ship/network scans.
         ctx.state.groups = {};
         ctx.state.archonSupports = null;
+        ctx.state.archonMusicStopped = false;
         ctx.state.encounterInterrupted = false;
         ctx.state.ghost = {};
         ctx.state.phase = "dock_combat";
@@ -174,10 +175,20 @@
             ctx.state.phase = "find_warp_drive";
             ctx.state.shipScanStage = null;
             ctx.state.shipScanDeadline = null;
+            ctx.state.networkPresentationPending = true;
             ctx.emit("objective.complete", {id: "restoration_network"});
             ctx.emit("objective.activate", {id: "restoration_warp_drive"});
         }
         ctx.state.ghost = {};
+    });
+    ctx.on("restoration.network.target-acknowledged", function () {
+        if (ctx.state.phase !== "find_warp_drive" || ctx.state.interrupted ||
+            ctx.state.networkPresentationPending !== true) return;
+        // Native80802a74 echoes the accepted target/revision, not physical
+        // interpolation completion. Original3313 precedes the F5 triple3317.
+        ctx.state.networkPresentationPending = false;
+        ctx.state.networkPresentationEarned = true;
+        ctx.emit("encounter.activate", {id:"restoration_network_target_acknowledged"});
     });
     // Deadlines are owned by this accepted scan and survive VM reopening. The
     // adapter supplies elapsed events; no capture row or elapsed timer can
@@ -242,6 +253,12 @@
             ctx.emit("encounter.activate", {id: "restoration_archon"});
             ctx.emit("encounter.activate", {id: "restoration_archon_wave"});
             ctx.emit("objective.activate", {id: "restoration_archon"});
+        }
+        // Original5133 finishes Riksis, then5141 releases cue1 while a
+        // supporting cohort remains until5315. Keep the full mission gate.
+        if (ctx.state.phase === "archon_combat" && groupCleared("archon_2") && !ctx.state.archonMusicStopped) {
+            ctx.state.archonMusicStopped = true;
+            ctx.emit("encounter.activate", {id:"restoration_archon_music_stop"});
         }
         if (ctx.state.phase === "archon_combat" && population && !population.legacyUnobserved && groupCleared("archon_2")) {
             population.cancelled = true;

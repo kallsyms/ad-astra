@@ -48,9 +48,11 @@ type authoredStrikeBinding struct {
 	PickupToken             uint32                     // Family35: source definition+50, copied to the drop-consume report target.
 	ObjectDestructionReport bool                       // Family4: opt into the captured named-object terminal report.
 	CaptureFilter           *StorySensorKey            // Family4: exact authored capture receiver's filter; enables qualified feedback.
+	QuestTerminalAfterQuota bool                       // Family1: accept a later named terminal only with durable current-generation quota completion.
 	QuestCombatantHash      uint32                     // Family1: unique authored quest combatant, independent of quota completion.
 	CombatantHash           uint32                     // Family2: specialized combat identity from its entity.
 	RequireDeathWitness     bool                       // Resolved fixed actors require current-generation vitality corroboration.
+	TrackActorAvailability  bool                       // Family2: retain passive published-life observations through a pending checkpoint.
 }
 
 type authoredStrikeCollectible struct {
@@ -100,6 +102,9 @@ func (spec authoredStrikeSpec) resolve() (map[int32]resolvedStrikeScene, error) 
 		names, tokens, pickups := map[string]bool{}, map[uint32]bool{}, map[uint32]bool{}
 		for _, binding := range definition.Bindings {
 			role := binding.sourceRole()
+			if binding.QuestTerminalAfterQuota && (binding.Family != 1 || binding.QuestCombatantHash == 0 || binding.QuestCombatantHash == EmptyDefinitionHash || role != 1) {
+				return nil, fmt.Errorf("post-quota terminal requires a primary named family1 binding %s/%s", definition.ID, binding.ID)
+			}
 			if binding.Collectible != nil && !validAuthoredStrikeCollectible(binding) {
 				return nil, fmt.Errorf("invalid placed collectible binding %s/%s", definition.ID, binding.ID)
 			}
@@ -191,6 +196,10 @@ func (spec authoredStrikeSpec) resolve() (map[int32]resolvedStrikeScene, error) 
 				if err != nil {
 					return nil, err
 				}
+			}
+			if binding.TrackActorAvailability && (binding.Family != 2 || role != 1 ||
+				!binding.RequireDeathWitness || memberNameHash == 0 || memberNameHash == EmptyDefinitionHash) {
+				return nil, fmt.Errorf("passive actor availability requires a primary fixed actor: %s/%s", definition.ID, binding.ID)
 			}
 			var objectToken uint32
 			if binding.ObjectDestructionReport {
@@ -357,6 +366,12 @@ func (spec authoredStrikeSpec) adapter() *missionAdapter {
 				scenes, err = bindings()
 				if err == nil {
 					commands, err = activity.authoredStrikeRetireCommands(snapshot, scenes)
+				}
+			} else if command.Type == "encounter.activate" && command.Objective == "strike.cohort.recover" {
+				var scenes map[int32]resolvedStrikeScene
+				scenes, err = bindings()
+				if err == nil {
+					commands, err = activity.authoredStrikeCohortRecoveryCommands(snapshot, scenes)
 				}
 			} else if command.Type == "encounter.activate" && command.Objective == "strike.carry.changed" {
 				// The common carry projection below owns authorization updates.

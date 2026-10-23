@@ -1,0 +1,24 @@
+{
+  "counts": {
+    "test_pass": 11061,
+    "top_level_pass": 3551,
+    "package_pass": 30,
+    "package_skip": 10,
+    "test_skip": 2,
+    "top_level_skip": 2,
+    "test_fail": 2,
+    "top_level_fail": 1,
+    "package_fail": 1
+  },
+  "skipped_tests": [
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/accountservice",
+      "test": "TestInventoryBrowserFixture"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/db",
+      "test": "TestIndependentAccountsCanWriteConcurrently"
+    }
+  ],
+  "failure_is_one_subcase_plus_parent": true
+}

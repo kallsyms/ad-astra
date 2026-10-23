@@ -1,0 +1,78 @@
+{
+  "source_seed": "cp -a equivalent shutil.copytree(copy_function=copy2); no hardlinks; immutable integration-final/source",
+  "source_pins": "SHA256 all regular baseline/tested files, excluding __pycache__; intake/final compare",
+  "catalog_command": "python3 tools/package_sensor_catalog.py --tags /home/nickgregory/d1-population-rollout-shared-20261017/verified-source --scenario 80d0007e --output <assets>/complete-sensor-catalog.json",
+  "graph_command": "python3 tools/package_encounter_graph.py --tags /home/nickgregory/d1-population-rollout-shared-20261017/verified-source --tags /home/nickgregory/d1-rising-tide199-static-20261013-mars/source-evidence/tags-private-extractor --catalog <assets>/complete-sensor-catalog.json --root 80d139f0 --depth 3 --output <assets>/cloud-graph-qualified.json",
+  "new_extraction": {
+    "tags": [
+      "809ded6b",
+      "809ded7e"
+    ],
+    "block_checks": "python3 tools/verify_package_tag_blocks.py --packages /home/nickgregory/d1-nexus-population-20261016/packages --tags <own tag list JSON>; each 1 tag / 1 block / zero issues",
+    "extract_command": "LD_LIBRARY_PATH=. ./tag_meta /home/nickgregory/d1-nexus-population-20261016/packages <tag> -v d1_ttk -p ps3 --extract-dir <assets>/cloud-audio-tags",
+    "extractor": "Existing local-only tag_meta plus colocated existing oo2core/liblinoodle libraries copied into own scratch; no compilation or tracked libraries",
+    "bank_parser": "python3 /tmp/d1-audio-matching-20261021/wwiser/wwiser.py -d xml -dn cloud-bank 809ded7e.bnk; wwiser v20260808",
+    "results": [
+      "cloud-audio-blocks.json",
+      "cloud-bank-blocks.json",
+      "cloud-audio-extract.log",
+      "cloud-bank-extract.log",
+      "cloud-bank.xml",
+      "cloud-bank-parse.log"
+    ]
+  },
+  "media_review_script": "<media>/review.py; retained originals reused, 77 new frames, all four contact sheets viewed",
+  "tests": {
+    "command": "go test -json ./v2/internal/game ./v2/internal/bap -run RisingTide -count=1",
+    "status": "pass",
+    "cases_and_subcases": 116,
+    "top_level": 38,
+    "log": "focused-tests.jsonl.gz"
+  },
+  "environment": {
+    "GOMAXPROCS": "2",
+    "GOCACHE": "/home/nickgregory/.cache/go-build",
+    "GOTMPDIR": "/tmp/d1-mission-second-pass-20261023/rising-tide/go-tmp"
+  },
+  "no_RPC_S3": true,
+  "no_commit_push": true,
+  "build": {
+    "command": "go build -o /tmp/d1-mission-second-pass-20261023/rising-tide/d1-v2-server ./v2/cmd/d1-v2-server",
+    "status": "exit 0",
+    "log_bytes": 0,
+    "binary_bytes": 162411610,
+    "binary_sha256": "439d4fc8c8b3e007cb37938f44e52b666ab9ee2474402e35abe10a24fc990c57"
+  },
+  "build_lane": "released",
+  "audio_evaluation": {
+    "command": "python3 tools/encounter_audio_evidence.py evaluate --ledger <prior>/audio-ledger[-qualified-v2].json.gz --candidate <own>/runtime-current.json --coverage <prior>/trusted-controller-coverage.json --out <own>/audio-feedback-{original,qualified-v2}.json",
+    "result": "Both executed; identity counts, controller counts, complete findings, causal hypotheses, coverage and timing status equal accepted gate-lifecycle feedback",
+    "frozen_inputs": [
+      {
+        "path": "progress_logs/2026-10-22-story-av-pass/rising-tide/audio-ledger.json.gz",
+        "sha256": "12f7853b4515896fc82292687b0bc44fbcf9aaf2c6d8ac0f0a99e02505a150bf"
+      },
+      {
+        "path": "progress_logs/2026-10-22-story-av-pass/rising-tide/audio-ledger-qualified-v2.json.gz",
+        "sha256": "eb69f54d1843bbba4ab1a05fde43878349a80fca185be669b8f2c50e69234ee9"
+      },
+      {
+        "path": "progress_logs/2026-10-22-story-av-pass/rising-tide/trusted-controller-coverage.json",
+        "sha256": "631419cd349fb3cd57fb2dd66c95c2416e368116a1921b0820d4954bceae101a"
+      },
+      {
+        "path": "progress_logs/2026-10-22-story-av-pass/rising-tide/runtime-after-gate-lifecycle-final.json.gz",
+        "sha256": "8b91e057ba6bb5dd57a6f39f74518da0cedc0e4eed2a2d4020c1905c06ff6308"
+      },
+      {
+        "path": "progress_logs/2026-10-22-story-av-pass/rising-tide/feedback-after-gate-lifecycle-final-original.json.gz",
+        "sha256": "37d938a7962feec18696eb51571e654f5adff5171c995c1016e95db85f24cb0b"
+      },
+      {
+        "path": "progress_logs/2026-10-22-story-av-pass/rising-tide/feedback-after-gate-lifecycle-final-qualified-v2.json.gz",
+        "sha256": "11b14dc1c236a574766f6cd739c6540adabf841cdba0f6ce6bf9b8f3c9b30437"
+      }
+    ]
+  },
+  "comparison": "647 F5/stages exact; 1224 population each, 941 raw exact / 283 seed-only via schema8080071e field6; all other authority and tail bits equal. Two later shared empty snapshot maps retained in comparison.json."
+}

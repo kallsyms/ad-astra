@@ -1,0 +1,92 @@
+{
+  "scope": "Offline ordinary285 source/native-bank reconstruction and real registered runtime, adapter and selected writer. No retail native audio execution.",
+  "final_source_receipt": "source-receipt.json",
+  "runs": [
+    {
+      "log": "f11-before-tests.jsonl.gz",
+      "sha256": "6341197d48db762e51ea22c4fdad53a977e988e189354d1fab2ff2805e184450",
+      "description": "Old provisional F5 production with new F11 tests; full gameplay diagnostic succeeds while three F11 assertions fail.",
+      "passing_tests_and_subtests": 1,
+      "failed_tests": [
+        "TestFallenSaberMusicEarnedWarsatCarryBossAndCleanup",
+        "TestFallenSaberMusicFreshIntroRetiresOnDepartureCombatAndWipe",
+        "TestFallenSaberMusicRetainsArgumentsAcrossActualReplacementAndResume"
+      ],
+      "package_results": [
+        {
+          "package": "github.com/kallsyms/ad-astra/v2/internal/game",
+          "action": "pass"
+        },
+        {
+          "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+          "action": "fail"
+        }
+      ]
+    },
+    {
+      "log": "f11-after-tests.jsonl.gz",
+      "sha256": "becebce68dd51ca9b315a0a6bd4646b48fc17f6d245b255868590679ec73c95c",
+      "description": "First F11 run: focused music policy passes; old VO-only export assumed SequenceSensorState and panicked on F11.",
+      "passing_tests_and_subtests": 77,
+      "failed_tests": [
+        "TestFallenSaberAudioFullScriptSourceEvidence"
+      ],
+      "package_results": [
+        {
+          "package": "github.com/kallsyms/ad-astra/v2/internal/game",
+          "action": "pass"
+        },
+        {
+          "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+          "action": "fail"
+        }
+      ]
+    },
+    {
+      "log": "f11-final-tests.jsonl.gz",
+      "sha256": "6a370ebb813658190a5145c9c22a7f4021f4062578ba98151efb8892c76ddb7a",
+      "description": "After VO-only logger restriction: two existing actual shore-input tests reveal F11 was appended to guarded F5 narrative publication.",
+      "passing_tests_and_subtests": 143,
+      "failed_tests": [
+        "TestFallenSaberRecordedShoreScanPublishesTypedMotionOnce",
+        "TestFallenSaberShoreEncodedProgressRequiresPublishedEnabledDemand"
+      ],
+      "package_results": [
+        {
+          "package": "github.com/kallsyms/ad-astra/v2/internal/game",
+          "action": "pass"
+        },
+        {
+          "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+          "action": "fail"
+        }
+      ]
+    },
+    {
+      "log": "f11-final2-tests.jsonl.gz",
+      "sha256": "402a8b4db46a52282e7bd65f6567579ad69bbbdc0308b6933139c2217eab6b16",
+      "description": "Final correction keeps guarded narrative F5-only; all145 focused tests/subtests pass.",
+      "passing_tests_and_subtests": 145,
+      "failed_tests": [],
+      "package_results": [
+        {
+          "package": "github.com/kallsyms/ad-astra/v2/internal/game",
+          "action": "pass"
+        },
+        {
+          "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+          "action": "pass"
+        }
+      ]
+    }
+  ],
+  "feedback_commands": [
+    "python3 tools/encounter_audio_evidence.py evaluate --ledger progress_logs/2026-10-22-music-trigger-pass/fallen-saber/f11/music-ledger.json.gz --candidate progress_logs/2026-10-22-music-trigger-pass/fallen-saber/f11/runtime-before.json --coverage progress_logs/2026-10-22-music-trigger-pass/fallen-saber/f11/trusted-f11-coverage.json --out progress_logs/2026-10-22-music-trigger-pass/fallen-saber/f11/feedback-f11-before.json.gz",
+    "python3 tools/encounter_audio_evidence.py evaluate --ledger progress_logs/2026-10-22-music-trigger-pass/fallen-saber/f11/music-ledger.json.gz --candidate progress_logs/2026-10-22-music-trigger-pass/fallen-saber/f11/runtime-after.json --coverage progress_logs/2026-10-22-music-trigger-pass/fallen-saber/f11/trusted-f11-coverage.json --out progress_logs/2026-10-22-music-trigger-pass/fallen-saber/f11/feedback-f11-after.json.gz",
+    "python3 tools/encounter_audio_evidence.py evaluate --ledger progress_logs/2026-10-22-audio-rollout/strikes/fallen-saber/audio-ledger.json.gz --candidate progress_logs/2026-10-22-music-trigger-pass/fallen-saber/f11/runtime-before.json --coverage progress_logs/2026-10-22-audio-rollout/strikes/fallen-saber/trusted-controller-coverage.json --out progress_logs/2026-10-22-music-trigger-pass/fallen-saber/f11/feedback-vo-before.json.gz",
+    "python3 tools/encounter_audio_evidence.py evaluate --ledger progress_logs/2026-10-22-audio-rollout/strikes/fallen-saber/audio-ledger.json.gz --candidate progress_logs/2026-10-22-music-trigger-pass/fallen-saber/f11/runtime-after.json --coverage progress_logs/2026-10-22-audio-rollout/strikes/fallen-saber/trusted-controller-coverage.json --out progress_logs/2026-10-22-music-trigger-pass/fallen-saber/f11/feedback-vo-after.json.gz"
+  ],
+  "ledger_build_command": "python3 tools/encounter_audio_evidence.py build --bundle progress_logs/2026-10-22-music-trigger-pass/fallen-saber/f11/music-source-bundle.json --matches A=progress_logs/2026-10-22-music-trigger-pass/fallen-saber/f11/matches-a.json --matches B=progress_logs/2026-10-22-music-trigger-pass/fallen-saber/f11/matches-b.json --reviews progress_logs/2026-10-22-music-trigger-pass/fallen-saber/f11/music-reviews-context.json --out progress_logs/2026-10-22-music-trigger-pass/fallen-saber/f11/music-ledger.json.gz",
+  "test_command": "go test -json ./v2/internal/game ./v2/internal/bap -run \"TestFallenSaber|TestOrdinaryStrikeArrivals|TestMusic|TestStoppedMusic\" -count=1 -v",
+  "test_environment": "a3950x:/tmp/d1-music-trigger-20261022-fallen-saber-f11, source-receipt.json hashes exact; parent owns full integration build/test/staticcheck."
+}

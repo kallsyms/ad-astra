@@ -1,0 +1,42 @@
+[
+  {
+    "kind": "old-policy-final-control",
+    "command": [
+      "go",
+      "test",
+      "./v2/internal/bap",
+      "./v2/internal/game",
+      "-run",
+      "TestSummoningPitsMusicEarnedEncountersAndLifecycleThroughSelectedWriter|TestSummoningPitsGateBossAndResults",
+      "-count=1",
+      "-json"
+    ],
+    "exit_code": 1,
+    "script_sha256": "0a09212938cfd15cec7f384dd4d68686ea9de59e62cfad2257b6c66a2092a6a9"
+  },
+  {
+    "kind": "production-build",
+    "command": [
+      "go",
+      "build",
+      "-o",
+      "/mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/summoning-pits/d1-v2-server-candidate",
+      "./v2/cmd/d1-v2-server"
+    ],
+    "exit_code": 0
+  },
+  {
+    "kind": "restored-final-tests",
+    "command": [
+      "go",
+      "test",
+      "./v2/internal/bap",
+      "./v2/internal/game",
+      "-run",
+      "SummoningPits|OrdinaryStrikeArrival|OrdinaryStrikePresentation",
+      "-count=1",
+      "-json"
+    ],
+    "exit_code": 0
+  }
+]

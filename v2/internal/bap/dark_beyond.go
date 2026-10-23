@@ -2,6 +2,7 @@ package bap
 
 import (
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/game"
@@ -102,6 +103,9 @@ func darkBeyondSpec() authoredStrikeSpec {
 		}
 		if index == 1 {
 			scene.Bindings = append(scene.Bindings,
+				authoredStrikeBinding{ID: "accelerator-objective", Registry: darkBeyondAccelerator, Name: "pt_accel_obj", Family: 29},
+				authoredStrikeBinding{ID: "accelerator-enter", Registry: darkBeyondAccelerator, Name: "pt_accel_enter", Family: 29},
+				authoredStrikeBinding{ID: "accelerator-exit", Registry: darkBeyondAccelerator, Name: "pt_accel_exit", Family: 29},
 				authoredStrikeBinding{ID: "accelerator-scan", Registry: darkBeyondMission, Name: "phase_1_accelerator.pf_placement_button_a._object", Family: 4, InteractionToken: darkBeyondAcceleratorToken},
 				authoredStrikeBinding{ID: "sq_drop_initial", Registry: darkBeyondAccelerator, Name: "sq_drop_initial", Family: 1},
 				authoredStrikeBinding{ID: "sq_drop_d", Registry: darkBeyondAccelerator, Name: "sq_drop_d", Family: 1})
@@ -109,6 +113,10 @@ func darkBeyondSpec() authoredStrikeSpec {
 			scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: "anchor-scan", Role: 2, Catalog: "moon_world", Registry: darkBeyondAnchor, Name: "pf_placement_m1_terminal._object", Family: 4, InteractionToken: darkBeyondAnchorToken})
 		} else if index == 3 {
 			scene.Bindings = append(scene.Bindings,
+				authoredStrikeBinding{ID: "wizard-near", Registry: darkBeyondMission, Name: "phase_5_launchtubes.pt_wizard", Family: 29},
+				authoredStrikeBinding{ID: "temple-approach", Registry: darkBeyondMission, Name: "phase_goto_launchtubes.pt_music_lt_start", Family: 29},
+				authoredStrikeBinding{ID: "temple-objective", Registry: darkBeyondMission, Name: "phase_goto_launchtubes.pf_objective_goto._player_trigger", Family: 29},
+				authoredStrikeBinding{ID: "guardian-down", Registry: darkBeyondMission, Name: "phase_3_launchtubes.pt_guardian_down", Family: 29},
 				authoredStrikeBinding{ID: "dead-guardian", Registry: darkBeyondMission, Name: "phase_3_launchtubes.pf_placement_button_false._object", Family: 4, InteractionToken: darkBeyondGuardianToken},
 				authoredStrikeBinding{ID: "final-ghost", Registry: darkBeyondMission, Name: "phase_launchtubes_complete.pf_placement_button_ghost._object", Family: 4, InteractionToken: darkBeyondGhostToken},
 				authoredStrikeBinding{ID: "sq_court_low_b", Registry: darkBeyondTemple, Name: "sq_court_low_b", Family: 1})
@@ -171,6 +179,9 @@ var darkBeyondObjectives = []darkBeyondObjective{
 	{"temple", "phase_goto_launchtubes.pf_objective_goto._player_objective", 3, 0, 3, [3]float32{270.308105, -241.028305, -1.475249}},
 	{"guardian", "phase_3_launchtubes.pf_gen_obj_find_guardian._player_objective", 4, darkBeyondGuardianToken, 3, [3]float32{270.308105, -241.028305, -1.475249}},
 	{"hive", "phase_door_launchtubes.pf_gen_obj_kill_all._player_objective", 6, 0, 3, [3]float32{269.9483, -228.1399, -2.54945}},
+	// The recorded HUD keeps this travel objective between the exterior Hive
+	// clear and the Wizard foyer. The existing Court allocation stays live.
+	{"find-ghost", "phase_5_launchtubes.pf_trigger_ghost._player_objective", 7, 0, 3, [3]float32{272.219208, -164.532639, -1.459444}},
 	{"wizard", "phase_5_launchtubes.pf_objective_kill._player_objective", 7, 0, 3, [3]float32{272.219208, -164.532639, -1.459444}},
 	{"ghost", "phase_launchtubes_complete.pf_objective_button_ghost._player_objective", 8, darkBeyondGhostToken, 3, [3]float32{272.219208, -164.532639, -1.459444}},
 }
@@ -239,7 +250,9 @@ func darkBeyondEffects(command game.Command, snapshot map[string]any) ([]storySe
 	if command.Type != "encounter.activate" {
 		return nil, fmt.Errorf("unsupported Dark Beyond command %s/%s", command.Type, command.Objective)
 	}
-	if encounter, ok := darkBeyondDynamicEncounters[command.Objective]; ok {
+	restoring := strings.HasPrefix(command.Objective, "restore-")
+	id := strings.TrimPrefix(command.Objective, "restore-")
+	if encounter, ok := darkBeyondDynamicEncounters[id]; ok {
 		cleared, _ := snapshot["clearedGroups"].(map[string]any)
 		unfinished := encounter
 		unfinished.Groups = nil
@@ -252,7 +265,7 @@ func darkBeyondEffects(command game.Command, snapshot map[string]any) ([]storySe
 		if err != nil {
 			return nil, err
 		}
-		if command.Objective == "temple-court" {
+		if id == "temple-court" {
 			fixed, err := darkBeyondFixedCommands(3, "sq_court_high_b", snapshot, false)
 			if err != nil {
 				return nil, err
@@ -260,10 +273,31 @@ func darkBeyondEffects(command game.Command, snapshot map[string]any) ([]storySe
 			commands = append(commands, fixed...)
 			commands = append(commands, darkBeyondTempleGateCommands(snapshot, "temple-court")...)
 		}
+		if restoring {
+			darkBeyondResumeCommands(commands)
+		}
 		return commands, nil
 	}
 	var commands []storySensorCommand
-	switch command.Objective {
+	switch id {
+	case "music/accelerator/2":
+		return []storySensorCommand{primarySequenceCommand(0xd66ce681, "seq_music_accelerator", 0, 2)}, nil
+	case "music/temple/2", "music/temple/8", "music/temple/64":
+		mask := uint32(2)
+		if id == "music/temple/8" {
+			mask = 8
+		} else if id == "music/temple/64" {
+			mask = 64
+		}
+		return []storySensorCommand{primarySequenceCommand(0xd66ce681, "seq_music_launchtubes", 0, mask)}, nil
+	case "music/accelerator/stop":
+		return []storySensorCommand{stopSequenceCommand(0xd66ce681, "seq_music_accelerator")}, nil
+	case "music/temple/stop":
+		// Own b2f27d32 selects ending2f056c5d, native Stop20s and
+		// the music-active State reset. Keep that timeline in the bank.
+		return []storySensorCommand{stopSequenceCommand(0xd66ce681, "seq_music_launchtubes")}, nil
+	case "accelerator-terminal":
+		commands = darkBeyondInteraction(1, darkBeyondMission, "phase_1_accelerator.pf_placement_button_a._object", 40, darkBeyondAcceleratorToken)
 	case "accelerator-residents":
 		for _, name := range []string{"sq_interior_back", "sq_interior_melee", "sq_interior_front"} {
 			batch, err := darkBeyondFixedCommands(1, name, snapshot, false)
@@ -272,7 +306,6 @@ func darkBeyondEffects(command game.Command, snapshot map[string]any) ([]storySe
 			}
 			commands = append(commands, batch...)
 		}
-		commands = append(commands, darkBeyondInteraction(1, darkBeyondMission, "phase_1_accelerator.pf_placement_button_a._object", 40, darkBeyondAcceleratorToken)...)
 	case "accelerator-finished":
 		commands = append(commands, storySensorCommand{Role: 1, Registry: darkBeyondMission,
 			Name: "phase_1_accelerator.pf_placement_button_a._object", Family: 4, State: ObjectInitialState{Enabled: false}})
@@ -307,5 +340,37 @@ func darkBeyondEffects(command game.Command, snapshot map[string]any) ([]storySe
 	default:
 		return nil, fmt.Errorf("unknown Dark Beyond encounter %s", command.Objective)
 	}
+	if restoring {
+		darkBeyondResumeCommands(commands)
+	}
 	return commands, nil
+}
+
+// Restore only earned F1/F2 allocations through the published-baseline policy.
+// A fixed actor parent has zero dynamic demand but still owns its live members.
+func darkBeyondResumeCommands(commands []storySensorCommand) {
+	for i := range commands {
+		command := &commands[i]
+		switch state := command.State.(type) {
+		case ActorSensorState:
+			command.Restart = false
+			command.ResumeAllocation = state.Enabled
+		case SquadSensorState:
+			command.Restart = false
+			live := false
+			if state.DesiredMemberCounts != nil {
+				for _, count := range *state.DesiredMemberCounts {
+					if count > 0 {
+						live = true
+					}
+				}
+			}
+			for _, actor := range commands {
+				if enabled, ok := actor.State.(ActorSensorState); ok && enabled.Enabled && actor.Registry == command.Registry && strings.HasPrefix(actor.Name, command.Name+"__") {
+					live = true
+				}
+			}
+			command.ResumeAllocation = live
+		}
+	}
 }

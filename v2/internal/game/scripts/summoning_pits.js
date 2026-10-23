@@ -1,5 +1,24 @@
 (function(ctx) {
     function present(id) { MissionCommon.presentation(ctx, id); }
+    function music(name, active, restore) {
+        if (!ctx.state.pitsMusic) ctx.state.pitsMusic = {};
+        if (ctx.state.pitsMusic[name] === active && !restore) return;
+        ctx.state.pitsMusic[name] = active;
+        ctx.emit("encounter.activate", {id:"pits_music_" + name + (active ? "" : "_stop")});
+    }
+    function restoreMusic() {
+        if (ctx.state.interrupted || ctx.state.completed) return;
+        if (ctx.state.scene === "gatehouse" && ctx.state.phase === "gate-defense")
+            music("gate", true, true);
+        if (ctx.state.scene === "pits" && ctx.state.phase === "phogoth" && ctx.state.bossReleased)
+            music("boss", true, true);
+    }
+    function stopMusic() {
+        if (!ctx.state.pitsMusic) return;
+        ["gate", "boss"].forEach(function(name) {
+            if (ctx.state.pitsMusic[name]) music(name, false);
+        });
+    }
     // Package categories/routes are authored. The three-wave grouping and
     // finite four reinforcement rounds reconstruct the retail walkthrough;
     // exact population counts and overlap are explicit server policy.
@@ -74,6 +93,9 @@
         ctx.state.clearedGroups = {};
         gateWaves[number - 1].forEach(function(name) { delete ctx.state.squads[name]; });
         effect("gate-wave-" + number);
+        // The authored music volume is the Upper Citadel gate room. Use
+        // earned defense, with one allowed branch rather than wave ordinals.
+        music("gate", true);
     }
     function reinforcement(number) {
         ctx.state.reinforcementRound = number;
@@ -88,6 +110,7 @@
         forgetCampingObservations();
         ctx.state.phase = "mission_complete";
         effect("phogoth-cleanup");
+        music("boss", false);
         present("complete");
         ctx.emit("activity.complete", {id:"summoning-pits"});
     }
@@ -101,8 +124,8 @@
                 ctx.state.phase = "gate-defense";
                 effect("gate-restore-" + ctx.state.gateWave);
                 objective("defend-gate");
+                music("gate", true);
             } else {
-                if (ctx.state.phase === "reach-gate") present("gate");
                 ctx.state.phase = "deploy-ghost";
                 ctx.state.gateWave = 0;
                 effect("gate-approach");
@@ -133,26 +156,45 @@
         ctx.state.clearedGroups = {};
         ctx.state.bossStarted = false;
         ctx.state.travelCleared = {};
+        ctx.state.pitsMusic = {gate:false, boss:false};
         resetAntiCamp();
     });
     ctx.on("activity.ready", function() {
         if (ctx.state.phase !== "loading") return;
         ctx.state.phase = "reach-gate";
-        ctx.state.presentationArrivalPending = true;
         objective("reach-gate");
     });
     ctx.on("strike.scene.ready", function(event) {
         if (ctx.state.completed || event.epoch !== ctx.state.sceneEpoch ||
             event.observationEpoch !== ctx.state.observationEpoch || event.id === ctx.state.scene) return;
+        // Only committed authored destinations retire music. Observation
+        // replacement and transient empty scene data keep retained audio.
+        if (["gatehouse", "pits", "route-1", "route-2", "route-3", "route-5", "route-6",
+            "route-7", "route-8", "route-9", "route-10", "route-11", "route-13"].indexOf(event.id) >= 0)
+            stopMusic();
         if (ctx.state.scene === "pits") {
             resetAntiCamp();
             effect("phogoth-anti-camp-retire");
         }
         AuthoredStrikeCommon.enterScene(ctx.state, event.id);
         enterEncounter();
-        if (ctx.state.presentationArrivalPending) {
-            present("arrival");
-            delete ctx.state.presentationArrivalPending;
+        // Legacy pending arrivals belonged to scene-entry reconstruction.
+        // The installed narrative volumes now own those individual lines.
+        delete ctx.state.presentationArrivalPending;
+    });
+    ctx.on("strike.trigger", function(event) {
+        if (!AuthoredStrikeCommon.accept(ctx.state, event) || !ctx.state.scene) return;
+        var approachingGate = !ctx.state.gateComplete &&
+            (ctx.state.phase === "reach-gate" || ctx.state.phase === "deploy-ghost");
+        // Each controller has its own installed F29 -> F58 volume source.
+        // Scene admission alone does not show that a player reached that area.
+        if (approachingGate) {
+            var cue = {"narrative-landing":"landing", "narrative-descent":"arrival",
+                "narrative-gate":"gate"}[event.name];
+            if (cue) present(cue);
+        } else if (event.name === "narrative-closer" && ctx.state.gateComplete &&
+            ctx.state.phase === "reach-phogoth") {
+            present("closer");
         }
     });
     ctx.on("strike.interaction", function(event) {
@@ -185,6 +227,7 @@
             if (ctx.state.gateWave < gateWaves.length) gateWave(ctx.state.gateWave + 1);
             else {
                 ctx.state.gateComplete = true;
+                music("gate", false);
                 present("gate-open");
                 ctx.state.phase = "reach-phogoth";
                 effect("gate-open");
@@ -227,6 +270,9 @@
             ctx.state.bossReleased = true;
             effect("phogoth-release");
             reinforcement(1);
+            // F55:41 is wormway, the installed map14 boss region. First
+            // qualified damage is the reconstructed combat activation event.
+            music("boss", true);
         }
         completeBoss();
     });
@@ -238,11 +284,15 @@
     ctx.on("strike.observation.restarted", function() {
         AuthoredStrikeCommon.restartObservations(ctx.state);
         forgetCampingObservations();
+        restoreMusic();
     });
     ctx.on("strike.checkpoint.retry", function(event) {
         if (ctx.state.completed || !ctx.state.interrupted || event.scene !== MissionCommon.checkpointScene(ctx.state) ||
             event.epoch !== ctx.state.sceneEpoch + 1) return;
         if (!MissionCommon.beginCheckpointRetry(ctx.state, event)) return;
+        // A proposed wipe can still be cancelled. Retire the playing native
+        // occurrence only after the owned checkpoint reload commits.
+        stopMusic();
         AuthoredStrikeCommon.retry(ctx.state);
         if (ctx.state.scene === "gatehouse" && !ctx.state.gateComplete) {
             ctx.state.gateWave = 0;
@@ -261,7 +311,9 @@
             event.checkpointWipe === true && (MissionCommon.checkpointScene(ctx.state, event) === "gatehouse" && ctx.state.phase === "deploy-ghost" ||
                 ctx.state.gateComplete && ctx.state.phase === "reach-phogoth" &&
                     (MissionCommon.checkpointScene(ctx.state, event) === "gatehouse" || MissionCommon.checkpointScene(ctx.state, event) === "route-5")))) {
+            var wasInterrupted = ctx.state.interrupted;
             MissionCommon.interruptCheckpoint(ctx.state, event);
+            if (!wasInterrupted && ctx.state.interrupted && event.checkpointWipe !== true) stopMusic();
             if (event.checkpointWipe !== true) forgetCampingObservations();
         }
     });
@@ -270,6 +322,7 @@
             if (event.scene === MissionCommon.checkpointScene(ctx.state) && event.epoch === ctx.state.sceneEpoch) {
                 MissionCommon.finishCheckpointCancellation(ctx.state, event);
                 ctx.state.interrupted = false;
+                restoreMusic();
             }
             return;
         }
@@ -278,6 +331,7 @@
             ctx.state.interrupted = false;
             AuthoredStrikeCommon.restartObservations(ctx.state);
             forgetCampingObservations();
+            restoreMusic();
         }
     });
     ctx.on("mission.countdown.elapsed", function() {

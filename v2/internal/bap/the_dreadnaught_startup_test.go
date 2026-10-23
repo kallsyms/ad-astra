@@ -155,8 +155,8 @@ func TestTheDreadnaughtNormalIntroWaitsForFreshPlayableStarted(t *testing.T) {
 			population++
 		}
 	}
-	if population != len(theDreadnaughtEncounters["infiltrate"].Groups) {
-		t.Fatal("fresh Started did not allocate exactly the finite landing groups", population)
+	if population != 0 {
+		t.Fatal("fresh Started allocated caves before their authored entry", population)
 	}
 	key := StorySensorKey{theDreadnaughtChasm, 63, 0}
 	if demand := core.MissionAuthority[key].(GhostLinkState); !demand.Enabled || demand.RestartRevision != 1 {

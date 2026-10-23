@@ -1,0 +1,69 @@
+{
+  "associations": [
+    {
+      "episode": "A (568–603)",
+      "chosen_portal": "P",
+      "supporting_landmarks": [
+        {
+          "frames": [568, 574, 590, 603],
+          "renders": ["P1"],
+          "observation": "The opening sits on an elevated landing reached by a narrow inclined approach from the lower left. P1 shows this ramp-to-landing relationship, including the substantial drop beneath the landing."
+        },
+        {
+          "frames": [574, 590, 591, 594],
+          "renders": ["P1", "P2"],
+          "observation": "Raised platform edges and bulky equipment interrupt the approach and lower opening. P1 shows equipment occupying the portal landing; P2 demonstrates how nearby equipment can obscure much of the opening."
+        }
+      ],
+      "counterevidence": [
+        "The render's equipment silhouettes do not match the visible red obstructions precisely. Partial collision geometry and omitted dynamic surfaces limit this comparison.",
+        "The paired blue pipes visible in frames 591–600 have no clear counterpart in the supplied P views. Their absence is unresolved because those views do not expose the same surrounding sector.",
+        "Q's broad, rock-enclosed floor approach is a poorer match to the visible elevated landing and inclined bridge. Darkness and cropping alone make the apparent absence of surrounding rock weak evidence."
+      ],
+      "confidence": {
+        "level": "moderately high",
+        "value": 0.85
+      }
+    },
+    {
+      "episode": "B (626–642)",
+      "chosen_portal": "Q",
+      "supporting_landmarks": [
+        {
+          "frames": [626, 627, 628, 630],
+          "renders": ["Q1", "Q2"],
+          "observation": "The portal occupies a recessed rock passage, with a close irregular rock wall on its left and a relatively broad floor approach. Q shows this enclosure and approach."
+        },
+        {
+          "frames": [632, 636, 639],
+          "renders": ["Q1"],
+          "observation": "A tall pillar with a flared, ribbed base stands forward and to the right of the portal. Frame 636 shows the portal beyond the pillar's left side, matching Q1's spatial relationship."
+        },
+        {
+          "frames": [626, 627, 632, 636],
+          "renders": ["Q1", "Q2"],
+          "observation": "Large equipment panels with circular mechanical details occupy the foreground, with smaller containers nearer the portal approach. Q places substantial mechanical equipment between the viewing area and the recessed opening."
+        }
+      ],
+      "counterevidence": [
+        "Equipment orientation and silhouette are not exact matches, so individual props cannot establish registration.",
+        "The pillar's absence from Q2 is consistent with its tighter view toward the portal; foreground equipment similarly occludes the source opening in frames 627 and 632.",
+        "P1's elevated portal landing and narrow bridge are absent from the exposed rock-lined approach in frames 628–630. That visible approach is a structural mismatch, stronger than an absence caused merely by foreground occlusion."
+      ],
+      "confidence": {
+        "level": "high",
+        "value": 0.9
+      }
+    }
+  ],
+  "camera_registration": {
+    "accepted": false,
+    "reason": "These are landmark-based associations, not registered cameras. Player XYZ and camera poses are unknown, and no measured projection correspondence establishes an exact viewpoint. The world centers in native-brief.json identify candidate locations but do not locate the source cameras."
+  },
+  "causal_observations": [
+    "Episode A shows a patterned circular face in frames 568 and 574, a darker aperture in frames 590–594, nearby armored figures and bright effects in frames 594–600, and a patterned circular face again in frame 603.",
+    "Episode B shows a patterned circular face in frame 626, a dark opening with armored figures at or near its threshold in frames 628–630, and subsequent combat around foreground equipment and the pillar in frames 636–642.",
+    "Viewpoint changes, occlusion and gaps between samples prevent establishing exact transition times, complete enemy counts, full clears or a causal rule connecting opening state to enemy appearance."
+  ],
+  "next_spatial_check": "Using the existing views, compare the portal threshold's height and approach attachment, then the pillar base's position relative to the portal and equipment. Exact registration would additionally require a source camera pose or independent static point correspondences."
+}

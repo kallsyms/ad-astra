@@ -1,0 +1,18 @@
+=== RUN   TestWillSecondPassModernProposalAndQueuedProjectionRetainMusic
+=== RUN   TestWillSecondPassModernProposalAndQueuedProjectionRetainMusic/queued=false
+    will_of_crota_second_pass_test.go:78: modern pending proposal or queued projection replaced music occurrence {10000 0 [4] {2166136261 -1 -1}} {-1 255 [4] {2166136261 -1 -1}}
+=== RUN   TestWillSecondPassModernProposalAndQueuedProjectionRetainMusic/queued=true
+    will_of_crota_second_pass_test.go:78: modern pending proposal or queued projection replaced music occurrence {10000 0 [4] {2166136261 -1 -1}} {-1 255 [4] {2166136261 -1 -1}}
+--- FAIL: TestWillSecondPassModernProposalAndQueuedProjectionRetainMusic (1.92s)
+    --- FAIL: TestWillSecondPassModernProposalAndQueuedProjectionRetainMusic/queued=false (1.52s)
+    --- FAIL: TestWillSecondPassModernProposalAndQueuedProjectionRetainMusic/queued=true (0.40s)
+=== RUN   TestWillSecondPassRequiredFinalActorObserverTwins
+=== RUN   TestWillSecondPassRequiredFinalActorObserverTwins/retired=false
+=== RUN   TestWillSecondPassRequiredFinalActorObserverTwins/retired=true
+    will_of_crota_second_pass_test.go:121: required life unavailable or living actor replaced: retired=true beforeG1 afterG1
+--- FAIL: TestWillSecondPassRequiredFinalActorObserverTwins (0.64s)
+    --- PASS: TestWillSecondPassRequiredFinalActorObserverTwins/retired=false (0.34s)
+    --- FAIL: TestWillSecondPassRequiredFinalActorObserverTwins/retired=true (0.29s)
+FAIL
+FAIL	github.com/kallsyms/ad-astra/v2/internal/bap	2.764s
+FAIL

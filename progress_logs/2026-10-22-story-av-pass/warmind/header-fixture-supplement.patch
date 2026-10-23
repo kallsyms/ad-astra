@@ -1,0 +1,38 @@
+--- a/v2/internal/bap/warmind_av_test.go
++++ b/v2/internal/bap/warmind_av_test.go
+@@ -323,6 +323,7 @@
+ 			t.Fatal("missing actual earned arming")
+ 		}
+ 		primary := trial.sessions[1]
++		priorClock := primary.restorationWire().sensorClock()
+ 		primary.closed.Store(true)
+ 		replacement, _ := admitGeneratedMissionForTest(t, trial.main, "warmind-av-primary-replacement", warmindActivity)
+ 		if err := replacement.attachGeneratedMission("warmind"); err != nil {
+@@ -340,7 +341,15 @@
+ 		}
+ 		replacement.selectedCore.Published, replacement.selectedCore.ClientSceneInitialized = true, true
+ 		replacement.restorationWire().current = &bubbleReference{Index: 72}
++		admittedClock := replacement.restorationWire().sensorClock()
++		if admittedClock.Sequence < priorClock.Sequence || admittedClock.Frame < priorClock.Frame {
++			t.Fatal("actual replacement admission rewound the retained wire clock", priorClock, admittedClock)
++		}
++		// resumeGeneratedMission already transferred this clock. The generic
++		// admitted-scene fixture seeds500; preserve the actual admitted value
++		// across that test-only readiness helper, never fabricate a new anchor.
+ 		admitStrikePresentationSceneForTest(t, replacement)
++		replacement.restorationWire().restoreSensorClock(admittedClock)
+ 		replacement.conn = &storyPartialWriteConn{}
+ 		replacement.cryptoReady, replacement.crypto = true, newSessionCryptoFromPlaintext(sessionPlaintext())
+ 		trial.sessions[1] = replacement
+@@ -353,6 +362,11 @@
+ 				if !row.Refresh || row.State.Marker != 0 || !slices.Equal(row.State.Arguments, []uint32{1}) || row.State.StartTick != before.State.StartTick || row.State.Source != before.State.Source {
+ 					t.Fatal("actual replacement constructor/refresh changed earned music age", before, row)
+ 				}
++				assertRetailPresentationRetainedAge(t, before, row)
++				if row.State.StartTick < 0 || row.Header < uint32(row.State.StartTick) {
++					t.Fatal("actual replacement published a negative native activation age", row)
++				}
++				t.Logf("WARMIND_REPLACEMENT_HEADER before=%d admitted=%d after=%d start=%d", before.Header, admittedClock.Sequence, row.Header, row.State.StartTick)
+ 				found++
+ 			}
+ 		}

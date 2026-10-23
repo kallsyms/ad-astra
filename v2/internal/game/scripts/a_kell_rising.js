@@ -9,27 +9,59 @@
         "defense-2": ["pit_shank_exploder_squads[0]", "pit_vandal_stealth_squads[0]"],
         "defense-3": ["pit_captain_spear_squads[0]", "pit_servitor_major_squads[0]", "pit_vandal_major_squads[0]"]
     };
+    var optionalGroups = {
+        "coves-tunnel": ["tunnel_dreg_squads[0]", "tunnel_dreg_squads[1]"],
+        "pool-support": ["pool_wave1_dreg_squads[0]", "pool_wave1_dreg_squads[1]", "pool_wave1_dreg_squads[2]", "pool_wave1_dreg_squads[3]"],
+        "pool-after-walker": ["pool_wave3_vandal_squads[0]", "pool_wave3_vandal_squads[1]", "pool_wave3_vandal_squads[2]", "pool_wave3_captain_squads[0]", "pool_wave3_captain_squads[1]"]
+    };
     function effect(id) { ctx.emit("encounter.activate", {id:id}); }
     function objective(id) { ctx.emit("objective.activate", {id:id}); }
-    function activate(id, goal) {
+    function activate(id, goal, retain) {
         ctx.state.phase = id;
-        effect(id);
+        effect(retain && groups[id] ? id + "-restore" : id);
         objective(goal);
     }
     function allCleared(id) {
         return groups[id].every(function(name) { return ctx.state.clearedGroups[name] === true; });
     }
-    function restore() {
+    function music(mode, force) {
+        var previous = ctx.state.musicMode || "";
+        if (previous === mode && !force) return;
+        var previousOwner = previous === "den-defense" ? "den" : previous;
+        var nextOwner = mode === "den-defense" ? "den" : mode;
+        // Separate effects make old-State release precede the next owner in
+        // actual writer publications, including backward travel.
+        if (previousOwner && previousOwner !== nextOwner) effect("music/" + previousOwner + "-stop");
+        ctx.state.musicMode = mode;
+        if (mode) effect("music/" + mode);
+    }
+    function restoreMusic(force) {
+        if (!ctx.state.scene || ctx.state.completed || ctx.state.interrupted) return;
+        var mode = "";
+        if (ctx.state.scene === "coves" && ctx.state.musicCovesEarned === true)
+            mode = ctx.state.walkerDestroyed ? "deck" : "coves";
+        else if (ctx.state.scene === "dock" && ctx.state.deckCleared) mode = "deck";
+        else if (ctx.state.scene === "den" && ctx.state.summitCleared)
+            mode = ctx.state.captainsCleared ? "den-defense" : "den";
+        music(mode, force);
+    }
+    function restore(retain) {
+        restoreMusic(false);
+        if (ctx.state.scene === "coves" && ctx.state.covesOptionalAdmitted === true) {
+            effect("coves-tunnel-restore");
+            if (ctx.state.poolReached) effect("pool-support-restore");
+            if (ctx.state.walkerDestroyed) effect("pool-after-walker-restore");
+        }
         if (ctx.state.scene === "coves") {
             if (!ctx.state.poolReached) {
                 ctx.state.phase = "reach-walker";
                 effect("coves-approach");
                 objective(ctx.state.pikesReached ? "pool" : "pikes");
             } else if (!ctx.state.walkerDestroyed) {
-                activate("walker", "walker");
+                activate("walker", "walker", retain);
             } else if (!ctx.state.deckCleared) {
                 effect("walker-retired");
-                activate("deck", "skolas");
+                activate("deck", "skolas", retain);
             } else {
                 ctx.state.phase = "reach-skolas";
                 effect("walker-retired");
@@ -44,7 +76,7 @@
         }
         if (ctx.state.scene === "dock") {
             if (!ctx.state.skolasApproached) {
-                activate("dock-approach", "skolas");
+                activate("dock-approach", "skolas", retain);
             } else if (!ctx.state.skolasDamaged) {
                 ctx.state.phase = "damage-skolas";
                 effect("skolas");
@@ -54,15 +86,15 @@
                 effect("dock-flee");
                 objective("damage");
             } else if (!ctx.state.pursuitCleared) {
-                activate("pursuit", "summit");
+                activate("pursuit", "summit", retain);
             } else if (!ctx.state.summitReached) {
                 ctx.state.phase = "reach-summit";
                 effect("dock-flee");
                 objective("summit");
             } else if (!ctx.state.summitCleared) {
-                activate("summit-clear", "summit-clear");
+                activate("summit-clear", "summit-clear", retain);
             } else {
-                activate("den-approach", "ledge");
+                activate("den-approach", "ledge", retain);
             }
             return;
         }
@@ -73,13 +105,13 @@
             ctx.state.phase = "pursue-skolas";
             objective("summit");
         } else if (!ctx.state.ledgeReached) {
-            activate("den-approach", "ledge");
+            activate("den-approach", "ledge", retain);
         } else if (!ctx.state.denFleeTriggered) {
-            activate("den-intro", "ledge");
+            activate("den-intro", "ledge", retain);
         } else if (!ctx.state.captainsCleared) {
-            activate("den-captains", "pit");
+            activate("den-captains", "pit", retain);
         } else {
-            activate("defense-" + (ctx.state.defenseCompleted + 1), "mesa");
+            activate("defense-" + (ctx.state.defenseCompleted + 1), "mesa", retain);
         }
     }
     ctx.on("activity.created", function() {
@@ -100,6 +132,9 @@
         ctx.state.captainsCleared = false;
         ctx.state.defenseCompleted = 0;
         ctx.state.clearedGroups = {};
+        ctx.state.covesOptionalAdmitted = false;
+        ctx.state.musicCovesEarned = false;
+        ctx.state.musicMode = "";
     });
     ctx.on("activity.ready", function() {
         if (ctx.state.phase !== "loading") return;
@@ -112,17 +147,23 @@
             (event.id === ctx.state.scene && !ctx.state.needsRestore)) return;
         // A restored/advanced instance without an old cue journal has not
         // performed a new landing. Only the first ordinary admission owns it.
+        var restoring = ctx.state.needsRestore === true;
         var initialAdmission = ctx.state.scene === "" && ctx.state.sceneEpoch === 0 &&
             ctx.state.observationEpoch === 0 && ctx.state.needsRestore !== true;
         if (ctx.state.needsRestore && event.id === ctx.state.sceneToRestore) ctx.state.scene = event.id;
         else common.enterScene(ctx.state, event.id);
         ctx.state.needsRestore = false;
         ctx.state.sceneToRestore = "";
-        if (initialAdmission && event.id === "coves" &&
-            !ctx.state.poolReached && !ctx.state.walkerDestroyed) AuthoredStrikeCommon.presentation(ctx, "landing_dialog");
+        if (initialAdmission && event.id === "coves" && !ctx.state.poolReached && !ctx.state.walkerDestroyed) {
+            ctx.state.covesOptionalAdmitted = true;
+            ctx.state.musicCovesEarned = true;
+            common.presentation(ctx, "landing_dialog");
+        }
+        if (!restoring && event.id === "den" && ctx.state.summitCleared && ctx.state.dockSkolasRemoved)
+            common.presentation(ctx, "dock_exit_dialog");
         if (ctx.state.scene === "dock" && ctx.state.skolasDamaged && !ctx.state.dockSkolasRemoved)
             effect("skolas");
-        restore();
+        restore(restoring);
     });
     ctx.on("strike.trigger", function(event) {
         if (!common.accept(ctx.state, event)) return;
@@ -142,9 +183,13 @@
                 ctx.state.summitReached = true;
             else return;
         } else if (ctx.state.scene === "den" && ctx.state.summitCleared) {
-            if (event.name === "ledge" && !ctx.state.ledgeReached) ctx.state.ledgeReached = true;
+            if (event.name === "ledge" && !ctx.state.ledgeReached) {
+                ctx.state.ledgeReached = true;
+                common.presentation(ctx, "skolas_ambush_dialog");
+            }
             else if (event.name === "den-flee" && ctx.state.ledgeReached && !ctx.state.denFleeTriggered) {
                 ctx.state.denFleeTriggered = true;
+                common.presentation(ctx, "skolas_flee_dialog");
                 effect("den-flee");
             } else return;
         } else return;
@@ -193,16 +238,36 @@
     ctx.on("strike.actor.destroyed", function(event) { actor(event, "destruction"); });
     ctx.on("strike.squad", function(event) {
         var phase = ctx.state.phase;
+        if (common.accept(ctx.state, event) && ctx.state.scene === "coves" && ctx.state.covesOptionalAdmitted === true) {
+            var optional = Object.keys(optionalGroups).some(function(id) {
+                var earned = id === "coves-tunnel" || id === "pool-support" && ctx.state.poolReached ||
+                    id === "pool-after-walker" && ctx.state.walkerDestroyed;
+                return earned && optionalGroups[id].indexOf(event.name) >= 0;
+            });
+            if (optional) {
+                if (common.observeSquad(ctx, event)) ctx.state.clearedGroups[event.name] = true;
+                return;
+            }
+        }
         if (!common.accept(ctx.state, event) || !groups[phase] || groups[phase].indexOf(event.name) < 0) return;
         if (common.observeSquad(ctx, event)) ctx.state.clearedGroups[event.name] = true;
         if (!allCleared(phase)) return;
-        if (phase === "deck") ctx.state.deckCleared = true;
+        if (phase === "deck") {
+            ctx.state.deckCleared = true;
+            common.presentation(ctx, "baby_exit_dialog");
+        }
         else if (phase === "pursuit") ctx.state.pursuitCleared = true;
         else if (phase === "summit-clear") ctx.state.summitCleared = true;
-        else if (phase === "den-captains") ctx.state.captainsCleared = true;
+        else if (phase === "den-captains") {
+            ctx.state.captainsCleared = true;
+            // Availability follows removal of the authored Scorch Captain
+            // encounter. This does not assert a pickup or weapon-use event.
+            common.presentation(ctx, "cannon_dialog");
+        }
         else {
             ctx.state.defenseCompleted++;
             if (ctx.state.defenseCompleted === 3) {
+                music("", false);
                 ctx.state.completed = true;
                 ctx.state.phase = "complete";
                 AuthoredStrikeCommon.presentation(ctx, "mission_complete_dialog");
@@ -216,6 +281,7 @@
     ctx.on("strike.observation.restarted", function() {
         common.restartObservations(ctx.state);
         if (ctx.state.completed) return;
+        restoreMusic(true);
         ctx.state.needsRestore = true;
         ctx.state.sceneToRestore = ctx.state.scene;
         ctx.state.scene = "";
@@ -228,13 +294,16 @@
         // runtime-qualified death may introduce checkpoint interruption.
         if (event.checkpointWipe !== undefined && MissionCommon.isCheckpointWipe(event) &&
             MissionCommon.checkpointScene(ctx.state, event) === "den" && ctx.state.summitCleared &&
-            ["den-approach", "den-intro", "den-captains", "defense-1", "defense-2", "defense-3"].indexOf(ctx.state.phase) >= 0)
-            MissionCommon.interruptCheckpoint(ctx.state, event);
+            ["den-approach", "den-intro", "den-captains", "defense-1", "defense-2", "defense-3"].indexOf(ctx.state.phase) >= 0) {
+            if (MissionCommon.interruptCheckpoint(ctx.state, event) && event.checkpointTarget === undefined)
+                music("", false);
+        }
     });
     ctx.on("strike.checkpoint.retry", function(event) {
         if (!ctx.state.interrupted || ctx.state.completed || event.scene !== MissionCommon.checkpointScene(ctx.state) ||
             event.epoch !== ctx.state.sceneEpoch + 1) return;
         if (!MissionCommon.beginCheckpointRetry(ctx.state, event)) return;
+        music("", false);
         common.retry(ctx.state);
         restore();
     });
@@ -243,9 +312,12 @@
             event.epoch !== ctx.state.sceneEpoch) return;
         MissionCommon.finishCheckpointCancellation(ctx.state, event);
         ctx.state.interrupted = false;
-        if (event.checkpointCancelled === true) return;
+        if (event.checkpointCancelled === true) {
+            restoreMusic(false);
+            return;
+        }
         common.restartObservations(ctx.state);
-        restore();
+        restore(true);
     });
     ctx.on("mission.countdown.elapsed", function() {
         if (!ctx.state.completed || ctx.state.phase === "postgame") return;

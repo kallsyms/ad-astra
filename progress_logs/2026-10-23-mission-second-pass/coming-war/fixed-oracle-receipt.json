@@ -1,0 +1,42 @@
+{
+  "evidence_id": "CW2-FIXED-ORACLE",
+  "runtime_structural_equality": {
+    "intake_equals_final": true,
+    "intake_equals_frozen_accepted_prior": true
+  },
+  "pins": {
+    "progress_logs/2026-10-22-story-av-pass/coming-war/after-runtime-v5.json": "4a5fb8638a399545a08a147f3976f35e2e066edc5010c8077c725dbd266e8366",
+    "progress_logs/2026-10-22-story-av-pass/coming-war/reviewed-audio-ledger.json.gz": "409d8a4e4cd877a909d76d8e3e7537d24cbd084af03d367c14e8e8241759af4f",
+    "progress_logs/2026-10-22-story-av-pass/coming-war/coverage.json": "076e3d5910d0ec5facb50668668f89751ed425f723e7849b7c271ffe24cd6981",
+    "tools/encounter_audio_evidence.py": "cc2e126026e467c734e9ad88a1173d8c3fa167d27af9647626f8e1bba9e7c323",
+    "progress_logs/2026-10-23-mission-second-pass/coming-war/intake-runtime.json": "4a5fb8638a399545a08a147f3976f35e2e066edc5010c8077c725dbd266e8366",
+    "progress_logs/2026-10-23-mission-second-pass/coming-war/final-runtime.json": "4a5fb8638a399545a08a147f3976f35e2e066edc5010c8077c725dbd266e8366",
+    "progress_logs/2026-10-23-mission-second-pass/coming-war/intake-feedback.json.gz": "1fe6d254ab660bb430a1c1761ebee23fbdfe592a75aa1a2adaf28eac9c4c610c",
+    "progress_logs/2026-10-23-mission-second-pass/coming-war/final-feedback.json.gz": "9f564cc62ad80c15b7bde929ddce1a0cac1b518838ec7bc4373c43b9911fb22a"
+  },
+  "audio_feedback": {
+    "compatible_controller_emitted": 22,
+    "missing_compatible_controller_output": 1,
+    "not_scored_identity_unresolved": 777
+  },
+  "missing_controller": "1702136e:5:7",
+  "runtime_emissions": {
+    "presentation": 16,
+    "population": 17
+  },
+  "actual_writer_records": {
+    "presentation": 172,
+    "music": 10
+  },
+  "control": {
+    "kind": "deliberately permissive getter mutation; not a proposed production policy",
+    "change": "if (vitality !== null && vitality > 0) \u2192 if (event.bodyVitality > 0)",
+    "result": "Expected failure on full body15 getter: writer emitted[32], fixed assertion requires[16]. Production script restored exactly before final focused run/build."
+  },
+  "limits": [
+    "Frozen audio ledger/coverage/evaluator unchanged",
+    "F11 is outside the F5 audio evaluator grading contract",
+    "Unchanged counts establish controller-output preservation, not audible parity",
+    "Runtime driver clocks, writer test clock and recording clocks are separate"
+  ]
+}

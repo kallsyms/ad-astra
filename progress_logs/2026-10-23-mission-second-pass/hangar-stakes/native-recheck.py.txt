@@ -1,0 +1,73 @@
+import hashlib
+import json
+from pathlib import Path
+
+root = Path('captures/ps3/analysis/20261011-cayde-stash-completed-status-exit-continuation/native-automatic-hangar-and-orbit')
+path = root / 'safe-native-status-film-exit-packets.json'
+data = json.loads(path.read_text())
+sha = lambda raw: hashlib.sha256(raw).hexdigest()
+checked = 0
+for group in ['current', 'senses', 'publication', 'movies']:
+    for row in data[group]:
+        if 'inner_hex' in row:
+            assert sha(bytes.fromhex(row['inner_hex'])) == row['inner_sha256']
+            checked += 1
+
+def fields(rows):
+    return {row['offset']: row['value'] for row in rows if row['present']}
+
+selector = next(x for x in data['selections'] if x['frame'] == 387)
+assert selector['activity_hash'] == 0x0f0a84cb and selector['activity_category'] == 0x833234ad
+assert selector['selector_hex'] == '08cb89aa7810ade9c89908'
+currents = []
+for row in data['current']:
+    current = row['authority'].get('current')
+    if row['connection'] == 2 and current and current['index'] == 17:
+        assert current['ordinal'] == 17 and current['kind'] == 0
+        currents.append({'frame': row['frame'], 'current': current})
+assert [x['frame'] for x in currents] == [457, 473, 510]
+players = []
+for row in data['senses']:
+    if row['connection'] != 2:
+        continue
+    for record in row['selected']:
+        if record['family'] != 12:
+            continue
+        core = fields(fields(record['fields'])['0'])
+        assert core['0'] == 0x80000002
+        players.append({'frame': row['frame'], 'key': record['key'], 'family': 12,
+                        'index': record['index'], 'literal_core_ordinal_field': core['0'],
+                        'literal_ready_field': core['8'], 'literal_started_field': core['9']})
+assert [(x['frame'], x['literal_ready_field'], x['literal_started_field']) for x in players] == [(480, 1, 0), (483, 1, 1), (521, 1, 1)]
+publications = []
+for row in data['publication']:
+    if row['frame'] not in [529, 659, 660]:
+        continue
+    for record in row['selected']:
+        f = fields(record['native']['fields'])
+        if record['variant'] == 6:
+            assert record['key'] == '0329a724' and record['index'] == 0
+            assert f['4'] == (2 if row['frame'] == 529 else 4)
+        publications.append({'frame': row['frame'], 'key': record['key'],
+                             'family': record['variant'], 'index': record['index'],
+                             'literal_fields': {k: v for k, v in f.items() if k in ['0', '1', '2', '4', '8', 'c']}})
+incidents = [{'frame': x['frame'], 'events': x['incident']['events'],
+              'complete_inner_sha256': x['inner_sha256']} for x in data['movies']]
+assert [(x['frame'], x['events']) for x in incidents] == [(530, [2120]), (658, [734])]
+pins = [{'path': str(p), 'sha256': sha(p.read_bytes())} for p in
+        [path, root / 'independent-review.json', root / 'receipt.json', root / 'preserved-history-and-film-audit.json']]
+result = {'format_version': 1, 'provenance': 'Previously independently reviewed custom-server native automatic226 exit; not original retail replay or a new trial.',
+          'source_pins': pins, 'complete_inner_hashes_rechecked': checked,
+          'selector': {k: selector[k] for k in ['frame', 'activity_hash', 'activity_category', 'selector_hex']},
+          'current17': currents, 'F12_readiness': players, 'publications': publications,
+          'incidents': incidents,
+          'reviewed_semantics_reused': {'Current': {'Index': 17, 'Ordinal': 17, 'Kind': 0},
+              'F12ContentOrdinal': 2, 'F6Playing': 529, 'Started': 530, 'Retired': 658,
+              'retired_authority': 659, 'terminal_lifetime': {'frame': 660, 'phase': 8, 'ordinal': 1, 'phase_hash': '811c9dc5', 'map': -1},
+              'exit': 'Natural Orbit without further controller input; source receipt retains zero Hangar awards and original two Cayde awards.'},
+          'limits': ['Literal nested native-field values are retained separately from the prior reviewed semantic enum/ordinal model; no new native decoder or field mapping is claimed.',
+                     'No full outer/account/peer bytes are copied. Hash recheck does not expand the original decode scope or reinterpret its explicit Current refusals.',
+                     'Publication and owned incident order do not prove post-reconnect native playhead/audio continuity.']}
+out = Path('progress_logs/2026-10-23-mission-second-pass/hangar-stakes/native-review.json')
+out.write_text(json.dumps(result, indent=2) + '\n')
+print('historical selection/Current/F12/F6 order verified;', checked, 'complete inner body hashes')

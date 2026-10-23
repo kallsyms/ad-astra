@@ -1,0 +1,64 @@
+{
+  "source_seed": "Immutable integration-final/source copied with shutil.copytree(copy2), no hardlinks",
+  "catalog_command": "python3 tools/package_sensor_catalog.py --tags /home/nickgregory/d1-population-rollout-shared-20261017/verified-source --scenario 80d000a4 --output <assets>/complete-sensor-catalog.json",
+  "graph_command": "python3 tools/package_encounter_graph.py --tags <verified roster> --tags <prior black-garden raw source> --tags <prior black-garden AV tags> --catalog <assets>/complete-sensor-catalog.json --root 80d00dec --root 80d014c8 --depth 3 --output <assets>/selected-graph.json",
+  "new_extraction": {
+    "tags": [
+      "80d00e82",
+      "80d0155c",
+      "80d0155d",
+      "80d01568"
+    ],
+    "verify": "tools/verify_package_tag_blocks.py --packages /home/nickgregory/d1-nexus-population-20261016/packages --tags <own list>; 4 tags / 2 blocks / zero issues",
+    "extract": "LD_LIBRARY_PATH=. ./tag_meta <packages> 80d00e82 80d0155c 80d0155d 80d01568 -v d1_ttk -p ps3 --extract-dir <assets>/local-audio-tags",
+    "local_runtime": "Existing tag_meta and colocated compression libraries copied into own scratch, not tracked; no extractor compilation",
+    "limits": "Descriptors only, no banks/media extracted or decoded for these local owners"
+  },
+  "new_frames": "<media>/review.py; 74 half-second-offset samples, all four contact sheets reviewed",
+  "environment": {
+    "GOMAXPROCS": "2",
+    "GOCACHE": "/home/nickgregory/.cache/go-build",
+    "GOTMPDIR": "/tmp/d1-mission-second-pass-20261023/black-garden/go-tmp"
+  },
+  "focused": {
+    "command": "go test -json ./v2/internal/game ./v2/internal/bap -run BlackGarden -count=1",
+    "result": "111 named cases/subcases,36 top-level pass; one archive-only writer exporter"
+  },
+  "source_controllers": {
+    "command": "go test -json ./v2/internal/bap -run ^TestVenusMarsPresentation -count=1",
+    "result": "125 named cases/subcases,2 top-level pass",
+    "earlier_filter": "Black-only subtest filter ran its subcases but failed the unchanged top-level invariant requiring all assigned activities. Preserved source-controller-filtered-incomplete.jsonl.gz; fixed invocation, no test/source policy relaxed."
+  },
+  "build": {
+    "command": "go build -o <scratch>/d1-v2-server ./v2/cmd/d1-v2-server",
+    "status": "exit 0",
+    "log_bytes": 0,
+    "binary_bytes": 162411698,
+    "binary_sha256": "d566779ed4844e895f3216504e460d67efef7c7257be4c4522089bc197182e76"
+  },
+  "build_lane": "released",
+  "Ghidra": "not used",
+  "audio_evaluation": {
+    "command": "python3 tools/encounter_audio_evidence.py evaluate --ledger <prior>/audio-ledger-with-context.json.gz --candidate <own>/contract-runtime.json --coverage <prior>/coverage.json --out <own>/audio-feedback.json",
+    "frozen_inputs": [
+      {
+        "path": "progress_logs/2026-10-22-story-av-pass/black-garden/audio-ledger-with-context.json.gz",
+        "sha256": "cc264c29e96a15bb5fa18633615457b2c93a979654c6d4b1cd2d10c0b5890b4b"
+      },
+      {
+        "path": "progress_logs/2026-10-22-story-av-pass/black-garden/coverage.json",
+        "sha256": "57ce400419b596cead42fe10ac041355ca5430132278fc775ec93de48ff6b5b4"
+      },
+      {
+        "path": "progress_logs/2026-10-22-story-av-pass/black-garden/after-v7.json",
+        "sha256": "24fe64d9d06db773a0b67732821bb5c94dd016de34f7080ea97b42c98bde32e6"
+      },
+      {
+        "path": "progress_logs/2026-10-22-story-av-pass/black-garden/after-v7-evaluation.json.gz",
+        "sha256": "2822f62536c6e1a03df7aa09e983a7375d214712e6c454dfe7bf2e4ab15c4fbd"
+      }
+    ],
+    "result": "complete substantive feedback unchanged"
+  },
+  "no_RPC_S3_commit_push": true
+}

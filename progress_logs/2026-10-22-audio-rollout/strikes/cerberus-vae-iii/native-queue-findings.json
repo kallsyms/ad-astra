@@ -1,0 +1,39 @@
+{
+  "format_version": 1,
+  "analysis_elf_sha256": "c0961b9227e6a5472ed92e2fc14b4563e2bc5aa23e2da33984010e7fba4328e8",
+  "patch_manifest": "progress_logs/patch_manifests/ps3-capture/EBOOT.1.24.ca.elf.patches.json",
+  "tooling": "Existing destiny Ghidra12.0.4 project; headless -readOnly -noanalysis; all changes discarded",
+  "established": [
+    {
+      "function": "00455008",
+      "finding": "kind5 dispatch resolves speech triple and calls0019cd24; source/global0019b118+fc supplies default scheduling parameters"
+    },
+    {
+      "function": "0019cd24 -> 0019c858",
+      "finding": "Allocates node; +20 original scheduled time,+24 mutable scheduled time,+28 end time,+2c deferral budget,+30 priority-like field; duration obtained through audio callback"
+    },
+    {
+      "function": "0019bb0c",
+      "finding": "Pending insertion sorts ascending+24 and preserves equal-time insertion order"
+    },
+    {
+      "function": "0019bc24",
+      "finding": "Compares active/pending priorities and returns a deferral derived from another node end+28; same-resource thresholds and authored configuration participate"
+    },
+    {
+      "function": "0019bee0; instructions0019c148..0019c1a4",
+      "finding": "Calls conflict check; shifts+24/+28 by returned deferral, reinserts only while mutableStart-originalStart<=budget+2c; otherwise releases node"
+    },
+    {
+      "function": "0019b118;0019d674",
+      "finding": "Getter dereferences manager resource handle; available initializer only resets pointers/capacities and allocator hash1ee8cbf1. Installed global resource and +fc field values remain unjoined."
+    }
+  ],
+  "not_established": [
+    "Default priority, delay, gap and maximum-deferral values for these explicit script speech submissions",
+    "Audible nonoverlap or Ghost-before-outro acceptance for simultaneous server starts",
+    "A native dialogue completion event usable by mission policy",
+    "A fixed server timer inferred from either subtitle or audio offsets"
+  ],
+  "diagnostic_limit": "One combined temporary normalization reached local ENOSPC; partial output retained, changes explicitly discarded. Smaller read-only raw disassembly completed. No game bytes or saved project changed."
+}

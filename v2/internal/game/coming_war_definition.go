@@ -12,7 +12,16 @@ func ComingWarDefinition() Definition {
 		Activity: "coming-war", Source: AuthoredStrikeScript(comingWarSource),
 		Commands: []CommandCapability{
 			{Type: "objective.activate", Names: []string{"infiltrate", "investigate", "survive", "escape", "ship"}},
-			{Type: "encounter.activate", Names: []string{"approach", "survive", "escape", "airfield", "arena-finished", "presentation/base-entered", "presentation/abort"}},
+			{Type: "encounter.activate", Names: []string{
+				"approach", "survive", "escape", "airfield", "arena-finished",
+				"airfield-upper", "airfield-elevator", "airfield-bridge", "airfield-exfil",
+				"airfield-restore", "airfield-reset",
+				"presentation/base-entered", "presentation/abort", "presentation/base-loss",
+				"presentation/ship-across-airfield", "presentation/almost-there",
+				"presentation/cabal-evacuation", "presentation/base-reaction",
+				"presentation/louder-whispers", "presentation/taken-name",
+				"music/silent", "music/approach", "music/interior", "music/taken", "music/boss", "music/escape",
+			}},
 			{Type: "cinematic.activate", Names: []string{"outro"}},
 			{Type: "activity.stats", Names: []string{"current"}},
 			{Type: "activity.complete", Names: []string{"coming-war"}},

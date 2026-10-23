@@ -1,0 +1,125 @@
+{
+  "source_restored": true,
+  "controls": [
+    {
+      "id": "platform_disabled",
+      "path": "v2/internal/bap/rising_tide_presentation.go",
+      "test": "^TestRisingTideAVWholeRouteSourceStagingAndMusic$",
+      "exit_code": 1,
+      "failed_cases": [
+        "TestRisingTideAVWholeRouteSourceStagingAndMusic"
+      ],
+      "assertions": [
+        "rising_tide_av_test.go:199: written cohort demand sq_plat_wide_support1 [0] [2]"
+      ],
+      "mutation": {
+        "old": "if snapshot[\"completed\"] == true || risingTideStageEarned(snapshot, id) {",
+        "new": "if id == \"platform\" || snapshot[\"completed\"] == true || risingTideStageEarned(snapshot, id) {"
+      },
+      "log": "platform_disabled-control.jsonl"
+    },
+    {
+      "id": "early_named_gate_support",
+      "path": "v2/internal/bap/rising_tide_presentation.go",
+      "test": "^TestRisingTideAVWholeRouteSourceStagingAndMusic$",
+      "exit_code": 1,
+      "failed_cases": [
+        "TestRisingTideAVWholeRouteSourceStagingAndMusic"
+      ],
+      "assertions": [
+        "rising_tide_av_test.go:203: written cohort demand sq_warpgate1_support1 [2] [0]"
+      ],
+      "mutation": {
+        "old": "case strings.HasPrefix(name, \"sq_warpgate\"):",
+        "new": "case strings.HasPrefix(name, \"sq_warpgate\"):\n if strings.HasPrefix(name, \"sq_warpgate1_\") { return true }"
+      },
+      "log": "early_named_gate_support-control.jsonl"
+    },
+    {
+      "id": "observer_restarts_allocation",
+      "path": "v2/internal/bap/rising_tide_population.go",
+      "test": "^TestRisingTideAVObserverResumeKeepsPartialAllocationAndClear$",
+      "exit_code": 1,
+      "failed_cases": [
+        "TestRisingTideAVObserverResumeKeepsPartialAllocationAndClear"
+      ],
+      "assertions": [
+        "rising_tide_av_test.go:289: observer restoration respawned survivors { <nil> 0x180f4c541170 <nil> <nil> 0x180f48985ce0 0x180f4c541180 0x180f4c58e988 0x180f4c58e98c <nil> <nil> <nil> <nil> <nil> 0x180f4c541178 0x180f4c54117c <nil> 0 0 <nil>} { <nil> 0x180f4bd6c6e0 <nil> <nil> 0x180f485bb6c8 0x180f4bd6c6f8 0x180f4bd6cfe0 0x180f4bd6cfe4 <nil> <nil> <nil> <nil> <nil> 0x180f4bd6c6e8 0x180f4bd6c6ec <nil> 0 0 <nil>}"
+      ],
+      "mutation": {
+        "old": "batch[index].ResumeAllocation = cleared[group.Name] != true && risingTideGroupEnabled(group.Name, snapshot)",
+        "new": "batch[index].Restart = true"
+      },
+      "log": "observer_restarts_allocation-control.jsonl"
+    },
+    {
+      "id": "pending_wipe_stops_music",
+      "path": "v2/internal/game/scripts/rising_tide.js",
+      "test": "^TestRisingTideAVPendingCancelAndCommittedRetryMusicLifecycle$",
+      "exit_code": 1,
+      "failed_cases": [
+        "TestRisingTideAVPendingCancelAndCommittedRetryMusicLifecycle"
+      ],
+      "assertions": [
+        "rising_tide_av_test.go:324: actual writer missing sequence1 marker0 args[4]"
+      ],
+      "mutation": {
+        "old": "MissionCommon.interruptCheckpoint(ctx.state, event) && event.checkpointWipe !== true",
+        "new": "MissionCommon.interruptCheckpoint(ctx.state, event)"
+      },
+      "log": "pending_wipe_stops_music-control.jsonl"
+    },
+    {
+      "id": "retry_retains_generation",
+      "path": "v2/internal/bap/rising_tide_population.go",
+      "test": "^TestRisingTideAVCommittedRetryRenewsUnsatisfiedCohortWithoutRevivingClear$",
+      "exit_code": 1,
+      "failed_cases": [
+        "TestRisingTideAVCommittedRetryRenewsUnsatisfiedCohortWithoutRevivingClear"
+      ],
+      "assertions": [
+        "rising_tide_av_test.go:371: committed retry kept old unsatisfied cohort { <nil> 0x2de5b26f7cc0 <nil> <nil> 0x2de5afb9f140 0x2de5b26f7cd0 0x2de5b261e210 0x2de5b261e214 <nil> <nil> <nil> <nil> <nil> 0x2de5b26f7cc8 0x2de5b26f7ccc <nil> 0 0 <nil>} { <nil> 0x2de5b2918150 <nil> <nil> 0x2de5afc60ff0 0x2de5b2918160 0x2de5b261e210 0x2de5b261e214 <nil> <nil> <nil> <nil> <nil> 0x2de5b2918158 0x2de5b291815c <nil> 0 0 <nil>}"
+      ],
+      "mutation": {
+        "old": "command.Restart = true\n\t\t\t\t\tcommand.ResumeAllocation = false",
+        "new": "command.Restart = false\n\t\t\t\t\tcommand.ResumeAllocation = true"
+      },
+      "log": "retry_retains_generation-control.jsonl"
+    },
+    {
+      "id": "wrong_final_music_choice",
+      "path": "v2/internal/bap/rising_tide_presentation.go",
+      "test": "^TestRisingTideAVWholeRouteSourceStagingAndMusic$",
+      "exit_code": 1,
+      "failed_cases": [
+        "TestRisingTideAVWholeRouteSourceStagingAndMusic"
+      ],
+      "assertions": [
+        "rising_tide_av_test.go:215: actual writer missing sequence1 marker0 args[4]"
+      ],
+      "mutation": {
+        "old": "mask = 4",
+        "new": "mask = 8"
+      },
+      "log": "wrong_final_music_choice-control.jsonl"
+    },
+    {
+      "id": "prepared_monitor_counts_as_written",
+      "path": "v2/internal/bap/rising_tide_monitor.go",
+      "test": "^TestRisingTideAVNearConfluxRequiresWrittenChallengeAndAllowsUnrelatedPendingVoice$",
+      "exit_code": 1,
+      "failed_cases": [
+        "TestRisingTideAVNearConfluxRequiresWrittenChallengeAndAllowsUnrelatedPendingVoice/false",
+        "TestRisingTideAVNearConfluxRequiresWrittenChallengeAndAllowsUnrelatedPendingVoice"
+      ],
+      "assertions": [
+        "rising_tide_av_test.go:634: publication admission false true"
+      ],
+      "mutation": {
+        "old": "a.publishedStrikeCaptureAuthority(session, core, record.Sensor).(PlayerMonitorState)",
+        "new": "core.MissionAuthority[record.Sensor].(PlayerMonitorState)"
+      },
+      "log": "prepared_monitor_counts_as_written-control.jsonl"
+    }
+  ]
+}

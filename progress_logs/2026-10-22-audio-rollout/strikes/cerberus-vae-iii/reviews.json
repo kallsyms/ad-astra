@@ -1,0 +1,216 @@
+{
+  "format_version": 1,
+  "recordings": [
+    {
+      "id": "DsjkZGQxn0g",
+      "url": "https://www.youtube.com/watch?v=DsjkZGQxn0g",
+      "title": "Destiny (PS3): Legacy Strike ~ Cerberus Vae III {w/ Darcis Prime}",
+      "game_version": "Explicit PS3 title; Fabian Strategy inventory at60s independently establishes TTK-era content; precise game build is not read from upload date",
+      "language": "English subtitles visible at supported voice contexts",
+      "variant": "Ordinary Cabal route, guards/Goliath/Valus visually present; not Taken",
+      "visual_review_scope": "53 regular30s samples plus12 additional cue-context samples; coarse whole-flow coverage, not continuous playback",
+      "source_clock": "Original media timeline; video/audio nominal offset0; no registration to server clock"
+    }
+  ],
+  "events": [
+    {
+      "id": "video:primary:landing",
+      "recording_id": "DsjkZGQxn0g",
+      "interval_seconds": [
+        240,
+        242
+      ],
+      "observation": "Black/loading at240s; Rubicon Wastes landing banner and Ghost subtitle at242s",
+      "kind": "visual_event",
+      "frame_paths": [
+        "/tmp/d1-strike-audio-repair-20261022-cerberus/primary-0240.000.jpg",
+        "/tmp/d1-strike-audio-repair-20261022-cerberus/primary-0242.000.jpg"
+      ]
+    },
+    {
+      "id": "video:primary:guard-route",
+      "recording_id": "DsjkZGQxn0g",
+      "interval_seconds": [
+        630,
+        810
+      ],
+      "observation": "Outdoor guards objective; counter2of3 visible at780s. Not exact guard spawn/death times.",
+      "kind": "visual_event"
+    },
+    {
+      "id": "video:primary:goliath",
+      "recording_id": "DsjkZGQxn0g",
+      "interval_seconds": [
+        840,
+        990
+      ],
+      "observation": "Goliathdeathnotification at840s; liveGoliath960s; get-to-land-tank objective990s. These are different observations, not a finite clear timer.",
+      "kind": "visual_event"
+    },
+    {
+      "id": "video:primary:land-tank",
+      "recording_id": "DsjkZGQxn0g",
+      "interval_seconds": [
+        1020,
+        1290
+      ],
+      "observation": "Travelto and battlesinside landtank; killValus objective1290s. No exact boss start or phase split recovered.",
+      "kind": "visual_event"
+    },
+    {
+      "id": "video:primary:valus-terminal",
+      "recording_id": "DsjkZGQxn0g",
+      "interval_seconds": [
+        1522,
+        1524
+      ],
+      "observation": "Valusdying at1522s; Ghost kill-confirmation subtitle displayed by1524s. Native terminal packet not observed.",
+      "kind": "visual_event",
+      "frame_paths": [
+        "/tmp/d1-strike-audio-repair-20261022-cerberus/primary-1522.000.jpg",
+        "/tmp/d1-strike-audio-repair-20261022-cerberus/primary-1524.000.jpg"
+      ]
+    },
+    {
+      "id": "video:primary:ghost-ending",
+      "recording_id": "DsjkZGQxn0g",
+      "interval_seconds": [
+        1524,
+        1527
+      ],
+      "observation": "Ghost speaker and kill-confirmation subtitle visible at1524/25/27; exact subtitle onset bracket not measured",
+      "kind": "subtitle_context",
+      "controller_candidates": [
+        "83f52850:5:11"
+      ],
+      "frame_paths": [
+        "/tmp/d1-strike-audio-repair-20261022-cerberus/primary-1524.000.jpg",
+        "/tmp/d1-strike-audio-repair-20261022-cerberus/primary-1525.000.jpg",
+        "/tmp/d1-strike-audio-repair-20261022-cerberus/primary-1527.000.jpg"
+      ]
+    },
+    {
+      "id": "video:primary:zavala-ending",
+      "recording_id": "DsjkZGQxn0g",
+      "interval_seconds": [
+        1530,
+        1540
+      ],
+      "observation": "Zavala speaker, matching completion subtitle and MissionComplete/27secondsremaining visible1530s; persists through1540s. Does not establish serverarming delay.",
+      "kind": "subtitle_context",
+      "controller_candidates": [
+        "83f52850:5:12"
+      ],
+      "frame_paths": [
+        "/tmp/d1-strike-audio-repair-20261022-cerberus/primary-1530.000.jpg",
+        "/tmp/d1-strike-audio-repair-20261022-cerberus/primary-1534.000.jpg",
+        "/tmp/d1-strike-audio-repair-20261022-cerberus/primary-1540.000.jpg"
+      ]
+    }
+  ],
+  "decisions": [
+    {
+      "recording_id": "DsjkZGQxn0g",
+      "reference": "121566129.wav",
+      "peak_index": 0,
+      "status": "rejected",
+      "reason": "One/two scattered landmarks without independent identity context; comparable null support. Not a detection or evidence of absence."
+    },
+    {
+      "recording_id": "DsjkZGQxn0g",
+      "reference": "255814899.wav",
+      "peak_index": 0,
+      "status": "rejected",
+      "reason": "One/two scattered landmarks without independent identity context; comparable null support. Not a detection or evidence of absence."
+    },
+    {
+      "recording_id": "DsjkZGQxn0g",
+      "reference": "299542695.wav",
+      "peak_index": 0,
+      "status": "rejected",
+      "reason": "One/two scattered landmarks without independent identity context; comparable null support. Not a detection or evidence of absence."
+    },
+    {
+      "recording_id": "DsjkZGQxn0g",
+      "reference": "320413227.wav",
+      "peak_index": 0,
+      "status": "supported",
+      "reason": "Ten distributed landmarks across2.647s versus null2; matched landing subtitle and Ghost context visible242s. Exact fullcatalog source is controller5:3."
+    },
+    {
+      "recording_id": "DsjkZGQxn0g",
+      "reference": "337158955.wav",
+      "peak_index": 0,
+      "status": "unresolved",
+      "reason": "Candidate music passage; low count and/or shared passage alternatives across different authored branches. Similar supported query intervals cannot distinguish actual media/state selection without further waveform evidence."
+    },
+    {
+      "recording_id": "DsjkZGQxn0g",
+      "reference": "343205879.wav",
+      "peak_index": 0,
+      "status": "supported",
+      "reason": "Five landmarks distributed across9.242s versus null1; independently matching Zavala subtitle/speaker visible1530/34/40s. Sparse fingerprint accepted with direct subtitle corroboration; source controller5:12."
+    },
+    {
+      "recording_id": "DsjkZGQxn0g",
+      "reference": "361694218.wav",
+      "peak_index": 0,
+      "status": "unresolved",
+      "reason": "Candidate music passage; low count and/or shared passage alternatives across different authored branches. Similar supported query intervals cannot distinguish actual media/state selection without further waveform evidence."
+    },
+    {
+      "recording_id": "DsjkZGQxn0g",
+      "reference": "365426874.wav",
+      "peak_index": 0,
+      "status": "unresolved",
+      "reason": "Candidate music passage; low count and/or shared passage alternatives across different authored branches. Similar supported query intervals cannot distinguish actual media/state selection without further waveform evidence."
+    },
+    {
+      "recording_id": "DsjkZGQxn0g",
+      "reference": "41492222.wav",
+      "peak_index": 0,
+      "status": "unresolved",
+      "reason": "Candidate music passage; low count and/or shared passage alternatives across different authored branches. Similar supported query intervals cannot distinguish actual media/state selection without further waveform evidence."
+    },
+    {
+      "recording_id": "DsjkZGQxn0g",
+      "reference": "438633624.wav",
+      "peak_index": 0,
+      "status": "rejected",
+      "reason": "One/two scattered landmarks without independent identity context; comparable null support. Not a detection or evidence of absence."
+    },
+    {
+      "recording_id": "DsjkZGQxn0g",
+      "reference": "506704005.wav",
+      "peak_index": 0,
+      "status": "unresolved",
+      "reason": "Candidate music passage; low count and/or shared passage alternatives across different authored branches. Similar supported query intervals cannot distinguish actual media/state selection without further waveform evidence."
+    },
+    {
+      "recording_id": "DsjkZGQxn0g",
+      "reference": "820640292.wav",
+      "peak_index": 0,
+      "status": "rejected",
+      "reason": "One/two scattered landmarks without independent identity context; comparable null support. Not a detection or evidence of absence."
+    },
+    {
+      "recording_id": "DsjkZGQxn0g",
+      "reference": "839512939.wav",
+      "peak_index": 0,
+      "status": "supported",
+      "reason": "Eight distributed landmarks across1.765s versus null1; independently matching Ghost subtitle/speaker visible1524/25/27s after Valus. Exact fullcatalog source is controller5:11."
+    },
+    {
+      "recording_id": "DsjkZGQxn0g",
+      "reference": "973447838.wav",
+      "peak_index": 0,
+      "status": "rejected",
+      "reason": "One/two scattered landmarks without independent identity context; comparable null support. Not a detection or evidence of absence."
+    }
+  ],
+  "limits": [
+    "Subtitle context corroborates voice identity; filezero offsets are not measured onset.",
+    "Only primary audio is searched in this review; secondaries are version-qualified context sources, not additional timing trials.",
+    "Music references can share passages; overlapping low-count peaks retain alternative state/media identities."
+  ]
+}

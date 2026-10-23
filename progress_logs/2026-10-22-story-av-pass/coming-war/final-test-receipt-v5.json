@@ -1,0 +1,21 @@
+{
+  "command": [
+    "go",
+    "test",
+    "./v2/internal/bap",
+    "./v2/internal/game",
+    "-run",
+    "ComingWar|TTKPresentationColdServing|TTKPresentationRejects|TTKSpecialRestriction|StoryResume",
+    "-count=1",
+    "-v"
+  ],
+  "environment": {
+    "GOMAXPROCS": "4",
+    "GOCACHE": "/home/nickgregory/.cache/go-build",
+    "GOTMPDIR": "/tmp/d1-story-av-20261022/coming-war/go-tmp"
+  },
+  "exit_code": 0,
+  "top_level_passes": 27,
+  "all_pass_lines": 93,
+  "log_sha256": "8dc8cf1da59a73f29489017925487bc6ca902eabcb196c457783784ce530b573"
+}

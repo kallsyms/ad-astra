@@ -3,17 +3,37 @@
     // Installed sq_minions_a/b/c/d rosters. C's second half uses10..14;
     // ordinal candidate order is the puzzle, not an inferred kill sequence.
     var waves = FirstFirewallWaves;
+    function effect(id) { ctx.emit("encounter.activate", {id:id}); }
+    function music(enabled, force) {
+        if ((ctx.state.musicActive === true) === enabled && !force) return;
+        ctx.state.musicActive = enabled;
+        effect(enabled ? "music/rasputin" : "music/stop");
+    }
+    function restoreMusic(force) {
+        // A temporary empty scene during observation replacement is not a
+        // departure. Native volumes select among the allowed spatial choices.
+        if (!ctx.state.scene || ctx.state.interrupted) return;
+        music(!ctx.state.completed && ctx.state.phase !== "loading" &&
+            ctx.state.phase !== "approach" &&
+            (ctx.state.scene === "bunker" || ctx.state.scene === "vault"), force);
+    }
     function restore() {
         if (ctx.state.completed || ctx.state.phase === "loading") return;
         var phase = ctx.state.phase;
         ctx.emit("objective.activate", {id:phase === "approach" ? "approach" : phase === "console" ? "console" : "defend"});
         ctx.emit("encounter.activate", {id:"current"});
+        restoreMusic(false);
     }
     function finish() {
         if (ctx.state.phase !== "boss" || !common.actorDead(ctx.state, "kandorak")) return;
         ctx.state.completed = true;
         ctx.state.phase = "mission_complete";
+        music(false, false);
         ctx.emit("encounter.activate", {id:"finished"});
+        // The matched electrical sound follows the restored-power terminal
+        // in the original recording. No fitted video delay is added here.
+        common.presentation(ctx, "lights-restored");
+        common.presentation(ctx, "outro");
         ctx.emit("activity.complete", {id:"first-firewall"});
     }
     function observePuzzleActor(event) {
@@ -27,6 +47,7 @@
         ctx.state.phase = "loading";
         ctx.state.wave = 0;
         ctx.state.clearedCohorts = {};
+        ctx.state.musicActive = false;
     });
     ctx.on("activity.ready", function() {
         if (ctx.state.phase !== "loading") return;
@@ -89,6 +110,7 @@
         restore();
     });
     ctx.on("strike.observation.restarted", function() {
+        if (ctx.state.musicActive === true) restoreMusic(true);
         common.restartObservations(ctx.state);
         ctx.state.scene = "";
     });
@@ -96,6 +118,7 @@
         if (ctx.state.completed || !ctx.state.interrupted || event.scene !== MissionCommon.checkpointScene(ctx.state) ||
             event.epoch !== ctx.state.sceneEpoch + 1) return;
         if (!MissionCommon.beginCheckpointRetry(ctx.state, event)) return;
+        music(false, false);
         common.retry(ctx.state);
         // The encounter restarts at the console. Partial wave counts cannot
         // survive a fresh allocation or manufacture a solved formation.
@@ -108,8 +131,13 @@
         if (ctx.state.completed) return;
         if (MissionCommon.accountCombat(ctx.state, event, MissionCommon.strikeCombat))
             MissionCommon.emitCombat(ctx, event, MissionCommon.strikeCombat);
-        if (common.isCheckpointWipe(event) && MissionCommon.checkpointScene(ctx.state, event) === "vault")
+        if (common.isCheckpointWipe(event) && MissionCommon.checkpointScene(ctx.state, event) === "vault") {
+            var interrupted = ctx.state.interrupted;
             MissionCommon.interruptCheckpoint(ctx.state, event);
+            // A proposed shared wipe can be cancelled by a revive. Legacy
+            // immediate interruption has already accepted the retirement.
+            if (!interrupted && ctx.state.interrupted && event.checkpointWipe !== true) music(false, false);
+        }
     });
     ctx.on("player.respawned", function(event) {
         if (event.scene !== MissionCommon.checkpointScene(ctx.state) || event.epoch !== ctx.state.sceneEpoch || !ctx.state.interrupted) return;
@@ -117,7 +145,11 @@
         ctx.state.interrupted = false;
         // A teammate revived before the shared reset committed. Keep current
         // populations, scanner challenges and earned attempt state intact.
-        if (event.checkpointCancelled === true) return;
+        if (event.checkpointCancelled === true) {
+            restoreMusic(false);
+            return;
+        }
+        music(false, false);
         ctx.state.phase = "console";
         ctx.state.wave = 0;
         ctx.state.clearedCohorts = {};

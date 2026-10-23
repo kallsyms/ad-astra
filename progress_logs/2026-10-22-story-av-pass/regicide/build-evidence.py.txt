@@ -1,0 +1,57 @@
+from pathlib import Path
+import json,hashlib,collections,gzip
+import sys
+r=Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/regicide');media=r.parents[1]/'media'/'regicide';sys.path[:0]=[str(r/'tools'),'/tmp/d1-story-av-seed-20261022/tools']
+from package_trigger_volumes import parse_volumes
+
+def save(n,x):(r/n).write_text(json.dumps(x,indent=2)+'\n')
+def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+g=json.load(open(r/'encounter-graph-final.json'));by=collections.defaultdict(list)
+for x in g['controllers']:by[f"{x['key']}:{x['variant']}:{x['index']}"].append(x)
+families=collections.Counter(int(k.split(':')[1])for k in by)
+used={'71a2d9c5':{'hive_minion1_squad','hive_minion2_squad','hive_anchor1_squad','taken_minion1_squad','taken_anchor1_squad'},'9caeadd0':{f'door_minion{i}_squad'for i in range(1,9)}|{f'door_anchor{i}_squad'for i in range(1,4)}|{'gladiator_squad','ogre_squad','arena_minion1_squad','arena_minion2_squad'},'d07a6888':{'deadking_squad'}|{f'stage1_{kind}{i}_squad'for kind in ['minion','anchor']for i in range(1,4)}}
+private=set(used)|{'41b37e9c'};fixed={'9caeadd0:2:15','9caeadd0:2:17','d07a6888:2:10'}
+pop=[]
+for key,defs in by.items():
+ family=int(key.split(':')[1]);registry=key.split(':')[0];name=defs[0]['name']
+ if family not in [1,2]:continue
+ category='shared_public_or_prefab_candidate_not_mission_activated'
+ if registry in private:
+  category='unresolved_private_native_stage_or_performance'
+  if key in fixed:category='used_unique_current_life_boss'
+  elif family==1 and name in used.get(registry,set()):category='used_fixed_parent_zero_dynamic_demand'if name in ['deadking_squad','gladiator_squad','ogre_squad']else'used_required_asylum'if name.startswith('door_')else'used_optional_finite_minimum'
+  elif 'visage'in name:category='native_visage_performance_task_unresolved'
+  elif name.startswith(('stage2_','stage3_')):category='unresolved_later_oryx_stage_not_ordinal_wave'
+  elif 'turret'in name or 'summon'in name:category='unresolved_native_summon_or_turret_owner'
+ sources={x.get('squad_definition')for x in defs}-{None};pop.append(dict(key=key,name=name,category=category,source_definitions=defs,source_squads={t:g['definitions'][t]for t in sources if t in g['definitions']}))
+volumes=[]
+for p in sorted((r/'source-tags').glob('*.bin')):
+ data=p.read_bytes()
+ if len(data)>60 and int.from_bytes(data[56:60],'big')==0x80800937:
+  volumes.append(dict(source_tag=p.name[:8],sha256=sha(p),volumes=parse_volumes(data)))
+save('complete-family-census.json',dict(source_scenario='8127003a',source_tags=5154,objects=41,placed_controller_definitions=len(g['controllers']),unique_controller_identities=len(by),families=dict(sorted(families.items())),static_placements=len(g['static_placements']),definitions=len(g['definitions']),unresolved_modeled_references=g['unresolved'],limits=['Repeated/global definitions and all scopes preserved, never assigned to one arbitrary owner.','Abstract declared slots and placed runtime controllers have different cardinalities.','F11 additional descriptor81271d04 separately block-verified; all families scanned without audio name filter.']))
+save('population-spatial-inventory.json',dict(population_controllers=len(pop),categories=dict(collections.Counter(x['category']for x in pop)),groups=pop,limits=['Finite demand remains one/category reconstruction, not source alternative count or exact Normal population.','All59 original private source squad definitions retained independently; all395F1 and35F2 identities included here.','Stage labels and routing selectors are not wave ordinals. Later Oryx summons/performances need an actual native task/phase producer.','Placement regions are not safe floor or exact visible actor allocation.']))
+save('trigger-volumes.json',dict(sources=volumes,limits=['Authored geometry; no safe landing or native crossing inferred.']))
+frames={}
+for p in sorted(r.glob('*review.json')):
+ try:d=json.loads(p.read_text())
+ except:continue
+ if isinstance(d,dict)and'contact_sheet'in d:frames[p.name]=dict(sha256=sha(p),manifest=d)
+save('reviewed-frame-manifests.json',frames)
+reviews=[];recordings=[]
+qual={'hTvlzO9fO8w':'Actual Director Normal34,Guardian38. Main route through Asylum/paired bosses, HARD CUT Asylum~890 to mist~895; no Trenchway/first Oryx coverage; ends title1325 before Eris/Results. No timing across cut.','PnBLxCwEng8':'Actual Director Easy34,Guardian40/Light400. Full route/fight/Eris film/Results~1404; Tower/gear remainder outside scope. Metadata2024 upload despite later retitle.','tU4_pFPn7uM':'Actual Director Normal34,Guardian35. Full route and first Oryx attempt, mist/death~1160/retry, final victory/Eris movie; ends during movie1585 beforeResults. Menus360/630; no full-route hard cut found in sampled review.'}
+for vid in qual:
+ m=json.load(open(media/(vid+'.metadata.json')));recordings.append(dict(id=vid,url='https://www.youtube.com/watch?v='+vid,uploader=m['uploader'],upload_date=m['upload_date'],difficulty_and_coverage=qual[vid],coverage='Complete broad30-45s frames, dense2-12s bounded event windows and full PCM fingerprint search; sampled review, not continuous real-time watching/listening. MP4 clock only.'))
+ d=json.load(open(r/(vid+'-matches.json')))
+ for row in d['references']:
+  if not row['peaks']:continue
+  p=row['peaks'][0];null=max([v['distinct_reference_landmarks']for v in row['shuffled_time_null']]+[0]);good=p['distinct_reference_landmarks']>=8 and p['supported_half_second_bins']>=4 and p['distinct_reference_landmarks']>=3*max(1,null)
+  reviews.append(dict(recording_id=vid,reference=row['reference'],peak_index=0,status='supported'if good else'unresolved',reason=f"Reviewed distributed landmarks={p['distinct_reference_landmarks']},bins={p['supported_half_second_bins']},shuffled-max={null}. "+('Asset identity only; actual support interval reviewed, not extrapolated onset or controller activation. F11 shared arrangements/State remain ungraded.'if good else'Weak/null candidate retained; no absence or controller deletion inference.')))
+intervals={'hTvlzO9fO8w':[('landing',[40,55],'Hull landing VO0, early music1/2/4 shared media.'),('mausoleum',[150,180],'VO1 around actual Mausoleum entry, first Rupture area next.'),('rupture',[260,360],'Optional battle then first Rupture330/Founts334, VO2Cayde343 andVO3support348-357. Native sequence internal action offsets retained.'),('asylum',[370,540],'White energy firstAsylum380/VO6support379-381 BEFORE outer Taken clear528;door534.'),('taaun',[540,642],'Henchmen chamber/VO8~545,Ta\u2019aun564 thencombat.'),('baxx',[642,885],'Baxx visible642-654, source512-exclusive media657-718 and later pairedfight. Qualified thresholds approximate guide only.'),('cut',[885,900],'Asylum890→mist895 hardcut; no elapsed inference or initial Oryx producer inferred here.'),('mist',[895,1275],'Already-mist Oryx,65536-exclusive stems1001-1187; death1272.'),('ending',[1275,1326],'Local death performance then title; no Eris/Results recording.')], 'PnBLxCwEng8':[('landing',[120,140],'Hull landingVO0.'),('mausoleum',[355,380],'Actual Mausoleum360,VO1support369-375.'),('rupture',[400,440],'Rupture408-414,Founts420,VO3support427-436.'),('asylum',[450,546],'White energy~470 then outerTaken480-534;door540.'),('henchmen',[546,640],'VO8support548-558,Ta\u2019aun564;Baxx618-624;pairdead636.'),('trenchway',[650,700],'Secondportal654-666,Trenchway678,VO15support687-693.'),('oryx',[840,1110],'Bridge/effect840,intro870-886,fight900;8192-specific support889-935.'),('mist',[1110,1255],'Dense review correction: mist already1110; shared373297386support1139-1214 is in mist, not earlier first-phase conflict.'),('ending',[1255,1405],'Oryxdeath1255,localperformance1260-1305,title1314-1320,ErisF6film1326-1380,Results1404.')], 'tU4_pFPn7uM':[('normal-card',[0,15],'Director Normal34 card, full image source preserved.'),('landing',[65,80],'Actual Hull entry66,VO0support67-72.'),('mausoleum',[115,150],'MausoleumHUD120,VO1support122-125.'),('rupture',[170,210],'First Rupture~190,Founts~194,VO3support198-207.'),('asylum',[210,280],'VO6support216-220,outerTakenuntil~270,door275.'),('taaun',[280,420],'VO8support284-292,Ta\u2019aunappears300,damaged330;Baxxnotpositivelysighteduntil426.'),('baxx',[420,576],'Baxx426+,bothcombatuntil~550;noactualdeath480(redshieldonly);VO11support572-575;portal576.'),('trenchway',[580,675],'Trenchway600;menus630-660 thenbridge/intro.'),('oryx',[675,1046],'VO18strongsupport678-682,8192specificsupport675-713;firstfightuntilmist1046.'),('mist-retry',[1046,1180],'Firstmist1046,guideapproxquarterhealthalternative;death1160,respawn1166 andfirstfightagain1172.'),('ending',[1280,1586],'Secondmist1280+,source65536exclusive1399-1435,death~1444,localperformance1455-1497,title1500,Erisfilm1518+,recordingendsduringfilm.') ]}
+events=[dict(id=vid+'/'+name,recording_id=vid,interval_seconds=iv,kind='video_event_review',observation=obs,limits=['Sampled actual frames/audio support; no native activation timestamp.'])for vid,rows in intervals.items()for name,iv,obs in rows]
+save('reviews.json',dict(format_version=1,recordings=recordings,decisions=reviews,events=events))
+save('trusted-coverage.json',[f'a8d24bcb:5:{i}'for i in range(47)])
+save('recording-provenance.json',dict(recordings=[dict(id=vid,metadata_sha256=sha(media/(vid+'.original-metadata.json'))if(media/(vid+'.original-metadata.json')).exists()else sha(media/(vid+'.metadata.json')),video_sha256=sha(media/(vid+'.final.mp4')),pcm_sha256=sha(media/(vid+'.query.wav')),qualification=qual[vid])for vid in qual],source_clocks='MP4/query PCM seconds; no event clock registration to synthetic runtime.'))
+# Small independently extracted raw config fixture for the actual F11 constructor.
+config=json.load(open(r/'f11-config.json'));path=next((r/'source-tags').glob(config['config_tag']+'_*.bin'));data=path.read_bytes();assert sha(path)==config['config_sha256'];save('regicide-av-source.json',dict(format_version=1,config=config,raw_config_hex=data.hex(),bank_sha256=json.load(open(r/'f11-bank-verified.json'))['bank_sha256'],limits=['Raw config proves complete arity/choices/descriptor, not retail triggers.']))
+print('families',dict(sorted(families.items())),'population',len(pop),'volumes',sum(len(x['volumes'])for x in volumes),'supported',sum(x['status']=='supported'for x in reviews),'reviewed',len(reviews))

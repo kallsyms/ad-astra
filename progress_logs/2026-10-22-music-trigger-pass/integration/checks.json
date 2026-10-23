@@ -1,0 +1,62 @@
+{
+  "started_utc": "2026-10-22T17:15:24.622441+00:00",
+  "source_files": 3384,
+  "checks": [
+    {
+      "name": "build",
+      "command": [
+        "go",
+        "build",
+        "./..."
+      ],
+      "exit_code": 0,
+      "duration_seconds": 4.0,
+      "log": "build.log"
+    },
+    {
+      "name": "go-tests",
+      "command": [
+        "go",
+        "test",
+        "./..."
+      ],
+      "exit_code": 0,
+      "duration_seconds": 180.306,
+      "log": "go-tests.log"
+    },
+    {
+      "name": "staticcheck",
+      "command": [
+        "go",
+        "run",
+        "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+        "./..."
+      ],
+      "exit_code": 0,
+      "duration_seconds": 36.128,
+      "log": "staticcheck.log"
+    },
+    {
+      "name": "python-tools",
+      "command": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tools/tests"
+      ],
+      "exit_code": 0,
+      "duration_seconds": 3.461,
+      "log": "python-tools.log"
+    }
+  ],
+  "source_changed_during_checks": [],
+  "finished_utc": "2026-10-22T17:19:08.960395+00:00",
+  "go_version": "go version go1.26.3 linux/amd64",
+  "python_version": "3.12.3",
+  "python_dependencies": {
+    "numpy": "1.26.4",
+    "Pillow": "10.2.0"
+  }
+}

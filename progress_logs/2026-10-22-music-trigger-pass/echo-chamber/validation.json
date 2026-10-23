@@ -1,0 +1,120 @@
+{
+  "format_version": 1,
+  "scope": "Music-only Echo Chamber reconstruction; actual registered VM/adapter/selected writer with synthetic admitted events.",
+  "focused_command": "go test ./v2/internal/bap ./v2/internal/game -run \"TestEcho|TestMusic|TestOrdinaryStrikePresentationSourceAndColdRegistration\" -count=1 -json",
+  "focused_result": {
+    "top_level_tests": 67,
+    "tests_and_subcases": 137,
+    "failed": [],
+    "package_results": [
+      {
+        "package": "github.com/kallsyms/ad-astra/v2/internal/game",
+        "action": "pass"
+      },
+      {
+        "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+        "action": "pass"
+      }
+    ]
+  },
+  "final_test_artifacts": [
+    "qualified-scene-tests.jsonl.gz",
+    "qualified-runtime-tests.jsonl.gz",
+    "test-summary.json"
+  ],
+  "same_route_control": {
+    "artifact": "before-control-tests.jsonl.gz",
+    "changed_input": "Only intake baseline echo_chamber.js temporarily replaced current script in owned scratch; restored in finally.",
+    "expected_positive_failures": [
+      "north low music2",
+      "boss music4",
+      "fresh intro1"
+    ],
+    "unchanged_gameplay_and_results": "Existing gameplay test and export-only full route pass without music assertions.",
+    "after_vectors": [
+      [
+        1
+      ],
+      [
+        2
+      ],
+      [
+        4
+      ],
+      [
+        32
+      ]
+    ],
+    "before_vectors": [],
+    "vo_controller_keys_identical": true
+  },
+  "normal_runtime_reexport": {
+    "artifact": "qualified-runtime-tests.jsonl.gz",
+    "byte_identical_decoded_runtime_payload": true,
+    "runtime_after_sha256": "5098cb1028cc7a0cb14d7e8930ade074f04562f6e9d3a28b9521e65d12a4904c"
+  },
+  "behavioral_controls": [
+    "Forced selected publication and full authority vector, including negative assertions.",
+    "Withheld and stale required harpy/charge evidence; duplicate delivery; qualified death witness.",
+    "Owned departure/reentry and stale foreign events; interrupted wipe, cancellation, ordinary respawn, retry.",
+    "Persisted VM reopen/observer restart; actual different primary core at north/boss phases.",
+    "Current finite ending survives duplicate terminal/Results, then owned departure closes; foreign or missing scene is not a stop.",
+    "Fresh intro is not invented for legacy ready snapshots or replayed after accepted wipe."
+  ],
+  "legacy_completed_audit": {
+    "conclusion": "No current event producer can invent a fresh32 for a pre-existing completed snapshot.",
+    "call_sites": [
+      "activity.ready returns when ready.",
+      "observation.restarted skips completed.",
+      "completed scene.ready emits music only after musicDeparted=true, so it selects zero.",
+      "countdown/Results emit no music; old pending objective/encounter projections do not call music."
+    ],
+    "dedicated_legacy_completed_replacement_test": false,
+    "limit": "Reachability audit, not a dedicated historical completed replacement runtime test. Current earned pending terminal intent remains valid."
+  },
+  "music_feedback": {
+    "before": {
+      "not_scored_identity_unresolved": 41,
+      "unknown_runtime_controller_semantics": 1
+    },
+    "after": {
+      "not_scored_identity_unresolved": 41,
+      "unknown_runtime_controller_semantics": 1
+    },
+    "no_f11_selection_or_audible_score": true
+  },
+  "vo_feedback": {
+    "before": {
+      "not_scored_identity_unresolved": 224,
+      "possible_binding_emitted_unresolved_action_role": 2
+    },
+    "after": {
+      "not_scored_identity_unresolved": 224,
+      "possible_binding_emitted_unresolved_action_role": 2
+    },
+    "prior_ledger_sha256": "698f08e461a5afcc5b9e594329aca9f29e38d62ff83d5722206f02917686ae21"
+  },
+  "source_receipts": [
+    "baseline-hashes.json",
+    "source-receipt.json",
+    "tested-source-receipt.json"
+  ],
+  "static_checks": {
+    "owned_go_gofmt": "clean",
+    "git_diff_check": "clean"
+  },
+  "shared_metadata_note": [
+    {
+      "path": "v2/internal/bap/content/music_controllers.json",
+      "tested_sha256": "14b34c38fedc33c22089b0378c3e1738f919bc702d3faacf3f2e396b1c730168",
+      "current_sha256_at_closure": "d368b2c0b31099a2ff7396e9274be5fa0cb720bd16d6e99aae215137a99aade8",
+      "scope": "Shared owner updated native provenance metadata after this isolated test snapshot. Actual tested hash retained; parent coherent integration validates current shared file.",
+      "normalized_json_identical": false
+    }
+  ],
+  "limits": [
+    "Source-backed music choices and exact vector publication are tested separately from unregistered video timing/native audio acceptance.",
+    "Full integration and plain go build belong to parent coordinator.",
+    "No RPCS3, commit or push."
+  ]
+}

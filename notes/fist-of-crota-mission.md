@@ -44,7 +44,8 @@ allows passing Omnigul. The adapter uses that passage policy; Omnigul damage,
 retreat timing and a complete optional Blast clear are not claimed.
 
 The ritual is one source-owned three-category Acolyte cohort. Its current quota
-clear releases the unique Blade controller. Blade death requires the ordinary
+clear or admitted local ritual approach releases the unique Blade controller;
+qualified solo footage shows a surviving Acolyte after the Blade appears. Blade death requires the ordinary
 owned terminal and a corroborating current fixed-actor lifetime, not cohort
 exhaustion or a cleanup zero. Installed damage response `287d668b` at decreasing
 threshold0 spawns the native sword entity `80cc0557`. Sword pickup, expiration,
@@ -122,3 +123,33 @@ The supported restoration helper verifies its four player limit writes through
 an exact internal readback; a separate configuration process verifies all five
 restored inactivity words. All owned helpers were closed. The unchanged healthy normal110
 session is retained for the next mission, without a full-teardown claim.
+
+The October23 offline review is retained in
+`progress_logs/2026-10-23-mission-second-pass/fist-of-crota/README.md`.
+All15 selected F5 controllers were re-read with prerequisite count at initializer
++0x4c, relative pointer at+0x50 and mode byte at+0x54. The Refinery warning uses
+`da7309d3:58:7`; the Grottos warning and Bonzo music both use
+`da7309d3:58:9` (`tv_grotto_start`), each count1/mode2. These are authored local
+prerequisites, not proof of the precise server activation callback. Global volume
+config `80cc05f0` declares map-1 geometry; the similarly named
+`tv_trans_refinery_grotto` is index8 and is not their prerequisite.
+
+Bonzo choices2/4 and ending speech refer to `da7309d3:55:10`, whose exact
+`hive_shore` controller is component `80800859`, config `80cc034e`, explicit map15.
+That source identity does not recover its native truth predicate or justify
+changing the existing approach mask1 and boss mask3. Choice4 still has no verified
+bank path, and the required Wwise State producer remains unresolved. The15 scoped
+F5 inventory includes two null objective wrappers and six Blast/nested SFX
+controllers; their presence alone does not establish a new ordinary activation.
+
+Denser review corrects the earlier coarse Sardon terminal windows: solo IGN
+`MpdMuswhCN4` shows him present at602.5s and gone at603s; the harder three-player
+`zEhQK8G1PeE` recording shows him present at366s and gone at366.5s. Qualified
+ending VO onsets remain611.683s and374.770s, about8–9.2 seconds later. The source
+ending trigger has a one-second delay; its direct Play action has no delay
+property, and decoded speech has no comparable leading silence. The remaining
+terminal-to-sequence activation join is unresolved, including possible native
+sequencing or another owner. Current terminal-earned speech remains best effort;
+no fitted server delay was added. Living Acolytes after Sardon's death reject a
+generic add-clear gate. Passage demand timing, exact Sardon add thresholds and
+possible repeated add demand remain unproved by these recordings.

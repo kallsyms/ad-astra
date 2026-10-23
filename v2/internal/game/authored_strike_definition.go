@@ -16,6 +16,15 @@ func AuthoredStrikeScript(source string) string {
 	source = strings.TrimSuffix(strings.TrimSpace(source), ";")
 	return missionCommonScript(authoredStrikeCommonSource + `
 (function(ctx) {
+    ctx.on("strike.actor.availability", function(event) {
+        AuthoredStrikeCommon.recordActorAvailability(ctx.state,event);
+    });
+    ctx.on("strike.actor.cohort.recovery-required", function(event) {
+        AuthoredStrikeCommon.recordCohortRecovery(ctx.state,event);
+    });
+    ctx.on("player.respawned", function(event) {
+        AuthoredStrikeCommon.recoverCancelledCohorts(ctx,event || {});
+    });
     ctx.on("strike.actor.destroyed", function(event) {
         AuthoredStrikeCommon.observeDestruction(ctx.state, event);
     });
@@ -28,6 +37,6 @@ func AuthoredStrikeScript(source string) string {
 // The adapter requires current native witnesses for its declared controllers;
 // scripts cannot name arbitrary wire resources.
 func AuthoredStrikeDefinition(definition Definition) Definition {
-	definition.Commands = append([]CommandCapability{{Type: "encounter.activate", Names: []string{"strike.retire-cleared", "strike.carry.changed", "strike.carry.recover"}}}, definition.Commands...)
+	definition.Commands = append([]CommandCapability{{Type: "encounter.activate", Names: []string{"strike.retire-cleared", "strike.carry.changed", "strike.carry.recover", "strike.cohort.recover"}}}, definition.Commands...)
 	return definition
 }

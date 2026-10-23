@@ -1,0 +1,163 @@
+{
+  "format_version": 1,
+  "kind": "shadow-thief",
+  "ordinary_node": 305,
+  "validated_utc": "2026-10-22T16:18:51.851794+00:00",
+  "host": "a3950x",
+  "scratch": "/tmp/d1-music-trigger-20261022-shadow-thief/source",
+  "seed": "Read-only current integration seed, plus exact four owned files and coordinator checkpoint assertion update. Shared final integration remains coordinator-owned.",
+  "command": [
+    "go",
+    "test",
+    "./v2/internal/bap",
+    "./v2/internal/game",
+    "-run",
+    "TestShadowThief|TestOrdinaryStrike|TestMoonMarsSameScenarioAliases",
+    "-count=1",
+    "-timeout",
+    "60s",
+    "-json"
+  ],
+  "packages": [
+    {
+      "Time": "2026-10-22T16:17:36.350097065Z",
+      "Action": "pass",
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "Elapsed": 0.37
+    },
+    {
+      "Time": "2026-10-22T16:17:37.809912302Z",
+      "Action": "pass",
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Elapsed": 1.83
+    }
+  ],
+  "production_top_level_tests": 20,
+  "tests_and_subtests": 57,
+  "failures": [],
+  "new_tests": [
+    "TestShadowThiefMusicEarnedStagesRetainAgeAndReplacement",
+    "TestShadowThiefMusicDepartureAndCheckpointLifecycle",
+    "TestShadowThiefMusicIntroDoesNotReplayOnReturn",
+    "TestShadowThiefMusicTerminalUsesSecondaryWithoutChangingCompletion"
+  ],
+  "tested_source_sha256": {
+    "v2/internal/game/scripts/shadow_thief.js": "4a1d4d1f32946bb20f21447898c429345337400a0b38379426163a9874a56d93",
+    "v2/internal/game/shadow_thief_definition.go": "495a5fbfafb9917028dc1b27b9824570f19765d7e1e99a202b3daff683e4e400",
+    "v2/internal/bap/shadow_thief.go": "043170733b08a6d4a0794c777390d3dbb27f8bb0220ffdd6adab162d0f8be06b",
+    "v2/internal/bap/shadow_thief_music_presentation_test.go": "6a91bd94c7f083896fd7fd395ceec2bc851ba8043f938d230a6644d840193471",
+    "v2/internal/bap/mission_checkpoint_target_test.go": "d7a056a9ead3561e59e3f1e4c56972114151bebbe90e4bb77fb5f65a1a0b0425",
+    "v2/internal/bap/shadow_thief_audio_presentation_test.go": "5ae22e248057b7bce07b4df265a8598e9c23995b650b01371c4322cca8ec48fe"
+  },
+  "ownership": {
+    "music_only": [
+      "v2/internal/game/scripts/shadow_thief.js",
+      "v2/internal/game/shadow_thief_definition.go",
+      "v2/internal/bap/shadow_thief.go",
+      "v2/internal/bap/shadow_thief_music_presentation_test.go"
+    ],
+    "coordinator_updated": "v2/internal/bap/mission_checkpoint_target_test.go",
+    "existing_runtime_driver": "v2/internal/bap/shadow_thief_audio_presentation_test.go"
+  },
+  "runtime": {
+    "before_steps": 29,
+    "after_steps": 29,
+    "before_f5": 5,
+    "after_f5": 12,
+    "checks": [
+      {
+        "id": "registered-ordinary-completion",
+        "passed": true
+      },
+      {
+        "basis": "Installed controller on the declared traversal, not an audible playback assertion.",
+        "id": "declared-cue/4",
+        "passed": true
+      },
+      {
+        "basis": "Installed controller on the declared traversal, not an audible playback assertion.",
+        "id": "declared-cue/7",
+        "passed": true
+      },
+      {
+        "basis": "Installed controller on the declared traversal, not an audible playback assertion.",
+        "id": "declared-cue/8",
+        "passed": true
+      },
+      {
+        "basis": "Installed controller on the declared traversal, not an audible playback assertion.",
+        "id": "declared-cue/9",
+        "passed": true
+      },
+      {
+        "basis": "Installed controller on the declared traversal, not an audible playback assertion.",
+        "id": "declared-cue/14",
+        "passed": true
+      }
+    ],
+    "clock": "synthetic, unregistered to recording; no timing credit"
+  },
+  "feedback": {
+    "before": {
+      "not_scored_identity_unresolved": 146,
+      "unknown_audio_action_role": 10,
+      "possible_binding_emitted_unresolved_action_role": 4
+    },
+    "after": {
+      "not_scored_identity_unresolved": 146,
+      "possible_binding_emitted_unresolved_action_role": 14
+    }
+  },
+  "old_script_control": {
+    "source_sha256": "f10bc544e00c91187b72941c2854974246950ea4ccdc3f68604e88d2115cac23",
+    "tests": 2,
+    "expected_result": "both fail specifically for missing intro and Warrens music; old VO path retained"
+  },
+  "checks": {
+    "gofmt": "pass",
+    "git_diff_check_owned": "pass",
+    "retained_age": "3\u21925\u219240\u21921032, refresh and actual new-primary constructor preserve activation age",
+    "checkpoint": "cancellation retains music; committed retry publishes separate stop/start headers and new activation age",
+    "terminal": "wrong-generation getter withheld; qualified final terminal stops then normal ordinary completion awards2items; duplicate silent"
+  },
+  "fixture_warnings": {
+    "count": 5,
+    "meaning": "Five expected synthetic-main Session persistence warnings: absent login-session DB rows. Terminal test completes normal reward projection; warnings retained, not suppressed.",
+    "by_test": {
+      "TestShadowThiefMusicTerminalUsesSecondaryWithoutChangingCompletion": 5
+    }
+  },
+  "first_focused_attempt": {
+    "artifact": "focused-first.jsonl.gz",
+    "only_failure": "Coordinator checkpoint assertion previously allowed only lift/objective; root now expects exact music-stop/lift/objective/music-start sequence. Production gameplay unchanged."
+  },
+  "limits": [
+    "One available2016 PS3-labelled recording; exact build/mode unverified.",
+    "Practical event anchors inferred; native callbacks and global Wwise State producer unresolved.",
+    "Bit64/512/2048 and earlier shared heavy passage remain explicit alternative selection paths.",
+    "No native playback or timeline score; compatible_emissions remains empty.",
+    "Supported VM/primary replacement preserves existing authority in the same activity; cold restart/fresh-manager reconstruction is not claimed."
+  ],
+  "artifacts_sha256": {
+    "README.md": "54505042b2550035fd15930ed17b27f71eb2ca892972c0324427f2c63b508b8d",
+    "audio-ledger-reviewed.json.gz": "911886a21adf08ef607791270ff73eda1ea273f69d7527277ce195b601cd5d85",
+    "bank-event-paths.json": "99892ff602e2461a992c521ac0f95d1185bd15816fc85834ebd1f1699e0385c6",
+    "bank-fields.xml.gz": "6b2c922827799a7f114a26aa8bdddf4a99c69e352a79aae68647d7f8a36841f3",
+    "bank-semantics.json": "c33da81036874b3301c835c10aa5a9a3a7df632a263fb8193b01f491550cfa1d",
+    "coverage.json": "4a3c1c0f997154caca8a5eb6cab398be7eed8d9c163f91da3858458eef0f7398",
+    "feedback-after.json.gz": "e286c24eca95f0a80c729ac9aae14c44c6351207e0fde12561f0b25e5d494bc9",
+    "feedback-before-reviewed.json.gz": "46f25c4a46235871c32f77ed81380143e6508152876334f06985a537e75b382d",
+    "focused-checks.jsonl.gz": "2bc465febbfd0e967ed476c6dc5ebf37e7b5dd04145b826677bf4b4ee563c2f0",
+    "focused-first.jsonl.gz": "67afee1164540dde6ee777139b23f79f504d94f43659152ad1f15e825bd2f1ac",
+    "hypotheses.json": "5214b8e29a557060007b119f356474956854c1785ba4dc01be6232aaf0fe88cf",
+    "main-bank-fields.xml.gz": "edf0e21f9d6f2bdba15529ad4497a8f694494cb8a29d2ec7bda3fdfc4643061f",
+    "music-context.json": "e6ea91c7983126d9da2952f046c91fba6b50839c24c2b943e71252d2856fea3e",
+    "music-dense-context.json": "04d65f23fb04b041842f419379efb3a36918e82dfed7975b65ebabe45c6bd0ee",
+    "native-argument-semantics.json": "5b4bbc114eb3aec63f1f1c002dd8313425e9e64d2c5646fde649412118da49b7",
+    "old-script-control.log": "9318690acc79ad4b0eff108407b50dda8694a4d319ba197b55379cc4f11a5556",
+    "old-script.js.txt": "f10bc544e00c91187b72941c2854974246950ea4ccdc3f68604e88d2115cac23",
+    "reviews.json": "8f16d22130f718cbe890af233d55f4915fa1d5d4ad32b0ca677c65660b582dde",
+    "runtime-after.json": "ef784564b6db4134b2d010897677b30b9ee06af5505c0c1d2da17cabf9bdaf69",
+    "runtime-before.json": "629e18615f563390475a844164e875e9e71d6e3c0455cbc643309f1a00a39d2e"
+  }
+}

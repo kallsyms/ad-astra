@@ -1,0 +1,76 @@
+{
+  "format_version": 1,
+  "code_change": false,
+  "frozen_intake_passes": [
+    "TestHangarStakesFailedRetirementWriteRetainsWholeReceipt",
+    "TestHangarStakesNormalAdmissionAndOwnedRetirement",
+    "TestMissionCinematicReadmissionThroughRepeatedC03",
+    "TestMissionCinematicReadmissionThroughRepeatedC03/single-film",
+    "TestMissionCinematicReadmissionThroughRepeatedC03/two-film-successor"
+  ],
+  "intake_cases_pass_final": true,
+  "readmission_cases_pass_prior": [
+    "TestMissionCinematicReadmissionThroughRepeatedC03",
+    "TestMissionCinematicReadmissionThroughRepeatedC03/single-film",
+    "TestMissionCinematicReadmissionThroughRepeatedC03/two-film-successor"
+  ],
+  "fresh_F12_acknowledgement_witnesses_equal_intake_final_prior": [
+    {
+      "test": "TestMissionCinematicReadmissionThroughRepeatedC03/single-film",
+      "output": " Started acknowledgement for replacement 1"
+    },
+    {
+      "test": "TestMissionCinematicReadmissionThroughRepeatedC03/single-film",
+      "output": " Started acknowledgement for replacement 2"
+    },
+    {
+      "test": "TestMissionCinematicReadmissionThroughRepeatedC03/two-film-successor",
+      "output": " Started acknowledgement for replacement 1"
+    },
+    {
+      "test": "TestMissionCinematicReadmissionThroughRepeatedC03/two-film-successor",
+      "output": " Started acknowledgement for replacement 2"
+    }
+  ],
+  "final_top_level_tests": 21,
+  "final_cases": 30,
+  "prior_four_owned_file_pins": [
+    {
+      "path": "v2/internal/bap/story_generation.go",
+      "prior_sha256": "771b58c852139f44ddc1f9ac02297c1004823445e8083409d5501a1724d3d590",
+      "current_sha256": "2decb8258bc311424cefb428c64b3aeb948fecb0b6e3bc686f5cf88b206925b8",
+      "equal": false
+    },
+    {
+      "path": "v2/internal/bap/selected_account_core.go",
+      "prior_sha256": "3992dec324b2a5698688eee8555d48f4c7302b6806c8be0640d6f0d8a05e178b",
+      "current_sha256": "3992dec324b2a5698688eee8555d48f4c7302b6806c8be0640d6f0d8a05e178b",
+      "equal": true
+    },
+    {
+      "path": "v2/internal/bap/mission_cinematic_readmission_test.go",
+      "prior_sha256": "8e055e4229227d8bc8906f47042f1dd5aaa786d65410e91bd82294b6033b1318",
+      "current_sha256": "8e055e4229227d8bc8906f47042f1dd5aaa786d65410e91bd82294b6033b1318",
+      "equal": true
+    },
+    {
+      "path": "v2/internal/bap/hangar_stakes.go",
+      "prior_sha256": "af960e2fe1f95b89f4f5d94677618eaf303680be1c379142e3b275b52c8d69b3",
+      "current_sha256": "af960e2fe1f95b89f4f5d94677618eaf303680be1c379142e3b275b52c8d69b3",
+      "equal": true
+    }
+  ],
+  "pins": {
+    "progress_logs/2026-10-23-mission-second-pass/hangar-stakes/frozen-intake.log": "742485d8e509646502e54f4c2029b0a258f93ed7149a3d8b923537c3d3a19501",
+    "progress_logs/2026-10-23-mission-second-pass/hangar-stakes/focused-final.log": "66fe194fff5c41bcc6bcfde87a6c7148b69a9b008a66f67d2abc413325abd1be",
+    "progress_logs/2026-10-22-story-av-pass/hangar-stakes/readmission-v5-tests.jsonl.gz": "44a1a1bc5a038c312910b2a174cb88c6d859bf66e207add7f79ca06d9cf61571",
+    "progress_logs/2026-10-22-story-av-pass/hangar-stakes/remove-admission-occurrence.jsonl.gz": "2541c643cfc39a45973cfbe79efa3e2f9ebeed56db46a61e41c2b307e2d3ee07",
+    "progress_logs/2026-10-22-story-av-pass/hangar-stakes/remove-cinematic-readmission-prepass.jsonl.gz": "f86c499cb76eaf149eccdfbf584780a4ff96e1ba42ebbfe3231befc0a2ab20e0"
+  },
+  "limits": [
+    "Exact witness strings and pass/invariant outcomes are compared; this is not a new complete raw writer-output export or byte-identical packet oracle.",
+    "Immutable seed contains subsequent shared story_generation changes; it is not byte-identical to that older Hangar repair leaf. The other three prior owned leaves still match.",
+    "Current existing checks exercise actual leased C03/selected handlers/successful writers, including failed-write/frozen retry, foreign/Ready-only and post-retirement controls.",
+    "Prior two damaging removal controls remain historical, not newly rerun mutations for this zero-delta pass. No new audible/playhead claim."
+  ]
+}

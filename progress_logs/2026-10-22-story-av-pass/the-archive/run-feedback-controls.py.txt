@@ -1,0 +1,83 @@
+"""Owned scratch only: fixed runtime input, independent audio ledger unchanged."""
+import hashlib
+import json
+import os
+import pathlib
+import subprocess
+
+base = pathlib.Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/the-archive')
+source = pathlib.Path('/tmp/d1-story-av-20261022/the-archive/source')
+paths = [pathlib.Path(path) for path in [
+    'v2/internal/game/scripts/the_archive.js',
+    'v2/internal/game/the_archive_definition.go',
+    'v2/internal/bap/the_archive.go',
+    'v2/internal/bap/the_archive_population.go',
+]]
+candidate = {path: (source / path).read_bytes() for path in paths}
+environment = dict(os.environ, GOMAXPROCS='4', GOCACHE='/home/nickgregory/.cache/go-build',
+                   GOTMPDIR='/tmp/d1-story-av-20261022/the-archive/go-tmp')
+receipts = []
+
+def restore():
+    for path, body in candidate.items():
+        (source / path).write_bytes(body)
+
+def run(name, pattern, expect_success=True):
+    result = subprocess.run(['go', 'test', './v2/internal/bap', '-run', pattern,
+                             '-count=1', '-json'], cwd=source, env=environment,
+                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    (base / (name + '.tests.jsonl')).write_bytes(result.stdout)
+    rows = [json.loads(line) for line in result.stdout.decode().splitlines()
+            if line.startswith('{')]
+    output = ''.join(row.get('Output', '') for row in rows)
+    record = dict(name=name, exit_code=result.returncode, pattern=pattern,
+                  expected_success=expect_success,
+                  source_sha256={str(path): hashlib.sha256((source / path).read_bytes()).hexdigest()
+                                 for path in paths})
+    for line in output.splitlines():
+        if 'D1_AUDIO_RUNTIME_JSON=' in line:
+            data = json.loads(line.split('D1_AUDIO_RUNTIME_JSON=', 1)[1])
+            (base / (name + '.json')).write_text(json.dumps(data, indent=2))
+            record['runtime_sha256'] = hashlib.sha256((base / (name + '.json')).read_bytes()).hexdigest()
+            record['emissions'] = len(data['presentation_emissions'])
+    record['failures'] = [line.strip() for line in output.splitlines()
+                          if 'the_archive_av_test.go:' in line and 'D1_AUDIO_RUNTIME_JSON=' not in line]
+    receipts.append(record)
+    assert (result.returncode == 0) == expect_success, (name, record['failures'], output[-5000:])
+    print(json.dumps({key: value for key, value in record.items() if key != 'source_sha256'}), flush=True)
+
+def mutate(path, old, new):
+    target = source / path
+    body = target.read_text()
+    assert body.count(old) == 1, (path, old, body.count(old))
+    target.write_text(body.replace(old, new))
+
+try:
+    for path in paths:
+        (source / path).write_bytes((base / 'intake-source' / path.name).read_bytes())
+    run('intake-qualified', '^TestTheArchiveAVRuntimeDriver$')
+    restore()
+    run('after', '^TestTheArchiveAVRuntimeDriver$')
+    mutate(paths[0], 'AuthoredStrikeCommon.presentation(ctx, "seq_vn05_010_s010");',
+           '// Control: omit the supported playable-arrival voice.')
+    run('control-missing-arrival', '^TestTheArchiveAVRuntimeDriver$')
+    restore()
+    mutate(paths[0], 'ctx.state.defenseWave === 4 ? "final" : "defense"',
+           'ctx.state.defenseWave >= 3 ? "final" : "defense"')
+    run('control-early-final-music', '^TestTheArchiveAVRuntimeDriver$')
+    restore()
+    mutate(paths[3], 'commands = append(commands, theArchivePlayerTokens(interaction))',
+           'commands = append(commands, theArchivePlayerTokens(interaction))\n'
+           '\tif id == "repair-1" || id == "repair-2" { return commands, nil }')
+    run('control-late-repair-attackers', '^TestTheArchiveAVRuntimeDriver$')
+    run('control-late-repair-writer', '^TestTheArchiveAVRepairAdmission', False)
+    restore()
+    mutate(paths[3], 'retain := !restart && (resume || carriedInterruption)',
+           'retain := !restart && (resume || carriedInterruption && false)')
+    run('control-restarted-survivor-writer', '^TestTheArchiveAVRepairAdmission', False)
+finally:
+    restore()
+    hashes = {str(path): hashlib.sha256((source / path).read_bytes()).hexdigest() for path in paths}
+    assert hashes == {str(path): hashlib.sha256(body).hexdigest() for path, body in candidate.items()}
+    (base / 'feedback-control-runs.json').write_text(json.dumps(dict(runs=receipts,
+        candidate_restored=True, restored_sha256=hashes), indent=2))

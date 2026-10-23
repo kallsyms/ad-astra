@@ -47,7 +47,7 @@ func earthMoonRespawnRestriction(kind string) *missionRespawnRestrictionPolicy {
 				return 88, true
 			}
 		case "sword-crota":
-			if view.SceneIndex == 96 && (phase == "clear-gatehouse" || phase == "claim-sword" || phase == "princes") {
+			if view.SceneIndex == 96 && (phase == "clear-gatehouse" || phase == "claim-sword" || phase == "practice" || phase == "princes") {
 				return 96, true
 			}
 		case "chamber-night":

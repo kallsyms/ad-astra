@@ -21,9 +21,10 @@
         if (!ctx.state.crystalCollected) return 0;
         return !doorComplete(1) ? 1 : !doorComplete(2) ? 2 : !doorComplete(3) ? 3 : 4;
     }
-    function restore() {
+    function restore(reset) {
         if (!ctx.state.ready || ctx.state.completed) return;
         var state = ctx.state;
+        if (!Number.isInteger(state.firstDoorScanRevision) || state.firstDoorScanRevision <= 0) state.firstDoorScanRevision = 1;
         var objective = "travel";
         if (state.scene === "chamber") {
             state.phase = state.crystalCollected ? "escape-chamber" : state.baxxWeakened ? "crystal" :
@@ -44,13 +45,14 @@
             state.phase = "travel";
             objective = state.crystalCollected ? "escape" : "travel";
         }
-        state.populationReset = state.populationScene !== state.scene || state.populationPhase !== state.phase ||
-            state.populationObserver !== state.observationEpoch;
+        state.populationRetry = reset === true;
+        state.populationReset = reset === true || state.populationScene !== state.scene || state.populationPhase !== state.phase;
         state.populationScene = state.scene;
         state.populationPhase = state.phase;
         state.populationObserver = state.observationEpoch;
         ctx.emit("encounter.activate", {id:"restore"});
         ctx.emit("objective.activate", {id:objective});
+        restoreAV();
     }
     function weaken(event, killed, destroyed) {
         if (!common.accept(ctx.state, event) || event.name !== "baxx" ||
@@ -65,10 +67,85 @@
         // neither cleanup zero nor a prior-life report may release the crystal.
         if ((health !== null && health > 0 && health <= 3) || common.actorDead(ctx.state, "baxx")) {
             ctx.state.baxxWeakened = true;
+            common.presentation(ctx, "baxx-weakened");
             restore();
         }
     }
 
+
+    function music(stage) {
+        ctx.state.musicStage = stage;
+        ctx.emit("encounter.activate", {id:"music/" + stage});
+    }
+    function wave(id) {
+        var waves = ctx.state.populationWaves || (ctx.state.populationWaves = {});
+        if (waves[id]) return;
+        waves[id] = true;
+        ctx.emit("encounter.activate", {id:"wave/" + id});
+    }
+    function restoreAV() {
+        var state = ctx.state;
+        // These allow authored predicates to select, rather than asserting a
+        // server volume event or forcing Wwise State. Keep the arena choice
+        // through the unqualified escape branches until another earned stage.
+        if (state.completed) return;
+        if (state.scene === "grave" && !state.crystalCollected) music("grave");
+        else if (state.scene === "chamber") music("arena");
+        else if (state.scene === "temple" && state.crystalCollected && activeDoor() >= 3)
+            music(activeDoor() === 4 ? "surface" : "third-door");
+        else if (state.scene === "grave" && state.crystalCollected) music("arena");
+        else music("stopped");
+        ctx.emit("encounter.activate", {id:"wave-restore"});
+    }
+    function avTrigger(event) {
+        var state = ctx.state;
+        if (!state.crystalCollected && state.scene === "grave" && state.phase === "travel") {
+            if (event.name === "ambient_first_ambush_trigger") { wave("grave-middle"); return true; }
+            if (event.name === "ambient_second_ambush_trigger") { wave("grave-rear"); return true; }
+        }
+        if (state.scene === "temple" && state.phase === "exit" && activeDoor() === 4 &&
+            event.name === "ambush_e_trigger") {
+            common.presentation(ctx, "surface-warning");
+            return true;
+        }
+        return false;
+    }
+    var inbound = {
+        circle:["ambient_squads[0]", "ambient_squads[1]", "ambient_squads[2]"],
+        grave:["ambient_hunter_squads[0]", "ambient_hunter_squads[1]", "ambient_skirmisher_squads[0]",
+            "ambient_skirmisher_squads[1]", "ambient_skirmisher_squads[2]"],
+        chamber:["ambient_squads[0]", "ambient_squads[1]", "ambient_squads[2]", "ambient_squads[3]",
+            "ambient_squads[4]", "ambient_squads[5]"]
+    };
+    function observeInbound(event) {
+        var state = ctx.state, names = inbound[state.scene] || [];
+        if (state.crystalCollected || names.indexOf(event.name.replace(/^inbound:[0-9a-f]+:/, "")) < 0) return false;
+        if (!common.accept(state, event) || !common.observeSquad(ctx, event)) return true;
+        if (!state.squads[event.name].cleared) return true;
+        state.clearedOptional[event.name] = true;
+        if (state.scene === "circle") common.presentation(ctx, "crystal-mission");
+        if (state.scene === "chamber" && state.phase === "boss-approach") {
+            if (event.name === "inbound:72133705:ambient_squads[1]") {
+                wave("chamber-bridge");
+                common.presentation(ctx, "feeding-thrall");
+            } else if (event.name === "inbound:72133705:ambient_squads[3]") wave("chamber-rear");
+        }
+        return true;
+    }
+    ctx.on("strike.ghost-link", function(event) {
+        var state = ctx.state;
+        if (!common.accept(state, event) || state.scene !== "grave" || state.phase !== "door-1" ||
+            !state.crystalCollected || state.firstDoorScanned || event.name !== "first-door-scan" ||
+            !Number.isInteger(event.sequence) || event.sequence <= (state.firstDoorScanSequence || 0) ||
+            event.authorityRevision !== state.firstDoorScanRevision || event.restartRevision !== event.authorityRevision ||
+            !Number.isInteger(event.authorityRevision) || event.authorityRevision <= 0 ||
+            typeof event.scanning !== "boolean" || !Number.isFinite(event.normalizedProgress) || event.normalizedProgress < 0) return;
+        state.firstDoorScanSequence = event.sequence;
+        if (event.scanning || event.normalizedProgress < 1) return;
+        state.firstDoorScanned = true;
+        common.presentation(ctx, "toland-journal");
+        ctx.emit("encounter.activate", {id:"first-door-scan"});
+    });
     ctx.on("activity.created", function() {
         common.initialize(ctx.state);
         ctx.state.ready = false;
@@ -80,6 +157,13 @@
         ctx.state.clearedOptional = {};
         ctx.state.doorApproached = {};
         ctx.state.door = 0;
+        ctx.state.populationWaves = {};
+        ctx.state.firstDoorScanRevision = 1;
+        ctx.state.firstDoorScanned = false;
+        ctx.state.firstDoorScanSequence = 0;
+        ctx.state.musicStage = "stopped";
+        ctx.state.avIntroduced = false;
+        ctx.state.avArrivalPending = true;
     });
     ctx.on("activity.ready", function() {
         if (ctx.state.ready || ctx.state.completed) return;
@@ -90,14 +174,26 @@
         if (!ctx.state.ready || ctx.state.completed || event.epoch !== ctx.state.sceneEpoch ||
             event.observationEpoch !== ctx.state.observationEpoch ||
             event.id === ctx.state.scene && !ctx.state.needsRestore) return;
+        var fresh = !ctx.state.needsRestore;
         if (ctx.state.needsRestore && event.id === ctx.state.sceneToRestore) ctx.state.scene = event.id;
         else common.enterScene(ctx.state, event.id);
         ctx.state.needsRestore = false;
         ctx.state.sceneToRestore = "";
         restore();
+        var firstAdmission = fresh && ctx.state.avArrivalPending === true;
+        if (fresh) ctx.state.avArrivalPending = false;
+        if (fresh && ctx.state.scene === "circle" && !ctx.state.crystalCollected) {
+            if (firstAdmission && ctx.state.avIntroduced === false) {
+                ctx.state.avIntroduced = true;
+                common.presentation(ctx, "journal-arrival");
+            }
+            wave("circle");
+        } else if (fresh && !ctx.state.crystalCollected && ctx.state.scene === "grave") wave("grave-front");
+        else if (fresh && !ctx.state.crystalCollected && ctx.state.scene === "chamber") wave("chamber-front");
     });
     ctx.on("strike.trigger", function(event) {
         if (!common.accept(ctx.state, event)) return;
+        if (avTrigger(event)) return;
         if (ctx.state.scene === "chamber" && ctx.state.phase === "boss-approach" && event.name === "boss-approach") {
             ctx.state.bossApproached = true;
             restore();
@@ -112,6 +208,7 @@
         } else if (ctx.state.scene === "temple" && ctx.state.phase === "exit" &&
                    door === 4 && event.name === "exterior") {
             ctx.state.completed = true;
+            music("stopped");
             common.presentation(ctx, "exit");
             ctx.state.phase = "mission_complete";
             ctx.emit("encounter.activate", {id:"finished"});
@@ -123,6 +220,7 @@
     ctx.on("strike.actor.killed", function(event) { weaken(event, true, false); });
     ctx.on("strike.actor.destroyed", function(event) { weaken(event, false, true); });
     ctx.on("strike.squad", function(event) {
+        if (observeInbound(event)) return;
         if (optionalPhases[event.name] !== ctx.state.phase ||
             !common.accept(ctx.state, event) || !common.observeSquad(ctx, event)) return;
         if (ctx.state.squads[event.name].cleared === true) {
@@ -167,6 +265,8 @@
     });
     ctx.on("strike.observation.restarted", function() {
         common.restartObservations(ctx.state);
+        ctx.state.firstDoorScanSequence = 0;
+        ctx.state.avArrivalPending = false;
         ctx.state.needsRestore = true;
         ctx.state.sceneToRestore = ctx.state.scene;
         ctx.state.scene = "";
@@ -182,7 +282,10 @@
             event.epoch !== ctx.state.sceneEpoch + 1) return;
         if (!MissionCommon.beginCheckpointRetry(ctx.state, event)) return;
         common.retry(ctx.state);
-        restore();
+        ctx.state.firstDoorScanRevision = (ctx.state.firstDoorScanRevision || 1) + 1;
+        ctx.state.firstDoorScanSequence = 0;
+        music("stopped");
+        restore(true);
     });
     ctx.on("player.respawned", function(event) {
         if (!ctx.state.interrupted || ctx.state.completed || event.scene !== MissionCommon.checkpointScene(ctx.state) ||
@@ -193,7 +296,10 @@
         // populations, scanner challenges and earned attempt state intact.
         if (event.checkpointCancelled === true) return;
         common.restartObservations(ctx.state);
-        restore();
+        ctx.state.firstDoorScanRevision = (ctx.state.firstDoorScanRevision || 1) + 1;
+        ctx.state.firstDoorScanSequence = 0;
+        music("stopped");
+        restore(true);
     });
     ctx.on("mission.countdown.elapsed", function() {
         if (!ctx.state.completed || ctx.state.phase === "postgame") return;

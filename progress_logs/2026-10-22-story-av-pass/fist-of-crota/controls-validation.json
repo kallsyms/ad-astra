@@ -1,0 +1,86 @@
+{
+  "format_version": 1,
+  "source": "/tmp/d1-story-av-20261022/fist-of-crota/source",
+  "immutable_seed": "/tmp/d1-story-av-seed-20261022",
+  "build_environment": {
+    "GOMAXPROCS": "4",
+    "GOCACHE": "/home/nickgregory/.cache/go-build",
+    "GOTMPDIR": "/tmp/d1-story-av-20261022/fist-of-crota/go-tmp"
+  },
+  "runtime_contract": "Same checked-in runtime driver and assertions; synthetic clocks are not video clocks.",
+  "runs": [
+    {
+      "name": "before",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/game",
+        "./v2/internal/bap",
+        "-run",
+        "TestFistOfCrotaAVRuntimeDriver|TestFistOfCrotaRitualLocalAdmission|TestFistOfCrotaTunnelVoice",
+        "-count=1",
+        "-v"
+      ],
+      "script_sha256": "e83760048a59fe1cb64b592097b6046ec4e06158016bbc03afbbd7d3889cdf7c",
+      "exit_code": 1,
+      "log": "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/fist-of-crota/control-before.log",
+      "log_sha256": "136e5c3a7499a9ed565638e21fef319e02dbf404f6fafee0c29e64c8222ef3cc",
+      "runtime_present": true
+    },
+    {
+      "name": "removed-music",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/game",
+        "./v2/internal/bap",
+        "-run",
+        "TestFistOfCrotaAVRuntimeDriver|TestFistOfCrotaAVActualWriterRetainsAge",
+        "-count=1",
+        "-v"
+      ],
+      "script_sha256": "18df6505427455ab712b167a5c72ff8bb651e2a8ee7d6aca6278b02ea48d1d9b",
+      "exit_code": 1,
+      "log": "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/fist-of-crota/control-removed-music.log",
+      "log_sha256": "e922bab939c9c3dbe455b5bc900394c0b87126d4d4188fac61bf930dbcaa3b95",
+      "runtime_present": true
+    },
+    {
+      "name": "early-tunnel",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/game",
+        "./v2/internal/bap",
+        "-run",
+        "TestFistOfCrotaAVRuntimeDriver|TestFistOfCrotaTunnelVoice",
+        "-count=1",
+        "-v"
+      ],
+      "script_sha256": "c34e8c9f810f5f57f132bb617c5966a9b11ccfdf8b64fc16974799963c7a7611",
+      "exit_code": 1,
+      "log": "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/fist-of-crota/control-early-tunnel.log",
+      "log_sha256": "a5db784f3f5f488c97c6440f16202073d064c71cbd8efe8e700b59653b2caf45",
+      "runtime_present": true
+    },
+    {
+      "name": "final",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/game",
+        "./v2/internal/bap",
+        "-run",
+        "TestFistOfCrota",
+        "-count=1",
+        "-v"
+      ],
+      "script_sha256": "4f4563684d46d35b96eed364e7ea8c5cda8920fe63c0099552544e740be70356",
+      "exit_code": 0,
+      "log": "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/fist-of-crota/control-final.log",
+      "log_sha256": "fece80093baa18207d5aa737f36cd094806fd418b03312adb645ee6fd2793653",
+      "runtime_present": true
+    }
+  ],
+  "restored_script_sha256": "4f4563684d46d35b96eed364e7ea8c5cda8920fe63c0099552544e740be70356"
+}

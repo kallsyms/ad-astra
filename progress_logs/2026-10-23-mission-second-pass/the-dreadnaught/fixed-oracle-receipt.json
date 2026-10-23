@@ -1,0 +1,73 @@
+{
+  "evidence_id": "DN2-FIXED-ORACLE",
+  "actor_input_twins": [
+    {
+      "cancel": false,
+      "retired": false,
+      "native_body_sha256": "b02e998f62142eb3c201923c6be1914da29eca96a6691913514eaa73718f9caf",
+      "native_body_identical": true,
+      "intake_after_generation": 1,
+      "candidate_after_generation": 1
+    },
+    {
+      "cancel": false,
+      "retired": true,
+      "native_body_sha256": "da45e865f2ea5f50bca36c4833cfb3dae426659fcee7ae78271c41a010e1a8ce",
+      "native_body_identical": true,
+      "intake_after_generation": 1,
+      "candidate_after_generation": 2
+    },
+    {
+      "cancel": true,
+      "retired": false,
+      "native_body_sha256": "b02e998f62142eb3c201923c6be1914da29eca96a6691913514eaa73718f9caf",
+      "native_body_identical": true,
+      "intake_after_generation": 1,
+      "candidate_after_generation": 1
+    },
+    {
+      "cancel": true,
+      "retired": true,
+      "native_body_sha256": "da45e865f2ea5f50bca36c4833cfb3dae426659fcee7ae78271c41a010e1a8ce",
+      "native_body_identical": true,
+      "intake_after_generation": 1,
+      "candidate_after_generation": 2
+    }
+  ],
+  "new_published_life_generations": [
+    1,
+    2,
+    3
+  ],
+  "runtime_equality": {
+    "intake_equals_final": true,
+    "intake_equals_frozen_prior": true
+  },
+  "audio_counts": {
+    "not_scored_identity_unresolved": 529,
+    "compatible_controller_emitted": 27,
+    "missing_compatible_controller_output": 1
+  },
+  "pins": {
+    "progress_logs/2026-10-22-story-av-pass/the-dreadnaught/after-runtime-final.json": "da02a3e427b791b71906c2b7c609c710cf1194985a99982531ad2b6b50a44b15",
+    "progress_logs/2026-10-22-story-av-pass/the-dreadnaught/reviewed-audio-ledger.json.gz": "b5dfe7fdd5c716e8bf8566ea5b87c50876e0b955e7ae36d90d87c4f133843883",
+    "progress_logs/2026-10-22-story-av-pass/the-dreadnaught/coverage.json": "eec125c077b6c66702b98dd8adaf672cd6e14b8466b2ea7fd3567eea0e4991dc",
+    "tools/encounter_audio_evidence.py": "cc2e126026e467c734e9ad88a1173d8c3fa167d27af9647626f8e1bba9e7c323",
+    "progress_logs/2026-10-23-mission-second-pass/the-dreadnaught/intake-runtime.json": "da02a3e427b791b71906c2b7c609c710cf1194985a99982531ad2b6b50a44b15",
+    "progress_logs/2026-10-23-mission-second-pass/the-dreadnaught/focused-final-runtime.json": "da02a3e427b791b71906c2b7c609c710cf1194985a99982531ad2b6b50a44b15",
+    "progress_logs/2026-10-23-mission-second-pass/the-dreadnaught/intake-writer.json.gz": "6523f88f47ed9350ba3c76e6fe2c131d057512f658098454fa2a45528c9b268b",
+    "progress_logs/2026-10-23-mission-second-pass/the-dreadnaught/final-writer.json.gz": "a8964c83c35b0432b68906621a4ccef01dfa4b0e5c5458b36d6a8d0a3b047fee",
+    "progress_logs/2026-10-23-mission-second-pass/the-dreadnaught/new-life-writer.json.gz": "5fbd78d95c08d9e10045ea993466a36d92fa03f494c3d84a8262ace11ce3cef2"
+  },
+  "control": "Withholding only Goliath TrackActorAvailability reproduces both held unavailable-life failures and the newer-life failure; living controls pass. The original active-getter intake fails the same held-retirement twins.",
+  "limits": [
+    "Generated F2 schema inputs and earned three-core/beacon/checkpoint scaffolding are not an original Dreadnaught gameplay replay.",
+    "F11 remains outside the F5 audio evaluator grading contract.",
+    "Unchanged output scores do not establish audible timing or native playback.",
+    "Existing accepted serving harness supplies scene admission/recovery; no new RPCS3 or twice-C03 native acceptance is claimed."
+  ],
+  "emission_counts": {
+    "presentation": 27,
+    "population": 12
+  }
+}

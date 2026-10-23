@@ -1,0 +1,66 @@
+package bap
+
+import (
+	"encoding/json"
+	"testing"
+	"testing/synctest"
+
+	"github.com/kallsyms/ad-astra/v2/internal/game"
+)
+
+// Review-only candidate probe. It executes the existing earned route, real
+// Results projection and a proposed immediate companion publication. It does
+// not modify serving policy or claim audible overlap/native acceptance.
+func TestExclusionZoneResultsImmediateCompanionProbe(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		a := newExclusionZoneAVTrial(t)
+		a.toCheckpoint()
+		a.send("strike.trigger", map[string]any{"name": "checkpoint-road"})
+		a.send("strike.trigger", map[string]any{"name": "checkpoint-enter"})
+		a.send("strike.interaction", map[string]any{"name": "console"})
+		a.ship("boss")
+		a.kill("bracus")
+		a.send("strike.pickup", map[string]any{"name": "key", "trusted": true, "target": uint32(0x0cd4d5f7), "mapBubble": 3, "serial": 31})
+		a.scene("valley", 208)
+		a.send("strike.interaction", map[string]any{"name": "monitor"})
+		first := a.sequence(23, 0, nil)
+		activity := a.trial.activity
+		snapshot := activity.game.Snapshot().State
+		if snapshot["completed"] != true {
+			t.Fatal("route did not earn Results")
+		}
+		// completeMissionForSnapshot invokes this registered preparation projection
+		// synchronously, before it schedules the separate30s Results countdown.
+		activity.mu.Lock()
+		err := activity.policy.Mission.Project(a.trial.ctx, activity, game.Command{ID: "review/results", Type: "results.prepare", Objective: "exclusion_zone"}, snapshot)
+		activity.mu.Unlock()
+		if err != nil {
+			t.Fatal(err)
+		}
+		core := a.trial.sessions[1].selectedCore
+		lifetime := core.MissionAuthority[core.lifetimeSensorKey()].(ActivityLifetimeState)
+		if lifetime.Phase != ActivityLifetimeCountdown {
+			t.Fatal("actual Results projection did not prepare Countdown")
+		}
+		// The proposed mission-only wrapper would append these same-clock commands.
+		if err := activity.projectStoryCommands(a.trial.ctx, "review/hypothetical-results-companions", []storySensorCommand{
+			primarySequenceCommand(exclusionZoneNarrative, "seq_music_outro", 0),
+			primarySequenceCommand(exclusionZoneNarrative, "seq_dialog_valley_outro", 0),
+		}); err != nil {
+			t.Fatal(err)
+		}
+		next := a.sequence(24, 0, nil)
+		// Package23 has an immediate3.7s action window;24 has a3.0s trigger delay.
+		// This arithmetic compares authored windows on this synthetic native clock.
+		// It does not equate those windows with decoded waveform duration/playback.
+		overlap := first.State.StartTick + 37 - (next.State.StartTick + 30)
+		if overlap <= 0 {
+			t.Fatal("proposal control did not exercise immediate overlapping windows", first, next)
+		}
+		raw, err := json.Marshal(map[string]any{"runtime_kind": "review_only_registered_runtime_proposed_results_wrapper", "earned_phase": snapshot["phase"], "countdown_phase": lifetime.Phase, "monitor23_start_tick": first.State.StartTick, "proposed24_start_tick": next.State.StartTick, "source23_window_ticks": 37, "source24_delay_ticks": 30, "overlapping_authored_window_ticks": overlap, "clock": "synthetic runtime native ticks; not original packet/video time", "limits": []string{"Proposed companion commands are review-only, absent from production.", "Authored action windows are not proof of actual audible overlap or FIFO behavior."}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Log("EXCLUSION_RESULTS_ANCHOR_PROBE " + string(raw))
+	})
+}

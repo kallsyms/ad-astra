@@ -1,0 +1,50 @@
+{
+  "checks": [
+    {
+      "id": "duplicate_packets",
+      "passed": true,
+      "basis": "Same packet received twice should not change commands or state."
+    },
+    {
+      "id": "durable_vm_reopen",
+      "passed": true,
+      "basis": "Reopen the real mission VM after every input; retain the admitted core. This does not test transport reconnect or checkpoint reset."
+    },
+    {
+      "id": "absolute_clock_shift",
+      "passed": true,
+      "basis": "Declared encounter should not depend on a particular Unix epoch. State timestamps are not silently normalized."
+    },
+    {
+      "id": "no_feedback",
+      "passed": true,
+      "unexpected_requests": [],
+      "basis": "Cutoff demand is grounded in retail; no new objective or later demand without further inputs in this zero-duration probe."
+    },
+    {
+      "id": "withheld_prerequisite",
+      "passed": false,
+      "violations": [
+        "sq_miniboss",
+        "sq_miniboss_backup",
+        "sq_miniboss_backup2"
+      ],
+      "forbidden": [
+        "sq_miniboss",
+        "sq_miniboss_backup",
+        "sq_miniboss_backup2"
+      ],
+      "basis": "Declared candidate hypothesis only: withheld prerequisite must block these requests. This is not an independently proven retail predicate."
+    }
+  ],
+  "all_declared_checks_pass": false,
+  "scope": "Behavioral controls, not additional retail recordings or full gameplay validation.",
+  "result_sha256": {
+    "baseline": "174abe703496f2481380c7c8b8db59c8392e34046e8647b5932c883705d2f127",
+    "duplicate": "2547ef977600fe452bc33d819876a0a41c77025ece8d8722278b4ba35c43a941",
+    "clock-shift": "f22396f2989e3dc9423d98826bf493823bb2c72d131a72a93805e62b52fee5e6",
+    "no-feedback": "df6c77044c221e3f3e2da52cde26ab138689a30237977acb97e88c290291a09f",
+    "withheld": "40a6761ee9a18aa038492fb415c5c2627392afb456c55a5aa8655b7790b9dc43",
+    "reopen": "0fe36be3065cfdaac578b983b181c87518a76d00f6435fb7cddb8c07de4c3b17"
+  }
+}

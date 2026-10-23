@@ -1,0 +1,76 @@
+"""Run the combined mission checks against a frozen disposable source tree."""
+
+import gzip
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import time
+
+SOURCE = Path('/tmp/d1-mission-second-pass-20261023/integration-final/source')
+OUTPUT = Path('/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/assets/integration-final')
+TEMP = SOURCE.parent / 'go-tmp'
+
+
+def manifest():
+    return {
+        str(path.relative_to(SOURCE)): hashlib.sha256(path.read_bytes()).hexdigest()
+        for path in sorted(SOURCE.rglob('*')) if path.is_file()
+    }
+
+
+def write_json(path, value):
+    path.write_text(json.dumps(value, indent=2, sort_keys=True) + '\n')
+
+
+def main():
+    OUTPUT.mkdir(parents=True, exist_ok=True)
+    TEMP.mkdir(parents=True, exist_ok=True)
+    environment = os.environ.copy()
+    environment.update(
+        D1_TEST_POSTGRES='', GOMAXPROCS='2',
+        GOCACHE='/home/nickgregory/.cache/go-build', GOTMPDIR=str(TEMP),
+    )
+    before = manifest()
+    with gzip.open(OUTPUT / 'tested-source-manifest.json.gz', 'wt') as stream:
+        json.dump(before, stream, sort_keys=True)
+
+    checks = []
+    commands = [
+        ('focused-tests', ['go', 'test', './v2/internal/bap', '-run', 'Test(ChamberNight|DarkBeyond|SwordCrota)', '-count=1', '-json']),
+                ('staticcheck', ['go', 'run', 'honnef.co/go/tools/cmd/staticcheck@v0.8.1', './...']),
+    ]
+    for name, command in commands:
+        started = time.monotonic()
+        log = OUTPUT / (name + '.log')
+        with log.open('wb') as stream:
+            result = subprocess.run(command, cwd=SOURCE, env=environment,
+                                    stdout=stream, stderr=subprocess.STDOUT)
+        entry = {
+            'name': name, 'command': command, 'exit_code': result.returncode,
+            'seconds': time.monotonic() - started,
+            'log_sha256': hashlib.sha256(log.read_bytes()).hexdigest(),
+        }
+        checks.append(entry)
+        write_json(OUTPUT / 'final-checks.json', checks)
+        print(json.dumps(entry), flush=True)
+        with log.open('rb') as source, gzip.open(OUTPUT / (name + '.log.gz'), 'wb') as target:
+            shutil.copyfileobj(source, target)
+        if result.returncode:
+            break
+
+    after = manifest()
+    with gzip.open(OUTPUT / 'source-manifest-after.json.gz', 'wt') as stream:
+        json.dump(after, stream, sort_keys=True)
+    write_json(OUTPUT / 'source-check.json', {
+        'source_files': len(before),
+        'changed_during_run': [path for path in sorted(set(before) | set(after))
+                               if before.get(path) != after.get(path)],
+        'scope': 'Combined second mission pass; default database Go, server build, pinned staticcheck. No RPCS3.',
+    })
+
+
+if __name__ == '__main__':
+    main()

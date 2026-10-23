@@ -17,6 +17,7 @@ const (
 	echoTracker     uint32 = 0x9a907e17
 	echoTrackerDoor uint32 = 0x2b7394fe
 	echoBossCombat  uint32 = 0xeee69b93
+	echoMusic       uint32 = 0xde6a20d5
 )
 
 func echoChamberDefinition() activityDefinition {
@@ -219,6 +220,11 @@ func echoChamberInitialize(scene packageSceneDefinition) ([]namedSensorInitialSt
 	if err != nil {
 		return nil, nil, err
 	}
+	music, err := stoppedMusicInitialCommands(scene, echoMusic, "ms_music")
+	if err != nil {
+		return nil, nil, err
+	}
+	commands = append(commands, music...)
 	for _, charge := range echoChamberAllCharges() {
 		if charge.MapBubble == scene.MapBubble {
 			commands = append(commands, echoChamberChargeCommands(charge, false)...)
@@ -269,10 +275,62 @@ func echoChamberEffects(command game.Command, state map[string]any) ([]storySens
 	case "objective.activate":
 		return echoChamberObjective(command.Objective, state)
 	case "encounter.activate":
+		if command.Objective == "music" {
+			return echoChamberMusicCommands(state)
+		}
 		return echoChamberPopulation(command.Objective, state)
 	default:
 		return nil, fmt.Errorf("unsupported Echo Chamber projection %s/%s", command.Type, command.Objective)
 	}
+}
+
+func echoChamberMusicCommands(snapshot map[string]any) ([]storySensorCommand, error) {
+	scene, _ := snapshot["scene"].(string)
+	index := int32(-1)
+	switch scene {
+	case "waking_ruins":
+		index = 224
+	case "campus":
+		index = 168
+	case "steps":
+		index = 104
+	case "tracker":
+		index = 200
+	default:
+		return nil, nil // Missing or foreign observation is not an owned departure.
+	}
+	interrupted := snapshot["interrupted"] == true
+	if interrupted {
+		// A qualified current checkpoint proposal can still be cancelled.
+		// Preserve the handle even if an earlier music refresh drains now.
+		interrupted = !authoredStrikePendingCohortCheckpoint(snapshot, resolvedStrikeScene{
+			authoredStrikeScene: authoredStrikeScene{ID: scene, Index: index},
+		})
+	}
+	var allowed uint32
+	switch {
+	case snapshot["musicDeparted"] == true, interrupted:
+		// Native F11 requires the complete configured vector. Explicit zero
+		// clears the selected row and releases its handle; empty is not stop.
+	case snapshot["completed"] == true && scene == "tracker":
+		allowed = 32 // Authored finite ending/stinger, retained through Results.
+	case snapshot["completed"] == true:
+	case scene == "tracker" && snapshot["bossAdmitted"] == true && snapshot["phase"] == "boss":
+		allowed = 4 // Source adds the second layer on earned boss admission.
+	case (scene == "steps" || scene == "tracker") && snapshot["northernGate"] == true:
+		allowed = 2 // Northern door/travel and initial arena: lower music layer.
+	case snapshot["musicIntroStarted"] == true && snapshot["musicIntroRetired"] != true &&
+		(scene == "waking_ruins" || scene == "campus" || scene == "steps"):
+		allowed = 1 // Finite native intro; identical updates do not replay it.
+	}
+	// Every row uses the same descriptor. The native F11 consumer changes its
+	// Switch while preserving the playing handle. No stop/start pair, clock,
+	// health escalation or server transition timer belongs here.
+	command, err := primaryMusicCommand(echoMusic, "ms_music", allowed)
+	if err != nil {
+		return nil, err
+	}
+	return []storySensorCommand{command}, nil
 }
 
 func echoChamberObjective(id string, mission map[string]any) ([]storySensorCommand, error) {

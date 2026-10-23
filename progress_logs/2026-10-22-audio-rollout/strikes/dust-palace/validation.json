@@ -1,0 +1,64 @@
+{
+  "format_version": 1,
+  "outcome": "evidence_based_no_production_change",
+  "scope": "ordinary Director301 only; no Taken policy transfer",
+  "owned_production_files": [
+    {
+      "path": "v2/internal/game/scripts/dust_palace.js",
+      "sha256_at_intake": "8bc68b6ce996d50befc12b1aa4d3fe6aa2094db92c2ff0533ab0551d9826fa63",
+      "sha256_at_closure": "8bc68b6ce996d50befc12b1aa4d3fe6aa2094db92c2ff0533ab0551d9826fa63"
+    },
+    {
+      "path": "v2/internal/game/dust_palace_definition.go",
+      "sha256_at_intake": "c3a5af2c5efd369016511100b8bfafc84a1160fabcbd7e04093c4bb3800551d1",
+      "sha256_at_closure": "c3a5af2c5efd369016511100b8bfafc84a1160fabcbd7e04093c4bb3800551d1"
+    },
+    {
+      "path": "v2/internal/game/dust_palace_test.go",
+      "sha256_at_intake": "b7c0f4493d84bd899e7d61300098c8cb768c1bbc5306eb0166aac6830cd88493",
+      "sha256_at_closure": "b7c0f4493d84bd899e7d61300098c8cb768c1bbc5306eb0166aac6830cd88493"
+    },
+    {
+      "path": "v2/internal/bap/dust_palace.go",
+      "sha256_at_intake": "1b6404b6f84ffae7b40dda50484bd04a96b12b791a9564aa627d739261175a84",
+      "sha256_at_closure": "1b6404b6f84ffae7b40dda50484bd04a96b12b791a9564aa627d739261175a84"
+    },
+    {
+      "path": "v2/internal/bap/dust_palace_population.go",
+      "sha256_at_intake": "5f586f47dcdc0ea6d39974f2626132fb47e2b85d818d310e04af0f329d478cab",
+      "sha256_at_closure": "5f586f47dcdc0ea6d39974f2626132fb47e2b85d818d310e04af0f329d478cab"
+    },
+    {
+      "path": "v2/internal/bap/dust_palace_test.go",
+      "sha256_at_intake": "34ea82baf414cb9fa16add5ede9ee64050d827d22e2c3958eea271a3009f6b87",
+      "sha256_at_closure": "34ea82baf414cb9fa16add5ede9ee64050d827d22e2c3958eea271a3009f6b87"
+    }
+  ],
+  "checks": {
+    "game_top_level_tests": 5,
+    "bap_top_level_tests": 8,
+    "bap_all_pass_lines": 26,
+    "registered_runtime_invariants": 9,
+    "ordinary_presentation_source_cohort": 62,
+    "voice_banks_raw_verified": 3,
+    "coarse_frames_primary": 28,
+    "coarse_frames_secondary": 41,
+    "total_reviewed_frames": 89,
+    "baseline_controller_output": {
+      "compatible": 2,
+      "missing": 1,
+      "unknown_music_coverage": 3,
+      "identity_unresolved": 277
+    },
+    "removed_complete_control_output": {
+      "compatible": 0,
+      "missing": 3
+    },
+    "source_fixture_sha256": "9b0f001705ae6cbb97449f423d152188c4f36c408f5107ebc9110fef980718fb"
+  },
+  "limits": [
+    "No RPCS3, live audio, original retail F5 capture, or server/video clock registration.",
+    "No production cue removed, added or retimed; native queue defaults and music policy remain unclosed.",
+    "Primary arrival fingerprint is unresolved; both compatible observations are Cayde ending in separate recordings."
+  ]
+}

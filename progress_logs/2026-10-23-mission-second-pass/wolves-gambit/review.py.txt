@@ -1,0 +1,39 @@
+import hashlib
+import json
+import pathlib
+import subprocess
+
+from PIL import Image, ImageDraw
+
+root = pathlib.Path('/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/media/wolves-gambit')
+old = pathlib.Path('/mnt/nas/srv/tmp/d1-story-av-20261022/media/wolves-gambit')
+ffmpeg = '/tmp/d1-audio-matching-20261021/python-libs/imageio_ffmpeg/binaries/ffmpeg-linux-x86_64-v7.0.2'
+windows = [
+    ('normal-oracles', 'q6H5VrIdbUs', list(range(274, 297, 2))),
+    ('compatible-oracles', 'y0PZ7gi8dp0', list(range(384, 409, 2))),
+    ('normal-finale', 'q6H5VrIdbUs', list(range(354, 387, 2)) + [402, 430, 452]),
+    ('compatible-finale', 'y0PZ7gi8dp0', list(range(480, 529, 3)) + [582, 594, 602]),
+    ('normal-travel', 'q6H5VrIdbUs', list(range(68, 97, 3)) + list(range(176, 195, 3))),
+]
+items = []
+for name, video, times in windows:
+    source = old / (video + '.final.mp4')
+    folder = root / name
+    folder.mkdir(exist_ok=True)
+    sheet = Image.new('RGB', (1600, 248 * ((len(times) + 3) // 4)), (20, 20, 20))
+    draw = ImageDraw.Draw(sheet)
+    frames = []
+    for index, raw_time in enumerate(times):
+        seconds = raw_time + 0.5
+        output = folder / f'{seconds:06.1f}.jpg'
+        subprocess.run([ffmpeg, '-hide_banner', '-loglevel', 'error', '-ss', str(seconds), '-i', str(source), '-frames:v', '1', '-vf', 'scale=400:225', '-q:v', '3', '-y', str(output)], check=True)
+        x, y = index % 4 * 400, index // 4 * 248
+        sheet.paste(Image.open(output), (x, y))
+        draw.text((x + 6, y + 228), f'{seconds}s', fill='white')
+        frames.append({'seconds': seconds, 'path': str(output), 'sha256': hashlib.sha256(output.read_bytes()).hexdigest()})
+    contact = root / (name + '.jpg')
+    sheet.save(contact, quality=85)
+    items.append({'recording': video, 'source': str(source), 'source_sha256': hashlib.sha256(source.read_bytes()).hexdigest(), 'window': name, 'frames': frames, 'contact_sheet': str(contact), 'contact_sha256': hashlib.sha256(contact.read_bytes()).hexdigest(), 'reviewed': False})
+manifest = {'items': items, 'limits': ['Image-only sampled context review; no audible onset, server clocks, complete body census or controller identity registration.', 'q6H5VrIdbUs explicitly Level22Normal; y0PZ7gi8dp0 initial difficulty card absent, Guardian27. Platform/patch equality to installedPS3 unproven; prior qualification retained.']}
+(root / 'viewing-manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
+print('Extracted', sum(len(row['frames']) for row in items), 'new frames')

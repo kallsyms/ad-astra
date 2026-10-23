@@ -1,0 +1,183 @@
+{
+  "node": 164,
+  "activity_hash": "d8b2ad53",
+  "scenario": "80c3e011",
+  "scenes": [
+    {
+      "index": 0,
+      "map_bubble": 0,
+      "state_index": 0,
+      "state_hash": "905e5a53",
+      "families": {
+        "15": 1,
+        "34": 1,
+        "17": 1,
+        "16": 1,
+        "39": 1,
+        "12": 16
+      },
+      "sensor_count": 21,
+      "noncommon": []
+    },
+    {
+      "index": 1,
+      "map_bubble": 0,
+      "state_index": 1,
+      "state_hash": "b2b6296f",
+      "families": {
+        "6": 1,
+        "15": 1,
+        "34": 1,
+        "17": 1,
+        "16": 1,
+        "39": 1,
+        "12": 16
+      },
+      "sensor_count": 22,
+      "noncommon": [
+        {
+          "key": "796b3b8c",
+          "variant": 6,
+          "index": 0,
+          "name": "cine_108_spk_phase.cine_108_spk._cinematic",
+          "sense_schema": null,
+          "auth_schema": "8080254d",
+          "global_placement": true,
+          "resource_groups": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "map_bubble": 1,
+      "state_index": 0,
+      "state_hash": "8b000da4",
+      "families": {
+        "15": 1,
+        "34": 1,
+        "17": 1,
+        "16": 1,
+        "39": 1,
+        "12": 16
+      },
+      "sensor_count": 21,
+      "noncommon": []
+    },
+    {
+      "index": 16,
+      "map_bubble": 2,
+      "state_index": 0,
+      "state_hash": "99a7709b",
+      "families": {
+        "15": 1,
+        "34": 1,
+        "17": 1,
+        "16": 1,
+        "39": 1,
+        "12": 16
+      },
+      "sensor_count": 21,
+      "noncommon": []
+    },
+    {
+      "index": 24,
+      "map_bubble": 3,
+      "state_index": 0,
+      "state_hash": "baf97b34",
+      "families": {
+        "15": 1,
+        "34": 1,
+        "17": 1,
+        "16": 1,
+        "39": 1,
+        "12": 16
+      },
+      "sensor_count": 21,
+      "noncommon": []
+    }
+  ],
+  "unique_families": {
+    "12": 16,
+    "39": 1,
+    "15": 1,
+    "6": 1,
+    "34": 1,
+    "16": 1,
+    "17": 1
+  },
+  "raw_verified_objects": [
+    {
+      "tag": "80c3e9b1",
+      "sha256": "407a3f6368f7dba621d9400083d42e172d61ae957fe9a9273f2dcad0c72ccb7f",
+      "slots": [
+        {
+          "key": "796b3b8c",
+          "variant": 6,
+          "index": 0,
+          "name": "cine_108_spk_phase.cine_108_spk._cinematic",
+          "name_fnv1": "4bd2095b"
+        },
+        {
+          "key": "796b3b8c",
+          "variant": 59,
+          "index": 1,
+          "name": "cine_108_spk_phase.cine_108_spk",
+          "name_fnv1": "f32b8f85"
+        },
+        {
+          "key": "796b3b8c",
+          "variant": 60,
+          "index": 2,
+          "name": "cine_108_spk_phase",
+          "name_fnv1": "b2b6296f"
+        }
+      ]
+    },
+    {
+      "tag": "80c3efc5",
+      "sha256": "d687dd2cc485170e404facf79b55d97460fa4cf8b6bfdacc191c1458b5e84e20",
+      "slots": [
+        {
+          "key": "796b3b8c",
+          "variant": 6,
+          "index": 0,
+          "name": "cine_108_spk_phase.cine_108_spk._cinematic",
+          "name_fnv1": "4bd2095b"
+        },
+        {
+          "key": "796b3b8c",
+          "variant": 59,
+          "index": 1,
+          "name": "cine_108_spk_phase.cine_108_spk",
+          "name_fnv1": "f32b8f85"
+        },
+        {
+          "key": "796b3b8c",
+          "variant": 60,
+          "index": 2,
+          "name": "cine_108_spk_phase",
+          "name_fnv1": "b2b6296f"
+        }
+      ]
+    }
+  ],
+  "reader": {
+    "path": "tools/package_sensor_catalog.py",
+    "sha256": "e7bba90054d13fd0c709e7f08c58c6c5ffe7cb0d860918488bb69b8a9ec29e3b"
+  },
+  "companion_metadata": {
+    "actual_sha256": "7be9ddbafb03ba9ae874e8f01a02e779f853c47b8b4472543a368b4e0224a86c",
+    "historical_full_catalog_sha256": "463729e6a8df3bc2b6f7e2ab6bf18f7c8c63735c1f1ff43085cda8851eee3721",
+    "hash_match": false,
+    "basis": "Historical companion serialization hash does not match the retained local metadata; its slot rows were instead rederived with the current source parser from independently hash-verified original object bytes. No claim of matching that companion hash."
+  },
+  "classification": {
+    "film": "796b3b8c:6:0",
+    "population": "No F1 or F2 in the declared cinematic scenario",
+    "speech_music": "No F5/F11/F40; film owns internal dialogue and score",
+    "common": "4786c0e0 infrastructure; F17 presence does not establish a new timer policy",
+    "nested": "F59 film and F60 phase declarations are not independently replicated extra AV commands"
+  }
+}

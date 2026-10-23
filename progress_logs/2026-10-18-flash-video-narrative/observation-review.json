@@ -1,0 +1,50 @@
+{
+  "issues": [
+    {
+      "mission": "guardian",
+      "event_id": "guardian-04-e15",
+      "topic": "small HUD transcription",
+      "description": "Pickup annotation says reserve ammo 104; 444-second frame reads 184.",
+      "evidence_frames": [
+        "spotchecks/guardian-0444.jpg"
+      ]
+    },
+    {
+      "mission": "spire",
+      "events": [
+        "spire-05-e13",
+        "spire-05-e14",
+        "spire-05-e15",
+        "spire-05-e16",
+        "spire-05-e17",
+        "spire-05-e18",
+        "spire-05-e19",
+        "spire-05-e20",
+        "spire-05-e21",
+        "spire-05-e22",
+        "spire-05-e23",
+        "spire-05-e24",
+        "spire-05-e25"
+      ],
+      "topic": "HUD-context faction overgeneralization",
+      "description": "The preceding Taken HUD notice is real, but this chunk broadly calls the subsequent actors Taken. Independently inspected frames show ordinary Legionary/Centurion nameplates; the following overlapping chunk describes these as ordinary actors. Other faction/spawn/corruption claims in this interval require review.",
+      "evidence_frames": [
+        "spotchecks/spire-0499.jpg",
+        "spotchecks/spire-0542.jpg",
+        "spotchecks/spire-0600.jpg"
+      ],
+      "overlap_comparison": [
+        {
+          "left": "spire-05-e24",
+          "right": "spire-06-e03",
+          "seconds": 597
+        },
+        {
+          "left": "spire-05-e25",
+          "right": "spire-06-e05",
+          "seconds": 603
+        }
+      ]
+    }
+  ]
+}

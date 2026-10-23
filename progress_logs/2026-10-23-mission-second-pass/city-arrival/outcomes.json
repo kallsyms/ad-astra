@@ -1,0 +1,60 @@
+{
+  "activity": "city-arrival",
+  "node": 162,
+  "production_delta": false,
+  "test_delta": false,
+  "note_delta": false,
+  "questions": [
+    {
+      "id": "CA2-Q1",
+      "status": "reused_provenance_and_hardware_corroborated",
+      "finding": "Exact two F6 owners at slices25/26, distinct city_world infrastructure; Guardian successor and client-owned Tower selection remain independent.",
+      "evidence": [
+        "source-review.json",
+        "oracle-comparison.json"
+      ]
+    },
+    {
+      "id": "CA2-Q2",
+      "status": "duplicate_av_rejected",
+      "finding": "No F1/F2/F5/F11/F40 in complete catalogues; welcome subtitles remain in film2. No new score/dialogue/actor command justified.",
+      "evidence": [
+        "source-review.json",
+        "viewing-review.json"
+      ]
+    },
+    {
+      "id": "CA2-Q3",
+      "status": "bounded_context_corroborated",
+      "finding": "65 new samples preserve reveal/loading/fly-in/welcome/loading/playableTower order; video gaps remain outside native-clock inference.",
+      "evidence": [
+        "viewing-frames.json",
+        "viewing-review.json"
+      ]
+    },
+    {
+      "id": "CA2-Q4",
+      "status": "current_original_oracles_unchanged",
+      "finding": "Same17 top-level/40 total cases and fixed hardware diagnostic outputs pass; source and oracle unchanged.",
+      "evidence": [
+        "oracle-comparison.json",
+        "comparison.json",
+        "focused.log.gz"
+      ]
+    }
+  ],
+  "failed_attempt": {
+    "scope": "Only four source tags, no code change",
+    "result": "tag_meta Rust foreign-exception abort before writing bytes; stopped, no alternate extraction or package conclusion.",
+    "evidence": [
+      "source-extract-receipt.json",
+      "source-extract.log"
+    ]
+  },
+  "remaining_gaps": [
+    "No new raw byte verification from the failed four-tag extraction.",
+    "Known immediate/supplied dispatch clock/context gaps remain; no full retail scheduler parity.",
+    "No fresh acoustic/native rendering/playhead-continuity acceptance.",
+    "Historical P gameplay assistance/build qualification remains unchanged."
+  ]
+}

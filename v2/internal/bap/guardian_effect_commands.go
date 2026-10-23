@@ -109,6 +109,14 @@ func guardianEffectCommands(effect string) ([]storySensorCommand, error) {
 							Family: 44,
 							Index:  65}})}},
 		}, nil
+	case "fallen-above-warning":
+		return []storySensorCommand{
+			{Registry: 0x3c2f5ed5, Name: "seq_d_o2_20", Family: 5, State: SequenceSensorState{Marker: 0, Source: nullSensorReference()}},
+		}, nil
+	case "tripmine-warning":
+		return []storySensorCommand{
+			{Registry: 0x3c2f5ed5, Name: "seq_d_o3_40", Family: 5, State: SequenceSensorState{Marker: 0, Source: nullSensorReference()}},
+		}, nil
 	case "enemy-introduction":
 		return []storySensorCommand{
 			{Registry: storyCommonRegistry,
@@ -767,6 +775,17 @@ func guardianEffectCommands(effect string) ([]storySensorCommand, error) {
 			// Retail1238 starts both controllers after the first rifle grant.
 			// The installed subtitle alone does not qualify a different producer.
 			{Registry: 0x3c2f5ed5, Name: "seq_d_o3_30", Family: 5, State: SequenceSensorState{Marker: 0, Arguments: []uint32{}, Source: nullSensorReference()}},
+		}, nil
+	case "corridor-quota-finished":
+		return []storySensorCommand{
+			{Registry: 0x3c2f5ed5, Name: "seq_m_cue1", Family: 5, State: SequenceSensorState{Marker: 0, Arguments: []uint32{31}, Source: nullSensorReference()}},
+			{Registry: 0x3c2f5ed5, Name: "seq_d_o3_10", Family: 5, State: SequenceSensorState{Marker: 0, Source: nullSensorReference()}},
+		}, nil
+	case "dock-initial-quota-finished":
+		return []storySensorCommand{
+			{Registry: 0x062dd95d, Name: "sq_m0_fallen_gating", Family: 1,
+				State: SquadSensorState{DesiredMemberCounts: resourcePointer([]int16{1, 1, 1}),
+					Unknown68: resourcePointer(int32(3)), ObjectiveAttachment: resourcePointer(int32(2))}, Restart: true},
 		}, nil
 	case "corridor-entry":
 		return []storySensorCommand{
@@ -1812,6 +1831,13 @@ func guardianEffectCommands(effect string) ([]storySensorCommand, error) {
 		}, nil
 	case "divide-second-departure":
 		return []storySensorCommand{
+			// Retail requests this source-owned member after the second ship's
+			// acknowledged departure. Use that earned event as a reconstructed
+			// phase anchor; the exact original callback remains unresolved.
+			{Registry: 0x9243dffb, Name: "sq_fallen_m0_sniper", Family: 1,
+				State: SquadSensorState{DesiredMemberCounts: resourcePointer([]int16{1}),
+					Unknown68: resourcePointer(int32(1)), ObjectiveAttachment: resourcePointer(int32(0))},
+				Restart: true},
 			{Registry: 0x9243dffb,
 				Name:   "sq_fallen_dropship_2__pilot",
 				Family: 2,

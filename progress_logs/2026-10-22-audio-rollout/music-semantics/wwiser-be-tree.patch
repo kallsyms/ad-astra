@@ -1,0 +1,34 @@
+diff --git a/wwiser/parser/wparser.py b/wwiser/parser/wparser.py
+index 59f3ec4..19611e7 100644
+--- a/wwiser/parser/wparser.py
++++ b/wwiser/parser/wparser.py
+@@ -2358,8 +2358,12 @@ def parse_tree_node(obj, cls, count, count_max, cur_depth, max_depth, item_size)
+ 
+         # try to autodetect based on next value:
+         id_ch = elem.peek32()
+-        uidx = (id_ch >> 0)  & 0xFFFF
+-        ucnt = (id_ch >> 16) & 0xFFFF
++        if elem.get_root().is_be():
++            uidx = (id_ch >> 16) & 0xFFFF
++            ucnt = (id_ch >> 0) & 0xFFFF
++        else:
++            uidx = (id_ch >> 0) & 0xFFFF
++            ucnt = (id_ch >> 16) & 0xFFFF
+         is_id = uidx > count_max or ucnt > count_max  # reliable enough...
+         is_over = omax and offset + ucnt * item_size > omax # for rare cases in (updated') battle_vo_orders__core.bnk
+ 
+@@ -2398,8 +2402,12 @@ def parse_tree_linear(obj, cls, count_max):
+         elem.tid('key')
+ 
+         id_ch = elem.peek32()
+-        uidx = (id_ch >> 0)  & 0xFFFF
+-        ucnt = (id_ch >> 16) & 0xFFFF
++        if elem.get_root().is_be():
++            uidx = (id_ch >> 16) & 0xFFFF
++            ucnt = (id_ch >> 0) & 0xFFFF
++        else:
++            uidx = (id_ch >> 0) & 0xFFFF
++            ucnt = (id_ch >> 16) & 0xFFFF
+         is_id = uidx > count_max or ucnt > count_max  # reliable enough...
+         #is_none = elem.lastval != 0 #not correct but works most of the time
+ 

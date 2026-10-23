@@ -49,3 +49,34 @@ Routine travel follows the user's teleport-first direction: reuse measured or
 qualified floors with the original current/residency/owner/physics guards,
 then use ordinary movement for boundaries, triggers, interactions and combat.
 Do not repeat an uncertain memory write or adopt an earlier native lifetime.
+
+The October22 [combined source/video/audio pass](../progress_logs/2026-10-22-story-av-pass/chamber-night/README.md)
+adds fifteen source-scoped approach producers at seven earned film/volume
+boundaries. Their one-per-category quantities are conservative reconstruction;
+surviving approach adds do not gate the ritual. Six qualified narrative bindings,
+the captured Playing+25-tick landing policy and a bounded strength-music2→32
+policy are now implemented. Music bits are authored allowed branches, not wave
+ordinals; exact original predicates remain unresolved. The native film retains
+its own dialogue, and ordinary restoration retains earned population generation,
+seed and music age. These changes have offline registered/writer validation;
+the older October12 physical completion above does not validate the new policy.
+
+A native-input regression also found that Telthor's quota could retire spawn
+demand before its named terminal arrived. The sole `QuestTerminalAfterQuota`
+opt-in now requires the current published generation and the common consumer's
+durable completed-quota proof. If observation restart discards an unpaired boss
+receipt before the terminal is earned, admitted restoration replaces only that
+unearned boss allocation once, preserving support survivors and earned clears.
+This narrow recovery can require fighting Telthor again; it does not manufacture
+kill proof. Ordinary positive/partial boss restoration retains its generation.
+
+The [second offline pass](../progress_logs/2026-10-23-mission-second-pass/chamber-night/README.md)
+restores the Witch objective's numeric progress: both recordings show distinct
+kills advancing through 1/3 and 2/3. Each qualified current Witch death now
+updates only that counter; restoration retains earned progress and defense
+retires the objective with 3/3 preserved. A sparse update does not reactivate an
+already retired objective. The final retained count is a consistency guarantee,
+not evidence of a visibly displayed retail 3/3 frame. Existing combat, Telthor,
+quota/recovery, music and completion gates are unchanged. These checks use actual
+native input and the registered writer offline; they do not extend the older
+October 12 physical acceptance to this later correction.

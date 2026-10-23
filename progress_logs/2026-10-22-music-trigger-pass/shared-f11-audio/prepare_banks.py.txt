@@ -1,0 +1,24 @@
+import concurrent.futures,hashlib,json,pathlib,subprocess,sys
+p=pathlib.Path('/tmp/d1-shared-f11-audio-20261022');sys.path.insert(0,str(p/'tools'));import package_sensor_catalog as package;import package_component_graph as component
+kinds=[('blighted-chalice','0234f6c3',10,'80d5807c'),('echo-chamber','de6a20d5',11,'80feb059'),('fallen-saber','43d0e587',45,'80cc2e60'),('sunless-cell','822c64ec',16,'81276ab2'),('shield-brothers','d1edbe7a',18,'812777f9')];tags=package.load_tags(p/'tags');configs=[]
+for kind,key,index,tag in kinds:
+ cls,b,filename=tags[int(tag,16)];layout=component.layout(b);bindings=package.descriptors(b,int(tag,16),{(key,11,index)});assert len(bindings)==1 and bindings[0]['auth_schema']=='80803116'
+ arrays={}
+ for off in range(0,len(b)-19,4):
+  if package.word(b,off)==0x80800184 and package.word(b,off+8) in [0x808030c9,0x80803180,0x80803184]:
+   count=package.word(b,off+4);schema=package.word(b,off+8);assert package.word(b,off+12)==package.word(b,off+16)==0 and schema not in arrays
+   rows=[dict(offset=off+20+i*12,words=[format(package.word(b,off+20+i*12+j*4),'08x')for j in range(3)])for i in range(count)];arrays[schema]=dict(header_offset=off+4,count=count,schema=format(schema,'08x'),rows=rows)
+ group=arrays[0x808030c9];choices=arrays[0x80803180];actions=arrays[0x80803184];assert group['count']==1 and int(group['rows'][0]['words'][1],16)==choices['count']==actions['count']
+ joined=[]
+ for n,(choice,action) in enumerate(zip(choices['rows'],actions['rows'])):
+  assert choice['words'][1:]==['811c9dc5','ff00ffff']
+  joined.append(dict(index=n,allowed_mask_bit=1<<n,choice_hash=choice['words'][0],predicate_words=choice['words'][1:],choice_offset=choice['offset'],action_offset=action['offset'],descriptor=action['words'][0],switch_group=action['words'][1],switch_value=action['words'][2]))
+ configs.append(dict(kind=kind,key=f'{key}:11:{index}',name=package.name_at(b,len(b)-4) if False else None,config_tag=tag,config_filename=filename,config_sha256=hashlib.sha256(b).hexdigest(),config_bytes=len(b),layout=layout,binding=bindings[0],group_hash=group['rows'][0]['words'][0],group_row=group,choice_count=len(joined),all_exported_choice_predicates_null=True,choices=joined,definition_prefix_words=[dict(offset=off,word=format(package.word(b,off),'08x'))for off in range(layout['definition']['offset'],group['header_offset']-4,4)],authority_initial_values=None,limits=['Serialized component has no initial_state view; native authority-constructor values require the independent consumer/codec proof.','Mask bits are row indices under the shared highest-eligible helper; exact authority modes/empty semantics remain separately owned native evidence.']))
+(p/'controller-configs.json').write_text(json.dumps({'format_version':1,'controllers':configs},indent=2)+'\n')
+descriptors=json.load(open(p/'descriptors.json'))
+def run(d):
+ bank=d['bank_tag'];xml=p/'banks'/(bank+'.xml')
+ with (p/(bank+'-wwiser.log')).open('w') as log:subprocess.run(['python3',str(p/'wwiser/wwiser.py'),'-d','xml','-dn',str(xml.with_suffix('')),str(p/'banks'/(bank+'.bnk'))],stdout=log,stderr=log,check=True)
+ out=p/(bank+'-verified.json');subprocess.run(['python3',str(p/'tools/wwise_music_semantics.py'),'--bank',str(p/'banks'/(bank+'.bnk')),'--xml',str(xml),'--output',str(out)],check=True)
+ verified=json.load(open(out));print(bank,verified['hirc_object_count'],len(verified['trees']),flush=True)
+with concurrent.futures.ThreadPoolExecutor(max_workers=5)as pool:list(pool.map(run,descriptors))

@@ -1,0 +1,148 @@
+{
+  "format_version": 1,
+  "activity": 179,
+  "variant": "ordinary dd37b123/648999f4",
+  "hypotheses": [
+    {
+      "id": "Q1-predeploy-reactor-four",
+      "claim": "Does dense independent footage contradict selecting reactor branch 4 when required chamber clears earn the Ghost prompt, before actual deployment?",
+      "controller_candidates": [
+        "917e8c7e:F5:1 seq_music_reactor"
+      ],
+      "alternatives": [
+        "Supported media may continue from an earlier choice",
+        "Shared media or unresolved native State may not distinguish branch 2 from branch 4"
+      ],
+      "discriminator": "Two full retained recordings, dense chamber-clear to Ghost/boss contexts, original match support and bank-qualified branch paths; no timing fit.",
+      "status": "unresolved",
+      "evidence_ids": [
+        "prior-story:shrine-oryx/README.md"
+      ],
+      "candidate_change": null,
+      "answer": "No positive contradiction requires removing branch 4 before Deploy, but its claimed predeployment audio support was overstated. The cited early values are extrapolated reference-zero offsets; the positive landmarks occur after deployment. Preserve the producer as best-effort policy, not recovered native timing."
+    },
+    {
+      "id": "Q2-boss-machine-ending",
+      "claim": "Does source/recording context require moving the reactor secondary or ending speech from qualified Sardok death to the distinct machine terminal/removal boundary?",
+      "controller_candidates": [
+        "917e8c7e:F5:1 reactor secondary",
+        "917e8c7e:F5:12/13/14",
+        "879f48fa machine object"
+      ],
+      "alternatives": [
+        "The native secondary owns a delayed ending while machine combat continues",
+        "A later audible landmark does not prove later server activation"
+      ],
+      "discriminator": "Dense Sardok death to core-shot/removal and completion in both recordings; complete secondary action delays and original independent core input/output oracle.",
+      "status": "contradicted",
+      "evidence_ids": [
+        "prior-story:shrine-oryx/README.md"
+      ],
+      "candidate_change": "New bounded event-relative writer regression only; production already preserves the distinct boss and machine gates.",
+      "answer": "Both recordings distinguish Sardok death from later core shooting/destruction and ending. Existing source/native secondary and VO13 belong to boss death; VO14/outro and completion wait for original qualified core terminal/newer removal. Existing production passes the new actual-writer test. Moving finished to boss death fails event-relative assertions while aggregate audio still passes."
+    },
+    {
+      "id": "Q3-Sardok-performance",
+      "claim": "Does the source F40 Sardok intro task and fresh arrival context recover a safe separate ordinary producer, or would an added server action duplicate actor/native presentation?",
+      "controller_candidates": [
+        "879f48fa:F40 Sardok intro",
+        "879f48fa:F2:27 Sardok"
+      ],
+      "alternatives": [
+        "Reference to Sardok does not establish task activation or acknowledgement",
+        "Observed roar/animation may already be actor-owned or sequence-owned"
+      ],
+      "discriminator": "Complete F40 definition, actor task/action references and dense arrival context, preserving native owner/transport limits.",
+      "status": "unresolved",
+      "evidence_ids": [
+        "prior-story:shrine-oryx/README.md"
+      ],
+      "candidate_change": null,
+      "answer": "New raw source receipt confirms F40:54 binds Sardok F2:27 at descriptor+0x44. It does not recover the task hash, status predicate, argument vector or triggering callback. Arrival footage alone does not establish server ownership or an acknowledgement. No guessed performance command added."
+    },
+    {
+      "id": "Q4-skiff-voice-source",
+      "claim": "Does fresh ordinary approach context join omitted VO5 to a source dropship deployment and an existing earned route boundary without conflating alternatives or variant content?",
+      "controller_candidates": [
+        "917e8c7e:F5:5",
+        "normal route dropship producers"
+      ],
+      "alternatives": [
+        "Skiff line may have a distinct unrecovered transport callback",
+        "Candidate placements, dialogue text and nearby travel alone do not qualify passenger deployment"
+      ],
+      "discriminator": "Independent approach contexts, all scoped F1/F2/F5/F6/F11/F40 inventory and complete source subtitles/prerequisites; retain competing known dialogue producers.",
+      "status": "unresolved",
+      "evidence_ids": [
+        "prior-story:shrine-oryx/README.md"
+      ],
+      "candidate_change": null,
+      "answer": "Pre-TTK B separately shows VO4 near 134–140 and VO5 near 154–156. Installed VO4 is mode2 with F58:18; VO5 is mode1 with Gatehouse F55:22. No qualified dropship deployment or separated installed-version input producer is joined. Coarming at the existing VO4 event conflicts with the independently separated lines; preserve the explicit VO5/transport gap."
+    }
+  ],
+  "runs": [
+    {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestShrineOryxSecondPass|^TestShrineOryxAVRuntimeLedger$",
+        "-count=1",
+        "-v"
+      ],
+      "runtime_kind": "registered_script_projector_selected_writer",
+      "feedback_path": "baseline.log.gz",
+      "result": "PASS: existing production passes new native ending boundary and frozen runtime checks."
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestShrineOryxSecondPass|^TestShrineOryxAVRuntimeLedger$",
+        "-count=1",
+        "-v"
+      ],
+      "runtime_kind": "registered_script_projector_selected_writer",
+      "feedback_path": "control-wrong-ending.log.gz",
+      "result": "Expected FAIL: four event-relative early ending assertions; frozen runtime driver still PASS."
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "./v2/internal/game",
+        "./v2/internal/db",
+        "./v2/internal/investment",
+        "-run",
+        "ShrineOryx|EarthMoonPresentation|EarthMoonRespawnRestriction|TestAllStoryMissionPoliciesAtCompletionBoundary/shrine-oryx|TestMainStoryCreditsMatchIndependentExistingQuestObjectives/shrine-oryx",
+        "-count=1",
+        "-v"
+      ],
+      "runtime_kind": "registered_script_projector_selected_writer",
+      "feedback_path": "final-focused.log.gz",
+      "result": "PASS: 218 cases / 54 top-level, zero failures."
+    },
+    {
+      "command": [
+        "go",
+        "build",
+        "-o",
+        "/tmp/d1-mission-second-pass-20261023/shrine-oryx/d1-v2-server",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "runtime_kind": "registered_script_projector_selected_writer",
+      "feedback_path": "plain-build.log.gz",
+      "result": "PASS on exact restored source."
+    }
+  ],
+  "remaining_gaps": [
+    "Branch4 predeployment audio evidence is weaker than the prior narrative claim; exact native event/predicate/State timing remains unresolved.",
+    "VO5 and two normal dropship/pilot joins remain unimplemented; no safe separated installed-version callback recovered.",
+    "F40 Sardok intro has source identity/binding but no qualified task/status/argument/acknowledgement producer.",
+    "No new physical gameplay, audible timing, exact retail crowd census or native/server/video clock registration."
+  ]
+}

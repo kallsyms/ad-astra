@@ -13,8 +13,9 @@ func FistOfCrotaDefinition() Definition {
 		Activity: "fist-of-crota", Source: AuthoredStrikeScript(fistOfCrotaSource),
 		Commands: []CommandCapability{
 			{Type: "objective.activate", Names: []string{"grotto", "approach", "fight"}},
-			{Type: "encounter.activate", Names: []string{"blast", "ritual", "blade", "passage", "approach", "boss", "boss-thrall", "boss-acolytes", "finished"}},
+			{Type: "encounter.activate", Names: []string{"blast", "ritual", "ritual-restore", "blade", "passage", "approach", "boss", "boss-thrall", "boss-acolytes", "finished"}},
 			{Type: "encounter.activate", Names: []string{"presentation/landing", "presentation/refinery", "presentation/grotto", "presentation/finished"}},
+			{Type: "encounter.activate", Names: []string{"music/intro", "music/intro-stop", "music/approach", "music/boss", "music/bonzo-stop"}},
 			{Type: "activity.stats", Names: []string{"current"}},
 			{Type: "activity.complete", Names: []string{"fist-of-crota"}},
 			{Type: "activity.results", Names: []string{"fist-of-crota"}},

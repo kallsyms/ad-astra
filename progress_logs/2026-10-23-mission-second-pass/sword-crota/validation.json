@@ -1,0 +1,84 @@
+{
+  "format_version": 1,
+  "kind": "sword-crota",
+  "activity_index": 175,
+  "selection": "dd37b121/648999f4",
+  "status": "offline_complete_pending_root_review",
+  "classification": "Retained objective counter consistency; not visible 3/3 retail parity",
+  "commands": [
+    {
+      "id": "baseline",
+      "command": "GOMAXPROCS=2 GOCACHE=/home/nickgregory/.cache/go-build GOTMPDIR=/tmp/d1-mission-second-pass-20261023/sword-crota/go-tmp go test ./v2/internal/bap -run \"^TestSwordCrotaSecondPass|^TestSwordCrotaAVRuntimeLedger$\" -count=1 -v",
+      "log": "before.log.gz",
+      "source": "Immutable production plus new test",
+      "result": "Expected FAIL: active and retired counters end at 2/3; frozen runtime PASS."
+    },
+    {
+      "id": "candidate",
+      "command": "GOMAXPROCS=2 GOCACHE=/home/nickgregory/.cache/go-build GOTMPDIR=/tmp/d1-mission-second-pass-20261023/sword-crota/go-tmp go test ./v2/internal/bap -run \"^TestSwordCrotaSecondPass|^TestSwordCrotaAVRuntimeLedger$\" -count=1 -v",
+      "log": "after.log.gz",
+      "result": "PASS: four cases including active/retired 3/3 and phase/reward ordering."
+    },
+    {
+      "id": "focused",
+      "command": "GOMAXPROCS=2 GOCACHE=/home/nickgregory/.cache/go-build GOTMPDIR=/tmp/d1-mission-second-pass-20261023/sword-crota/go-tmp go test ./v2/internal/bap ./v2/internal/game ./v2/internal/db ./v2/internal/investment -run \"SwordCrota|SwordOfCrota|EarthMoonPresentation|EarthMoonRespawnRestriction|TestAllStoryMissionPoliciesAtCompletionBoundary/sword-crota|TestMainStoryCreditsMatchIndependentExistingQuestObjectives/sword-crota\" -count=1 -v",
+      "log": "final-focused.log.gz",
+      "result": "PASS: 156 cases / 33 top-level, zero failures."
+    },
+    {
+      "id": "reactivation-control",
+      "command": "GOMAXPROCS=2 GOCACHE=/home/nickgregory/.cache/go-build GOTMPDIR=/tmp/d1-mission-second-pass-20261023/sword-crota/go-tmp go test ./v2/internal/bap -run \"^TestSwordCrotaSecondPassFinalCounterPreservesObjectiveAndCompletion$\" -count=1 -v",
+      "log": "control-reactivate.log.gz",
+      "manifest": "control-reactivate.json",
+      "result": "Expected FAIL: retired case reactivated; active case PASS. Exact production restored."
+    },
+    {
+      "id": "restored",
+      "command": "GOMAXPROCS=2 GOCACHE=/home/nickgregory/.cache/go-build GOTMPDIR=/tmp/d1-mission-second-pass-20261023/sword-crota/go-tmp go test ./v2/internal/bap -run \"^TestSwordCrotaSecondPass|^TestSwordCrotaAVLegacyClaimedStateRebuildsPracticeWithoutInventingDeaths$\" -count=1 -v",
+      "log": "final-restored.log.gz",
+      "result": "PASS: six cases / two top-level on exact restored source."
+    },
+    {
+      "id": "plain-build",
+      "command": "GOMAXPROCS=2 GOCACHE=/home/nickgregory/.cache/go-build GOTMPDIR=/tmp/d1-mission-second-pass-20261023/sword-crota/go-tmp go build -o /tmp/d1-mission-second-pass-20261023/sword-crota/d1-v2-server ./v2/cmd/d1-v2-server",
+      "log": "plain-build.log.gz",
+      "result": "PASS on exact restored source."
+    }
+  ],
+  "source_proof": "final-source-pins.json",
+  "bundle": "changed-files.tar.gz",
+  "patch": "changes.patch",
+  "docs_lease": "Root exact lease for notes/sword-crota.md and notes/the-sword-of-crota.md; separate docs.patch/docs-pins.json, reviewed for links and formatting. Not part of the tested code overlay.",
+  "fixed_oracles": {
+    "ledger": "progress_logs/2026-10-22-story-av-pass/sword-crota/audio-ledger-v3.json.gz",
+    "coverage": "progress_logs/2026-10-22-story-av-pass/sword-crota/covered-controllers.json",
+    "runtime_driver": "Existing TestSwordCrotaAVRuntimeLedger unchanged; all gameplay steps identical and 126 F5 emissions before/after.",
+    "counts_both": {
+      "compatible": 7,
+      "missing": 0,
+      "unresolved_action_role": 1,
+      "excluded_landing": 1,
+      "weak_unscored": 213
+    },
+    "counter": "objective-writer-comparison.json; independent source/guide target of three and actual writer consistency invariant, not audio grading."
+  },
+  "new_phases": false,
+  "policies_preserved": [
+    "Earned Banuk terminal/category pair",
+    "Selected character live Sword attachment",
+    "Post-pickup practice",
+    "Three ordered current Princes",
+    "Optional adds do not gate progress",
+    "Legacy claimed migration preserves earned deaths",
+    "Once-only 2000 XP / active owned quest credit / no item policy",
+    "Native climax masks / retained age / secondary ending"
+  ],
+  "limits": [
+    "No RPCS3, native visible counter, audible playback or gameplay claim.",
+    "No original retail progress arithmetic callback or new 25-tick Sword startup inference.",
+    "Exact populations, earlier climax choices/State and some VO/performance callbacks remain qualified gaps.",
+    "Original custom-server Banuk/actor fixtures qualify ingress/lifecycle, not retail staging.",
+    "Root owns coherent full suite/staticcheck; no push."
+  ],
+  "teardown": "All Go commands finished and build lane released. No emulator, server or assist started; owned source/temp/binary retained pending root acceptance."
+}

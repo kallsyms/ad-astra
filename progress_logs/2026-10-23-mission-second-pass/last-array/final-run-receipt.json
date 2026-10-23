@@ -1,0 +1,25 @@
+{
+  "test_command": [
+    "go",
+    "test",
+    "-json",
+    "./v2/internal/bap",
+    "./v2/internal/game",
+    "-run",
+    "^TestLastArray|^TestLegacyLastArray|^TestEarthMoonRetail.*LastArray|^TestEarthMoonCheckpoint|^TestEarthMoonJulyLastArray|^TestStoryResume",
+    "-count=1",
+    "-v",
+    "-timeout=120s"
+  ],
+  "test_exit": 0,
+  "test_elapsed_seconds": 6.967304229736328,
+  "build_command": [
+    "go",
+    "build",
+    "-o",
+    "/tmp/d1-mission-second-pass-20261023/last-array/d1-v2-server",
+    "./v2/cmd/d1-v2-server"
+  ],
+  "build_exit": 0,
+  "build_elapsed_seconds": 13.43553113937378
+}

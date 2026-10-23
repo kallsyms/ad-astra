@@ -1,0 +1,90 @@
+from pathlib import Path
+import difflib
+import gzip
+import hashlib
+import json
+import shutil
+
+root = Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/wolves-gambit')
+source = Path('/tmp/d1-story-av-20261022/wolves-gambit/source')
+out = root / 'spear-supplement/handoff'
+out.mkdir(exist_ok=True)
+prior = json.loads((root / 'final-report/final-tested-source-hashes.json').read_text())
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+def save(name, value):
+    (out / name).write_text(json.dumps(value, indent=2) + '\n')
+
+def compressed(path, name=None):
+    with (out / (name or (path.name + '.gz'))).open('wb') as dst:
+        with gzip.GzipFile(filename='', fileobj=dst, mode='wb', mtime=0) as stream:
+            stream.write(path.read_bytes())
+
+def summary(path):
+    rows = []
+    for line in path.read_text().splitlines():
+        try:
+            rows.append(json.loads(line))
+        except ValueError:
+            continue
+    passed = [row for row in rows if row.get('Action') == 'pass' and row.get('Test')]
+    return dict(pass_cases=len(passed), pass_top_level=sum('/' not in row['Test'] for row in passed),
+                failed_tests=[row.get('Test', row.get('Package')) for row in rows if row.get('Action') == 'fail'],
+                sha256=sha(path))
+
+js = 'v2/internal/game/scripts/wolves_gambit.js'
+test = 'v2/internal/bap/wolves_gambit_spear_recovery_test.go'
+current = {str(path.relative_to(source)): sha(path) for path in source.rglob('*') if path.is_file()}
+old = json.loads((root / 'tested-tree-files.json').read_text())
+delta = {name: dict(before=old.get(name), after=current.get(name)) for name in old.keys() | current.keys()
+         if old.get(name) != current.get(name)}
+assert set(delta) == {js, test}, delta
+save('tree-delta.json', delta)
+owned = dict(prior['owned'])
+owned[js] = sha(source / js)
+owned[test] = sha(source / test)
+assert all(current[name] == value for name, value in owned.items())
+assert all(current[name] == value for group in ['shared_leases', 'dependencies'] for name, value in prior[group].items())
+save('source-receipt.json', dict(format_version=1, mission='wolves-gambit',
+    supplements_source_receipt_sha256=sha(root / 'final-report/final-tested-source-hashes.json'),
+    frozen137_manifest_sha256=sha(root / 'final-report/final-artifact-manifest.json'),
+    prior137_artifacts_unchanged=True, owned=owned,
+    shared_leases=prior['shared_leases'], dependencies=prior['dependencies'],
+    tree_delta='tree-delta.json',
+    shared_variance='Root separately authorized RecoverCancelledCheckpoint:true on the captains declaration in wolves_gambit.go with coupled collector work. This isolated test copy retains the prior tested Go hash; root final integration owns that later variance. No collector WIP imported.'))
+
+before = (root / 'candidate-source' / js).read_text()
+assert hashlib.sha256(before.encode()).hexdigest() == prior['owned'][js]
+patch = ''.join(difflib.unified_diff(before.splitlines(True), (source / js).read_text().splitlines(True),
+                                   fromfile='frozen137/' + js, tofile='supplement/' + js))
+(out / 'production-delta.patch').write_text(patch)
+shutil.copyfile(__file__, out / 'receipt.py.txt')
+
+runs = {}
+for path in sorted((root / 'spear-supplement').glob('*tests.jsonl')):
+    runs[path.name] = summary(path)
+    compressed(path)
+assert runs['after-final-tests.jsonl']['pass_cases'] == 128
+assert not runs['after-final-tests.jsonl']['failed_tests']
+for path in (root / 'spear-supplement/after-final').glob('*.json'):
+    compressed(path, 'after-final-' + path.name + '.gz')
+runtime = root / 'spear-supplement/after-final/runtime.json'
+commands = root / 'spear-supplement/after-final/commands.json'
+assert runtime.read_bytes() == (root / 'after-final/runtime.json').read_bytes()
+assert commands.read_bytes() == (root / 'after-final/commands.json').read_bytes()
+save('validation.json', dict(format_version=1, source_receipt_sha256=sha(out / 'source-receipt.json'),
+    final_command=['go', 'test', './v2/internal/game', './v2/internal/bap', '-run', '^(TestWolves|TestWolvesGambit)', '-count=1', '-json'],
+    environment=dict(GOMAXPROCS=4, GOCACHE='/home/nickgregory/.cache/go-build',
+        GOTMPDIR='/tmp/d1-story-av-20261022/wolves-gambit/go-tmp',
+        D1_WOLVES_AV_EXPORT_DIR=str(root / 'spear-supplement/after-final')),
+    runs=runs, runtime_sha256=sha(runtime), commands_sha256=sha(commands),
+    prior_runtime_byte_equal=True, prior_commands_byte_equal=True,
+    original_source_control='Frozen137 JS fails second observer/no new getter, legacy noncancel retired life, and real departure/return retired life; live and cancelled-proposal cases pass. Before run predates the appended independent cold-retry test.',
+    retained_frozen_writer_test='TestWolvesGambitAVRetiredSpearRefightFailedWriteFreezesGeneration passes in the final128 cohort.',
+    cold_retry_boundary='Actual policy Reset clears old attempt authority, native reset constructor is sent through selected writer, then registered retry enables the cold actor; original current-life terminal+getter completes. Full checkpoint network acquisition choreography is not reproduced by this supplement.',
+    limits=['No shared collector edit or interleaved partial-captain cancellation claim.',
+            'Native-shaped actor C06 and original captured terminal fixture, not physical combat or RPCS3.',
+            'Original137 artifacts remain frozen; this supplement supersedes only the JS source and adds one focused test file.']))
+print(json.dumps(dict(owned=len(owned), delta=delta, runs=runs)))

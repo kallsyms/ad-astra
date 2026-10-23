@@ -1,0 +1,59 @@
+import pathlib,sys,json,os,shutil,hashlib,subprocess
+root=pathlib.Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/dread-patrol')
+sys.path[:0]=[str(root/'tools'),'/tmp/d1-story-av-seed-20261022/tools']
+import package_sensor_catalog as p,package_encounter_graph as e,package_sequence_graph as s,package_audio_bundle as a,package_component_graph as c
+from verify_package_tag_blocks import verify
+packages=pathlib.Path('/home/nickgregory/d1-nexus-population-20261016/packages')
+manifest=pathlib.Path('/home/nickgregory/d1-destination-core-20260926/manifest-package-report.json')
+assert {p.name for p in packages.glob('*.pkg')}=={x['filename']for x in json.load(open(manifest))['registrations']}
+extractor=root/'extractor';extractor.mkdir(exist_ok=True)
+for n in ['tag_meta','liblinoodle3.so','oo2core_3_win64.dll']:
+ shutil.copy2(pathlib.Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/fist-of-crota/mission-audio/extractor')/n,extractor/n)
+out=root/'source-tags';out.mkdir(exist_ok=True);receipts=[]
+def extract(values,label):
+ values=sorted(set(str(x)for x in values)-{'ffffffff'});receipt=verify(packages,values);assert not receipt['issues'],receipt['issues'];receipts.append(dict(label=label,requested_tags=values,**receipt))
+ with (root/(label+'.log')).open('w')as log:
+  subprocess.run([str(extractor/'tag_meta'),str(packages),'-v','d1_ttk','-p','ps3','--extract-dir',str(out),*['0x'+t for t in values]],cwd=extractor,env=dict(os.environ,LD_LIBRARY_PATH=str(extractor)),stdout=log,stderr=log,check=True)
+ return p.load_tags(out)
+contract=json.load(open(root/'source-contract.json'));selected={t for scene in contract['scenes']for g in scene['object_groups']for t in g}
+tags=extract(selected|{'812700e8'},'objects-integrity')
+placed=set()
+for t in selected:
+ for place in p.parse_object(tags[int(t,16)][1])['placements']:
+  placed.update(place['placed_tags']);placed.add(place['entity_placement_tag'])
+tags=extract(placed,'placed-integrity')
+configs=set()
+for value in placed-{'ffffffff'}:
+ cls,b,_=tags[int(value,16)]
+ if cls==p.INDIRECT_CLASS and b!=bytes(48) and len(b)==48:configs.add(f'{p.word(b,12):08x}')
+tags=extract(configs,'configs-integrity')
+catalog=p.build_catalog(tags,{int(t,16)for t in selected});assert not catalog['missing_tags'],catalog['missing_tags']
+catalog['scenario']=dict(tag='812700e8',scenes=[dict(x,objects=list(dict.fromkeys(t for g in x['object_groups']for t in g)))for x in contract['scenes']])
+(root/'full-source-catalog.json').write_text(json.dumps(catalog,indent=2)+'\n')
+for round in range(4):
+ graph=e.export(catalog,tags,max_depth=3)
+ missing={r['tag']for r in graph['unresolved']if r['reason']=='missing_explicit_reference'}
+ if not missing:break
+ tags=extract(missing,'encounter-round'+str(round)+'-integrity')
+(root/'encounter-graph.json').write_text(json.dumps(graph,indent=2)+'\n')
+inv=s.read_json(pathlib.Path('/home/nickgregory/d1-presentation-pass-20261017/presentation_assets/binding-inventory.json.gz'))
+bindings=s.sequence_bindings(inv,['dread-patrol'])
+combined=p.load_tags(pathlib.Path('/home/nickgregory/d1-presentation-pass-20261017/presentation_assets/complete-v2/tags'));combined.update(tags)
+seq=s.export(combined,{int(b['resource'],16)for b in bindings},bindings,include_text=True)
+tags=extract(seq['sources'],'sequence-source-integrity');combined.update(tags)
+seq=s.export(combined,{int(b['resource'],16)for b in bindings},bindings,include_text=True)
+(root/'sequence-graph-owned.json').write_text(json.dumps(seq,indent=2)+'\n')
+(root/'source-integrity.json').write_text(json.dumps(dict(manifest_sha256=json.load(open(manifest))['manifest_sha256'],rounds=receipts),indent=2)+'\n')
+bundle=a.build_bundle(seq,inv,['dread-patrol'],tags=a.tag_index([out]),include_text=True)
+f11=[]
+for row in graph['controllers']:
+ if row['variant']!=11:continue
+ b=tags[int(row['config_tag'],16)][1];layout=c.layout(b);arrays={}
+ for off in range(0,len(b)-19,4):
+  if p.word(b,off)==0x80800184 and p.word(b,off+8)in (0x808030c9,0x80803180,0x80803184):
+   count=p.word(b,off+4);schema=p.word(b,off+8);assert p.word(b,off+12)==p.word(b,off+16)==0
+   arrays[f'{schema:08x}']=dict(header_offset=off,count=count,rows=[dict(offset=off+20+i*12,words=[f'{p.word(b,off+20+i*12+j*4):08x}'for j in range(3)])for i in range(count)])
+ f11.append(dict(controller=row,key=f"{row['key']}:11:{row['index']}",config_tag=row['config_tag'],config_sha256=hashlib.sha256(b).hexdigest(),layout=layout,raw_hex=b.hex(),arrays=arrays))
+(root/'f11-source.json').write_text(json.dumps(f11,indent=2)+'\n')
+print(json.dumps(dict(objects=len(selected),controllers=len(graph['controllers']),definitions=len(graph['definitions']),unresolved=len(graph['unresolved']),f5=len(bundle['controllers']),f11=[(x['key'],x['arrays'])for x in f11])),flush=True)
+(root/'mission-bundle-initial.json').write_text(json.dumps(bundle,indent=2)+'\n')

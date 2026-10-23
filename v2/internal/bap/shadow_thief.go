@@ -32,7 +32,7 @@ func shadowThiefDefinitionFor(node int16, level uint8) activityDefinition {
 	return activityDefinition{
 		Kind: "shadow-thief", Catalog: "shadow-thief", Destination: "moon", WorldCatalog: "moon_world",
 		RespawnRestriction: shadowThiefRespawnRestrictionPolicy(),
-		MissionLevel:       level, Mission: spec.adapter(), StoryProtocol: true, Completes: true,
+		MissionLevel:       level, Mission: shadowThiefRecoveryAdapter(spec.adapter()), StoryProtocol: true, Completes: true,
 		PrimaryHostsPrivateAreas: true, PrimaryHostsPrivateGlobals: true,
 		Global: ActivityGlobalDefinition{BubbleCount: 15, DisabledBubbles: []int{0, 4},
 			InitialInsertion: 24, InitialSpawnHash: EmptyDefinitionHash,
@@ -107,12 +107,20 @@ func shadowThiefSpec() authoredStrikeSpec {
 		for _, actor := range shadowFixedActors {
 			if actor.Map == mapBubble {
 				scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: actor.ID, Registry: actor.Registry,
-					Name: actor.Actor, Family: 2, CombatantHash: actor.Combatant, RequireDeathWitness: true})
+					Name: actor.Actor, Family: 2, CombatantHash: actor.Combatant, RequireDeathWitness: true, TrackActorAvailability: true})
 			}
 		}
-		if mapBubble == 7 {
-			scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: "final-room", Registry: shadowKetch,
-				Name: "pt_boss_trigger", Family: 29})
+		if mapBubble == 3 {
+			scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: "narrative-lift-exit", Registry: shadowLaunch,
+				Name: "pt_exit_launchtubes", Family: 29})
+		} else if mapBubble == 8 {
+			scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: "narrative-upper-lift", Registry: shadowWarrens,
+				Name: "pt_player_advanced", Family: 29})
+		} else if mapBubble == 7 {
+			scene.Bindings = append(scene.Bindings,
+				authoredStrikeBinding{ID: "walker-room", Registry: shadowMission,
+					Name: "phase_moonbay_pretank.bay_trigger_volume_objective._player_trigger", Family: 29},
+				authoredStrikeBinding{ID: "final-room", Registry: shadowKetch, Name: "pt_boss_trigger", Family: 29})
 		}
 		spec.Scenes = append(spec.Scenes, scene)
 	}
@@ -184,6 +192,8 @@ func shadowThiefObjective(name string) ([]storySensorCommand, error) {
 		phase, objective = 1, "phase_moonthrone_main.ketch_trigger_volume_objective._player_objective"
 	case "eye":
 		phase, objective = 2, "phase_moonbay_eye.eye_trigger_volume_objective._player_objective"
+	case "pretank":
+		phase, objective = 3, "phase_moonbay_pretank.bay_trigger_volume_objective._player_objective"
 	case "walker":
 		phase, objective = 4, "phase_moonbay_tank.kill_tank_generic_objective._player_objective"
 	case "chase":
@@ -210,6 +220,29 @@ func shadowThiefEffects(command game.Command, snapshot map[string]any) ([]storyS
 		return nil, fmt.Errorf("unsupported Shadow Thief command %s/%s", command.Type, command.Objective)
 	}
 	name := command.Objective
+	if strings.HasPrefix(name, "recover/") {
+		return shadowThiefRecoveryCommands(strings.TrimPrefix(name, "recover/"))
+	}
+	// Source bank81656079 chooses the highest eligible allowed bit. Keep
+	// route/transition fallbacks and let its native F58 volumes select locally.
+	switch name {
+	case "music/intro":
+		return []storySensorCommand{primarySequenceCommand(shadowMission, "music_intro", 0)}, nil
+	case "music/intro-stop":
+		return []storySensorCommand{primarySequenceCommand(shadowMission, "music_intro", SequenceStoppedMarker)}, nil
+	case "music/warrens":
+		return []storySensorCommand{primarySequenceCommand(shadowMission, "music_cue1", 0, 1|2)}, nil
+	case "music/first-taniks":
+		return []storySensorCommand{primarySequenceCommand(shadowMission, "music_cue1", 0, 1|4)}, nil
+	case "music/ketch":
+		return []storySensorCommand{primarySequenceCommand(shadowMission, "music_cue1", 0, 8|32)}, nil
+	case "music/final":
+		return []storySensorCommand{primarySequenceCommand(shadowMission, "music_cue1", 0, 8|1024)}, nil
+	case "music/stop":
+		// Inherit the last allowed mask. The secondary event owns the exit
+		// Switch and45s delayed Stop, and retains its authored active State.
+		return []storySensorCommand{primarySequenceCommand(shadowMission, "music_cue1", SequenceStoppedMarker)}, nil
+	}
 	if encounter, exists := shadowEncounters[name]; exists {
 		commands, err := missionEncounterCommands("shadow-thief", encounter, false)
 		if err != nil {

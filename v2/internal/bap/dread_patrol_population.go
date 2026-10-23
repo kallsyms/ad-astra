@@ -35,6 +35,12 @@ func dreadPatrolScoutPopulation(state map[string]any, retry bool) ([]storySensor
 		for index := range batch {
 			// Repeated occupancy/HUD updates keep the existing finite lifetime.
 			batch[index].Restart = retry || state["completed"] == true
+			if batch[index].Family == 1 && active && cleared["scout:"+group.Name] != true && retry {
+				// These individual group clears survive observer replacement.
+				// Preserve the surviving allocation; a cold core still allocates.
+				batch[index].Restart = false
+				batch[index].ResumeAllocation = true
+			}
 		}
 		commands = append(commands, batch...)
 	}
@@ -103,6 +109,18 @@ func dreadPatrolPopulation(state map[string]any, retry bool) ([]storySensorComma
 	if current != 128 {
 		return commands, nil
 	}
+	// Source8127cbb0 binds F28:40 to the local arena volume58:46. Its
+	// publication re-arms occupancy even for a player already inside. It earns
+	// presentation only; no existing quota, blight or quest gate depends on it.
+	revision := int32(0)
+	if !completed && phase == "hunt" {
+		value, ok := state["scoutRevision"].(float64)
+		if !ok || value < 1 || value > 2147483647 || value != float64(int32(value)) {
+			return nil, fmt.Errorf("invalid Dread Patrol hunt monitor revision")
+		}
+		revision = int32(value)
+	}
+	commands = append(commands, dreadPatrolHuntMusicMonitor(revision))
 	scene, err := destinationPackageScene("dread-patrol", current)
 	if err != nil {
 		return nil, err

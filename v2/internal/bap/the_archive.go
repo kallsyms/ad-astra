@@ -100,6 +100,15 @@ func theArchiveSpec() authoredStrikeSpec {
 					Name: actor.Name, Family: 2, CombatantHash: actor.Combatant})
 			}
 		}
+		if mapBubble == 0 {
+			scene.Bindings = append(scene.Bindings,
+				authoredStrikeBinding{ID: "archive-approach", Registry: theArchiveNarrative, Name: "pt_vn05_010_s060", Family: 29},
+				authoredStrikeBinding{ID: "vault-threshold", Registry: theArchiveNarrative, Name: "pt_vn05_020_s010", Family: 29})
+		} else if mapBubble == 26 {
+			scene.Bindings = append(scene.Bindings,
+				authoredStrikeBinding{ID: "vault-threshold", Registry: theArchiveNarrative, Name: "pt_vn05_020_s010", Family: 29},
+				authoredStrikeBinding{ID: "vault-greeting", Registry: theArchiveNarrative, Name: "pt_vn05_020_s020", Family: 29})
+		}
 		spec.Scenes = append(spec.Scenes, scene)
 	}
 	return spec
@@ -160,6 +169,15 @@ func theArchiveInitialize(scene packageSceneDefinition) ([]namedSensorInitialSta
 	})
 	if err != nil {
 		return nil, nil, err
+	}
+	if scene.StateIndex == 0 {
+		stopped, err := stoppedSequenceInitialCommands(scene, theArchiveNarrative,
+			"seq_act_venus_m5_intro_music", "seq_act_venus_m5_outro_music",
+			"seq_act_venus_m5_cue1_music", "seq_act_venus_m5_cue2_music")
+		if err != nil {
+			return nil, nil, err
+		}
+		commands = append(commands, stopped...)
 	}
 	commands = append(commands, theArchiveInteractionCommands(scene.MapBubble, "")...)
 	for _, actor := range theArchiveFixedActors {
@@ -227,6 +245,9 @@ func theArchiveObjectiveCommands(id string) ([]storySensorCommand, error) {
 }
 
 func theArchiveEffects(command game.Command, snapshot map[string]any) ([]storySensorCommand, error) {
+	if commands, handled := theArchiveAudioCommands(command, snapshot); handled {
+		return commands, nil
+	}
 	if commands, handled, err := venusMarsPresentationCommands(0xa7fdba00, command); handled {
 		return commands, err
 	}

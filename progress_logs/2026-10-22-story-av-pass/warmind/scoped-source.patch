@@ -1,0 +1,13 @@
+--- a/v2/internal/bap/story_effect_commands.go
++++ b/v2/internal/bap/story_effect_commands.go
+@@ -2731,6 +2731,10 @@
+ 		}, nil
+ 	case "encounter.activate/warmind_guards_room":
+ 		return []storySensorCommand{
++			// Retail59104 arms the empty native choice before terminal59162.
++			// This earned upper-room entry is a source-volume-backed earlier
++			// reconstruction; terminal mask3 retains this activation age.
++			primarySequenceCommand(0x82945a01, "seq_m_cue2", 0, 1),
+ 			{Role: 1,
+ 				Registry: 0x85639451,
+ 				Name:     "sq_fallen_guards02a",

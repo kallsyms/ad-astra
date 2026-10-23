@@ -1,0 +1,123 @@
+{
+  "format_version": 1,
+  "hypotheses": [
+    {
+      "id": "undying-existing-narration",
+      "claim": "Both populated in-world narration sequences already have ordinary-only producers. Keep arrival and ending; do not add cues from empty names.",
+      "status": "supported",
+      "evidence_ids": [
+        "package:undying:empty-dialogue-slots",
+        "audio:CRiQ0OotXsA:453150027.wav:0",
+        "audio:Jj0CLizTUtA:453150027.wav:0",
+        "video:CRiQ0OotXsA:terminal"
+      ],
+      "controller_candidates": [
+        "26b38439:5:3",
+        "26b38439:5:13"
+      ],
+      "alternatives": [
+        "Other native/global/loading sources can exist beyond these populated registry actions."
+      ],
+      "discriminator": "A source-qualified populated action or original retail producer would be required before an additional narration producer is justified.",
+      "candidate_change": null,
+      "timing": {
+        "recording_id": null,
+        "endpoint_event_ids": [],
+        "interval_seconds": null,
+        "meaning": "unknown"
+      }
+    },
+    {
+      "id": "undying-arrival-identity",
+      "claim": "Weak arrival fingerprints do not contradict the existing cue.",
+      "status": "unresolved",
+      "evidence_ids": [
+        "audio:CRiQ0OotXsA:1060464668.wav:0",
+        "audio:Jj0CLizTUtA:1060464668.wav:0",
+        "video:CRiQ0OotXsA:lower"
+      ],
+      "controller_candidates": [
+        "26b38439:5:3"
+      ],
+      "alternatives": [
+        "Launch-prefix truncation, older Ghost performance or mix/codec masking can explain weak matching."
+      ],
+      "discriminator": "A qualified same-version arrival audio/input bracket is needed before changing its producer.",
+      "candidate_change": null,
+      "timing": {
+        "recording_id": null,
+        "endpoint_event_ids": [],
+        "interval_seconds": null,
+        "meaning": "unknown"
+      }
+    },
+    {
+      "id": "undying-music-activation",
+      "claim": "Music media is positively supported, while its phase activation and State/stop producers remain unresolved.",
+      "status": "unresolved",
+      "evidence_ids": [
+        "audio:CRiQ0OotXsA:865842882.wav:0",
+        "audio:CRiQ0OotXsA:172913959.wav:0",
+        "audio:CRiQ0OotXsA:361945765.wav:0",
+        "video:CRiQ0OotXsA:ascent",
+        "video:CRiQ0OotXsA:boss",
+        "video:CRiQ0OotXsA:terminal"
+      ],
+      "controller_candidates": [
+        "26b38439:5:0",
+        "26b38439:5:2"
+      ],
+      "alternatives": [
+        "Queued/retained playback, default/global State or a stop event can own observed transitions."
+      ],
+      "discriminator": "Join the source event-to-pattern/global State and retirement policy before starting music from a reconstructed phase. The final branch is not available through the authored F5 argument choices.",
+      "candidate_change": null,
+      "timing": {
+        "recording_id": null,
+        "endpoint_event_ids": [],
+        "interval_seconds": null,
+        "meaning": "unknown"
+      }
+    }
+  ],
+  "runs": [
+    {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestUndyingMindAudioFullRuntime$",
+        "-count=1",
+        "-v"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "progress_logs/2026-10-22-audio-rollout/strikes/undying-mind/feedback-before.json.gz",
+      "result": "Actual existing registered script and production projector emit arrival and ending through full ordinary flow; zero alone cannot complete."
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/game",
+        "./v2/internal/bap",
+        "-run",
+        "Undying|OrdinaryStrikePresentationSourceAndColdRegistration",
+        "-count=1",
+        "-v"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "progress_logs/2026-10-22-audio-rollout/strikes/undying-mind/feedback-after.json.gz",
+      "result": "No production change: final runtime equals baseline. Added lifecycle/retained-authority tests and existing ordinary/Taken/native terminal tests pass. Same immutable ledger and coverage used for both evaluations."
+    }
+  ],
+  "remaining_gaps": [
+    "Ten positively supported music observations lack compatible server output in the declared playing contract. Missing music is retained as a gap, not scored as success.",
+    "Cue0 has no exported F5 argument table. Cue2 exposes mask bits1/2 with null predicate refs and Wwise branch joins, but native/global State and event activation/retirement remain unjoined.",
+    "Positive final media361945765.wav is reached through value2f056c5d/node037ed2f7, absent from cue2\u2019s F5 argument choices. No additional phase bit, immediate stop or timer is invented.",
+    "Nine dialogue-named slots have empty authored action arrays in the inspected installed components. This limits new narration proposals; it does not prove every native/global speech producer absent.",
+    "Arrival fingerprints are weak in both recordings. The primary begins in rendered lower gameplay and the secondary is pre-TTK with older Ghost/version limits; existing arrival cue is preserved.",
+    "Camera/menu gaps, source clocks and synthetic/runtime/native capture clocks are not registered. No exact audible onset, playback, subtitle or retail predicate acceptance is claimed.",
+    "The retained RPCS3 native terminal fixture tests ownership/getter/reward policy, not an independent retail music or speech producer oracle. No live emulator was run."
+  ]
+}

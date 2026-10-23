@@ -1,0 +1,146 @@
+{
+  "format_version": 1,
+  "hypotheses": [
+    {
+      "id": "CW2-Q1",
+      "claim": "Can the omitted reveal controllers6/7 be given a safe earned anchor without duplicating F40-owned performance or guessing the Crota-history branch?",
+      "status": "unresolved",
+      "evidence_ids": [
+        "CW2-INTAKE-PRIOR-REPORT",
+        "CW2-SOURCE-RECHECK",
+        "CW2-REVEAL-A",
+        "CW2-REVEAL-B"
+      ],
+      "controller_candidates": [
+        "1702136e:5:6",
+        "1702136e:5:7",
+        "1702136e:5:8",
+        "0e747941:40:65",
+        "0e747941:40:66"
+      ],
+      "alternatives": [
+        "F40 visage/chimera owns Oryx speech",
+        "Narrative F5 is an independently required producer",
+        "Controller7/8 are history or alternate-performance variants"
+      ],
+      "discriminator": "Recheck raw F5/F40 resource/eligibility joins and dense reveal context in both retained recordings; seek an independently identified dispatcher or mutually exclusive predicate.",
+      "candidate_change": null,
+      "result": "No production change. Raw6/7/8 have zero prerequisites and separate zero-delay F5 assets. VisageF40 binds squad24; chimeraF40 binds fixedSyrok6. Dense secondary review separates Eris171\u2013173 and Oryx174\u2013181, but supplies no independent callback/variant selector. Coarming6/7 on reveal would supply no proven serialization. Need F40 performance task/audio dispatch and a source-qualified nonoverlapping narrative producer, plus7-versus8 eligibility."
+    },
+    {
+      "id": "CW2-Q2",
+      "claim": "Do denser interior retreat frames distinguish an omitted ordinary Phalanx cohort from already active squads or performance actors?",
+      "status": "unresolved",
+      "evidence_ids": [
+        "CW2-INTAKE-PRIOR-REPORT",
+        "CW2-RETREAT-A",
+        "CW2-RETREAT-B",
+        "CW2-SOURCE-RECHECK"
+      ],
+      "controller_candidates": [
+        "0e747941:1:*"
+      ],
+      "alternatives": [
+        "Interior ordinary Phalanx cohort is missing",
+        "Visible figures belong to current arena/ambient performances",
+        "Camera gaps prevent unique group identification"
+      ],
+      "discriminator": "Compare retreat positions, visible names/counts and source placements/AI selectors in both retained recordings; require a unique source join rather than a generic Phalanx sighting.",
+      "candidate_change": null,
+      "result": "No production change. Primary402 positively shows a Taken Knight beyond current escape demands; hall_anchor_squad01 and02 are concrete alternative ordinary sources. Source coordinates differ and camera footage supplies no measured transform/unique placement. Secondary edit206 removes the combat. Missing discriminator is unique route/placement plus count/allocation witness; enabling both from one sighting is unsupported."
+    },
+    {
+      "id": "CW2-Q3",
+      "claim": "Do source prerequisites and dense approach context contradict the current lower-room then ceiling then investigation VO anchors?",
+      "status": "supported",
+      "evidence_ids": [
+        "CW2-INTAKE-PRIOR-REPORT",
+        "CW2-APPROACH-A",
+        "CW2-APPROACH-B",
+        "CW2-REVEAL-B",
+        "CW2-SOURCE-RECHECK",
+        "CW2-ACTUAL-WRITER"
+      ],
+      "controller_candidates": [
+        "1702136e:5:2",
+        "1702136e:5:4",
+        "1702136e:5:5",
+        "0e747941:29:55",
+        "0e747941:29:67"
+      ],
+      "alternatives": [
+        "Current route anchors preserve source order",
+        "Ceiling performance callback is the actual whisper producer",
+        "Native prerequisites defer a prearmed sequence but do not preserve its audible onset"
+      ],
+      "discriminator": "Inspect raw prerequisite references and review dense travel contexts with observed subtitle brackets; compare minimally spaced valid registered inputs without interpreting driver spacing as native travel time.",
+      "candidate_change": null,
+      "result": "Current lower\u2192upper\u2192investigation best-effort anchors retained. Raw F5 prerequisites are F58:19/21/22 respectively; both dense routes preserve their order. No source predecessor/FIFO was recovered, and zero-step writer clocks are not physical timing. Premature upper event remains dropped. Native precise callback and audible action timing remain unproved."
+    },
+    {
+      "id": "CW2-Q4",
+      "claim": "Does the current Syrok witness policy select boss music32 before a qualified engagement, or accidentally arm it from a full untouched getter?",
+      "status": "supported",
+      "evidence_ids": [
+        "CW2-INTAKE-PRIOR-REPORT",
+        "CW2-ACTUAL-WRITER",
+        "CW2-PERMISSIVE-CONTROL",
+        "CW2-FIXED-ORACLE"
+      ],
+      "controller_candidates": [
+        "1702136e:11:16",
+        "0e747941:2:*"
+      ],
+      "alternatives": [
+        "Existing bound positive damage witness is sufficient reconstructed engagement",
+        "Any live/full getter incorrectly arms music",
+        "Recorded arrangements cannot discriminate16 versus32"
+      ],
+      "discriminator": "Trace production vitality qualification and existing full/unbound getter negatives; compare raw source masks/predicates and retained match support without treating shared media as a unique branch.",
+      "candidate_change": null,
+      "result": "Production already rejects full/unbound, foreign generation and retired-positive getters before32. Added one actual-C06/selected-writer regression. Current live intermediate vitality switches16\u219232 once; deliberate raw-positive mutation fails at the first fullbody15 getter. Exact score/branch audibility remains unresolved because F11 allowed masks and shared media are not audible branch identity."
+    }
+  ],
+  "runs": [
+    {
+      "command": [
+        "GOMAXPROCS=2",
+        "GOCACHE=/home/nickgregory/.cache/go-build",
+        "GOTMPDIR=/tmp/d1-mission-second-pass-20261023/coming-war/go-tmp",
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "./v2/internal/game",
+        "-run",
+        "ComingWar",
+        "-count=1",
+        "-v"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "check-receipt.json",
+      "result": "22 top-level tests pass before and after the expected-failure mutation; plain production build passes."
+    },
+    {
+      "command": [
+        "python3",
+        "tools/encounter_audio_evidence.py",
+        "evaluate",
+        "--ledger",
+        "progress_logs/2026-10-22-story-av-pass/coming-war/reviewed-audio-ledger.json.gz",
+        "--candidate",
+        "progress_logs/2026-10-23-mission-second-pass/coming-war/final-runtime.json",
+        "--coverage",
+        "progress_logs/2026-10-22-story-av-pass/coming-war/coverage.json"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "final-feedback.json.gz",
+      "result": "22 compatible/1 missing/777 unresolved, unchanged exact registered runtime from frozen prior."
+    }
+  ],
+  "remaining_gaps": [
+    "F40 performance task/audio dispatch, reveal narration producer and controller7/8 alternate eligibility.",
+    "Unique interior Knight/Phalanx source placement, demand counts and spawn callback.",
+    "Native playback, exact callback clocks and independent F11 arrangement/state producer.",
+    "Normal unassisted complete traversal and ordinary retry/native audio parity were not tested in this offline pass."
+  ]
+}

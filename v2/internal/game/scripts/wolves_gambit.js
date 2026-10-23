@@ -1,18 +1,55 @@
 (function(ctx) {
     var common = AuthoredStrikeCommon;
-    var oracles = ["oracle-ti", "oracle-do", "oracle-fa", "oracle-re", "oracle-mi", "oracle-so"];
+    // The two recordings show low/front, upper/right, then the four western/
+    // rear placements. Do/Ti is a spatial inference, not a retail script dump.
+    var oracles = ["oracle-do", "oracle-ti", "oracle-fa", "oracle-re", "oracle-mi", "oracle-so"];
     var opening = ["sq_intro_cap", "sq_intro_cap_a", "enc_intro_wave._squad[0]", "enc_intro_wave._squad[1]",
         "enc_intro_wave._squad[2]", "enc_intro_wave._squad[3]", "enc_intro_wave._squad[4]",
         "enc_intro_wave._squad[5]", "enc_intro_snipe._squad[0]", "enc_intro_snipe._squad[1]"];
     var finale = ["sq_cap_add_1_a", "sq_cap_add_1_b", "sq_cap_add_2_a", "sq_cap_add_2_b",
         "sq_cap_add_3_a", "sq_cap_add_3_b", "sq_cap_add_1_rush", "sq_cap_add_2_rush", "sq_cap_add_3_rush"];
 
-    function project() {
+    function project(effect) {
         ctx.emit("objective.activate", {id:"current"});
-        ctx.emit("encounter.activate", {id:"current"});
+        ctx.emit("encounter.activate", {id:effect || "current"});
     }
     function cleared(names) {
         return names.every(function(name) { return ctx.state.squads[name] && ctx.state.squads[name].cleared === true; });
+    }
+    function music(mode, force) {
+        var previous = ctx.state.musicMode || "";
+        if (previous === mode && !force) return;
+        // Vault and finale select the same controller, so a new allowed mask
+        // retains its original native sequence age.
+        if (previous && previous !== mode && !(previous === "vault" && mode === "finale") &&
+            !(previous === "finale" && mode === "vault")) {
+            ctx.emit("encounter.activate", {id:previous === "intro" ? "music/intro-stop" : "music/vault-stop"});
+        }
+        ctx.state.musicMode = mode;
+        if (mode) ctx.emit("encounter.activate", {id:"music/" + mode});
+    }
+    function restoreMusic(force) {
+        var mode = "";
+        if (!ctx.state.completed && !ctx.state.interrupted) {
+            if (ctx.state.scene === "vault" && ctx.state.ruinsReached) mode = ctx.state.oraclesCleared ? "finale" : "vault";
+            else if (ctx.state.scene === "headlands" && ctx.state.musicIntroActive) mode = "intro";
+        }
+        music(mode, force);
+    }
+    function currentOracle() {
+        for (var i = 0; i < oracles.length; i++) {
+            if (ctx.state.oracleDead[oracles[i]] !== true) return oracles[i];
+        }
+        return "";
+    }
+    function rememberRetiredSpear() {
+        if (ctx.state.phase !== "finale" || ctx.state.spearCleared || ctx.state.completed) return;
+        var actor = ctx.state.actors["captain-spear"];
+        if (!actor || !Number.isInteger(actor.generation) || actor.generation <= 0 ||
+            actor.generation !== actor.authorityGeneration || actor.retired !== true || actor.bodyVitality !== 0) return;
+        // Observation reset retains the retired flag but discards generation
+        // and vitality. Only this current, unavailable life needs a refight.
+        ctx.state.spearRecoveryPending = true;
     }
     function resetOracles() {
         ctx.state.oracleDead = {};
@@ -20,20 +57,28 @@
         ctx.state.oracleWindowRevision++;
         oracles.forEach(function(name) { delete ctx.state.objects[name]; });
     }
-    function restoreScene() {
+    function restoreScene(recover) {
         if (!ctx.state.ready || ctx.state.completed) return;
         if (!ctx.state.ruinsReached) ctx.state.phase = "ruins-approach";
         else if (ctx.state.scene !== "vault") ctx.state.phase = "vault-approach";
         else if (!ctx.state.vaultReached) ctx.state.phase = "vault-approach";
         else if (!ctx.state.arenaReached) ctx.state.phase = "opening-approach";
         else if (!ctx.state.openingCleared) ctx.state.phase = "opening";
-        else if (!ctx.state.oraclesCleared) ctx.state.phase = "oracle-approach";
+        else if (!ctx.state.oraclesCleared) ctx.state.phase = ctx.state.oracleWindowDeadline > 0 ? "oracles" : "oracle-approach";
         else ctx.state.phase = "finale";
-        project();
+        project(recover && ctx.state.phase === "finale" ? "finale-restore" : "current");
+        if (ctx.state.phase === "finale" && ctx.state.spearRecoveryPending && !ctx.state.spearCleared) {
+            // Unlike the ambiguous pair, a live unique Spear survives. Only an
+            // explicitly retired, unearned life needs a recoverable refight.
+            ctx.emit("encounter.activate", {id:"spear-restore"});
+            delete ctx.state.spearRecoveryPending;
+        }
+        restoreMusic(recover === true);
     }
     function finish() {
         if (ctx.state.phase !== "finale" || !ctx.state.captainsCleared || !ctx.state.spearCleared || !cleared(finale)) return;
         ctx.state.completed = true;
+        music("", false);
         ctx.state.phase = "mission_complete";
         project();
         AuthoredStrikeCommon.presentation(ctx, "mission_done_dialog");
@@ -61,10 +106,13 @@
         ctx.state.phase = "oracles";
         ctx.state.oracleWindowDeadline = at + WolvesOracleWindowDurationMillis;
         ctx.emit("encounter.activate", {id:"oracle-reset"});
+        common.presentation(ctx, "oracle_1_dialog");
         project();
     }
     ctx.on("activity.created", function() {
         common.initialize(ctx.state);
+        ctx.state.musicMode = "";
+        ctx.state.musicIntroActive = false;
         ctx.state.ready = false;
         ctx.state.phase = "loading";
         ctx.state.ruinsReached = false;
@@ -91,25 +139,37 @@
         // performed a new landing. Only the first ordinary admission owns it.
         var initialAdmission = ctx.state.scene === "" && ctx.state.sceneEpoch === 0 &&
             ctx.state.observationEpoch === 0 && ctx.state.needsRestore !== true;
+        var recovering = ctx.state.needsRestore === true;
         if (ctx.state.needsRestore && event.id === ctx.state.sceneToRestore) ctx.state.scene = event.id;
-        else common.enterScene(ctx.state, event.id);
+        else {
+            rememberRetiredSpear();
+            common.enterScene(ctx.state, event.id);
+        }
         ctx.state.needsRestore = false;
         ctx.state.sceneToRestore = "";
-        if (initialAdmission && event.id === "ruins" &&
-            !ctx.state.ruinsReached && !ctx.state.vaultReached) AuthoredStrikeCommon.presentation(ctx, "landing_dialog");
-        if (!ctx.state.oraclesCleared) resetOracles();
-        restoreScene();
+        if (initialAdmission && event.id === "headlands" && !ctx.state.ruinsReached && !ctx.state.vaultReached) {
+            common.presentation(ctx, "landing_dialog");
+            ctx.state.musicIntroActive = true;
+        }
+        if (event.id !== "headlands") ctx.state.musicIntroActive = false;
+        // Earned individual bound deaths and this appearance's deadline are
+        // durable. A committed departure/retry, unlike observer replacement,
+        // discards an incomplete attempt.
+        if (event.id !== "vault" && !ctx.state.oraclesCleared) resetOracles();
+        restoreScene(recovering);
     });
     ctx.on("strike.trigger", function(event) {
         if (!common.accept(ctx.state, event)) return;
         if (ctx.state.scene === "ruins" && ctx.state.phase === "ruins-approach" && event.name === "ruins-arrival") {
             ctx.state.ruinsReached = true;
-            AuthoredStrikeCommon.presentation(ctx, "warp_ruins_enter_dialog");
+            // This objective's F58:50 slab is already beyond dialog2's
+            // F58:41 entrance slab. Keep progression, not that late emitter.
             restoreScene();
         } else if (ctx.state.scene === "vault" && ctx.state.phase === "vault-approach" &&
                    ctx.state.ruinsReached && event.name === "vault-arrival") {
             ctx.state.vaultReached = true;
-            AuthoredStrikeCommon.presentation(ctx, "raid_bridge_enter_dialog");
+            // F29:30/F58:49 is beyond dialog4's F58:51 prerequisite.
+            // Its earlier native producer remains unresolved.
             restoreScene();
         } else if (ctx.state.scene === "vault" && ctx.state.phase === "opening-approach" &&
                    ctx.state.vaultReached && event.name === "oracle-arrival") {
@@ -135,15 +195,25 @@
     });
     ctx.on("strike.object", function(event) {
         if (ctx.state.scene !== "vault" || ctx.state.phase !== "oracles" ||
-            oracles.indexOf(event.name) < 0 || !common.accept(ctx.state, event) ||
-            !Number.isInteger(event.atUnixMilli) ||
+            event.name !== currentOracle() || !common.accept(ctx.state, event) ||
+            !Number.isInteger(event.atUnixMilli) || event.atUnixMilli > 9007199254740991 - WolvesOracleWindowDurationMillis ||
             event.atUnixMilli < ctx.state.oracleWindowDeadline - WolvesOracleWindowDurationMillis) return;
         if (expired(event)) { expireWindow(); return; }
         var object = common.observeObject(ctx.state, event);
         if (!object || !object.boundDead || object.hasLiveEntity || ctx.state.oracleDead[event.name] === true) return;
         ctx.state.oracleDead[event.name] = true;
-        if (!oracles.every(function(name) { return ctx.state.oracleDead[name] === true; })) {
-            ctx.emit("objective.activate", {id:"current"});
+        var remaining = oracles.filter(function(name) { return ctx.state.oracleDead[name] !== true; }).length;
+        if (remaining > 0) {
+            if (remaining === 5) common.presentation(ctx, "oracle_2_dialog");
+            else if (remaining === 4) common.presentation(ctx, "oracle_3_dialog");
+            else if (remaining === 1) common.presentation(ctx, "oracle_last_dialog");
+            // The next source placement is earned by this current bound death.
+            // The observed inter-appearance pause has no recovered callback;
+            // release immediately rather than fit a delay to either recording.
+            ctx.state.oracleWindowDeadline = event.atUnixMilli + WolvesOracleWindowDurationMillis;
+            ctx.state.oracleWindowRevision++;
+            ctx.emit("encounter.activate", {id:"oracle-advance"});
+            project();
             return;
         }
         ctx.state.oraclesCleared = true;
@@ -170,6 +240,7 @@
         else common.observeActor(ctx.state, event);
         if (!common.actorDead(ctx.state, "captain-spear")) return;
         ctx.state.spearCleared = true;
+        delete ctx.state.spearRecoveryPending;
         project();
         finish();
     }
@@ -183,8 +254,8 @@
     ctx.on("strike.actor.killed", function(event) { spear(event, true, false); });
     ctx.on("strike.actor.destroyed", function(event) { spear(event, false, true); });
     ctx.on("strike.observation.restarted", function() {
+        rememberRetiredSpear();
         common.restartObservations(ctx.state);
-        if (!ctx.state.oraclesCleared) resetOracles();
         ctx.state.needsRestore = true;
         ctx.state.sceneToRestore = ctx.state.scene;
         ctx.state.scene = "";
@@ -198,25 +269,42 @@
             // A current qualified party wipe can still be cancelled by a
             // revive before checkpoint commit. Keep its live Oracle window
             // intact until retry. Unstamped journals retain their old reset.
-            if (event.checkpointWipe === undefined && !ctx.state.oraclesCleared) resetOracles();
+            if (event.checkpointWipe === undefined) {
+                ctx.state.musicIntroActive = false;
+                music("", false);
+                if (!ctx.state.oraclesCleared) resetOracles();
+            }
         }
     });
     ctx.on("strike.checkpoint.retry", function(event) {
         if (!ctx.state.interrupted || ctx.state.completed || event.scene !== MissionCommon.checkpointScene(ctx.state) ||
             event.epoch !== ctx.state.sceneEpoch + 1) return;
         if (!MissionCommon.beginCheckpointRetry(ctx.state, event)) return;
-        if (!ctx.state.oraclesCleared && ctx.state.oracleWindowDeadline > 0) resetOracles();
+        ctx.state.musicIntroActive = false;
+        music("", false);
+        if (!ctx.state.oraclesCleared) resetOracles();
         common.retry(ctx.state);
-        restoreScene();
+        restoreScene(true);
     });
     ctx.on("player.respawned", function(event) {
         if (!ctx.state.interrupted || ctx.state.completed || event.scene !== MissionCommon.checkpointScene(ctx.state) ||
             event.epoch !== ctx.state.sceneEpoch) return;
         MissionCommon.finishCheckpointCancellation(ctx.state, event);
         ctx.state.interrupted = false;
-        if (event.checkpointCancelled === true) return;
+        if (event.checkpointCancelled === true) {
+            if (ctx.state.phase === "oracles" && ctx.state.oracleWindowDeadline === 0 && !ctx.state.oraclesCleared) {
+                // A legacy immediate interruption already discarded this
+                // attempt. Cancellation cannot restore a zero-deadline phase
+                // or leave its managed object alive under disabled authority.
+                ctx.state.phase = "oracle-approach";
+                ctx.emit("encounter.activate", {id:"oracle-reset"});
+                restoreScene();
+            } else restoreMusic(false);
+            return;
+        }
+        rememberRetiredSpear();
         common.restartObservations(ctx.state);
-        restoreScene();
+        restoreScene(true);
     });
     ctx.on("mission.countdown.elapsed", function() {
         if (!ctx.state.completed || ctx.state.phase === "postgame") return;

@@ -1,0 +1,267 @@
+{
+  "evidence_status": "Previous chunk model output, not independently verified ground truth. Re-evaluate inferred map IDs and causal explanations against current imagery.",
+  "last_location": {
+    "time_seconds": 909,
+    "region": "Upper outdoor level beyond the bridge's gated stair, near the Spire tower (inferred)",
+    "map_bubble": 28,
+    "visible_landmarks": [
+      "grid-pattern barricades",
+      "skull-emblem Cabal structures",
+      "pylon frames",
+      "Cabal corpses",
+      "tall dark tower seen at 892\u2013899"
+    ],
+    "player_xyz": null,
+    "uncertainty": [
+      "map 28 inferred from feature names and sequence order",
+      "Combat likely still ongoing"
+    ]
+  },
+  "recent_events": [
+    {
+      "id": "e24",
+      "start_seconds": 873,
+      "end_seconds": 875,
+      "kind": "menu",
+      "description": "An item notice 'Highlander Type I' with an icon appears at the right. The HUD shows a different weapon (pistol-type icon, magazine 15).",
+      "evidence_frames": [
+        873,
+        874,
+        875
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Whether the item was picked up or awarded, and what it is, is not determinable"
+      ]
+    },
+    {
+      "id": "e25",
+      "start_seconds": 874,
+      "end_seconds": 875,
+      "kind": "combat",
+      "description": "A second Colossus label appears above the skull-emblem gateway (874) and the player fires at it (impacts at 875).",
+      "evidence_frames": [
+        874,
+        875
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Could be the same Colossus as at 867 if the earlier shot did not kill it"
+      ]
+    },
+    {
+      "id": "e26",
+      "start_seconds": 876,
+      "end_seconds": 880,
+      "kind": "menu",
+      "description": "'UPGRADE UNLOCKED' appears again with an icon (+74 XP at 876). The player crosses toward and lines up with the lit skull-emblem gateway that has a stair inside (877\u2013880).",
+      "evidence_frames": [
+        876,
+        877,
+        878,
+        879,
+        880
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The +74 may be the Colossus kill"
+      ]
+    },
+    {
+      "id": "e27",
+      "start_seconds": 881,
+      "end_seconds": 884,
+      "kind": "movement",
+      "description": "The player goes through the gateway and climbs a steep orange-walled stair tunnel with a central ladder or rail (882\u2013883), emerging at the top (884).",
+      "evidence_frames": [
+        881,
+        882,
+        883,
+        884
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e28",
+      "start_seconds": 885,
+      "end_seconds": 887,
+      "kind": "combat",
+      "description": "Outside at a higher level, with red radar markers. A Psion labelled on a slope (886) is shot (259).",
+      "evidence_frames": [
+        885,
+        886,
+        887
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e29",
+      "start_seconds": 888,
+      "end_seconds": 893,
+      "kind": "combat",
+      "description": "The player advances among pylons and barricades and engages an enemy labelled Phalanx (891\u2013892) in front of a tall dark tower with orange lights (the Spire, by the Ghost's line).",
+      "evidence_frames": [
+        888,
+        889,
+        890,
+        891,
+        892,
+        893
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The tower is identified as the Spire only through the 807 subtitle"
+      ]
+    },
+    {
+      "id": "e30",
+      "start_seconds": 894,
+      "end_seconds": 900,
+      "kind": "combat",
+      "description": "The player fights Psions near a large skull-emblem Cabal structure (895\u2013897). A Cabal body lies on the ground at 900 (+41 XP).",
+      "evidence_frames": [
+        894,
+        895,
+        896,
+        897,
+        898,
+        899,
+        900
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e31",
+      "start_seconds": 901,
+      "end_seconds": 909,
+      "kind": "combat",
+      "description": "Combat continues among grid-pattern barricades. An enemy fires at the player (red muzzle flash, 902), a Phalanx and Psion are hit (903\u2013905, 185s, +29/+45 XP), and bodies lie nearby (906). A Psion is labelled behind a grid barrier (907). At 909 the player is repositioning at the barricades with enemies probably still around.",
+      "evidence_frames": [
+        901,
+        902,
+        903,
+        904,
+        905,
+        906,
+        907,
+        908,
+        909
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Whether this wave is finished is unknown; the radar still shows red at 909"
+      ]
+    }
+  ],
+  "recent_movement": [
+    {
+      "start_seconds": 807,
+      "end_seconds": 863,
+      "description": "Across the upper deck/bridge: open deck with cover blocks, past a lit doorway, then a grated deck between orange-trimmed containers and big cylindrical machinery, ending at a skull-emblem barricade with corpses.",
+      "region": "Bridge deck toward the Spire (inferred)",
+      "map_bubble": 28,
+      "feature_ids": [
+        "S013",
+        "S037",
+        "S009",
+        "S010",
+        "S011"
+      ],
+      "controller_ids": [
+        "f305afe6:29:52",
+        "f305afe6:29:48",
+        "f305afe6:29:49",
+        "f305afe6:29:53",
+        "3d68033c:5:26"
+      ],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        807,
+        810,
+        816,
+        827,
+        833,
+        843,
+        848,
+        859,
+        862
+      ],
+      "uncertainty": [
+        "S013 tv_bridge_approach (x -93..158, y -11..207, z 68\u2013148) is large enough to contain this area; S037 (tv_seq_d_o3_s04) is a long diagonal strip next to S036 and has no listed controller",
+        "seq_d_o3_s04 senses 3d68033c:58:40 = S038 (tv_seq_d_o3_s05), not S037",
+        "Which deck section matches S010 (bridge_spawn_close, x 71..98, y 12..41) is unknown"
+      ]
+    },
+    {
+      "start_seconds": 864,
+      "end_seconds": 880,
+      "description": "Sniping from behind a wall/container toward the skull-emblem gateway, then along a railed walkway to the gateway's stair entrance.",
+      "region": "Far end of the bridge at the gated stair (inferred)",
+      "map_bubble": 28,
+      "feature_ids": [
+        "S013"
+      ],
+      "controller_ids": [
+        "f305afe6:29:52"
+      ],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        866,
+        867,
+        872,
+        877,
+        879,
+        880
+      ],
+      "uncertainty": [
+        "No authored feature ID corresponds to the gateway itself"
+      ]
+    },
+    {
+      "start_seconds": 881,
+      "end_seconds": 909,
+      "description": "Up the orange stair tunnel to a higher outdoor level with pylons, grid barricades and skull-emblem structures, in front of a tall dark tower with orange lights.",
+      "region": "Upper level near the Spire / warbase arena approach (inferred)",
+      "map_bubble": 28,
+      "feature_ids": [
+        "S015",
+        "S014",
+        "S008"
+      ],
+      "controller_ids": [
+        "f305afe6:29:54",
+        "f305afe6:29:50",
+        "f305afe6:29:47"
+      ],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        882,
+        884,
+        886,
+        892,
+        898,
+        906,
+        909
+      ],
+      "uncertainty": [
+        "The candidates rest on names only (phalanx_trench, preboss, hardpoint) plus the Phalanx/Psion presence; no geometry registration",
+        "S015 z range 102\u2013147, S014 104\u2013174: consistent with a climb but not proof"
+      ]
+    }
+  ],
+  "unresolved": [
+    "Which visible structure is the 'bridge' and how it maps onto S037/S013",
+    "Whether seq_d_o3_s03 or s04 produced the 807 subtitle (s04 senses S038, not S037)",
+    "Cause of the whiteout at 817",
+    "Whether the 867 Colossus was killed or is the same one labelled at 874",
+    "Meaning of the persistent top-centre diamond bar",
+    "Whether every Legionary, Phalanx and Psion died; only individual kills are visible",
+    "What the 'Highlander Type I' notice was"
+  ]
+}

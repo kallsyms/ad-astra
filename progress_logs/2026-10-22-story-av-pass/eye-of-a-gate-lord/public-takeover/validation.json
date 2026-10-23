@@ -1,0 +1,57 @@
+{
+  "format_version": 1,
+  "baseline": "/tmp/d1-story-av-20261022/integration-25/source",
+  "tested_source": "/tmp/d1-story-av-20261022/eye-public-takeover/source",
+  "source_hashes": "source-hashes.json",
+  "changed_files": [
+    "v2/internal/bap/public_mission_authority.go",
+    "v2/internal/bap/story_projection.go",
+    "v2/internal/bap/public_mission_ambient_takeover_test.go"
+  ],
+  "commands": {
+    "before": [
+      "go",
+      "test",
+      "./v2/internal/bap",
+      "-run",
+      "TestPublicPopulationMissionGenerationSurvivesNativeTerminal",
+      "-count=1",
+      "-json"
+    ],
+    "focused": [
+      "go",
+      "test",
+      "./v2/internal/bap",
+      "-run",
+      "Test(PublicMission|PublicPopulationMissionGeneration|EyeGateLordAVPublic|EyeGateLordAVRestore)",
+      "-count=1",
+      "-json"
+    ],
+    "final": [
+      "go",
+      "test",
+      "./v2/internal/bap",
+      "./v2/internal/game",
+      "-run",
+      "Test(EyeGateLord|EyeOfAGateLord|VenusMarsRetailEye|VenusMarsPresentation|RetailPresentationAuxiliaryCutoff|PublicMission|PublicPopulationMissionGeneration|StoryResumeAllocation)",
+      "-count=1",
+      "-json"
+    ]
+  },
+  "before_expected_native_fixture_failures": 2,
+  "focused_passed": 21,
+  "final_passed": 240,
+  "final_failed": 0,
+  "original_accepted55_artifact_hashes_unchanged": true,
+  "immutable_audio_after_driver_identical": true,
+  "selected_writer_initial_takeover_and_retention": true,
+  "failed_write_and_frozen_retry": true,
+  "no_current_foreign_world_stale_prepared_negatives": true,
+  "gofmt": "pass",
+  "scoped_diff_check": "pass",
+  "limits": [
+    "No new gameplay or audible/native retail parity claim.",
+    "Root owns the full repository integration/build/staticcheck on its coherent exact tree.",
+    "This separate supplement preserves the accepted Eye source/evidence/archive history."
+  ]
+}

@@ -1,0 +1,21 @@
+import hashlib,json,os,pathlib,shutil,subprocess,sys
+p=pathlib.Path('/tmp/d1-shared-f11-audio-20261022');sys.path.insert(0,str(p/'tools'));import package_sensor_catalog as package
+from verify_package_tag_blocks import verify
+packages=pathlib.Path('/home/nickgregory/d1-nexus-population-20261016/packages');tagsdir=p/'tags';extractor=p/'extractor';receipts=[]
+def extract(label,requested):
+ tags=package.load_tags(tagsdir);requested=sorted(set(requested)-set(tags));words=[format(t,'08x') for t in requested];receipt=verify(packages,words);assert not receipt['issues'];receipt.update(label=label,requested_tags=words);receipts.append(receipt)
+ if requested:
+  with (p/('extract-'+label+'.log')).open('w') as log:subprocess.run([str(extractor/'tag_meta'),str(packages),'-v','d1_ttk','-p','ps3','--extract-dir',str(tagsdir),*['0x'+t for t in words]],cwd=extractor,env=dict(os.environ,LD_LIBRARY_PATH=str(extractor)),stdout=log,stderr=log,check=True)
+ assert set(requested)<=set(package.load_tags(tagsdir));print(label,len(words),receipt['blocks'],flush=True)
+ return package.load_tags(tagsdir)
+configs=['80d5807c','80feb059','80cc2e60','81276ab2','812777f9'];extract('configs',[int(t,16)for t in configs]);desc=['80d5808e','80feb071','80cc2eb8','81276ad2','8127781f'];tags=extract('descriptors',[int(t,16)for t in desc]);descriptors=[];payloads=set()
+for tag in desc:
+ cls,b,filename=tags[int(tag,16)];assert cls==0x8080080a and package.word(b,0)==len(b)
+ bank=package.word(b,0x20);aux=package.word(b,0x1c);media=[package.word(b,o)for o in package.array(b,0x24,0x80800014,4)];payloads|={bank,aux,*media};descriptors.append(dict(resource=tag,sha256=hashlib.sha256(b).hexdigest(),primary_event=format(package.word(b,4),'08x'),secondary_event=format(package.word(b,8),'08x'),bank_tag=format(bank,'08x'),auxiliary_tag=format(aux,'08x'),media_tags=[format(t,'08x')for t in media]))
+tags=extract('audio-payloads',payloads);(p/'banks').mkdir(exist_ok=True)
+for d in descriptors:
+ bank=int(d['bank_tag'],16);raw=tags[bank][1];assert raw[:4]==b'BKHD';target=p/'banks'/(d['bank_tag']+'.bnk');target.write_bytes(raw);d['bank_sha256']=hashlib.sha256(raw).hexdigest();d['bank_bytes']=len(raw);d['media']=[]
+ for t in d['media_tags']:
+  cls,b,filename=tags[int(t,16)];assert b[:4]==b'RIFX';d['media'].append(dict(tag=t,media_id=format(cls,'08x'),reference=str(cls)+'.wav',bytes=len(b),sha256=hashlib.sha256(b).hexdigest()))
+ print(d['resource'],d['bank_tag'],len(d['media']),d['primary_event'],d['secondary_event'],flush=True)
+(p/'descriptors.json').write_text(json.dumps(descriptors,indent=2)+'\n');(p/'audio-integrity.json').write_text(json.dumps(receipts,indent=2)+'\n')

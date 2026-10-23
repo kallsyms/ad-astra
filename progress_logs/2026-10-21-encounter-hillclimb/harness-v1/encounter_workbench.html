@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Iron Line encounter comparison</title>
+<style>
+body {
+    font: 15px system-ui, sans-serif;
+    background: #10151d;
+    color: #e5ecf6;
+    margin: 24px;
+    max-width: 1450px
+}
+
+h1 {
+    font-size: 25px
+}
+
+p {
+    max-width: 1000px;
+    line-height: 1.5
+}
+
+a {
+    color: #a9ccff
+}
+
+button,
+input,
+select {
+    font: inherit
+}
+
+button,
+select {
+    background: #243144;
+    color: inherit;
+    border: 1px solid #71809a;
+    padding: 6px;
+    border-radius: 4px
+}
+
+label:has(input[type=range]) {
+    flex: 1
+}
+
+input[type=range] {
+    width: 75%
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+    margin-top: 18px;
+    font-size: 13px
+}
+
+td,
+th {
+    padding: 9px;
+    border-bottom: 1px solid #3c4859;
+    text-align: left;
+    vertical-align: top
+}
+
+tr:hover {
+    background: #263346
+}
+
+tr {
+    cursor: pointer
+}
+
+pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    background: #1a2533;
+    padding: 15px;
+    max-height: 450px;
+    overflow: auto
+}
+
+.muted {
+    color: #a8b6c9
+}
+
+.bar {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin: 15px 0
+}
+
+.badge {
+    padding: 7px;
+    background: #243144;
+    border-radius: 6px
+}
+
+svg {
+    background: #182230;
+    width: 100%;
+    min-height: 180px
+}
+
+details {
+    margin: 15px 0
+}
+
+#limits li {
+    margin: 6px 0
+}
+</style>
+<h1>Iron Line · retail / candidate</h1>
+<p>These lanes compare <b>requested squad demand</b> and presentation controller state.
+They do not show confirmed enemy births, kills or audible onset. Candidate output comes from the real mission VM and projection helpers, with the documented wave-2 cutoff.</p>
+<div id="totals" class="bar"></div>
+<div class="bar"><label>View <select id="filter"><option value="1">Squad requests</option><option value="5">Presentation controllers</option><option value="all">Both</option></select></label>
+<label><input id="changes" type="checkbox" checked> Hide initial inactive state</label></div>
+<svg id="plot" role="img" aria-label="Retail and candidate controller timelines"></svg>
+<div class="bar"><label>Inspect time <input id="time" type="range" min="0" step="0.1"></label><output id="clock"></output></div>
+<p class="muted">Time is seconds relative to the retail wave-2 request. Filled markers show positive demand / active presentation; hollow markers show zero demand / stops. Click a marker, finding or table row to inspect its evidence. Native playback ticks are deliberately not compared.</p>
+<details open><summary>Request comparisons</summary><table><thead><tr><th>Squad</th><th>Retail demand</th><th>Candidate demand</th><th>Result</th><th>Request Δ seconds</th></tr></thead><tbody id="findings"></tbody></table></details>
+<details><summary>Limits and unverified behavior</summary><ul id="limits"></ul></details>
+<details><summary>Independent video evidence</summary><p><a href="https://www.youtube.com/watch?v=6z7JGuC9hj8&t=531s">Recording A: ambush objective</a> · <a href="https://www.youtube.com/watch?v=VCHnQnq8nRI&t=470s">Recording B: ambush objective</a></p><p>These are different playthroughs. A first visible enemy is only an upper bound on its birth, and a disappearance does not prove death. See the second-video report for frame-level observations and the corrected foreground-cover identification. No video-to-capture time mapping has been established.</p></details>
+<h2>Evidence inspector</h2><pre id="evidence">Select a point or finding.</pre>
+<table><thead><tr><th>Time (s)</th><th>Source</th><th>Controller</th><th>State</th></tr></thead><tbody id="events"></tbody></table>
+<script type="application/json" id="data">__REPORT_JSON__</script>
+<script>
+"use strict";
+const report = JSON.parse(document.getElementById("data").textContent);
+const byId = id => document.getElementById(id);
+const inspect = value => {
+    const candidate = value.candidate ?? value;
+    const input = (report.candidate_inputs ?? []).find(row => row.event.event_id === candidate.input);
+    byId("evidence").textContent = JSON.stringify(input ? {
+        observation: value,
+        candidate_input: input,
+        meaning: "This input drove the candidate. It does not establish the retail cause."
+    } : value, null, 2)
+};
+const relative = row => (row.time_us - report.origin_us) / 1e6;
+const events = [...report.retail_timeline.map(row => ({
+    ...row,
+    lane: "retail"
+})), ...report.candidate_timeline.map(row => ({
+    ...row,
+    lane: "candidate"
+}))].sort((a, b) => a.time_us - b.time_us);
+const low = Math.min(0, ...events.map(relative)),
+    high = Math.max(1, ...events.map(relative));
+for (const [name, value] of Object.entries(report.totals)) {
+    const badge = document.createElement("span");
+    badge.className = "badge";
+    badge.textContent = `${name.replaceAll("_"," ")}: ${value}`;
+    byId("totals").append(badge)
+}
+for (const limit of report.limits) {
+    const item = document.createElement("li");
+    item.textContent = limit;
+    byId("limits").append(item)
+}
+
+function cells(parent, values) {
+    const row = document.createElement("tr");
+    for (const value of values) {
+        const cell = document.createElement("td");
+        cell.textContent = value;
+        row.append(cell)
+    }
+    parent.append(row);
+    return row
+}
+for (const finding of report.findings) {
+    cells(byId("findings"), [finding.name, JSON.stringify(finding.expected?.state.counts ?? null), JSON.stringify(finding.candidate?.state.counts ?? null), finding.status, (finding.request_time_delta_ms == null ? finding.timing_status : (finding.request_time_delta_ms / 1000).toFixed(3))]).onclick = () => inspect(finding)
+}
+
+function visible(row) {
+    const family = byId("filter").value;
+    if (family !== "all" && row.family !== Number(family)) return false;
+    return !byId("changes").checked || row.observation !== "first_observed_state" || (row.family === 1 ? row.state.counts?.some(n => n > 0) : row.state.marker !== 255)
+}
+
+function svgElement(kind, attrs) {
+    const node = document.createElementNS("http://www.w3.org/2000/svg", kind);
+    for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+    return node
+}
+
+function draw() {
+    const plot = byId("plot");
+    plot.replaceChildren();
+    const rows = events.filter(visible);
+    const keys = [...new Set(rows.map(row => row.key))];
+    const height = 70 + keys.length * 44;
+    plot.setAttribute("viewBox", `0 0 1300 ${height}`);
+    plot.style.height = `${height}px`;
+    const x = time => 300 + (time - low) / (high - low) * 975;
+    for (let tick = Math.ceil(low / 30) * 30; tick <= high; tick += 30) {
+        const line = svgElement("line", {
+            x1: x(tick),
+            x2: x(tick),
+            y1: 20,
+            y2: height,
+            stroke: "#3c4859"
+        });
+        const label = svgElement("text", {
+            x: x(tick),
+            y: 15,
+            fill: "#abbcd1",
+            "font-size": 12
+        });
+        label.textContent = `${tick}s`;
+        plot.append(line, label)
+    }
+    keys.forEach((key, index) => {
+        const label = svgElement("text", {
+            x: 8,
+            y: 49 + index * 44,
+            fill: "#dbe7f6",
+            "font-size": 12
+        });
+        label.textContent = rows.find(row => row.key === key).name;
+        plot.append(label)
+    });
+    for (const row of rows) {
+        const color = row.lane === "retail" ? "#57d5b3" : "#ffbd75";
+        const active = row.family === 1 ? row.state.counts?.some(n => n > 0) : row.state.marker !== 255;
+        const point = svgElement("circle", {
+            cx: x(relative(row)),
+            cy: 40 + keys.indexOf(row.key) * 44 + (row.lane === "candidate" ? 16 : 0),
+            r: 5,
+            fill: active ? color : "none",
+            stroke: color,
+            tabindex: 0
+        });
+        const title = svgElement("title", {});
+        title.textContent = `${row.lane}: ${relative(row).toFixed(3)}s ${JSON.stringify(row.state)}`;
+        point.append(title);
+        point.onclick = () => inspect(row);
+        point.onkeydown = e => {
+            if (e.key === "Enter") inspect(row)
+        };
+        plot.append(point)
+    }
+    const cursor = svgElement("line", {
+        x1: x(Number(byId("time").value)),
+        x2: x(Number(byId("time").value)),
+        y1: 20,
+        y2: height,
+        stroke: "#fff",
+        "stroke-dasharray": "3 4"
+    });
+    plot.append(cursor);
+    byId("events").replaceChildren();
+    for (const row of rows.filter(row => Math.abs(relative(row) - Number(byId("time").value)) <= 15)) {
+        cells(byId("events"), [relative(row).toFixed(3), row.lane, row.name, JSON.stringify(row.state)]).onclick = () => inspect(row)
+    }
+    const clock = Number(byId("time").value);
+    byId("clock").textContent = `${(Math.abs(clock)<0.05?0:clock).toFixed(1)}s · green retail / orange candidate`
+}
+byId("time").min = low;
+byId("time").max = high;
+byId("time").value = 0;
+for (const id of ["time", "filter", "changes"]) byId(id).addEventListener("input", draw);
+draw();
+</script>
+</html>

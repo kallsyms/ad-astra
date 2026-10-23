@@ -1,0 +1,138 @@
+openjdk version "21.0.3" 2024-04-16 LTS
+OpenJDK Runtime Environment Corretto-21.0.3.9.1 (build 21.0.3+9-LTS)
+OpenJDK 64-Bit Server VM Corretto-21.0.3.9.1 (build 21.0.3+9-LTS, mixed mode)
+Module manifest file error on line 2 of file: /Users/nickgregory/Library/ghidra/ghidra_12.0.4_PUBLIC/Extensions/GhidraMCP/Module.manifest
+	-> Invalid line encountered: GHIDRA_MODULE_NAME=GhidraMCP
+Module manifest file error on line 3 of file: /Users/nickgregory/Library/ghidra/ghidra_12.0.4_PUBLIC/Extensions/GhidraMCP/Module.manifest
+	-> Invalid line encountered: GHIDRA_MODULE_DESC=An HTTP server plugin for Ghidra
+Module manifest file error on line 2 of file: /Users/nickgregory/Library/ghidra/ghidra_12.0.4_PUBLIC/Extensions/GhidraMCP/Module.manifest
+	-> Invalid line encountered: GHIDRA_MODULE_NAME=GhidraMCP
+Module manifest file error on line 3 of file: /Users/nickgregory/Library/ghidra/ghidra_12.0.4_PUBLIC/Extensions/GhidraMCP/Module.manifest
+	-> Invalid line encountered: GHIDRA_MODULE_DESC=An HTTP server plugin for Ghidra
+INFO  Using log config file: jar:file:/opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Framework/Generic/lib/Generic.jar!/generic.log4j.xml (LoggingInitialization)  
+INFO  Using log file: /dev/null (LoggingInitialization)  
+INFO  Loading user preferences: /Users/nickgregory/Library/ghidra/ghidra_12.0.4_PUBLIC/preferences (Preferences)  
+INFO  Searching for classes... (ClassSearcher)  
+INFO  Class search complete (733 ms) (ClassSearcher)  
+INFO  Initializing SSL Context (DefaultSSLContextInitializer)  
+INFO  Initializing Random Number Generator... (SecureRandomFactory)  
+INFO  Random Number Generator initialization complete: NativePRNGNonBlocking (SecureRandomFactory)  
+INFO  Trust manager disabled, cacerts have not been set (DefaultTrustManagerFactory)  
+INFO  Headless startup complete (1285 ms) (AnalyzeHeadless)  
+INFO  Class searcher loaded 59 extension points (18 false positives) (ClassSearcher)  
+INFO  HEADLESS Script Paths:
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/Base/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/SystemEmulation/ghidra_scripts
+    /Users/nickgregory/Library/ghidra/ghidra_12.0.4_PUBLIC/Extensions/Ps3GhidraScripts/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/FileFormats/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/WildcardAssembler/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/BSim/ghidra_scripts
+    /Users/nickgregory/dev/d1/tools
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Processors/8051/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/BytePatterns/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Processors/Atmel/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Debug/Debugger-rmi-trace/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/Jython/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Processors/DATA/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/FunctionID/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/PyGhidra/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/MicrosoftCodeAnalyzer/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/SwiftDemangler/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/PDB/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Processors/JVM/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/Decompiler/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/GnuDemangler/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/VersionTracking/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Features/DecompilerDependent/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Processors/PIC/ghidra_scripts
+    /opt/homebrew/Cellar/ghidra/12.0.4/libexec/Ghidra/Debug/Debugger/ghidra_scripts (HeadlessAnalyzer)  
+INFO  HEADLESS: execution starts (HeadlessAnalyzer)  
+INFO  Opening existing project: /Users/nickgregory/dev/d1/./destiny (HeadlessAnalyzer)  
+INFO  Opening project: /Users/nickgregory/dev/d1/./destiny (HeadlessProject)  
+INFO  REPORT: Processing read-only project file: /EBOOT.1.24.elf (HeadlessAnalyzer)  
+INFO  REPORT: Execute script: GhidraDumpDataWords.java '0x013e9f3c' '0xa0' '0x013e9c68' '0xa0'  (HeadlessAnalyzer)  
+INFO  SCRIPT: /Users/nickgregory/dev/d1/tools/GhidraDumpDataWords.java (HeadlessAnalyzer)  
+INFO  GhidraDumpDataWords.java> dump_words 013e9f3c len=0xa0 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0000 013e9f3c = 0x01858f28 -> 01858f28 opd_target=0x004780a4 target_func=.opd.FUN_004780a4 toc=0x01891798 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0004 013e9f40 = 0x01858f30 -> 01858f30 opd_target=0x004780c4 target_func=.opd.FUN_004780c4 toc=0x01891798 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0008 013e9f44 = 0x01858b18 -> 01858b18 opd_target=0x0007ddb0 target_func=.opd.FUN_0007ddb0 toc=0x01891798 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x000c 013e9f48 = 0x00000000 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0010 013e9f4c = 0x00000000 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0014 013e9f50 = 0x01858f38 -> 01858f38 opd_target=0x00478374 target_func=.opd.FUN_00478374 toc=0x01891798 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0018 013e9f54 = 0x01858f40 -> 01858f40 opd_target=0x00081604 target_func=.opd.FUN_00081604 toc=0x01891798 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x001c 013e9f58 = 0x01858f48 -> 01858f48 opd_target=0x0047837c target_func=.opd.FUN_0047837c toc=0x01891798 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0020 013e9f5c = 0x01858f50 -> 01858f50 opd_target=0x0047844c target_func=.opd.FUN_0047844c toc=0x01891798 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0024 013e9f60 = 0x01858f58 -> 01858f58 opd_target=0x00476a0c target_func=.opd.FUN_00476a0c toc=0x01891798 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0028 013e9f64 = 0x01858f60 -> 01858f60 opd_target=0x00478544 target_func=.opd.FUN_00478544 toc=0x01891798 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x002c 013e9f68 = 0x01858f68 -> 01858f68 opd_target=0x004780c4 target_func=.opd.FUN_004780c4 toc=0x01891798 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0030 013e9f6c = 0x01858b18 -> 01858b18 opd_target=0x0007ddb0 target_func=.opd.FUN_0007ddb0 toc=0x01891798 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0034 013e9f70 = 0x00000000 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0038 013e9f74 = 0x00000000 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x003c 013e9f78 = 0x01858f70 -> 01858f70 opd_target=0x00082db0 target_func=.opd.FUN_00082db0 toc=0x01891798 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0040 013e9f7c = 0x01858f78 -> 01858f78 opd_target=0x0007fce0 target_func=.opd.FUN_0007fce0 toc=0x01891798 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0044 013e9f80 = 0x01858f80 -> 01858f80 opd_target=0x0047837c target_func=.opd.FUN_0047837c toc=0x01891798 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0048 013e9f84 = 0x01858f88 -> 01858f88 opd_target=0x0047844c target_func=.opd.FUN_0047844c toc=0x01891798 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x004c 013e9f88 = 0x01858f90 -> 01858f90 opd_target=0x00476a0c target_func=.opd.FUN_00476a0c toc=0x01891798 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0050 013e9f8c = 0x01858f98 -> 01858f98 opd_target=0x00478544 target_func=.opd.FUN_00478544 toc=0x01891798 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0054 013e9f90 = 0x01858fa0 -> 01858fa0 opd_target=0x004780c4 target_func=.opd.FUN_004780c4 toc=0x01891798 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0058 013e9f94 = 0x01858b18 -> 01858b18 opd_target=0x0007ddb0 target_func=.opd.FUN_0007ddb0 toc=0x01891798 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x005c 013e9f98 = 0x00000000 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0060 013e9f9c = 0x00000000 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0064 013e9fa0 = 0x01859040 -> 01859040 opd_target=0x004787b0 target_func=.opd.FUN_004787b0 toc=0x01891798 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0068 013e9fa4 = 0x01859048 -> 01859048 opd_target=0x000a6220 target_func=.opd.FUN_000a6220 toc=0x01891798 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x006c 013e9fa8 = 0x01858ff0 -> 01858ff0 opd_target=0x0047864c target_func=.opd.FUN_0047864c toc=0x01891798 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0070 013e9fac = 0x01858ff8 -> 01858ff8 opd_target=0x004786a4 target_func=.opd.FUN_004786a4 toc=0x01891798 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0074 013e9fb0 = 0x01858b00 -> 01858b00 opd_target=0x00476a0c target_func=.opd.FUN_00476a0c toc=0x01891798 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0078 013e9fb4 = 0x01858b08 -> 01858b08 opd_target=0x00027000 target_func=.opd.FUN_00027000 toc=0x01891798 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x007c 013e9fb8 = 0x01858b10 -> 01858b10 opd_target=0x00476a40 target_func=.opd.FUN_00476a40 toc=0x01891798 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0080 013e9fbc = 0x01858b18 -> 01858b18 opd_target=0x0007ddb0 target_func=.opd.FUN_0007ddb0 toc=0x01891798 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0084 013e9fc0 = 0x00000000 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0088 013e9fc4 = 0x00000000 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x008c 013e9fc8 = 0x01859080 -> 01859080 opd_target=0x00431808 target_func=.opd.FUN_00431808 toc=0x01891798 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0090 013e9fcc = 0x01859088 -> 01859088 opd_target=0x000c803c target_func=.opd.FUN_000c803c toc=0x01891798 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0094 013e9fd0 = 0x01859070 -> 01859070 opd_target=0x00478814 target_func=.opd.FUN_00478814 toc=0x01891798 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0098 013e9fd4 = 0x01859078 -> 01859078 opd_target=0x00478908 target_func=.opd.FUN_00478908 toc=0x01891798 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x009c 013e9fd8 = 0x01858b00 -> 01858b00 opd_target=0x00476a0c target_func=.opd.FUN_00476a0c toc=0x01891798 (GhidraScript)  
+INFO  GhidraDumpDataWords.java> dump_words 013e9c68 len=0xa0 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0000 013e9c68 = 0x01858b00 -> 01858b00 opd_target=0x00476a0c target_func=.opd.FUN_00476a0c toc=0x01891798 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0004 013e9c6c = 0x01858b08 -> 01858b08 opd_target=0x00027000 target_func=.opd.FUN_00027000 toc=0x01891798 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0008 013e9c70 = 0x01858b10 -> 01858b10 opd_target=0x00476a40 target_func=.opd.FUN_00476a40 toc=0x01891798 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x000c 013e9c74 = 0x01858b18 -> 01858b18 opd_target=0x0007ddb0 target_func=.opd.FUN_0007ddb0 toc=0x01891798 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0010 013e9c78 = 0x00000000 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0014 013e9c7c = 0x00000000 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0018 013e9c80 = 0x01858c90 -> 01858c90 opd_target=0x00477ad0 target_func=.opd.FUN_00477ad0 toc=0x01891798 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x001c 013e9c84 = 0x01858c98 -> 01858c98 opd_target=0x00025ad8 target_func=.opd.FUN_00025ad8 toc=0x01891798 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0020 013e9c88 = 0x01858ca0 -> 01858ca0 opd_target=0x0007ddb0 target_func=.opd.FUN_0007ddb0 toc=0x01891798 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0024 013e9c8c = 0x01858ca8 -> 01858ca8 opd_target=0x00477ad8 target_func=.opd.FUN_00477ad8 toc=0x01891798 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0028 013e9c90 = 0x01858b00 -> 01858b00 opd_target=0x00476a0c target_func=.opd.FUN_00476a0c toc=0x01891798 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x002c 013e9c94 = 0x01858b08 -> 01858b08 opd_target=0x00027000 target_func=.opd.FUN_00027000 toc=0x01891798 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0030 013e9c98 = 0x01858b10 -> 01858b10 opd_target=0x00476a40 target_func=.opd.FUN_00476a40 toc=0x01891798 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0034 013e9c9c = 0x01858b18 -> 01858b18 opd_target=0x0007ddb0 target_func=.opd.FUN_0007ddb0 toc=0x01891798 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0038 013e9ca0 = 0x00000000 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x003c 013e9ca4 = 0x00000000 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0040 013e9ca8 = 0x01858cb0 -> 01858cb0 opd_target=0x00279388 target_func=.opd.FUN_00279388 toc=0x01891798 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0044 013e9cac = 0x01858cb8 -> 01858cb8 opd_target=0x000a6220 target_func=.opd.FUN_000a6220 toc=0x01891798 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0048 013e9cb0 = 0x01858cc0 -> 01858cc0 opd_target=0x00477b2c target_func=.opd.FUN_00477b2c toc=0x01891798 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x004c 013e9cb4 = 0x01858cc8 -> 01858cc8 opd_target=0x0007ddb0 target_func=.opd.FUN_0007ddb0 toc=0x01891798 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0050 013e9cb8 = 0x01858b00 -> 01858b00 opd_target=0x00476a0c target_func=.opd.FUN_00476a0c toc=0x01891798 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0054 013e9cbc = 0x01858b08 -> 01858b08 opd_target=0x00027000 target_func=.opd.FUN_00027000 toc=0x01891798 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0058 013e9cc0 = 0x01858b10 -> 01858b10 opd_target=0x00476a40 target_func=.opd.FUN_00476a40 toc=0x01891798 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x005c 013e9cc4 = 0x01858b18 -> 01858b18 opd_target=0x0007ddb0 target_func=.opd.FUN_0007ddb0 toc=0x01891798 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0060 013e9cc8 = 0x00000000 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0064 013e9ccc = 0x00000000 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0068 013e9cd0 = 0x01858cd0 -> 01858cd0 opd_target=0x00477b7c target_func=.opd.FUN_00477b7c toc=0x01891798 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x006c 013e9cd4 = 0x01858cd8 -> 01858cd8 opd_target=0x00025ad8 target_func=.opd.FUN_00025ad8 toc=0x01891798 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0070 013e9cd8 = 0x01858ce0 -> 01858ce0 opd_target=0x0007ddb0 target_func=.opd.FUN_0007ddb0 toc=0x01891798 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0074 013e9cdc = 0x01858ce8 -> 01858ce8 opd_target=0x00477b84 target_func=.opd.FUN_00477b84 toc=0x01891798 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0078 013e9ce0 = 0x01858b00 -> 01858b00 opd_target=0x00476a0c target_func=.opd.FUN_00476a0c toc=0x01891798 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x007c 013e9ce4 = 0x01858b08 -> 01858b08 opd_target=0x00027000 target_func=.opd.FUN_00027000 toc=0x01891798 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0080 013e9ce8 = 0x01858b10 -> 01858b10 opd_target=0x00476a40 target_func=.opd.FUN_00476a40 toc=0x01891798 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0084 013e9cec = 0x01858b18 -> 01858b18 opd_target=0x0007ddb0 target_func=.opd.FUN_0007ddb0 toc=0x01891798 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0088 013e9cf0 = 0x00000000 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x008c 013e9cf4 = 0x00000000 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0090 013e9cf8 = 0x01858cf0 -> 01858cf0 opd_target=0x00477bdc target_func=.opd.FUN_00477bdc toc=0x01891798 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0094 013e9cfc = 0x01858cf8 -> 01858cf8 opd_target=0x000a6220 target_func=.opd.FUN_000a6220 toc=0x01891798 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x0098 013e9d00 = 0x01858d00 -> 01858d00 opd_target=0x00477be4 target_func=.opd.FUN_00477be4 toc=0x01891798 (GhidraScript)  
+INFO  GhidraDumpDataWords.java>   +0x009c 013e9d04 = 0x01858d08 -> 01858d08 opd_target=0x0007ddb0 target_func=.opd.FUN_0007ddb0 toc=0x01891798 (GhidraScript)  
+INFO  REPORT: Execute script: GhidraFindAddressLoads.java '0x013e9f3c' '0x013e9c68'  (HeadlessAnalyzer)  
+INFO  SCRIPT: /Users/nickgregory/dev/d1/tools/GhidraFindAddressLoads.java (HeadlessAnalyzer)  

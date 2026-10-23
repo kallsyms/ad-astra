@@ -1,0 +1,137 @@
+{
+  "format_version": 1,
+  "catalog": "summoning-pits",
+  "entries": {
+    "landing": {
+      "registry": "62b032e4",
+      "sequence": "mns01_010_020_trigger._dialog_sequence"
+    },
+    "closer": {
+      "registry": "62b032e4",
+      "sequence": "mns01_030_010_trigger._dialog_sequence"
+    }
+  },
+  "bindings": [
+    {
+      "catalog": "summoning-pits",
+      "cue": "landing",
+      "registry": "62b032e4",
+      "family": 5,
+      "index": 4,
+      "name": "mns01_010_020_trigger._dialog_sequence",
+      "authority_schema": "808029a1",
+      "config_tag": "80d4d8e9",
+      "config_sha256": "eb4d933477547aa77d1f976241c261b91bb0a0e7c87d21407dababa960ab0d09",
+      "component_offset": 404,
+      "sequence_resource": "80d4d90f",
+      "duration_seconds": 3.753000020980835,
+      "mode": 0,
+      "source_scene_indices": [
+        8,
+        16,
+        24,
+        40,
+        48,
+        56,
+        64,
+        72,
+        80,
+        88,
+        96,
+        104,
+        112
+      ],
+      "events": [
+        {
+          "index": 0,
+          "offset": 1144,
+          "schema": "808007aa",
+          "delay_seconds": [
+            0.0,
+            0.0
+          ],
+          "duration_seconds": [
+            3.753000020980835,
+            3.753000020980835
+          ],
+          "component": "80d4d928",
+          "audio": [
+            {
+              "role": "primary",
+              "audio_resource": "80d4d939",
+              "string_bank": "80d4d95d",
+              "string_hash": "49a8c91a",
+              "text_sha256": "c37a9661eb9d7bd23194cbf6c18dfcfeffab7ff4fa532218f08639c8ab8c0fab"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "catalog": "summoning-pits",
+      "cue": "closer",
+      "registry": "62b032e4",
+      "family": 5,
+      "index": 12,
+      "name": "mns01_030_010_trigger._dialog_sequence",
+      "authority_schema": "808029a1",
+      "config_tag": "80d4d8f1",
+      "config_sha256": "35da1068d8c68773d13ad3b9e49a8fa879f6416fbd50004d1fe20f9b9bbaa43a",
+      "component_offset": 404,
+      "sequence_resource": "80d4d917",
+      "duration_seconds": 1.4010000228881836,
+      "mode": 0,
+      "source_scene_indices": [
+        8,
+        16,
+        24,
+        40,
+        48,
+        56,
+        64,
+        72,
+        80,
+        88,
+        96,
+        104,
+        112
+      ],
+      "events": [
+        {
+          "index": 0,
+          "offset": 1144,
+          "schema": "808007aa",
+          "delay_seconds": [
+            5.0,
+            5.0
+          ],
+          "duration_seconds": [
+            1.4010000228881836,
+            1.4010000228881836
+          ],
+          "component": "80d4d930",
+          "audio": [
+            {
+              "role": "primary",
+              "audio_resource": "80d4d941",
+              "string_bank": "80d4d95d",
+              "string_hash": "d2492abd",
+              "text_sha256": "b7d6f4a3d26a9114a84e5331cd4d0a0bcea094bd9126393a237cc199117275c8"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "shared_test_change": {
+    "file": "v2/internal/game/strike_presentation_test.go",
+    "test": "TestOrdinaryStrikeArrivalWaitsForSceneAndPersistsOnce",
+    "action": "Remove SummoningPitsDefinition route-2 entry; own source-trigger tests cover admission and once-only arrival."
+  },
+  "provenance": {
+    "bundle": "progress_logs/2026-10-22-audio-rollout/assets/strikes/summoning-pits/mission-bundle.json.gz",
+    "bundle_sha256": "3980f59f756d6bd9a857c4a7139120773e4878d039f9f4760b65361637b4eb06",
+    "trigger_sources": "progress_logs/2026-10-22-audio-rollout/strikes/summoning-pits/trigger-sources.json",
+    "trigger_volumes": "progress_logs/2026-10-22-audio-rollout/strikes/summoning-pits/trigger-volumes.json"
+  }
+}

@@ -1,0 +1,142 @@
+diff --git a/v2/internal/bap/undying_mind.go b/v2/internal/bap/undying_mind.go
+index bd5e6e90..e490dc3d 100644
+--- a/v2/internal/bap/undying_mind.go
++++ b/v2/internal/bap/undying_mind.go
+@@ -203,6 +203,13 @@ func (p undyingMindPolicy) initial(scene packageSceneDefinition) ([]namedSensorI
+ 	if err != nil {
+ 		return nil, nil, err
+ 	}
++	if !p.taken {
++		music, err := stoppedSequenceInitialCommands(scene, 0x26b38439, "seq_mars_portal3_cue1", "seq_mars_portal3_cue2")
++		if err != nil {
++			return nil, nil, err
++		}
++		commands = append(commands, music...)
++	}
+ 	for _, object := range p.polyps() {
+ 		if object.Map == scene.MapBubble {
+ 			commands = append(commands, undyingMindBoundObject(object, false))
+@@ -253,13 +260,16 @@ func (p undyingMindPolicy) effects(command game.Command, state map[string]any) (
+ 		return commands, err
+ 	}
+ 	if command.Type == "objective.activate" {
+-		return p.objectiveState(command.Objective, state)
++		commands, err := p.objectiveState(command.Objective, state)
++		return append(commands, p.musicState(state)...), err
+ 	}
+ 	if command.Type != "encounter.activate" {
+ 		return nil, fmt.Errorf("unsupported Undying Mind effect %s/%s", command.Type, command.Objective)
+ 	}
+ 	var commands []storySensorCommand
+ 	switch command.Objective {
++	case "music-state":
++		return p.musicState(state), nil
+ 	case "lower-finished":
+ 		commands = append(commands,
+ 			undyingMindObject(p.lower, "o_lowergarden_door", false),
+@@ -273,8 +283,8 @@ func (p undyingMindPolicy) effects(command game.Command, state map[string]any) (
+ 			commands = append(commands, undyingMindObject(p.upper, "o_door_uppergarden_taken", false))
+ 		}
+ 	case "boss-finished":
+-		return []storySensorCommand{{Role: 1, Registry: p.boss, Name: "sq_boss__ultra_hydra", Family: 2,
+-			State: ActorSensorState{Enabled: false}}}, nil
++		commands = append(commands, storySensorCommand{Role: 1, Registry: p.boss, Name: "sq_boss__ultra_hydra", Family: 2,
++			State: ActorSensorState{Enabled: false}})
+ 	default:
+ 		batch, err := p.populationCommands(command.Objective)
+ 		if err != nil {
+@@ -293,7 +303,38 @@ func (p undyingMindPolicy) effects(command game.Command, state map[string]any) (
+ 			}
+ 		}
+ 	}
+-	return commands, nil
++	return append(commands, p.musicState(state)...), nil
++}
++
++// Recordings place cue1 on the earned ascent and cue2 in the Hydra fight.
++// These are reconstructed gameplay boundaries, not recovered retail callbacks.
++// Only cue2's authored playing bit2 is selected; its ending branch has no
++// exported argument and is not synthesized here. Music restores as authority.
++func (p undyingMindPolicy) musicState(state map[string]any) []storySensorCommand {
++	if p.taken {
++		return nil
++	}
++	// A replacement service can temporarily lack Current while the mission
++	// retains its owned scene. Missing observation is not an earned departure.
++	scene, knownScene := state["scene"].(string)
++	if !knownScene || scene == "" {
++		return nil
++	}
++	ascent, boss := uint8(SequenceStoppedMarker), uint8(SequenceStoppedMarker)
++	if state["completed"] != true && state["interrupted"] != true {
++		if scene == "upper" && state["lowerCleared"] == true && state["upperCleared"] != true &&
++			(state["phase"] == "upper-residents" || state["phase"] == "cyclops") {
++			ascent = 0
++		}
++		if scene == "boss-room" && state["phase"] == "boss" && state["upperCleared"] == true &&
++			state["entryCleared"] == true && state["bossTrigger"] == true {
++			boss = 0
++		}
++	}
++	return []storySensorCommand{
++		primarySequenceCommand(0x26b38439, "seq_mars_portal3_cue1", ascent),
++		primarySequenceCommand(0x26b38439, "seq_mars_portal3_cue2", boss, 2),
++	}
+ }
+ 
+ func (p undyingMindPolicy) objectives() []struct{ ID, Name string } {
+diff --git a/v2/internal/game/scripts/undying_mind.js b/v2/internal/game/scripts/undying_mind.js
+index 05a0daa5..635984bc 100644
+--- a/v2/internal/game/scripts/undying_mind.js
++++ b/v2/internal/game/scripts/undying_mind.js
+@@ -23,6 +23,7 @@
+     };
+     var stages = policy.taken ? taken : original;
+     function effect(id) { ctx.emit("encounter.activate", {id:id}); }
++    function refreshMusic() { if (!policy.taken) effect("music-state"); }
+     function objective(id) { ctx.emit("objective.activate", {id:id}); }
+     function start(stage) {
+         ctx.state.phase = stage;
+@@ -126,6 +127,7 @@
+             event.observationEpoch !== ctx.state.observationEpoch || event.id === ctx.state.scene) return;
+         common.enterScene(ctx.state, event.id);
+         enterEncounter(false);
++        refreshMusic();
+         if (ctx.state.presentationArrivalPending) {
+             present("arrival");
+             delete ctx.state.presentationArrivalPending;
+@@ -211,8 +213,12 @@
+         ctx.state.morgathKill = {authorityGeneration:event.authorityGeneration};
+         reconcileMorgath();
+     });
+-    ctx.on("strike.observation.restarted", function() { common.restartObservations(ctx.state); });
++    ctx.on("strike.observation.restarted", function() {
++        common.restartObservations(ctx.state);
++        refreshMusic();
++    });
+     ctx.on("combat.report", function(event) {
++        var wasInterrupted = ctx.state.interrupted;
+         if (MissionCommon.accountCombat(ctx.state, event, MissionCommon.strikeCombat))
+             MissionCommon.emitCombat(ctx, event, MissionCommon.strikeCombat);
+         var earnedLowerTravel = event.checkpointWipe === true && MissionCommon.checkpointScene(ctx.state, event) === "lower" &&
+@@ -220,6 +226,7 @@
+         if (MissionCommon.isCheckpointWipe(event) && !ctx.state.completed &&
+             (stages[ctx.state.phase] || ["cyclops", "boss"].indexOf(ctx.state.phase) >= 0 || earnedLowerTravel))
+             MissionCommon.interruptCheckpoint(ctx.state, event);
++        if (!wasInterrupted && ctx.state.interrupted) refreshMusic();
+     });
+     ctx.on("player.respawned", function(event) {
+         if (event.checkpointCancelled === true) {
+diff --git a/v2/internal/game/undying_mind_definition.go b/v2/internal/game/undying_mind_definition.go
+index 2f7363ef..c063c2c0 100644
+--- a/v2/internal/game/undying_mind_definition.go
++++ b/v2/internal/game/undying_mind_definition.go
+@@ -27,7 +27,7 @@ func undyingMindDefinition(taken, requireMorgath bool) Definition {
+ 		objectives = append(objectives, "lower-polyps", "lower-taken-boss", "upper-polyps", "upper-necro")
+ 		encounters = append(encounters, "lower-polyps", "lower-taken-boss", "upper-polyps", "upper-necro", "morgath")
+ 	} else {
+-		encounters = append(encounters, "presentation/arrival", "presentation/complete", "lower-wave-1", "lower-wave-2", "lower-wave-3")
++		encounters = append(encounters, "presentation/arrival", "presentation/complete", "music-state", "lower-wave-1", "lower-wave-2", "lower-wave-3")
+ 	}
+ 	source := fmt.Sprintf("var UndyingMindPolicy = {taken:%t, requireMorgath:%t, morgathCombatant:0x915f60d2, activity:%q};\n", taken, requireMorgath, activity)
+ 	definition := Definition{Activity: activity, Source: AuthoredStrikeScript(source + undyingMindSource), Commands: []CommandCapability{

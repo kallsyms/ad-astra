@@ -1,0 +1,53 @@
+{
+  "source_seed": "Immutable integration-final/source copied with shutil.copytree(copy2), no hardlinks; no source/test file changes",
+  "source_scope": "All58 raw source object groups /27 scenes from prior block-qualified source-contract, not only serving roster",
+  "catalog_graph_reproduction": "Load qualified prior source-tags through current tools/package_sensor_catalog.load_tags/build_catalog; attach unchanged scene/object ownership; tools/package_encounter_graph.export(max_depth=3). Complete graph hash equals frozen prior. Exact helpers reside in immutable baseline.",
+  "new_frames": "<media>/review.py; retained final merged MP4s,64 new half-second-offset samples,all four contact sheets viewed",
+  "environment": {
+    "GOMAXPROCS": "2",
+    "GOCACHE": "/home/nickgregory/.cache/go-build",
+    "GOTMPDIR": "/tmp/d1-mission-second-pass-20261023/a-kell-rising/go-tmp"
+  },
+  "tests": {
+    "command": "D1_KELL_AV_EXPORT_DIR=<scratch>/export-current go test -json ./v2/internal/game ./v2/internal/bap -run 'TestAKellRising|TestVenusMarsPresentation' -count=1 -timeout=120s",
+    "result": "119Kell cases/subcases/29top-level +160shared/7top-level pass",
+    "log": "focused-tests.jsonl.gz"
+  },
+  "build": {
+    "command": "go build -o <scratch>/d1-v2-server ./v2/cmd/d1-v2-server",
+    "status": "exit0",
+    "binary_bytes": 162411570,
+    "binary_sha256": "b7115b594b1a00d3e64553570b01b44aeadde6047863c3ead696cb5b6ecab65f",
+    "log_bytes": 0
+  },
+  "build_lane": "released",
+  "Ghidra": "not used",
+  "audio_evaluation": {
+    "command": "python3 tools/encounter_audio_evidence.py evaluate --ledger <prior>/audio-ledger.json.gz --candidate <current>/runtime.json --coverage <prior>/trusted-coverage.json.gz --out <current>/audio-feedback.json",
+    "result": "Complete substantive feedback equals accepted prior",
+    "frozen_inputs": [
+      {
+        "path": "progress_logs/2026-10-22-story-av-pass/a-kell-rising/audio-ledger.json.gz",
+        "sha256": "ba563a801b95b49cd454230f30ea8b7dbe701d6f52833152372ffb139ab8fcea"
+      },
+      {
+        "path": "progress_logs/2026-10-22-story-av-pass/a-kell-rising/trusted-coverage.json.gz",
+        "sha256": "1413d49add0d833f1ef339314c4833bbd506e949eb6f115273fc128e9875fadb"
+      },
+      {
+        "path": "progress_logs/2026-10-22-story-av-pass/a-kell-rising/final-door-after-runtime.json.gz",
+        "sha256": "71dcb8ef090b9b55ca7338298caf377cee56f6242a58eaa90ea7c71cc26bf529"
+      },
+      {
+        "path": "progress_logs/2026-10-22-story-av-pass/a-kell-rising/final-door-after-commands.json.gz",
+        "sha256": "12611b7294eec05a51060ee7f72ade66dde393cc4d6266f1343b600ab16f246d"
+      },
+      {
+        "path": "progress_logs/2026-10-22-story-av-pass/a-kell-rising/final-door-after-evaluation.json.gz",
+        "sha256": "177b190890aacc70cfe9f055bd7e09c1c90a36e3fd57b45e1599948e1dad76c4"
+      }
+    ]
+  },
+  "new_extraction_decode_fingerprint": "none; retained qualified source/media reused",
+  "no_RPC_S3_commit_push": true
+}

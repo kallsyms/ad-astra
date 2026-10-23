@@ -1,0 +1,14 @@
+2026/10/18 19:15:16 WARN v2 bap typed resource sequence persistence failed session_id=weapon-delivery parent_type=4 parent_key=0x42a16491eeb6adf3 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/18 19:15:16 WARN v2 bap typed resource sequence persistence failed session_id=weapon-delivery parent_type=0 parent_key=0x42a16491eeb6adf3 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/18 19:15:16 WARN v2 bap app sequence persistence failed session_id=weapon-delivery err="sql: no rows in result set"
+2026/10/18 19:15:16 WARN v2 bap app sequence persistence failed session_id=weapon-delivery err="sql: no rows in result set"
+2026/10/18 19:15:16 WARN guardian inventory delivery failed session_id=weapon-delivery err="injected investment write failure"
+2026/10/18 19:15:16 WARN v2 bap typed resource sequence persistence failed session_id=weapon-delivery parent_type=4 parent_key=0x42a16491eeb6adf3 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/18 19:15:16 WARN v2 bap typed resource sequence persistence failed session_id=weapon-delivery parent_type=0 parent_key=0x42a16491eeb6adf3 err="constraint failed: FOREIGN KEY constraint failed (787)"
+2026/10/18 19:15:16 WARN v2 bap app sequence persistence failed session_id=weapon-delivery err="sql: no rows in result set"
+2026/10/18 19:15:16 WARN v2 bap app sequence persistence failed session_id=weapon-delivery err="sql: no rows in result set"
+--- FAIL: TestGuardianWeaponGrantKeepsIdentityAndRetriesPublication (1.16s)
+    guardian_weapon_delivery_test.go:84: real grant publication differs from original paired controller s0:c1:f1238:i208:o113856:r1 {0 0s 15 {1009737429 5 0} {14 0 [15] {2166136261 -1 -1}} false}
+FAIL
+FAIL	github.com/kallsyms/ad-astra/v2/internal/bap	1.362s
+FAIL

@@ -30,8 +30,8 @@ func TestShrineOryxOrdinaryMinionStagesDoNotPublishFutureReinforcements(t *testi
 		want  []string
 	}{
 		{0, []string{"sq_minions_a_trooper_a", "sq_minions_a_thrall_a"}},
-		{1, []string{"sq_minions_a_trooper_a", "sq_minions_a_thrall_a", "sq_minions_b_trooper_a"}},
-		{2, []string{"sq_minions_a_trooper_a", "sq_minions_a_thrall_a", "sq_minions_b_trooper_a", "sq_minions_c_trooper_a"}},
+		{1, []string{"sq_minions_a_trooper_a", "sq_minions_a_thrall_a", "sq_minions_b_trooper_a", "sq_minions_b_wizard_a"}},
+		{2, []string{"sq_minions_a_trooper_a", "sq_minions_a_thrall_a", "sq_minions_b_trooper_a", "sq_minions_b_wizard_a", "sq_minions_c_trooper_a", "sq_minions_c_knight_a"}},
 	} {
 		state := map[string]any{"scene": "shrine", "phase": "kill-sardok", "ghostDeployed": true,
 			"reinforcements": test.stage}
@@ -61,7 +61,7 @@ func TestShrineOryxMinionRestorePreservesClearsAndRetiresAtCore(t *testing.T) {
 		"clearedGroups": map[string]any{"sq_minions_b_trooper_a": true}}
 	commands, err := shrineOryxEffects(game.Command{Type: "encounter.activate", Objective: "sardok"}, state)
 	if err != nil || !reflect.DeepEqual(shrineOryxPositiveMinions(commands),
-		[]string{"sq_minions_a_trooper_a", "sq_minions_a_thrall_a", "sq_minions_c_trooper_a"}) {
+		[]string{"sq_minions_a_trooper_a", "sq_minions_a_thrall_a", "sq_minions_b_wizard_a", "sq_minions_c_trooper_a", "sq_minions_c_knight_a"}) {
 		t.Fatal("cleared optional troops were replenished", commands, err)
 	}
 	for _, legacy := range []bool{false, true} {
@@ -79,7 +79,7 @@ func TestShrineOryxMinionRestorePreservesClearsAndRetiresAtCore(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, name := range []string{"sq_minions_a_trooper_a", "sq_minions_a_thrall_a", "sq_minions_b_trooper_a", "sq_minions_c_trooper_a"} {
+	for _, name := range []string{"sq_minions_a_trooper_a", "sq_minions_a_thrall_a", "sq_minions_b_trooper_a", "sq_minions_b_wizard_a", "sq_minions_c_trooper_a", "sq_minions_c_knight_a"} {
 		found := false
 		for _, binding := range resolved[72].bindings {
 			found = found || binding.ID == name && binding.Family == 1

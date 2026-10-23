@@ -1,0 +1,112 @@
+"""Use the existing audio evaluator with frozen source joins and analyst reviews."""
+from pathlib import Path
+import copy
+import gzip
+import hashlib
+import json
+import runpy
+import sys
+
+asset = Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/coming-war')
+media = Path('/mnt/nas/srv/tmp/d1-story-av-20261022/media/coming-war')
+sys.path.insert(0, '/tmp/d1-story-av-20261022/coming-war/source/tools')
+import encounter_audio_evidence as audio
+
+export = runpy.run_path(str(asset / 'export-review.py'))
+bundle = json.loads((asset / 'source-audio-bundle-compact.json').read_text())
+qualified = []
+for reference in bundle['references']:
+    for binding in reference.get('controllers', []):
+        if binding['registry'] != '1702136e':
+            continue
+        paths = export['event_paths'](binding['event_id'], reference['media_id'])
+        if len(paths) != 1:
+            continue
+        binding.update(media_event_role_unresolved=False, media_event_path_verified=True,
+            native_audio_transition='start', media_event_path_provenance=paths)
+        qualified.append(dict(controller_key=binding['key'], reference=reference['reference'], event_path=paths[0]))
+
+branches = json.loads((asset / 'branch-media-map.json').read_text())['controllers'][0]
+decodes = {row['reference']: row for row in json.loads((asset / 'audio/decode.json').read_text())}
+music = {}
+for choice in branches['choices']:
+    for path in choice['paths']:
+        for row in path['media']:
+            music.setdefault(row['reference'], []).append(choice['mask_bit'])
+for name, masks in sorted(music.items()):
+    row = decodes[name]
+    bundle['references'].append(dict(reference=name, sha256=row['sha256'], media_id=row['media_id'],
+        controllers=[dict(key='1702136e:11:16', registry='1702136e', index=16, name='music', catalog='coming-war',
+            descriptor='812a761b', allowed_choice_bits=sorted(set(masks)), media_event_role_unresolved=False,
+            media_event_path_verified=True, native_audio_transition='start',
+            media_event_path_provenance='branch-media-map.json.gz: exact descriptor812a761b/bank812a761d')]))
+
+matches = {identity: json.loads((asset / (identity + '.matches.json')).read_text())
+           for identity in ['tonza33IBEU', 'v4HAQII9hbk']}
+reviews = dict(format_version=1, recordings=[
+    dict(id='tonza33IBEU', url='https://www.youtube.com/watch?v=tonza33IBEU',
+         qualification='2015-09-15 Shacknews; normal level25 Director card reviewed; platform not independently identified',
+         visual_review_scope='Every5s over complete662s plus450–466 every1s; no continuous playback claim'),
+    dict(id='v4HAQII9hbk', url='https://www.youtube.com/watch?v=v4HAQII9hbk',
+         qualification='2017 Ishtar Collective; description explicitly PS4 SHAREfactory; condensed258s with coverage gaps',
+         visual_review_scope='Every5s over complete258s plus218–229 every1s; no continuous playback or wave-duration claim')],
+    events=[], decisions=[])
+event_rows = [
+    ('tonza33IBEU', 5, 20, 'ordinary-director', 'Normal level25 mission card, launch and no alternate-node evidence.'),
+    ('tonza33IBEU', 25, 65, 'landing', 'Landing film then first-person New Mission; separate F6 ownership preserved.'),
+    ('tonza33IBEU', 70, 140, 'approach', 'Inventory gap75–85; exterior Cabal panic/Harvester/explosion and base entrance.'),
+    ('tonza33IBEU', 145, 170, 'base-dialogue', 'Ghost tutorial, Eris and Zavala speaker sequence, base hall.'),
+    ('tonza33IBEU', 175, 180, 'keep-darkness', 'Respawning Restricted then Skyburner Keep/Darkness Zone.'),
+    ('tonza33IBEU', 190, 240, 'investigation', 'Hall, blight, speakers and stairs toward Taken room.'),
+    ('tonza33IBEU', 245, 275, 'reveal', 'Cabal portal, Eris/Oryx and circular arena; Survive objective and Syrok appearance.'),
+    ('tonza33IBEU', 280, 365, 'arena', 'Psion and Syrok combat; exact allocation/quota/last death is not resolved by5s samples.'),
+    ('tonza33IBEU', 369, 380, 'arena-clear', 'Eris/Zavala after fight, plain Keep subtitle and Escape objective.'),
+    ('tonza33IBEU', 385, 445, 'retreat', 'Phalanx/Knight/Psion hallway combat, stairs, then Zavala base-loss speaker.'),
+    ('tonza33IBEU', 450, 466, 'airfield-upper', 'Aerodrome upper entrance, ship objective, outdoor Darkness Zone and upper Phalanx.'),
+    ('tonza33IBEU', 475, 500, 'elevator', 'Descent and Psions below; first visibility is not exact spawn time.'),
+    ('tonza33IBEU', 505, 545, 'interior', 'Interior Psion fight remains a source-alternative gap; current cohorts do not claim every visible group.'),
+    ('tonza33IBEU', 550, 610, 'bridge', 'Ghost speaker, bridge Psions/Phalanxes and stairs.'),
+    ('tonza33IBEU', 615, 635, 'final-platform', 'Taken Knight and late Phalanx by the visible ship platform.'),
+    ('tonza33IBEU', 640, 661, 'ending', 'Black transition and ship departure; no full Vanguard film coverage.'),
+    ('v4HAQII9hbk', 5, 40, 'landing', 'Landing film with briefing subtitles; separate F6 ownership.'),
+    ('v4HAQII9hbk', 45, 95, 'approach', 'First-person mission, panic Cabal, base/explosion and Ghost evacuation speech.'),
+    ('v4HAQII9hbk', 100, 140, 'base-dialogue', 'Eris/Zavala conversation, Investigate, Restricted and Keep Darkness Zone.'),
+    ('v4HAQII9hbk', 145, 190, 'reveal', 'Condensed base travel, Eris/Oryx subtitles and Syrok; combat coverage not complete.'),
+    ('v4HAQII9hbk', 195, 217, 'retreat', 'Postfight plain Keep, Eris/Zavala abort, base-loss and corridor.'),
+    ('v4HAQII9hbk', 218, 229, 'airfield-upper', 'Aerodrome/Darkness Zone; exact ship-across-airfield subtitle and ship objective.'),
+    ('v4HAQII9hbk', 230, 240, 'bridge', 'Coverage jumps indoors, Ghost almost-there subtitle, then final ship area.'),
+    ('v4HAQII9hbk', 245, 257, 'ending', 'Ship departure film; later authored Vanguard scene not covered.')]
+for identity, start, end, label, observation in event_rows:
+    reviews['events'].append(dict(id=f'video:{identity}:{label}', recording_id=identity,
+        interval_seconds=[start, end], observation=observation, kind='reviewed_video_context'))
+
+voice_names = {row['reference'] for row in bundle['references']
+               if any(binding.get('registry') == '1702136e' and ':5:' in binding.get('key', '')
+                      for binding in row.get('controllers', []))}
+for identity, report in matches.items():
+    for reference in report['references']:
+        if reference['reference'] not in voice_names:
+            continue
+        for index, peak in enumerate(reference['peaks']):
+            null = max([p['distinct_reference_landmarks'] for p in reference['shuffled_time_null']] or [0])
+            if peak['distinct_reference_landmarks'] >= 8 and peak['supported_half_second_bins'] >= 3 and peak['distinct_reference_landmarks'] > 2 * null:
+                reviews['decisions'].append(dict(recording_id=identity, reference=reference['reference'],
+                    peak_index=index, status='supported',
+                    reason='Distributed fingerprint support exceeds retained shuffled-time control, with independently reviewed speaker/subtitle and phase context. This identifies an asset candidate; onset and callback are unregistered.'))
+
+coverage = [row['key'] for row in bundle['controllers']] + ['1702136e:11:16']
+ledger = audio.build(bundle, matches, reviews, source_provenance=[dict(kind='frozen source/bank paths',
+    sha256=hashlib.sha256((asset / 'branch-media-map.json').read_bytes()).hexdigest())])
+for name, value in [('qualified-source-audio.json.gz', bundle), ('reviewed-audio-ledger.json.gz', ledger),
+                    ('reviews.json', reviews), ('coverage.json', coverage), ('all-voice-bank-paths.json.gz', qualified)]:
+    audio.write_json(asset / name, value)
+for label in ['before', 'after']:
+    candidate = json.loads((asset / (('after-runtime-final.json') if label == 'after' else ('before-runtime.json'))).read_text())
+    result = audio.evaluate(ledger, candidate, controller_coverage=coverage)
+    audio.write_json(asset / (label + '-feedback.json.gz'), result)
+    print(label, result['controller_output_counts'])
+control = copy.deepcopy(json.loads((asset / 'after-runtime-final.json').read_text()))
+control['presentation_emissions'] = [row for row in control['presentation_emissions']
+    if row['controller_key'] != '1702136e:5:11']
+audio.write_json(asset / 'withheld-base-loss-control.json.gz', audio.evaluate(ledger, control, controller_coverage=coverage))
+print('reviewed positives', len(reviews['decisions']), 'F11 remains ungraded; shared motif-only matches unresolved')

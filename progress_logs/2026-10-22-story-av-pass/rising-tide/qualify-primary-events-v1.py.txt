@@ -1,0 +1,39 @@
+import pathlib,json,gzip,hashlib,struct,xml.etree.ElementTree as E
+root=pathlib.Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/rising-tide');out=root/'durable';bundle=json.loads(gzip.decompress((out/'mission-audio-bundle.json.gz').read_bytes()))
+s=(root/'audio/banks/banks.xml').read_text().replace('<?xml version="1.0" encoding="utf-8"?>','');banks=E.fromstring('<banks>'+s+'</banks>');indices={}
+for bank in banks:
+ nodes={}
+ for node in bank.findall('.//list[@name="listLoadedItem"]/object'):
+  identifier=node.find('field[@name="ulID"]')
+  if identifier is not None:nodes[int(identifier.get('value'))]=node
+ indices[bank.get('filename').removesuffix('.bnk')]=nodes
+paths=[];negatives=[]
+def verify_field(field,raw,size=4):
+ offset=int(field.get('offset'));value=int(field.get('value'));assert int.from_bytes(raw[offset:offset+size],'big')==value
+ return dict(offset=offset,value=f'{value:08x}',width=size)
+for descriptor in bundle['descriptors']:
+ bank=descriptor['bank_tag'];nodes=indices.get(bank,{});raw=(root/'audio/banks'/(bank+'.bnk')).read_bytes();bank_sha=hashlib.sha256(raw).hexdigest();assert descriptor['bank']['sha256']==bank_sha
+ event=nodes.get(int(descriptor['event_id'],16))
+ if event is None or event.get('name')!='CAkEvent':continue
+ for action_ref in event.findall('.//field[@name="ulActionID"]'):
+  action=nodes.get(int(action_ref.get('value')))
+  if action is None:continue
+  if action.get('name')!='CAkActionPlay':
+   negatives.append(dict(bank=bank,bank_sha256=bank_sha,descriptor=descriptor['resource'],event=descriptor['event_id'],action_type=action.get('name'),decision='not_primary_Play_sound_path'));continue
+  target=action.find('.//field[@name="idExt"]');sound=nodes.get(int(target.get('value'))) if target is not None else None
+  if sound is None or sound.get('name')!='CAkSound':continue
+  for media in sound.findall('.//field[@name="sourceID"]'):
+   witness=dict(bank=bank,bank_sha256=bank_sha,descriptor=descriptor['resource'],event=descriptor['event_id'],play_action=f'{int(action.find("field[@name=\"ulID\"]").get("value")):08x}',sound=f'{int(target.get("value")):08x}',source_id=f'{int(media.get("value")):08x}',raw_fields=[verify_field(action_ref,raw),verify_field(target,raw),verify_field(media,raw),verify_field(action.find('field[@name="ulActionType"]'),raw,2)])
+   paths.append(witness)
+for ref in bundle['references']:
+ for c in ref['controllers']:
+  found=[p for p in paths if p['descriptor']==c['descriptor'] and p['source_id']==ref['media_id']]
+  if found:c.update(media_event_role_unresolved=False,media_event_path_verified=True,native_audio_transition='start',media_event_path_provenance=found)
+# Independent non-Play control: the climax primary has a SetState action. It
+# cannot qualify a sound merely because it shares the event/descriptor.
+assert any(n['bank']=='80d00cbd' and n['action_type']=='CAkActionSetState' for n in negatives)
+# An unrelated mediaID cannot borrow a verified direct sound path.
+assert not any(p['source_id']=='ffffffff' for p in paths)
+qualified=sum(c.get('media_event_path_verified') is True for ref in bundle['references'] for c in ref['controllers'])
+receipt=dict(format_version=1,source_bundle_sha256=hashlib.sha256((out/'mission-audio-bundle.json.gz').read_bytes()).hexdigest(),qualification='Direct primary Event→Play→CAkSound→sourceID only; every pointer/type/source word checked against exact raw bank offset and descriptor bank SHA.',paths=paths,nonplay_negatives=negatives,qualified_reference_controller_rows=qualified,limits=['Unchanged reviewed observations; no new identity, timing, native playback or causal credit.','Music switch/playlist reachability is retained separately and not qualified as a direct speech path.','F5 source condition/handle/age still determine native acceptance.'])
+(out/'voice-primary-event-paths-v1.json').write_text(json.dumps(receipt,indent=2)+'\n');(out/'mission-audio-bundle-voice-qualified-v1.json.gz').write_bytes(gzip.compress((json.dumps(bundle,indent=2)+'\n').encode(),mtime=0));print('paths',len(paths),'qualified',qualified,'nonPlay',len(negatives))

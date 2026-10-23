@@ -30,12 +30,12 @@ func TestWillOfCrotaTerrestrialCheckpointRestoresEarnedTravel(t *testing.T) {
 			}
 			if !completed {
 				if state["phase"] != "indoor" || state["stage"] != "indoor_initial" ||
-					!slices.Equal(earnedCheckpointObjectives(commands), []string{"objective.activate/terrestrial", "encounter.activate/indoor_initial"}) {
+					!slices.Equal(earnedCheckpointObjectives(commands), []string{"encounter.activate/music-stop", "objective.activate/terrestrial", "encounter.activate/indoor_initial"}) {
 					t.Fatal("active defense did not retain its full encounter reset", state)
 				}
 			} else {
 				if state["phase"] != "reach_jovian" || state["stage"] != nil ||
-					!slices.Equal(earnedCheckpointObjectives(commands), []string{"objective.complete/terrestrial", "objective.complete/fallen", "objective.activate/jovian"}) {
+					!slices.Equal(earnedCheckpointObjectives(commands), []string{"encounter.activate/music-stop", "objective.complete/terrestrial", "objective.complete/fallen", "objective.activate/jovian"}) {
 					t.Fatal("completed terrestrial retry admitted old defense", state)
 				}
 			}

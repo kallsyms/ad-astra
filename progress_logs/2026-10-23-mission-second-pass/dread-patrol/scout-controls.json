@@ -1,0 +1,87 @@
+{
+  "runs": [
+    {
+      "label": "frozen-before-scout",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestDreadPatrolSecondPassScoutExport$",
+        "-count=1",
+        "-json"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 3.531,
+      "log_sha256": "85f054553840b8e9f192431ba90cf30ef141fee0ecc9940f3694f48db2cfe9bb",
+      "completed_scout": false,
+      "started_survey": false,
+      "settled_after_empty": null
+    },
+    {
+      "label": "old-reset-control",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestDreadPatrolSecondPassScoutExport$",
+        "-count=1",
+        "-json"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 39.47,
+      "log_sha256": "c4a9fb75984970bfb7ac68287a7469916e6239017b847ecb6a8da59ba3cfb9ca",
+      "completed_scout": false,
+      "started_survey": true,
+      "settled_after_empty": 0
+    },
+    {
+      "label": "omitted-survey-control",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestDreadPatrolSecondPassScoutExport$",
+        "-count=1",
+        "-json"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 39.087,
+      "log_sha256": "e4db7af26eb703aacc58c8aceee0b15789fbcd4bc17b08fa8977bd3bba13bd9b",
+      "completed_scout": true,
+      "started_survey": false,
+      "settled_after_empty": 3700
+    },
+    {
+      "label": "final-scout",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestDreadPatrolSecondPassScoutExport$",
+        "-count=1",
+        "-json"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 6.055,
+      "log_sha256": "26717cb07b88f388ddc3c399806683f5cbea1f2c5a84811a33f9ec09a343a5de",
+      "completed_scout": true,
+      "started_survey": true,
+      "settled_after_empty": 3700
+    }
+  ],
+  "candidate_source_restored": true,
+  "candidate_hashes": {
+    "v2/internal/game/scripts/dread_patrol.js": "575e9f3b18ac1312a931a22f693f0b79653ef7081a57334836738e027c0e8da7",
+    "v2/internal/game/dread_patrol_definition.go": "8812c36193279df63b3151c1f552951feb3ed78bc30132141afa623c306c0972",
+    "v2/internal/bap/dread_patrol_presentation.go": "bf7bdbcaadc222c541970d02ccce4e5d094286edb64a764a60eb64bfaa86a748",
+    "v2/internal/bap/dread_patrol_scout.go": "fec61f2399bdefd2f8381daa548fde5e130abe81842cb107eb95b1bdc588da5f"
+  },
+  "limits": [
+    "The new driver/test fixture is identical for all runs; baseline production bytes are restored from the immutable source.",
+    "Controls mutate only the named mission policy; independent source/audio/frame oracles remain frozen."
+  ]
+}

@@ -1,0 +1,82 @@
+"""Bounded read-only Speaker source and reused-film boundary review."""
+from collections import Counter
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import sys
+from PIL import Image, ImageDraw
+
+source = Path('/tmp/d1-mission-second-pass-20261023/speaker/source')
+old = Path('/mnt/nas/srv/tmp/d1-story-av-20261022')
+assets = Path('/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/assets/speaker')
+media = Path('/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/media/speaker')
+sys.path.insert(0, str(source / 'tools'))
+import package_sensor_catalog as catalog_reader
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+fixture_path = source / 'v2/internal/bap/testdata/speaker-source-contract.json'
+fixture = json.loads(fixture_path.read_text())
+assert sha(fixture_path) == '9a75398b0a916a62afd01f5d725ce81d32f371687cdc8864ea6ed55357014474'
+files, objects = [], []
+for row in fixture['source_files']:
+    path = old / 'assets/speaker/source-tags' / row['filename']
+    assert path.stat().st_size == row['bytes'] and sha(path) == row['sha256']
+    files.append(dict(path=str(path), sha256=sha(path), size=path.stat().st_size))
+    if row['tag'] in ['80c3e9b1', '80c3efc5']:
+        objects.append(dict(tag=row['tag'], sha256=row['sha256'],
+                            slots=catalog_reader.parse_object(path.read_bytes())['slots']))
+catalog_path = source / 'v2/internal/bap/content/speaker_sensor_catalog.json'
+assert sha(catalog_path) == fixture['catalog_sha256']
+catalog = json.loads(catalog_path.read_text())
+scenes, identities = [], set()
+for scene in catalog['scenario']['scenes']:
+    sensors = scene['sensors']
+    identities.update((r['key'], r['variant'], r['index']) for r in sensors)
+    scenes.append(dict(index=scene['map_bubble'] * 8 + scene['state_index'],
+                       state_hash=scene['state_hash'], sensor_count=len(sensors),
+                       families=dict(Counter(str(r['variant']) for r in sensors))))
+assert sorted((r['index'], r['sensor_count']) for r in scenes) == sorted(
+    (r['index'], r['count']) for r in fixture['source_scene_requirements'])
+assert not any(f in [1, 2, 5, 11, 40] for _, f, _ in identities)
+(assets / 'source-recheck.json').write_text(json.dumps(dict(
+    fixture_sha256=sha(fixture_path), files=files, objects=objects, scenes=scenes,
+    catalog_sha256=sha(catalog_path), unique_families=dict(Counter(str(k[1]) for k in identities)),
+    film='796b3b8c:6:0', nested_declarations='F59 film / F60 phase, not extra audio owners',
+    limits=['Raw57-file closure rehashed; raw object slots reparsed without trusting the historically mismatched companion JSON hash.',
+            'No separate F1/F2/F5/F11/F40 producer in the declared closure; no soundtrack fingerprint, acoustic identity or native-playhead claim.']), indent=2) + '\n')
+
+video = old / 'media/speaker/reference-a.webm'
+assert sha(video) == '53183195be0a92a0019eb233b4c7f548e873dfa45837a08500ce31b18e293853'
+ffmpeg = '/tmp/d1-audio-matching-20261021/python-libs/imageio_ffmpeg/binaries/ffmpeg-linux-x86_64-v7.0.2'
+windows = []
+for label, start, duration in [('opening', 0, 45), ('ending', 175, 32)]:
+    folder = media / label
+    folder.mkdir(exist_ok=True)
+    command = [ffmpeg, '-nostdin', '-hide_banner', '-loglevel', 'error', '-ss', str(start),
+               '-i', str(video), '-t', str(duration), '-vf', 'fps=1,scale=800:-1',
+               '-q:v', '3', str(folder / '%04d.jpg')]
+    subprocess.run(command, check=True)
+    frames = sorted(folder.glob('*.jpg'))
+    contacts = []
+    for first in range(0, len(frames), 20):
+        sheet = Image.new('RGB', (1600, 1250), 'black')
+        draw = ImageDraw.Draw(sheet)
+        for cell, frame in enumerate(frames[first:first + 20]):
+            x, y = cell % 4 * 400, cell // 4 * 250
+            sheet.paste(Image.open(frame).resize((400, 225)), (x, y))
+            draw.text((x + 5, y + 228), f'{label} {start + first + cell}s (+/-1s bin)', fill='white')
+        target = media / f'{label}-{first // 20 + 1}.jpg'
+        sheet.save(target, quality=85)
+        contacts.append(dict(path=str(target), sha256=sha(target)))
+    windows.append(dict(label=label, seconds=[start, start + duration], frames=len(frames),
+                        sample_interval=1, contacts=contacts, command=command))
+(assets / 'dense-contexts.json').write_text(json.dumps(dict(
+    recording='6UILgSn6qFQ', source=str(video), sha256=sha(video), windows=windows,
+    continuous_watch_claimed=False, clock='Recording sample bins, not exact activation, native clock or natural film-duration measurement.'), indent=2) + '\n')
+print(json.dumps(dict(source_files=len(files), scenes=len(scenes), raw_objects=len(objects),
+                      new_frames=sum(w['frames'] for w in windows))))

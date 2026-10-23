@@ -1,0 +1,436 @@
+{
+  "mission": "guardian",
+  "activity_code": "story_cosmo_m0",
+  "media_coverage": {
+    "manifest": "media/manifest.json",
+    "parts_inspected": [
+      {
+        "index": 0,
+        "video": "media/part-00.mp4",
+        "audio": "media/part-00.wav",
+        "start_seconds": 0,
+        "duration_seconds": 180,
+        "end_seconds": 180,
+        "status": "inspected_complete"
+      },
+      {
+        "index": 1,
+        "video": "media/part-01.mp4",
+        "audio": "media/part-01.wav",
+        "start_seconds": 180,
+        "duration_seconds": 180,
+        "end_seconds": 360,
+        "status": "inspected_complete"
+      },
+      {
+        "index": 2,
+        "video": "media/part-02.mp4",
+        "audio": "media/part-02.wav",
+        "start_seconds": 360,
+        "duration_seconds": 180,
+        "end_seconds": 540,
+        "status": "inspected_complete"
+      },
+      {
+        "index": 3,
+        "video": "media/part-03.mp4",
+        "audio": "media/part-03.wav",
+        "start_seconds": 540,
+        "duration_seconds": 180,
+        "end_seconds": 720,
+        "status": "inspected_complete"
+      },
+      {
+        "index": 4,
+        "video": "media/part-04.mp4",
+        "audio": "media/part-04.wav",
+        "start_seconds": 720,
+        "duration_seconds": 180,
+        "end_seconds": 900,
+        "status": "inspected_complete"
+      },
+      {
+        "index": 5,
+        "video": "media/part-05.mp4",
+        "audio": "media/part-05.wav",
+        "start_seconds": 900,
+        "duration_seconds": 180,
+        "end_seconds": 1080,
+        "status": "inspected_complete"
+      },
+      {
+        "index": 6,
+        "video": "media/part-06.mp4",
+        "audio": "media/part-06.wav",
+        "start_seconds": 1080,
+        "duration_seconds": 180,
+        "end_seconds": 1260,
+        "status": "inspected_complete"
+      },
+      {
+        "index": 7,
+        "video": "media/part-07.mp4",
+        "audio": "media/part-07.wav",
+        "start_seconds": 1260,
+        "duration_seconds": 154.027392,
+        "end_seconds": 1414.027392,
+        "status": "inspected_complete"
+      }
+    ],
+    "total_duration_seconds": 1414.027392
+  },
+  "cues": [
+    {
+      "id": "cue-01-opening-cinematic",
+      "part": "part-00",
+      "timestamp_range": "00:05-03:00 (5s-180s)",
+      "modality": "ambient/cinematic",
+      "description": "Pre-mission Mars Ares One cinematic, Destiny title sequence, and Ghost searching the Cosmodrome wreckage before resurrecting the Guardian.",
+      "apparent_immediate_trigger": "Mission start / initial cinematic state before player control (`outside-cinematic` / `outside-cinematic-ended`).",
+      "candidate_ids": {
+        "registry": "0x992bb471",
+        "sensor_family": 6,
+        "controller_name": "cosmo_m0_phase01a_outside.pf_100_cinematic._cinematic",
+        "effect_hooks": ["outside-cinematic", "outside-cinematic-ended", "outside-cinematic-retired"]
+      },
+      "implementation_status": "already_present_in_baseline",
+      "code_location": "v2/internal/bap/guardian_effect_commands.go:4-55",
+      "confidence": "high",
+      "alternative_triggers": [
+        "Handled natively by the client cinematic playback (`CinematicPhase(2)` -> `CinematicPhase(3)` -> `CinematicPhase(4)`)."
+      ]
+    },
+    {
+      "id": "cue-02-outside-revival-vo-and-music",
+      "part": "part-01",
+      "timestamp_range": "03:02-03:45 (182s-225s)",
+      "modality": "dialogue",
+      "description": "Ghost addresses the newly revived Guardian after the opening resurrection, warns that Fallen are nearby and hostile, and urges moving inside the Wall (`Find a Way Inside` objective appears at ~03:20) while exterior ambient drone and Cue 1 stage 1 music begin.",
+      "apparent_immediate_trigger": "Completion of the opening resurrection cinematic and transition to active player control (`outside` effect after `outside-cinematic-ended`).",
+      "candidate_ids": {
+        "registry": "0x3c2f5ed5",
+        "sensor_family": 5,
+        "sequence_index": 38,
+        "controller_name": "seq_d_o1_10",
+        "companion_controllers": [
+          "0x3c2f5ed5:5:50 (seq_drone_1)",
+          "0x3c2f5ed5:5:36 (seq_m_cue1, argument=0x00000001)"
+        ],
+        "sound_bank": "00621712.bin (o1_10_revival, 24.42s)",
+        "effect_hook": "outside"
+      },
+      "implementation_status": "implemented",
+      "code_location": "v2/internal/bap/guardian_effect_commands.go:118-120",
+      "confidence": "high",
+      "alternative_triggers": [
+        "`outside-cinematic-ended` or `outside-cinematic-retired`",
+        "Scene 112 initial load (`guardianSceneEntryCommands`), where `seq_m_cue1`, `seq_d_o1_10`, and `seq_drone_1` are initialized in the stopped state (`Marker: 255`) at `v2/internal/bap/guardian_scene_commands.go:509-529`."
+      ]
+    },
+    {
+      "id": "cue-03-inside-wall-entry-vo-and-music",
+      "part": "part-02",
+      "timestamp_range": "06:06-06:16 (366s-376s)",
+      "modality": "dialogue",
+      "description": "As the Guardian steps through the open blast doors into the darkened interior of the Wall, Ghost remarks softly on the darkness inside (`Going in.`), accompanied by the interior ambient drone and Cue 1 stage 2 music.",
+      "apparent_immediate_trigger": "Player crossing the interior threshold trigger at the Wall entrance (`inside` effect).",
+      "candidate_ids": {
+        "registry": "0x3c2f5ed5",
+        "sensor_family": 5,
+        "sequence_index": 24,
+        "controller_name": "seq_d_o2_10",
+        "companion_controllers": [
+          "0x3c2f5ed5:5:51 (seq_drone_2)",
+          "0x3c2f5ed5:5:36 (seq_m_cue1, argument=0x00000003)"
+        ],
+        "sound_bank": "00611712.bin (o2_10_going_in, 2.75s)",
+        "effect_hook": "inside"
+      },
+      "implementation_status": "implemented",
+      "code_location": "v2/internal/bap/guardian_effect_commands.go:228-230",
+      "confidence": "high",
+      "alternative_triggers": [
+        "`encounter-entered` trigger immediately ahead of the interior stairwell."
+      ]
+    },
+    {
+      "id": "cue-04-dark-stairwell-no-power-vo",
+      "part": "part-02",
+      "timestamp_range": "06:24-06:28 (384s-388s)",
+      "modality": "dialogue",
+      "description": "While climbing the dark metal stairs inside the Wall, Ghost notes that the power is out and offers to help.",
+      "apparent_immediate_trigger": "Player entering the interior encounter/stairwell trigger (`encounter-entered`) or the client-side `tv_flashlight` volume (`3c2f5ed5:58:76`) gated by `seq_d_o2_30` (`mode: 2`).",
+      "candidate_ids": {
+        "registry": "0x3c2f5ed5",
+        "sensor_family": 5,
+        "sequence_index": [25, 26],
+        "controller_name": "seq_d_o2_20 / seq_d_o2_30",
+        "companion_controllers": [
+          "0x3c2f5ed5:5:52 (seq_drone_3)"
+        ],
+        "client_volume_predicate": "0x3c2f5ed5:58:76 (tv_flashlight, offset 528 on seq_d_o2_30)",
+        "sound_bank": "00531712.bin (o2_20_better_find_something, 2.24s) / 00601712.bin (o2_30_the_dark, 3.09s)",
+        "effect_hook": "encounter-entered"
+      },
+      "implementation_status": "implemented",
+      "code_location": "v2/internal/bap/guardian_effect_commands.go:332-334",
+      "confidence": "high",
+      "alternative_triggers": [
+        "`seq_d_o2_20` starts immediately on `encounter-entered`, while `seq_d_o2_30` is a `mode: 2` sequence started on `encounter-entered` whose client-side descriptor (`offset 528`) references `3c2f5ed5:58:76` (`tv_flashlight`) and is stopped when `weapon-objective` fires."
+      ]
+    },
+    {
+      "id": "cue-05-lights-activation-and-fallen-screech-vo",
+      "part": "part-02",
+      "timestamp_range": "06:34-07:20 (394s-440s)",
+      "modality": "dialogue",
+      "description": "Ghost detaches at the upper catwalk to bring the area lighting online (`Hold on...`), sequentially illuminating the hall (`lights-1` through `lights-5`); when distant Fallen shrieks echo through the rafters, Ghost remarks nervously that they do not sound friendly (`o2_70_not_good`).",
+      "apparent_immediate_trigger": "Player reaching the catwalk trigger (`weapon-objective` / `ghost-activate` / `ghost-release`) and the sequential lighting progression culminating at `lights-5` (`Find a Weapon` objective).",
+      "candidate_ids": {
+        "registry": "0x3c2f5ed5",
+        "sensor_family": 5,
+        "sequence_index": [27, 28, 30, 36],
+        "controller_name": "seq_d_o2_40, seq_d_o2_50, seq_d_o2_70, seq_m_cue1 (argument=0x00000007)",
+        "sound_bank": "005c1712.bin (o2_40_hold_on, 2.13s), 005b1712.bin (o2_50_light_react, 3.16s), 00591712.bin (o2_70_not_good, 2.86s)",
+        "effect_hooks": ["weapon-objective", "ghost-activate", "ghost-release", "lights-5"]
+      },
+      "implementation_status": "implemented",
+      "code_location": "v2/internal/bap/guardian_effect_commands.go:421-422,438,448,595",
+      "confidence": "high",
+      "alternative_triggers": [
+        "`seq_d_o2_60` (`00521712.bin`, `o2_60_lights_on`, 1.45s) was omitted because the catwalk light sequence goes directly to the Fallen screech reaction (`seq_d_o2_70`) at `lights-5`."
+      ]
+    },
+    {
+      "id": "cue-06-weapon-prompt-and-first-rifle-pickup-vo",
+      "part": "part-02",
+      "timestamp_range": "07:21-07:52 (441s-472s)",
+      "modality": "dialogue",
+      "description": "Ghost urges finding something to defend themselves (`pickup-armed`), and once the Guardian picks up the Khvostov 7G-02 auto rifle (`weapon-acquired` at ~07:45), Ghost comments that it still works as combat music ramps up (`seq_m_cue1` stage 4).",
+      "apparent_immediate_trigger": "Arming the weapon pickup (`pickup-armed`) and equipping the Khvostov 7G-02 (`weapon-acquired`).",
+      "candidate_ids": {
+        "registry": "0x3c2f5ed5",
+        "sensor_family": 5,
+        "sequence_index": [31, 32, 36],
+        "controller_name": "seq_d_o2_80, seq_d_o2_90, seq_m_cue1 (argument=0x0000000f)",
+        "sound_bank": "00541712.bin (o2_80_take_this, 2.82s), 005e1712.bin (o2_90_found_rifle, 4.94s)",
+        "effect_hooks": ["pickup-armed", "weapon-acquired"]
+      },
+      "implementation_status": "implemented",
+      "code_location": "v2/internal/bap/guardian_effect_commands.go:612,672-673",
+      "confidence": "high",
+      "alternative_triggers": [
+        "None; `pickup-armed` and `weapon-acquired` map 1:1 to `o2_80_take_this` and `o2_90_found_rifle`."
+      ]
+    },
+    {
+      "id": "cue-07-corridor-combat-music-and-fallen-callout-vo",
+      "part": "part-02 / part-03",
+      "timestamp_range": "07:59-09:10 (479s-550s)",
+      "modality": "music",
+      "description": "Ghost calls out the approaching Fallen (`Movement ahead!`), and rhythmic percussion/synth combat music (`seq_m_cue1` stage 4 -> stage 5) drives through the first interior Fallen skirmishes (`corridor-approach` through `corridor-fourth-enemies`).",
+      "apparent_immediate_trigger": "Player triggering `corridor-approach` (`fc0e45a3:29:109` `pt_fallen_b_spawn`, which was left as an empty slice in the stripped baseline) and `corridor-fourth-enemies` (`fc0e45a3:29:112` `pt_fallen_d`).",
+      "candidate_ids": {
+        "registry": "0x3c2f5ed5",
+        "sensor_family": 5,
+        "sequence_index": [37, 36],
+        "controller_name": "seq_d_o2_95, seq_m_cue1 (argument=0x0000001f)",
+        "companion_controllers": [
+          "0x3c2f5ed5:5:21 (seq_d_o3_30, mode=2, tv_lootcache 3c2f5ed5:58:79)",
+          "0x3c2f5ed5:5:22 (seq_d_o3_40, mode=2, tv_mine 3c2f5ed5:58:80)",
+          "0x3c2f5ed5:5:23 (seq_d_o3_50, mode=2, tv_trans_graveyard 3c2f5ed5:58:81)"
+        ],
+        "sound_bank": "00671712.bin (o2_95_fallen_attack, 1.48s)",
+        "effect_hooks": ["corridor-approach", "corridor-fourth-enemies"]
+      },
+      "implementation_status": "implemented",
+      "code_location": "v2/internal/bap/guardian_effect_commands.go:752,958-961",
+      "confidence": "high",
+      "alternative_triggers": [
+        "`corridor-approach` (`fc0e45a3:29:109`) had an empty command slice `[]storySensorCommand{}` in the stripped baseline because its sole original command was `seq_d_o2_95`."
+      ]
+    },
+    {
+      "id": "cue-08-bridge-fallen-chatter-and-tripmines-vo",
+      "part": "part-03 / part-04",
+      "timestamp_range": "09:16-12:08 (556s-728s)",
+      "modality": "dialogue",
+      "description": "At ~09:16, approaching the bridge/catwalk room, Ghost whispers a warning on the Fallen ahead (`o3_10_fallen_chatter`), and at ~12:04, when the Guardian enters the tripwire corridor, Ghost warns to watch out for the tripmines (`o3_40_trip_mine`).",
+      "apparent_immediate_trigger": "Player entering `fc0e45a3:29:113` (`pt_bridge` -> `bridge-approach`) for `seq_d_o3_10`, and entering the client-side `3c2f5ed5:58:80` (`tv_mine`) volume while `seq_d_o3_40` (`mode: 2`) is armed.",
+      "candidate_ids": {
+        "registry": "0x3c2f5ed5",
+        "sensor_family": 5,
+        "sequence_index": [19, 21, 22, 23],
+        "controller_name": "seq_d_o3_10, seq_d_o3_30, seq_d_o3_40, seq_d_o3_50",
+        "trigger_sensors": [
+          "0xfc0e45a3:29:113 (pt_bridge -> bridge-approach)",
+          "0x3c2f5ed5:29:55 (pt_audio_drone_end -> drone-end)"
+        ],
+        "sound_bank": "004e1712.bin (o3_10_fallen_chatter, 4.91s), 004d1712.bin (o3_30_loot_room, 2.75s), 004b1712.bin (o3_40_trip_mine, 1.38s), 004a1712.bin (o3_50_keep_moving, 6.22s)",
+        "effect_hooks": ["bridge-approach", "corridor-fourth-enemies", "drone-end"]
+      },
+      "implementation_status": "implemented",
+      "code_location": "v2/internal/bap/guardian_combat.go:45,49; v2/internal/bap/guardian_effect_commands.go:959-972",
+      "confidence": "high",
+      "alternative_triggers": [
+        "`seq_d_o3_30` (`tv_lootcache`), `seq_d_o3_40` (`tv_mine`), and `seq_d_o3_50` (`tv_trans_graveyard`) are all `mode: 2` sequences with client-side `3c2f5ed5:58:*` volume predicates at descriptor offset 528; arming them at `corridor-fourth-enemies` and stopping them at `breach-exit` lets the client trigger each line only if/when the player enters the corresponding volume."
+      ]
+    },
+    {
+      "id": "cue-09-breach-final-room-music-and-exit-vo",
+      "part": "part-04",
+      "timestamp_range": "13:10-14:46 (790s-886s)",
+      "modality": "dialogue",
+      "description": "Combat music advances to its final Breach stage (`seq_m_cue1` stage 6, `0x3f`) during the final Breach ambush room (`breach-exit-enemies`); after clearing the room and stepping through the exit tunnel (`breach-exit` at ~14:21), Ghost reflects on the ruined state of the facility (`o3_20_exit_to_divide`) and later remarks on the skeletons along the dark tunnel (`o3_50_keep_moving` at ~14:40).",
+      "apparent_immediate_trigger": "Player triggering `breach-exit-enemies` (`fc0e45a3:29:106`), then `breach-exit` (`fc0e45a3:29:119` `pt_exit`, which was an empty slice in the stripped baseline), and passing through `tv_trans_graveyard` (`3c2f5ed5:58:81`).",
+      "candidate_ids": {
+        "registry": "0x3c2f5ed5",
+        "sensor_family": 5,
+        "sequence_index": [36, 20, 23],
+        "controller_name": "seq_m_cue1 (argument=0x0000003f, then stop), seq_d_o3_20, seq_d_o3_50",
+        "sound_bank": "00501712.bin (o3_20_exit_to_divide, 6.25s), 004a1712.bin (o3_50_keep_moving, 6.22s)",
+        "effect_hooks": ["breach-exit-enemies", "breach-exit"]
+      },
+      "implementation_status": "implemented",
+      "code_location": "v2/internal/bap/guardian_effect_commands.go:1328,1330-1337",
+      "confidence": "high",
+      "alternative_triggers": [
+        "Note on `seq_d_o3_50`: because `tv_trans_graveyard` (`3c2f5ed5:58:81`) is in the transition tunnel after `pt_exit` (`fc0e45a3:29:119`), stopping `seq_d_o3_50` at `breach-exit` may disarm `seq_d_o3_50` before the player reaches `tv_trans_graveyard` if the client checks the stop state strictly; alternatively `seq_d_o3_50` could be started at `breach-exit` and stopped at `divide-objective`. We documented this tradeoff in `trial-report.md`."
+      ]
+    },
+    {
+      "id": "cue-10-divide-emerging-sunlight-and-ketch-vo",
+      "part": "part-05",
+      "timestamp_range": "15:18-15:46 (918s-946s)",
+      "modality": "dialogue",
+      "description": "Emerging from the tunnel into The Divide (`divide-objective` at ~15:18), Ghost remarks that they haven't seen the sun in a long time (`o4_30_long_time`); at ~15:32 (`divide-introduction`), a Fallen Ketch jumps in overhead with a sonic boom (`ci_ketch_arrival_cinematic`) and Ghost reacts with alarm (`o4_40_ketch_react`).",
+      "apparent_immediate_trigger": "Player crossing `divide-objective` (`992bb471:29:38`) and then `divide-introduction` (`9243dffb:29:24`).",
+      "candidate_ids": {
+        "registry": "0x3c2f5ed5",
+        "sensor_family": 5,
+        "sequence_index": [16, 17],
+        "controller_name": "seq_d_o4_30, seq_d_o4_40",
+        "companion_controllers": [
+          "0x9243dffb:6:17 (ci_ketch_arrival_cinematic)"
+        ],
+        "sound_bank": "00461712.bin (o4_30_long_time, 11.49s), 00451712.bin (o4_40_ketch_react, 10.67s)",
+        "effect_hooks": ["divide-objective", "divide-introduction"]
+      },
+      "implementation_status": "implemented",
+      "code_location": "v2/internal/bap/guardian_effect_commands.go:1365,1381",
+      "confidence": "high",
+      "alternative_triggers": [
+        "`seq_d_o4_10` (`o4_10_get_you_back`, 7.72s) and `seq_d_o4_20` (`o4_20_bad_shape`, 3.43s) were not heard in the reference video and have no separate baseline hooks, so they were left stopped."
+      ]
+    },
+    {
+      "id": "cue-11-divide-skiff-dropship-vo-and-music",
+      "part": "part-05",
+      "timestamp_range": "15:52-17:58 (952s-1078s)",
+      "modality": "dialogue",
+      "description": "As the Fallen Skiff dropship arrives in The Divide (`divide-enemies` at ~15:52), Ghost warns of the incoming dropship (`o4_45_dropship_react`), and Cue 2 (`seq_m_cue2`) is armed with mask `0x00000003` so that the client-side Hangar/Divide music volumes (`tv_music_hangar_start` / `tv_hangar1`) begin playback when entered.",
+      "apparent_immediate_trigger": "Player triggering `divide-enemies` (`9243dffb:29:30`).",
+      "candidate_ids": {
+        "registry": "0x3c2f5ed5",
+        "sensor_family": 5,
+        "sequence_index": [18, 35],
+        "controller_name": "seq_d_o4_45, seq_m_cue2 (argument=0x00000003)",
+        "client_volume_predicate": "0x3c2f5ed5:58:94 (tv_music_hangar_start) and 0x3c2f5ed5:58:86 (tv_hangar1)",
+        "sound_bank": "00431712.bin (o4_45_dropship_react, 2.74s)",
+        "effect_hook": "divide-enemies"
+      },
+      "implementation_status": "implemented",
+      "code_location": "v2/internal/bap/guardian_effect_commands.go:1880-1881",
+      "confidence": "high",
+      "alternative_triggers": [
+        "`seq_m_cue2` is a `mode: 2` sequence whose descriptor offset 528 and choice 0 (`mask_bit: 1`) reference `3c2f5ed5:58:94` (`tv_music_hangar_start`) and choice 1 (`mask_bit: 2`) references `3c2f5ed5:58:86` (`tv_hangar1`). Arming `seq_m_cue2` with `0x00000003` at `divide-enemies` (and re-asserting at `dock-objective`) allows the client to start choice 0 at `tv_music_hangar_start` and transition to choice 1 at `tv_hangar1`."
+      ]
+    },
+    {
+      "id": "cue-12-dock-13-ship-discovery-and-archon-boss-vo-music",
+      "part": "part-06",
+      "timestamp_range": "20:06-20:42 (1206s-1242s)",
+      "modality": "dialogue",
+      "description": "Upon entering Dock 13 (`dock-objective` / `dock-entry` / `dock-boss`), Ghost spots the jumpship (`o5_10_hangar`), and when the Archon Slayer Riksis and Fallen squad engage (`dock-boss` at ~20:28), Ghost warns that Fallen are all over it (`o5_20_trans_prep`) while Cue 2 advances to its intense boss combat layer (`seq_m_cue2`, `0x00000007`).",
+      "apparent_immediate_trigger": "Player crossing `dock-objective` (`992bb471:29:39`) and `dock-boss` (`062dd95d:29:16`).",
+      "candidate_ids": {
+        "registry": "0x3c2f5ed5",
+        "sensor_family": 5,
+        "sequence_index": [14, 15, 35],
+        "controller_name": "seq_d_o5_10, seq_d_o5_20, seq_m_cue2 (argument=0x00000003 -> 0x00000007)",
+        "sound_bank": "003f1712.bin (o5_10_hangar, 7.64s), 003d1712.bin (o5_20_trans_prep, 7.36s)",
+        "effect_hooks": ["dock-objective", "dock-boss"]
+      },
+      "implementation_status": "implemented",
+      "code_location": "v2/internal/bap/guardian_effect_commands.go:1965-1966,2054-2055",
+      "confidence": "high",
+      "alternative_triggers": [
+        "`dock-entry` (`062dd95d:29:17`) or `ship-objective` (`992bb471:29:41`) are closely spaced triggers at the Dock 13 entrance; `dock-objective` and `dock-boss` align cleanly with the two objective phases (`obj_m0_m04a` and `obj_m0_m04b`)."
+      ]
+    },
+    {
+      "id": "cue-13-ship-ready-transmat-vo-and-ascent-music",
+      "part": "part-07",
+      "timestamp_range": "21:49-22:18 (1309s-1338s)",
+      "modality": "dialogue",
+      "description": "Immediately after the last Fallen in Dock 13 is defeated (`ship-ready` at ~21:49), boss combat music stops, triumphant ascent music (`seq_m_ascent`) begins, and Ghost materializes next to the jumpship to power it on (`o5_30_all_dead`) before transmatting the Guardian aboard (`ship-cinematic` at ~22:18).",
+      "apparent_immediate_trigger": "All Dock 13 encounter enemies defeated (`ship-ready` effect triggered by `guardianAllEnemiesCleared` when `dockBossTriggered && dockReinforcementsTriggered`).",
+      "candidate_ids": {
+        "registry": "0x3c2f5ed5",
+        "sensor_family": 5,
+        "sequence_index": [34, 35, 33],
+        "controller_name": "seq_d_o5_30, seq_m_cue2 (Marker=255, argument=0x00000007), seq_m_ascent (Marker=0)",
+        "sound_bank": "00551712.bin (o5_30_all_dead, 27.61s)",
+        "effect_hook": "ship-ready"
+      },
+      "implementation_status": "implemented",
+      "code_location": "v2/internal/bap/guardian_effect_commands.go:2099-2101",
+      "confidence": "high",
+      "alternative_triggers": [
+        "None; `ship-ready` is the exact encounter-clear transition before `ship-cinematic`."
+      ]
+    },
+    {
+      "id": "cue-14-outro-takeoff-cinematic-and-orbit-summary",
+      "part": "part-07",
+      "timestamp_range": "22:18-23:34 (1338s-1414s)",
+      "modality": "ambient/cinematic",
+      "description": "Pre-rendered/in-engine takeoff cutscene (`cosmo_m0_phase04_outro.pf_105_cto._cinematic`) as the jumpship blasts out of Dock 13, escapes Fallen fire, and climbs into orbit toward the Traveler and the Tower, followed by the Mission Complete / PGCR screen.",
+      "apparent_immediate_trigger": "Completion of `o5_30_all_dead` / transmat trigger (`ship-cinematic` -> `ship-cinematic-ended` -> `ship-cinematic-retired` -> `ship-results`).",
+      "candidate_ids": {
+        "registry": "0x992bb471",
+        "sensor_family": 6,
+        "controller_name": "cosmo_m0_phase04_outro.pf_105_cto._cinematic",
+        "effect_hooks": ["ship-cinematic", "ship-cinematic-ended", "ship-cinematic-retired", "ship-results"]
+      },
+      "implementation_status": "already_present_in_baseline",
+      "code_location": "v2/internal/bap/guardian_effect_commands.go:2103-2222",
+      "confidence": "high",
+      "alternative_triggers": [
+        "Handled natively by the client cinematic playback (`CinematicPhase(2)` -> `CinematicPhase(3)` -> `CinematicPhase(4)`)."
+      ]
+    },
+    {
+      "id": "omitted-01-unused-dialogue-sequences",
+      "part": "none (unobserved in media)",
+      "timestamp_range": "N/A",
+      "modality": "dialogue",
+      "description": "Four dialogue sequence controllers exist in registry `0x3c2f5ed5` (`seq_d_o2_60` / `o2_60_lights_on`, `seq_d_o3_60` / `o3_60_reinforcements`, `seq_d_o4_10` / `o4_10_get_you_back`, `seq_d_o4_20` / `o4_20_bad_shape`) that were not observed in the reference playthrough (`0..1414s`) or whose trigger conditions are superseded.",
+      "apparent_immediate_trigger": "Unobserved / alternate branch or cut cue in `3c2f5ed5`.",
+      "candidate_ids": {
+        "registry": "0x3c2f5ed5",
+        "sensor_family": 5,
+        "sequence_index": [29, 39, 40, 41],
+        "controller_name": "seq_d_o2_60, seq_d_o3_60, seq_d_o4_10, seq_d_o4_20"
+      },
+      "implementation_status": "initialized_stopped_only",
+      "code_location": "v2/internal/bap/guardian_scene_commands.go:509-529",
+      "confidence": "medium",
+      "alternative_triggers": [
+        "`seq_d_o2_60` (`lights_on`) overlaps with `seq_d_o2_70` (`not_good`) at `lights-5`.",
+        "`seq_d_o3_60` (`reinforcements`) may belong to `tripmine-reinforcements` (`fc0e45a3:29:116`) or `divide-reinforcements` (`9243dffb:29:31`), but was not heard in the reference playthrough.",
+        "`seq_d_o4_10` and `seq_d_o4_20` are alternate Divide entry lines superseded by `seq_d_o4_30`."
+      ]
+    }
+  ]
+}

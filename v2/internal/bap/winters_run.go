@@ -15,6 +15,7 @@ const (
 	wintersLair       uint32 = 0x53061783
 	wintersAsh        uint32 = 0x27ae5a6d
 	wintersArena      uint32 = 0xb51c3dae
+	wintersMusic      uint32 = 0x989f44bc
 	wintersGhostToken uint32 = 0xaee9ac74
 	// Native C12 takes initializer80801333+10 through actor runtime+38.
 	wintersAksorCombatant uint32 = 0xaaa2c1f3
@@ -122,6 +123,11 @@ func wintersRunInitialize(scene packageSceneDefinition) ([]namedSensorInitialSta
 	if err != nil {
 		return nil, nil, err
 	}
+	music, err := stoppedSequenceInitialCommands(scene, wintersMusic, "venus_portal2_intro_music", "venus_portal2_music_cue1", "venus_portal2_music_cue2")
+	if err != nil {
+		return nil, nil, err
+	}
+	commands = append(commands, music...)
 	if scene.MapBubble == 6 {
 		commands = append(commands, wintersRunDeviceInitial(wintersMission, "phase_dock_defend.o_fallen_door"), wintersRunTerminal(false),
 			primarySensorCommand(wintersDock, "pf_door_terminal._object_filter", 33, interactionTokenFilter(wintersGhostToken)))
@@ -164,10 +170,69 @@ func wintersRunEffects(command game.Command, state map[string]any) ([]storySenso
 	case "objective.activate":
 		return wintersRunObjectiveState(command.Objective, state)
 	case "encounter.activate":
+		if command.Objective == "music_intro" {
+			return []storySensorCommand{primarySequenceCommand(wintersMusic, "venus_portal2_intro_music", 0)}, nil
+		}
+		if command.Objective == "music_stop" {
+			return wintersRunMusicStopCommands(), nil
+		}
+		if command.Objective == "music" {
+			return wintersRunMusicCommands(state), nil
+		}
 		return wintersRunPopulation(command.Objective, state)
 	default:
 		return nil, fmt.Errorf("unsupported Winter's Run projection %s/%s", command.Type, command.Objective)
 	}
+}
+
+func wintersRunMusicStopCommands() []storySensorCommand {
+	return []storySensorCommand{
+		stopSequenceCommand(wintersMusic, "venus_portal2_intro_music"),
+		stopSequenceCommand(wintersMusic, "venus_portal2_music_cue1"),
+		stopSequenceCommand(wintersMusic, "venus_portal2_music_cue2"),
+	}
+}
+
+// Only the server-classified current scene/phase target describes a cancellable
+// hold. Legacy interruptions have no target and retain their immediate stop.
+func wintersRunPendingMusicCheckpoint(snapshot map[string]any) bool {
+	target, ok := snapshot["checkpointTarget"].(map[string]any)
+	if !ok {
+		return false
+	}
+	scene, _ := snapshot["scene"].(string)
+	phase, _ := snapshot["phase"].(string)
+	epoch, ok := snapshot["sceneEpoch"].(float64)
+	return ok && epoch > 0 && scene != "" && phase != "" &&
+		target["scene"] == scene && target["phase"] == phase && target["epoch"] == epoch
+}
+
+func wintersRunMusicCommands(snapshot map[string]any) []storySensorCommand {
+	const dock = "venus_portal2_music_cue1"
+	const arena = "venus_portal2_music_cue2"
+	stopIntro := stopSequenceCommand(wintersMusic, "venus_portal2_intro_music")
+	stopDock := stopSequenceCommand(wintersMusic, dock)
+	stopArena := stopSequenceCommand(wintersMusic, arena)
+	if snapshot["completed"] == true || snapshot["interrupted"] == true && !wintersRunPendingMusicCheckpoint(snapshot) {
+		return wintersRunMusicStopCommands()
+	}
+	if scene, _ := snapshot["scene"].(string); scene == "" {
+		return nil // An absent observation does not establish departure.
+	}
+	// Cue1 bits 2/8 reach the same authored playlist. Cue2 bits 2/4 have
+	// equivalent ordered clips and loops. Keep both source-backed choices
+	// available to native eligibility; these sets are not numeric phases.
+	if snapshot["scene"] == "dock" && snapshot["phase"] == "defense" {
+		return []storySensorCommand{stopIntro, stopArena, primarySequenceCommand(wintersMusic, dock, 0, 2|8)}
+	}
+	if snapshot["scene"] == "arena" && (snapshot["phase"] == "summon" || snapshot["phase"] == "aksor") {
+		return []storySensorCommand{stopIntro, stopDock, primarySequenceCommand(wintersMusic, arena, 0, 2|4)}
+	}
+	// Marker255 posts each descriptor's secondary event: authored ending
+	// switch, native 20-second stop and State reset. Do not emulate that tail
+	// with a server delay or replace it with a guessed ending mask. Stop the
+	// old controller before starting another because they share music State.
+	return []storySensorCommand{stopDock, stopArena}
 }
 
 func wintersRunObjective(id string) ([]storySensorCommand, error) {

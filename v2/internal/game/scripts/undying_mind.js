@@ -23,6 +23,7 @@
     };
     var stages = policy.taken ? taken : original;
     function effect(id) { ctx.emit("encounter.activate", {id:id}); }
+    function refreshMusic() { if (!policy.taken) effect("music-state"); }
     function objective(id) { ctx.emit("objective.activate", {id:id}); }
     function start(stage) {
         ctx.state.phase = stage;
@@ -126,6 +127,7 @@
             event.observationEpoch !== ctx.state.observationEpoch || event.id === ctx.state.scene) return;
         common.enterScene(ctx.state, event.id);
         enterEncounter(false);
+        refreshMusic();
         if (ctx.state.presentationArrivalPending) {
             present("arrival");
             delete ctx.state.presentationArrivalPending;
@@ -211,8 +213,12 @@
         ctx.state.morgathKill = {authorityGeneration:event.authorityGeneration};
         reconcileMorgath();
     });
-    ctx.on("strike.observation.restarted", function() { common.restartObservations(ctx.state); });
+    ctx.on("strike.observation.restarted", function() {
+        common.restartObservations(ctx.state);
+        refreshMusic();
+    });
     ctx.on("combat.report", function(event) {
+        var wasInterrupted = ctx.state.interrupted;
         if (MissionCommon.accountCombat(ctx.state, event, MissionCommon.strikeCombat))
             MissionCommon.emitCombat(ctx, event, MissionCommon.strikeCombat);
         var earnedLowerTravel = event.checkpointWipe === true && MissionCommon.checkpointScene(ctx.state, event) === "lower" &&
@@ -220,23 +226,29 @@
         if (MissionCommon.isCheckpointWipe(event) && !ctx.state.completed &&
             (stages[ctx.state.phase] || ["cyclops", "boss"].indexOf(ctx.state.phase) >= 0 || earnedLowerTravel))
             MissionCommon.interruptCheckpoint(ctx.state, event);
+        if (!wasInterrupted && ctx.state.interrupted) refreshMusic();
     });
     ctx.on("player.respawned", function(event) {
         if (event.checkpointCancelled === true) {
             if (event.scene === MissionCommon.checkpointScene(ctx.state) && event.epoch === ctx.state.sceneEpoch) {
                 MissionCommon.finishCheckpointCancellation(ctx.state, event);
                 ctx.state.interrupted = false;
+                refreshMusic();
             }
             return;
         }
         if (event.scene === MissionCommon.checkpointScene(ctx.state) && event.epoch === ctx.state.sceneEpoch) {
             MissionCommon.finishCheckpointCancellation(ctx.state, event);
             ctx.state.interrupted = false;
+            refreshMusic();
         }
     });
     ctx.on("strike.checkpoint.retry", function(event) {
         if (ctx.state.completed || !ctx.state.interrupted || event.scene !== MissionCommon.checkpointScene(ctx.state) || event.epoch !== ctx.state.sceneEpoch + 1) return;
         if (!MissionCommon.beginCheckpointRetry(ctx.state, event)) return;
+        // A cancellable proposal retains current music. Only this committed
+        // retry closes the old attempt before the fresh encounter selection.
+        if (!policy.taken) effect("music-stop");
         common.retry(ctx.state);
         ctx.state.sceneEpoch = event.epoch;
         enterEncounter(true);

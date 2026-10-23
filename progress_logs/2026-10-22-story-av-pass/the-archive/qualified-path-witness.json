@@ -1,0 +1,72 @@
+{
+  "xml_sha256": "ec140314457931da7774182b4885c6011cdc8d5eee0547220d5ebc9fd764d58f",
+  "qualified_paths_sha256": "4f09e56998fff15bfec571a2101b743c66169ee43c774e33969313b794159502",
+  "positive": {
+    "bank": "80fe8124",
+    "descriptor": "80fe15f8",
+    "controller": "a7fdba00:5:0",
+    "event": "fc10ccc9",
+    "play_action": "2918d70d",
+    "sound": "3fb20392",
+    "media_id": "158a92bf",
+    "reference": "361403071.wav",
+    "event_to_action_xpath": "EventInitialValues/actions/Action/ulActionID",
+    "action_target_xpath": "ActionInitialValues/idExt",
+    "sound_source_xpath": "SoundInitialValues/AkBankSourceData/AkMediaInformation/sourceID",
+    "fields": [
+      {
+        "name": "ulID",
+        "value": "689493773",
+        "offset": "1198"
+      },
+      {
+        "name": "ulActionType",
+        "value": "1027",
+        "offset": "1202"
+      },
+      {
+        "name": "idExt",
+        "value": "1068630930",
+        "offset": "1204"
+      },
+      {
+        "name": "ulID",
+        "value": "1068630930",
+        "offset": "430"
+      },
+      {
+        "name": "sourceID",
+        "value": "361403071",
+        "offset": "442"
+      }
+    ],
+    "verified": true
+  },
+  "negative": {
+    "bank": "80fe1619",
+    "action": "22515805",
+    "action_type": "CAkActionStop",
+    "target": "0ce9093e",
+    "target_type": "CAkMusicRanSeqCntr",
+    "fields": [
+      {
+        "name": "ulID",
+        "value": "575756293",
+        "offset": "739"
+      },
+      {
+        "name": "ulActionType",
+        "value": "259",
+        "offset": "743"
+      },
+      {
+        "name": "idExt",
+        "value": "216598846",
+        "offset": "745"
+      }
+    ],
+    "play_action_siblings_present": true,
+    "qualified_as_start": false,
+    "limit": "The action class and target are read inside this exact indexed action; no sibling Play target is borrowed."
+  }
+}

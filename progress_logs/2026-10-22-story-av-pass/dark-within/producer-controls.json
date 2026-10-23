@@ -1,0 +1,50 @@
+{
+  "controls": [
+    {
+      "control": "ending-removed",
+      "effect": "results.prepare/dark_within",
+      "removed_producer": "seq_d_o3_s05",
+      "source_before_sha256": "12dc6627f412b229e720cdfe67c2aa69241b34ea2acd8c9a0eacadf16bb6843a",
+      "mutant_sha256": "2ae301634802aea3e6bf0aecb805ff248bd0b35a45e95b7e3164e4cdfb9345ce",
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "./v2/internal/bap",
+        "-run",
+        "^TestDarkWithinAVExistingResultsOwnerCompletesThroughActualWriters$",
+        "-count=1",
+        "-v",
+        "-timeout=90s"
+      ],
+      "exit_code": 1,
+      "expected_failure": "actual writer lost cleanup",
+      "expected_failure_observed": true,
+      "log_sha256": "a135fc1dcd3ab110fb654e15ca8b69c521a9cc361abe77f94148ddbadff83e21"
+    },
+    {
+      "control": "wave-removed",
+      "effect": "encounter.activate/dark_lunar_50",
+      "removed_producer": "sq_hive_basement_troopers02",
+      "source_before_sha256": "12dc6627f412b229e720cdfe67c2aa69241b34ea2acd8c9a0eacadf16bb6843a",
+      "mutant_sha256": "43343f253db098cf930a699bdde73f61b141e13d754e7ec66098c99a9ea1d082",
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "./v2/internal/bap",
+        "-run",
+        "^TestDarkWithinAVOriginalPrivateFlowWritesWavesAndRetainsMusicAge$",
+        "-count=1",
+        "-v",
+        "-timeout=90s"
+      ],
+      "exit_code": 1,
+      "expected_failure": "omitted a captured positive demand vector",
+      "expected_failure_observed": true,
+      "log_sha256": "f8b771978db4dad3a5918b840d1637d093de4aeaba3294f472d227f1964ecec8"
+    }
+  ],
+  "source_restored_sha256": "12dc6627f412b229e720cdfe67c2aa69241b34ea2acd8c9a0eacadf16bb6843a",
+  "source_restored_exact": true
+}

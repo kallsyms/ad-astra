@@ -1,0 +1,236 @@
+{
+  "evidence_status": "Previous chunk model output, not independently verified ground truth. Re-evaluate inferred map IDs and causal explanations against current imagery.",
+  "last_location": {
+    "time_seconds": 909,
+    "region": null,
+    "map_bubble": null,
+    "visible_landmarks": [],
+    "player_xyz": null,
+    "uncertainty": [
+      "The final view is black loading with a geometric indicator, not a world scene.",
+      "The Guardian was last directly visible undergoing the transport effect beneath the ship at 850.",
+      "Travel aboard the departing ship is strongly suggested by the cinematic, but the destination and runtime player position remain unobserved.",
+      "The rooftop observer is not evidence of the Guardian's location."
+    ]
+  },
+  "recent_events": [
+    {
+      "id": "e27",
+      "start_seconds": 877,
+      "end_seconds": 877,
+      "kind": "menu",
+      "description": "A dark textured interface background appears with a circular loading mark near the center.",
+      "evidence_frames": [
+        877
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The destination interface is not yet fully populated."
+      ]
+    },
+    {
+      "id": "e28",
+      "start_seconds": 878,
+      "end_seconds": 881,
+      "kind": "menu",
+      "description": "The Advancement screen shows the Guardian model, Flashbang Grenade and Lift under Striker upgrades, and no active bounties. A green plus-style indicator highlights the grenade entry; the screen begins sliding away at 881.",
+      "evidence_frames": [
+        878,
+        879,
+        880,
+        881
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Listing upgrades does not prove that an upgrade was purchased or equipped. The input or automatic rule advancing this page is not visible."
+      ]
+    },
+    {
+      "id": "e29",
+      "start_seconds": 882,
+      "end_seconds": 885,
+      "kind": "menu",
+      "description": "Activity Rewards replaces Advancement. A player row appears with level 2, 53 kills, 10 precision kills and 0 deaths. Two reward positions animate at the right side of the row.",
+      "evidence_frames": [
+        882,
+        883,
+        884,
+        885
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "These are displayed activity totals, not a reconstruction of kills in this interval or proof that every enemy was defeated. The second reward's identity is not readable."
+      ]
+    },
+    {
+      "id": "e30",
+      "start_seconds": 886,
+      "end_seconds": 887,
+      "kind": "menu",
+      "description": "One reward position resolves into an illustrated icon. The rewards screen presents a Continue control and navigation to Advancement and Mission Summary; a circular cursor is visible over the results area.",
+      "evidence_frames": [
+        886,
+        887
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Control availability does not by itself prove a button press or reward claim."
+      ]
+    },
+    {
+      "id": "e31",
+      "start_seconds": 888,
+      "end_seconds": 892,
+      "kind": "menu",
+      "description": "The illustrated reward is inspected, displaying an Arcadia Class Jumpship tooltip categorized as a ship. A circular indicator around the Continue control progressively fills before the screen disappears.",
+      "evidence_frames": [
+        888,
+        889,
+        890,
+        891,
+        892
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The changing Continue indicator supports an activation or hold-progress interpretation, but physical input is not visible. The tooltip does not expose the exact inventory-award time."
+      ]
+    },
+    {
+      "id": "e32",
+      "start_seconds": 893,
+      "end_seconds": 897,
+      "kind": "loading",
+      "description": "The rewards interface is replaced by black with a changing geometric loading indicator at lower right. A separate reward-style icon begins appearing near the upper right at 897.",
+      "evidence_frames": [
+        893,
+        894,
+        895,
+        896,
+        897
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "No destination scenery is visible."
+      ]
+    },
+    {
+      "id": "e33",
+      "start_seconds": 898,
+      "end_seconds": 903,
+      "kind": "menu",
+      "description": "An Arcadia Class Jumpship notification with an illustrated icon is displayed over the black loading screen.",
+      "evidence_frames": [
+        898,
+        899,
+        900,
+        901,
+        902,
+        903
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The notification confirms presentation of the ship reward but may lag an earlier award operation."
+      ]
+    },
+    {
+      "id": "e34",
+      "start_seconds": 904,
+      "end_seconds": 909,
+      "kind": "loading",
+      "description": "The ship notification disappears. Black loading continues with the changing lower-right indicator through the final supplied frame.",
+      "evidence_frames": [
+        904,
+        905,
+        906,
+        907,
+        908,
+        909
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "No subsequent playable scene, Tower arrival, orbit view or other destination is shown."
+      ]
+    }
+  ],
+  "recent_movement": [
+    {
+      "start_seconds": 872,
+      "end_seconds": 877,
+      "description": "The cinematic gives way to black loading and then a menu background; no spatial path is visible.",
+      "region": null,
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        872,
+        875,
+        876,
+        877
+      ],
+      "uncertainty": [
+        "Any relocation, phase transfer or destination preparation occurs out of view."
+      ]
+    },
+    {
+      "start_seconds": 878,
+      "end_seconds": 892,
+      "description": "Advancement and Activity Rewards occupy the screen. The displayed Guardian model is a menu presentation and supplies no world position.",
+      "region": null,
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        878,
+        881,
+        882,
+        883,
+        887,
+        888,
+        892
+      ],
+      "uncertainty": [
+        "No physical movement or destination is observable from the menu sequence."
+      ]
+    },
+    {
+      "start_seconds": 893,
+      "end_seconds": 909,
+      "description": "Black loading continues, briefly overlaid by the ship reward notification. There is no visible world scene to localize.",
+      "region": null,
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        893,
+        897,
+        898,
+        903,
+        904,
+        909
+      ],
+      "uncertainty": [
+        "Neither the City, Tower nor orbit can be assigned as an observed destination."
+      ]
+    }
+  ],
+  "unresolved": [
+    "Identifier convention: controller_ids use key:family:index. Cited family 6 is cinematic and family 4 is object; geometry activity-point and volume keys use families 44 and 58 respectively.",
+    "Outro provenance: 992bb471:6:29, cosmo_m0_phase04_outro.pf_105_cto._cinematic, object 80cb8701, placed tag 80cb8702, config/source 80cb8704, phase 439d9d22, scope state_hash 439d9d22/map 13/state_index 1, placement map -1. Its definition identifies the cinematic class and name but supplies no verified playback-resource or activation edge.",
+    "Ship provenance: G137 is object 062dd95d:4:2, placed tag 80cb868f, config/source 80cb86b8, template 80cb8c7b; G138 is object 062dd95d:4:3, placed tag 80cb8690, config/source 80cb86b9, template 80cb8c7e. Both belong to object 80cb8685, phase 811c9dc5, map 13 and scope 194d9275/13/0. They support a ship-hangar landmark association, not verified cinematic instance identity.",
+    "G137's authored origin is approximately [74.5465, -573.6269, 9.8692] and G138's is [71.7861, -573.7288, 9.1388]. These are object origins, never measured player positions or the ship's animated flight coordinates.",
+    "Nearby authored G052, activity point 992bb471:44:52/source 80cb9124, and G062, volume 992bb471:58:51/source 80cb9125, are map-13 features. Their proximity to the ship cluster does not demonstrate a transmat target or an outro-start sensor. G062 has no linked controller in its geometry record.",
+    "Gameplay squad candidates remain separate from the cinematic aliens. Controllers 062dd95d:1:8, :1:9 and :1:10 have ship-related names and placed/config pairs 80cb8695/80cb86bd, 80cb8696/80cb86be and 80cb8697/80cb86bf. Controllers :1:11 and :1:12 use 80cb8698/80cb86c0 and 80cb8699/80cb86c1. All are object 80cb8685, phase 811c9dc5, map 13, scope 194d9275/13/0. No supplied binding identifies them as the figures visible at 844\u2013858.",
+    "The pre-interval prerequisite for the outro remains unresolved. Earlier kill, proximity or mission-stage interpretations from continuity must not be promoted to verified triggers by this later cinematic.",
+    "Native execution may precede visible animation. The first visible light, alien, transport effect or results screen cannot be equated with controller activation, sensor reporting or inventory mutation time.",
+    "The bright streaks at 859 cannot be confidently assigned to weapons, actors or impact events.",
+    "The second reward slot is not identified by readable supplied text. The Arcadia Class Jumpship is identified by its tooltip and later notification.",
+    "The displayed 53 kills, 10 precision kills and 0 deaths are activity totals. They do not resolve prior squad-clearing requirements or establish that all enemies were killed; alien figures visibly remain during departure.",
+    "The City is mentioned as a destination, but no arrival is shown. Exterior rooftop staging and subsequent loading are not forced into a Tower or other map ID."
+  ]
+}

@@ -1,0 +1,218 @@
+[
+  {
+    "label": "final-intake-production-control",
+    "command": [
+      "go",
+      "test",
+      "./v2/internal/bap",
+      "./v2/internal/game",
+      "-run",
+      "WintersRunSecondPass|TestWintersRunAudioFullRuntime|TestWintersRunRequiresGhostDefenseAndActualAksorDeath",
+      "-count=1",
+      "-json"
+    ],
+    "exit_code": 1,
+    "production_hashes": {
+      "v2/internal/game/scripts/winters_run.js": "13d52ee8d43c517f2ee367d6213259a32705dff47c2226345ee9b35c51f1151d",
+      "v2/internal/game/winters_run_definition.go": "8692f307d2b9869f419f237fa2261dffab7e843f809475c20a446d75783a47e6",
+      "v2/internal/bap/winters_run.go": "6d62fbebaca801358942f06a57570088ed56a53e2fefbb9a171627945313fb73"
+    },
+    "failed_tests": [
+      "TestWintersRunSecondPassModernProposalAndCancellationRetainPublishedMusic/intro",
+      "TestWintersRunSecondPassModernProposalAndCancellationRetainPublishedMusic/dock",
+      "TestWintersRunSecondPassModernProposalAndCancellationRetainPublishedMusic/arena",
+      "TestWintersRunSecondPassModernProposalAndCancellationRetainPublishedMusic",
+      "TestWintersRunSecondPassCommittedRetryRetiresFiniteIntroThroughFrozenWriter",
+      "TestWintersRunSecondPassPendingTargetPreservesQueuedMusicThroughActualWriter/arena=false",
+      "TestWintersRunSecondPassPendingTargetPreservesQueuedMusicThroughActualWriter/arena=true",
+      "TestWintersRunSecondPassPendingTargetPreservesQueuedMusicThroughActualWriter"
+    ],
+    "passed_tests": [
+      "TestWintersRunRequiresGhostDefenseAndActualAksorDeath",
+      "TestWintersRunAudioFullRuntime"
+    ]
+  },
+  {
+    "label": "final-missing-committed-stop-control",
+    "command": [
+      "go",
+      "test",
+      "./v2/internal/bap",
+      "-run",
+      "WintersRunSecondPass",
+      "-count=1",
+      "-json"
+    ],
+    "exit_code": 1,
+    "production_hashes": {
+      "v2/internal/game/scripts/winters_run.js": "7249eaa6e2ef0be02dadc150d51460ebb4bd81ba67d90b7d3c67420cf50a6ebf",
+      "v2/internal/game/winters_run_definition.go": "9fcd1a2d996cb8c606bad99ba9d74ed8af420ef5c93548d54f663f28cc4e3247",
+      "v2/internal/bap/winters_run.go": "7a768f5df634aeba24629880eb30cd3135e7533fa0c642240a73a49fdaa1888d"
+    },
+    "failed_tests": [
+      "TestWintersRunSecondPassCommittedRetryRetiresFiniteIntroThroughFrozenWriter"
+    ],
+    "passed_tests": [
+      "TestWintersRunSecondPassModernProposalAndCancellationRetainPublishedMusic/intro",
+      "TestWintersRunSecondPassModernProposalAndCancellationRetainPublishedMusic/dock",
+      "TestWintersRunSecondPassModernProposalAndCancellationRetainPublishedMusic/arena",
+      "TestWintersRunSecondPassModernProposalAndCancellationRetainPublishedMusic",
+      "TestWintersRunSecondPassPendingTargetPreservesQueuedMusicThroughActualWriter/arena=false",
+      "TestWintersRunSecondPassPendingTargetPreservesQueuedMusicThroughActualWriter/arena=true",
+      "TestWintersRunSecondPassPendingTargetPreservesQueuedMusicThroughActualWriter"
+    ]
+  },
+  {
+    "label": "final-pending-helper-removal-control",
+    "command": [
+      "go",
+      "test",
+      "./v2/internal/bap",
+      "-run",
+      "WintersRunSecondPass",
+      "-count=1",
+      "-json"
+    ],
+    "exit_code": 1,
+    "production_hashes": {
+      "v2/internal/game/scripts/winters_run.js": "c36c8ac522fa6c5990df0d95db46a7ad6230262580be995a43f9f9f9cc3ae404",
+      "v2/internal/game/winters_run_definition.go": "9fcd1a2d996cb8c606bad99ba9d74ed8af420ef5c93548d54f663f28cc4e3247",
+      "v2/internal/bap/winters_run.go": "73fa82901ec051b26071ba045ce04fcb3890cac699d8b32a8be94b26d761789a"
+    },
+    "failed_tests": [
+      "TestWintersRunSecondPassPendingTargetPreservesQueuedMusicThroughActualWriter/arena=false",
+      "TestWintersRunSecondPassPendingTargetPreservesQueuedMusicThroughActualWriter/arena=true",
+      "TestWintersRunSecondPassPendingTargetPreservesQueuedMusicThroughActualWriter"
+    ],
+    "passed_tests": [
+      "TestWintersRunSecondPassModernProposalAndCancellationRetainPublishedMusic/intro",
+      "TestWintersRunSecondPassModernProposalAndCancellationRetainPublishedMusic/dock",
+      "TestWintersRunSecondPassModernProposalAndCancellationRetainPublishedMusic/arena",
+      "TestWintersRunSecondPassModernProposalAndCancellationRetainPublishedMusic",
+      "TestWintersRunSecondPassCommittedRetryRetiresFiniteIntroThroughFrozenWriter"
+    ]
+  },
+  {
+    "label": "final-production-build",
+    "command": [
+      "go",
+      "build",
+      "-o",
+      "/mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/winters-run/d1-v2-server-final",
+      "./v2/cmd/d1-v2-server"
+    ],
+    "exit_code": 0,
+    "production_hashes": {
+      "v2/internal/game/scripts/winters_run.js": "c36c8ac522fa6c5990df0d95db46a7ad6230262580be995a43f9f9f9cc3ae404",
+      "v2/internal/game/winters_run_definition.go": "9fcd1a2d996cb8c606bad99ba9d74ed8af420ef5c93548d54f663f28cc4e3247",
+      "v2/internal/bap/winters_run.go": "7a768f5df634aeba24629880eb30cd3135e7533fa0c642240a73a49fdaa1888d"
+    }
+  },
+  {
+    "label": "final-restored-tests",
+    "command": [
+      "go",
+      "test",
+      "./v2/internal/bap",
+      "./v2/internal/game",
+      "-run",
+      "WintersRun|WintersLateSnipers|OrdinaryStrikePresentation|OrdinaryStrikeArrival",
+      "-count=1",
+      "-json"
+    ],
+    "exit_code": 0,
+    "production_hashes": {
+      "v2/internal/game/scripts/winters_run.js": "c36c8ac522fa6c5990df0d95db46a7ad6230262580be995a43f9f9f9cc3ae404",
+      "v2/internal/game/winters_run_definition.go": "9fcd1a2d996cb8c606bad99ba9d74ed8af420ef5c93548d54f663f28cc4e3247",
+      "v2/internal/bap/winters_run.go": "7a768f5df634aeba24629880eb30cd3135e7533fa0c642240a73a49fdaa1888d"
+    },
+    "failed_tests": [],
+    "passed_tests": [
+      "TestOrdinaryStrikeArrivalWaitsForSceneAndPersistsOnce/cerberus-vae-iii",
+      "TestOrdinaryStrikeArrivalWaitsForSceneAndPersistsOnce/dust-palace",
+      "TestOrdinaryStrikeArrivalWaitsForSceneAndPersistsOnce/echo-chamber",
+      "TestOrdinaryStrikeArrivalWaitsForSceneAndPersistsOnce/fallen-saber",
+      "TestOrdinaryStrikeArrivalWaitsForSceneAndPersistsOnce/nexus",
+      "TestOrdinaryStrikeArrivalWaitsForSceneAndPersistsOnce/shadow-thief",
+      "TestOrdinaryStrikeArrivalWaitsForSceneAndPersistsOnce/shield-brothers",
+      "TestOrdinaryStrikeArrivalWaitsForSceneAndPersistsOnce/sunless-cell",
+      "TestOrdinaryStrikeArrivalWaitsForSceneAndPersistsOnce/undying-mind",
+      "TestOrdinaryStrikeArrivalWaitsForSceneAndPersistsOnce/will-of-crota",
+      "TestOrdinaryStrikeArrivalWaitsForSceneAndPersistsOnce/winters-run",
+      "TestOrdinaryStrikeArrivalWaitsForSceneAndPersistsOnce",
+      "TestOrdinaryStrikeArrivalsDoNotLeakIntoTakenOrQuestPolicies/dust-palace-taken",
+      "TestOrdinaryStrikeArrivalsDoNotLeakIntoTakenOrQuestPolicies/cerberus-vae-iii-taken",
+      "TestOrdinaryStrikeArrivalsDoNotLeakIntoTakenOrQuestPolicies/undying-mind-taken",
+      "TestOrdinaryStrikeArrivalsDoNotLeakIntoTakenOrQuestPolicies/winters-run-taken",
+      "TestOrdinaryStrikeArrivalsDoNotLeakIntoTakenOrQuestPolicies/fallen-saber",
+      "TestOrdinaryStrikeArrivalsDoNotLeakIntoTakenOrQuestPolicies/sunless-cell",
+      "TestOrdinaryStrikeArrivalsDoNotLeakIntoTakenOrQuestPolicies/shield-brothers",
+      "TestOrdinaryStrikeArrivalsDoNotLeakIntoTakenOrQuestPolicies",
+      "TestWintersRunAudioRequiresEarnedBoundariesAndDoesNotReplay",
+      "TestWintersRunAudioEarlyOccupancyWaitsForBothArenaCohorts",
+      "TestWintersRunAudioLegacyTravelDoesNotInventCommsHistory",
+      "TestWintersRunMusicIntroDoesNotInventLegacyStartup",
+      "TestWintersRunTakenRequiresItsOwnDefensesAndNixisDeath",
+      "TestWintersRunRequiresGhostDefenseAndActualAksorDeath",
+      "TestWintersRunTravelPopulationUsesItsOwnScene",
+      "TestOrdinaryStrikePresentationSourceAndColdRegistration/echo-chamber",
+      "TestOrdinaryStrikePresentationSourceAndColdRegistration/nexus",
+      "TestOrdinaryStrikePresentationSourceAndColdRegistration/shadow-thief",
+      "TestOrdinaryStrikePresentationSourceAndColdRegistration/summoning-pits",
+      "TestOrdinaryStrikePresentationSourceAndColdRegistration/undying-mind",
+      "TestOrdinaryStrikePresentationSourceAndColdRegistration/will-of-crota",
+      "TestOrdinaryStrikePresentationSourceAndColdRegistration/cerberus-vae-iii",
+      "TestOrdinaryStrikePresentationSourceAndColdRegistration/dust-palace",
+      "TestOrdinaryStrikePresentationSourceAndColdRegistration/fallen-saber",
+      "TestOrdinaryStrikePresentationSourceAndColdRegistration/shield-brothers",
+      "TestOrdinaryStrikePresentationSourceAndColdRegistration/sunless-cell",
+      "TestOrdinaryStrikePresentationSourceAndColdRegistration/winters-run",
+      "TestOrdinaryStrikePresentationSourceAndColdRegistration/blighted-chalice",
+      "TestOrdinaryStrikePresentationSourceAndColdRegistration/devils-lair",
+      "TestOrdinaryStrikePresentationSourceAndColdRegistration",
+      "TestWintersRunRetailCaveEntryPreservesWaypointAndSpawnFields/false",
+      "TestWintersRunRetailCaveEntryPreservesWaypointAndSpawnFields/true",
+      "TestWintersRunRetailCaveEntryPreservesWaypointAndSpawnFields",
+      "TestWintersRunApproachAndEarnedAshRecovery/taken=false/ash=false",
+      "TestWintersRunApproachAndEarnedAshRecovery/taken=false/ash=true",
+      "TestWintersRunApproachAndEarnedAshRecovery/taken=true/ash=false",
+      "TestWintersRunApproachAndEarnedAshRecovery/taken=true/ash=true",
+      "TestWintersRunApproachAndEarnedAshRecovery",
+      "TestWintersRunAudioRefreshPreservesRetainedMusicAuthority",
+      "TestWintersRunAudioSummonUsesOwnedEnabledIncidentAndProductionWriter",
+      "TestWintersRunAudioFullRuntime",
+      "TestWintersRunDockCheckpointRestoresEarnedTravel/opening",
+      "TestWintersRunDockCheckpointRestoresEarnedTravel/defense",
+      "TestWintersRunDockCheckpointRestoresEarnedTravel/completed",
+      "TestWintersRunDockCheckpointRestoresEarnedTravel",
+      "TestWintersRunGlobalsMatchAuthoredChecksums/winters-run",
+      "TestWintersRunGlobalsMatchAuthoredChecksums/winters-run-taken",
+      "TestWintersRunGlobalsMatchAuthoredChecksums",
+      "TestWintersRunMusicIntroUsesFreshAdmissionOnce",
+      "TestWintersRunMusicRequiresGhostAndFinalDefenseClear",
+      "TestWintersRunMusicDepartureRequiresANewEarnedArena",
+      "TestWintersRunMusicAllowedSetsComeFromEquivalentAuthoredPlaylists",
+      "TestWintersRunMusicStartsAtEarnedReleaseAndEndsAtTerminal",
+      "TestWintersRunMusicWipeAndSupportedReplacementKeepEarnedPolicy/arena=false",
+      "TestWintersRunMusicWipeAndSupportedReplacementKeepEarnedPolicy/arena=true",
+      "TestWintersRunMusicWipeAndSupportedReplacementKeepEarnedPolicy",
+      "TestWintersLateSnipersMatchOrdinarySourceAndRetainedClear",
+      "TestWintersLateSnipersRequireEarnedLateSupportAndRemainOptional",
+      "TestWintersRunSecondPassModernProposalAndCancellationRetainPublishedMusic/intro",
+      "TestWintersRunSecondPassModernProposalAndCancellationRetainPublishedMusic/dock",
+      "TestWintersRunSecondPassModernProposalAndCancellationRetainPublishedMusic/arena",
+      "TestWintersRunSecondPassModernProposalAndCancellationRetainPublishedMusic",
+      "TestWintersRunSecondPassCommittedRetryRetiresFiniteIntroThroughFrozenWriter",
+      "TestWintersRunSecondPassPendingTargetPreservesQueuedMusicThroughActualWriter/arena=false",
+      "TestWintersRunSecondPassPendingTargetPreservesQueuedMusicThroughActualWriter/arena=true",
+      "TestWintersRunSecondPassPendingTargetPreservesQueuedMusicThroughActualWriter",
+      "TestWintersRunTakenPoliciesResolveAgainstDistinctAuthoredResources",
+      "TestWintersRunTakenNixisUsesFixedActorAndRetainsGenerationOnReentry",
+      "TestWintersRunTakenAliasesRetainExactLaunchAndCheckpointMetadata",
+      "TestWintersRunTerminalUsesAuthoredInteractionFilter/winters-run",
+      "TestWintersRunTerminalUsesAuthoredInteractionFilter/winters-run-taken",
+      "TestWintersRunTerminalUsesAuthoredInteractionFilter",
+      "TestWintersRunPoliciesResolveAgainstAuthoredResources"
+    ]
+  }
+]

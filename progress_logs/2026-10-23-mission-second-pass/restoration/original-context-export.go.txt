@@ -1,0 +1,60 @@
+package bap
+
+import (
+	"bufio"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"os"
+	"testing"
+)
+
+// Report-only original-source inventory. No candidate command selects a row.
+func TestRestorationSecondPassOriginalContext(t *testing.T) {
+	path,err:=resolveRepoRelativePath(restorationFixtureSource);if err!=nil {t.Fatal(err)}
+	file,err:=os.Open(path);if err!=nil {t.Fatal(err)};defer file.Close()
+	scanner:=bufio.NewScanner(file);scanner.Buffer(make([]byte,4096),4<<20)
+	var rows []map[string]any
+	for scanner.Scan() {
+		frame,err:=parseFixtureFrame(scanner.Bytes());if err!=nil {t.Fatal(err)}
+		if frame.FrameOrder<1900||frame.FrameOrder>5400 {continue}
+		var raw map[string]any;if err:=json.Unmarshal(scanner.Bytes(),&raw);err!=nil {t.Fatal(err)}
+		base:=func(kind string)map[string]any {return map[string]any{"frame":frame.FrameOrder,"kind":kind,"frame_index":raw["frame_index"],"context":frame.Context,"timestamp":raw["frame_ts"],"payload_hex":hex.EncodeToString(frame.Payload),"payload_sha256":fmt.Sprintf("%x",sha256.Sum256(frame.Payload))}}
+		if frame.ID==int(MsgSelectedAccountReq) {
+			request,err:=ParseSelectedAccountRequest(frame.Payload);if err!=nil {continue}
+			if request.Kind==SAKind06 {
+				update,err:=DecodeStorySense(request.Body);if err!=nil {t.Fatal(err)}
+				for _,record:=range update.Records {
+					if frame.FrameOrder>=3258&&frame.FrameOrder<=3317 || record.Sensor.Key==0xb41e2f1d&&frame.FrameOrder>=5110&&frame.FrameOrder<=5320 {
+						row:=base("sense");row["record"]=record;rows=append(rows,row)
+					}
+				}
+			}
+			if request.Kind==SAIncident && (frame.FrameOrder>=3258&&frame.FrameOrder<=3317 ||frame.FrameOrder>=5110&&frame.FrameOrder<=5320) {
+				incident,err:=DecodeStoryIncident(request.Body);if err!=nil {continue}
+				row:=base("incident");row["events"]=incident.Events
+				if combat,err:=DecodeCombatIncident(incident);err==nil {row["combat"]=combat}
+				rows=append(rows,row)
+			}
+		}
+		if frame.ID!=int(MsgSelectedAccountResp) {continue}
+		response,err:=ParseSelectedAccountResponse(frame.Payload);if err!=nil||response.RowKind!=SASensorAuthUpdate {continue}
+		stream,err:=parseSensorInitializationRecords(response.Body);if err!=nil {t.Fatal(frame.FrameOrder,err)}
+		for _,record:=range stream.Records {
+			if record.Key.Variant==2 {
+				reader:=newBubbleReader(record.Data);reset,present:=reader.bit(),reader.bit();if !present {continue}
+				var generation *uint32;if reader.bit(){v:=uint32(reader.u(31));generation=&v};reader.u(2);reader.u(3);enabled:=reader.bit()
+				if reader.err!=nil {t.Fatal(reader.err)}
+				if enabled {row:=base("positive-fixed-actor");row["sensor"],row["generation"],row["reset"],row["record_hex"],row["bits"]=record.Key,generation,reset,hex.EncodeToString(record.Data),record.Bits;rows=append(rows,row)}
+			}
+			if record.Key.Key==0x0de80b0d&&record.Key.Variant==5&&(frame.FrameOrder>=3258&&frame.FrameOrder<=3317||frame.FrameOrder>=5110&&frame.FrameOrder<=5320) {
+				state,err:=decodeRetailPresentationSequence(record.initialSensorRecord);if err!=nil {t.Fatal(err)}
+				row:=base("sequence-authority");row["sensor"],row["state"],row["header"]=record.Key,state,stream.Header.Sequence;rows=append(rows,row)
+			}
+		}
+	}
+	if err:=scanner.Err();err!=nil {t.Fatal(err)}
+	data,err:=json.Marshal(rows);if err!=nil {t.Fatal(err)}
+	t.Logf("RESTORATION_SECOND_PASS_CONTEXT %s",data)
+}

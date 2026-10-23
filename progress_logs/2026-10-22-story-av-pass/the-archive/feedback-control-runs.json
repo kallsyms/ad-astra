@@ -1,0 +1,116 @@
+{
+  "runs": [
+    {
+      "name": "intake-qualified",
+      "exit_code": 0,
+      "pattern": "^TestTheArchiveAVRuntimeDriver$",
+      "expected_success": true,
+      "source_sha256": {
+        "v2/internal/game/scripts/the_archive.js": "e6b3e4c7ed25c921fe01e57bb9da767f7ecf2a2a578e379bfb60cb02db45b1fc",
+        "v2/internal/game/the_archive_definition.go": "5cedba94a853d9dda4db48923aa374668788750192b6d815c9c3836dc88ae656",
+        "v2/internal/bap/the_archive.go": "be907944b73085e53df9371ffd5f0ddd8efd920d430dc262f21d9c69004a02dc",
+        "v2/internal/bap/the_archive_population.go": "7acd8ed35a879c7f299b96ac72718d72d69f74f6d3049ed6b7fdec90564d9462"
+      },
+      "runtime_sha256": "f543cb89d8a883e155e52f51a90d0851a15311163725a20e7cc9f2dfcd023879",
+      "emissions": 7,
+      "failures": []
+    },
+    {
+      "name": "after",
+      "exit_code": 0,
+      "pattern": "^TestTheArchiveAVRuntimeDriver$",
+      "expected_success": true,
+      "source_sha256": {
+        "v2/internal/game/scripts/the_archive.js": "63d4e610d2530aa370773c3d93a8282a4dd55429668e4e8f96ffc16d382b70b9",
+        "v2/internal/game/the_archive_definition.go": "8a3ac9bcb324d6b4a7b0e6cedee45a94d7a15bb6c1e100b25fcf6753c865e20a",
+        "v2/internal/bap/the_archive.go": "b5b8a15994edec37e2954127360817313005e1f439894db782f31ab86c6892e8",
+        "v2/internal/bap/the_archive_population.go": "f798e0cce5c9e80fd1d78cee2e9ef2389c1fdcfbb4898e20ae8255a9824781cc"
+      },
+      "runtime_sha256": "071a5b785927def8be686557d2f409e96fdff7ae6eaf503ef57c7714b0adb8d6",
+      "emissions": 31,
+      "failures": []
+    },
+    {
+      "name": "control-missing-arrival",
+      "exit_code": 0,
+      "pattern": "^TestTheArchiveAVRuntimeDriver$",
+      "expected_success": true,
+      "source_sha256": {
+        "v2/internal/game/scripts/the_archive.js": "68d61ef0eb35429c6b56b26ef1cfd84b762da503b81280a10d8e8b3ddb2c2a13",
+        "v2/internal/game/the_archive_definition.go": "8a3ac9bcb324d6b4a7b0e6cedee45a94d7a15bb6c1e100b25fcf6753c865e20a",
+        "v2/internal/bap/the_archive.go": "b5b8a15994edec37e2954127360817313005e1f439894db782f31ab86c6892e8",
+        "v2/internal/bap/the_archive_population.go": "f798e0cce5c9e80fd1d78cee2e9ef2389c1fdcfbb4898e20ae8255a9824781cc"
+      },
+      "runtime_sha256": "c5ee8b70ab00c1f726fd0218d37a3c5f7c7598c4f943330fe5883134b57f112e",
+      "emissions": 30,
+      "failures": []
+    },
+    {
+      "name": "control-early-final-music",
+      "exit_code": 0,
+      "pattern": "^TestTheArchiveAVRuntimeDriver$",
+      "expected_success": true,
+      "source_sha256": {
+        "v2/internal/game/scripts/the_archive.js": "d357eae6f0051b71af6d4267f6e6a9ae428ab94d760a4cb01c537f7e9c97cf28",
+        "v2/internal/game/the_archive_definition.go": "8a3ac9bcb324d6b4a7b0e6cedee45a94d7a15bb6c1e100b25fcf6753c865e20a",
+        "v2/internal/bap/the_archive.go": "b5b8a15994edec37e2954127360817313005e1f439894db782f31ab86c6892e8",
+        "v2/internal/bap/the_archive_population.go": "f798e0cce5c9e80fd1d78cee2e9ef2389c1fdcfbb4898e20ae8255a9824781cc"
+      },
+      "runtime_sha256": "2d7a8228e30cc34f6dc028f5d2aa4c0dd66e90e0186aabc0512f21a8ce38d78e",
+      "emissions": 31,
+      "failures": []
+    },
+    {
+      "name": "control-late-repair-attackers",
+      "exit_code": 0,
+      "pattern": "^TestTheArchiveAVRuntimeDriver$",
+      "expected_success": true,
+      "source_sha256": {
+        "v2/internal/game/scripts/the_archive.js": "63d4e610d2530aa370773c3d93a8282a4dd55429668e4e8f96ffc16d382b70b9",
+        "v2/internal/game/the_archive_definition.go": "8a3ac9bcb324d6b4a7b0e6cedee45a94d7a15bb6c1e100b25fcf6753c865e20a",
+        "v2/internal/bap/the_archive.go": "b5b8a15994edec37e2954127360817313005e1f439894db782f31ab86c6892e8",
+        "v2/internal/bap/the_archive_population.go": "52f6c95e7252a25e46d7712aea69235fb873fdd2b66fbe61090518b44f9f3295"
+      },
+      "runtime_sha256": "8af27fca9134fe755e6eafc39378a02324117c56b96260041734302864d4350b",
+      "emissions": 31,
+      "failures": []
+    },
+    {
+      "name": "control-late-repair-writer",
+      "exit_code": 1,
+      "pattern": "^TestTheArchiveAVRepairAdmission",
+      "expected_success": false,
+      "source_sha256": {
+        "v2/internal/game/scripts/the_archive.js": "63d4e610d2530aa370773c3d93a8282a4dd55429668e4e8f96ffc16d382b70b9",
+        "v2/internal/game/the_archive_definition.go": "8a3ac9bcb324d6b4a7b0e6cedee45a94d7a15bb6c1e100b25fcf6753c865e20a",
+        "v2/internal/bap/the_archive.go": "b5b8a15994edec37e2954127360817313005e1f439894db782f31ab86c6892e8",
+        "v2/internal/bap/the_archive_population.go": "52f6c95e7252a25e46d7712aea69235fb873fdd2b66fbe61090518b44f9f3295"
+      },
+      "failures": [
+        "the_archive_av_test.go:333: repair waits until afterward to admit its attacker {<nil> <nil> <nil> <nil> <nil> <nil> <nil> <nil> <nil> <nil> <nil> <nil> <nil> <nil> <nil> 0 0 <nil>}"
+      ]
+    },
+    {
+      "name": "control-restarted-survivor-writer",
+      "exit_code": 1,
+      "pattern": "^TestTheArchiveAVRepairAdmission",
+      "expected_success": false,
+      "source_sha256": {
+        "v2/internal/game/scripts/the_archive.js": "63d4e610d2530aa370773c3d93a8282a4dd55429668e4e8f96ffc16d382b70b9",
+        "v2/internal/game/the_archive_definition.go": "8a3ac9bcb324d6b4a7b0e6cedee45a94d7a15bb6c1e100b25fcf6753c865e20a",
+        "v2/internal/bap/the_archive.go": "b5b8a15994edec37e2954127360817313005e1f439894db782f31ab86c6892e8",
+        "v2/internal/bap/the_archive_population.go": "95c3791fcde6a05c4f5a816e192331f13d9149256932ceb6ff4e6e7056830ac1"
+      },
+      "failures": [
+        "the_archive_av_test.go:345: repair restarted its surviving attacker {0xc44279b2f50 <nil> <nil> 0xc4427978960 0xc44279b2f60 0xc44279b3608 0xc44279b360c <nil> <nil> <nil> <nil> <nil> 0xc44279b2f58 0xc44279b2f5c <nil> 0 0 <nil>} {0xc4427b95460 <nil> <nil> 0xc4427b15a40 0xc4427b95478 0xc4427b95cb0 0xc4427b95cb4 <nil> <nil> <nil> <nil> <nil> 0xc4427b95468 0xc4427b9546c <nil> 0 0 <nil>}"
+      ]
+    }
+  ],
+  "candidate_restored": true,
+  "restored_sha256": {
+    "v2/internal/game/scripts/the_archive.js": "63d4e610d2530aa370773c3d93a8282a4dd55429668e4e8f96ffc16d382b70b9",
+    "v2/internal/game/the_archive_definition.go": "8a3ac9bcb324d6b4a7b0e6cedee45a94d7a15bb6c1e100b25fcf6753c865e20a",
+    "v2/internal/bap/the_archive.go": "b5b8a15994edec37e2954127360817313005e1f439894db782f31ab86c6892e8",
+    "v2/internal/bap/the_archive_population.go": "f798e0cce5c9e80fd1d78cee2e9ef2389c1fdcfbb4898e20ae8255a9824781cc"
+  }
+}

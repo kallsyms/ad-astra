@@ -2,6 +2,7 @@ package bap
 
 import (
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/game"
@@ -143,6 +144,8 @@ func blackGardenSpec() authoredStrikeSpec {
 			}
 		}
 		if mapBubble == 13 {
+			scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: "narrative-spire", Registry: blackGardenLower,
+				Name: "pt_center", Family: 29})
 			for _, interaction := range blackGardenInteractions {
 				scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: interaction.ID, Registry: blackGardenLower,
 					Name: interaction.Name, Family: 4, Role: 1, InteractionToken: interaction.Token})
@@ -297,6 +300,9 @@ func blackGardenObjectiveCommands(id string) ([]storySensorCommand, error) {
 }
 
 func blackGardenEffects(command game.Command, snapshot map[string]any) ([]storySensorCommand, error) {
+	if commands, handled := blackGardenAudioCommands(command); handled {
+		return commands, nil
+	}
 	if commands, handled, err := venusMarsPresentationCommands(0xe44359c7, command); handled {
 		return commands, err
 	}
@@ -304,6 +310,9 @@ func blackGardenEffects(command game.Command, snapshot map[string]any) ([]storyS
 	case "objective.activate":
 		return blackGardenObjectiveCommands(command.Objective)
 	case "encounter.activate":
+		if actor, found := strings.CutPrefix(command.Objective, "recover-actor/"); found {
+			return blackGardenRecoverActorCommands(actor, snapshot)
+		}
 		return blackGardenPopulation(command.Objective, snapshot)
 	default:
 		return nil, nil

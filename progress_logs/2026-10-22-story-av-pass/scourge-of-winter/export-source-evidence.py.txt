@@ -1,0 +1,114 @@
+"""Owned mission analysis, not a shared playback oracle."""
+import gzip
+import hashlib
+import json
+import pathlib
+import xml.etree.ElementTree as ET
+
+base = pathlib.Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/scourge-of-winter')
+bundle = json.loads((base / 'narrative-bundle-full-text.json').read_text())
+xml = '\n'.join(line for line in (base / 'prepared/banks/banks.xml').read_text().splitlines()
+                if not line.startswith('<?xml'))
+indices = {}
+for bank in ET.fromstring('<banks>' + xml + '</banks>'):
+    nodes = {}
+    for node in bank.findall('.//list[@name="listLoadedItem"]/object'):
+        ident = node.find('field[@name="ulID"]')
+        if ident is not None:
+            nodes[int(ident.get('value'))] = node
+    indices[bank.get('filename').removesuffix('.bnk')] = nodes
+paths = []
+for descriptor in bundle['descriptors']:
+    nodes = indices.get(descriptor['bank_tag'], {})
+    event = nodes.get(int(descriptor['event_id'], 16))
+    if event is None:
+        continue
+    for field in event.findall('.//field[@name="ulActionID"]'):
+        action = nodes.get(int(field.get('value')))
+        if action is None or action.get('name') != 'CAkActionPlay':
+            continue
+        target = action.find('./object[@name="ActionInitialValues"]/field[@name="idExt"]')
+        sound = nodes.get(int(target.get('value'))) if target is not None else None
+        if sound is None or sound.get('name') != 'CAkSound':
+            continue
+        source = sound.find('./object[@name="SoundInitialValues"]/object[@name="AkBankSourceData"]/'
+                            'object[@name="AkMediaInformation"]/field[@name="sourceID"]')
+        if source is not None:
+            paths.append(dict(descriptor=descriptor['resource'], bank=descriptor['bank_tag'],
+                              bank_sha256=descriptor['bank']['sha256'], event=descriptor['event_id'],
+                              play_action=f"{int(field.get('value')):08x}",
+                              sound=f"{int(target.get('value')):08x}",
+                              source_id=f"{int(source.get('value')):08x}"))
+for reference in bundle['references']:
+    for controller in reference['controllers']:
+        found = [row for row in paths if row['descriptor'] == controller['descriptor']
+                 and int(row['source_id'], 16) == int(reference['media_id'], 16)]
+        if found:
+            controller.update(media_event_role_unresolved=False, media_event_path_verified=True,
+                              native_audio_transition='start', media_event_path_provenance=found)
+(base / 'voice-primary-event-paths.json').write_text(json.dumps(paths, indent=2))
+(base / 'narrative-bundle-full-text.json').write_text(json.dumps(bundle, indent=2))
+
+def strip(value):
+    if isinstance(value, dict):
+        return {key: strip(item) for key, item in value.items()
+                if key not in ['text', 'full_text', 'subtitle_text']}
+    if isinstance(value, list):
+        return [strip(item) for item in value]
+    return value
+
+compact = strip(bundle)
+compact['includes_full_subtitle_text'] = False
+(base / 'narrative-bundle.json.gz').write_bytes(gzip.compress(json.dumps(compact).encode(), mtime=0))
+selected = [4, 5, 6, 7, 8, 14, 16]
+rows = []
+for controller in bundle['controllers']:
+    if controller['registry'] != '9ed3bc2b' or controller['index'] not in selected:
+        continue
+    definitions = []
+    for source in controller['source_definitions']:
+        definition = dict(config_tag=source['config_tag'], config_sha256=source['config_sha256'],
+                          sequence=source['sequence_definition'])
+        if definition not in definitions:
+            definitions.append(definition)
+    rows.append(dict(catalog='scourge-of-winter', registry='9ed3bc2b', family=5,
+                     index=controller['index'], name=controller['name'], auth_schema='808029a1',
+                     scene_indices=sorted({scope['map_bubble'] * 8 + scope['state_index']
+                                           for scope in controller['scopes']}),
+                     global_placement=True, definitions=definitions))
+(base / 'shared-fixture-additions.json').write_text(json.dumps(sorted(rows, key=lambda row: row['index']), indent=2))
+graph = json.loads((base / 'encounter.json').read_text())
+trigger_rows = {}
+for controller in graph['controllers']:
+    if controller['key'] != '9ed3bc2b' or controller['variant'] != 29:
+        continue
+    tag = controller['config_tag']
+    raw = next((base / 'source-evidence/tags').glob(tag + '_*')).read_bytes()
+    trigger_rows[controller['index']] = dict(key=f"9ed3bc2b:29:{controller['index']}",
+        name=controller['name'], config_tag=tag, sha256=hashlib.sha256(raw).hexdigest(),
+        source_resources=controller.get('source_resources', []),
+        sensor_reference_offset=376, sensor_reference_raw=raw[376:384].hex(),
+        volume_reference_offset=448, volume_reference_raw=raw[448:456].hex())
+controllers = [dict(key=c['key'], name=c['name'], sequence_resource=c['sequence_resource'],
+                    scopes=c['scopes'], source_definitions=c['source_definitions'],
+                    parameter_tables=c['parameter_tables']) for c in compact['controllers']]
+fixture = dict(format_version=1, ordinary_node=188, heroic_node=189, scenario='80fe0079',
+    controllers=controllers, triggers=list(trigger_rows.values()),
+    volumes=json.loads((base / 'volumes.json').read_text()),
+    source_hashes=json.loads((base / 'source-evidence/source-hashes.json').read_text()),
+    music_banks={tag: dict(bank_sha256=json.loads((base / (tag + '-verified.json')).read_text())['bank_sha256'],
+                          controller_choice_joins=json.loads((base / (tag + '-verified.json')).read_text())['controller_choice_joins'])
+                 for tag in ['80fe1894', '80fe1896', '81656ce2']},
+    limits=['Source controller/geometry and direct bank ownership, not native audible acceptance.',
+            'Alternates and source predicates are preserved; no speech FIFO inferred.'])
+(base / 'scourge-of-winter-av-source.json').write_text(json.dumps(fixture, indent=2) + '\n')
+reviews = [dict(recording_id='15jBJSpDDE4', reference=name, peak_index=0, status='supported',
+                reason='Reviewed distributed reference landmarks versus shuffled-time null and visible source subtitles/events; no server activation timestamp inferred.')
+           for name in ['18330536.wav', '216173169.wav', '369625455.wav', '467609759.wav', '860531546.wav']]
+(base / 'reviews.json').write_text(json.dumps(dict(decisions=reviews), indent=2))
+(base / 'coverage.json').write_text(json.dumps([c['key'] for c in bundle['controllers']], indent=2))
+for sid in ['zuq3oQ0om5Q', '15jBJSpDDE4']:
+    path = base / (sid + '.matches.json')
+    (base / (sid + '.matches.json.gz')).write_bytes(gzip.compress(path.read_bytes(), mtime=0))
+print(json.dumps(dict(controllers=len(controllers), references=len(compact['references']),
+                      direct_voice_paths=len(paths), source_triggers=len(trigger_rows), reviewed=5)))

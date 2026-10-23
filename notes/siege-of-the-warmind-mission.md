@@ -8,6 +8,19 @@ level12 remains unchanged. Initial Steppes56/default player group `2ea8fb98`
 reuses a qualified starting approach before Mothyards48; this extra approach is
 reconstructed, and no original206 startup capture is known.
 
+The [October22 combined offline review](../progress_logs/2026-10-22-story-av-pass/siege-warmind/README.md)
+adds inferred once-only landing, bunker music-warning and Vault Hive-warning
+producers while preserving existing dialogue and native sequence delays. The
+Rasputin score retains allowed mask7 through the bunker/hall, then31 at the earned
+console; native spatial predicates and null core branches remain client-owned.
+Observer replacement retains living F1/F2 generations and music age. An
+acknowledged current-generation retired unique actor without an earned terminal
+is refought only after its observation proof is invalidated; this awards no kill.
+Actual writer, failed-publication, cancellation, retry and new-primary controls
+are offline evidence, preserving the earlier native acceptance above. The two
+full2014 references show hard-mode enemies; finite counts, exact callbacks,
+remaining source alternatives and audible ordinary1.24 parity are not proved.
+
 The [normal composition](../captures/rpcs3/analysis/20261011-siege-warmind-normal-composition/receipt.json)
 pins source `790c716d`, server `5776f52d` and 60 distinct focused cases with two
 semantic controls. The four two-category population widths are corrected.

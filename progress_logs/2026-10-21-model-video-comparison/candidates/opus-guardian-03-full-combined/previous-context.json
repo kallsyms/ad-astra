@@ -1,0 +1,239 @@
+{
+  "evidence_status": "Previous chunk model output, not independently verified ground truth. Re-evaluate inferred map IDs and causal explanations against current imagery.",
+  "last_location": {
+    "time_seconds": 309,
+    "region": "Cosmodrome highway outside wall (supplied alias; cinematic resemblance only)",
+    "map_bubble": null,
+    "visible_landmarks": [
+      "long ruined rust-colored industrial wall/building with broken window panels",
+      "wrecked car at right",
+      "drone with its shell opened and a blue spherical field, against the sky"
+    ],
+    "player_xyz": null,
+    "uncertainty": [
+      "Still in the cinematic. No player visible.",
+      "Map 14 is the supplied playable start, but the cinematic camera is not registered to it."
+    ]
+  },
+  "recent_events": [
+    {
+      "id": "e13",
+      "start_seconds": 272,
+      "end_seconds": 277,
+      "kind": "cinematic",
+      "description": "Ground-level view among rusted cars, with the sphere tower and smokestacks in the distance. A small white-and-blue drone (Ghost-like) emits a bluish light at 273s near the left car, moves to center frame (274s), and drops out of view behind the cars (275\u2013277s).",
+      "evidence_frames": [
+        272,
+        273,
+        274,
+        275,
+        276,
+        277
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Calling the drone a Ghost is based on appearance only. The blue light could be a scanning beam or a flare."
+      ]
+    },
+    {
+      "id": "e14",
+      "start_seconds": 278,
+      "end_seconds": 286,
+      "kind": "cinematic",
+      "description": "Close view through the window of an overgrown rusted van, with a human skeleton inside among vines. The drone appears far away beyond the window (279s), comes closer (280\u2013282s, partly lit near the skeleton), and fills the window in close-up (283\u2013285s) showing its multi-faceted shell and blue eye. By 286s it has left the frame.",
+      "evidence_frames": [
+        278,
+        279,
+        280,
+        281,
+        282,
+        283,
+        284,
+        285,
+        286
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "No resurrection is shown here. The drone examines the skeleton or passes it, then leaves."
+      ]
+    },
+    {
+      "id": "e15",
+      "start_seconds": 287,
+      "end_seconds": 290,
+      "kind": "cinematic",
+      "description": "View through a rounded, vignetted scope or optic, with purple-tinted ring reticle elements, looking over rocky ground, trees and wrecks. The view pans and settles on a rock outcrop.",
+      "evidence_frames": [
+        287,
+        288,
+        289,
+        290
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Whose point of view this is cannot be seen. It is cut directly before the shot of armed aliens (e16)."
+      ]
+    },
+    {
+      "id": "e16",
+      "start_seconds": 291,
+      "end_seconds": 298,
+      "kind": "enemy_appearance",
+      "description": "Cinematic shot of an armored, caped, horned alien with a long rifle (Fallen captain-like), flanked by a smaller red-armored alien with a rifle (left) and a hooded or scarfed alien with a pistol crouched on a wreck (right). The large figure lowers the weapon, turns and looks around (293\u2013298s). The flankers crouch and shift.",
+      "evidence_frames": [
+        291,
+        292,
+        293,
+        294,
+        295,
+        296,
+        297,
+        298
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "This is a cinematic depiction, not a gameplay spawn. It does not establish any combat encounter placement.",
+        "Identifying them as Fallen ranks is based on appearance only."
+      ]
+    },
+    {
+      "id": "e17",
+      "start_seconds": 299,
+      "end_seconds": 299,
+      "kind": "cinematic",
+      "description": "Transition shot: the sky with one tree, distant towers, and a bright out-of-focus orange glow at the right edge.",
+      "evidence_frames": [
+        299
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The glow's source (lens flare, the drone, an explosion) cannot be identified."
+      ]
+    },
+    {
+      "id": "e18",
+      "start_seconds": 300,
+      "end_seconds": 305,
+      "kind": "cinematic",
+      "description": "Low shot along a long, ruined, rust-colored industrial wall or building with broken window panels. Wrecked cars sit along a dirt and snow path. The drone flies in from the distance toward the camera above the path (301\u2013305s).",
+      "evidence_frames": [
+        300,
+        301,
+        302,
+        303,
+        304,
+        305
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e19",
+      "start_seconds": 306,
+      "end_seconds": 306,
+      "kind": "dialogue_subtitle",
+      "description": "A subtitle reading 'Is it possible?' appears at the bottom while the drone hovers near the wall.",
+      "evidence_frames": [
+        306
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The speaker is not identified on screen. No audio is provided.",
+        "This line does not appear in the supplied sequence subtitle catalog.",
+        "Frame 307 has no subtitle, so the line was short or between subtitle segments."
+      ]
+    },
+    {
+      "id": "e20",
+      "start_seconds": 307,
+      "end_seconds": 309,
+      "kind": "cinematic",
+      "description": "The drone flies closer and higher in front of the wall (307s). Its shell segments split apart around a dark glowing core (308s), and at 309s a translucent blue spherical field surrounds it. The camera looks up at it against the sky and the building.",
+      "evidence_frames": [
+        307,
+        308,
+        309
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "What the field does is not shown. It is often read as the start of a scan or revival, but that is inference.",
+        "The interval ends at 309s. Frame 310 was not supplied."
+      ]
+    }
+  ],
+  "recent_movement": [
+    {
+      "start_seconds": 216,
+      "end_seconds": 251,
+      "description": "Cinematic camera only, no player control: descends through clouds, skims water toward the coast, then moves along a snowy clifftop past a ruined tower and over a wrecked-car plateau with a suspended industrial pod.",
+      "region": null,
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        217,
+        222,
+        226,
+        230,
+        236,
+        244,
+        251
+      ],
+      "uncertainty": [
+        "The cinematic camera is not the player. Shots may come from pre-rendered or out-of-bubble scenery, so map registration is not justified."
+      ]
+    },
+    {
+      "start_seconds": 252,
+      "end_seconds": 299,
+      "description": "Cinematic shots around a highway and car graveyard: broken overpass pillars, an overturned car by a barrier, the sphere tower in the distance, an overhead view of cars, the drone weaving among wrecks, the van with a skeleton, an optic POV, and a group of armed aliens on rocky ground. Still no player.",
+      "region": "Cosmodrome highway outside wall (supplied alias; visual resemblance only)",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        252,
+        261,
+        267,
+        274,
+        283,
+        291
+      ],
+      "uncertainty": [
+        "Highway scenery is consistent with the supplied map 14 alias, but no camera pose is registered. Map 14 contains a placed intro skeleton (G168) and Ghost origins (G140, G141), but the van skeleton cannot be matched to G168 without registration."
+      ]
+    },
+    {
+      "start_seconds": 300,
+      "end_seconds": 309,
+      "description": "Cinematic camera low beside wrecked cars, looking along a long ruined industrial wall. The drone approaches along the path and opens its shell high in front of the wall.",
+      "region": "Cosmodrome highway outside wall (supplied alias; visual resemblance only)",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        300,
+        304,
+        306,
+        308,
+        309
+      ],
+      "uncertainty": [
+        "Map 14 has tv_player_rez (G086, X\u2248371\u2013389, Y\u2248-982 to -937), o_ghost_ab_int (G141 at 379.7,-958.9,11.8) and tv_toward_wall (G087), which suggests a rez area near the wall. This shot is not registered to them."
+      ]
+    }
+  ],
+  "unresolved": [
+    "Whether the intro cinematic is real-time in map 14 or a pre-rendered movie.",
+    "Meaning of the 'Happy Horn' notification during loading.",
+    "Whether the van skeleton (278\u2013285s) corresponds to placed skeleton G168.",
+    "What the drone's shell opening at 308\u2013309s leads to. The first playable frame and rez location (tv_player_rez G086?) should fall after this interval.",
+    "Source of the 'Is it possible?' subtitle and its speaker."
+  ]
+}

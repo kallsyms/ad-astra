@@ -1,0 +1,1325 @@
+{
+  "events": [
+    {
+      "id": "e01",
+      "start_seconds": 1290,
+      "end_seconds": 1292,
+      "kind": "movement",
+      "description": "The Guardian runs along a tall structural wall, passes stacked crates and turns right into a brighter passage. A navigation diamond shifts across the screen as the camera turns.",
+      "evidence_frames": [
+        1290,
+        1291,
+        1292
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The navigation diamond does not provide a world coordinate."
+      ]
+    },
+    {
+      "id": "e02",
+      "start_seconds": 1293,
+      "end_seconds": 1295,
+      "kind": "environment",
+      "description": "The Guardian descends stairs between tall padded-looking wall panels toward a mesh barrier. Tower Hangar appears as the location title, followed by The Last City, Earth. The route turns left at the bottom.",
+      "evidence_frames": [
+        1293,
+        1294,
+        1295
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Title presentation does not identify the exact boundary crossing or sensor-report time."
+      ]
+    },
+    {
+      "id": "e03",
+      "start_seconds": 1296,
+      "end_seconds": 1302,
+      "kind": "movement",
+      "description": "The Guardian crosses the industrial hangar beneath suspended structures and red conduits, reaches a broad metal staircase and climbs to a workstation. The Amanda Holliday, Shipwright label appears beside a large orange display.",
+      "evidence_frames": [
+        1296,
+        1297,
+        1298,
+        1299,
+        1300,
+        1301,
+        1302
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Other visible figures are not established as newly spawned actors."
+      ]
+    },
+    {
+      "id": "e04",
+      "start_seconds": 1303,
+      "end_seconds": 1303,
+      "kind": "interaction",
+      "description": "The Guardian reaches Amanda's workstation and the world view darkens before her interface opens, supporting initiation of a vendor interaction.",
+      "evidence_frames": [
+        1302,
+        1303,
+        1304
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The initiating input is not visible; proximity alone is not demonstrated to open the interface."
+      ]
+    },
+    {
+      "id": "e05",
+      "start_seconds": 1304,
+      "end_seconds": 1306,
+      "kind": "loading",
+      "description": "A pale interface with a circular loading indicator replaces the world. Amanda's portrait and an orange panel appear by 1306.",
+      "evidence_frames": [
+        1304,
+        1305,
+        1306
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "This interface transition does not demonstrate physical relocation."
+      ]
+    },
+    {
+      "id": "e06",
+      "start_seconds": 1307,
+      "end_seconds": 1314,
+      "kind": "objective",
+      "description": "The vendor panel first displays Quest Complete and Retrieve Your Ship, then settles to the A Titan Rises heading. Claim Your Ship remains available. The displayed text describes a resilient ship with a damaged warp drive. The panel stays open while the cursor begins moving toward the reward.",
+      "evidence_frames": [
+        1307,
+        1308,
+        1309,
+        1310,
+        1311,
+        1312,
+        1313,
+        1314
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The completion banner precedes the visible reward acquisition.",
+        "The text is vendor-interface text, not evidence of audible dialogue.",
+        "The underlying completion predicate may have been satisfied before this interaction."
+      ]
+    },
+    {
+      "id": "e07",
+      "start_seconds": 1315,
+      "end_seconds": 1315,
+      "kind": "menu",
+      "description": "The cursor highlights the ship reward. Its tooltip identifies the Arcadia Class Jumpship and offers Acquire and Preview.",
+      "evidence_frames": [
+        1315
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Highlighting the reward and displaying Acquire do not alone prove acquisition."
+      ]
+    },
+    {
+      "id": "e08",
+      "start_seconds": 1316,
+      "end_seconds": 1316,
+      "kind": "objective",
+      "description": "The reward panel closes to Amanda's stock interface. An Arcadia Class Jumpship notification and a Nothing Left but the Fall, New Step notification appear. Together with the preceding reward selection, these support a completed ship-claim transaction.",
+      "evidence_frames": [
+        1315,
+        1316
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The exact button press and transaction ordering within the one-second sampling gap are not visible."
+      ]
+    },
+    {
+      "id": "e09",
+      "start_seconds": 1317,
+      "end_seconds": 1318,
+      "kind": "loading",
+      "description": "The screen briefly goes black while the ship and quest notifications remain visible, then returns to the Guardian standing directly in front of Amanda at the orange-display workstation.",
+      "evidence_frames": [
+        1317,
+        1318
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The fade is consistent with vendor dismissal, not evidence of a mission cinematic."
+      ]
+    },
+    {
+      "id": "e10",
+      "start_seconds": 1318,
+      "end_seconds": 1321,
+      "kind": "objective",
+      "description": "Nothing Left but the Fall now displays step 1, Talk to Zavala, directing the player to speak to him in the Hall of Guardians at the Tower. The ship notification persists as the Guardian turns away from Amanda.",
+      "evidence_frames": [
+        1318,
+        1319,
+        1320,
+        1321
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The notification establishes displayed quest state, not the native time at which the next step was armed."
+      ]
+    },
+    {
+      "id": "e11",
+      "start_seconds": 1319,
+      "end_seconds": 1323,
+      "kind": "movement",
+      "description": "The Guardian turns away from the orange display, runs along the raised work-area edge and descends toward a lower hangar platform beneath a wall of square machinery bays, then turns left.",
+      "evidence_frames": [
+        1319,
+        1320,
+        1321,
+        1322,
+        1323
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e12",
+      "start_seconds": 1324,
+      "end_seconds": 1330,
+      "kind": "movement",
+      "description": "The Guardian climbs a short metal staircase, follows a narrow fenced walkway beside the hangar wall, turns right into a larger stairwell between tall panels and climbs toward the crate-lined corridor.",
+      "evidence_frames": [
+        1324,
+        1325,
+        1326,
+        1327,
+        1328,
+        1329,
+        1330
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The route appears to return through the entrance area, but no registered pose proves an exact retrace."
+      ]
+    },
+    {
+      "id": "e13",
+      "start_seconds": 1331,
+      "end_seconds": 1336,
+      "kind": "movement",
+      "description": "The Guardian turns left past crates and follows an angular corridor through illuminated rectangular frames and orange-sided openings. The route bends right beyond the final frame.",
+      "evidence_frames": [
+        1331,
+        1332,
+        1333,
+        1334,
+        1335,
+        1336
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e14",
+      "start_seconds": 1337,
+      "end_seconds": 1340,
+      "kind": "environment",
+      "description": "The Guardian exits between red door panels onto an open terrace. Tower Plaza and The Last City, Earth appear. The Guardian moves off the terrace edge toward the lower plaza with red posts and tall blue-and-white kiosks.",
+      "evidence_frames": [
+        1337,
+        1338,
+        1339,
+        1340
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The exact location-title sensor boundary is unresolved."
+      ]
+    },
+    {
+      "id": "e15",
+      "start_seconds": 1341,
+      "end_seconds": 1348,
+      "kind": "movement",
+      "description": "The Guardian runs between the tall kiosks, passes the broad stairs on the right and takes a descending route beneath the upper terrace. At an illuminated wall crest, the Guardian turns left and descends farther toward an interior doorway.",
+      "evidence_frames": [
+        1341,
+        1342,
+        1343,
+        1344,
+        1345,
+        1346,
+        1347,
+        1348
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Navigation markers indicate a direction but do not identify supplied geometry features."
+      ]
+    },
+    {
+      "id": "e16",
+      "start_seconds": 1349,
+      "end_seconds": 1354,
+      "kind": "movement",
+      "description": "The Guardian enters a hall decorated with red hanging banners, passes service desks and a circular floor design, and continues through the central passage toward an arched chamber.",
+      "evidence_frames": [
+        1349,
+        1350,
+        1351,
+        1352,
+        1353,
+        1354
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "No new region title is shown here; the Hall of Guardians identification is supported by the quest destination and subsequent occupants."
+      ]
+    },
+    {
+      "id": "e17",
+      "start_seconds": 1355,
+      "end_seconds": 1358,
+      "kind": "movement",
+      "description": "The Guardian enters the arched chamber, drops down toward the central planning table, passes the figure labeled Ikora Rey, Warlock Vanguard, and follows the table's right side toward an armored figure at its far end. An Approach prompt appears during this route.",
+      "evidence_frames": [
+        1355,
+        1356,
+        1357,
+        1358
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The prompt alone does not establish an interaction.",
+        "Its target during the pass by Ikora is not securely resolved from screen position."
+      ]
+    },
+    {
+      "id": "e18",
+      "start_seconds": 1359,
+      "end_seconds": 1362,
+      "kind": "loading",
+      "description": "The world is replaced by a darkened interface and then a pale loading screen. Zavala's portrait appears at 1362, supporting a vendor interaction with him following the approach.",
+      "evidence_frames": [
+        1358,
+        1359,
+        1360,
+        1361,
+        1362
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The exact interaction input occurs between sampled views."
+      ]
+    },
+    {
+      "id": "e19",
+      "start_seconds": 1363,
+      "end_seconds": 1372,
+      "kind": "menu",
+      "description": "Zavala's Nothing Left but the Fall panel displays Talk to Zavala and a Continue button. The text says the ship has been restored but lacks a warp drive, and directs the Guardian back to the Cosmodrome to find a replacement. The panel remains open.",
+      "evidence_frames": [
+        1363,
+        1364,
+        1365,
+        1366,
+        1367,
+        1368,
+        1369,
+        1370,
+        1371,
+        1372
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "This is displayed vendor text, not proof of audible speech.",
+        "Opening this panel does not by itself establish that the next quest step has been accepted."
+      ]
+    },
+    {
+      "id": "e20",
+      "start_seconds": 1373,
+      "end_seconds": 1375,
+      "kind": "interaction",
+      "description": "The cursor moves onto Continue at 1373. The quest panel disappears to Zavala's stock interface by 1374, followed by a Nothing Left but the Fall, New Step notification at 1375. This supports acceptance of the continuation.",
+      "evidence_frames": [
+        1373,
+        1374,
+        1375
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The input is inferred from the selected control and ensuing interface transition."
+      ]
+    },
+    {
+      "id": "e21",
+      "start_seconds": 1376,
+      "end_seconds": 1379,
+      "kind": "objective",
+      "description": "The world returns beside the planning table and the Commander Zavala, Titan Vanguard label. Nothing Left but the Fall now shows step 2, Restoration, directing the player to return to the Cosmodrome, recover parts for interplanetary travel and complete Restoration.",
+      "evidence_frames": [
+        1376,
+        1377,
+        1378,
+        1379
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The instruction is displayed; the mission is not visibly launched or completed in this interval."
+      ]
+    },
+    {
+      "id": "e22",
+      "start_seconds": 1376,
+      "end_seconds": 1379,
+      "kind": "objective",
+      "description": "A gold level-up emblem begins appearing on return to the world. By 1377, Level Up and Level 3 are visible. The Guardian remains beside the table as the camera turns across the room.",
+      "evidence_frames": [
+        1376,
+        1377,
+        1378,
+        1379
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Temporal proximity to Continue suggests a progression reward, but the exact experience grant and threshold calculation are not shown."
+      ]
+    },
+    {
+      "id": "e23",
+      "start_seconds": 1380,
+      "end_seconds": 1382,
+      "kind": "loading",
+      "description": "The character menu opens through a loading state. It displays level 3, a yellow 7 stat, equipment slots and then the character model.",
+      "evidence_frames": [
+        1380,
+        1381,
+        1382
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The menu obscures the world without demonstrating movement away from the table."
+      ]
+    },
+    {
+      "id": "e24",
+      "start_seconds": 1383,
+      "end_seconds": 1386,
+      "kind": "menu",
+      "description": "The player highlights the Striker Titan subclass and opens its upgrade screen. An Armor tooltip is briefly visible, the ability grid loads, and the cursor rests on Lift at 1386. Its tooltip explains a second jump-button press while airborne and offers Select.",
+      "evidence_frames": [
+        1383,
+        1384,
+        1385,
+        1386
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The green upgrade indicator and Select prompt do not prove Lift was selected.",
+        "No subsequent ability use establishes an upgrade change."
+      ]
+    },
+    {
+      "id": "e25",
+      "start_seconds": 1387,
+      "end_seconds": 1390,
+      "kind": "menu",
+      "description": "The player returns to the character interface, switches to its lower equipment section and highlights the Arcadia Class Jumpship in the ship slot. The tooltip describes its servicing by the Tower shipyard.",
+      "evidence_frames": [
+        1387,
+        1388,
+        1389,
+        1390
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The item's presence corroborates acquisition, but this sequence does not establish a separate equip transaction."
+      ]
+    },
+    {
+      "id": "e26",
+      "start_seconds": 1391,
+      "end_seconds": 1392,
+      "kind": "menu",
+      "description": "The Progress page loads and shows four quests: Nothing Left but the Fall at Restoration, Vanguard Elite at Elite Challenges, Variations on a Theme at Shadow Thief Reloaded, and Legend of the Titan at Early Days. The bounties count is zero.",
+      "evidence_frames": [
+        1391,
+        1392
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The presence of the other quests does not date their original acceptance."
+      ]
+    },
+    {
+      "id": "e27",
+      "start_seconds": 1393,
+      "end_seconds": 1394,
+      "kind": "menu",
+      "description": "The player highlights Restoration. Its tooltip marks the step incomplete, repeats the instruction to recover ship parts in the Cosmodrome and complete Restoration, and lists experience as the reward. Track, Details and Abandon controls are displayed.",
+      "evidence_frames": [
+        1393,
+        1394
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "No Track selection is established by the hover."
+      ]
+    },
+    {
+      "id": "e28",
+      "start_seconds": 1395,
+      "end_seconds": 1396,
+      "kind": "menu",
+      "description": "The cursor highlights Vanguard Elite's Elite Challenges step. Its tooltip marks it incomplete and describes completing a Vanguard Weekly Elite bounty in a Rise of Iron Strike playlist, with the bounties available from Zavala.",
+      "evidence_frames": [
+        1395,
+        1396
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Reading this tooltip does not establish a newly accepted bounty or a quest-state change."
+      ]
+    },
+    {
+      "id": "e29",
+      "start_seconds": 1397,
+      "end_seconds": 1397,
+      "kind": "menu",
+      "description": "The cursor highlights Legend of the Titan's Early Days step. Its tooltip requires reaching level 4, marks the step incomplete and lists an armor upgrade reward.",
+      "evidence_frames": [
+        1397
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e30",
+      "start_seconds": 1398,
+      "end_seconds": 1400,
+      "kind": "menu",
+      "description": "The quest tooltip closes, the player returns to the character equipment view, and the Arcadia Class Jumpship is highlighted again with Preview available.",
+      "evidence_frames": [
+        1398,
+        1399,
+        1400
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e31",
+      "start_seconds": 1401,
+      "end_seconds": 1403,
+      "kind": "loading",
+      "description": "The Arcadia Class Jumpship preview opens. Its title and description are visible while the model area remains empty with a loading indicator.",
+      "evidence_frames": [
+        1401,
+        1402,
+        1403
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "This is an item preview loading state, not visible travel or ship deployment."
+      ]
+    },
+    {
+      "id": "e32",
+      "start_seconds": 1404,
+      "end_seconds": 1406,
+      "kind": "menu",
+      "description": "The gray-and-orange ship model appears in the preview. The title and description fade as the menu is hidden, leaving the model and Show Menu, Lock and Dismiss controls.",
+      "evidence_frames": [
+        1404,
+        1405,
+        1406
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "No Lock action or in-world ship placement is demonstrated."
+      ]
+    },
+    {
+      "id": "e33",
+      "start_seconds": 1407,
+      "end_seconds": 1408,
+      "kind": "loading",
+      "description": "The ship preview closes through the character interface's loading state, and the world returns with the Guardian still beside the planning table.",
+      "evidence_frames": [
+        1407,
+        1408
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e34",
+      "start_seconds": 1409,
+      "end_seconds": 1409,
+      "kind": "menu",
+      "description": "The camera turns toward Zavala and navigation mode opens with Ghost visible near the Guardian. The HUD offers Go to Orbit and reports No Tracked Items, with instructions to select quests and bounties from the quest screen.",
+      "evidence_frames": [
+        1409
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Go to Orbit is an available action, not evidence that departure was initiated.",
+        "No frame at 1410 is supplied to establish the next action."
+      ]
+    }
+  ],
+  "movement": [
+    {
+      "start_seconds": 1290,
+      "end_seconds": 1292,
+      "description": "Run past the slanted structural wall and stacked crates, then turn right toward the hangar entrance passage.",
+      "region": "Tower interior, approach to Tower Hangar",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        1290,
+        1291,
+        1292
+      ],
+      "uncertainty": [
+        "The region is established retrospectively by the immediately following Tower Hangar title; no supplied Tower geometry is registered."
+      ]
+    },
+    {
+      "start_seconds": 1293,
+      "end_seconds": 1295,
+      "description": "Descend between tall wall panels toward a mesh barrier, reach the lower landing and turn left.",
+      "region": "Tower Hangar entrance",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        1293,
+        1294,
+        1295
+      ],
+      "uncertainty": [
+        "The title's appearance cannot locate a precise authored region boundary."
+      ]
+    },
+    {
+      "start_seconds": 1296,
+      "end_seconds": 1303,
+      "description": "Cross the hangar toward the broad staircase under the red conduits, climb to the raised work area and approach Amanda's large orange display.",
+      "region": "Tower Hangar, route to Amanda Holliday",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        1296,
+        1297,
+        1298,
+        1299,
+        1300,
+        1301,
+        1302,
+        1303
+      ],
+      "uncertainty": [
+        "Cosmodrome map 13's hangar names do not establish a match to this Tower hangar."
+      ]
+    },
+    {
+      "start_seconds": 1304,
+      "end_seconds": 1317,
+      "description": "Amanda's loading, reward and stock interfaces obscure the world. Continued presence at her workstation is inferred from the world views before and after them.",
+      "region": "Tower Hangar, Amanda Holliday's workstation",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        1303,
+        1304,
+        1306,
+        1307,
+        1315,
+        1316,
+        1317,
+        1318
+      ],
+      "uncertainty": [
+        "Vendor portraits do not supply a physical player pose."
+      ]
+    },
+    {
+      "start_seconds": 1318,
+      "end_seconds": 1323,
+      "description": "Turn away from Amanda and the orange display, traverse the raised platform beside machinery bays, descend to the lower hangar floor and turn left.",
+      "region": "Tower Hangar, departure from Amanda's work area",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        1318,
+        1319,
+        1320,
+        1321,
+        1322,
+        1323
+      ],
+      "uncertainty": []
+    },
+    {
+      "start_seconds": 1324,
+      "end_seconds": 1330,
+      "description": "Climb a short metal staircase, follow the fenced exterior-facing walkway along the wall, turn right and climb the larger stairwell toward the crate-lined interior.",
+      "region": "Tower Hangar exit route",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        1324,
+        1325,
+        1326,
+        1327,
+        1328,
+        1329,
+        1330
+      ],
+      "uncertainty": [
+        "Similar entrance landmarks support a return route, but exact overlap with the inbound path is not measured."
+      ]
+    },
+    {
+      "start_seconds": 1331,
+      "end_seconds": 1336,
+      "description": "Turn left past crates, run through the angular passage and successive illuminated frames, then bend right toward daylight.",
+      "region": "Tower passage between Hangar and Plaza",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        1331,
+        1332,
+        1333,
+        1334,
+        1335,
+        1336
+      ],
+      "uncertainty": [
+        "No exact native subregion identifier is available."
+      ]
+    },
+    {
+      "start_seconds": 1337,
+      "end_seconds": 1340,
+      "description": "Exit between red panels onto the terrace and descend to the plaza facing blue-and-white kiosks and red posts.",
+      "region": "Tower Plaza",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        1337,
+        1338,
+        1339,
+        1340
+      ],
+      "uncertainty": [
+        "HUD naming supports the region but not a map-bubble assignment."
+      ]
+    },
+    {
+      "start_seconds": 1341,
+      "end_seconds": 1348,
+      "description": "Run between the kiosks, pass left of the broad stairs, descend beneath the upper terrace toward the illuminated wall crest, then turn left down another passage.",
+      "region": "Tower Plaza, descending route toward Hall of Guardians",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        1341,
+        1342,
+        1343,
+        1344,
+        1345,
+        1346,
+        1347,
+        1348
+      ],
+      "uncertainty": [
+        "The destination name follows the displayed quest and continuous route, not a new location banner."
+      ]
+    },
+    {
+      "start_seconds": 1349,
+      "end_seconds": 1354,
+      "description": "Enter the red-bannered hall, cross its central circular floor design and pass through the straight central passage toward the arched planning chamber.",
+      "region": "Hall of Guardians approach",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        1349,
+        1350,
+        1351,
+        1352,
+        1353,
+        1354
+      ],
+      "uncertainty": [
+        "The exact boundary of the named hall is not visible."
+      ]
+    },
+    {
+      "start_seconds": 1355,
+      "end_seconds": 1358,
+      "description": "Enter the chamber, descend to the central planning table, pass Ikora on the near side and continue along the right edge toward Zavala at the far end beneath the tall central ornament.",
+      "region": "Hall of Guardians, Vanguard planning chamber",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        1355,
+        1356,
+        1357,
+        1358,
+        1362,
+        1376
+      ],
+      "uncertainty": [
+        "Zavala's identity at the endpoint is corroborated by the subsequent portrait and return-to-world label, not a registered location."
+      ]
+    },
+    {
+      "start_seconds": 1359,
+      "end_seconds": 1375,
+      "description": "Zavala's loading, quest and stock interfaces obscure the world. The player is inferred to remain at the far end of the planning table.",
+      "region": "Hall of Guardians, beside Zavala",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        1358,
+        1359,
+        1362,
+        1363,
+        1373,
+        1375,
+        1376
+      ],
+      "uncertainty": [
+        "The interface supplies no player position or camera registration."
+      ]
+    },
+    {
+      "start_seconds": 1376,
+      "end_seconds": 1379,
+      "description": "Remain beside the planning table and rotate the camera across its illuminated surface toward the room's entrance stairs and bookshelves.",
+      "region": "Hall of Guardians, Vanguard planning chamber",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        1376,
+        1377,
+        1378,
+        1379
+      ],
+      "uncertainty": [
+        "Small player translations cannot be measured from the camera turn."
+      ]
+    },
+    {
+      "start_seconds": 1380,
+      "end_seconds": 1407,
+      "description": "Character, subclass, quest and ship-preview interfaces obscure the world. Matching table-side views before and after support continued presence in the chamber.",
+      "region": "Hall of Guardians, inferred table-side position",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        1379,
+        1380,
+        1386,
+        1392,
+        1397,
+        1400,
+        1404,
+        1407,
+        1408
+      ],
+      "uncertainty": [
+        "The ship model is an item-preview asset and does not establish any world-space ship location."
+      ]
+    },
+    {
+      "start_seconds": 1408,
+      "end_seconds": 1409,
+      "description": "Return to the table-side world view and rotate toward Zavala and the hanging banners while opening navigation mode.",
+      "region": "Hall of Guardians, beside Zavala and the planning table",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        1408,
+        1409
+      ],
+      "uncertainty": [
+        "No departure is visible before coverage ends."
+      ]
+    }
+  ],
+  "causal_hypotheses": [
+    {
+      "effect_event_ids": [
+        "e02",
+        "e14"
+      ],
+      "candidate_cause": "Traversal into or through Tower region boundaries causes the Hangar and Plaza title presentations.",
+      "cause_event_ids": [
+        "e01",
+        "e13"
+      ],
+      "evidence_frames": [
+        1292,
+        1293,
+        1294,
+        1336,
+        1337,
+        1338
+      ],
+      "feature_ids": [],
+      "controller_ids": [],
+      "support": "observation_only",
+      "confidence": "medium",
+      "alternatives": [
+        "Titles may be delayed relative to an earlier boundary crossing.",
+        "A streaming or region-state change may drive the title independently of a simple local volume entry."
+      ],
+      "needed_to_discriminate": "Tower region definitions and runtime region/sensor reports aligned with the video; no supplied mission volume establishes these boundaries."
+    },
+    {
+      "effect_event_ids": [
+        "e05",
+        "e06"
+      ],
+      "candidate_cause": "An interaction with Amanda opens the vendor interface, which displays an already eligible ship-retrieval completion and reward.",
+      "cause_event_ids": [
+        "e03",
+        "e04"
+      ],
+      "evidence_frames": [
+        1302,
+        1303,
+        1304,
+        1306,
+        1307
+      ],
+      "feature_ids": [],
+      "controller_ids": [],
+      "support": "observation_only",
+      "confidence": "high",
+      "alternatives": [
+        "Arrival may complete a proximity requirement before the interaction.",
+        "The prerequisite could have completed earlier, with the vendor only presenting its result.",
+        "The interaction itself could be the completion condition."
+      ],
+      "needed_to_discriminate": "Quest state immediately before arrival and before interaction, plus vendor input and completion-event timing."
+    },
+    {
+      "effect_event_ids": [
+        "e08",
+        "e10",
+        "e25"
+      ],
+      "candidate_cause": "Acquiring Amanda's highlighted ship reward grants the Arcadia Class Jumpship and advances the displayed progression to Talk to Zavala.",
+      "cause_event_ids": [
+        "e06",
+        "e07"
+      ],
+      "evidence_frames": [
+        1315,
+        1316,
+        1318,
+        1389,
+        1390
+      ],
+      "feature_ids": [],
+      "controller_ids": [],
+      "support": "observation_only",
+      "confidence": "high",
+      "alternatives": [
+        "Reward acquisition and quest advancement may be separate operations completed in the same interval.",
+        "A previously armed quest update may be presented when the reward panel closes."
+      ],
+      "needed_to_discriminate": "The reward transaction and quest-step event sequence, including state before and after acquisition; the current frames establish the visible result but not internal transaction boundaries."
+    },
+    {
+      "effect_event_ids": [
+        "e18",
+        "e19"
+      ],
+      "candidate_cause": "The player interacts with Zavala after reaching him while Talk to Zavala is active.",
+      "cause_event_ids": [
+        "e10",
+        "e17"
+      ],
+      "evidence_frames": [
+        1318,
+        1357,
+        1358,
+        1359,
+        1362,
+        1363
+      ],
+      "feature_ids": [],
+      "controller_ids": [],
+      "support": "observation_only",
+      "confidence": "high",
+      "alternatives": [
+        "Entering interaction range may satisfy an arrival predicate before the vendor opens.",
+        "The Approach prompt seen near Ikora may refer to a different nearby vendor; only the later portrait resolves the opened vendor."
+      ],
+      "needed_to_discriminate": "Input targeting and vendor-open events, together with the Talk to Zavala step's completion predicate."
+    },
+    {
+      "effect_event_ids": [
+        "e20",
+        "e21"
+      ],
+      "candidate_cause": "Selecting Continue on Zavala's quest panel acknowledges the conversation step and exposes Restoration as step 2.",
+      "cause_event_ids": [
+        "e19"
+      ],
+      "evidence_frames": [
+        1372,
+        1373,
+        1374,
+        1375,
+        1376,
+        1393
+      ],
+      "feature_ids": [],
+      "controller_ids": [],
+      "support": "observation_only",
+      "confidence": "high",
+      "alternatives": [
+        "The step could complete when the panel opens, with Continue only revealing the next state.",
+        "The native transition may be armed earlier and its notification deferred until the interface changes."
+      ],
+      "needed_to_discriminate": "Quest-state snapshots at vendor opening, before Continue and after Continue, with input and notification timing."
+    },
+    {
+      "effect_event_ids": [
+        "e22",
+        "e23"
+      ],
+      "candidate_cause": "Progression associated with Zavala's acknowledged quest step supplies enough experience to reach level 3.",
+      "cause_event_ids": [
+        "e20"
+      ],
+      "evidence_frames": [
+        1373,
+        1375,
+        1376,
+        1377,
+        1381,
+        1382
+      ],
+      "feature_ids": [],
+      "controller_ids": [],
+      "support": "unresolved",
+      "confidence": "medium",
+      "alternatives": [
+        "Experience may have been granted on opening Zavala's panel, with the level-up banner delayed until the world returns.",
+        "An earlier reward or another queued progression event may have supplied the threshold-crossing experience."
+      ],
+      "needed_to_discriminate": "Experience totals and grant sources before and throughout the Zavala interaction; the visible banner alone does not identify the grant."
+    },
+    {
+      "effect_event_ids": [
+        "e24"
+      ],
+      "candidate_cause": "The new level makes an ability upgrade available, prompting inspection of the Striker subclass and Lift.",
+      "cause_event_ids": [
+        "e22",
+        "e23"
+      ],
+      "evidence_frames": [
+        1377,
+        1382,
+        1383,
+        1385,
+        1386
+      ],
+      "feature_ids": [],
+      "controller_ids": [],
+      "support": "unresolved",
+      "confidence": "medium",
+      "alternatives": [
+        "The ability may already have been available before level 3.",
+        "The player may merely inspect the subclass without selecting or changing anything."
+      ],
+      "needed_to_discriminate": "Subclass progression and selected-node state before and after this menu visit; no later Lift use is shown."
+    },
+    {
+      "effect_event_ids": [
+        "e31",
+        "e32",
+        "e33"
+      ],
+      "candidate_cause": "Selecting Preview on the owned ship opens a model viewer, and dismissing it returns to the same Tower chamber.",
+      "cause_event_ids": [
+        "e30"
+      ],
+      "evidence_frames": [
+        1400,
+        1401,
+        1403,
+        1404,
+        1406,
+        1407,
+        1408
+      ],
+      "feature_ids": [],
+      "controller_ids": [],
+      "support": "observation_only",
+      "confidence": "high",
+      "alternatives": [
+        "Exact input timing is unobserved, but the title, preview controls and return location support an item-viewer transition."
+      ],
+      "needed_to_discriminate": "Input/UI transition records would establish the precise Preview, Hide Menu and Dismiss actions; nothing here supports a launch or cinematic trigger."
+    },
+    {
+      "effect_event_ids": [
+        "e34"
+      ],
+      "candidate_cause": "Opening navigation mode displays the current empty tracked-items list after the player inspected quests without a demonstrated Track action.",
+      "cause_event_ids": [
+        "e27",
+        "e28",
+        "e29",
+        "e33"
+      ],
+      "evidence_frames": [
+        1393,
+        1394,
+        1395,
+        1397,
+        1408,
+        1409
+      ],
+      "feature_ids": [],
+      "controller_ids": [],
+      "support": "observation_only",
+      "confidence": "high",
+      "alternatives": [
+        "Earlier quest notifications may have been temporary objective presentations rather than persistent tracked items.",
+        "A tracking change could occur between samples, although no such action is visible."
+      ],
+      "needed_to_discriminate": "Quest tracking-state history and input records; No Tracked Items does not imply that Restoration is absent or abandoned."
+    }
+  ],
+  "coverage": {
+    "frames_inspected": [
+      1290,
+      1291,
+      1292,
+      1293,
+      1294,
+      1295,
+      1296,
+      1297,
+      1298,
+      1299,
+      1300,
+      1301,
+      1302,
+      1303,
+      1304,
+      1305,
+      1306,
+      1307,
+      1308,
+      1309,
+      1310,
+      1311,
+      1312,
+      1313,
+      1314,
+      1315,
+      1316,
+      1317,
+      1318,
+      1319,
+      1320,
+      1321,
+      1322,
+      1323,
+      1324,
+      1325,
+      1326,
+      1327,
+      1328,
+      1329,
+      1330,
+      1331,
+      1332,
+      1333,
+      1334,
+      1335,
+      1336,
+      1337,
+      1338,
+      1339,
+      1340,
+      1341,
+      1342,
+      1343,
+      1344,
+      1345,
+      1346,
+      1347,
+      1348,
+      1349,
+      1350,
+      1351,
+      1352,
+      1353,
+      1354,
+      1355,
+      1356,
+      1357,
+      1358,
+      1359,
+      1360,
+      1361,
+      1362,
+      1363,
+      1364,
+      1365,
+      1366,
+      1367,
+      1368,
+      1369,
+      1370,
+      1371,
+      1372,
+      1373,
+      1374,
+      1375,
+      1376,
+      1377,
+      1378,
+      1379,
+      1380,
+      1381,
+      1382,
+      1383,
+      1384,
+      1385,
+      1386,
+      1387,
+      1388,
+      1389,
+      1390,
+      1391,
+      1392,
+      1393,
+      1394,
+      1395,
+      1396,
+      1397,
+      1398,
+      1399,
+      1400,
+      1401,
+      1402,
+      1403,
+      1404,
+      1405,
+      1406,
+      1407,
+      1408,
+      1409
+    ],
+    "unseen_intervals": [
+      {
+        "start_seconds": 1409,
+        "end_seconds": 1410,
+        "description": "The last supplied sample is 1409. No 1410 frame is attached or present in frames/, so behavior after the 1409 sample through the requested endpoint is unobserved."
+      }
+    ],
+    "audio_available": false,
+    "limitations": [
+      "All 120 supplied one-second samples were inspected; actions between samples cannot be timed more precisely.",
+      "The timestamp strip is external video annotation, not game HUD.",
+      "Vendor and quest text is readable interface content; no audible dialogue, music or sound effects can be established.",
+      "No combat, death or full-screen mission cinematic is visible in this interval. Pale and black transitions lead to or from interfaces.",
+      "previous-context.json was read as unverified continuity. Its overlapping 1290\u20131309 observations were checked against the supplied frames; its event IDs were not used as current causal references.",
+      "The current frames resolve the previously unobserved ship claim, but do not resolve earlier quest acceptance times or earlier ability-selection uncertainties.",
+      "Static inspection included geometry/index.json, focused map-13 records, map-13.png, map-13-iso.png, controller-parameters.json and focused encounter-graph controller/definition records.",
+      "The supplied guardian atlas describes Cosmodrome mission features. No justified Tower feature, vendor controller or registered camera/player pose was found, so movement associations and player XYZ remain null or empty.",
+      "Authored volumes and object origins are not floor geometry, collision or measured player locations. Map -1 remains unresolved."
+    ]
+  },
+  "last_location": {
+    "time_seconds": 1409,
+    "region": "Hall of Guardians, beside Zavala and the central planning table in the Tower",
+    "map_bubble": null,
+    "visible_landmarks": [
+      "Commander Zavala beside the table",
+      "Illuminated planning-table surface",
+      "Tall hanging yellow and red banners",
+      "Steps along the chamber wall",
+      "Curved blue-gray chamber structure"
+    ],
+    "player_xyz": null,
+    "uncertainty": [
+      "The HUD uses the broader Tower Plaza title while navigation mode is open; the chamber identity is supported by the continuous route, displayed quest destination and vendor identity.",
+      "Go to Orbit is only a prompt at the endpoint; no orbit transition is observed.",
+      "No supplied Tower geometry or registered world transform establishes an exact location."
+    ]
+  },
+  "unresolved": [
+    "Arrival at Amanda, quest completion, reward availability and reward acquisition are distinct visible or potential states. The exact prerequisite for the completion panel remains unresolved even though acquisition is supported by 1316 and the later ship slot.",
+    "The exact moment Talk to Zavala completes relative to opening its panel and selecting Continue cannot be recovered from presentation timing alone.",
+    "The source and timing of the experience that raises the Guardian to level 3 remain unresolved.",
+    "Lift is inspected with Select available at 1386; selection or activation is not proven. The prior-context uncertainty about an earlier Flashbang selection also remains unresolved.",
+    "The original acceptance times of Legend of the Titan, Variations on a Theme and Vanguard Elite are not established by their presence on the Progress page.",
+    "G101/tv_hangar2 was checked as an excluded association: map 13, volume key 3c2f5ed5:58:87, source tag 80cb915b. Its pt_hangar2 controller is player_trigger family 29, key 3c2f5ed5, index 54, config 80cb86a2, object 80cb8684, placed tag 80cb8689, phase 811c9dc5, scope state_hash 194d9275/map 13/state_index 0. The record and rendered views do not connect it to the Tower Hangar title or route.",
+    "G137/o_ship was checked as an excluded association: map 13, object family 4, key 062dd95d, index 2, source/config 80cb86b8, object 80cb8685, placed tag 80cb868f, template 80cb8c7b, phase 811c9dc5, scope state_hash 194d9275/map 13/state_index 0. No supplied evidence identifies this authored Cosmodrome object with Amanda's inventory reward or its preview model.",
+    "The carried outro candidate 992bb471:6:29 was checked as an excluded association: cinematic family 6, key 992bb471, index 29, config 80cb8704, object 80cb8701, placed tag 80cb8702, phase 439d9d22, scope state_hash 439d9d22/map 13/state_index 1, controller map -1 unresolved. No evidence binds it to the vendor fades or ship-preview loading screens.",
+    "The supplied controller definitions do not establish Tower vendor predicates, reward transactions, region sensors or quest tracking behavior. Native execution may precede visible notifications.",
+    "Restoration remains visibly incomplete at 1393\u20131394. Its launch, subsequent travel and any action after the final navigation-mode sample are outside observed coverage."
+  ]
+}

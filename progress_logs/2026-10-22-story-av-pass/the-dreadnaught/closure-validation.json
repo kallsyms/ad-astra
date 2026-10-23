@@ -1,0 +1,154 @@
+{
+  "format_version": 1,
+  "focused": {
+    "command": [
+      "go",
+      "test",
+      "./v2/internal/game",
+      "./v2/internal/bap",
+      "-run",
+      "TheDreadnaught|TTKPresentation|CaydeStashAV|ComingWarAV",
+      "-count=1",
+      "-v"
+    ],
+    "environment": {
+      "GOMAXPROCS": "4",
+      "GOCACHE": "/home/nickgregory/.cache/go-build",
+      "GOTMPDIR": "/tmp/d1-story-av-20261022/the-dreadnaught/go-tmp"
+    },
+    "exit_code": 0,
+    "top_level_tests": 53,
+    "tests_including_subcases": 163,
+    "log_sha256": "5b012370bdde2d604783075774ce56e2442eaa391901ff07e0dd7e1c1a29d038",
+    "source_manifest_sha256": "ffcb8342a7c5258a9c9bbd41891a734a73b4fc656d4857dea3d2393bb4a1e765",
+    "packages": [
+      "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/game\t0.453s",
+      "ok  \tgithub.com/kallsyms/ad-astra/v2/internal/bap\t5.465s"
+    ]
+  },
+  "controls": {
+    "removal": {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestTheDreadnaughtAVRuntimeDriver$",
+        "-count=1",
+        "-v"
+      ],
+      "exit_code": 0,
+      "log_sha256": "b29f1573f949ca294c56b5ac474bc11557b1771c6d97040f1591fb6ad13ce969"
+    },
+    "misordering": {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/game",
+        "-run",
+        "^TestTheDreadnaughtAVWavesWaitForTheirOwnEarnedInputs$",
+        "-count=1",
+        "-v"
+      ],
+      "exit_code": 1,
+      "log_sha256": "aa564251ff75551d4dbab2109b1dd4d10d9d0f2718e85a6a1bdb7e156d15db92"
+    }
+  },
+  "audio_feedback": {
+    "before": {
+      "observation_counts": {
+        "not_scored_identity_unresolved": 529,
+        "missing_compatible_controller_output": 24,
+        "compatible_controller_emitted": 4
+      },
+      "unique_controller_keys_by_status": {
+        "missing_compatible_controller_output": [
+          "0c6ea3a4:5:40",
+          "45de78dc:5:30",
+          "5476e5b1:5:0",
+          "5476e5b1:5:1",
+          "5476e5b1:5:18",
+          "5476e5b1:5:19",
+          "5476e5b1:5:2",
+          "5476e5b1:5:22",
+          "5476e5b1:5:25",
+          "5476e5b1:5:27",
+          "5476e5b1:5:28",
+          "5476e5b1:5:3",
+          "5476e5b1:5:8",
+          "5476e5b1:5:9",
+          "9e7d3c02:5:61"
+        ],
+        "compatible_controller_emitted": [
+          "5476e5b1:5:12",
+          "5476e5b1:5:13"
+        ]
+      }
+    },
+    "after": {
+      "observation_counts": {
+        "not_scored_identity_unresolved": 529,
+        "compatible_controller_emitted": 27,
+        "missing_compatible_controller_output": 1
+      },
+      "unique_controller_keys_by_status": {
+        "compatible_controller_emitted": [
+          "0c6ea3a4:5:40",
+          "45de78dc:5:30",
+          "5476e5b1:5:0",
+          "5476e5b1:5:1",
+          "5476e5b1:5:12",
+          "5476e5b1:5:13",
+          "5476e5b1:5:18",
+          "5476e5b1:5:19",
+          "5476e5b1:5:2",
+          "5476e5b1:5:22",
+          "5476e5b1:5:27",
+          "5476e5b1:5:28",
+          "5476e5b1:5:3",
+          "5476e5b1:5:8",
+          "5476e5b1:5:9",
+          "9e7d3c02:5:61"
+        ],
+        "missing_compatible_controller_output": [
+          "5476e5b1:5:25"
+        ]
+      }
+    },
+    "removal-control": {
+      "observation_counts": {
+        "not_scored_identity_unresolved": 529,
+        "missing_compatible_controller_output": 24,
+        "compatible_controller_emitted": 4
+      },
+      "unique_controller_keys_by_status": {
+        "missing_compatible_controller_output": [
+          "0c6ea3a4:5:40",
+          "45de78dc:5:30",
+          "5476e5b1:5:0",
+          "5476e5b1:5:1",
+          "5476e5b1:5:18",
+          "5476e5b1:5:19",
+          "5476e5b1:5:2",
+          "5476e5b1:5:22",
+          "5476e5b1:5:25",
+          "5476e5b1:5:27",
+          "5476e5b1:5:28",
+          "5476e5b1:5:3",
+          "5476e5b1:5:8",
+          "5476e5b1:5:9",
+          "9e7d3c02:5:61"
+        ],
+        "compatible_controller_emitted": [
+          "5476e5b1:5:12",
+          "5476e5b1:5:13"
+        ]
+      }
+    }
+  },
+  "limits": [
+    "No RPCS3 or new retail gameplay validation.",
+    "Final root coherent-tree full checks remain integration-owned.",
+    "All earlier failed attempts remain on NAS; only this exact final successful cohort is accepted."
+  ]
+}

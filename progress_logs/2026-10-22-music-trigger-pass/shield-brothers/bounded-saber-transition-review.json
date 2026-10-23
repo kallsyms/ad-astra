@@ -1,0 +1,154 @@
+{
+  "format_version": 1,
+  "kind": "fallen-saber",
+  "bank_tag": "80cc2eb9",
+  "bank_sha256": "b45f6dad7ea99205352ae0a2eb37aafda61f4486c0fdbae143de280aa7cddc60",
+  "raw_fields_independently_verified": true,
+  "transition_rules": [
+    {
+      "tree": "2f536ce4",
+      "fields": [
+        {
+          "offset": "24698",
+          "type": "tid",
+          "name": "srcID",
+          "value": "27571109",
+          "raw_hex": "01a4b3a5"
+        },
+        {
+          "offset": "24706",
+          "type": "tid",
+          "name": "dstID",
+          "value": "740989686",
+          "raw_hex": "2c2a9af6"
+        },
+        {
+          "offset": "24710",
+          "type": "s32",
+          "name": "transitionTime",
+          "value": "500",
+          "raw_hex": "000001f4"
+        },
+        {
+          "offset": "24718",
+          "type": "s32",
+          "name": "iFadeOffset",
+          "value": "500",
+          "raw_hex": "000001f4"
+        },
+        {
+          "offset": "24722",
+          "type": "u32",
+          "name": "eSyncType",
+          "value": "0",
+          "valuefmt": "0x00 [Immediate]",
+          "raw_hex": "00000000"
+        },
+        {
+          "offset": "24731",
+          "type": "s32",
+          "name": "transitionTime",
+          "value": "500",
+          "raw_hex": "000001f4"
+        },
+        {
+          "offset": "24739",
+          "type": "s32",
+          "name": "iFadeOffset",
+          "value": "0",
+          "raw_hex": "00000000"
+        },
+        {
+          "offset": "24747",
+          "type": "tid",
+          "name": "uJumpToID",
+          "value": "232077761",
+          "raw_hex": "0dd539c1"
+        },
+        {
+          "offset": "24751",
+          "type": "u16",
+          "name": "eEntryType",
+          "value": "1",
+          "valuefmt": "0x01 [SameTime]",
+          "raw_hex": "0001"
+        }
+      ]
+    },
+    {
+      "tree": "2f536ce4",
+      "fields": [
+        {
+          "offset": "24760",
+          "type": "tid",
+          "name": "srcID",
+          "value": "696598507",
+          "raw_hex": "29853feb"
+        },
+        {
+          "offset": "24768",
+          "type": "tid",
+          "name": "dstID",
+          "value": "740989686",
+          "raw_hex": "2c2a9af6"
+        },
+        {
+          "offset": "24772",
+          "type": "s32",
+          "name": "transitionTime",
+          "value": "500",
+          "raw_hex": "000001f4"
+        },
+        {
+          "offset": "24780",
+          "type": "s32",
+          "name": "iFadeOffset",
+          "value": "500",
+          "raw_hex": "000001f4"
+        },
+        {
+          "offset": "24784",
+          "type": "u32",
+          "name": "eSyncType",
+          "value": "0",
+          "valuefmt": "0x00 [Immediate]",
+          "raw_hex": "00000000"
+        },
+        {
+          "offset": "24793",
+          "type": "s32",
+          "name": "transitionTime",
+          "value": "500",
+          "raw_hex": "000001f4"
+        },
+        {
+          "offset": "24801",
+          "type": "s32",
+          "name": "iFadeOffset",
+          "value": "0",
+          "raw_hex": "00000000"
+        },
+        {
+          "offset": "24809",
+          "type": "tid",
+          "name": "uJumpToID",
+          "value": "693519853",
+          "raw_hex": "295645ed"
+        },
+        {
+          "offset": "24813",
+          "type": "u16",
+          "name": "eEntryType",
+          "value": "1",
+          "valuefmt": "0x01 [SameTime]",
+          "raw_hex": "0001"
+        }
+      ]
+    }
+  ],
+  "interpretation": "Authored row7 intro and loop each transfer into the corresponding row8 playlist item with SameTime entry and native500ms fades. This supports distinct escalation despite shared media; it does not uniquely identify a later complete intro as the row7-to-row8 transition.",
+  "limits": [
+    "No gameplay trigger or source clock onset recovered",
+    "Native transition fades are client behavior, not server delays"
+  ]
+}

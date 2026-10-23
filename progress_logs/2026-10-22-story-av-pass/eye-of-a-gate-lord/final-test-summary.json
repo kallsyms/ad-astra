@@ -1,0 +1,1186 @@
+{
+  "command": [
+    "go",
+    "test",
+    "./v2/internal/bap",
+    "./v2/internal/game",
+    "-run",
+    "Test(EyeGateLord|EyeOfAGateLord|VenusMarsRetailEye|VenusMarsPresentation|RetailPresentationAuxiliaryCutoff|PublicMissionAuthority|StoryResumeAllocation)",
+    "-count=1",
+    "-json"
+  ],
+  "environment": {
+    "GOMAXPROCS": "4",
+    "GOCACHE": "/home/nickgregory/.cache/go-build",
+    "GOTMPDIR": "/tmp/d1-story-av-20261022/eye-of-a-gate-lord/go-tmp"
+  },
+  "log_sha256": "84500c18891f58df244c718f41988c4eb804e7c50d63278fb0268a6cfe07db08",
+  "passed_named_checks": 230,
+  "failed": [],
+  "passed": [
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestEyeGateLordInstalledOrdinarySelectorExcludesDifficultyAlias",
+      "Elapsed": 0
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "Test": "TestEyeGateLordConfluxNeedsGuardsCurrentSceneAndExactInteraction",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "Test": "TestEyeGateLordSixCurrentGateTerminalsAndHydraAreSeparate",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "Test": "TestEyeGateLordSummonNeedsSummitThenNonemptyPillarOccupancy",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "Test": "TestEyeGateLordCurrentFixedZydronCompletionAndResultsOnce",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "Test": "TestEyeGateLordRejoinPreservesEarnedScanAndGateGroup",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "Test": "TestEyeGateLordOptionalAscentNeedsOwnCurrentVolumeAndAcceptsReorderedOverlap",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "Test": "TestEyeGateLordOptionalAscentPartialClearRestoresWithoutReearning",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "Test": "TestVenusMarsPresentationAcceptedEventsSurviveObservationRestart/stranger",
+      "Elapsed": 0
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "Test": "TestVenusMarsPresentationAcceptedEventsSurviveObservationRestart/ishtar",
+      "Elapsed": 0
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "Test": "TestVenusMarsPresentationAcceptedEventsSurviveObservationRestart/archive",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "Test": "TestVenusMarsPresentationAcceptedEventsSurviveObservationRestart/scourge",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "Test": "TestVenusMarsPresentationAcceptedEventsSurviveObservationRestart/gate-lord",
+      "Elapsed": 0
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "Test": "TestVenusMarsPresentationAcceptedEventsSurviveObservationRestart/exclusion",
+      "Elapsed": 0.03
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "Test": "TestVenusMarsPresentationAcceptedEventsSurviveObservationRestart/buried-city",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "Test": "TestVenusMarsPresentationAcceptedEventsSurviveObservationRestart/gardens-spire",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "Test": "TestVenusMarsPresentationAcceptedEventsSurviveObservationRestart/rising-tide",
+      "Elapsed": 0
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "Test": "TestVenusMarsPresentationAcceptedEventsSurviveObservationRestart/black-garden",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "Test": "TestVenusMarsPresentationAcceptedEventsSurviveObservationRestart/kell-rising",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "Test": "TestVenusMarsPresentationAcceptedEventsSurviveObservationRestart/silent-fang",
+      "Elapsed": 0
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "Test": "TestVenusMarsPresentationAcceptedEventsSurviveObservationRestart/ruling-house",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "Test": "TestVenusMarsPresentationAcceptedEventsSurviveObservationRestart/wolves-gambit",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "Test": "TestVenusMarsPresentationAcceptedEventsSurviveObservationRestart/queens-ransom",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "Test": "TestVenusMarsPresentationAcceptedEventsSurviveObservationRestart",
+      "Elapsed": 0.13
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "Test": "TestVenusMarsPresentationRejectsFutureAndStaleInteractions",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "Test": "TestVenusMarsPresentationKeepsCaptureAndAscentWitnessesDistinct",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "Test": "TestVenusMarsPresentationOracleClearNeedsAllSixCurrentObjects",
+      "Elapsed": 0.02
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "Test": "TestVenusMarsPresentationLegacyRestoreCannotInventLanding/kell-rising/initial-scene-restore",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "Test": "TestVenusMarsPresentationLegacyRestoreCannotInventLanding/kell-rising/earned-return-to-start",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "Test": "TestVenusMarsPresentationLegacyRestoreCannotInventLanding/kell-rising",
+      "Elapsed": 0.02
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "Test": "TestVenusMarsPresentationLegacyRestoreCannotInventLanding/silent-fang/initial-scene-restore",
+      "Elapsed": 0
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "Test": "TestVenusMarsPresentationLegacyRestoreCannotInventLanding/silent-fang/earned-return-to-start",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "Test": "TestVenusMarsPresentationLegacyRestoreCannotInventLanding/silent-fang",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "Test": "TestVenusMarsPresentationLegacyRestoreCannotInventLanding/ruling-house/initial-scene-restore",
+      "Elapsed": 0
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "Test": "TestVenusMarsPresentationLegacyRestoreCannotInventLanding/ruling-house/earned-return-to-start",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "Test": "TestVenusMarsPresentationLegacyRestoreCannotInventLanding/ruling-house",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "Test": "TestVenusMarsPresentationLegacyRestoreCannotInventLanding/wolves-gambit/initial-scene-restore",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "Test": "TestVenusMarsPresentationLegacyRestoreCannotInventLanding/wolves-gambit/earned-return-to-start",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "Test": "TestVenusMarsPresentationLegacyRestoreCannotInventLanding/wolves-gambit",
+      "Elapsed": 0.02
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "Test": "TestVenusMarsPresentationLegacyRestoreCannotInventLanding/queens-ransom/initial-scene-restore",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "Test": "TestVenusMarsPresentationLegacyRestoreCannotInventLanding/queens-ransom/earned-return-to-start",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "Test": "TestVenusMarsPresentationLegacyRestoreCannotInventLanding/queens-ransom",
+      "Elapsed": 0.02
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "Test": "TestVenusMarsPresentationLegacyRestoreCannotInventLanding",
+      "Elapsed": 0.07
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestEyeGateLordAVFullWriterFlowPreservesIndependentGates",
+      "Elapsed": 1.31
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestEyeGateLordAVRestoreKeepsSurvivorsAndMusicAge",
+      "Elapsed": 0.08
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestEyeGateLordAVNativeTriggerAdmissionRejectsUncommittedAndForeignInputs/unpublished",
+      "Elapsed": 0.05
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestEyeGateLordAVNativeTriggerAdmissionRejectsUncommittedAndForeignInputs/foreign_selection",
+      "Elapsed": 0.05
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestEyeGateLordAVNativeTriggerAdmissionRejectsUncommittedAndForeignInputs/pending_load",
+      "Elapsed": 0.05
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestEyeGateLordAVNativeTriggerAdmissionRejectsUncommittedAndForeignInputs/old_player_load",
+      "Elapsed": 0.05
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestEyeGateLordAVNativeTriggerAdmissionRejectsUncommittedAndForeignInputs/prepared_enable",
+      "Elapsed": 0.05
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestEyeGateLordAVNativeTriggerAdmissionRejectsUncommittedAndForeignInputs",
+      "Elapsed": 0.27
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestEyeGateLordAVLegacyAndReturnCannotReplayFinitePresentation/arrival",
+      "Elapsed": 0.06
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestEyeGateLordAVLegacyAndReturnCannotReplayFinitePresentation/citadel",
+      "Elapsed": 0.06
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestEyeGateLordAVLegacyAndReturnCannotReplayFinitePresentation/summit",
+      "Elapsed": 0.06
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestEyeGateLordAVLegacyAndReturnCannotReplayFinitePresentation/historical-victory",
+      "Elapsed": 0.1
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestEyeGateLordAVLegacyAndReturnCannotReplayFinitePresentation",
+      "Elapsed": 0.34
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestEyeGateLordAVNativeZydronTerminalBindsCurrentPublishedLife",
+      "Elapsed": 0.12
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestEyeGateLordAVSourceVolumesAndDirectBankChoices",
+      "Elapsed": 0
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestEyeGateLordAVRuntimeDriver",
+      "Elapsed": 0.02
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestEyeGateLordAVPublicSurvivorWholeWriteAndReplacement",
+      "Elapsed": 0.07
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestEyeGateLordAVPublicRetentionRejectsLostWorldClaim",
+      "Elapsed": 0.06
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestEyeGateLordOptionalProjectionRetainsActualMandatorySummitPath",
+      "Elapsed": 0.09
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestEyeGateLordOptionalAscentSourceVolumesAndLocalRoutes",
+      "Elapsed": 0
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestEyeGateLordOptionalAscentColdSnapshotOwnEntryAndFinalSnapshotRetirement",
+      "Elapsed": 0
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestEyeGateLordGeneratedCatalogRetainsEveryInstalledScene",
+      "Elapsed": 0.02
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestEyeGateLordSceneConstructorPublishesSourceRegistrations/24",
+      "Elapsed": 0
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestEyeGateLordSceneConstructorPublishesSourceRegistrations/72",
+      "Elapsed": 0.02
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestEyeGateLordSceneConstructorPublishesSourceRegistrations/32",
+      "Elapsed": 0.02
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestEyeGateLordSceneConstructorPublishesSourceRegistrations/224",
+      "Elapsed": 0.02
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestEyeGateLordSceneConstructorPublishesSourceRegistrations/168",
+      "Elapsed": 0.02
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestEyeGateLordSceneConstructorPublishesSourceRegistrations/104",
+      "Elapsed": 0.02
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestEyeGateLordSceneConstructorPublishesSourceRegistrations",
+      "Elapsed": 0.08
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestEyeGateLordNormalColdRegistrationsSurviveWriteRetryAndReplacement",
+      "Elapsed": 0.05
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestEyeGateLordScanTokenPreservesPlayerAndFrozenRetry",
+      "Elapsed": 0
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestEyeGateLordPublicScanBindsThroughNormalAdmission",
+      "Elapsed": 0.07
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestEyeGateLordInstalledMetadataAndActualColdConstructors",
+      "Elapsed": 0
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestEyeGateLordSourceRoutingAndFixedZeroDemand",
+      "Elapsed": 0
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestEyeGateLordScanUsesPrimaryTokensAndPublicObjectFilter",
+      "Elapsed": 0
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestEyeGateLordPillarMonitorKeepsExactAuthoredVolume",
+      "Elapsed": 0
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestEyeGateLordDynamicRoutingMatchesRawAIAndCategories",
+      "Elapsed": 0
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestEyeGateLordCheckpointSpawnUsesCurrentResidentDefault/campus/clear-campus",
+      "Elapsed": 0
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestEyeGateLordCheckpointSpawnUsesCurrentResidentDefault/steps/ascend-steps",
+      "Elapsed": 0
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestEyeGateLordCheckpointSpawnUsesCurrentResidentDefault/steps/summon",
+      "Elapsed": 0
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestEyeGateLordCheckpointSpawnUsesCurrentResidentDefault/steps/kill-gate-lord",
+      "Elapsed": 0
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestEyeGateLordCheckpointSpawnUsesCurrentResidentDefault/campus/find-steps",
+      "Elapsed": 0
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestEyeGateLordCheckpointSpawnUsesCurrentResidentDefault/headlands/reach-node",
+      "Elapsed": 0
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestEyeGateLordCheckpointSpawnUsesCurrentResidentDefault/waking-ruins/find-steps",
+      "Elapsed": 0
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestEyeGateLordCheckpointSpawnUsesCurrentResidentDefault/steps/find-steps",
+      "Elapsed": 0
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestEyeGateLordCheckpointSpawnUsesCurrentResidentDefault",
+      "Elapsed": 0
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestEyeGateLordCompletionAwardsHistoricalXPAndHistoryOnce",
+      "Elapsed": 0.16
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestPublicMissionAuthoritySurvivesActualWorldReplacement",
+      "Elapsed": 0.09
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestPublicMissionAuthorityRequiresOptInAndWholeWrite",
+      "Elapsed": 0.08
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestPublicMissionAuthorityRejectsForeignAndStaleContexts/requested_only",
+      "Elapsed": 0.08
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestPublicMissionAuthorityRejectsForeignAndStaleContexts/uninitialized",
+      "Elapsed": 0.08
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestPublicMissionAuthorityRejectsForeignAndStaleContexts/withdrawn",
+      "Elapsed": 0.08
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestPublicMissionAuthorityRejectsForeignAndStaleContexts/lost_claim",
+      "Elapsed": 0.08
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestPublicMissionAuthorityRejectsForeignAndStaleContexts/closed",
+      "Elapsed": 0.08
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestPublicMissionAuthorityRejectsForeignAndStaleContexts",
+      "Elapsed": 0.47
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestStoryResumeAllocationUsesPublishedGenerationThroughWriter/missing_squad",
+      "Elapsed": 0
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestStoryResumeAllocationUsesPublishedGenerationThroughWriter/zero_generation_squad",
+      "Elapsed": 0
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestStoryResumeAllocationUsesPublishedGenerationThroughWriter/zero_demand_fixed_parent",
+      "Elapsed": 0
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestStoryResumeAllocationUsesPublishedGenerationThroughWriter/live_squad",
+      "Elapsed": 0
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestStoryResumeAllocationUsesPublishedGenerationThroughWriter/missing_actor",
+      "Elapsed": 0
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestStoryResumeAllocationUsesPublishedGenerationThroughWriter/zero_generation_actor",
+      "Elapsed": 0
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestStoryResumeAllocationUsesPublishedGenerationThroughWriter/disabled_actor",
+      "Elapsed": 0
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestStoryResumeAllocationUsesPublishedGenerationThroughWriter/live_actor",
+      "Elapsed": 0
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestStoryResumeAllocationUsesPublishedGenerationThroughWriter",
+      "Elapsed": 0
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestStoryResumeAllocationRejectsAmbiguousOrUnrelatedCommandsBeforePublication/restart",
+      "Elapsed": 0
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestStoryResumeAllocationRejectsAmbiguousOrUnrelatedCommandsBeforePublication/world",
+      "Elapsed": 0
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestStoryResumeAllocationRejectsAmbiguousOrUnrelatedCommandsBeforePublication/role2",
+      "Elapsed": 0
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestStoryResumeAllocationRejectsAmbiguousOrUnrelatedCommandsBeforePublication/player",
+      "Elapsed": 0
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestStoryResumeAllocationRejectsAmbiguousOrUnrelatedCommandsBeforePublication/arguments",
+      "Elapsed": 0
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestStoryResumeAllocationRejectsAmbiguousOrUnrelatedCommandsBeforePublication/device",
+      "Elapsed": 0
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestStoryResumeAllocationRejectsAmbiguousOrUnrelatedCommandsBeforePublication/timer",
+      "Elapsed": 0
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestStoryResumeAllocationRejectsAmbiguousOrUnrelatedCommandsBeforePublication/generation",
+      "Elapsed": 0
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestStoryResumeAllocationRejectsAmbiguousOrUnrelatedCommandsBeforePublication/seed",
+      "Elapsed": 0
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestStoryResumeAllocationRejectsAmbiguousOrUnrelatedCommandsBeforePublication/actor_generation",
+      "Elapsed": 0
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestStoryResumeAllocationRejectsAmbiguousOrUnrelatedCommandsBeforePublication/wrong_state",
+      "Elapsed": 0
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestStoryResumeAllocationRejectsAmbiguousOrUnrelatedCommandsBeforePublication/wrong_family",
+      "Elapsed": 0
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestStoryResumeAllocationRejectsAmbiguousOrUnrelatedCommandsBeforePublication/disabled_actor",
+      "Elapsed": 0
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestStoryResumeAllocationRejectsAmbiguousOrUnrelatedCommandsBeforePublication/duplicate_resume",
+      "Elapsed": 0
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestStoryResumeAllocationRejectsAmbiguousOrUnrelatedCommandsBeforePublication/resume_then_restart",
+      "Elapsed": 0
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestStoryResumeAllocationRejectsAmbiguousOrUnrelatedCommandsBeforePublication/restart_then_resume",
+      "Elapsed": 0
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestStoryResumeAllocationRejectsAmbiguousOrUnrelatedCommandsBeforePublication",
+      "Elapsed": 0
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestStoryResumeAllocationFailedWholeWriteRetainsOneFrozenFirstAllocation",
+      "Elapsed": 0
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/a-kell-rising/landing_dialog",
+      "Elapsed": 0.02
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/a-kell-rising/tank_dialog",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/a-kell-rising/tank_done_dialog",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/a-kell-rising/skolas_intro_dialog",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/a-kell-rising/mission_complete_dialog",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/the-silent-fang/landing_dialog",
+      "Elapsed": 0
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/the-silent-fang/traps_dialog",
+      "Elapsed": 0
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/the-silent-fang/highway_enter_dialog",
+      "Elapsed": 0
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/the-silent-fang/mission_done_dialog",
+      "Elapsed": 0
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/ruling-house/landing_dialog",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/ruling-house/grotto_enter_dialog",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/ruling-house/servitor_a_done_dialog",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/ruling-house/refinery_enter_dialog",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/ruling-house/servitor_b_done_dialog",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/ruling-house/command_enter_dialog",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/ruling-house/mission_done_dialog",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/wolves-gambit/landing_dialog",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/wolves-gambit/warp_ruins_enter_dialog",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/wolves-gambit/raid_bridge_enter_dialog",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/wolves-gambit/fallen_kill_dialog",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/wolves-gambit/mission_done_dialog",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/queens-ransom/landing_dialog",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/queens-ransom/grav_enter_dialog",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/queens-ransom/jump_end_dialog",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/queens-ransom/skolas_spawn_dialog",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/queens-ransom/mission_done_dialog",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/exclusion-zone/seq_dialog_plains_vent_complete",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/exclusion-zone/seq_dialog_plains_control_complete",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/exclusion-zone/seq_dialog_plains_base_complete",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/exclusion-zone/seq_dialog_checkpoint_console_complete",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/exclusion-zone/seq_dialog_checkpoint_loot_complete",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/exclusion-zone/seq_dialog_valley_monitor_complete",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/black-garden/seq_dialog_valley_teleport",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/black-garden/seq_dialog_catacombs_wander",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/black-garden/seq_dialog_uppergarden_kill_complete",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/black-garden/seq_dialog_lowergarden_kiosk_complete",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/a-strangers-call/md_vn01_010_60",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/a-strangers-call/md_vn01_010_80",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/a-strangers-call/md_vn01_020_60",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/ishtar-collective/seq_vn02_010_s024",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/ishtar-collective/seq_vn02_020_s040",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/ishtar-collective/seq_vn02_020_s080",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/the-archive/seq_vn05_010_s070",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/the-archive/seq_vn05_020_s040",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/the-archive/seq_vn05_020_s070",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/the-archive/seq_vn05_020_s090",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/the-archive/seq_vn05_020_s100",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/the-archive/seq_vn05_020_s110",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/the-archive/seq_vn05_020_s130",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/scourge-of-winter/md_vn06_010_50",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/scourge-of-winter/md_vn06_020_20",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/eye-of-a-gate-lord/md_vn07_010_40",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/eye-of-a-gate-lord/md_vn07_020_80",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/buried-city/seq_d_downtown_obj_s02",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/buried-city/seq_d_penthouse_obj_s03",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/gardens-spire/seq_d_o1_s08",
+      "Elapsed": 0.02
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/gardens-spire/seq_d_o3_s08",
+      "Elapsed": 0.02
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/rising-tide/seq_d_bg_obj_s01",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/rising-tide/seq_d_lobby_dark_s01",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/rising-tide/seq_d_subway_obj_s01",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/ishtar-collective/seq_vn02_020_s030",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/ishtar-collective/seq_vn02_020_s060",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/ishtar-collective/seq_vn02_020_s065",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/ishtar-collective/seq_vn02_010_s010",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/ishtar-collective/seq_vn02_010_s015",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/ishtar-collective/seq_vn02_020_s010",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/ishtar-collective/seq_vn02_020_s020",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/a-strangers-call/md_vn01_010_15",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/a-strangers-call/md_vn01_010_70",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/a-strangers-call/md_vn01_020_30",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/the-archive/seq_vn05_010_s010",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/the-archive/seq_vn05_010_s030",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/the-archive/seq_vn05_010_s060",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/the-archive/seq_vn05_020_s010",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/the-archive/seq_vn05_020_s020",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/the-archive/seq_vn05_020_s127",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/scourge-of-winter/md_vn06_010_10",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/scourge-of-winter/md_vn06_010_25",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/scourge-of-winter/md_vn06_010_30",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/scourge-of-winter/md_vn06_010_34",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/scourge-of-winter/md_vn06_010_36",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/scourge-of-winter/md_vn06_020_40",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/scourge-of-winter/md_vn06_020_60",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/eye-of-a-gate-lord/venus_m07_intro_music",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/eye-of-a-gate-lord/venus_m07_music_cue1",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/eye-of-a-gate-lord/venus_m07_music_cue2",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/eye-of-a-gate-lord/md_vn07_010_10",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/eye-of-a-gate-lord/md_vn07_010_30",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/eye-of-a-gate-lord/md_vn07_020_10",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/eye-of-a-gate-lord/md_vn07_020_20",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/eye-of-a-gate-lord/md_vn07_020_60",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/eye-of-a-gate-lord/md_vn07_020_70",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/eye-of-a-gate-lord/md_vn07_020_100",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/eye-of-a-gate-lord/md_vn07_020_120",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/a-kell-rising/baby_exit_dialog",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/a-kell-rising/dock_exit_dialog",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/a-kell-rising/skolas_ambush_dialog",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/a-kell-rising/skolas_flee_dialog",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects/a-kell-rising/cannon_dialog",
+      "Elapsed": 0.01
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects",
+      "Elapsed": 0.76
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsPresentationConstructorDoesNotAdoptMovieOrMissingSources",
+      "Elapsed": 0
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestVenusMarsRetailEyeScanAcknowledgesBeforeUnresolvedRouteLine",
+      "Elapsed": 0.06
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestRetailPresentationAuxiliaryCutoffRetainsOwnershipGuards/membership_reference",
+      "Elapsed": 0.05
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestRetailPresentationAuxiliaryCutoffRetainsOwnershipGuards/public_scene_owner",
+      "Elapsed": 0.05
+    },
+    {
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Test": "TestRetailPresentationAuxiliaryCutoffRetainsOwnershipGuards",
+      "Elapsed": 0.1
+    }
+  ],
+  "packages": [
+    {
+      "Time": "2026-10-22T23:03:44.344777442Z",
+      "Action": "pass",
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "Elapsed": 0.499
+    },
+    {
+      "Time": "2026-10-22T23:03:48.375839539Z",
+      "Action": "pass",
+      "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "Elapsed": 4.53
+    }
+  ]
+}

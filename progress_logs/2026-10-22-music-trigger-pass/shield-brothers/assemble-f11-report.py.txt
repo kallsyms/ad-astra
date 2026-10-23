@@ -1,0 +1,90 @@
+from pathlib import Path
+import gzip, hashlib, importlib.util, json
+
+root = Path(__file__).resolve().parents[3]
+report = root / 'progress_logs/2026-10-22-music-trigger-pass/shield-brothers'
+def read(path):
+    return json.loads((gzip.open(path, 'rt').read() if str(path).endswith('.gz') else Path(path).read_text()))
+def write(name, value):
+    path = report / name
+    data = (json.dumps(value, indent=2) + '\n').encode()
+    path.write_bytes(gzip.compress(data, mtime=0) if str(path).endswith('.gz') else data)
+def digest(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+branch_path = root / 'progress_logs/2026-10-22-music-trigger-pass/shared-f11-audio/branch-media-map.json.gz'
+branch = next(row for row in read(branch_path)['controllers'] if row['kind'] == 'shield-brothers')
+write('f11-source-semantics.json.gz', dict(format_version=1, source=dict(path=str(branch_path.relative_to(root)), sha256=digest(branch_path)), controller=branch,
+    native_contract='progress_logs/2026-10-22-music-trigger-pass/shared-f11-native/native-contract.json',
+    qualifications=['Null predicate811c9dc5:255:65535 is unconditionally admitted by00c8ead4; singleton bits select exact rows.',
+        'Continuity compares the descriptor RESOURCE handle8127781f, not raw bank equality.',
+        'Complete[0] closes selection; an empty vector is unsafe and is never emitted.',
+        'Choicehashbf231591 matches FNV1(tank), andfcb16eea matches FNV1(tank_defeated); hash-string candidates, not recovered plaintext.',
+        'The separate Wwise State556e3739 branch remains client/global context; waveform evidence does not recover its producer.']))
+references = {}
+for choice in branch['choices']:
+    for path in choice['paths']:
+        for media in path['media']:
+            binding = references.setdefault(media['reference'], dict(reference=media['reference'], sha256=media['wav_sha256'],
+                media_id=media['media_id'], duration_seconds=media['duration_seconds'], authored_allowed_bits=[], controllers=[dict(
+                    key='d1edbe7a:11:18', registry='d1edbe7a', family=11, index=18, name='ms_overlord', catalog='shield-brothers',
+                    descriptor='8127781f', event_id='7ff3b55e', secondary_event_id='5245e1fe',
+                    media_event_path_verified=True, native_audio_transition='selection_via_music_authority',
+                    media_event_path_provenance=dict(path=str(branch_path.relative_to(root)), controller='d1edbe7a:11:18'))]))
+            binding['authored_allowed_bits'].append(choice['allowed_mask_bit'])
+bundle = dict(format_version=1, activity=dict(kind='shield-brothers', ordinary_director_node=291), references=list(references.values()),
+    coverage=dict(controllers=['d1edbe7a:11:18'], source='Block-verified complete13choice config, descriptor and bank/media tree; no legacyF5 playback producer'),
+    limits=['F11 media and arguments are retained separately and remain ungraded by the generic F5 evaluator.'])
+write('f11-qualified-bundle.json.gz', bundle)
+
+matches = {rid: read(report / (rid + '-shield-f11-matches.json.gz')) for rid in ['33TU-Fjgnsc','SdL_wsWfPik']}
+supported = {'33TU-Fjgnsc': {'37612146.wav': [0]}, 'SdL_wsWfPik': {
+    '16143252.wav': [0,1,2,3], '37612146.wav': [0,1,2,3,4], '10285180.wav': [0,1,2],
+    '194833105.wav': [0], '224811777.wav': [0], '283006140.wav': [0], '645473242.wav': [0,1,2]}}
+reviews = dict(format_version=1, decisions=[], recordings=[dict(id='33TU-Fjgnsc', platform='PS4 explicitly in creator metadata',
+    gameplay_interval_seconds=[95,975], excluded='Creator intro, orbit/loading and postResults Reef/Tower/inventory'),
+    dict(id='SdL_wsWfPik', platform='Xbox One explicitly in creator metadata', gameplay_interval_seconds=[80,1440],
+    excluded='Poststrike inventory/vendor/Tower footage')], events=[])
+for rid, rows in supported.items():
+    for reference, indices in rows.items():
+        for peak_index in indices:
+            reviews['decisions'].append(dict(recording_id=rid, reference=reference, peak_index=peak_index, status='supported',
+                reason='Reviewed distributed landmark support exceeds the retained shuffled-time null; source context lies within this strike. Repeated source/clip support and the other recording corroborate the passage. Asset passage identity only: reused tails, playlist selection, onset and gameplay causality remain separately qualified.'))
+events = [
+    ('33TU-Fjgnsc','tank-reveal',[265,280],'Barriers then Destroy Tank objective and named Goliath'),
+    ('SdL_wsWfPik','hold-admission',[130,145],'Dantalion/respawn restriction and room combat; short shared ending/entry phrase136–143'),
+    ('SdL_wsWfPik','tank-reveal',[190,205],'Ghost tank line195, Destroy Tank and Goliath visible200'),
+    ('33TU-Fjgnsc','owned-scan',[590,620],'Core resident clearance followed by Mauual arrival and Kill Brothers'),
+    ('SdL_wsWfPik','owned-scan',[550,565],'Ghost scan555, Mauual arrives560, Kill Brothers565'),
+    ('SdL_wsWfPik','first-attempt-second-brother',[660,750],'Tluurn round and reinforcements;10285180 support705–708 and738–843'),
+    ('SdL_wsWfPik','first-attempt-joint',[775,922],'Later arena fight and reinforcements;37612146 supports776–850 and863–922'),
+    ('SdL_wsWfPik','wipe-retry',[925,940],'Darkness-consumed checkpoint screen925, Narthex scanner940; this is a new attempt'),
+    ('SdL_wsWfPik','retry-second-brother',[1065,1080],'Next brother round; short194833105 phrase1070–1074 then10285180 support1086–1137'),
+    ('SdL_wsWfPik','retry-joint',[1198,1210],'Later arena round;283006140 stinger1204–1209, followed by repeated37612146'),
+    ('33TU-Fjgnsc','completion',[940,960],'Mission Complete945 and existing ending narration'),
+    ('SdL_wsWfPik','completion',[1400,1415],'Mission Complete1410 after the second attempt')]
+for rid, event, span, description in events:
+    reviews['events'].append(dict(id=f'{rid}:{event}', recording_id=rid, interval_seconds=span, description=description))
+write('f11-reviews.json', reviews)
+spec = importlib.util.spec_from_file_location('audio_evidence', root / 'tools/encounter_audio_evidence.py')
+module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
+ledger = module.build(bundle, matches, reviews, source_provenance=[dict(path=str(branch_path.relative_to(root)),sha256=digest(branch_path))])
+write('f11-audio-ledger.json.gz', ledger)
+base = root / 'progress_logs/2026-10-22-audio-rollout/strikes/shield-brothers'
+coverage = read(base / 'trusted-controller-coverage.json')
+coverage.append(dict(key='d1edbe7a:11:18', basis='Registered ordinary291 real selected-writer lifecycle/full walkthrough; no source recording clock assigned'))
+write('f11-controller-coverage.json', coverage)
+old = read(report / 'f11-removed-music-runtime.json')
+new = read(report / 'f11-runtime-gameplay.json')
+new['presentation_emissions'] += read(report / 'f11-runtime-writer.json')['presentation_emissions']
+new['runtime_kind'] = 'offline_registered_runtime_and_selected_writer'
+write('f11-runtime-combined.json.gz', new)
+for label, candidate in [('before', old), ('after',new)]:
+    write('f11-feedback-' + label + '.json.gz', module.evaluate(ledger, candidate, coverage))
+    write('prior-coverage-feedback-' + label + '.json.gz', module.evaluate(read(base / 'audio-ledger-final.json.gz'), candidate, coverage))
+summary = dict(format_version=1, corpus=dict(new_references=len(references), new_observations=len(ledger['audio_observations']),
+    reviewed_supported=sum(row['identity_status']=='supported' for row in ledger['audio_observations'])), feedback={})
+for name in ['f11-feedback-before','f11-feedback-after','prior-coverage-feedback-before','prior-coverage-feedback-after']:
+    score=read(report / (name+'.json.gz'));summary['feedback'][name]=dict(identity_counts=score['audio_identity_counts'], output_counts=score['controller_output_counts'], timing_status=score['timing_status'])
+write('f11-feedback-summary.json',summary)
+print(json.dumps(summary, indent=2))

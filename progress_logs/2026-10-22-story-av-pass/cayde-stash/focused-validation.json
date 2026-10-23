@@ -1,0 +1,18 @@
+{
+  "command": [
+    "go",
+    "test",
+    "./v2/internal/bap",
+    "./v2/internal/game",
+    "-run",
+    "Test(CaydeStash|TTKPresentation|TTKSpecial.*Restriction|StoryResume|StoryPublished|PrimaryMusic|StoppedMusic)",
+    "-count=1",
+    "-v"
+  ],
+  "exit_code": 0,
+  "top_level_passes": 45,
+  "passes_including_subcases": 142,
+  "log_sha256": "0aebe653f883ec8ab5642177ffdcfd2c3fa02941011a03cc70ec504ceaf55e15",
+  "driver_export_equals_prior_controlled_candidate": true,
+  "harness_sha256": "f19f703e7e826a15b55e22eab9b92a99fdf2c2463100b40cd6de9d5c5e999af3"
+}

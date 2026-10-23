@@ -1,0 +1,11 @@
+=== RUN   TestNexusRequiredActorObserverRecoveryPreservesSurvivors
+=== RUN   TestNexusRequiredActorObserverRecoveryPreservesSurvivors/retired=false
+    nexus_actor_recovery_test.go:72: Nexus required life retired=false beforeG1 afterG1
+=== RUN   TestNexusRequiredActorObserverRecoveryPreservesSurvivors/retired=true
+    nexus_actor_recovery_test.go:66: unproven required life unavailable or living survivor restarted {0x365f7aef740 0 0 true <nil> <nil> <nil>} {0x365f7aef740 0 0 true <nil> <nil> <nil>}
+--- FAIL: TestNexusRequiredActorObserverRecoveryPreservesSurvivors (1.27s)
+    --- PASS: TestNexusRequiredActorObserverRecoveryPreservesSurvivors/retired=false (1.20s)
+    --- FAIL: TestNexusRequiredActorObserverRecoveryPreservesSurvivors/retired=true (0.07s)
+FAIL
+FAIL	github.com/kallsyms/ad-astra/v2/internal/bap	1.473s
+FAIL

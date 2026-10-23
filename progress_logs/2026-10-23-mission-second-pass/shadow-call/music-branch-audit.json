@@ -1,0 +1,157 @@
+{
+  "format_version": 1,
+  "frozen_branch_map_sha256": "e780b94bb7bbf7e0e0ba285e7cf414a1f46ffce00881d1821c578c84b63b5ea1",
+  "frozen_audio_ledger_sha256": "51cb036a076ea6f7b0135123ee44ae7ebda46adf22f3ec65d3cc5acc5b08fb2e",
+  "observation": {
+    "id": "audio:l-tl-z7CO3A:11999682.wav:0",
+    "kind": "audio_asset_observation",
+    "recording_id": "l-tl-z7CO3A",
+    "reference": "11999682.wav",
+    "reference_sha256": "8f3eaa551b62b680ad3bc4a60da6e02aaad3e436ca1c65242f8d0998ff4ae739",
+    "reference_duration_seconds": 598.0,
+    "reference_landmarks": 37427,
+    "identity_status": "supported",
+    "review": {
+      "recording_id": "l-tl-z7CO3A",
+      "reference": "11999682.wav",
+      "peak_index": 0,
+      "status": "supported",
+      "reason": "28 coherent landmarks across7 half-second bins at776.0\u2013781.7s versus shuffled-null7; visible qualified Wizard ending immediately precedes this. Source victory branch reaches the end-of-file clip580\u2013598s. Identifies a music source in context, not an F11 activation time or exact server callback."
+    },
+    "source_binding_reference": "11999682.wav",
+    "source_binding_status": "verified_reference_waveform",
+    "controller_candidates": [
+      {
+        "key": "683d842a:11:0",
+        "registry": "683d842a",
+        "index": 0,
+        "name": "music",
+        "catalog": "shadow-call",
+        "descriptor": "80cc1f4a",
+        "event_id": "1ab60c01",
+        "secondary_event_id": "59d4a1bb",
+        "media_event_role_unresolved": true
+      }
+    ],
+    "shuffled_time_null": [
+      {
+        "frame_offset": 1962,
+        "offset_seconds": 45.55755102040816,
+        "distinct_reference_landmarks": 7,
+        "reference_support_seconds": [
+          67.662947845805,
+          576.2031746031746
+        ],
+        "query_support_seconds": [
+          113.22049886621315,
+          621.7607256235827
+        ],
+        "supported_half_second_bins": 7
+      }
+    ],
+    "audible_onset_seconds": null,
+    "server_activation_seconds": null,
+    "nearby_event_ids": [
+      "video-secondary-terminal"
+    ],
+    "alignment": {
+      "extrapolated_reference_zero_seconds": 196.02285714285713,
+      "query_support_seconds": [
+        776.0341043083899,
+        781.6997732426304
+      ],
+      "reference_support_seconds": [
+        580.0112471655328,
+        585.6769160997733
+      ],
+      "offset_tolerance_seconds": 0.023219954648526078,
+      "matcher_peak": {
+        "frame_offset": 8442,
+        "offset_seconds": 196.02285714285713,
+        "distinct_reference_landmarks": 28,
+        "reference_support_seconds": [
+          580.0112471655328,
+          585.6769160997733
+        ],
+        "query_support_seconds": [
+          776.0341043083899,
+          781.6997732426304
+        ],
+        "supported_half_second_bins": 7
+      }
+    }
+  },
+  "trim_discriminator": [
+    {
+      "mask": 1,
+      "source11999682_intervals_seconds": [],
+      "contains_supported_580_to_585_7": false
+    },
+    {
+      "mask": 2,
+      "source11999682_intervals_seconds": [
+        [
+          272.0,
+          320.0
+        ],
+        [
+          383.875,
+          416.0
+        ],
+        [
+          447.923394212508,
+          516.0
+        ],
+        [
+          255.749999999999,
+          272.0
+        ],
+        [
+          272.0,
+          320.0
+        ],
+        [
+          447.975680702383,
+          516.0
+        ],
+        [
+          255.749999999999,
+          272.0
+        ],
+        [
+          272.0,
+          516.0
+        ],
+        [
+          255.749999999999,
+          272.0
+        ],
+        [
+          272.0,
+          288.0
+        ],
+        [
+          256.0,
+          272.0
+        ]
+      ],
+      "contains_supported_580_to_585_7": false
+    },
+    {
+      "mask": 4,
+      "source11999682_intervals_seconds": [
+        [
+          579.989982320101,
+          598.0
+        ]
+      ],
+      "contains_supported_580_to_585_7": true
+    }
+  ],
+  "finding": "Only existing victorymask4 reaches the exact supported source seconds. This corroborates the previous ending interpretation; reference filename alone would not distinguishmask2 frommask4.",
+  "limits": [
+    "No new audio fingerprint run or onset estimate.",
+    "F11 remains ungraded by generic F5 evaluator.",
+    "Floor00 versus initial/later middle activation and nativeState556e3739 remain unresolved."
+  ]
+}

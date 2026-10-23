@@ -19,13 +19,17 @@ type authoredStrikeActorCohort struct {
 	// same-tuple source binding must have an explicit published disabled actor
 	// state with a positive generation before this group can collect terminals.
 	RequireDisabledPeers bool
+	// Preserve a classified pending wipe's proof and request an explicit
+	// whole-cohort refight if owned feedback proves a member became unavailable.
+	RecoverCancelledCheckpoint bool
 }
 
 type resolvedStrikeActorCohort struct {
-	ID, Catalog   string
-	Actors        []resolvedStrikeBinding
-	TerminalClass authoredStrikeActorCohortTerminalClass
-	DisabledPeers []resolvedStrikeBinding
+	ID, Catalog                string
+	Actors                     []resolvedStrikeBinding
+	TerminalClass              authoredStrikeActorCohortTerminalClass
+	DisabledPeers              []resolvedStrikeBinding
+	RecoverCancelledCheckpoint bool
 }
 
 type authoredStrikeActorCohortTerminalClass uint8
@@ -57,6 +61,7 @@ type authoredStrikeActorCohortScope struct {
 	generation               uint32
 	admitted, eligible       bool
 	ready                    bool // Transient transport readiness, not a new actor lifetime.
+	pendingCheckpoint        bool
 }
 
 func resolveAuthoredStrikeActorCohorts(spec authoredStrikeSpec, scenes map[int32]resolvedStrikeScene) error {
@@ -81,7 +86,8 @@ func resolveAuthoredStrikeActorCohorts(spec authoredStrikeSpec, scenes map[int32
 			if err != nil || source.Public == nil || *source.Public {
 				return fmt.Errorf("actor cohort requires a declared private source scene: %s", declaration.ID)
 			}
-			cohort := resolvedStrikeActorCohort{ID: declaration.ID, Catalog: spec.Catalog, TerminalClass: declaration.TerminalClass}
+			cohort := resolvedStrikeActorCohort{ID: declaration.ID, Catalog: spec.Catalog, TerminalClass: declaration.TerminalClass,
+				RecoverCancelledCheckpoint: declaration.RecoverCancelledCheckpoint}
 			for _, id := range declaration.Actors {
 				var actor resolvedStrikeBinding
 				matches := 0
@@ -184,9 +190,11 @@ func (a *activityInstance) authoredStrikeActorCohortAdmission(session *Session, 
 	observation, observationOK := authoredStrikeCohortUint(state["observationEpoch"], false)
 	scope.epoch, scope.observation = epoch, observation
 	lifetime, playing := core.MissionAuthority[core.lifetimeSensorKey()].(ActivityLifetimeState)
+	scope.pendingCheckpoint = authoredStrikePendingCohortCheckpoint(state, scene)
+	scope.ready = terminalReady && !scope.pendingCheckpoint
 	scope.eligible = scope.admitted && !a.retired && playing &&
 		lifetime.Phase == ActivityLifetimePlaying && epochOK && observationOK && state["scene"] == scene.ID &&
-		state["interrupted"] != true && state["completed"] != true && runtimeOwned
+		(state["interrupted"] != true || scope.pendingCheckpoint) && state["completed"] != true && runtimeOwned
 	return scope
 }
 
@@ -199,6 +207,9 @@ func authoredStrikeCohortUint(value any, positive bool) (uint32, bool) {
 }
 
 func (scope authoredStrikeActorCohortScope) forCohort(cohort resolvedStrikeActorCohort, authority map[StorySensorKey]missionSensorState) authoredStrikeActorCohortScope {
+	if scope.pendingCheckpoint && !cohort.RecoverCancelledCheckpoint {
+		scope.eligible = false
+	}
 	if scope.catalog != cohort.Catalog {
 		scope.admitted, scope.eligible = false, false
 	}
@@ -269,6 +280,7 @@ func (a *activityInstance) actorCohortState(cohort resolvedStrikeActorCohort, sc
 	}
 	previous := collected.scope
 	previous.ready = scope.ready
+	previous.pendingCheckpoint = scope.pendingCheckpoint
 	if previous != scope || !scope.eligible {
 		*collected = authoredStrikeActorCohortState{scope: scope}
 	}
@@ -360,6 +372,11 @@ func (a *activityInstance) authoredStrikeActorCohortTerminal(ctx context.Context
 	}}); err != nil {
 		return true, err
 	}
+	if current.pendingCheckpoint && current.eligible && cohort.RecoverCancelledCheckpoint && !collected.emitted {
+		if err := a.recordActorCohortCheckpointRecovery(ctx, cohort, current); err != nil {
+			return true, err
+		}
+	}
 	if eligible {
 		collected.baselines = baselines
 		if collected.retired == nil {
@@ -403,6 +420,16 @@ func (a *activityInstance) authoredStrikeActorCohortSense(ctx context.Context, s
 		}
 		current := scope.forCohort(cohort, authority)
 		collected := a.actorCohortState(cohort, current)
+		if current.pendingCheckpoint && current.eligible && cohort.RecoverCancelledCheckpoint && !collected.emitted {
+			body, explicit := data["bodyVitality"].(uint64)
+			knownRetired := collected.retired[binding.ID] > collected.baselines[binding.ID] && collected.baselines[binding.ID] > 0
+			if explicit && body == 0 && data["retired"] == true && record.Sequence > 0 && !knownRetired {
+				if err := a.recordActorCohortCheckpointRecovery(ctx, cohort, current); err != nil {
+					return err
+				}
+			}
+			continue
+		}
 		if !current.eligible || len(collected.serials) == 0 || collected.emitted {
 			continue
 		}

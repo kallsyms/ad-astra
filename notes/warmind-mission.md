@@ -165,6 +165,18 @@ active and then clear. Retail wave2 overlaps the last wave1 squad; the exact
 activation condition remains unresolved. Completion requires the native array
 destruction report after the three waves, not a kill count or elapsed timer.
 
+The [October22 offline source/audio review](../progress_logs/2026-10-22-story-av-pass/warmind/README.md)
+arms music controller82945a01:5:23 with the silent allowed choice1 at earned
+upper guard-room entry; terminal choice1→3 retains that activation age. The
+entry volume lies inside the source music volume and precedes the terminal,
+but this is an earlier reconstructed anchor rather than the recovered retail
+activation time. Native choice1 is empty, so no audible gain is claimed. The
+bounded overlap investigation also found AI subordinate state59589 before
+wave2 demand59594; native copy/export code associates it with authored
+firing-area state, while its enum and the original wave callback remain
+unresolved. The sequential all-clear wave policy remains an explicit fidelity
+gap, without an invented timer or numeric-state trigger.
+
 Native combat XP is mission-scoped: all63 captured kills total1685XP. Its
 Fallen mapping differs from the earlier Guardian encounter. Mission completion
 awards3700XP separately; a500XP quest award requires an owned 98b7 item with both

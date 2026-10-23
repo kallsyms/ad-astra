@@ -1,5 +1,15 @@
 (function(ctx) {
+    function refreshMusic() { ctx.emit("encounter.activate", {id:"music-state"}); }
     function present(id) { MissionCommon.presentation(ctx, id); }
+    function recoverUnavailableFinalActor() {
+        if (ctx.state.completed || ctx.state.scene !== "jovian" || ctx.state.phase !== "omnigul") return;
+        var proof = AuthoredStrikeCommon.unavailableActorRecovery(ctx.state, "omnigul_final", ctx.state.finalRecovery,
+            ctx.state.finalRetiredProof);
+        if (!proof) return;
+        // A newer published life can retire while active gameplay is held.
+        ctx.state.finalRecovery = {generation:proof.generation, epoch:proof.epoch, issued:true};
+        ctx.emit("encounter.activate", {id:"recover-final"});
+    }
     // Original Dark Below route: entering the first defense starts it. The
     // authored but unused Terrestrial Ghost is not an extra interaction gate.
     // Counts and subwave boundaries are reconstruction policy. Native AI and
@@ -69,6 +79,7 @@
             present("arrival");
             delete ctx.state.presentationArrivalPending;
         }
+        refreshMusic();
     });
     ctx.on("strike.squad", function(event) {
         var stage = defense[ctx.state.stage];
@@ -82,6 +93,9 @@
             ctx.emit("objective.complete", {id:"terrestrial"});
             objective("outdoor", "fallen");
             beginDefense("outdoor_initial");
+            // Source md_010_60 is dome_c-gated; dense recordings place it at
+            // outdoor Eliminate Fallen. The earned boundary is best effort.
+            present("fallen-warning");
         } else {
             ctx.state.stage = null;
             ctx.state.terrestrialComplete = true;
@@ -97,6 +111,10 @@
     });
     ctx.on("strike.trigger", function(event) {
         if (!AuthoredStrikeCommon.accept(ctx.state, event) || ctx.state.phase !== "pursuit") return;
+        // The source recordings place this instruction at the first Omnigul
+        // appearance. Use its authored entry volume after the Ghost door;
+        // the final chamber remains a separate combat admission boundary.
+        if (ctx.state.scene === "jovian" && event.name === "omnigul_reveal") present("boss");
         if (event.name === "hillside" && !ctx.state.hillsideStarted) {
             ctx.state.hillsideStarted = true;
             ctx.emit("encounter.activate", {id:"pursuit_hillside"});
@@ -115,9 +133,10 @@
         // chamber's own trigger, after the Ghost door, starts the final actor.
         if (event.name === "final_chamber") {
             ctx.emit("objective.complete", {id:"pursuit"});
-            present("boss");
             objective("omnigul", "omnigul");
             ctx.state.bossReinforcements = 0;
+            delete ctx.state.finalRecovery;
+            delete ctx.state.finalRetiredProof;
             ctx.emit("encounter.activate", {id:"omnigul"});
         }
     });
@@ -139,28 +158,59 @@
         AuthoredStrikeCommon.observeKill(ctx.state, event);
         finishBoss();
     });
-    ctx.on("strike.observation.restarted", function() { AuthoredStrikeCommon.restartObservations(ctx.state); });
+    ctx.on("strike.observation.restarted", function() {
+        recoverUnavailableFinalActor();
+        delete ctx.state.finalRetiredProof;
+        AuthoredStrikeCommon.restartObservations(ctx.state);
+        refreshMusic();
+    });
+    ctx.on("strike.will-final.recovery.acknowledged", function(event) {
+        if (!AuthoredStrikeCommon.accept(ctx.state, event)) return;
+        var pending = ctx.state.finalRecovery;
+        var actor = ctx.state.actors.omnigul_final;
+        if (pending && pending.epoch === ctx.state.sceneEpoch && actor &&
+            Number.isInteger(event.generation) && event.generation > 0 && event.generation !== pending.generation &&
+            actor.generation === event.generation && actor.authorityGeneration === event.generation && actor.sequence === event.sequence)
+            delete ctx.state.finalRecovery;
+    });
+    ctx.on("strike.will-final.retirement-qualified", function(event) {
+        if (!AuthoredStrikeCommon.accept(ctx.state, event) || ctx.state.phase !== "omnigul") return;
+        var actor = ctx.state.actors.omnigul_final;
+        if (actor && actor.generation === event.generation && actor.authorityGeneration === event.generation &&
+            actor.sequence === event.sequence && actor.retired === true && actor.bodyVitality === 0)
+            ctx.state.finalRetiredProof = {generation:event.generation, sequence:event.sequence,
+                epoch:ctx.state.sceneEpoch, observationEpoch:ctx.state.observationEpoch};
+    });
     ctx.on("combat.report", function(event) {
+        var wasInterrupted = ctx.state.interrupted;
         if (MissionCommon.accountCombat(ctx.state, event, MissionCommon.strikeCombat))
             MissionCommon.emitCombat(ctx, event, MissionCommon.strikeCombat);
         if (MissionCommon.isCheckpointWipe(event) && !ctx.state.completed) MissionCommon.interruptCheckpoint(ctx.state, event);
+        if (!wasInterrupted && ctx.state.interrupted) refreshMusic();
     });
     ctx.on("player.respawned", function(event) {
         if (event.checkpointCancelled === true) {
             if (event.scene === MissionCommon.checkpointScene(ctx.state) && event.epoch === ctx.state.sceneEpoch) {
                 MissionCommon.finishCheckpointCancellation(ctx.state, event);
                 ctx.state.interrupted = false;
+                refreshMusic();
             }
             return;
         }
         if (event.scene === MissionCommon.checkpointScene(ctx.state) && event.epoch === ctx.state.sceneEpoch) {
             MissionCommon.finishCheckpointCancellation(ctx.state, event);
             ctx.state.interrupted = false;
+            refreshMusic();
         }
     });
     ctx.on("strike.checkpoint.retry", function(event) {
         if (ctx.state.completed || event.scene !== MissionCommon.checkpointScene(ctx.state) || event.epoch !== ctx.state.sceneEpoch + 1) return;
         if (!MissionCommon.beginCheckpointRetry(ctx.state, event)) return;
+        // Retry has committed its native reload. Retire the old occurrence
+        // before a reconstructed same-cue encounter can start a new one.
+        ctx.emit("encounter.activate", {id:"music-stop"});
+        delete ctx.state.finalRecovery;
+        delete ctx.state.finalRetiredProof;
         AuthoredStrikeCommon.retry(ctx.state);
         ctx.state.sceneEpoch = event.epoch;
         if (event.scene === "terrestrial") {

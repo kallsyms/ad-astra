@@ -1,0 +1,43 @@
+import gzip,hashlib,json,os,subprocess,tarfile,sys
+from pathlib import Path
+r=Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/lost-to-light');scratch=Path('/tmp/d1-story-av-20261022/lost-to-light');s=scratch/'source';sys.path.insert(0,str(scratch/'research-tools'));import encounter_audio_evidence as audio
+paths={p.relative_to(s) for parent in ['v2/internal/bap','v2/internal/game'] for p in (s/parent).glob('lost_to_light*.go')}|{Path('v2/internal/game/scripts/lost_to_light.js'),Path('v2/internal/bap/content/lost-to-light_mission_candidates.json'),Path('v2/internal/bap/testdata/lost-to-light-av-source.json'),Path('v2/internal/bap/content/music_controllers.json')}
+saved={p:(s/p).read_bytes() for p in paths}
+sha=lambda b:hashlib.sha256(b).hexdigest()
+env=dict(os.environ,GOMAXPROCS='4',GOCACHE='/home/nickgregory/.cache/go-build',GOTMPDIR=str(scratch/'go-tmp'))
+ledger=json.load(gzip.open(r/'reviewed-audio-ledger.json.gz','rt'));coverage=json.load(open(r/'coverage.json'))
+def restore():
+ for p,b in saved.items():(s/p).write_bytes(b)
+def run(name,pattern,expected=0):
+ name="v10-"+name
+ cmd=['go','test','./v2/internal/bap','-run',pattern,'-count=1','-v']
+ with (r/(name+'.log')).open('w') as f:x=subprocess.run(cmd,cwd=s,env=env,stdout=f,stderr=subprocess.STDOUT)
+ assert (x.returncode==0)==(expected==0),(name,x.returncode)
+ row=dict(command=cmd,exit_code=x.returncode,log_sha256=sha((r/(name+'.log')).read_bytes()))
+ if 'RuntimeDriver' in pattern:
+  value=json.loads(next(l.split('D1_LOST_AV_JSON=',1)[1] for l in (r/(name+'.log')).read_text().splitlines() if 'D1_LOST_AV_JSON=' in l));feedback=audio.evaluate(ledger,value,coverage)
+  for n,v in [(name+'.json.gz',value),(name+'-feedback.json.gz',feedback)]: (r/n).write_bytes(gzip.compress((json.dumps(v,indent=2)+'\n').encode(),mtime=0))
+  row['feedback']=feedback['controller_output_counts']
+ return row
+receipt=dict(driver_version=1,driver_sha256=sha(saved[Path('v2/internal/bap/lost_to_light_av_runtime_test.go')]),ledger_sha256=sha((r/'reviewed-audio-ledger.json.gz').read_bytes()),scorer_sha256=sha((scratch/'research-tools/encounter_audio_evidence.py').read_bytes()),runs={})
+try:
+ for p in ['v2/internal/bap/lost_to_light_av.go','v2/internal/bap/lost_to_light_av_test.go','v2/internal/game/lost_to_light_av_test.go']:(s/p).unlink()
+ with tarfile.open(scratch/'intake-overlay.tar.gz') as t:t.extractall(s,filter='data')
+ receipt['runs']['intake-repeat-v1']=run('intake-repeat-v1','^TestLostToLightAVRuntimeDriver$')
+ restore()
+ receipt['runs']['candidate-repeat-v1']=run('candidate-repeat-v1','^TestLostToLightAVRuntimeDriver$')
+ script=s/'v2/internal/game/scripts/lost_to_light.js';text=script.read_text()
+ for name in ['journal-arrival','crystal-mission','feeding-thrall','baxx-weakened','toland-journal','surface-warning']:
+  needle='common.presentation(ctx, "'+name+'");';assert text.count(needle)==1;text=text.replace(needle,'void 0;')
+ script.write_text(text)
+ receipt['runs']['new-voice-removal-v1']=run('new-voice-removal-v1','^TestLostToLightAVRuntimeDriver$')
+ receipt['runs']['optional-scan-removal-control']=run('optional-scan-removal-control','^TestLostToLightAVOptionalScanRejectsStaleAndRetainsOwnership$',1)
+ restore()
+ text=script.read_text();needle='state.populationReset = reset === true || state.populationScene !== state.scene || state.populationPhase !== state.phase;';assert text.count(needle)==1;script.write_text(text.replace(needle,needle[:-1]+' || state.populationObserver !== state.observationEpoch;'))
+ receipt['runs']['observer-restart-control']=run('observer-restart-control','^TestLostToLightAVActualReplacementColdAndCommittedRetry$',1)
+ restore()
+ p=s/'v2/internal/bap/lost_to_light_av.go';text=p.read_text();assert text.count('"arena": 4')==1;p.write_text(text.replace('"arena": 4','"arena": 8'))
+ receipt['runs']['wrong-music-choice-control']=run('wrong-music-choice-control','^TestLostToLightAVMusicUsesOnlyIndependentlyVerifiedVolumeChoices$',1)
+finally:
+ restore();receipt['restored_source_exact']=all((s/p).read_bytes()==b for p,b in saved.items());(r/'before-after-control-v10-receipt.json').write_text(json.dumps(receipt,indent=2)+'\n')
+print(json.dumps(receipt),flush=True)

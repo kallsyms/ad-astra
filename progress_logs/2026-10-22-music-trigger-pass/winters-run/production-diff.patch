@@ -1,0 +1,168 @@
+--- before/v2/internal/game/scripts/winters_run.js
++++ after/v2/internal/game/scripts/winters_run.js
+@@ -12,8 +12,13 @@
+     function objective(phase, id) {
+         ctx.state.phase = phase;
+         ctx.emit("objective.activate", {id:id});
++        music();
+     }
+     function encounter(id) { ctx.emit("encounter.activate", {id:id}); }
++    // Music is current earned state, not once-only narrative delivery. The
++    // projector selects source-backed allowed sets; native banks own their
++    // introductions, transitions and stop tails.
++    function music() { encounter("music"); }
+     function allClear(names) {
+         return names.every(function(name) { return ctx.state.squads[name] && ctx.state.squads[name].cleared; });
+     }
+@@ -43,6 +48,7 @@
+         if (ctx.state.phase !== "aksor" || !common.actorDead(ctx.state, "aksor")) return;
+         ctx.state.completed = true;
+         ctx.state.phase = "mission_complete";
++        music();
+         encounter("finished");
+         present("complete");
+         ctx.emit("activity.complete", {id:"winters-run"});
+@@ -53,6 +59,11 @@
+         ctx.state.ready = true;
+         ctx.state.dockComplete = false;
+         ctx.state.presentationArrivalPending = true;
++        // Both recordings begin in playable Headlands with the finite intro
++        // already underway. First fresh scene admission is an inferred startup
++        // anchor; its native asset owns the duration. Older ready snapshots do
++        // not acquire a new intro or replay it on reconnection.
++        ctx.state.musicIntroPending = true;
+         objective("approach", "approach");
+     });
+     ctx.on("strike.scene.ready", function(event) {
+@@ -79,6 +90,13 @@
+                 delete ctx.state.presentationCommsPending;
+             }
+         } else if (event.id === "arena" && ctx.state.dockComplete) startArena();
++        // Even backtracking without a new objective must retire the music of
++        // the departed room. Retained authority keeps an unchanged cue's age.
++        music();
++        if (ctx.state.musicIntroPending) {
++            encounter("music_intro");
++            delete ctx.state.musicIntroPending;
++        }
+         if (ctx.state.presentationArrivalPending) {
+             present("arrival");
+             delete ctx.state.presentationArrivalPending;
+@@ -152,7 +170,10 @@
+         finish();
+     });
+     ctx.on("strike.observation.restarted", function() {
+-        if (ctx.state.ready) common.restartObservations(ctx.state);
++        if (ctx.state.ready) {
++            common.restartObservations(ctx.state);
++            music();
++        }
+     });
+     ctx.on("strike.checkpoint.retry", function(event) {
+         if (!ctx.state.ready || ctx.state.completed || !ctx.state.interrupted ||
+@@ -179,7 +200,10 @@
+         if (MissionCommon.isCheckpointWipe(event) &&
+             (MissionCommon.checkpointScene(ctx.state, event) === "dock" || MissionCommon.checkpointScene(ctx.state, event) === "arena" || event.checkpointWipe === true &&
+                 (MissionCommon.checkpointScene(ctx.state, event) === "winters_lair" && ctx.state.phase === "approach" ||
+-                    MissionCommon.checkpointScene(ctx.state, event) === "ash_coves" && ctx.state.dockComplete && ctx.state.phase === "travel"))) MissionCommon.interruptCheckpoint(ctx.state, event);
++                    MissionCommon.checkpointScene(ctx.state, event) === "ash_coves" && ctx.state.dockComplete && ctx.state.phase === "travel"))) {
++            MissionCommon.interruptCheckpoint(ctx.state, event);
++            music();
++        }
+         if (MissionCommon.accountCombat(ctx.state, event, MissionCommon.strikeCombat))
+             MissionCommon.emitCombat(ctx, event, MissionCommon.strikeCombat);
+     });
+@@ -188,6 +212,7 @@
+             if (event.scene === MissionCommon.checkpointScene(ctx.state) && event.epoch === ctx.state.sceneEpoch) {
+                 MissionCommon.finishCheckpointCancellation(ctx.state, event);
+                 ctx.state.interrupted = false;
++                music();
+             }
+             return;
+         }
+@@ -195,6 +220,7 @@
+             MissionCommon.finishCheckpointCancellation(ctx.state, event);
+             ctx.state.interrupted = false;
+             common.restartObservations(ctx.state);
++            music();
+         }
+     });
+     ctx.on("mission.countdown.elapsed", function() {
+--- before/v2/internal/game/winters_run_definition.go
++++ after/v2/internal/game/winters_run_definition.go
+@@ -10,7 +10,7 @@
+ func WintersRunDefinition() Definition {
+ 	return AuthoredStrikeDefinition(Definition{Activity: "winters-run", Source: AuthoredStrikeScript(wintersRunSource), Commands: []CommandCapability{
+ 		{Type: "objective.activate", Names: []string{"approach", "dock_clear", "terminal", "defense", "travel", "arena_clear", "summon", "aksor"}},
+-		{Type: "encounter.activate", Names: []string{"presentation/arrival", "presentation/breach", "presentation/locked", "presentation/open", "presentation/comms", "presentation/cell", "presentation/summon", "presentation/complete", "dock_clear", "terminal", "wave_1", "wave_2", "wave_3", "dock_open", "winters_lair", "ash_coves", "arena_clear", "arena_reinforcements", "aksor", "boss_adds_1", "boss_adds_2", "finished"}},
++		{Type: "encounter.activate", Names: []string{"presentation/arrival", "presentation/breach", "presentation/locked", "presentation/open", "presentation/comms", "presentation/cell", "presentation/summon", "presentation/complete", "music", "music_intro", "dock_clear", "terminal", "wave_1", "wave_2", "wave_3", "dock_open", "winters_lair", "ash_coves", "arena_clear", "arena_reinforcements", "aksor", "boss_adds_1", "boss_adds_2", "finished"}},
+ 		{Type: "activity.stats", Names: []string{"current"}},
+ 		{Type: "activity.complete", Names: []string{"winters-run"}},
+ 		{Type: "activity.results", Names: []string{"winters-run"}},
+--- before/v2/internal/bap/winters_run.go
++++ after/v2/internal/bap/winters_run.go
+@@ -15,6 +15,7 @@
+ 	wintersLair       uint32 = 0x53061783
+ 	wintersAsh        uint32 = 0x27ae5a6d
+ 	wintersArena      uint32 = 0xb51c3dae
++	wintersMusic      uint32 = 0x989f44bc
+ 	wintersGhostToken uint32 = 0xaee9ac74
+ 	// Native C12 takes initializer80801333+10 through actor runtime+38.
+ 	wintersAksorCombatant uint32 = 0xaaa2c1f3
+@@ -122,6 +123,11 @@
+ 	if err != nil {
+ 		return nil, nil, err
+ 	}
++	music, err := stoppedSequenceInitialCommands(scene, wintersMusic, "venus_portal2_intro_music", "venus_portal2_music_cue1", "venus_portal2_music_cue2")
++	if err != nil {
++		return nil, nil, err
++	}
++	commands = append(commands, music...)
+ 	if scene.MapBubble == 6 {
+ 		commands = append(commands, wintersRunDeviceInitial(wintersMission, "phase_dock_defend.o_fallen_door"), wintersRunTerminal(false),
+ 			primarySensorCommand(wintersDock, "pf_door_terminal._object_filter", 33, interactionTokenFilter(wintersGhostToken)))
+@@ -164,10 +170,44 @@
+ 	case "objective.activate":
+ 		return wintersRunObjectiveState(command.Objective, state)
+ 	case "encounter.activate":
++		if command.Objective == "music_intro" {
++			return []storySensorCommand{primarySequenceCommand(wintersMusic, "venus_portal2_intro_music", 0)}, nil
++		}
++		if command.Objective == "music" {
++			return wintersRunMusicCommands(state), nil
++		}
+ 		return wintersRunPopulation(command.Objective, state)
+ 	default:
+ 		return nil, fmt.Errorf("unsupported Winter's Run projection %s/%s", command.Type, command.Objective)
+ 	}
++}
++
++func wintersRunMusicCommands(snapshot map[string]any) []storySensorCommand {
++	const dock = "venus_portal2_music_cue1"
++	const arena = "venus_portal2_music_cue2"
++	stopIntro := stopSequenceCommand(wintersMusic, "venus_portal2_intro_music")
++	stopDock := stopSequenceCommand(wintersMusic, dock)
++	stopArena := stopSequenceCommand(wintersMusic, arena)
++	if snapshot["interrupted"] == true || snapshot["completed"] == true {
++		return []storySensorCommand{stopIntro, stopDock, stopArena}
++	}
++	if scene, _ := snapshot["scene"].(string); scene == "" {
++		return nil // An absent observation does not establish departure.
++	}
++	// Cue1 bits 2/8 reach the same authored playlist. Cue2 bits 2/4 have
++	// equivalent ordered clips and loops. Keep both source-backed choices
++	// available to native eligibility; these sets are not numeric phases.
++	if snapshot["scene"] == "dock" && snapshot["phase"] == "defense" {
++		return []storySensorCommand{stopIntro, stopArena, primarySequenceCommand(wintersMusic, dock, 0, 2|8)}
++	}
++	if snapshot["scene"] == "arena" && (snapshot["phase"] == "summon" || snapshot["phase"] == "aksor") {
++		return []storySensorCommand{stopIntro, stopDock, primarySequenceCommand(wintersMusic, arena, 0, 2|4)}
++	}
++	// Marker255 posts each descriptor's secondary event: authored ending
++	// switch, native 20-second stop and State reset. Do not emulate that tail
++	// with a server delay or replace it with a guessed ending mask. Stop the
++	// old controller before starting another because they share music State.
++	return []storySensorCommand{stopDock, stopArena}
+ }
+ 
+ func wintersRunObjective(id string) ([]storySensorCommand, error) {

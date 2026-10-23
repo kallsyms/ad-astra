@@ -1,0 +1,199 @@
+{
+  "format_version": 1,
+  "activity": 177,
+  "variant": "ordinary dd37b120/648999f4",
+  "hypotheses": [
+    {
+      "id": "Q1-ritual-defense-boundary",
+      "claim": "Do independent recordings or source conditions contradict starting strength music only after all three distinct Witches have earned their deaths?",
+      "status": "unresolved",
+      "evidence_ids": [
+        "prior-story:timeline-and-hypotheses.json",
+        "prior-story:strength-music-verified.json.gz"
+      ],
+      "controller_candidates": [
+        "f385d0ca:F5:1 seq_strength_music",
+        "d53aaa20:F2 fixed Witches"
+      ],
+      "alternatives": [
+        "An earlier audible stem may be ambient or film-owned",
+        "Source choice eligibility does not itself establish an activation callback"
+      ],
+      "discriminator": "Dense ritual-to-defense context in both full recordings, original match intervals and complete source predicates; distinguish a visible body from vitality and landmark time from activation.",
+      "candidate_change": null,
+      "answer": "No new contradiction. Both recordings change to Destroy the Hive after the third Witch; the supported defense music landmarks in B follow that boundary. They do not recover exact activation or distinguish source choices 2/4/8/16."
+    },
+    {
+      "id": "Q2-shard-support-gates",
+      "claim": "Does the Shard objective become eligible while a provably living member of the final required support cohorts survives, contradicting current all-current-quota gating?",
+      "status": "unresolved",
+      "evidence_ids": [
+        "prior-story:population-and-music-proposal.json",
+        "prior-story:recordings.json"
+      ],
+      "controller_candidates": [
+        "d53aaa20:F1 final support cohorts",
+        "916e81ae:F32:23 Shard objective"
+      ],
+      "alternatives": [
+        "Visible figures may be death animations or optional approach survivors",
+        "Guides may summarize the boss while omitting required current support quota"
+      ],
+      "discriminator": "Dense final-boss death to Shard HUD in two independent recordings, source categories and ordinary versus Heroic scope; require positive member identity/living evidence before changing quota policy.",
+      "candidate_change": null,
+      "answer": "A clears visible lesser Hive before the final boss; B changes to Investigate the Shard after Telthor dies. No final required-support identity with positive living proof survives the HUD transition in the samples. Later red radar alone cannot distinguish optional approach survivors. Preserve current quota gate."
+    },
+    {
+      "id": "Q3-second-scan-voice",
+      "claim": "Does the weak VO11 observation identify an omitted independent second-scan line with a distinct qualified native producer, rather than an alternative or overlap with retained VO12?",
+      "status": "supported",
+      "evidence_ids": [
+        "prior-story:audio-ledger.json.gz",
+        "prior-story:voice-primary-event-paths.json.gz"
+      ],
+      "controller_candidates": [
+        "f385d0ca:F5:11",
+        "f385d0ca:F5:12"
+      ],
+      "alternatives": [
+        "Short match may be shared media or collision",
+        "An independent activation could overlap current speech without a recovered boundary"
+      ],
+      "discriminator": "Dense scan context/subtitles, transcript, complete source action paths and predecessor conditions; no FIFO or fitted delay.",
+      "candidate_change": null,
+      "answer": "B subtitles independently corroborate the distinct VO11 line near 646–648s, and the source binds its own media. VO11 and retained VO12 both use mode1 and the same Hellmouth F55:35 prerequisite; neither supplies an intermediate activation callback or predecessor queue. Keep the concrete omitted-line gap; do not coarm or fit a delay. The existing second-scan event already starts VO12, so adding VO11 there would coarm two finite zero-delay actions; this concrete competing producer prevents a safe same-event best-effort addition."
+    },
+    {
+      "id": "Q4-empty-startup-six",
+      "claim": "Does original captured empty F5:6 have a source-qualified causal producer that can be restored through an existing earned startup boundary without inventing its +10-tick callback?",
+      "status": "unresolved",
+      "evidence_ids": [
+        "prior-story:original-presentation-brackets.json.gz"
+      ],
+      "controller_candidates": [
+        "f385d0ca:F5:6"
+      ],
+      "alternatives": [
+        "Empty helper authority may be native contextual state",
+        "Captured ordering alone does not recover its causal callback"
+      ],
+      "discriminator": "Original hardware input/output bracket and installed controller/actions/prerequisites versus actual startup owner; preserve original identity/version and existing Playing+25 policy.",
+      "candidate_change": null,
+      "answer": "Captured empty F5:6 is real, mode0/duration0.25, with no prerequisite and null audio. No source-qualified callback explains its separate +10-tick authority. Preserve the immutable capture and existing Playing+25 landing policy; no new scheduled helper."
+    },
+    {
+      "id": "Q5-earned-Witch-counter",
+      "claim": "Do the Witch objective counter fields and each distinct earned death reach the actual writer as the 0/3, 1/3 and 2/3 seen in both recordings?",
+      "status": "supported",
+      "discovered_during": "New bounded frame review before implementation",
+      "evidence_ids": [
+        "new:A-witch-defense:548-556",
+        "new:B-witch-defense:1094-1106",
+        "source:916e81ae:F32:17"
+      ],
+      "controller_candidates": [
+        "916e81ae:F32:17 phase_4_strength.pf_gen_obj_jammer._player_objective"
+      ],
+      "alternatives": [
+        "Objective caption could be driven by a native progress source instead of numeric fields",
+        "Final HUD retires before a visible 3/3 frame, so retained final consistency must be distinguished from visible parity"
+      ],
+      "discriminator": "Independent caption/counter footage and source registration, actual registered native Witch terminal/getter ingress and successful F32 writer; duplicate, foreign/future actor, restore and retired-objective controls.",
+      "candidate_change": "Existing F32 Completed/Required values plus phase-preserving progress effects; no combat gate, phase, population or audio changes.",
+      "answer": "Both recordings show Witch counter progress 1/3 and 2/3; baseline actual writer remains 0/0. The correction initializes 0/3, emits a sparse update for each new distinct earned death, and retains 3/3 through objective retirement. Native counterfactual ingress rejects future, foreign-member, foreign-generation and duplicate credit; Resume preserves 2/3."
+    }
+  ],
+  "runs": [
+    {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestChamberNightSecondPass|^TestChamberNightAVRuntimeLedger$",
+        "-count=1",
+        "-v"
+      ],
+      "runtime_kind": "registered_script_projector_selected_writer",
+      "feedback_path": "baseline.log.gz",
+      "result": "Expected FAIL: both cases publish 0/0; frozen audio runtime PASS."
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestChamberNightSecondPass|^TestChamberNightAVRuntimeLedger$",
+        "-count=1",
+        "-v"
+      ],
+      "runtime_kind": "registered_script_projector_selected_writer",
+      "feedback_path": "candidate.log.gz",
+      "result": "PASS: four cases including active/retired native Witch progress."
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestChamberNightSecondPass",
+        "-count=1",
+        "-v"
+      ],
+      "runtime_kind": "registered_script_projector_selected_writer",
+      "feedback_path": "control-omit-progress.log.gz",
+      "result": "Expected FAIL: both cases remain at zero after first earned death."
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestChamberNightSecondPass",
+        "-count=1",
+        "-v"
+      ],
+      "runtime_kind": "registered_script_projector_selected_writer",
+      "feedback_path": "control-reactivate.log.gz",
+      "result": "Expected FAIL: retired case reactivates; active case PASS."
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "./v2/internal/game",
+        "./v2/internal/db",
+        "./v2/internal/investment",
+        "-run",
+        "ChamberNight|ChamberOfNight|AuthoredQuestTerminalAfterQuota|EarthMoonPresentation|EarthMoonRespawnRestriction|TestAllStoryMissionPoliciesAtCompletionBoundary/chamber-night|TestMainStoryCreditsMatchIndependentExistingQuestObjectives/chamber-night",
+        "-count=1",
+        "-v"
+      ],
+      "runtime_kind": "registered_script_projector_selected_writer",
+      "feedback_path": "final-focused.log.gz",
+      "result": "PASS: 220 cases / 41 top-level, zero failures."
+    },
+    {
+      "command": [
+        "go",
+        "build",
+        "-o",
+        "/tmp/d1-mission-second-pass-20261023/chamber-night/d1-v2-server",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "runtime_kind": "registered_script_projector_selected_writer",
+      "feedback_path": "plain-build.log.gz",
+      "result": "PASS on exact restored source."
+    }
+  ],
+  "remaining_gaps": [
+    "Retail visible 3/3 frame and original progress arithmetic callback remain unrecovered.",
+    "VO11 is source/subtitle identified but its independent safe activation boundary remains unresolved.",
+    "Empty startup F5:6 callback, exact source population census, original music eligibility and exact VO/performance timing remain qualified gaps.",
+    "No RPCS3 or new physical audible/gameplay validation."
+  ]
+}

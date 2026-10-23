@@ -1,0 +1,90 @@
+{
+  "format_version": 1,
+  "status": "bounded_raw_bank_and_authored_choice_join",
+  "controller": "3d68033c:5:1",
+  "controller_name": "seq_music_warbase",
+  "sequence_resource": "80d00a66",
+  "audio_descriptor": "80d00aaf",
+  "event_id": "14177eb1",
+  "bank_tag": "80d00ac7",
+  "bank_sha256": "2460a3b2d1a71c2ca0a769c181d422c45bc53df75056250841bc77c23431ca7d",
+  "argument_index": 0,
+  "selection": "highest_eligible_allowed_bit",
+  "game_sync": {
+    "type": "Switch",
+    "group_id": "a26a34dd",
+    "name": null
+  },
+  "choices": [
+    {
+      "choice_index": 0,
+      "allowed_bit": 1,
+      "switch_value": "4c66e1f7",
+      "container_id": "161acc40",
+      "segment_ids_in_playlist_order": ["301ddf76", "2bc9f134"],
+      "media_ids": ["10571ed5"],
+      "evidence_ids": ["authored-parameter-table", "raw-tree-node8", "container-playlist"]
+    },
+    {
+      "choice_index": 1,
+      "allowed_bit": 2,
+      "switch_value": "419c2c76",
+      "container_id": "0e45ae71",
+      "segment_ids_in_playlist_order": ["3a71f52c", "12af8f1e", "2badbbdb"],
+      "media_ids": ["0ba4d3f9", "01ec359d"],
+      "playlist_loop_counts": [1, 3, 1],
+      "evidence_ids": ["authored-parameter-table", "raw-tree-node7", "container-playlist"]
+    },
+    {
+      "choice_index": 2,
+      "allowed_bit": 4,
+      "switch_value": "2f056c5d",
+      "container_id": "2534fad1",
+      "segment_ids_in_playlist_order": ["2a56b220", "297b7cff"],
+      "media_ids": ["1b350b9b"],
+      "silent_segment_ids": ["297b7cff"],
+      "evidence_ids": ["authored-parameter-table", "raw-tree-node6", "container-playlist"]
+    }
+  ],
+  "requires_game_sync_state": {
+    "type": "State",
+    "group_id": "556e3739",
+    "value_id": "2ca33bdb",
+    "name": null,
+    "producer": "unresolved"
+  },
+  "native_eligibility_predicate": "3d68033c:55:54",
+  "native_eligibility_scope": "Every authored choice references the same predicate; inner eligibility is unresolved.",
+  "default_tree_path": {
+    "switch_key": "00000000",
+    "state_value": "b29c8bf8",
+    "container_id": "006af392",
+    "segment_id": "2c0a8402",
+    "media_ids": [],
+    "meaning": "Authored default-key path to a 1000ms silent segment, not a proven mask0 behavior."
+  },
+  "grading_contract": {
+    "absent_bit": "A candidate update cannot newly select a choice whose allowed bit is absent.",
+    "absent_bit_result_without_independent_selection_anchor": "excludes_new_selection_only; audible occurrence compatibility remains unknown",
+    "compatible": "Requires independently established state, native eligibility, source/controller identity and selection occurrence.",
+    "mask_zero_or_missing": "No proven default, reset, or mute semantics; do not infer silence.",
+    "multi_bit_masks": "May select the highest eligible allowed choice, not a numeric ordinal. A media match cannot recover the full original allowed mask."
+  },
+  "provenance": {
+    "source_bundle": "progress_logs/2026-10-22-audio-rollout/assets/gardens-spire-mission.json.gz",
+    "controller_table": "progress_logs/2026-10-17-presentation-pass/assets/controller-parameter-joins.json",
+    "bank_extraction": "progress_logs/2026-10-21-audio-matching/integrity.json",
+    "native_consumer": "progress_logs/2026-10-17-presentation-pass/assets/README.md",
+    "raw_verification": "progress_logs/2026-10-22-audio-rollout/music-semantics/warbase-verified.json.gz",
+    "wwiser_revision": "08e937b649bc7007c234bbd59e34a41d5eef3b38",
+    "wwiser_patch": "progress_logs/2026-10-22-audio-rollout/music-semantics/wwiser-be-tree.patch"
+  },
+  "limits": [
+    "Opaque hashes have not been renamed from plausible music terminology.",
+    "An allowed choice is conditional on native predicate filtering; no universal mask policy is reconstructed.",
+    "Retained state, queued transitions, crossfades, playlist progression and shared assets can preserve media after a controller argument changes.",
+    "A media occurrence does not establish controller start, argument-change time, playback restart, or a server timer.",
+    "The Wwise State producer and native use of descriptor secondary event 72f2182b remain unresolved.",
+    "No emulator or audible playback validation was performed."
+  ]
+}

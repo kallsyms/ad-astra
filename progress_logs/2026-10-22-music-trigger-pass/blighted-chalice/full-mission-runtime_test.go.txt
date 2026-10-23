@@ -1,0 +1,185 @@
+package bap
+
+import (
+	"encoding/json"
+	"fmt"
+	"slices"
+	"strings"
+	"testing"
+
+	"github.com/kallsyms/ad-astra/v2/internal/game"
+)
+
+// Copy into the owned scratch tree's v2/internal/bap/ to run. These are
+// explicitly reconstructed admitted gameplay inputs, not original packets or
+// a playback simulator. Production JavaScript, capabilities and effect
+// projection execute unchanged. Missing supported audio remains a finding.
+func TestBlightedChaliceAudioFullMissionRuntime(t *testing.T) {
+	runtime, err := game.OpenDefinition(t.Context(), "blighted-chalice-audio-review", "guardian", activityDefinitions[installedStrikeActivities[335].Selection].Mission.Definition(), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var emissions, steps, commands, checks []map[string]any
+	serial := 0
+	send := func(label, kind string, data map[string]any) {
+		t.Helper()
+		serial++
+		if data == nil {
+			data = map[string]any{}
+		}
+		before := runtime.Snapshot()
+		for _, key := range []string{"scene", "epoch", "observationEpoch"} {
+			if _, supplied := data[key]; supplied {
+				continue
+			}
+			stateKey := key
+			if key == "epoch" {
+				stateKey = "sceneEpoch"
+			}
+			data[key] = before.State[stateKey]
+		}
+		if err := runtime.Dispatch(t.Context(), game.Event{ID: fmt.Sprint(serial), Type: kind, Data: data}); err != nil {
+			t.Fatal(label, err)
+		}
+		after := runtime.Snapshot()
+		steps = append(steps, map[string]any{"id": label, "event": kind, "data": data,
+			"scene": after.State["scene"], "phase": after.State["phase"], "completed": after.State["completed"]})
+		for _, command := range after.Pending[len(before.Pending):] {
+			commands = append(commands, map[string]any{"step": label, "type": command.Type, "objective": command.Objective})
+			if (command.Type != "encounter.activate" && command.Type != "objective.activate") ||
+				strings.HasPrefix(command.Objective, "strike.") {
+				continue
+			}
+			projected, err := blightedChaliceEffects(command, after.State)
+			if err != nil {
+				t.Fatal(label, command, err)
+			}
+			for _, cue := range projected {
+				if cue.Family != 5 && cue.Family != 11 {
+					continue
+				}
+				key, err := cue.sensorKey("blighted-chalice")
+				if err != nil {
+					t.Fatal(err)
+				}
+				row := map[string]any{"controller_name": cue.Name,
+					"controller_key": fmt.Sprintf("%08x:%d:%d", key.Key, key.Variant, key.Index),
+					"scene":          after.State["scene"], "source": label, "step_index": serial,
+					"time_us": serial * 1_000_000, "clock_kind": "synthetic_contract_step_not_retail_time"}
+				switch state := cue.State.(type) {
+				case SequenceSensorState:
+					row["marker"], row["arguments"], row["context_source"] = state.Marker, state.Arguments, state.Source
+				case MusicSensorState:
+					row["arguments"] = state.Arguments
+				default:
+					t.Fatalf("unexpected audio state %T", cue.State)
+				}
+				emissions = append(emissions, row)
+			}
+		}
+	}
+	scene := func(name string) { send("enter-"+name, "strike.scene.ready", map[string]any{"id": name}) }
+	squad := func(label, name string, consumed int) {
+		send(label, "strike.squad", map[string]any{"name": name, "sequence": 1, "generation": 7,
+			"authorityGeneration": 7, "quota": []int{consumed}, "consumedByTemplate": []int{consumed}})
+	}
+	actor := func(label, name string, sequence, vitality int, retired bool) {
+		send(label, "strike.actor", map[string]any{"name": name, "sequence": sequence, "generation": 7,
+			"authorityGeneration": 7, "bodyVitality": vitality, "retired": retired})
+	}
+	check := func(id string, passed bool, basis string) {
+		checks = append(checks, map[string]any{"id": id, "passed": passed, "basis": basis})
+		if !passed {
+			t.Error(id, basis)
+		}
+	}
+
+	send("created", "activity.created", nil)
+	send("ready", "activity.ready", nil)
+	scene("shrine")
+	check("no-early-shrine", runtime.Snapshot().State["phase"] == "arrival", "Shrine cannot bypass the three earned locks")
+	scene("pits")
+	object := func(label, name string, sequence int, extra map[string]any) {
+		data := map[string]any{"name": name, "sequence": sequence, "generation": 7, "authorityGeneration": 7}
+		for key, value := range extra {
+			data[key] = value
+		}
+		send(label, "strike.object", data)
+	}
+	deposit := func(lock, sequence, revision int, authorityEcho bool) {
+		object(fmt.Sprintf("deposit-%d-%d", lock, sequence), fmt.Sprintf("husk-lock-%d", lock), sequence,
+			map[string]any{"hasLiveEntity": true, "authorityInteractionRevision": 4,
+				"authorityInteractionActive": authorityEcho, "interactionRevision": revision, "interactionActive": true})
+	}
+	deposit(1, 1, 4, false)
+	check("opening-before-deposit", runtime.Snapshot().State["phase"] == "opening-taken", "A lock report cannot skip current opening enemies")
+	squad("opening-left", "opening-taken-left", 1)
+	squad("opening-right", "opening-taken-right", 1)
+	for wave := 1; wave <= 3; wave++ {
+		squad(fmt.Sprintf("thrall-%d", wave), fmt.Sprintf("hive-thrall-%d", wave), 1)
+		squad(fmt.Sprintf("floor-%d", wave), fmt.Sprintf("hive-floor-%d", wave), 1)
+		if wave > 1 {
+			squad(fmt.Sprintf("upper-%d", wave), fmt.Sprintf("hive-upper-%d", wave), 1)
+		}
+		deposit(wave, 2, 3, false)
+		deposit(wave, 3, 4, true)
+		check(fmt.Sprintf("qualified-deposit-%d", wave), runtime.Snapshot().State["phase"] == "husk-deposit", "Old revision and authority echo do not unlock the door")
+		deposit(wave, 4, 4, false)
+		deposit(wave, 5, 4, false)
+	}
+	check("three-locks-earned", runtime.Snapshot().State["locksOpened"] == float64(3) && runtime.Snapshot().State["gateComplete"] == true, "Three current admitted deposits earn the hunt")
+	scene("wormway")
+	scene("wisdom")
+	send("wisdom-duplicate", "strike.scene.ready", map[string]any{"id": "wisdom"})
+	scene("shrine")
+	object("blight-streaming-absence", "entrance-blight", 1, map[string]any{"hasLiveEntity": false})
+	check("blight-death-qualified", runtime.Snapshot().State["phase"] == "outer-blight", "Streaming absence cannot open the blight door")
+	object("blight-bound-dead", "entrance-blight", 2, map[string]any{"hasLiveEntity": false, "boundDead": true})
+	object("blight-bound-dead-duplicate", "entrance-blight", 3, map[string]any{"hasLiveEntity": false, "boundDead": true})
+	squad("worshipers", "shrine-worshipers", 1)
+	check("boss-earned", runtime.Snapshot().State["phase"] == "malok", "Current blight death and worshiper clear admit the boss")
+	actor("malok-live", "malok", 1, 15, false)
+	actor("malok-napalm", "malok", 2, 11, false)
+	send("settle-napalm", "strike.chalice.sense-complete", nil)
+	actor("malok-axion", "malok", 3, 3, false)
+	send("settle-axion", "strike.chalice.sense-complete", nil)
+	check("boss-attack-progression", runtime.Snapshot().State["malokPhase"] == float64(2), "Current vitality crosses the preserved attack policy")
+	send("malok-terminal", "strike.actor.killed", map[string]any{"name": "malok", "authorityGeneration": 7, "killed": true, "requiresDeathWitness": true})
+	check("death-witness-required", runtime.Snapshot().State["completed"] != true, "A terminal alone cannot finish Malok")
+	actor("malok-death-witness", "malok", 4, 0, false)
+	check("earned-completion", runtime.Snapshot().State["completed"] == true, "Current terminal plus bound dead actor completes the admitted encounter")
+	send("observation-restart-after-completion", "strike.observation.restarted", nil)
+	send("result-deadline", "mission.countdown.elapsed", nil)
+	send("result-deadline-duplicate", "mission.countdown.elapsed", nil)
+	counts := map[string]int{}
+	for _, command := range commands {
+		counts[command["type"].(string)]++
+	}
+	check("once-only-completion-results", counts["activity.complete"] == 1 && counts["activity.results"] == 1 && counts["strike.quest.credit"] == 1, "Existing quest credit and completion intents remain once-only; this driver does not claim quest eligibility")
+	var activeMusic []uint32
+	speech := 0
+	for _, row := range emissions {
+		if row["controller_key"] == "0234f6c3:11:10" {
+			if args := row["arguments"].([]uint32); args[0] != 0 {
+				activeMusic = append(activeMusic, args[0])
+			}
+		} else {
+			speech++
+		}
+	}
+	check("source-qualified-music-progression", slices.Equal(activeMusic, []uint32{2, 8, 16, 32, 32}), "Actual F11 effects follow earned encounters; observer retains the authored ending")
+	check("existing-speech-preserved", speech == 5, "The five prior F5 controllers are unchanged")
+	result := map[string]any{"schema_version": 1, "runtime_kind": "offline_contract_driver",
+		"presentation_emissions": emissions, "steps": steps, "commands": commands, "checks": checks,
+		"limits": []string{"Admitted synthetic contract inputs; no independent retail F5 capture is available for this strike",
+			"Effect projection runs; independent actual selected writer lifecycle test covers F11 publication",
+			"No waveform synthesis, audible playback, client physics or retail/video clock registration",
+			"Audio controller presence does not establish original F5 timing, native random branch selection or audible playback"}}
+	data, err := json.Marshal(result)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("CHALICE_AUDIO_RUNTIME %s", data)
+
+	t.Logf("%d actual F5+F11 emissions; %d contract checks", len(emissions), len(checks))
+}

@@ -1,0 +1,11 @@
+from pathlib import Path
+import sys,json,hashlib
+root=Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/a-kell-rising')
+sys.path[:0]=[str(root/'tools'),'/tmp/d1-story-av-seed-20261022/tools']
+import package_sensor_catalog as catalog
+import package_encounter_graph as graph
+actual=graph.export(json.loads((root/'full-source-catalog.json').read_text()),catalog.load_tags(root/'source-tags'),max_depth=3)
+expected=json.loads((root/'encounter-graph-final.json').read_text())
+assert actual==expected
+assert not actual['unresolved']
+(root/'final-graph-reproduction.json').write_text(json.dumps(dict(parsed_equal=True,unresolved=0,controllers=len(actual['controllers']),definitions=len(actual['definitions']),frozen_sha256=hashlib.sha256((root/'encounter-graph-final.json').read_bytes()).hexdigest()),indent=2)+'\n')

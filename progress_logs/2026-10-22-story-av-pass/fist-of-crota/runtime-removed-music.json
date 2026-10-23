@@ -1,0 +1,155 @@
+{
+  "gameplay_checks": {
+    "completion_once": true,
+    "results": true,
+    "results_once": true
+  },
+  "limits": [
+    "Actual registered script, source adapters, projector and selected writer; combat death reports are admitted decoder-boundary contracts.",
+    "Synthetic driver clocks have no video registration.",
+    "Rewards/native rendering/audible playback require separate evidence."
+  ],
+  "presentation_emissions": [
+    {
+      "arguments": null,
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "controller_key": "da7309d3:5:0",
+      "header": 10005,
+      "marker": 0,
+      "scene": "blast",
+      "source": "blast-admission",
+      "start_tick": 10004,
+      "step_index": 2,
+      "time_us": 2000000
+    },
+    {
+      "arguments": null,
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "controller_key": "da7309d3:5:1",
+      "header": 10008,
+      "marker": 0,
+      "scene": "refinery",
+      "source": "refinery-admission",
+      "start_tick": 10007,
+      "step_index": 3,
+      "time_us": 3000000
+    },
+    {
+      "arguments": null,
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "controller_key": "da7309d3:5:2",
+      "header": 10013,
+      "marker": 0,
+      "scene": "grotto",
+      "source": "earned-grotto-admission",
+      "start_tick": 10012,
+      "step_index": 8,
+      "time_us": 8000000
+    },
+    {
+      "arguments": null,
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "controller_key": "da7309d3:5:3",
+      "header": 10020,
+      "marker": 0,
+      "scene": "grotto",
+      "source": "sardon-terminal",
+      "start_tick": 10019,
+      "step_index": 12,
+      "time_us": 12000000
+    },
+    {
+      "arguments": null,
+      "clock_kind": "synthetic_contract_step_not_retail_time",
+      "controller_key": "da7309d3:5:6",
+      "header": 10020,
+      "marker": 0,
+      "scene": "grotto",
+      "source": "sardon-terminal",
+      "start_tick": 10019,
+      "step_index": 12,
+      "time_us": 12000000
+    }
+  ],
+  "runtime_kind": "offline_contract_driver",
+  "steps": [
+    {
+      "id": "ready",
+      "phase": "loading",
+      "ritualAdmitted": false,
+      "ritualCleared": false
+    },
+    {
+      "id": "blast-admission",
+      "phase": "blast",
+      "ritualAdmitted": false,
+      "ritualCleared": false
+    },
+    {
+      "id": "refinery-admission",
+      "phase": "ritual",
+      "ritualAdmitted": false,
+      "ritualCleared": false
+    },
+    {
+      "id": "local-ritual-approach",
+      "phase": "blade",
+      "ritualAdmitted": true,
+      "ritualCleared": false
+    },
+    {
+      "id": "ritual-quota-fallback",
+      "phase": "blade",
+      "ritualAdmitted": true,
+      "ritualCleared": true
+    },
+    {
+      "id": "blade-terminal",
+      "phase": "passage",
+      "ritualAdmitted": true,
+      "ritualCleared": true
+    },
+    {
+      "id": "optional-passage-cohorts",
+      "phase": "passage",
+      "ritualAdmitted": true,
+      "ritualCleared": true
+    },
+    {
+      "id": "earned-grotto-admission",
+      "phase": "approach",
+      "ritualAdmitted": true,
+      "ritualCleared": true
+    },
+    {
+      "id": "earned-boss-approach",
+      "phase": "boss",
+      "ritualAdmitted": true,
+      "ritualCleared": true
+    },
+    {
+      "id": "sardon-thrall-stage",
+      "phase": "boss",
+      "ritualAdmitted": true,
+      "ritualCleared": true
+    },
+    {
+      "id": "sardon-acolyte-stage",
+      "phase": "boss",
+      "ritualAdmitted": true,
+      "ritualCleared": true
+    },
+    {
+      "id": "sardon-terminal",
+      "phase": "mission_complete",
+      "ritualAdmitted": true,
+      "ritualCleared": true
+    },
+    {
+      "id": "results",
+      "phase": "postgame",
+      "ritualAdmitted": true,
+      "ritualCleared": true
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+// Archive-only inspection of unchanged original all-connection terminal inputs.
+package bap
+
+import (
+	"encoding/hex"
+	"encoding/json"
+	"os"
+	"testing"
+)
+
+func TestExclusionZoneSecondPassWiderTerminalInputs(t *testing.T) {
+	data, err := os.ReadFile("/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/assets/exclusion-zone/wider-terminal-inputs.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var source struct {
+		Inputs []struct {
+			Connection int                 `json:"connection"`
+			Frame      int                 `json:"frame"`
+			Time       any                 `json:"frame_ts"`
+			Kind       SelectedAccountKind `json:"kind"`
+			Hex        string              `json:"schema_hex"`
+		} `json:"inputs"`
+	}
+	if err := json.Unmarshal(data, &source); err != nil {
+		t.Fatal(err)
+	}
+	for _, input := range source.Inputs {
+		body, err := hex.DecodeString(input.Hex)
+		if err != nil {
+			t.Fatal(err)
+		}
+		row := map[string]any{"connection": input.Connection, "frame": input.Frame, "capture_time": input.Time, "kind": input.Kind}
+		if input.Kind == SAKind06 {
+			sense, err := DecodeStorySense(body)
+			if err != nil {
+				t.Fatalf("frame %d: %v", input.Frame, err)
+			}
+			row["sense"] = sense
+		} else {
+			incident, err := DecodeStoryIncident(body)
+			if err != nil {
+				t.Fatalf("frame %d: %v", input.Frame, err)
+			}
+			row["incident"] = incident
+			if decoded, err := DecodeInteractionIncident(incident); err == nil {
+				row["interaction"] = decoded
+			}
+			if decoded, err := DecodeTriggerIncident(incident); err == nil {
+				row["trigger"] = decoded
+			}
+		}
+		encoded, err := json.Marshal(row)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Log("EXCLUSION_WIDER_TERMINAL_INPUT " + string(encoded))
+	}
+}

@@ -1,0 +1,128 @@
+{
+  "driver_version": 2,
+  "driver_sha256": "50e2def20cc63744faca6d01bc71d40f9e17a04875034d3d34faa0b788a06590",
+  "ledger_sha256": "61a5e2c287f7215d4880e09d5878ba573842a03fb442844358830c95038793e4",
+  "scorer_sha256": "cc2e126026e467c734e9ad88a1173d8c3fa167d27af9647626f8e1bba9e7c323",
+  "runs": {
+    "intake-repeat": {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestPrometheanCodeAVRuntimeDriver$",
+        "-count=1",
+        "-v"
+      ],
+      "exit_code": 0,
+      "log_sha256": "b2e5f3fc4cc030f68bb600aa570bff2e40aeaade4b2ebf933c547ecc62e211fc",
+      "feedback": {
+        "missing_compatible_controller_output": 24,
+        "not_scored_identity_unresolved": 346,
+        "compatible_controller_emitted": 4
+      }
+    },
+    "candidate-repeat": {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestPrometheanCodeAVRuntimeDriver$",
+        "-count=1",
+        "-v"
+      ],
+      "exit_code": 0,
+      "log_sha256": "2742bd0eb2e9acc39a750c09e0c506e4d8a89b7d14bd87419262488dbd0af150",
+      "feedback": {
+        "compatible_controller_emitted": 24,
+        "not_scored_identity_unresolved": 346,
+        "missing_compatible_controller_output": 4
+      }
+    },
+    "voice-removal": {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestPrometheanCodeAVRuntimeDriver$",
+        "-count=1",
+        "-v"
+      ],
+      "exit_code": 0,
+      "log_sha256": "095d27456fb11b94fc0046000d04f76f45399b53268ec57ac7948fdfade1a016",
+      "feedback": {
+        "missing_compatible_controller_output": 24,
+        "not_scored_identity_unresolved": 346,
+        "compatible_controller_emitted": 4
+      }
+    },
+    "scan-voice-removal": {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestPrometheanCodeAVActualCollectorsWriterAndResults$",
+        "-count=1",
+        "-v"
+      ],
+      "exit_code": 1,
+      "log_sha256": "ee3e1c9a9016090113ec2fb055fa1cc658054b37f215d94e7232014c05da1c3d"
+    },
+    "observer-restart": {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestPrometheanCodeAVActualRetainedAndColdObserverRecovery$",
+        "-count=1",
+        "-v"
+      ],
+      "exit_code": 1,
+      "log_sha256": "8347b9c111adc39abea4b339fb41217e1121a8144d7a75d4ce4c364adb8918b2"
+    },
+    "music-removal": {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestPrometheanCodeAVActualCollectorsWriterAndResults$",
+        "-count=1",
+        "-v"
+      ],
+      "exit_code": 1,
+      "log_sha256": "1e458e279fa26498543904a906f2952330b1a60a29ec5bd144633e5747a02e9f"
+    },
+    "prepared-f63-removal": {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestAuthoredStrikeGhostLinkPreparedAuthorityCannotAcknowledgeFailedWrite$",
+        "-count=1",
+        "-v"
+      ],
+      "exit_code": 1,
+      "log_sha256": "f20672bb37bdb9f61a379c997003c98cccf0d33e9a61349038f978149fcd1899"
+    },
+    "admission-f63-removal": {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestPrometheanCodeAVCurrentScanRequiresPublishedAdmission$",
+        "-count=1",
+        "-v"
+      ],
+      "exit_code": 1,
+      "log_sha256": "87642f514b4ae0f98f888b10e334e33abf472ac1902b47993633fbc8d21f34b9"
+    }
+  },
+  "restored_source_exact": true
+}

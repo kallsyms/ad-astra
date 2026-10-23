@@ -66,6 +66,12 @@ func TestBuriedCityActualOuterAdmissionWaitsForCurrentLoadAndStarted(t *testing.
 	player := core.primaryPlayerSensorKey()
 	advance(startupPlayerSensorRequest(t, join, player, 18, 1, true, false))
 	assertUnearned()
+	for _, index := range []int{0, 3} {
+		key := StorySensorKey{buriedCityShared, 5, index}
+		if state, ok := activity.publishedStrikeCaptureAuthority(primary, core, key).(SequenceSensorState); ok && state.Marker != 255 {
+			t.Fatal("Ready-only armed finite landing", key, state)
+		}
+	}
 	if core.Story == nil || core.Story.Started || activity.game.Snapshot().State["scene"] == "barrens" {
 		t.Fatal("Ready-only admitted the actual Barrens gameplay scene")
 	}
@@ -75,6 +81,13 @@ func TestBuriedCityActualOuterAdmissionWaitsForCurrentLoadAndStarted(t *testing.
 	if !core.Published || !core.ClientSceneInitialized || !core.Story.Started || snapshot.State["scene"] != "barrens" ||
 		snapshot.State["phase"] != "travel" || len(snapshot.Pending) != 0 {
 		t.Fatal("actual Started did not publish only the initial travel objective", snapshot)
+	}
+	for _, index := range []int{0, 3} {
+		key := StorySensorKey{buriedCityShared, 5, index}
+		state, ok := activity.publishedStrikeCaptureAuthority(primary, core, key).(SequenceSensorState)
+		if !ok || state.Marker != 0 {
+			t.Fatal("actual Started did not publish finite landing", key, state)
+		}
 	}
 	advance(startupPlayerSensorRequest(t, join, player, 18, 3, true, true))
 	if next := activity.game.Snapshot(); !reflect.DeepEqual(snapshot.State, next.State) || len(next.Pending) != 0 {

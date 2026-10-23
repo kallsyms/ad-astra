@@ -1,0 +1,150 @@
+{
+  "format_version": 1,
+  "hypotheses": [
+    {
+      "id": "CS2-Q1",
+      "claim": "Can the supported Lair/gantry warning controllers4/19/20 use a distinct existing source input rather than the earlier entrance or later completed scan?",
+      "status": "unresolved",
+      "evidence_ids": [
+        "CS2-INTAKE-PRIOR-REPORT",
+        "CS2-SOURCE-RECHECK",
+        "CS2-LAIR-DENSE",
+        "CS2-GANTRY-DENSE"
+      ],
+      "controller_candidates": [
+        "1142d37d:5:4",
+        "1142d37d:5:19",
+        "1142d37d:5:20"
+      ],
+      "alternatives": [
+        "A local trigger/monitor near the named VO volume is omitted from the mission adapter",
+        "Only the already rejected early/later anchors exist",
+        "A performance/sequence callback remains a concrete missing producer"
+      ],
+      "discriminator": "Inventory source F29/F28 resources and compare their volumes to F58:42/47; review dense pre-scan route contexts in both retained recordings.",
+      "candidate_change": null,
+      "result": "No new emitter. Complete scoped input census has no direct42/47 producer; the early Lair entrance/gantry entry and late skip-gantry/complete scan are concrete conflicting substitutions. Mode2 spatial eligibility retains age and does not prove a speech queue. Missing discriminator is a native intermediate performance/phase callback or qualified original authority/input window."
+    },
+    {
+      "id": "CS2-Q2",
+      "claim": "Does dense ring combat show an additional separately placed Phalanx demand beyond the existing two-category phalanx_ring_squad01?",
+      "status": "unresolved",
+      "evidence_ids": [
+        "CS2-INTAKE-PRIOR-REPORT",
+        "CS2-SOURCE-RECHECK",
+        "CS2-RING-DENSE"
+      ],
+      "controller_candidates": [
+        "9d6d5f70:1:phalanx_ring_squad01",
+        "9d6d5f70:1:phalanx_ring_squad02"
+      ],
+      "alternatives": [
+        "Current one group/two categories covers the visible combat",
+        "Second source group is independently needed",
+        "Death animation, repeated camera view or variant prevents distinct-count inference"
+      ],
+      "discriminator": "Review both retained ring segments densely and join visible simultaneous actors to source categories/placements; do not equate a second actor with a second squad.",
+      "candidate_change": null,
+      "result": "No population change. Existing squad01 already demands two categories. Dense views do not establish additional distinct living Phalanxes or unique attribution to squad02\u2019s different placements. Need a unique source/placement join or more-than-existing finite allocation witness, rather than counting repeated/occluded images."
+    },
+    {
+      "id": "CS2-Q3",
+      "claim": "Can omitted midride controller10 be earned by an authored producer at its own ascent volume, rather than borrowing bottom/top monitor reports?",
+      "status": "unresolved",
+      "evidence_ids": [
+        "CS2-INTAKE-PRIOR-REPORT",
+        "CS2-SOURCE-RECHECK",
+        "CS2-LIFT-DENSE"
+      ],
+      "controller_candidates": [
+        "1142d37d:5:10"
+      ],
+      "alternatives": [
+        "A source occupancy/trigger producer exists at F58:46",
+        "Only bottom/top monitors exist and exact midride callback is unrecovered",
+        "Client-owned volume eligibility permits safe earlier arming but may seek past the finite line"
+      ],
+      "discriminator": "Inspect complete lift monitor/trigger inventory and F5 prerequisite/mode/action delays; compare ascent ordering in two retained recordings.",
+      "candidate_change": null,
+      "result": "No new emitter. Six car monitors are bottom/top only; the midride F58:46 has no direct scoped F28/F29 consumer. Its18.169s mode2 asset cannot be safely treated as queued by early bottom arming. Need an independently qualified intermediate producer, preserving selected-car context and physical ascent."
+    },
+    {
+      "id": "CS2-Q4",
+      "claim": "Can an Echo retirement first observed during a pending checkpoint be lost before cancellation/replacement, leaving the required actor unavailable?",
+      "status": "supported",
+      "evidence_ids": [
+        "CS2-INTAKE-PRIOR-REPORT",
+        "CS2-INTAKE-COUNTEREXAMPLE",
+        "CS2-FINAL-WRITER",
+        "CS2-FIXED-ORACLE",
+        "CS2-OPT-IN-OMISSION"
+      ],
+      "controller_candidates": [
+        "9d6d5f70:2:24"
+      ],
+      "alternatives": [
+        "Existing mission-local active actor receipt already survives this original input order",
+        "Shared passive published-actor accessor is needed for held retirement",
+        "Failed/staged/unowned retirement must remain insufficient proof"
+      ],
+      "discriminator": "Exercise current retired-zero C06 after a classified pending wipe, before cancellation and observer reset, through actual ingress/writer. Require published matching generation, preserve pending cancellation and actual earned death, and compare a living twin.",
+      "candidate_change": "v2/internal/bap/cayde_stash.go source Echo binding opt-in; v2/internal/game/scripts/cayde_stash.js common proof selection; focused owned regression and approved mission note.",
+      "result": "Corrected only the Echo consumer: enable shared passive availability; replace active-getter qualification with the common accessor before invalidation; record issued proof.generation/epoch. Original and opt-in omission retain unavailableG1; candidate renews only retired twins toG2, keeps livingG1, and supports separately publishedG2\u2192G3 on held legacy retirement before any activeG2 getter."
+    }
+  ],
+  "runs": [
+    {
+      "command": [
+        "GOMAXPROCS=2",
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "CaydeStashSecondPassHeldEchoRetirement|CaydeStashAVRuntimeDriver",
+        "-count=1",
+        "-v"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "intake-counterexample.log",
+      "result": "Expected exit1: both living cases and AV driver pass, two retired cases fail unavailable generation1 versus expected2."
+    },
+    {
+      "command": [
+        "GOMAXPROCS=2",
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "./v2/internal/game",
+        "-run",
+        "CaydeStash",
+        "-count=1",
+        "-v"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "check-receipt.json",
+      "result": "Candidate/final pass41 top-level/76 including subcases. Opt-in omission expected failure; plain production server build passes."
+    },
+    {
+      "command": [
+        "python3",
+        "tools/encounter_audio_evidence.py",
+        "evaluate",
+        "--ledger",
+        "progress_logs/2026-10-22-story-av-pass/cayde-stash/reviewed-audio-ledger.json.gz",
+        "--candidate",
+        "progress_logs/2026-10-23-mission-second-pass/cayde-stash/focused-final-runtime.json",
+        "--coverage",
+        "progress_logs/2026-10-22-story-av-pass/cayde-stash/coverage.json"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "final-feedback.json.gz",
+      "result": "28 compatible/19 missing/483 unresolved, exact frozen registered AV output retained."
+    }
+  ],
+  "remaining_gaps": [
+    "Intermediate VO dispatch for Lair4, midride10 and gantry19/20; other prior supported loading/performance/cache-follow-up omissions remain explicit.",
+    "Unique second ring Phalanx source attribution and exact PS3 finite counts.",
+    "Native playback, precise callback clocks, client music State/predicate admission and audible branch parity.",
+    "No new native Echo retirement/reconnect trial or twice-C03 gameplay acceptance; accepted shared producer guards and prior native completion retain their existing scopes."
+  ]
+}

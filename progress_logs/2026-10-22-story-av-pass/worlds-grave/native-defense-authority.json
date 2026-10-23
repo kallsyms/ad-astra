@@ -1,0 +1,42 @@
+{
+  "format_version": 1,
+  "fixture": "v2/internal/bap/testdata/retail-presentation/earth-moon-july-brackets.json",
+  "fixture_sha256": "7bd37a0c6936b0d61f4f5a2c32350f32540f8a7274b8ac4127949aef8c808910",
+  "segment": "worlds-grave-terminal",
+  "output": {
+    "id": "s0:c1:f8500:i1250:o384148",
+    "frame_order": 8500,
+    "timestamp_us": 1785132775694695,
+    "inner_sha256": "87e9863665316bb59c2f55f8359be62aad1ed9ed93ec274761c96ce03a9c6b6b"
+  },
+  "scan": "Every complete original output in the bounded segment:24; relevant first/only F1:30/41 authority appears8500. Earlier complete corrected capture unavailable; no proof of absent prior authority.",
+  "source_selection": "Boundary original_activity_selection dd37b126 ordinary173",
+  "rear": {
+    "key": "7da1d578:1:30",
+    "desired_member_counts": [
+      3,
+      1
+    ],
+    "generation": 1,
+    "spawn_seed": 1967524,
+    "encoded_selector": 6,
+    "encoded_attachment": 4,
+    "typed_selector": 5,
+    "typed_attachment": 3,
+    "note": "Explicit signed16 demand; +1 biased routing. Production allocates own generation/seed, never copies these capture values."
+  },
+  "pool": {
+    "key": "7da1d578:1:41",
+    "encoded_selector": 8,
+    "encoded_attachment": 6,
+    "typed_selector": 7,
+    "typed_attachment": 5,
+    "absent_fields": [
+      "desired_member_counts",
+      "generation",
+      "spawn_seed"
+    ],
+    "note": "Sparse update inherits prior native state; absent demand is not a new zero command. Our fixed-actor parent uses explicit zero dynamic demand to avoid duplicate actor allocations."
+  },
+  "policy": "Concurrent optional rear survivors begin at fresh Ghost ACK; no extra death gate. Preserve allocation on restore and zero demand without Restart at completion."
+}

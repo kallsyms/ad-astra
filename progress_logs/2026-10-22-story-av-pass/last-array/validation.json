@@ -1,0 +1,234 @@
+{
+  "status": "offline_pass_ready_for_parent_review",
+  "mission": "last-array",
+  "ordinary_node": 169,
+  "variant_excluded": 170,
+  "checks": {
+    "behavior_cases_passed": 87,
+    "shared_resume_cases": 39,
+    "packages_passed": [
+      "github.com/kallsyms/ad-astra/v2/internal/game",
+      "github.com/kallsyms/ad-astra/v2/internal/bap"
+    ],
+    "failed_cases": [],
+    "producer_removal_controls": 3,
+    "all_control_sources_restored_exact": true,
+    "go_format_clean": true,
+    "diff_check_clean": true
+  },
+  "passed_cases": [
+    "TestLastArrayPickupRejectsUntrustedWrongTargetAndStaleScope/untrusted",
+    "TestLastArrayPickupRejectsUntrustedWrongTargetAndStaleScope/foreign_name",
+    "TestLastArrayPickupRejectsUntrustedWrongTargetAndStaleScope/different_drop_target",
+    "TestLastArrayPickupRejectsUntrustedWrongTargetAndStaleScope/different_map",
+    "TestLastArrayPickupRejectsUntrustedWrongTargetAndStaleScope/different_scene",
+    "TestLastArrayPickupRejectsUntrustedWrongTargetAndStaleScope/stale_scene_epoch",
+    "TestLastArrayPickupRejectsUntrustedWrongTargetAndStaleScope/stale_observation_epoch",
+    "TestLastArrayPickupRejectsUntrustedWrongTargetAndStaleScope/zero_serial",
+    "TestLastArrayPickupRejectsUntrustedWrongTargetAndStaleScope/fractional_serial",
+    "TestLastArrayPickupRejectsUntrustedWrongTargetAndStaleScope/oversized_serial",
+    "TestLastArrayPickupRejectsUntrustedWrongTargetAndStaleScope",
+    "TestLastArrayThreeDistinctPickupsRetainDedupAcrossObservationRestart",
+    "TestLastArrayPickupsStationAndThreeWavesRequireFreshReturnApproach",
+    "TestLastArrayLunarSkirmishRequiresFirstSearchAdmission",
+    "TestLastArrayLunarSkirmishIsOptionalAndPreservesFiniteClears",
+    "TestLastArrayRecoveryExhaustionAndReconnectEarnNoPickups",
+    "TestLastArrayOnlyCurrentInterruptedRespawnRestartsRemainingSupply",
+    "TestLastArrayArrivalEnablesDropButUnknownPickupsAndKillsEarnNothing",
+    "TestLastArrayAVPositiveDemandAndRoutingMatchIndependentOriginalWords",
+    "TestLastArrayAVFixedActorsMatchIndependentPlacementAndOriginalEnable",
+    "TestLastArrayAVMonitorsRetainExactIndependentVolumeBindings",
+    "TestLastArrayAVOriginalStartupLifetimeRetainsInsertionUncertainty",
+    "TestLastArrayAVFixedActorNeedsOwnedTerminalAndRetainsClear",
+    "TestLastArrayAVFiniteSourceCohortsAndEarnedOutdoorRelease",
+    "TestLastArrayAVOriginalPlayingBatchAndLandingAreSeparatedBy25Ticks",
+    "TestLastArrayAVMonitorRequiresPublishedCurrentOccurrenceAndRetriesOrderedOutput",
+    "TestLastArrayAVPendingCancellationAndAcceptedRetryKeepDistinctMusicLifetimes",
+    "TestLastArrayAVActualPrimaryReplacementRestoresOptionalCohortWithoutRefillOrMusicRestart",
+    "TestLastArrayAVOriginalLunarRouteTriggerPublishesIdentifiedSpeechOnce",
+    "TestLastArrayFinishApproachMatchesActualOwnedIncidentAndSource",
+    "TestLastArrayFinishTriggerArmsOnlyAfterDefenseAndDisarmsOnCompletion",
+    "TestLastArrayPickupUsesInstalledDropTargetAndPrimaryAuthority",
+    "TestLastArrayLunarPopulationMatchesIndependentPrivateSource",
+    "TestLastArrayLunarOptionalProjectionIsFiniteAndAdmissionScoped",
+    "TestLastArrayRecoveryPublishesOnlyItsFiniteWorldCohort",
+    "TestLastArrayRecoveryOldSnapshotAndExhaustedResumeDemand/older_two_pickup_snapshot",
+    "TestLastArrayRecoveryOldSnapshotAndExhaustedResumeDemand/ongoing_occurrence",
+    "TestLastArrayRecoveryOldSnapshotAndExhaustedResumeDemand/exhausted_occurrence",
+    "TestLastArrayRecoveryOldSnapshotAndExhaustedResumeDemand",
+    "TestLastArrayRecoveryNativePersonalRespawnWithoutSkywatchWipe",
+    "TestLastArrayInstalledIdentityScopeAndNoLootSense",
+    "TestLastArrayCapturedSearchReportKeepsPrimaryAuthority",
+    "TestLastArrayPhaseTokensAndInactiveConstructor",
+    "TestLastArraySceneInitializationAndDoorTargetLifetime",
+    "TestLastArrayEncounterRoutesUseInstalledPolicyRows",
+    "TestLastArrayMotionMatchesCapturedDarkWithinGate",
+    "TestLastArrayRetailDeployUpdatesMusicAndRetiresStationSpeech",
+    "TestLastArrayCompletionAwardsXPOnce",
+    "TestStoryResumeActorCommandsPreserveOnlyCompleteSameLifetimeVector/missing",
+    "TestStoryResumeActorCommandsPreserveOnlyCompleteSameLifetimeVector/enabled",
+    "TestStoryResumeActorCommandsPreserveOnlyCompleteSameLifetimeVector/disabled",
+    "TestStoryResumeActorCommandsPreserveOnlyCompleteSameLifetimeVector/zero_generation",
+    "TestStoryResumeActorCommandsPreserveOnlyCompleteSameLifetimeVector/changed_hash",
+    "TestStoryResumeActorCommandsPreserveOnlyCompleteSameLifetimeVector/changed_cursor",
+    "TestStoryResumeActorCommandsPreserveOnlyCompleteSameLifetimeVector/changed_count",
+    "TestStoryResumeActorCommandsPreserveOnlyCompleteSameLifetimeVector/sparse",
+    "TestStoryResumeActorCommandsPreserveOnlyCompleteSameLifetimeVector/explicit_update",
+    "TestStoryResumeActorCommandsPreserveOnlyCompleteSameLifetimeVector/explicit_restart",
+    "TestStoryResumeActorCommandsPreserveOnlyCompleteSameLifetimeVector",
+    "TestStoryResumeActorCommandsFrozenFailedFirstWriteThenRestore",
+    "TestStoryResumeAllocationUsesPublishedGenerationThroughWriter/missing_squad",
+    "TestStoryResumeAllocationUsesPublishedGenerationThroughWriter/zero_generation_squad",
+    "TestStoryResumeAllocationUsesPublishedGenerationThroughWriter/zero_demand_fixed_parent",
+    "TestStoryResumeAllocationUsesPublishedGenerationThroughWriter/live_squad",
+    "TestStoryResumeAllocationUsesPublishedGenerationThroughWriter/missing_actor",
+    "TestStoryResumeAllocationUsesPublishedGenerationThroughWriter/zero_generation_actor",
+    "TestStoryResumeAllocationUsesPublishedGenerationThroughWriter/disabled_actor",
+    "TestStoryResumeAllocationUsesPublishedGenerationThroughWriter/live_actor",
+    "TestStoryResumeAllocationUsesPublishedGenerationThroughWriter",
+    "TestStoryResumeAllocationRejectsAmbiguousOrUnrelatedCommandsBeforePublication/restart",
+    "TestStoryResumeAllocationRejectsAmbiguousOrUnrelatedCommandsBeforePublication/world",
+    "TestStoryResumeAllocationRejectsAmbiguousOrUnrelatedCommandsBeforePublication/role2",
+    "TestStoryResumeAllocationRejectsAmbiguousOrUnrelatedCommandsBeforePublication/player",
+    "TestStoryResumeAllocationRejectsAmbiguousOrUnrelatedCommandsBeforePublication/arguments",
+    "TestStoryResumeAllocationRejectsAmbiguousOrUnrelatedCommandsBeforePublication/device",
+    "TestStoryResumeAllocationRejectsAmbiguousOrUnrelatedCommandsBeforePublication/timer",
+    "TestStoryResumeAllocationRejectsAmbiguousOrUnrelatedCommandsBeforePublication/generation",
+    "TestStoryResumeAllocationRejectsAmbiguousOrUnrelatedCommandsBeforePublication/seed",
+    "TestStoryResumeAllocationRejectsAmbiguousOrUnrelatedCommandsBeforePublication/actor_generation",
+    "TestStoryResumeAllocationRejectsAmbiguousOrUnrelatedCommandsBeforePublication/wrong_state",
+    "TestStoryResumeAllocationRejectsAmbiguousOrUnrelatedCommandsBeforePublication/wrong_family",
+    "TestStoryResumeAllocationRejectsAmbiguousOrUnrelatedCommandsBeforePublication/disabled_actor",
+    "TestStoryResumeAllocationRejectsAmbiguousOrUnrelatedCommandsBeforePublication/duplicate_resume",
+    "TestStoryResumeAllocationRejectsAmbiguousOrUnrelatedCommandsBeforePublication/resume_then_restart",
+    "TestStoryResumeAllocationRejectsAmbiguousOrUnrelatedCommandsBeforePublication/restart_then_resume",
+    "TestStoryResumeAllocationRejectsAmbiguousOrUnrelatedCommandsBeforePublication",
+    "TestStoryResumeAllocationFailedWholeWriteRetainsOneFrozenFirstAllocation"
+  ],
+  "source_pins": "final-source-hashes.json",
+  "changed_owned_sources": {
+    "v2/internal/bap/last_array.go": {
+      "sha256": "f812045996f1141ca03179c7a455f91378dee0c0f805970c67f043818f0771e9",
+      "bytes": 13958,
+      "scope": "owned mission"
+    },
+    "v2/internal/bap/last_array_population.go": {
+      "sha256": "823bdee51a92bd4ca8733e3cc94af019bcf0f55f34456086b5bcd8a6489dba59",
+      "bytes": 9078,
+      "scope": "owned mission"
+    },
+    "v2/internal/bap/last_array_test.go": {
+      "sha256": "c176884015e01644b1254db7effb9d18b4fb6ef6370bf4701896e922c9dbf4b7",
+      "bytes": 17464,
+      "scope": "owned mission"
+    },
+    "v2/internal/game/last_array_definition.go": {
+      "sha256": "3328c9ab6d3c82240df58331be1e00202c36d2a878e14f259eecd45df0a2dbbd",
+      "bytes": 1448,
+      "scope": "owned mission"
+    },
+    "v2/internal/game/last_array_pickup_test.go": {
+      "sha256": "d360313684870d5f9b59c21c21df1afbe8b8616f7fbe3263d6e3cad082cb0a10",
+      "bytes": 8685,
+      "scope": "owned mission"
+    },
+    "v2/internal/game/scripts/last_array.js": {
+      "sha256": "96291dbf4b1e68f9264d67a1b02556156efb88ddec6a83e4c60108baebd72779",
+      "bytes": 17304,
+      "scope": "owned mission"
+    },
+    "v2/internal/bap/last_array_fixed_actors.go": {
+      "sha256": "e065d66a91760bef2c41784b5ce01e73d7cee789ee5a4e301347a5195d76f08d",
+      "bytes": 3001,
+      "scope": "owned mission"
+    },
+    "v2/internal/bap/story_resume_actor_commands_test.go": {
+      "sha256": "2c2b9f09f17145838dd238a559a764446d8e513b60686ac069afbe851714df98",
+      "bytes": 4814,
+      "scope": "owned scoped shared change"
+    },
+    "v2/internal/bap/last_array_monitors.go": {
+      "sha256": "a7a3b635eabd3fc560a35efac449ba1281719af93b11b9b4f98c724bdef9a5e9",
+      "bytes": 4929,
+      "scope": "owned mission"
+    },
+    "v2/internal/bap/last_array_presentation.go": {
+      "sha256": "f5a3ca086514e6b8c95bd734e23019195bbda9be908e2d54c5be73b7fb596ce7",
+      "bytes": 912,
+      "scope": "owned mission"
+    },
+    "v2/internal/bap/last_array_av_test.go": {
+      "sha256": "141e689e74b2e24d1bdafff0fc2a9481643be45664087eeb4b969f26254b9497",
+      "bytes": 37551,
+      "scope": "owned mission"
+    },
+    "v2/internal/bap/last_array_av_source_test.go": {
+      "sha256": "92695b42c44bdd5ce692d1b70e48d36224e9b3eea40b33758961b8b8ea34d881",
+      "bytes": 8777,
+      "scope": "owned mission"
+    },
+    "v2/internal/bap/testdata/last-array-av-source.json": {
+      "sha256": "c06cc63d0b26c67bd1653ca62b29cfab7dcb05e706db90b12ea571fec3458f8e",
+      "bytes": 12015,
+      "scope": "owned mission"
+    },
+    "v2/internal/bap/testdata/last-array-av-fixed-source.json": {
+      "sha256": "553cfdad4a4f6cbd382725bb2dc1e8f93a37a07635c1e375ac937d8a1088072f",
+      "bytes": 238308,
+      "scope": "owned mission"
+    },
+    "v2/internal/bap/testdata/retail-presentation/last-array-av-runtime.json": {
+      "sha256": "e759ffb39f737f1de9f9dea5a88d94c3aac21b20dc371a890e5ace2608929fd8",
+      "bytes": 3731707,
+      "scope": "owned mission"
+    },
+    "notes/last-array-mission.md": {
+      "sha256": "14a9886680bd7220fa574994aa2336b7335b2f3c5a2348a8c761b2214133a111",
+      "bytes": 18233,
+      "scope": "owned mission"
+    },
+    "v2/internal/bap/story_projection.go": {
+      "sha256": "f1534d4333f185bdc6330819c2b7c242f29f56c279901185d823d1bd4cc68488",
+      "bytes": 17747,
+      "scope": "owned scoped shared change"
+    },
+    "v2/internal/bap/story_command_state.go": {
+      "sha256": "5a5fe92ea8cd485240434d49c6d0912a5b9d3dc5b309cef3d47c03d105653cf2",
+      "bytes": 7071,
+      "scope": "owned scoped shared change"
+    }
+  },
+  "current_root_variance": "current-root-variance.json",
+  "runtime_comparison": "runtime-comparison-final.json",
+  "original_capture_sha256": "b765d8e7d40af5b03039808da617b5117d952712ee64072533152b86b7727b4b",
+  "scope": {
+    "private_positive_f1_vectors": "22/22",
+    "ground_f2_actual_writer": [
+      14,
+      33,
+      35,
+      37
+    ],
+    "transport_positive_choreography_gaps": [
+      60,
+      62,
+      64,
+      66
+    ],
+    "startup": "originalordinal6negative; explicitly canonical currentordinal7 Playing+25ticks; freshinsertionparity unresolved",
+    "native_replay": "bounded selected original inputs plus declared canonical monitor/quota/adapter-boundary terminal probes; no complete native replay",
+    "media": "two full recordings and full143declaredstreams;8supported waveform identities; no audible gain"
+  },
+  "archive": {
+    "path": "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/last-array/source-candidate-final-20261022.tar.gz",
+    "sha256": "14e4e6cac5fccc0c51b85a91e184c6781fd2659ce656fe62fc77637a2d799c0b",
+    "regular_files": 2805,
+    "all_verified": true,
+    "source_retained_pending_acceptance": true
+  },
+  "limits": [
+    "No RPCS3, gameplay extension, commit or push.",
+    "Parent coherent full-suite and review are separate; current root authored_strike_input differs from frozen released baseline.",
+    "Four transport chores, pressure refill budget, named VO sequencing and fresh insertion remain concrete gaps."
+  ]
+}

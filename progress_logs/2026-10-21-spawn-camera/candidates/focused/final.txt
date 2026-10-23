@@ -1,0 +1,190 @@
+{
+  "events": [
+    {
+      "id": "E1",
+      "time_interval": [530, 531],
+      "observation": "Player leaves the rock passage; the survive-ambush objective becomes visible at 531. This establishes HUD presentation, not encounter arming.",
+      "frames": [530, 531]
+    },
+    {
+      "id": "E2",
+      "time_interval": [541, 542],
+      "observation": "At least three bulky Cabal are visible along the elevated right ramp/platform, including airborne movement. A Legionary label is readable at 542 beside the tall white pillar and red-lit recess.",
+      "frames": [541, 542]
+    },
+    {
+      "id": "E3",
+      "time_interval": [544, 561],
+      "observation": "Individual defeats occur around the pillar, lower equipment bank and pipe-side ledge. A Psion is labeled at 548; Legionaries are labeled at 555 and 558. The close Legionary falls by 561.",
+      "frames": [544, 545, 548, 551, 555, 556, 558, 560, 561]
+    },
+    {
+      "id": "E4",
+      "time_interval": [566, 578],
+      "observation": "A small purple-armed enemy and a bulky Cabal occupy the banner-wall platform at 566. Fighting shifts toward the circular hatch and white equipment barriers; a small enemy is shot down by 578.",
+      "frames": [566, 568, 569, 575, 576, 577, 578]
+    },
+    {
+      "id": "E5",
+      "time_interval": [583, 587],
+      "observation": "Player approaches the red wall's circular fitting. Close views show the fitting, but no reliable opening or activation is established; perspective changes account for much of its apparent size change.",
+      "frames": [583, 584, 585, 586, 587]
+    },
+    {
+      "id": "E6",
+      "time_interval": [574, 591],
+      "observation": "The large circular hatch has a visible solid face at 574 and a dark open passage at 590–591. Opening time is unknown between these observations.",
+      "frames": [574, 590, 591]
+    },
+    {
+      "id": "E7",
+      "time_interval": [591, 601],
+      "observation": "Cabal appear near the open hatch and move toward the twin blue pipes. Psion and Centurion labels become readable. The Centurion is defeated by 601.",
+      "frames": [591, 592, 593, 594, 595, 597, 599, 600, 601]
+    },
+    {
+      "id": "E8",
+      "time_interval": [603, 618],
+      "observation": "The circular hatch is visibly shut at 603. Residual fighting continues below the central rocks, at the ramp and beside the blue pipes; a pipe-side Legionary is defeated by 618.",
+      "frames": [603, 604, 605, 609, 610, 616, 617, 618]
+    },
+    {
+      "id": "E9",
+      "time_interval": [626, 630],
+      "observation": "Hatch face is present at 626; a bulky enemy is visible in the approach at 627, and the hatch is open at 628. Multiple Cabal advance or jump around the threshold by 630.",
+      "frames": [626, 627, 628, 629, 630]
+    },
+    {
+      "id": "E10",
+      "time_interval": [632, 636],
+      "observation": "Player withdraws behind gray equipment barriers. The hatch is shut again at 636 while a Legionary remains active near the white pillar.",
+      "frames": [632, 633, 634, 635, 636]
+    },
+    {
+      "id": "E11",
+      "time_interval": [637, 642],
+      "observation": "Combat spreads around the pillar and lower equipment bank. Bulky enemies jump, and a shield-bearing Phalanx remains visibly alive at 642.",
+      "frames": [637, 638, 639, 640, 641, 642]
+    },
+    {
+      "id": "E12",
+      "time_interval": [644, 649],
+      "observation": "A Legionary and smaller enemy are engaged near the red wall. A defeat is indicated during 645–647, followed by withdrawal and reloading. No whole-group clear or encounter completion is visible by 649.",
+      "frames": [644, 645, 646, 647, 648, 649]
+    }
+  ],
+  "waves": [
+    {
+      "id": "W1",
+      "arrival_interval": [541, 542],
+      "visible_composition": "At least three bulky Cabal simultaneously at 541; across the fighting, at least one Legionary and one Psion are positively labeled.",
+      "entry_location": "Elevated right ramp/platform beside the tall white pillar; exact doorway crossing unseen.",
+      "candidate_native_ids": [],
+      "last_observed_kill": {
+        "time_interval": [560, 561],
+        "observation": "Close Legionary falls."
+      },
+      "clear_status": "Unknown; subsequent enemies may be survivors.",
+      "delay_observations": [
+        "10 seconds from objective appearance at 531 (E1) to first clear group view at 541 (E2); creation time unknown."
+      ],
+      "uncertainty": "Composition is a lower bound, not an authored squad definition."
+    },
+    {
+      "id": "W2",
+      "arrival_interval": [566, 566],
+      "visible_composition": "At least two enemies: one small purple-armed figure and one bulky Cabal.",
+      "entry_location": "Raised platform beneath the banner, near the blue pipes; later combat reaches the hatch-side equipment deck.",
+      "candidate_native_ids": [],
+      "last_observed_kill": {
+        "time_interval": [577, 578],
+        "observation": "Small enemy collapses beside red cover."
+      },
+      "clear_status": "Unknown; weak candidate for a separate arrival cluster.",
+      "delay_observations": [
+        "5 seconds from close Legionary defeat at 561 (E3) to platform enemies at 566 (E4); not a demonstrated inter-wave delay."
+      ],
+      "uncertainty": "Could consist entirely of W1 survivors revealed by player movement."
+    },
+    {
+      "id": "W3",
+      "arrival_interval": [591, 595],
+      "visible_composition": "At least two distinct enemies; labels establish Psion and Centurion. A Legionary is encountered later at the pipes.",
+      "entry_location": "Open circular hatch and adjoining raised walkway toward the twin blue pipes.",
+      "candidate_native_ids": [],
+      "last_observed_kill": {
+        "time_interval": [617, 618],
+        "observation": "Pipe-side Legionary defeat; membership in this cluster is provisional."
+      },
+      "clear_status": "Unknown; quiet views afterward cover only selected lanes.",
+      "delay_observations": [
+        "13 seconds from small-enemy collapse at 578 (E4) to hatch-side enemy visibility at 591 (E7).",
+        "Centurion defeat at 601 (E7) precedes the later Legionary defeat at 618 (E8) by 17 seconds."
+      ],
+      "uncertainty": "Open-hatch association is stronger than proof that every enemy crossed it."
+    },
+    {
+      "id": "W4",
+      "arrival_interval": [627, 630],
+      "visible_composition": "At least three Cabal visible around the hatch approach by 630. Later labels establish Legionary and Phalanx; smaller Psion-like enemies also fight on the deck.",
+      "entry_location": "Circular hatch approach below the gray equipment barriers; enemies spread around the pillar and red-wall platform.",
+      "candidate_native_ids": [],
+      "last_observed_kill": {
+        "time_interval": [646, 647],
+        "observation": "Small-enemy defeat indicated near the red wall; attribution remains provisional."
+      },
+      "clear_status": "Unconfirmed through 649; Phalanx last clearly alive at 642.",
+      "delay_observations": [
+        "9 seconds from pipe-side defeat at 618 (E8) to first approach enemy at 627 (E9).",
+        "37 seconds between open-hatch observations at 591 (E6) and 628 (E9); these are observations, not opening timestamps."
+      ],
+      "uncertainty": "No fixed spawn timer follows from these intervals; later enemies could include previously occluded survivors."
+    }
+  ],
+  "spatial_findings": {
+    "candidate_correspondences": [
+      {
+        "visual": "Red-wall circular fitting approached at 583–587",
+        "authored_candidates": [
+          "S353 ambush_door",
+          "S359 phase_6_gatehouse.pf_placement_button_door._object",
+          "S022 phase_6_gatehouse.pf_objective_button_door._nav_point"
+        ],
+        "assessment": "Functional/contextual candidates only; no accepted visual registration."
+      },
+      {
+        "visual": "Elevated arrival lanes and door-associated platforms",
+        "authored_candidates": [
+          "S354 mc_door_a",
+          "S355 mc_door_b",
+          "S356 mc_door_left",
+          "S357 mc_door_right"
+        ],
+        "assessment": "Atlas places these above the objective-door origins. Neither visible hatch nor screen-relative left/right is assigned to a specific source ID."
+      },
+      {
+        "visual": "Ambush encounter area",
+        "authored_candidates": [
+          "S030 gatehouse encounter volume",
+          "S031 player-trigger volume",
+          "S000–S002 wave-announcement activity points"
+        ],
+        "assessment": "Authored context supports candidates for encounter control; announcement points do not establish enemy creation locations."
+      }
+    ],
+    "registered_player_xyz": null,
+    "limits": "Authored atlas contains volumes and origins, not physical walls or walkable floors. Directions above are relative to pictured landmarks. No camera probes or geometry rendering were performed. The 26-pixel timestamp strip is outside gameplay."
+  },
+  "camera_review": [],
+  "subtitle_cues": [],
+  "unresolved": [
+    "No readable dialogue subtitles are visible; the survive-ambush text is an objective cue. Earlier server arming remains unknown.",
+    "Native squad identities and authored composition are unverified; candidate_native_ids remain empty.",
+    "W2 may be a continuation of W1 rather than a separate arrival.",
+    "Exact creation times and most threshold crossings are unseen.",
+    "Hatch transitions are bounded by observations, not continuously tracked.",
+    "No last individual kill proves any complete group clear.",
+    "Visual doors and platforms remain unregistered to source coordinates.",
+    "The bounded source read was truncated, limiting reliable sequence linkage; no sequence duration is treated as an observed spawn delay."
+  ]
+}

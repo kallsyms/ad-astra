@@ -145,7 +145,8 @@ func regicidePopulation(state map[string]any, finished bool) ([]storySensorComma
 			continue
 		}
 		active := !finished && (actor.ID == "oryx" && phase == "oryx" ||
-			actor.ID != "oryx" && phase == "henchmen" && henchmenDead[actor.ID] != true)
+			actor.ID != "oryx" && phase == "henchmen" && henchmenDead[actor.ID] != true &&
+				(actor.ID != "baxx" || state["baxxReleased"] == true || henchmenDead["taaun"] == true))
 		batch, err := regicideFixedActor(actor, active, reset)
 		if err != nil {
 			return nil, err

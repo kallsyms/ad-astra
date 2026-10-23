@@ -1,0 +1,20 @@
+import hashlib,json,os,subprocess
+from pathlib import Path
+r=Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/enemy-of-my-enemy')
+e=r/'source-extractor'; d=r/'source-tags'; d.mkdir(exist_ok=True)
+old=[Path('/home/nickgregory/d1-enemy-my-enemy-static-20261012-dread/tags-final'),Path('/home/nickgregory/d1-presentation-pass-20261017/presentation_assets/complete-v2/tags')]
+env=dict(os.environ,LD_LIBRARY_PATH=str(e))
+rows=[]
+with (r/'source-final-extraction.log').open('w') as log:
+ for tag in json.loads((r/'source-final-request.json').read_text()):
+  prior=next((p for root in old for p in root.glob(tag+'_*')),None)
+  if not list(d.glob(tag+'_*')):
+   result=subprocess.run([str(e/'tag_meta'),'/home/nickgregory/d1-nexus-population-20261016/packages','-v','d1_ttk','-p','ps3','--extract-dir',str(d),'0x'+tag],cwd=e,env=env,stdout=log,stderr=log,timeout=60)
+   assert result.returncode==0,(tag,result.returncode)
+  paths=list(d.glob(tag+'_*')); assert len(paths)==1,(tag,paths)
+  blob=paths[0].read_bytes(); sha=hashlib.sha256(blob).hexdigest()
+  row=dict(tag=tag,sha256=sha,size=len(blob),filename=paths[0].name,prior_sha256=hashlib.sha256(prior.read_bytes()).hexdigest() if prior else None)
+  assert prior is None or row['prior_sha256']==sha,row
+  rows.append(row)
+(r/'source-final-extracted-receipt.json').write_text(json.dumps(dict(extractor_sha256=hashlib.sha256((e/'tag_meta').read_bytes()).hexdigest(),compressed_block_proof='source-final-integrity.json',rows=rows,all_prior_payloads_equal=True),indent=2)+'\n')
+print(len(rows),'independently extracted tags; all older payloads equal')

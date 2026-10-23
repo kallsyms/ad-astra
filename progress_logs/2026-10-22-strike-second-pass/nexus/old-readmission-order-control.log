@@ -1,0 +1,12 @@
+=== RUN   TestNexusRequiredActorRecoveryWaitsForActualC03Started
+2000/01/01 00:00:00 WARN v2 bap typed resource sequence persistence failed session_id=TestNexusRequiredActorRecoveryWaitsForActualC03Started parent_type=2 parent_key=0x46ff353e22ea4e2b err="constraint failed: FOREIGN KEY constraint failed (787)"
+2000/01/01 00:00:00 WARN v2 bap app sequence persistence failed session_id=TestNexusRequiredActorRecoveryWaitsForActualC03Started err="sql: no rows in result set"
+2000/01/01 00:00:00 WARN v2 bap typed resource sequence persistence failed session_id=TestNexusRequiredActorRecoveryWaitsForActualC03Started parent_type=4 parent_key=0x46ff353e22ea4e2b err="constraint failed: FOREIGN KEY constraint failed (787)"
+2000/01/01 00:00:00 WARN v2 bap app sequence persistence failed session_id=TestNexusRequiredActorRecoveryWaitsForActualC03Started err="sql: no rows in result set"
+2000/01/01 00:00:00 WARN v2 bap typed resource sequence persistence failed session_id=TestNexusRequiredActorRecoveryWaitsForActualC03Started parent_type=4 parent_key=0x46ff353e22ea4e2b err="constraint failed: FOREIGN KEY constraint failed (787)"
+2000/01/01 00:00:00 WARN v2 bap app sequence persistence failed session_id=TestNexusRequiredActorRecoveryWaitsForActualC03Started err="sql: no rows in result set"
+    nexus_actor_recovery_test.go:263: Started primary failed renewal: beforeG1 afterG1 published=true started=false publishing=false load={Epoch:0 Phase:0 Counter:0 GoalPhase:0 Goal:{Unknown00:2 Index:216 Hash:2166136261}} request=map[epoch:2 generation:1 issued:true] pending=2 storyPending=0
+--- FAIL: TestNexusRequiredActorRecoveryWaitsForActualC03Started (1.27s)
+FAIL
+FAIL	github.com/kallsyms/ad-astra/v2/internal/bap	1.477s
+FAIL

@@ -1,0 +1,29 @@
+import hashlib
+import json
+from pathlib import Path
+import struct
+
+prior = Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/scourge-of-winter')
+out = Path('/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/assets/scourge-of-winter')
+graph = json.loads((prior / 'encounter.json').read_text())
+controllers = {(c['index'], c['config_tag']): c for c in graph['controllers']
+               if c['key'] == '21d6e12f' and c['variant'] == 5}
+rows = []
+for (_, tag), controller in sorted(controllers.items()):
+    paths = list((prior / 'source-evidence/tags').glob(tag + '_*'))
+    if not paths:
+        paths = list(Path('/home/nickgregory/d1-story-scourge-static-20261011-venus/tags').glob(tag + '_*'))
+    path = paths[0]
+    raw = path.read_bytes()
+    base = controller['descriptor_offset']
+    rows.append({'sensor': f"21d6e12f:5:{controller['index']}", 'name': controller['name'],
+                 'tag': tag, 'path': str(path), 'sha256': hashlib.sha256(raw).hexdigest(),
+                 'resource': raw[base + 68:base + 72].hex(),
+                 'duration': struct.unpack_from('>f', raw, base + 72)[0],
+                 'prerequisite_count': struct.unpack_from('>I', raw, base + 76)[0],
+                 'mode': raw[base + 84]})
+assert len(rows) == 12
+(out / 'local-wrappers.json').write_text(json.dumps({'rows': rows,
+    'limits': ['Empty local objective wrappers do not supply additional audible media.',
+               'The full prior 307-F5 catalogue census is reused, rather than restricted by names.']}, indent=2) + '\n')
+print(json.dumps(rows, indent=2))

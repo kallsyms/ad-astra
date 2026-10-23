@@ -1,0 +1,51 @@
+{
+  "format_version": 1,
+  "scope": "Offline Garden's Spire music bank 80d00ac7; raw structure and authored metadata only",
+  "bank_sha256": "2460a3b2d1a71c2ca0a769c181d422c45bc53df75056250841bc77c23431ca7d",
+  "manifest_sha256": "71b93e17069eeaa6288da7ceb4abc12a295fe5dea887dd33d8de1a875d3203c0",
+  "extraction_receipt": "progress_logs/2026-10-21-audio-matching/integrity.json",
+  "wwiser_revision": "08e937b649bc7007c234bbd59e34a41d5eef3b38",
+  "validation": {
+    "focused_unit_tests": {
+      "command": "python3 -m unittest tools.tests.test_wwise_music_semantics",
+      "count": 7,
+      "result": "pass"
+    },
+    "actual_pinned_parser_controls": {
+      "count": 10,
+      "result": "pass",
+      "receipt": "parser-controls.json"
+    },
+    "six_bank_regression": {
+      "count": 6,
+      "fields_changed_outside_target_tree": 0,
+      "before_skips": 1,
+      "after_skips": 0,
+      "receipt": "six-bank-regression.json"
+    },
+    "raw_hirc_object_count": 27,
+    "raw_tree_records_checked": 10,
+    "all_explicit_switch_choice_leaf_ids_resolve": true,
+    "unresolved_unplayed_outer_id": "00010000",
+    "corrected_multi_bank_xml_export": "pass",
+    "python_compile": "pass",
+    "json_integrity": "pass",
+    "whitespace_review": "pass; patch context lines excluded"
+  },
+  "files_sha256": {
+    "tools/wwise_music_semantics.py": "2732ab8165de87e6ef4b36b3d22fce7c59ce23491778999038c68c23b7466fdb",
+    "tools/tests/test_wwise_music_semantics.py": "6dcea3a7c9bb55673be743309b4e3b722810770f730862e37607ea3cf21d4d59",
+    "progress_logs/2026-10-22-audio-rollout/music-semantics/verify_wwiser_patch.py": "8f44d73fa866ab01c95323aace5ea2e7873f0d6d792f2dc3f284b06d63d27bb3",
+    "progress_logs/2026-10-22-audio-rollout/music-semantics/parser-controls.json": "aa886a9089a80632f3b3329067a2180a7864091f4b6950542b8edee75607572a",
+    "progress_logs/2026-10-22-audio-rollout/music-semantics/wwiser-be-tree.patch": "415a80a77a45f4e5c3813a6be4ddaca2700be0b2cd5ed7d310417b4d55d27553",
+    "progress_logs/2026-10-22-audio-rollout/music-semantics/README.md": "d248d9a0e3e5e4ed1edf7155a0829ab0054c79582650daeec686b2ace74c6869",
+    "progress_logs/2026-10-22-audio-rollout/music-semantics/native-argument-semantics.json": "51097a4254cb10e085bac610a4d2b74194082c450f4f94d131439c565909da57",
+    "progress_logs/2026-10-22-audio-rollout/music-semantics/warbase-verified.json.gz": "84373d0c5fd28a9878979e296e8bb091a0e4c20111edfc3cf98775899bc9970d",
+    "progress_logs/2026-10-22-audio-rollout/music-semantics/six-bank-regression.json": "43be60a7ec095c8c892852a04d17da38279994895ced06de4174e9159ebf0ca3"
+  },
+  "limits": [
+    "No emulator/audio playback test was run.",
+    "No server timing, native eligibility predicate internals, or missing Wwise State producer was reconstructed.",
+    "No mission production code, shared audio tools, original extraction, or native client binaries were modified."
+  ]
+}

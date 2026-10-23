@@ -1,0 +1,83 @@
+"""Read-only recheck of retained raw source; no activation inference."""
+import hashlib
+import json
+from pathlib import Path
+import sys
+
+source = Path('/tmp/d1-mission-second-pass-20261023/the-silent-fang/source')
+old = Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/the-silent-fang')
+out = Path('/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/assets/the-silent-fang')
+sys.path.insert(0, str(source / 'tools'))
+import package_encounter_graph as graph
+
+retained = json.loads((old / 'encounter-graph-final.json').read_text())
+definitions = retained['definitions']
+pins = {}
+
+
+def inspect(tag):
+    row = definitions[tag]
+    path = old / 'source-tags' / row['filename']
+    blob = path.read_bytes()
+    digest = hashlib.sha256(blob).hexdigest()
+    assert digest == row['sha256'], (tag, 'retained graph/raw mismatch')
+    actual, _ = graph.inspect_tag(int(tag, 16), (int(row['class_id'], 16), blob, path.name))
+    pins[tag] = dict(path=str(path), sha256=digest, size=len(blob), class_id=row['class_id'])
+    return actual
+
+
+candidates = json.loads((source / 'v2/internal/bap/content/the-silent-fang_mission_candidates.json').read_text())
+placements = []
+for scene in candidates['scenes']:
+    for squad in scene['squads']:
+        if scene['map_bubble'] != 3 and squad['name'] not in [
+                'enc_fa_drop_b._squad[3]', 'enc_fa_drop_b._squad[4]', 'enc_fa_drop_c._squad[2]']:
+            continue
+        actual = inspect(squad['definition_tag'])
+        rows = []
+        for member in actual['candidate_placements']:
+            for tier, choices in enumerate(member['tiers']):
+                for choice in choices:
+                    placement = choice['placement']
+                    rows.append(dict(tier=tier, member=member['name_hash'],
+                                     template=placement['template'], offset=placement['offset'],
+                                     schemas=[a['schema'] for a in placement['arguments']],
+                                     identity_overrides=[dict(offset=a['offset'], component_index=a['component_index'],
+                                                              schema=a['schema'], identity_hashes=a['identity_hashes'])
+                                                         for a in placement['arguments']
+                                                         if a['kind'] == 'ai_identity_initialization']))
+        placements.append(dict(map_bubble=scene['map_bubble'], key=squad['key'], index=squad['index'],
+                               name=squad['name'], definition=squad['definition_tag'], placements=rows))
+
+entities = []
+for tag in ['80ccb8eb', '80cc0cd6', '80cc0d88', '80cc2b84', '80cc0d89']:
+    entity = inspect(tag)
+    ais = []
+    for index, component in enumerate(entity['components']):
+        retained_component = definitions[component]
+        if not retained_component.get('ai_definition'):
+            continue
+        actual = inspect(component)
+        assert actual['component_class'] == '80801308'
+        ais.append(dict(index=index, component=component, definition_class=actual['component_class'],
+                        layout=actual['component_layout'], interface=actual['ai_definition']['interface'],
+                        compiled_ai=actual['ai_definition']['compiled_ai']))
+    entities.append(dict(template=tag, component_count=len(entity['components']), typed_ai=ais))
+
+sequences = json.loads((source / 'v2/internal/bap/testdata/the-silent-fang-av-source.json').read_text())
+for row in sequences['sequences']:
+    assert inspect(row['config_tag'])['sha256'] == row['config_sha256']
+
+result = dict(format_version=1, source=str(old), placements=placements, entities=entities,
+              sequences=sequences['sequences'], volumes=sequences['volumes'],
+              family_census=json.loads((old / 'complete-family-census.json').read_text()), pins=pins,
+              decisions=[
+                  'Both withheld Drop-B templates contain typed AI definitions, while their three-tier placements lack schema80801333 overrides.',
+                  'Absence of a placement identity override does not establish that a template is a non-AI prop.',
+                  'No source-template/visible Tracer Shank join was recovered; Wanted registration is not positive ordinary demand.',
+                  'No new population, selected identity, count, speech producer, music state or completion rule is inferred.'],
+              limits=['Retained raw payloads independently rehashed and parsed with unchanged existing typed tooling; no package re-extraction or Ghidra.',
+                      'An entity containing AI is not proof of ordinary activation, materialization, live allocation, selected identity or death.',
+                      'Candidate alternative arrays describe choices, not actor quantities.'])
+(out / 'source-recheck.json').write_text(json.dumps(result, indent=2) + '\n')
+print(json.dumps(dict(raw_tags_rechecked=len(pins), placement_groups=len(placements), entity_templates=len(entities), production_changes=False)))

@@ -1,0 +1,170 @@
+{
+  "format_version": 1,
+  "kind": "shadow-thief",
+  "ordinary_node": 305,
+  "validated_utc": "2026-10-23T07:02:44.976436+00:00",
+  "host": "a3950x",
+  "source_root": "/tmp/d1-strike-second-pass-20261022/shadow-thief/source",
+  "go_env": {
+    "GOMAXPROCS": "2",
+    "GOTMPDIR": "/tmp/d1-strike-second-pass-20261022/shadow-thief/go-tmp",
+    "GOCACHE": "/home/nickgregory/.cache/go-build"
+  },
+  "intake_remote_verification": "intake-remote-verification.json",
+  "final_focused": {
+    "artifact": "final-focused-v3.jsonl.gz",
+    "tests_and_subtests": 122,
+    "top_level": 38,
+    "failures": [],
+    "packages": [
+      {
+        "Time": "2026-10-23T06:51:08.710825827Z",
+        "Action": "pass",
+        "Package": "github.com/kallsyms/ad-astra/v2/internal/game",
+        "Elapsed": 0.403
+      },
+      {
+        "Time": "2026-10-23T06:51:12.060041896Z",
+        "Action": "pass",
+        "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+        "Elapsed": 3.753
+      }
+    ]
+  },
+  "actual_twice_c03": {
+    "artifact": "actual-c03-v3.jsonl.gz",
+    "tests_and_subtests": 5,
+    "top_level": 2,
+    "failures": [],
+    "packages": [
+      {
+        "Time": "2026-10-23T06:49:58.650399078Z",
+        "Action": "pass",
+        "Package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+        "Elapsed": 1.952
+      }
+    ]
+  },
+  "focused_command": [
+    "go",
+    "test",
+    "./v2/internal/bap",
+    "./v2/internal/game",
+    "-run",
+    "TestShadowSecondPass|TestShadowThief|TestShadowWalker|TestOrdinaryStrike|TestMoonMarsSameScenarioAliases|TestClassifiedCheckpoint",
+    "-count=1",
+    "-timeout=90s",
+    "-json"
+  ],
+  "controls": [
+    "control-receipt.json",
+    "readmission-control-receipt.json"
+  ],
+  "shared_regressions": {
+    "command": [
+      "go",
+      "test",
+      "./v2/internal/bap",
+      "-run",
+      "^Test(NormalEarnedPendingReconnectKeepsResultsAfterPlayerReadmission|NormalUnfinishedReconnectRetriesPlayerAdmission|MissionRewardEncodingMatchesHardware|EarnedDirectorCheckpointControlsInitialAdmission)$",
+      "-count=1",
+      "-v"
+    ],
+    "top_level_passes": 4,
+    "tests_and_subtests": 11,
+    "artifact": "shared-final-regressions.log.gz",
+    "uncompressed_sha256": "85c49e796d5de7cd07e677811edf5587ca11c6bc16104ffa3aeb824fe59b2166"
+  },
+  "plain_production_build": {
+    "command": [
+      "go",
+      "build",
+      "-o",
+      "/mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/shadow-thief/final-server-shared-successor",
+      "./v2/cmd/d1-v2-server"
+    ],
+    "exit_code": 0,
+    "artifact": "final-build-shared-successor.log.gz"
+  },
+  "owned_source_sha256": {
+    "v2/internal/bap/shadow_thief.go": "bdbe9d0ab93a63a3a1b8621ba582fb1425ac4c0a8bddef5811da3918d62e6d7a",
+    "v2/internal/bap/shadow_thief_recovery.go": "971b5372f74174bcefc01db287b7a7087a68bf487e1087a3f37c0a3aed91d875",
+    "v2/internal/bap/shadow_thief_second_pass_test.go": "bfe3a8af67eaca336c6c658439d5aaaf6b9daef92b803fdd4e04976e20b718f8",
+    "v2/internal/game/scripts/shadow_thief.js": "6f06a5ea42815766b409d65ada9a4299db44b5090bb50a08012fb39138f3fd3a",
+    "v2/internal/game/shadow_thief_definition.go": "feb5aa641c97f937b7d51d020d219e336d26deb6f86cc99dbbdf0a278ef1fa78"
+  },
+  "shared_successor": {
+    "path": "v2/internal/bap/story_generation.go",
+    "sha256": "2decb8258bc311424cefb428c64b3aeb948fecb0b6e3bc686f5cf88b206925b8",
+    "owner": "Coordinator-reviewed Nexus release; no other unfinished shared source imported."
+  },
+  "archive": {
+    "archive": "/mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/shadow-thief/final-tested-source.tar.gz",
+    "archive_sha256": "9ee163bd955b7515810843c37190a250f194f6a2ba434c8d2d933248efe8bb03",
+    "source_files": 3797,
+    "verified_archive_files": 3797,
+    "symlinks": {},
+    "issues": [],
+    "manifest_sha256": "9f671f9445d7a6cb2496762be6a09f5d7448a14dbd266a4e299868112b92ec92"
+  },
+  "checks": {
+    "owned_gofmt": "pass",
+    "owned_diff_check": "pass",
+    "local_owned_equals_tested_remote_and_archive": true,
+    "final_audio_driver_equals_evaluated_candidate": true,
+    "archive_verified": true
+  },
+  "audio": {
+    "oracle": "progress_logs/2026-10-22-music-trigger-pass/shadow-thief/audio-ledger-reviewed.json.gz",
+    "coverage": "progress_logs/2026-10-22-music-trigger-pass/shadow-thief/coverage.json",
+    "oracle_and_coverage_unchanged": true,
+    "steps": 29,
+    "f5_updates": 12,
+    "before_final_and_misordered_counts": {
+      "before": {
+        "not_scored_identity_unresolved": 146,
+        "possible_binding_emitted_unresolved_action_role": 14
+      },
+      "after": {
+        "not_scored_identity_unresolved": 146,
+        "possible_binding_emitted_unresolved_action_role": 14
+      },
+      "misordered": {
+        "not_scored_identity_unresolved": 146,
+        "possible_binding_emitted_unresolved_action_role": 14
+      }
+    },
+    "clock": "Synthetic and unregistered. No timing/audible acceptance."
+  },
+  "preserved_failed_attempts": [
+    {
+      "artifact": "intake-tests.jsonl.gz",
+      "classification": "Test-only unused import compile failure, corrected before behavioral claims."
+    },
+    {
+      "artifact": "intake-reproducer-v2.jsonl.gz",
+      "classification": "Expected counterexample: native unavailable life cannot refight; living control passes."
+    },
+    {
+      "artifact": "intake-policy-control.jsonl.gz",
+      "classification": "Expected test failures preserved; first reporting parser failed on split Go JSON Output. Unique-v2 receipt corrects parser."
+    },
+    {
+      "artifact": "actual-c03-v1.jsonl.gz",
+      "classification": "Real deferred-producer failure: unchanged Current does not replay scene.ready."
+    },
+    {
+      "artifact": "actual-c03-v2.jsonl.gz",
+      "classification": "Unknown Current fixed to pending, but deferred emitter still unreachable. Reset-owned intent fixes it."
+    }
+  ],
+  "fixture_warnings": "Synthetic main Sessions lack real login-session rows. Their unsuppressed persistence warnings remain in logs; asserted mission state, owner identity, terminal/reward paths pass.",
+  "limits": [
+    "No RPCS3 or new native audible acceptance.",
+    "One2016 PS3-labelled recording, exact build/difficulty unknown; second recordings not acquired.",
+    "No source quota/full-clear time or source-video player-position registration; objective doorway is best-effort reconstruction.",
+    "Optional/transport recurrence, F40 tasks, native Wwise State/predicates and exact callbacks unresolved.",
+    "Same in-memory activity authority restoration covered; cold server/fresh-manager reconstruction not claimed."
+  ],
+  "cleanup": "No owned compiler/server/emulator remains. Archive verified on NAS; assigned source scratch retained pending coordinator acceptance."
+}

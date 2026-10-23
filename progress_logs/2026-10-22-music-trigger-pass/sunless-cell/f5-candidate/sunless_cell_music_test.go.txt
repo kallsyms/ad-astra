@@ -1,0 +1,308 @@
+package bap
+
+import (
+	"fmt"
+	"testing"
+	"testing/synctest"
+
+	"github.com/kallsyms/ad-astra/v2/internal/game"
+)
+
+var sunlessDefenseMusic = StorySensorKey{0x822c64ec, 5, 14}
+var sunlessBossMusic = StorySensorKey{0x822c64ec, 5, 15}
+
+type sunlessMusicTrial struct {
+	t      *testing.T
+	trial  *retailPresentationTrial
+	serial int
+}
+
+// Earn the existing route in the registered mission. The cutoff supplies no
+// active music authority and has no mapping to a recording's elapsed clock.
+func newSunlessMusicTrial(t *testing.T, crypts bool) *sunlessMusicTrial {
+	t.Helper()
+	earned := newEarnedCheckpointTrial(t, sunlessCellDefinition(), sunlessCellSpec())
+	index := int32(136)
+	if crypts {
+		sunlessAudioEnterCrypts(earned)
+		index = 24
+	} else {
+		earned.send("strike.scene.ready", map[string]any{"id": "founts"})
+		earned.clear("sq_wizard1", "sq_wizard2", "sq_anchor_wizard")
+		earned.send("strike.scene.ready", map[string]any{"id": "asylum"})
+	}
+	trial := newRetailPresentationTrial(t, retailPresentationOptions{
+		Kind: "sunless-cell", Selection: installedStrikeActivities[288].Selection,
+		Scenes: map[int]int32{1: index}, CutoffState: earned.runtime.Snapshot().State,
+		CutoffEvidence: []string{"Existing route earned through the registered script; admitted contract events, no prior active music sensor injected"},
+	})
+	wire := trial.sessions[1].restorationWire()
+	clock := wire.sensorClock()
+	admitStrikePresentationSceneForTest(t, trial.sessions[1])
+	wire.restoreSensorClock(clock)
+	return &sunlessMusicTrial{t: t, trial: trial, serial: 100}
+}
+
+func (trial *sunlessMusicTrial) send(kind string, values map[string]any) {
+	trial.t.Helper()
+	trial.serial++
+	data := map[string]any{}
+	for key, value := range values {
+		data[key] = value
+	}
+	state := trial.trial.activity.game.Snapshot().State
+	for key, field := range map[string]string{"scene": "scene", "epoch": "sceneEpoch", "observationEpoch": "observationEpoch"} {
+		if _, present := data[key]; !present {
+			data[key] = state[field]
+		}
+	}
+	data["sequence"] = trial.serial
+	trial.trial.Dispatch(trial.t, game.Event{ID: fmt.Sprintf("sunless-music/%d", trial.serial), Type: kind, Data: data})
+}
+
+func (trial *sunlessMusicTrial) rune(name string) {
+	trial.t.Helper()
+	trial.send("strike.object", map[string]any{"name": name, "generation": 3, "authorityGeneration": 3,
+		"authorityInteractionRevision": 1, "authorityInteractionActive": false, "interactionRevision": 1, "interactionActive": true})
+}
+
+func (trial *sunlessMusicTrial) state(key StorySensorKey, marker uint8, prior *SequenceSensorState) SequenceSensorState {
+	trial.t.Helper()
+	mark := trial.trial.Mark()
+	trial.trial.Refresh(trial.t, 1)
+	var published *SequenceSensorState
+	for _, observation := range trial.trial.Observations()[mark:] {
+		if observation.Key == key {
+			state := observation.State
+			published = &state
+		}
+	}
+	if published == nil || published.Marker != marker || len(published.Arguments) != 0 {
+		trial.t.Fatal("selected refresh omitted the expected no-argument music authority", key, marker, published)
+	}
+	if marker == SequenceStoppedMarker && published.StartTick != -1 || marker != SequenceStoppedMarker && published.StartTick < 0 {
+		trial.t.Fatal("music marker and activation clock disagree", key, published)
+	}
+	if prior != nil && !equalRetailPresentationState(*published, *prior, true) {
+		trial.t.Fatal("restoration restarted retained music", key, *prior, *published)
+	}
+	return *published
+}
+
+func TestSunlessCellMusicRequiresBothOwnedRunesAndEarnedDefenseClear(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		trial := newSunlessMusicTrial(t, false)
+		trial.state(sunlessDefenseMusic, SequenceStoppedMarker, nil)
+		trial.state(sunlessBossMusic, SequenceStoppedMarker, nil)
+		trial.rune("rune_left")
+		trial.rune("rune_left")
+		for _, invalid := range []map[string]any{
+			{"name": "rune_right", "epoch": -1},
+			{"name": "rune_right", "scene": "crypts"},
+			{"name": "rune_right", "observationEpoch": 99},
+			{"name": "rune_right", "generation": 2, "authorityGeneration": 3, "authorityInteractionRevision": 1, "authorityInteractionActive": false, "interactionRevision": 1, "interactionActive": true},
+			{"name": "rune_right", "generation": 3, "authorityGeneration": 3, "authorityInteractionRevision": 1, "authorityInteractionActive": false, "interactionRevision": 2, "interactionActive": true},
+		} {
+			trial.send("strike.object", invalid)
+			trial.state(sunlessDefenseMusic, SequenceStoppedMarker, nil)
+		}
+		mark := trial.trial.Mark()
+		trial.rune("rune_right")
+		started := trial.state(sunlessDefenseMusic, 0, nil)
+		trial.state(sunlessBossMusic, SequenceStoppedMarker, nil)
+		// Cleanup and start must reach separate native application headers;
+		// both banks write the same global music-active State.
+		var stoppedHeader, startedHeader uint32
+		for _, observation := range trial.trial.Observations()[mark:] {
+			if observation.Key != sunlessDefenseMusic || observation.Refresh {
+				continue
+			}
+			if observation.State.Marker == SequenceStoppedMarker {
+				stoppedHeader = observation.Header
+			} else if observation.State.Marker == 0 && startedHeader == 0 {
+				startedHeader = observation.Header
+			}
+		}
+		if stoppedHeader == 0 || startedHeader <= stoppedHeader {
+			t.Fatal("native release and start were not ordered across S05 application stages", stoppedHeader, startedHeader)
+		}
+		trial.rune("rune_right")
+		trial.send("strike.observation.restarted", nil)
+		trial.state(sunlessDefenseMusic, 0, &started)
+		for wave, names := range [][]string{
+			{"sq_terrace_left", "sq_terrace_right"},
+			{"sq_suppress_left", "sq_suppress_right"},
+			{"sq_stormers_weak", "sq_stormers_strong"},
+			{"sq_door_bouncer", "sq_door_enforcer", "sq_door_guardian"},
+		} {
+			for _, name := range names {
+				trial.send("strike.squad", map[string]any{"name": name, "generation": 4, "authorityGeneration": 4, "quota": []int{1}, "consumedByTemplate": []int{1}})
+			}
+			if wave < 3 {
+				trial.state(sunlessDefenseMusic, 0, &started)
+			}
+		}
+		if trial.trial.activity.game.Snapshot().State["asylumComplete"] != true {
+			t.Fatal("qualified defense did not earn the existing exit")
+		}
+		trial.state(sunlessDefenseMusic, SequenceStoppedMarker, nil)
+		trial.state(sunlessBossMusic, SequenceStoppedMarker, nil)
+	})
+}
+
+func TestSunlessCellMusicDescentRetainsAgeAcrossVMAndPrimaryReplacement(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		trial := newSunlessMusicTrial(t, true)
+		for _, invalid := range []map[string]any{
+			{"name": "descended", "epoch": -1}, {"name": "descended", "scene": "asylum"},
+			{"name": "descended", "observationEpoch": 99}, {"name": "crypts-entry"}, {"name": "bridge"},
+		} {
+			trial.send("strike.trigger", invalid)
+			trial.state(sunlessBossMusic, SequenceStoppedMarker, nil)
+		}
+		trial.send("strike.trigger", map[string]any{"name": "descended"})
+		started := trial.state(sunlessBossMusic, 0, nil)
+		trial.state(sunlessDefenseMusic, SequenceStoppedMarker, nil)
+		trial.send("strike.trigger", map[string]any{"name": "descended"})
+		trial.send("strike.observation.restarted", nil)
+		trial.state(sunlessBossMusic, 0, &started)
+		snapshot := trial.trial.activity.game.Snapshot()
+		reopened, err := game.OpenDefinition(t.Context(), snapshot.ID, snapshot.Owner, game.SunlessCellDefinition(), trial.trial.main.server.Store)
+		if err != nil {
+			t.Fatal(err)
+		}
+		trial.trial.activity.game = reopened
+		trial.send("strike.observation.restarted", nil)
+		trial.state(sunlessBossMusic, 0, &started)
+		old := trial.trial.sessions[1]
+		old.closed.Store(true)
+		replacement, _ := admitGeneratedMissionForTest(t, trial.trial.main, t.Name()+"/replacement", installedStrikeActivities[288].Selection, 5678)
+		core := replacement.selectedCore
+		defer core.Publication.stop()
+		if !core.ResumedMission || core == old.selectedCore || core.ResumedScene != 24 {
+			t.Fatal("test did not execute supported ordinary primary replacement")
+		}
+		body, err := core.buildDestinationSensorSnapshot(24, true, true)
+		if err != nil {
+			t.Fatal(err)
+		}
+		records, err := readInitialSensorRecords(body)
+		if err != nil {
+			t.Fatal(err)
+		}
+		after, err := decodeRetailPresentationSequence(records[sunlessBossMusic])
+		if err != nil || !equalRetailPresentationState(after, started, true) {
+			t.Fatal("replacement constructor lost earned music age", started, after, err)
+		}
+	})
+}
+
+func TestSunlessCellMusicWipeRetryAndDepartureRelease(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		trial := newSunlessMusicTrial(t, true)
+		trial.send("strike.trigger", map[string]any{"name": "descended"})
+		started := trial.state(sunlessBossMusic, 0, nil)
+		trial.send("combat.report", map[string]any{"kind": "death", "solo": false})
+		trial.state(sunlessBossMusic, 0, &started)
+		trial.send("combat.report", map[string]any{"kind": "death", "solo": true})
+		trial.state(sunlessBossMusic, SequenceStoppedMarker, nil)
+		state := trial.trial.activity.game.Snapshot().State
+		trial.send("strike.checkpoint.retry", map[string]any{"scene": "crypts", "epoch": state["sceneEpoch"].(float64) + 1})
+		trial.send("strike.observation.restarted", nil)
+		trial.state(sunlessBossMusic, SequenceStoppedMarker, nil)
+		trial.send("strike.trigger", map[string]any{"name": "descended"})
+		trial.state(sunlessBossMusic, 0, nil)
+		// Initialize the real Asylum constructor before declaring departure.
+		session := trial.trial.sessions[1]
+		wire := session.restorationWire()
+		wire.current = &bubbleReference{Index: 136, Ordinal: 136, Kind: 1}
+		session.selectedCore.PhaseScenes.observeCurrent(*wire.current)
+		if _, err := session.selectedCore.buildDestinationSensorSnapshot(136, true, true); err != nil {
+			t.Fatal(err)
+		}
+		trial.send("strike.scene.ready", map[string]any{"id": "asylum"})
+		trial.state(sunlessBossMusic, SequenceStoppedMarker, nil)
+		trial.state(sunlessDefenseMusic, SequenceStoppedMarker, nil)
+	})
+	synctest.Test(t, func(t *testing.T) {
+		trial := newSunlessMusicTrial(t, false)
+		trial.rune("rune_left")
+		trial.rune("rune_right")
+		trial.state(sunlessDefenseMusic, 0, nil)
+		trial.send("combat.report", map[string]any{"kind": "death", "solo": true})
+		trial.state(sunlessDefenseMusic, SequenceStoppedMarker, nil)
+		state := trial.trial.activity.game.Snapshot().State
+		trial.send("strike.checkpoint.retry", map[string]any{"scene": "asylum", "epoch": state["sceneEpoch"].(float64) + 1})
+		trial.state(sunlessDefenseMusic, SequenceStoppedMarker, nil)
+		trial.rune("rune_left")
+		trial.state(sunlessDefenseMusic, SequenceStoppedMarker, nil)
+		trial.rune("rune_right")
+		trial.state(sunlessDefenseMusic, 0, nil)
+	})
+}
+
+func TestSunlessCellMusicTerminalReleaseAndSwordQuestIsolation(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		trial := newSunlessMusicTrial(t, true)
+		trial.send("strike.trigger", map[string]any{"name": "descended"})
+		trial.state(sunlessBossMusic, 0, nil)
+		trial.send("strike.actor", map[string]any{"name": "darkblade", "generation": 4, "authorityGeneration": 4, "bodyVitality": 15, "retired": false})
+		trial.send("strike.actor.killed", map[string]any{"name": "darkblade", "authorityGeneration": 4, "killed": true, "requiresDeathWitness": true})
+		trial.state(sunlessBossMusic, 0, nil)
+		// Dispatch the registered terminal event; isolate its actual music
+		// projection from the independent account reward services in this fixture.
+		before := trial.trial.activity.game.Snapshot()
+		if err := trial.trial.activity.game.Dispatch(t.Context(), game.Event{ID: "sunless-terminal-music", Type: "strike.actor", Data: map[string]any{
+			"name": "darkblade", "generation": 4, "authorityGeneration": 4, "bodyVitality": 0, "retired": false,
+			"scene": before.State["scene"], "epoch": before.State["sceneEpoch"], "observationEpoch": before.State["observationEpoch"], "sequence": 1000,
+		}}); err != nil {
+			t.Fatal(err)
+		}
+		after := trial.trial.activity.game.Snapshot()
+		if after.State["completed"] != true {
+			t.Fatal("registered terminal input did not complete the mission")
+		}
+		published := false
+		for _, command := range after.Pending[len(before.Pending):] {
+			if command.Type != "encounter.activate" || command.Objective != "music/stop" {
+				continue
+			}
+			commands, err := sunlessCellEffects(command, after.State)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := trial.trial.activity.projectStoryCommands(t.Context(), command.ID, commands); err != nil {
+				t.Fatal(err)
+			}
+			published = true
+		}
+		if !published {
+			t.Fatal("proven boss death omitted native music release")
+		}
+		trial.state(sunlessBossMusic, SequenceStoppedMarker, nil)
+	})
+	quest := newEarnedCheckpointTrial(t, sunlessCellSwordQuestDefinition(), sunlessCellVariantSpec(true))
+	sunlessAudioEnterCrypts(quest)
+	quest.send("strike.trigger", map[string]any{"name": "descended"})
+	quest.send("strike.observation.restarted", nil)
+	for _, command := range quest.runtime.Snapshot().Pending {
+		if command.Objective == "music/defense" || command.Objective == "music/boss" || command.Objective == "music/stop" {
+			t.Fatal("ordinary music policy entered the separate Sword quest", command)
+		}
+	}
+	for _, index := range []int32{152, 0, 136, 24} {
+		scene, err := destinationPackageScene("sunless-cell", index)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, commands, err := quest.spec.Initialize(scene)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, command := range commands {
+			if command.Registry == 0x822c64ec && command.Family == 5 && (command.Name == "cue0" || command.Name == "cue1") {
+				t.Fatal("ordinary music constructor adopted Sword quest authority", command)
+			}
+		}
+	}
+}

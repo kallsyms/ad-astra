@@ -1,0 +1,277 @@
+{
+  "evidence_status": "Previous chunk model output, not independently verified ground truth. Re-evaluate inferred map IDs and causal explanations against current imagery.",
+  "last_location": {
+    "time_seconds": 509,
+    "region": "The Breach loot-cache platform, beginning toward adjacent descending stairs",
+    "map_bubble": 3,
+    "visible_landmarks": [
+      "Open loot chest at the right edge",
+      "Descending grated stairs ahead",
+      "Metal railing and tall support on the left",
+      "Bright lamp over the lower passage",
+      "Orange-lit industrial machinery farther ahead"
+    ],
+    "player_xyz": null,
+    "uncertainty": [
+      "G093/G119 provide a strong contextual cache association, not a registered player pose.",
+      "The shotgun reload is still in progress in the last supplied sample.",
+      "No exit from map 3 or transition into another region is shown."
+    ]
+  },
+  "recent_events": [
+    {
+      "id": "e30",
+      "start_seconds": 480,
+      "end_seconds": 487,
+      "kind": "combat",
+      "description": "A hostile becomes visible among the cargo stacks. The player fires while aiming, shifts slightly behind a vertical obstruction, and engages additional targets around the low cover. Individual Dreg labels, damage numbers, falling figures, bodies, and successive reward increments are visible.",
+      "evidence_frames": [
+        480,
+        481,
+        482,
+        483,
+        484,
+        485,
+        486,
+        487
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The visible targets and feedback do not establish total wave size or encounter completion."
+      ]
+    },
+    {
+      "id": "e31",
+      "start_seconds": 488,
+      "end_seconds": 491,
+      "kind": "combat",
+      "description": "The player acquires a farther target labeled Vandal, fires the remaining rounds, and reloads. A blue projectile crosses toward the player's position during the reload. The magazine returns to 25 and +35 feedback appears.",
+      "evidence_frames": [
+        488,
+        489,
+        490,
+        491
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The source of the blue projectile is not independently identified; the reward does not prove all remaining enemies died."
+      ]
+    },
+    {
+      "id": "e32",
+      "start_seconds": 492,
+      "end_seconds": 501,
+      "kind": "movement",
+      "description": "The player advances past a fallen body and box-like machines, then runs onto a long railed catwalk beneath large pipes and torn reddish fabric. The route continues toward a lit platform with a green-lit chest.",
+      "evidence_frames": [
+        492,
+        493,
+        494,
+        495,
+        496,
+        497,
+        498,
+        499,
+        500,
+        501
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Movement onward does not by itself establish a kill-gated encounter transition."
+      ]
+    },
+    {
+      "id": "e33",
+      "start_seconds": 493,
+      "end_seconds": 496,
+      "kind": "dialogue_subtitle",
+      "description": "Ghost encourages the player and says more enemies lie ahead.",
+      "evidence_frames": [
+        493,
+        494,
+        495,
+        496
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The subtitle does not establish when the next enemies activate."
+      ]
+    },
+    {
+      "id": "e34",
+      "start_seconds": 502,
+      "end_seconds": 503,
+      "kind": "movement",
+      "description": "The player reaches a closed chest with green vertical lights on a platform beside the railing. Skull-topped poles stand to its right, and stairs descend beyond the chest.",
+      "evidence_frames": [
+        502,
+        503
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e35",
+      "start_seconds": 502,
+      "end_seconds": 505,
+      "kind": "dialogue_subtitle",
+      "description": "Ghost identifies a loot cache and suggests examining its contents.",
+      "evidence_frames": [
+        502,
+        503,
+        504,
+        505
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e36",
+      "start_seconds": 503,
+      "end_seconds": 506,
+      "kind": "interaction",
+      "description": "Collect Loot appears over the closed chest at 503. A circular progress indicator is visible at 504. By 505 the lid is open and the interior glows blue-white; +53 reward feedback appears. At 506 a Preacher Mk. 20 acquisition notice is displayed.",
+      "evidence_frames": [
+        503,
+        504,
+        505,
+        506
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The prompt alone is not treated as activation; the progress indicator, lid change, and reward establish the interaction sequence.",
+        "The exact hold duration and frame of acceptance fall between samples."
+      ]
+    },
+    {
+      "id": "e37",
+      "start_seconds": 507,
+      "end_seconds": 509,
+      "kind": "interaction",
+      "description": "The player switches from the rifle to a shotgun and begins loading shells. At 509 the HUD shows one loaded shell and 14 in reserve as the viewpoint starts toward the descending stairs beside the open chest.",
+      "evidence_frames": [
+        507,
+        508,
+        509
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The reload's eventual completion and movement after 509 are outside the supplied imagery."
+      ]
+    }
+  ],
+  "recent_movement": [
+    {
+      "start_seconds": 473,
+      "end_seconds": 492,
+      "description": "Cross the walkway, turn through a wide opening, and enter the cargo room with yellow stacks and low equipment. Fight from the entrance and nearby cover, then advance toward the far side. G005/G083 are plausible arena-entry counterparts.",
+      "region": "The Breach cargo combat room",
+      "map_bubble": 3,
+      "feature_ids": [
+        "G005",
+        "G083"
+      ],
+      "controller_ids": [
+        "fc0e45a3:29:112",
+        "3c2f5ed5:29:56"
+      ],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        473,
+        476,
+        478,
+        479,
+        480,
+        483,
+        486,
+        489,
+        491,
+        492
+      ],
+      "uncertainty": [
+        "The ordinary and nux arena volumes overlap and cannot be distinguished by the observed entrance.",
+        "Enemy labels do not identify package squad membership."
+      ]
+    },
+    {
+      "start_seconds": 492,
+      "end_seconds": 502,
+      "description": "Pass the room's machines and bodies, enter a long railed bridge beneath torn red fabric, and reach the chest platform. The atlas places G092 halfway and G006 bridge candidates on the approach toward the G093/G119 cache cluster.",
+      "region": "The Breach bridge toward the loot cache",
+      "map_bubble": 3,
+      "feature_ids": [
+        "G092",
+        "G006",
+        "G093",
+        "G119"
+      ],
+      "controller_ids": [
+        "fc0e45a3:29:113",
+        "fc0e45a3:4:7"
+      ],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        492,
+        493,
+        495,
+        497,
+        499,
+        501,
+        502
+      ],
+      "uncertainty": [
+        "The relative source-coordinate arrangement supports this route hypothesis but is not a reconstructed walkable path.",
+        "G092 and G093 have no listed controllers.",
+        "The encouragement subtitle may precede reaching G006 rather than result from it."
+      ]
+    },
+    {
+      "start_seconds": 502,
+      "end_seconds": 509,
+      "description": "Stop immediately in front of the green-lit chest beside the skull poles and railing, open it, equip the shotgun, and begin moving toward the adjacent descending stairs. G119 lies inside the authored G093 cache volume and is the strongest local feature association.",
+      "region": "The Breach loot-cache platform",
+      "map_bubble": 3,
+      "feature_ids": [
+        "G093",
+        "G119"
+      ],
+      "controller_ids": [
+        "fc0e45a3:4:7"
+      ],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        502,
+        503,
+        504,
+        505,
+        506,
+        507,
+        508,
+        509
+      ],
+      "uncertainty": [
+        "The visible chest is strongly consistent with this feature pair, but no camera registration proves identity.",
+        "The authored name o_chest_primary_weapon does not determine the observed reward category.",
+        "The origin coordinates are not player coordinates."
+      ]
+    }
+  ],
+  "unresolved": [
+    "Controller IDs use key:family-number:index. Families cited are object/4, sequence/5, holder/24, occupancy_monitor/28, player_trigger/29, player_objective/32, and performance/40. A cited candidate is not an assertion of runtime activation.",
+    "Unless explicitly stated otherwise, the Breach-scoped instances cited here have scope state_hash a38f9d03, map_bubble 3, state_index 0. Controllers under fc0e45a3 use object 80cb8167 and phase 811c9dc5; the cited 3c2f5ed5 instances use object 80cb8166 and phase 811c9dc5. Weapon controllers under 992bb471 use object 80cb8165 and phase 36d0e115. These phases are not merged despite overlapping geometry.",
+    "Unresolved-map feature identities: G104 is 3c2f5ed5:58:90, G089 is 3c2f5ed5:58:75, and G090 is 3c2f5ed5:58:76, all source 80cb915b and feature map -1. G076 is 3c2f5ed5:44:65, source 80cb915a, feature map -1. G104 links to 3c2f5ed5:29:46, placed 80cb9100/config 80cb9154; G089 links to 3c2f5ed5:29:47, placed 80cb9101/config 80cb9155. These controllers also have other scopes; their Breach instances do not resolve the feature maps. G090 has no listed controller.",
+    "Early chamber feature identities: G016/G017/G019/G020 are respectively fc0e45a3:58:173/:58:174/:58:176/:58:177, source 80cb8215, map 3. G016 links to player_trigger :29:120, placed 80cb81ee/config 80cb8257; G017 to :29:121, placed 80cb81ef/config 80cb8258; G019 to :29:122, placed 80cb81f0/config 80cb8259. G020's source is explicitly referenced by occupancy_monitor :28:123, placed 80cb81f1/config 80cb825a, despite its empty feature-level controller list.",
+    "Ghost-related definitions: fc0e45a3:40:125 nux_ghost, placed 80cb81f2/config 80cb825b, binds resource fc0e45a3:2:95. Holder fc0e45a3:24:101 ho_ghostlight, placed 80cb81db/config 80cb8244, references entity 80a3d8ad, whose explicit definition is missing. Neither relationship proves which visible light effect it produces.",
+    "Chamber object candidates retain distinct origins: G112 o_breach_control is fc0e45a3:4:0/source 80cb829e/template 80ccb1dc; G113 o_breach_doors_lights is :4:1/source 80cb829f/template 80cb82a0; G116 o_breach_gating_lights is :4:4/source 80cb82a4/template 80cc0528. All are map 3, phase 811c9dc5, scope a38f9d03/3/0. Their names and positions do not identify a visible switch, door action, or collision change.",
+    "Weapon feature identities: G056 navigation point is 992bb471:44:78/source 80cb9124/map 3. G070 volume is 992bb471:58:74/source 80cb9125/map 3, linked to player_trigger 992bb471:29:35, placed 80cb816a/config 80cb8204. G111 weapon origin is 992bb471:4:6/source 80cb828b/template 80cb828c/map 3, placed controller tag 80cb8168. Objective 992bb471:32:11 uses placed tag 80cb90bd/config 80cb9111 and unresolved placement map -1 within the Breach scope. The weapon template is unresolved, limiting pickup-condition reconstruction.",
+    "Initial combat feature identities: G000/G002/G003 are fc0e45a3:58:157/:58:159/:58:160, source 80cb8215, map 3. They bind player triggers fc0e45a3:29:108/:29:109/:29:110, with placed tags 80cb81e2/80cb81e3/80cb81e4 and configs 80cb824b/80cb824c/80cb824d. The supplied definitions do not establish which visible Dreg or Vandal belongs to each trigger.",
+    "Melee and arena alternatives remain distinct: G004 is fc0e45a3:58:161/source 80cb8215, linked to :29:111, placed 80cb81e5/config 80cb824e. G085 is 3c2f5ed5:58:61/source 80cb915b, linked to :29:58, placed 80cb8171/config 80cb820b. G005 is fc0e45a3:58:162/source 80cb8215, linked to :29:112, placed 80cb81e6/config 80cb824f. G083 is 3c2f5ed5:58:59/source 80cb915b, linked to :29:56, placed 80cb816f/config 80cb8209. All feature maps are 3; overlapping ordinary/nux footprints do not reveal active conditions.",
+    "Bridge/cache identities: G006 is fc0e45a3:58:163/source 80cb8215/map 3, linked to player_trigger fc0e45a3:29:113, placed 80cb81e7/config 80cb8250. G088/G092/G093 are 3c2f5ed5:58:74/:58:78/:58:79, source 80cb915b/map 3, with no listed controllers. G119 is fc0e45a3:4:7/source 80cb82a7/template 80cb82a8/map 3, placed controller 80cb8182, phase 811c9dc5, scope a38f9d03/3/0. Its origin [534.8648681640625,-736.8001098632812,16.50700569152832] is inside G093 and is not player XYZ. The chest template is unresolved.",
+    "Displayed dialogue has static sequence matches under key 3c2f5ed5, family sequence/5, phase 811c9dc5, placement map -1: index 9 config 80cb912f/resource 80cb9169; index 10 config 80cb9130/resource 80cb916a; index 14 config 80cb9134/resource 80cb916e; indices 15 and 16 configs 80cb9135 and 80cb9136 both resource 80cb916f; index 17 config 80cb9137/resource 80cb9170; index 18 config 80cb9138/resource 80cb9171; index 19 config 80cb9139/resource 80cb9172; index 20 config 80cb913a/resource 80cb9173; index 21 config 80cb913b/resource 80cb9174; index 23 config 80cb913d/resource 80cb9176. Shared resources and alternate lines prevent unique producer identification from displayed text alone.",
+    "The shared old-system/warning resource 80cb916f uses event component 80cb919c. Its warning child has an authored 10.4-second delay; standalone warning resource 80cb9170 uses component 80cb919d. The native scheduling interpretation and selected instance are unresolved, so these values are not flattened into a claimed visible timeline.",
+    "No supplied evidence determines complete encounter kill counts, whether onward movement was gated by kills, whether the distant illuminated silhouettes were newly spawned, or whether switching to the rewarded shotgun was automatic."
+  ]
+}

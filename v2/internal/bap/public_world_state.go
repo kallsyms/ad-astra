@@ -48,6 +48,7 @@ type publicSceneState struct {
 	Initial              map[StorySensorKey]SensorInitialState
 	Squads               map[StorySensorKey]*publicSquadState
 	InitialMonitorSenses map[StorySensorKey]PlayerMonitorSense
+	Ambushes             map[StorySensorKey]*publicMonitorAmbushState
 }
 
 type publicSquadState struct {
@@ -308,6 +309,16 @@ func (core *selectedAccountCore) newPublicScene(scene packageSceneDefinition, se
 	catalogs, err := publicEncounterCatalogs()
 	if err != nil {
 		return nil, err
+	}
+	if err := core.initializePublicMonitorAmbushes(scene, state, seed); err != nil {
+		return nil, err
+	}
+	// Keep room for each reviewed monitor-triggered cohort. This priority
+	// partition is server budget policy, not a recovered retail population.
+	for _, ambush := range state.Ambushes {
+		for _, count := range ambush.Binding.Increment {
+			budget = max(0, budget-int(count))
+		}
 	}
 	type ambientCandidate struct {
 		squad  publicSquadDefinition

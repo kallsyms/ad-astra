@@ -1,0 +1,43 @@
+from pathlib import Path
+import gzip,json,hashlib,shutil
+r=Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/the-silent-fang');out=r/'durable-export';out.mkdir(exist_ok=True)
+files=['source-contract.json','full-source-catalog.json','encounter-graph-final.json','full-source-integrity.json','source-integrity.json','complete-family-census.json','population-spatial-inventory.json','mission-bundle-final-v2.json','mission-bundle-qualified.json','binding-inventory-scoped.json','sequence-graph-scoped.json','voice-primary-event-paths.json','av-source.json','2rxCi4CQSXI-matches.json','6N5wc9e62ac-matches.json','reviews.json','trusted-coverage.json','trusted-coverage-v2.json','coverage-correction.json','audio-ledger.json','before-evaluation.json','before-final-evaluation.json','after-first-evaluation.json','after-final-evaluation.json','frozen-before-inputs.json','controls-source-restoration.json','80cc0de9-semantics.json','80cc0deb-semantics.json','80ac2625-semantics.json','before-first-tests.jsonl','before-second-tests.jsonl','before-third-tests.jsonl','before-fourth-tests.jsonl','before-fifth-tests.jsonl','before-sixth-tests.jsonl','after-first-tests.jsonl','after-second-tests.jsonl','final-focused-tests.jsonl','restored-focused-tests.jsonl','shared-presentation-tests.jsonl','quest-db-tests.jsonl','breach-source-spatial-receipt.json']
+for n in files:
+ p=r/n
+ if p.exists():(out/(n+'.gz')).write_bytes(gzip.compress(p.read_bytes(),mtime=0))
+for label in ['wrong-escape-voice-control','early-highway-music-control','resume-refill-control']:
+ for suffix in ['-tests.jsonl','-evaluation.json']:
+  p=r/(label+suffix);(out/(p.name+'.gz')).write_bytes(gzip.compress(p.read_bytes(),mtime=0))
+ for leaf in ['runtime','commands']:
+  p=r/label/(leaf+'.json');(out/(label+'-'+leaf+'.json.gz')).write_bytes(gzip.compress(p.read_bytes(),mtime=0))
+for label,folder in [('before','before-v6'),('after','restored-after')]:
+ for leaf in ['runtime','commands']:
+  p=r/folder/(leaf+'.json');(out/(label+'-'+leaf+'.json.gz')).write_bytes(gzip.compress(p.read_bytes(),mtime=0))
+for n in ['dense-0.jpg','dense-1.jpg','dense-2.jpg','dense-3.jpg','dense-4.jpg','dense-5.jpg','secondary-director.jpg','breach-source-spatial.png']:
+ shutil.copyfile(r/n,out/n)
+for n in ['extract-source.py','build-evidence.py','build-av-source.py','controls.py','spatial.py','d1-silent-voice-paths.py','wwise_music_semantics.py']:
+ p=Path('/tmp/d1-story-av-20261022/the-silent-fang')/n
+ if not p.exists():p=r/n
+ if p.exists():shutil.copyfile(p,out/(n+'.txt'))
+for n in ['extract-source.log','extract-source-v2.log','controls-runner.log']:
+ p=r/n
+ if p.exists():(out/(n+'.gz')).write_bytes(gzip.compress(p.read_bytes(),mtime=0))
+frames=[json.load(open(r/('dense-%d.json'%i)))for i in range(6)]
+(out/'frame-review-manifests.json.gz').write_bytes(gzip.compress((json.dumps(dict(dense_windows=frames,limit='Contact sheets reviewed; individual full frames and bulk original media remain on NAS.'),indent=2)+'\n').encode(),mtime=0))
+media=r.parents[1]/'media'/'the-silent-fang';provenance=[]
+for vid in ['2rxCi4CQSXI','6N5wc9e62ac']:
+ m=json.load(open(media/(vid+'.metadata.json')));row={k:m.get(k)for k in ['id','title','uploader','upload_date','duration','source_clock']};row['url']='https://www.youtube.com/watch?v='+vid;row['files']={}
+ for suffix in ['metadata.original.json','metadata.json','final.mp4','query.wav']:
+  p=media/(vid+'.'+suffix)
+  if p.exists():
+   h=hashlib.sha256()
+   with p.open('rb')as f:
+    for block in iter(lambda:f.read(2**20),b''):h.update(block)
+   row['files'][suffix]=dict(path=str(p),bytes=p.stat().st_size,sha256=h.hexdigest())
+ provenance.append(row)
+(out/'recording-provenance.json').write_text(json.dumps(dict(recordings=provenance,limits=['Metadata full descriptions/comments are not copied. Original merged source clocks only; native platform/patch equality unproved.']),indent=2)+'\n')
+# Preparation receipts retain payload/bank/decoder hashes without full media.
+for folder in ['mission-audio']:
+ for p in (r/folder).glob('*.json'):
+  (out/(folder+'-'+p.name+'.gz')).write_bytes(gzip.compress(p.read_bytes(),mtime=0))
+print(len(list(out.iterdir())),sum(p.stat().st_size for p in out.iterdir()))

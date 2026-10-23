@@ -1,0 +1,425 @@
+--- a/v2/internal/game/shield_brothers_music_test.go
++++ b/v2/internal/game/shield_brothers_music_test.go
+@@ -7,7 +7,7 @@
+ 	"github.com/kallsyms/ad-astra/v2/internal/game"
+ )
+ 
+-func TestShieldBrothersMusicRequiresRevealAndReearnedRetry(t *testing.T) {
++func TestShieldBrothersMusicRequiresFirstRevealAndRestoresEarnedTankRetry(t *testing.T) {
+ 	runtime, send := authoredMissionTrial(t, game.ShieldBrothersDirectorMusicDefinition())
+ 	send("activity.ready", nil)
+ 	send("strike.scene.ready", map[string]any{"id": "hold"})
+@@ -28,12 +28,12 @@
+ 	}
+ 	epoch := runtime.Snapshot().State["sceneEpoch"].(float64)
+ 	send("strike.checkpoint.retry", map[string]any{"epoch": epoch + 1})
+-	if runtime.Snapshot().State["musicStage"] != "silent" || runtime.Snapshot().State["tankMusicArmed"] != false {
+-		t.Fatal("retry borrowed prior reveal")
++	if runtime.Snapshot().State["musicStage"] != "tank" || runtime.Snapshot().State["tankMusicArmed"] != true {
++		t.Fatal("earned tank checkpoint did not restore its encounter selection")
+ 	}
+ 	send("strike.trigger", map[string]any{"name": "tank-reveal", "epoch": epoch})
+-	if runtime.Snapshot().State["musicStage"] != "silent" {
+-		t.Fatal("old attempt rearmed music")
++	if runtime.Snapshot().State["musicStage"] != "tank" {
++		t.Fatal("old attempt altered restored tank music")
+ 	}
+ 	send("strike.trigger", map[string]any{"name": "tank-reveal"})
+ 	if runtime.Snapshot().State["musicStage"] != "tank" {
+--- /dev/null
++++ b/v2/internal/game/shield_brothers_second_pass_test.go
+@@ -0,0 +1,47 @@
++package game_test
++
++import (
++	"testing"
++
++	"github.com/kallsyms/ad-astra/v2/internal/game"
++)
++
++func TestShieldBrothersSecondPassOrdinaryObjectiveAndEarnedRetry(t *testing.T) {
++	for _, quest := range []bool{false, true} {
++		definition := game.ShieldBrothersDefinition()
++		if quest {
++			definition = game.ShieldBrothersShotgunQuestDefinition()
++		}
++		runtime, send := authoredMissionTrial(t, definition)
++		send("activity.ready", nil)
++		send("strike.scene.ready", map[string]any{"id": "hold"})
++		want := "hold"
++		if quest {
++			want = "tank"
++		}
++		pending := runtime.Snapshot().Pending
++		found := false
++		for _, command := range pending {
++			if command.Type == "objective.activate" && command.Objective == want {
++				found = true
++			}
++			if !quest && command.Type == "objective.activate" && command.Objective == "tank" {
++				t.Fatal("ordinary broad admission exposed tank objective")
++			}
++		}
++		if !found {
++			t.Fatal("missing initial objective", quest, pending)
++		}
++		send("strike.trigger", map[string]any{"name": "tank-reveal", "epoch": 0})
++		if !quest && runtime.Snapshot().State["tankRevealed"] != false {
++			t.Fatal("stale trigger earned reveal")
++		}
++		// The committed Hold checkpoint inserts at phase2, even when the
++		// previous player had not crossed the volume. No second crossing is owed.
++		send("combat.report", map[string]any{"kind": "death", "solo": true})
++		send("strike.checkpoint.retry", map[string]any{"epoch": runtime.Snapshot().State["sceneEpoch"].(float64) + 1})
++		if !quest && runtime.Snapshot().State["tankRevealed"] != true {
++			t.Fatal("tank checkpoint required an already-passed volume")
++		}
++	}
++}
+--- a/v2/internal/game/shield_brothers_definition.go
++++ b/v2/internal/game/shield_brothers_definition.go
+@@ -34,7 +34,7 @@
+ 		source = "(function(ctx) { (" + source + ")(ctx, {shotgunQuest:true}); })"
+ 	}
+ 	definition := Definition{Activity: "shield-brothers", Source: AuthoredStrikeScript(source), Commands: []CommandCapability{
+-		{Type: "objective.activate", Names: []string{"approach", "tank", "deck", "arena", "scan", "brothers"}},
++		{Type: "objective.activate", Names: []string{"approach", "hold", "tank", "deck", "arena", "scan", "brothers"}},
+ 		{Type: "encounter.activate", Names: []string{"presentation/arrival", "presentation/tracking", "presentation/tank", "presentation/tank-clear", "presentation/bridge", "presentation/core-approach", "presentation/munitions", "presentation/scan", "presentation/complete", "hold_approach", "tank", "tank_adds", "hold_open", "deck", "arena_initial",
+ 			"scan_arm", "arena_reset", "melee", "melee_resume", "melee_retreat", "intermission_1",
+ 			"mortar", "mortar_resume", "mortar_retreat", "intermission_2",
+--- a/v2/internal/bap/shield_brothers.go
++++ b/v2/internal/bap/shield_brothers.go
+@@ -319,6 +319,7 @@
+ 		position [3]float32
+ 	}{
+ 		{"approach", "overlord_hold_goto_phase.pf_enter_hold._player_objective", 0, 54, 12, [3]float32{34.86347, 154.78024, 14.339304}},
++		{"hold", "overlord_hold_door_phase.pf_hold_door._player_objective", 1, 60, 12, [3]float32{-7.569473, 10.680721, 18.021105}},
+ 		{"tank", "overlord_hold_tank_phase.pf_destroy_tank._player_objective", 2, 39, 12, [3]float32{-8.193384, 9.790437, 18.165499}},
+ 		{"deck", "overlord_deck_goto_phase.pf_enter_deck._player_objective", 3, 55, 12, [3]float32{86.931625, 88.04994, 33.258575}},
+ 		{"arena", "overlord_crux_goto_phase.pf_enter_crux._player_objective", 4, 66, 11, [3]float32{-279.6622, 232.14926, 19.884249}},
+--- /dev/null
++++ b/v2/internal/bap/shield_brothers_second_pass_test.go
+@@ -0,0 +1,227 @@
++package bap
++
++import (
++	"encoding/json"
++	"reflect"
++	"slices"
++	"testing"
++	"testing/synctest"
++)
++
++// Counterfactual native-schema inputs reuse the independently decoded trigger
++// and quota layouts. Their Shield identity/serial fields are reconstructed;
++// these are not original retail Shield packets.
++func shieldSecondPassInput(t *testing.T, trial *shieldMusicTrial, request SelectedAccountRequest) {
++	t.Helper()
++	session := trial.sessions[1]
++	if request.Kind == SAKind06 {
++		if _, err := session.destinationCoreSensorFeedback(request); err != nil {
++			t.Fatal(err)
++		}
++	}
++	trial.activity.mu.Lock()
++	defer trial.activity.mu.Unlock()
++	if err := trial.activity.input(trial.ctx, session, request); err != nil {
++		t.Fatal(err)
++	}
++}
++
++func shieldSecondPassQuota(t *testing.T, trial *shieldMusicTrial, key StorySensorKey, generation, sequence uint32, consumed []int32) {
++	t.Helper()
++	session := trial.sessions[1]
++	body := queensRansomHydraQuotaRequest(t, key, generation, sequence, consumed)
++	writeMSBUintBits(body, 0, 10, uint64(session.restorationWire().sensorEpoch)<<1)
++	shieldSecondPassInput(t, trial, NewSelectedAccountRequest(session.serviceToken, SAKind06, body, 0))
++}
++
++func shieldSecondPassPublishedObjective(t *testing.T, trial *shieldMusicTrial, reveal bool) {
++	t.Helper()
++	session := trial.sessions[1]
++	active, inactive := 3, 6
++	phase := int32(1)
++	if reveal {
++		active, inactive, phase = inactive, active, 2
++	}
++	published := func(key StorySensorKey) missionSensorState {
++		return trial.activity.publishedStrikeCaptureAuthority(session, session.selectedCore, key)
++	}
++	current, ok := published(StorySensorKey{shieldMission, 32, active}).(PlayerObjectiveState)
++	other, otherOK := published(StorySensorKey{shieldMission, 32, inactive}).(PlayerObjectiveState)
++	life, lifeOK := published(earnedCheckpointSensor(t, "shield-brothers", strikeCommonRegistry, "lifetime", 16)).(ActivityLifetimeState)
++	if !ok || !otherOK || current.Phase != 3 || other.Phase == 3 || !lifeOK || life.PhaseIndex != phase || life.MapBubble != 12 {
++		t.Fatal("successful selected writer has wrong reveal-relative objective/lifetime", reveal, current, other, life)
++	}
++}
++
++func TestShieldBrothersSecondPassHoldObjectiveUsesNativeReveal(t *testing.T) {
++	synctest.Test(t, func(t *testing.T) {
++		trial := newShieldMusicTrial(t)
++		trial.send(t, "activity.ready", nil)
++		trial.scene(t, 96, "hold")
++		shieldSecondPassPublishedObjective(t, trial, false)
++		session := trial.sessions[1]
++		core := session.selectedCore
++		tankKey := StorySensorKey{shieldHold, 2, 29}
++		tank := core.MissionAuthority[tankKey].(ActorSensorState)
++		if !tank.Enabled || tank.Generation == nil {
++			t.Fatal("objective staging removed the previously allocated hidden tank")
++		}
++		doorKey := earnedCheckpointSensor(t, "shield-brothers", shieldHoldDoors, "bay1_door_device", 22)
++		door := core.MissionAuthority[doorKey]
++		populationMark := trial.PopulationMark()
++		trigger := StorySensorKey{shieldMission, 29, 28}
++		request := gateLordOptionalTriggerRequest(t, session, trigger, 700)
++		shieldSecondPassInput(t, trial, request)
++		shieldSecondPassPublishedObjective(t, trial, true)
++		trial.authority(t, 16)
++		if !reflect.DeepEqual(tank, core.MissionAuthority[tankKey]) || !reflect.DeepEqual(door, core.MissionAuthority[doorKey]) {
++			t.Fatal("navigation phase changed fixed tank lifetime or physical door")
++		}
++		for _, row := range trial.PopulationObservations()[populationMark:] {
++			if row.Key == tankKey && !row.Refresh {
++				t.Fatal("reveal unnecessarily republished the hidden tank allocation", row)
++			}
++		}
++		voiceMark := trial.Mark()
++		shieldSecondPassInput(t, trial, request)
++		trial.AssertNone(t, voiceMark, StorySensorKey{shieldBrothersMusicRegistry, 5, 5})
++		trial.scene(t, 152, "mausoleum")
++		trial.scene(t, 96, "hold")
++		shieldSecondPassPublishedObjective(t, trial, true)
++		trial.send(t, "combat.report", map[string]any{"kind": "death", "solo": true})
++		trial.retainedRefresh(t, 16)
++		trial.send(t, "player.respawned", map[string]any{"checkpointCancelled": true})
++		trial.retainedRefresh(t, 16)
++		trial.send(t, "combat.report", map[string]any{"kind": "death", "solo": true})
++		epoch := trial.activity.game.Snapshot().State["sceneEpoch"].(float64)
++		retryMark := trial.MusicMark()
++		trial.send(t, "strike.checkpoint.retry", map[string]any{"scene": "hold", "epoch": epoch + 1})
++		shieldSecondPassPublishedObjective(t, trial, true)
++		trial.retainedRefresh(t, 16)
++		var closeHeader, restoredHeader uint32
++		for _, row := range trial.MusicObservations()[retryMark:] {
++			if row.Key != shieldMusicKey || row.Refresh {
++				continue
++			}
++			if slices.Equal(row.State.Arguments, []uint32{0}) {
++				closeHeader = row.Header
++			}
++			if slices.Equal(row.State.Arguments, []uint32{16}) {
++				restoredHeader = row.Header
++			}
++		}
++		if closeHeader == 0 || restoredHeader <= closeHeader {
++			t.Fatal("tank retry omitted close/reselect writer ordering", closeHeader, restoredHeader)
++		}
++		body, err := json.Marshal(map[string]any{"initial_phase": 1, "reveal_phase": 2, "tank_generation": *tank.Generation,
++			"limits": "Native-schema trigger through registered adapter and successful writer; hidden tank allocation remains unchanged, no audible/physical trial"})
++		if err != nil {
++			t.Fatal(err)
++		}
++		t.Logf("D1_SHIELD_SECOND_PASS_OBJECTIVE_JSON=%s", body)
++	})
++}
++
++func TestShieldBrothersSecondPassSupportSurvivorsKeepPublishedLives(t *testing.T) {
++	synctest.Test(t, func(t *testing.T) {
++		trial := newShieldMusicTrial(t)
++		trial.send(t, "activity.ready", nil)
++		trial.arena(t)
++		core := trial.sessions[1].selectedCore
++		key := earnedCheckpointSensor(t, "shield-brothers", shieldNarthex, "sq_psions01", 1)
++		before := core.MissionAuthority[key].(SquadSensorState)
++		if before.Generation == nil || before.SpawnSeed == nil || before.DesiredMemberCounts == nil {
++			t.Fatal("missing cold cohort")
++		}
++		shieldSecondPassQuota(t, trial, key, *before.Generation, 20, []int32{2})
++		squads := trial.activity.game.Snapshot().State["squads"].(map[string]any)
++		if squads["sq_psions01"] == nil {
++			t.Fatal("native partial quota was not admitted")
++		}
++		if trial.activity.game.Snapshot().State["phase"] != "arena" {
++			t.Fatal("partial quota earned scan")
++		}
++		trial.scene(t, 88, "deck")
++		mark := trial.PopulationMark()
++		trial.scene(t, 80, "narthex")
++		after := core.MissionAuthority[key].(SquadSensorState)
++		if after.Generation == nil || *after.Generation != *before.Generation || after.SpawnSeed == nil || *after.SpawnSeed != *before.SpawnSeed ||
++			!slices.Equal(*after.DesiredMemberCounts, *before.DesiredMemberCounts) {
++			t.Fatal("ordinary arena return recreated living support", before, after)
++		}
++		found := false
++		for _, row := range trial.PopulationObservations()[mark:] {
++			if row.Key != key || row.Refresh {
++				continue
++			}
++			found = true
++			generation, seed, _ := wolvesGambitSquadWireIdentity(t, row.Record)
++			if generation != nil || seed != nil {
++				t.Fatal("actual restore writer reallocated support", generation, seed)
++			}
++		}
++		if !found {
++			t.Fatal("no successful support restore write")
++		}
++		shieldSecondPassQuota(t, trial, key, *before.Generation, 21, []int32{2})
++		if trial.activity.game.Snapshot().State["phase"] != "arena" {
++			t.Fatal("retained partial quota became completion")
++		}
++		shieldSecondPassQuota(t, trial, key, *before.Generation, 22, []int32{4})
++		trial.clear(t, "sq_phalanx01", "sq_legionary01")
++		if trial.activity.game.Snapshot().State["phase"] != "scan" {
++			t.Fatal("retained native quota could not earn scan")
++		}
++	})
++}
++
++func TestShieldBrothersSecondPassCommittedTankCheckpointDoesNotNeedNewCrossing(t *testing.T) {
++	trial := newEarnedCheckpointTrial(t, shieldBrothersDefinition(), shieldBrothersSpec())
++	trial.send("strike.scene.ready", map[string]any{"id": "hold"})
++	if trial.runtime.Snapshot().State["tankRevealed"] != false {
++		t.Fatal("fresh ordinary Hold did not begin before the reveal")
++	}
++	trial.death()
++	core, _ := trial.resetRetry(96)
++	state := trial.runtime.Snapshot().State
++	key := earnedCheckpointSensor(t, "shield-brothers", shieldMission, "overlord_hold_tank_phase.pf_destroy_tank._player_objective", 32)
++	objective := core.MissionAuthority[key].(PlayerObjectiveState)
++	if state["tankRevealed"] != true || state["phase"] != "tank" || objective.Phase != 3 {
++		t.Fatal("committed authored tank insertion waited for a prior volume", state, objective)
++	}
++}
++
++func TestShieldBrothersSecondPassRevealRejectsUnwrittenEnable(t *testing.T) {
++	synctest.Test(t, func(t *testing.T) {
++		trial := newShieldMusicTrial(t)
++		trial.send(t, "activity.ready", nil)
++		trial.scene(t, 96, "hold")
++		key := StorySensorKey{shieldMission, 29, 28}
++		command := func(enabled bool) []storySensorCommand {
++			return []storySensorCommand{primarySensorCommand(shieldMission, "overlord_hold_tank_phase.pt_tank", 29, TriggerInitialState{Enabled: enabled})}
++		}
++		if err := trial.activity.projectStoryCommands(trial.ctx, "shield-reveal-off", command(false)); err != nil {
++			t.Fatal(err)
++		}
++		trial.connections[1].fail.Store(true)
++		if err := trial.activity.projectStoryCommands(trial.ctx, "shield-reveal-on", command(true)); err == nil {
++			t.Fatal("control did not fail actual write")
++		}
++		session := trial.sessions[1]
++		request := gateLordOptionalTriggerRequest(t, session, key, 801)
++		trial.activity.mu.Lock()
++		_ = trial.activity.input(trial.ctx, session, request)
++		trial.activity.cancelMissionDeadline()
++		trial.activity.mu.Unlock()
++		if trial.activity.game.Snapshot().State["tankRevealed"] != false {
++			t.Fatal("prepared-only trigger earned tank objective")
++		}
++		shieldSecondPassPublishedObjective(t, trial, false)
++		trial.connections[1].fail.Store(false)
++		if err := trial.activity.projectStoryCommands(trial.ctx, "shield-reveal-on", command(true)); err != nil {
++			t.Fatal(err)
++		}
++		shieldSecondPassInput(t, trial, request)
++		shieldSecondPassPublishedObjective(t, trial, true)
++	})
++}
+--- a/v2/internal/bap/shield_brothers_population.go
++++ b/v2/internal/bap/shield_brothers_population.go
+@@ -105,7 +105,18 @@
+ 			}
+ 		}
+ 		encounter.Groups = groups
+-		return missionEncounterCommands("shield-brothers", encounter, false)
++		commands, err := missionEncounterCommands("shield-brothers", encounter, false)
++		if err != nil {
++			return nil, err
++		}
++		// Restore the same living cohort and its consumed quota. Explicit
++		// arena reset/finish still retires demand below; checkpoint delivery
++		// clears attempt authority before allocating a new retry.
++		for index := range commands {
++			commands[index].Restart = false
++			commands[index].ResumeAllocation = true
++		}
++		return commands, nil
+ 	}
+ 	var commands []storySensorCommand
+ 	retire := func(ids ...string) error {
+--- a/v2/internal/game/scripts/shield_brothers.js
++++ b/v2/internal/game/scripts/shield_brothers.js
+@@ -44,6 +44,11 @@
+         if (ctx.state.scene === "narthex") ctx.state.arenaPhase = phase;
+         ctx.emit("objective.activate", {id: id});
+     }
++    function tankObjective() {
++        // Legacy snapshots already published Destroy the Tank. Fresh ordinary
++        // arrivals retain Find the Siege Team until the authored reveal volume.
++        objective("tank", !shotgunQuest && ctx.state.tankRevealed === false ? "hold" : "tank");
++    }
+     function restoreCompletedHold() {
+         objective("travel", "deck");
+         encounter("hold_open");
+@@ -130,6 +135,7 @@
+         common.initialize(ctx.state);
+         ctx.state.ready = true;
+         ctx.state.tankComplete = false;
++        if (!shotgunQuest) ctx.state.tankRevealed = false;
+         if (musicEnabled) ctx.state.tankMusicArmed = false;
+         ctx.state.brotherDeaths = {};
+         ctx.state.presentationArrivalPending = true;
+@@ -155,7 +161,7 @@
+             if (ctx.state.tankComplete) {
+                 restoreCompletedHold();
+             } else {
+-                objective("tank", "tank");
++                tankObjective();
+                 encounter("hold_approach");
+                 encounter("tank");
+                 encounter("tank_adds");
+@@ -178,6 +184,10 @@
+         if (ctx.state.scene === "hold" && ctx.state.phase === "tank" && !ctx.state.tankComplete) {
+             if (event.name === "hold-entry") present("tracking");
+             else if (event.name === "tank-reveal") {
++                if (!shotgunQuest && ctx.state.tankRevealed === false) {
++                    ctx.state.tankRevealed = true;
++                    tankObjective();
++                }
+                 if (musicEnabled) ctx.state.tankMusicArmed = true;
+                 sceneMusic(false);
+                 present("tank");
+@@ -268,8 +278,9 @@
+         if (!MissionCommon.beginCheckpointRetry(ctx.state, event)) return;
+         common.retry(ctx.state);
+         ctx.state.sceneEpoch = event.epoch;
+-        // A committed retry retires this attempt's music. The next reveal or
+-        // owned scan must be earned again; cancellation keeps retained age.
++        // A committed retry retires this attempt's music. The authored tank
++        // checkpoint restores its earned phase; arena retry requires a new
++        // resident clearance and scan. Cancellation retains current selection.
+         if (musicEnabled) {
+             ctx.state.tankMusicArmed = false;
+             music("silent", false);
+@@ -277,9 +288,18 @@
+         if (ctx.state.scene === "hold") {
+             if (ctx.state.tankComplete) restoreCompletedHold();
+             else {
+-                objective("tank", "tank");
++                // Hold retry inserts at the authored tank phase. The player
++                // need not cross a reveal volume behind that checkpoint again.
++                if (!shotgunQuest) ctx.state.tankRevealed = true;
++                tankObjective();
+                 encounter("tank");
+                 encounter("tank_adds");
++                if (musicEnabled) {
++                    // The committed checkpoint inserts at the earned tank
++                    // phase, so it also restores that encounter selection.
++                    ctx.state.tankMusicArmed = true;
++                    sceneMusic(false);
++                }
+             }
+         } else if (ctx.state.scene === "deck" && ctx.state.tankComplete) {
+             objective("travel", "arena");

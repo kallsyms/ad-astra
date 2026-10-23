@@ -1,0 +1,59 @@
+import gzip
+import hashlib
+import json
+from pathlib import Path
+import struct
+
+root = Path('/home/nickgregory/d1-population-rollout-shared-20261017/verified-source')
+bindings_path = Path('/home/nickgregory/d1-presentation-pass-20261017/presentation_assets/binding-inventory.json.gz')
+bindings = json.load(gzip.open(bindings_path, 'rt'))
+out = Path('/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/assets/coming-war')
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+def word(data, offset):
+    return struct.unpack_from('>I', data, offset)[0]
+
+rows = []
+for row in bindings:
+    if row['catalog'] != 'coming-war' or not (
+        row['family'] == 5 and row['key'] == '1702136e' and row['index'] in (2, 4, 5, 6, 7, 8)
+        or row['family'] == 40 and row['key'] == '0e747941' and row['index'] in (65, 66)):
+        continue
+    definition = row['binding_definitions'][0]
+    path = next(root.glob(definition['config_tag'] + '_*'))
+    data = path.read_bytes()
+    assert sha(data) == definition['config_sha256']
+    base = definition['descriptor_offset']
+    item = dict(controller=f"{row['key']}:{row['family']}:{row['index']}", name=row['name'],
+                source=definition, bytes=len(data), verified_raw_sha256=sha(data),
+                component_header_hex=data[base:base+0x54].hex())
+    if row['family'] == 5:
+        count = word(data, base + 0x4c)
+        pointer = base + 0x50 + struct.unpack_from('>i', data, base+0x50)[0]
+        item.update(mode=data[base+0x54], sequence=f'{word(data,base+0x44):08x}',
+                    duration_seconds=struct.unpack_from('>f',data,base+0x48)[0],
+                    prerequisite_count=count, prerequisite_rows=[])
+        if count:
+            assert word(data,pointer+4) == 0x808004b1
+            pointer += 16
+            for i in range(count):
+                offset=pointer+8*i
+                packed=word(data,offset+4)
+                item['prerequisite_rows'].append(dict(offset=offset, registry=f'{word(data,offset):08x}',
+                    family=packed>>24,index=packed&0xffff,packed=f'{packed:08x}'))
+    else:
+        packed=word(data,base+0x48)
+        item['declared_bound_resource']=dict(registry=f'{word(data,base+0x44):08x}',
+            family=packed>>24,index=packed&0xffff,packed=f'{packed:08x}')
+    rows.append(item)
+result=dict(format_version=1,evidence_id='CW2-SOURCE-RECHECK',
+    binding_inventory=dict(path=str(bindings_path),sha256=sha(bindings_path.read_bytes())),rows=rows,
+    native_prerequisite_contract='progress_logs/2026-10-22-story-av-pass/eye-of-a-gate-lord/native-f5/contract.json',
+    limits=['F40 declares a bound actor/squad; this does not recover its tasks, motion, speech dispatch or callback order.',
+            'A zero F5 prerequisite count supplies no speech serialization contract.',
+            'F5 source mode2 retains original age while waiting; native eligibility does not turn server intent into a speech FIFO.',
+            'Already verified installed extracts reused in place; no new package extraction or Ghidra session.'])
+(out/'source-review.json').write_text(json.dumps(result,indent=2)+'\n')
+print('verified source rows',len(rows))

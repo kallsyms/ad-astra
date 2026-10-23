@@ -1,0 +1,78 @@
+{
+  "format_version": 1,
+  "scope": "Ordinary Dust Palace Director301; Taken80d0020a separated",
+  "new_dense_context": {
+    "A": {
+      "manifest": "ending-A-samples.json",
+      "seconds": [
+        784,
+        801
+      ],
+      "observations": [
+        "Kolar targeted784\u2013785",
+        "Ghost speaker788\u2013792",
+        "Mission Complete banner791",
+        "Cayde793 onward"
+      ],
+      "version_limit": "explicit PS3 TTK-era; exact1.24 not established"
+    },
+    "B": {
+      "manifest": "ending-B-samples.json",
+      "seconds": [
+        1134,
+        1151
+      ],
+      "observations": [
+        "Kolar targeted1134\u20131138",
+        "Ghost subtitle/speaker1139\u20131143",
+        "Cayde1144 onward",
+        "Mission Complete banner1147"
+      ],
+      "version_limit": "2014 PS4; old Ghost/UI, corroborates ordinary route rather than exact installed PS3"
+    },
+    "samples": 36,
+    "coverage_limit": "Sampled frames, not continuous native playback; source media clocks only"
+  },
+  "source_dialogue": {
+    "registry": "edfb1e57",
+    "ghost": {
+      "family": 5,
+      "index": 17,
+      "root": "80d01dc1",
+      "config": "80d01d99",
+      "duration_seconds": 3.1400001,
+      "root_delay_seconds": 0,
+      "mode": 0
+    },
+    "cayde": {
+      "family": 5,
+      "index": 18,
+      "root": "80d01dc2",
+      "duration_seconds": 9.973,
+      "root_delay_seconds": 2,
+      "mode": 0
+    },
+    "limit": "Zero-prerequisite mode0 sources do not establish an automatic speech queue. Coarming is not independently safe."
+  },
+  "actual_lifecycle_owner": {
+    "results_prepare": "completion drain after reward publication; synchronous, no minimum speech gap",
+    "countdown": "mission.countdown.elapsed30s; too late for observed Ghost-before-Cayde ending",
+    "decision": "No new producer or fitted delay"
+  },
+  "web_sources": [
+    {
+      "url": "https://blog.playstation.com/2014/09/04/destiny-dust-palace-video-walkthrough/",
+      "qualification": "Original official2014 walkthrough establishes ordinary Cabal/psionic strike, repeated ascent; not controller counts or installed callback."
+    },
+    {
+      "url": "https://www.ishtar-collective.net/transcripts/the-dust-palace",
+      "qualification": "D1 transcript recorded2017-01-26 corroborates repeated hacks/ascent and Ghost then Cayde ending; not exact PS3 timing."
+    }
+  ],
+  "music_rechallenge": {
+    "cue1": "mask3 retains native bit2 tv_audio_firstflayer in map0; name does not mean final Cortex",
+    "cue2": "mask7 permits bits1/2/4; bits2/4 share authored courtyard predicate, so repeat late media cannot prove later unlock",
+    "secondary_actions": "Primary Play plus d72f1b3f=6277173e; secondary Switch a26a34dd=2f056c5d, authored20s Stop, State resetd72f1b3f=37798a64 remain native. seq_music_ascent unresolved80800617/empty event; duplicate cue1 controller19 remains stopped.",
+    "families": "Selected catalogue F6/F11/F40 absent, no waveform score manufactured."
+  }
+}

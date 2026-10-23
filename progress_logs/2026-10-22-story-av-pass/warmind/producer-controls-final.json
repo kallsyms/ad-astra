@@ -1,0 +1,63 @@
+{
+  "controls": [
+    {
+      "control": "arming-removed",
+      "effect": "encounter.activate/warmind_guards_room",
+      "source_before_sha256": "8635b3ab21261e372d7941904dc6a295bed7dd6fc9f2c3bd6b02c4bc284b7b2b",
+      "mutant_sha256": "bd8c29fcccd97ca02dd2aea309419016bf003014102273c2b9b086e6c57f2e10",
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "./v2/internal/bap",
+        "-run",
+        "^TestWarmindAVUpperGuardEntryArmsEmptyMusicBeforeTerminal$",
+        "-count=1",
+        "-v",
+        "-timeout=90s"
+      ],
+      "exit_code": 1,
+      "expected_failure": "retail controller transition count",
+      "expected_failure_observed": true,
+      "log_sha256": "9a857411ebdf6e50aa7f06e7bfb968e2dc4da086a0ea0f860c81d39dafd35ee6",
+      "prior_producer_runtime": {
+        "command": [
+          "go",
+          "test",
+          "-json",
+          "./v2/internal/bap",
+          "-run",
+          "^TestWarmindAVPrivateFlowCurrentGenerationProbesReachActualTapCompletion$",
+          "-count=1",
+          "-v",
+          "-timeout=90s"
+        ],
+        "exit_code": 0,
+        "log_sha256": "1313553623954d2c63dcd7f7caec27e2d454fa234e5ee0d4aa8ad4f376e0a358"
+      }
+    },
+    {
+      "control": "wave-removed",
+      "effect": "encounter.activate/warmind_wave_2",
+      "source_before_sha256": "8635b3ab21261e372d7941904dc6a295bed7dd6fc9f2c3bd6b02c4bc284b7b2b",
+      "mutant_sha256": "4ecf19d3fe494ce31be0911fe0b79a6d472d47a218a896d7f0c024bde091fc5a",
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "./v2/internal/bap",
+        "-run",
+        "^TestWarmindAVPrivateFlowCurrentGenerationProbesReachActualTapCompletion$",
+        "-count=1",
+        "-v",
+        "-timeout=90s"
+      ],
+      "exit_code": 1,
+      "expected_failure": "wave has no actually written allocation",
+      "expected_failure_observed": true,
+      "log_sha256": "3cbe0d6eeb4abc12bf065b6f62c3fcb6bea1a96c929d1ad5b4959d26de15a1fe"
+    }
+  ],
+  "source_restored_sha256": "8635b3ab21261e372d7941904dc6a295bed7dd6fc9f2c3bd6b02c4bc284b7b2b",
+  "source_restored_exact": true
+}

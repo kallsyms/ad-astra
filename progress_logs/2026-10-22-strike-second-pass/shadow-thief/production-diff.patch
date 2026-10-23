@@ -1,0 +1,404 @@
+--- intake/v2/internal/game/scripts/shadow_thief.js
++++ final/v2/internal/game/scripts/shadow_thief.js
+@@ -56,7 +56,11 @@
+         if (!ctx.state.retreats["eye-taniks"] ||
+             !eyeGroups.every(function(name) { return ctx.state.clearedGroups[name]; })) return;
+         ctx.state.eyeComplete = true;
+-        startPhase("walker", "walker", "walker");
++        ctx.state.walkerRoomAnnounced = false;
++        // Keep the authored hunt objective through the intervening corridor.
++        // Allocation remains on its established earned boundary: the recording
++        // distinguishes the objective change, not an occluded actor's creation.
++        startPhase("walker", "walker", "pretank");
+     }
+     function beginFinal() {
+         if (ctx.state.phase !== "chase" || !ctx.state.retreats["chase-taniks"] ||
+@@ -109,7 +113,9 @@
+             if (ctx.state.walkerComplete) {
+                 startPhase("chase", "chase", "chase");
+             } else if (ctx.state.eyeComplete) {
+-                startPhase("walker", "walker", "walker");
++                // An older Walker snapshot has no announcement history. Keep
++                // its established objective rather than invent a new crossing.
++                startPhase("walker", "walker", ctx.state.walkerRoomAnnounced === false ? "pretank" : "walker");
+             } else {
+                 startPhase("eye", "eye", "eye");
+             }
+@@ -122,6 +128,26 @@
+             ctx.state.phase === "walker" && name === "walker" ||
+             ctx.state.phase === "chase" && name === "chase-taniks" ||
+             ctx.state.phase === "final" && name === "final-taniks";
++    }
++    function rememberUnavailableActor() {
++        Object.keys(ctx.state.actors).forEach(function(name) {
++            var actor = ctx.state.actors[name];
++            if (!activeBoss(name) || ctx.state.retreats[name] || !Number.isInteger(actor.generation) || actor.generation <= 0 ||
++                actor.generation !== actor.authorityGeneration || actor.retired !== true || actor.bodyVitality !== 0 ||
++                actor.recoveryRetiredGeneration !== actor.generation || actor.recoveryRetiredSequence !== actor.sequence) return;
++            // Preserve a current unavailable life before observation reset.
++            // The separate terminal is still missing: recovery grants no kill.
++            ctx.state.actorRecoveryPending = {name:name, generation:actor.authorityGeneration,
++                scene:ctx.state.scene, epoch:ctx.state.sceneEpoch, issued:false};
++        });
++    }
++    function recoverUnavailableActor() {
++        var pending = ctx.state.actorRecoveryPending;
++        if (!pending || pending.issued || !activeBoss(pending.name) || ctx.state.completed || ctx.state.interrupted) return;
++        ctx.emit("encounter.activate", {id:"recover/" + pending.name});
++        // The request is the durable generation identity for this effect.
++        // Keep it until a newly allocated life is actually acknowledged.
++        pending.issued = true;
+     }
+     function retreatAt(name, vitality) {
+         // Native Taniks responses use finer fractions (70/65/60/59/57/55%).
+@@ -179,6 +205,7 @@
+         ctx.state.presentationKetchEntered = false;
+         ctx.state.eyeComplete = false;
+         ctx.state.walkerComplete = false;
++        ctx.state.walkerRoomAnnounced = false;
+         ctx.state.finalEntered = false;
+         ctx.state.reinforcements = 0;
+         ctx.state.musicIntroPending = true;
+@@ -193,7 +220,12 @@
+     });
+     ctx.on("strike.scene.ready", function(event) {
+         if (ctx.state.completed || event.epoch !== ctx.state.sceneEpoch ||
+-            event.observationEpoch !== ctx.state.observationEpoch || event.id === ctx.state.scene) return;
++            event.observationEpoch !== ctx.state.observationEpoch) return;
++        if (event.id === ctx.state.scene) {
++            recoverUnavailableActor();
++            return;
++        }
++        delete ctx.state.actorRecoveryPending;
+         // Recover the historical boundary when reopening an older snapshot
+         // that predates the new approach presentation fields.
+         if (ctx.state.scene === "ketch" && ctx.state.boardingEarned)
+@@ -242,6 +274,12 @@
+             present("challenge");
+             return;
+         }
++        if (ctx.state.scene === "ketch" && ctx.state.phase === "walker" && ctx.state.eyeComplete &&
++            ctx.state.boardingEarned && ctx.state.walkerRoomAnnounced === false && event.name === "walker-room") {
++            ctx.state.walkerRoomAnnounced = true;
++            objective("walker");
++            return;
++        }
+         if (ctx.state.scene !== "ketch" ||
+             event.name !== "final-room" || !ctx.state.walkerComplete) return;
+         ctx.state.finalEntered = true;
+@@ -252,12 +290,37 @@
+         var vitality = common.observeActor(ctx.state, event);
+         actorProgress(event.name, vitality);
+     });
++    ctx.on("strike.actor.recovery.acknowledged", function(event) {
++        if (!common.accept(ctx.state, event)) return;
++        var pending = ctx.state.actorRecoveryPending;
++        var actor = ctx.state.actors[event.name];
++        if (pending && pending.name === event.name && pending.epoch === ctx.state.sceneEpoch && actor &&
++            actor.generation === event.generation && actor.authorityGeneration === event.generation &&
++            actor.sequence === event.sequence && event.generation !== pending.generation)
++            delete ctx.state.actorRecoveryPending;
++    });
++    ctx.on("strike.actor.recovery.retirement-qualified", function(event) {
++        if (!common.accept(ctx.state, event) || !activeBoss(event.name)) return;
++        var actor = ctx.state.actors[event.name];
++        if (actor && actor.generation === event.generation && actor.authorityGeneration === event.generation &&
++            actor.sequence === event.sequence && actor.retired === true && actor.bodyVitality === 0) {
++            actor.recoveryRetiredGeneration = event.generation;
++            actor.recoveryRetiredSequence = event.sequence;
++        }
++    });
+     ctx.on("strike.actor.killed", function(event) {
+         if (!activeBoss(event.name)) return;
+         common.observeKill(ctx.state, event);
+         actorProgress(event.name, common.actorDead(ctx.state, event.name) ? 0 : null);
+     });
+-    ctx.on("strike.observation.restarted", function() { common.restartObservations(ctx.state); });
++    ctx.on("strike.observation.restarted", function() {
++        rememberUnavailableActor();
++        common.restartObservations(ctx.state);
++        // A replacement with unchanged Current need not replay scene.ready.
++        // Queue the durable intent here; its projector waits for this new
++        // manager's actual Current/load/Started and successful authority.
++        recoverUnavailableActor();
++    });
+     ctx.on("strike.checkpoint.retry", function(event) {
+         if (ctx.state.completed || !ctx.state.interrupted || event.scene !== MissionCommon.checkpointScene(ctx.state) ||
+             event.epoch !== ctx.state.sceneEpoch + 1) return;
+@@ -265,6 +328,7 @@
+         stopIntro();
+         music(null);
+         common.retry(ctx.state);
++        delete ctx.state.actorRecoveryPending;
+         ctx.state.walkerSupportCleared = false;
+         ctx.state.baselines = {};
+         enterScene();
+@@ -296,7 +360,9 @@
+         if (event.scene === MissionCommon.checkpointScene(ctx.state) && event.epoch === ctx.state.sceneEpoch && ctx.state.interrupted) {
+             MissionCommon.finishCheckpointCancellation(ctx.state, event);
+             ctx.state.interrupted = false;
++            rememberUnavailableActor();
+             common.restartObservations(ctx.state);
++            recoverUnavailableActor();
+             syncMusic();
+         }
+     });
+--- intake/v2/internal/game/shadow_thief_definition.go
++++ final/v2/internal/game/shadow_thief_definition.go
+@@ -9,8 +9,9 @@
+ 	return AuthoredStrikeDefinition(Definition{
+ 		Activity: "shadow-thief", Source: AuthoredStrikeScript(shadowThiefSource),
+ 		Commands: []CommandCapability{
+-			{Type: "objective.activate", Names: []string{"approach", "warrens", "board", "eye", "walker", "chase", "taniks"}},
++			{Type: "objective.activate", Names: []string{"approach", "warrens", "board", "eye", "pretank", "walker", "chase", "taniks"}},
+ 			{Type: "encounter.activate", Names: []string{"presentation/arrival", "presentation/lift-field", "presentation/challenge", "presentation/boarding", "presentation/complete",
++				"recover/warrens-taniks", "recover/eye-taniks", "recover/walker", "recover/chase-taniks", "recover/final-taniks",
+ 				"music/intro", "music/intro-stop", "music/warrens", "music/first-taniks", "music/ketch", "music/final", "music/stop",
+ 				"launch-tubes", "warrens", "warrens-boss", "warrens-retreat", "lift-open",
+ 				"eye", "eye-retreat", "walker", "walker-cleared", "chase", "chase-retreat",
+--- intake/v2/internal/bap/shadow_thief.go
++++ final/v2/internal/bap/shadow_thief.go
+@@ -32,7 +32,7 @@
+ 	return activityDefinition{
+ 		Kind: "shadow-thief", Catalog: "shadow-thief", Destination: "moon", WorldCatalog: "moon_world",
+ 		RespawnRestriction: shadowThiefRespawnRestrictionPolicy(),
+-		MissionLevel:       level, Mission: spec.adapter(), StoryProtocol: true, Completes: true,
++		MissionLevel:       level, Mission: shadowThiefRecoveryAdapter(spec.adapter()), StoryProtocol: true, Completes: true,
+ 		PrimaryHostsPrivateAreas: true, PrimaryHostsPrivateGlobals: true,
+ 		Global: ActivityGlobalDefinition{BubbleCount: 15, DisabledBubbles: []int{0, 4},
+ 			InitialInsertion: 24, InitialSpawnHash: EmptyDefinitionHash,
+@@ -117,8 +117,10 @@
+ 			scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: "narrative-upper-lift", Registry: shadowWarrens,
+ 				Name: "pt_player_advanced", Family: 29})
+ 		} else if mapBubble == 7 {
+-			scene.Bindings = append(scene.Bindings, authoredStrikeBinding{ID: "final-room", Registry: shadowKetch,
+-				Name: "pt_boss_trigger", Family: 29})
++			scene.Bindings = append(scene.Bindings,
++				authoredStrikeBinding{ID: "walker-room", Registry: shadowMission,
++					Name: "phase_moonbay_pretank.bay_trigger_volume_objective._player_trigger", Family: 29},
++				authoredStrikeBinding{ID: "final-room", Registry: shadowKetch, Name: "pt_boss_trigger", Family: 29})
+ 		}
+ 		spec.Scenes = append(spec.Scenes, scene)
+ 	}
+@@ -190,6 +192,8 @@
+ 		phase, objective = 1, "phase_moonthrone_main.ketch_trigger_volume_objective._player_objective"
+ 	case "eye":
+ 		phase, objective = 2, "phase_moonbay_eye.eye_trigger_volume_objective._player_objective"
++	case "pretank":
++		phase, objective = 3, "phase_moonbay_pretank.bay_trigger_volume_objective._player_objective"
+ 	case "walker":
+ 		phase, objective = 4, "phase_moonbay_tank.kill_tank_generic_objective._player_objective"
+ 	case "chase":
+@@ -216,6 +220,9 @@
+ 		return nil, fmt.Errorf("unsupported Shadow Thief command %s/%s", command.Type, command.Objective)
+ 	}
+ 	name := command.Objective
++	if strings.HasPrefix(name, "recover/") {
++		return shadowThiefRecoveryCommands(strings.TrimPrefix(name, "recover/"))
++	}
+ 	// Source bank81656079 chooses the highest eligible allowed bit. Keep
+ 	// route/transition fallbacks and let its native F58 volumes select locally.
+ 	switch name {
+--- /dev/null
++++ final/v2/internal/bap/shadow_thief_recovery.go
+@@ -0,0 +1,200 @@
++package bap
++
++import (
++	"context"
++	"fmt"
++	"strings"
++
++	"github.com/kallsyms/ad-astra/v2/internal/game"
++)
++
++func shadowThiefRecoveryActor(id string) (shadowFixedActor, bool) {
++	for _, actor := range shadowFixedActors {
++		if actor.ID == id {
++			return actor, true
++		}
++	}
++	return shadowFixedActor{}, false
++}
++
++func shadowThiefRecoveryCommands(id string) ([]storySensorCommand, error) {
++	actor, found := shadowThiefRecoveryActor(id)
++	if !found {
++		return nil, fmt.Errorf("unsupported Shadow Thief recovery actor %q", id)
++	}
++	// F2 owns this unique allocation. Its zero-demand F1 parent, continuity
++	// holder and surrounding support keep their existing published lifetimes.
++	return []storySensorCommand{{Role: 1, Registry: actor.Registry, Name: actor.Actor,
++		Family: 2, State: ActorSensorState{Enabled: true}, Restart: true}}, nil
++}
++
++func shadowThiefRecoveryPhase(id, phase string) bool {
++	switch id {
++	case "warrens-taniks":
++		return phase == "warrens-taniks"
++	case "eye-taniks":
++		return phase == "eye"
++	case "walker":
++		return phase == "walker"
++	case "chase-taniks":
++		return phase == "chase"
++	case "final-taniks":
++		return phase == "final"
++	}
++	return false
++}
++
++// Recovery is a durable named request retaining the unavailable generation.
++// Revalidate before preparing it; a valid temporarily unready owner must retry,
++// while an obsolete generation/phase cannot renew a different required life.
++func shadowThiefRecoveryAdapter(adapter *missionAdapter) *missionAdapter {
++	input := adapter.Input
++	adapter.Input = func(ctx context.Context, activity *activityInstance, session *Session, request SelectedAccountRequest) error {
++		if activity.game == nil {
++			return input(ctx, activity, session, request)
++		}
++		before := activity.game.Snapshot().State
++		inputErr := input(ctx, activity, session, request)
++		feedbackErr := activity.shadowThiefRecoveryFeedback(ctx, session, request, before)
++		if inputErr != nil {
++			return inputErr // A later unrelated failed drain does not revoke committed input.
++		}
++		return feedbackErr
++	}
++	project := adapter.Project
++	adapter.Project = func(ctx context.Context, activity *activityInstance, command game.Command, snapshot map[string]any) error {
++		if command.Type != "encounter.activate" || !strings.HasPrefix(command.Objective, "recover/") {
++			return project(ctx, activity, command, snapshot)
++		}
++		id := command.Type + "/" + command.Objective + "/" + command.ID
++		if activity.storyApplied[id] {
++			return nil
++		}
++		if activity.storyPending[id] != nil {
++			return activity.projectStoryCommands(ctx, id, nil) // Frozen whole-write retry owns its prepared generation.
++		}
++		name := strings.TrimPrefix(command.Objective, "recover/")
++		actor, found := shadowThiefRecoveryActor(name)
++		phase, _ := snapshot["phase"].(string)
++		retreats, _ := snapshot["retreats"].(map[string]any)
++		request, _ := snapshot["actorRecoveryPending"].(map[string]any)
++		generation, qualified := authoredStrikeCohortUint(request["generation"], true)
++		scene := "ketch"
++		if name == "warrens-taniks" {
++			scene = "warrens"
++		}
++		if !found || !qualified || generation == 0 || request["name"] != name || request["scene"] != scene ||
++			request["epoch"] != snapshot["sceneEpoch"] || request["issued"] != true ||
++			retreats[name] == true || !shadowThiefRecoveryPhase(name, phase) || snapshot["scene"] != scene ||
++			snapshot["completed"] == true {
++			return nil
++		}
++		if len(activity.storyPending) != 0 || snapshot["interrupted"] == true {
++			return fmt.Errorf("%w: Shadow recovery waits for current delivery", errStoryStreamPending)
++		}
++		session := activity.sockets[0]
++		if session == nil || session.closed.Load() {
++			return errStoryStreamPending
++		}
++		session.mu.Lock()
++		core, wire := session.selectedCore, session.restorationWire()
++		if core == nil || !session.selectedCoreOwned || core.Role != SelectedAccountPrimaryStream ||
++			core.Catalog != "shadow-thief" || core.Selection != activity.selection {
++			session.mu.Unlock()
++			return nil
++		}
++		if wire.current == nil || wire.current.Index < 0 {
++			session.mu.Unlock()
++			return fmt.Errorf("%w: Shadow recovery waits for Current", errStoryStreamPending)
++		}
++		if wire.current.Index != actor.Map*8 {
++			session.mu.Unlock()
++			return nil
++		}
++		key := StorySensorKey{actor.Registry, 2, actor.ActorIndex}
++		demand, owned := activity.publishedStrikeCaptureAuthority(session, core, key).(ActorSensorState)
++		if !owned || !demand.Enabled || demand.Generation == nil || *demand.Generation != generation {
++			session.mu.Unlock()
++			return nil
++		}
++		ready := core.Published && !core.PeerWithdrawn && !core.MissionPublishing &&
++			core.Load.Epoch == wire.sensorEpoch && missionAdmittedPlayerReady(core, wire)
++		session.mu.Unlock()
++		if !ready {
++			return fmt.Errorf("%w: Shadow recovery waits for admitted player", errStoryStreamPending)
++		}
++		commands, err := shadowThiefRecoveryCommands(name)
++		if err != nil {
++			return err
++		}
++		return activity.projectStoryCommands(ctx, id, commands)
++	}
++	return adapter
++}
++
++// The ordinary collector may see a staged allocation during an uncertain write.
++// Qualify unavailable lives and retire old intent only after fresh admitted
++// feedback also matches authority successfully written to this selected owner.
++func (activity *activityInstance) shadowThiefRecoveryFeedback(ctx context.Context, session *Session, request SelectedAccountRequest, before map[string]any) error {
++	if request.Kind != SAKind06 || session == nil || activity.sockets[0] != session {
++		return nil
++	}
++	update, err := DecodeStorySense(request.Body)
++	if err != nil {
++		return nil
++	}
++	state := activity.game.Snapshot().State
++	actors, _ := state["actors"].(map[string]any)
++	previousActors, _ := before["actors"].(map[string]any)
++	pending, _ := state["actorRecoveryPending"].(map[string]any)
++	for _, record := range update.Records {
++		for _, actor := range shadowFixedActors {
++			key := StorySensorKey{actor.Registry, 2, actor.ActorIndex}
++			if record.Sensor != key {
++				continue
++			}
++			current, _ := actors[actor.ID].(map[string]any)
++			previous, _ := previousActors[actor.ID].(map[string]any)
++			generation, valid := authoredStrikeCohortUint(current["generation"], true)
++			if !valid || generation == 0 || current["generation"] != current["authorityGeneration"] ||
++				current["sequence"] != float64(record.Sequence) || previous["sequence"] == current["sequence"] {
++				continue
++			}
++			kind := ""
++			if current["retired"] == true && current["bodyVitality"] == float64(0) {
++				kind = "retirement-qualified"
++			} else if pending["name"] == actor.ID && pending["epoch"] == state["sceneEpoch"] &&
++				pending["scene"] == state["scene"] && pending["generation"] != current["generation"] {
++				kind = "acknowledged"
++			}
++			if kind == "" {
++				continue
++			}
++			session.mu.Lock()
++			core, wire := session.selectedCore, session.restorationWire()
++			ready := core != nil && session.selectedCoreOwned && core.Role == SelectedAccountPrimaryStream &&
++				core.Catalog == "shadow-thief" && core.Selection == activity.selection && core.ClientSceneInitialized &&
++				core.Published && !core.PeerWithdrawn && core.Load.Epoch == wire.sensorEpoch &&
++				wire.current != nil && wire.current.Index == actor.Map*8 && missionAdmittedPlayerReady(core, wire)
++			if ready {
++				published, _ := activity.publishedStrikeCaptureAuthority(session, core, key).(ActorSensorState)
++				ready = core.Senses[key].Sequence == record.Sequence && core.Senses[key].LoadEpoch == wire.sensorEpoch &&
++					published.Enabled && published.Generation != nil && *published.Generation == generation
++			}
++			session.mu.Unlock()
++			if !ready {
++				continue
++			}
++			if err := activity.game.Dispatch(ctx, game.Event{
++				ID:   fmt.Sprintf("shadow/recovery-%s/%v/%v/%s/%d/%d", kind, state["sceneEpoch"], state["observationEpoch"], actor.ID, generation, record.Sequence),
++				Type: "strike.actor.recovery." + kind, Data: map[string]any{
++					"scene": state["scene"], "epoch": state["sceneEpoch"], "observationEpoch": state["observationEpoch"],
++					"name": actor.ID, "generation": generation, "sequence": record.Sequence,
++				},
++			}); err != nil {
++				return err
++			}
++		}
++	}
++	return nil
++}

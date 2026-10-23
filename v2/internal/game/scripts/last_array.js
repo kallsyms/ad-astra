@@ -1,6 +1,8 @@
 (function(ctx) {
     var common = AuthoredStrikeCommon;
     var stationSquads = ["sq_fallen_controlentrance01", "sq_fallen_controlentrance_guards"];
+    var routeSquads = ["sq_fallen_corridor01a", "sq_fallen_corridor01b", "sq_fallen_corridor02a", "sq_fallen_corridor02b",
+        "sq_fallen_corridor01d", "sq_fallen_landing01", "sq_fallen_flank01", "sq_fallen_raised01"];
     var lunarSquads = ["sq_hive_upper01", "sq_hive_upper02", "sq_hive_upper03",
         "sq_fallen_upper_front01", "sq_fallen_upper_back01", "sq_fallen_upper_sniper01", "sq_fallen_upper_anchors01"];
     var waveSquads = [
@@ -8,17 +10,35 @@
         ["sq_hive_assault_trooper02a", "sq_hive_assault_heavy02a"],
         ["sq_hive_assault_trooper03a", "sq_hive_assault_heavy03a"]
     ];
+    // Positive capture demand identifies these cohorts but does not establish
+    // their hidden progression predicate. Preserve the existing required gates.
+    var additionalSquads = ["sq_fallen_controlentrance_shanks", "sq_hive_assault_thrall_first2",
+        "sq_hive_assault_trooper02b", "sq_hive_assault_trooper03b", "sq_hive_assault_trooper03c"];
     function objective(id) { ctx.emit("objective.activate", {id:id}); }
     function effect(id) { ctx.emit("encounter.activate", {id:id}); }
     function recoveryQuota() {
         if (!Number.isInteger(ctx.state.recoveryQuota) || ctx.state.recoveryQuota < 1 || ctx.state.recoveryQuota > 3)
             ctx.state.recoveryQuota = 3 - ctx.state.recoveredGhosts;
     }
-    function beginWave(number) {
+    function renewArrayMonitors() {
+        var prior = ctx.state.arrayMonitorRevision || 0;
+        if (!Number.isInteger(prior) || prior < 0 || prior >= 2147483647)
+            throw new Error("Last Array monitor revision exhausted");
+        ctx.state.arrayMonitorRevision = prior + 1;
+        ctx.state.monitorSequences = {};
+    }
+    function beginWave(number, retained) {
         ctx.state.phase = "defense";
         ctx.state.wave = number;
-        ctx.state.currentClears = {};
+        if (!retained) ctx.state.currentClears = {};
+        var stages = ctx.state.defenseExtraStages || (ctx.state.defenseExtraStages = {});
+        stages["wave_" + number] = true;
         effect("wave_" + number);
+        effect("defense-extra");
+        if (number >= 2) {
+            ctx.state.pressureReleased = true;
+            effect("assault-pressure");
+        }
         objective("defense");
     }
     function resumeScene() {
@@ -31,19 +51,29 @@
             effect(ctx.state.phase);
             objective(ctx.state.phase);
         } else if (ctx.state.scene === "array") {
+            if (!ctx.state.arrayMonitorRevision) renewArrayMonitors();
+            effect("monitors");
             if (ctx.state.phase === "station") {
-                ctx.state.currentClears = {};
-                effect("station");
+                if (!ctx.state.routeReleased) ctx.state.routeReleased = {};
+                ctx.state.routeReleased.corridor = true;
+                effect("route");
+                if (ctx.state.stationReleased) effect("station");
                 objective("station");
             } else if (ctx.state.phase === "terminal") {
                 objective("station");
                 effect("terminal");
             } else if (ctx.state.phase === "defense") {
-                beginWave(ctx.state.wave);
+                if (ctx.state.wave > 0) beginWave(ctx.state.wave, true);
+                else objective("defense");
             } else if (ctx.state.phase === "finish") {
                 objective("finish");
                 effect("finish");
             }
+            if (ctx.state.phase !== "station") effect("route");
+            effect("defense-extra");
+            effect("fixed-actors");
+            if (ctx.state.pressureReleased) effect("assault-pressure");
+            if (ctx.state.arrayMusicEarned) effect("music-state");
         }
     }
     ctx.on("activity.created", function() {
@@ -55,33 +85,68 @@
         ctx.state.recoveryExhausted = false;
         ctx.state.wave = 0;
         ctx.state.currentClears = {};
+        ctx.state.defenseExtraStages = {};
         ctx.state.lunarReleased = false;
         ctx.state.optionalClears = {};
+        ctx.state.routeReleased = {};
+        ctx.state.routeClears = {};
+        ctx.state.fixedClears = {};
     });
     ctx.on("activity.ready", function() {
         if (ctx.state.ready || ctx.state.completed) return;
         ctx.state.ready = true;
         if (ctx.state.phase === "loading") ctx.state.phase = "reach_ghosts";
-        if (ctx.state.sceneEpoch === 1 && ctx.state.observationEpoch === 0 && ctx.state.scene === "mothyards" && ctx.state.phase === "reach_ghosts") common.presentation(ctx, "landing");
         resumeScene();
     });
     ctx.on("strike.scene.ready", function(event) {
         if (ctx.state.completed || event.epoch !== ctx.state.sceneEpoch ||
             event.observationEpoch !== ctx.state.observationEpoch || event.id === ctx.state.scene) return;
-        var initialAdmission = ctx.state.scene === "" && ctx.state.sceneEpoch === 0 && ctx.state.observationEpoch === 0;
         common.enterScene(ctx.state, event.id);
-        if (initialAdmission && event.id === "mothyards" && ctx.state.phase === "reach_ghosts") common.presentation(ctx, "landing");
         if (event.id === "lunar_upper" && ctx.state.phase === "reach_ghosts") common.presentation(ctx, "lunar");
-        if (event.id === "array" && ctx.state.phase === "station" && ctx.state.recoveredGhosts === 3) common.presentation(ctx, "station");
+        if (event.id === "array") {
+            renewArrayMonitors();
+            if (ctx.state.phase === "station" && ctx.state.recoveredGhosts === 3) {
+                ctx.state.arrayMusicEarned = true;
+                common.presentation(ctx, "station");
+            }
+        } else if (ctx.state.arrayMusicEarned) {
+            effect("music-stop");
+        }
         // This event is emitted only after the fresh owned primary reports
         // Current and Ready/Started. Opening-ready is a once-only receipt and
         // is not dispatched again after an observation restart.
         ctx.state.ready = true;
         resumeScene();
     });
+    ctx.on("last-array.monitor", function(event) {
+        if (!common.accept(ctx.state, event) || ctx.state.ready !== true || ctx.state.scene !== "array" ||
+            event.revision !== ctx.state.arrayMonitorRevision || !Number.isInteger(event.sequence) || event.sequence <= 0) return;
+        var sequences = ctx.state.monitorSequences || (ctx.state.monitorSequences = {});
+        if (event.sequence <= (sequences[event.name] || 0)) return;
+        sequences[event.name] = event.sequence;
+        if (!(event.count > 0)) return;
+        if (ctx.state.phase === "station") {
+            if (!ctx.state.routeReleased) ctx.state.routeReleased = {};
+            if (["corridor-ambush", "outdoor", "guards"].indexOf(event.name) >= 0 && !ctx.state.routeReleased[event.name]) {
+                ctx.state.routeReleased[event.name] = true;
+                effect("route");
+                effect("fixed-actors");
+            } else if (event.name === "station" && !ctx.state.stationReleased) {
+                ctx.state.stationReleased = true;
+                effect("station");
+            }
+        } else if (ctx.state.phase === "defense" && ctx.state.wave === 0 && event.name === "assault") {
+            // Source outdoor occupancy after the accepted console is an
+            // inferred earliest release, not the original Tombship deadline.
+            common.presentation(ctx, "assault");
+            beginWave(1);
+        }
+    });
     ctx.on("strike.trigger", function(event) {
         if (!common.accept(ctx.state, event)) return;
-        if (ctx.state.scene === "skywatch" && ctx.state.phase === "reach_ghosts" && event.name === "find_ghosts") {
+        if (ctx.state.scene === "lunar_upper" && ctx.state.phase === "reach_ghosts" && event.name === "skywatch-route") {
+            common.presentation(ctx, "skywatch-route");
+        } else if (ctx.state.scene === "skywatch" && ctx.state.phase === "reach_ghosts" && event.name === "find_ghosts") {
             ctx.state.phase = "recover_ghosts";
             common.presentation(ctx, "ghost-search");
             recoveryQuota();
@@ -121,9 +186,31 @@
         if (ctx.state.phase === "terminal" && event.name === "terminal") {
             ctx.state.terminalComplete = true;
             common.presentation(ctx, "deploy");
-            beginWave(1);
+            ctx.state.phase = "defense";
+            ctx.state.wave = 0;
+            ctx.state.currentClears = {};
+            // A new echoed authority asks for current occupancy even when a
+            // participant entered outside before deployment. Old positives
+            // cannot borrow this later eligibility or an unpublished rearm.
+            renewArrayMonitors();
+            effect("monitors");
+            objective("defense");
         }
     });
+    function fixedActor(event, killed) {
+        var stage = event.name === "corridor-fixed" ? "corridor-ambush" : "guards";
+        if (ctx.state.scene !== "array" || ["corridor-fixed", "guards-fixed-1", "guards-fixed-2", "guards-fixed-3"].indexOf(event.name) < 0 ||
+            !ctx.state.routeReleased || !ctx.state.routeReleased[stage] || !common.accept(ctx.state, event)) return;
+        if (killed) common.observeKill(ctx.state, event);
+        else common.observeActor(ctx.state, event);
+        if (!common.actorDead(ctx.state, event.name)) return;
+        if (!ctx.state.fixedClears) ctx.state.fixedClears = {};
+        if (ctx.state.fixedClears[event.name]) return;
+        ctx.state.fixedClears[event.name] = true;
+        effect("fixed-actors");
+    }
+    ctx.on("strike.actor", function(event) { fixedActor(event, false); });
+    ctx.on("strike.actor.killed", function(event) { fixedActor(event, true); });
     ctx.on("strike.squad", function(event) {
         if (ctx.state.scene === "lunar_upper" && ctx.state.lunarReleased === true &&
             lunarSquads.indexOf(event.name) >= 0) {
@@ -142,8 +229,19 @@
             return;
         }
         if (ctx.state.scene !== "array") return;
+        if (routeSquads.indexOf(event.name) >= 0 || additionalSquads.indexOf(event.name) >= 0 || event.name === "assault-pressure") {
+            if (common.observeSquad(ctx, event)) {
+                if (!ctx.state.routeClears) ctx.state.routeClears = {};
+                var name = event.name === "assault-pressure" ? "sq_hive_assault_thrall[0]" : event.name;
+                ctx.state.routeClears[name] = true;
+                if (additionalSquads.indexOf(event.name) < 0)
+                    effect(event.name === "assault-pressure" ? "assault-pressure" : "route");
+            }
+            return;
+        }
         var required = ctx.state.phase === "station" ? stationSquads :
-            ctx.state.phase === "defense" ? waveSquads[ctx.state.wave - 1] : [];
+            ctx.state.phase === "defense" ? (waveSquads[ctx.state.wave - 1] || []) : [];
+        if (ctx.state.phase === "station" && !ctx.state.stationReleased) return;
         if (required.indexOf(event.name) < 0 || !common.observeSquad(ctx, event)) return;
         ctx.state.currentClears[event.name] = true;
         if (!required.every(function(name) { return ctx.state.currentClears[name]; })) return;
@@ -158,6 +256,9 @@
         } else {
             ctx.state.defenseComplete = true;
             common.presentation(ctx, "defense-clear");
+            // The original active63 update precedes its explicit stop before
+            // the player returns. The bank owns its40s tail, not this script.
+            effect("music-stop");
             ctx.state.phase = "finish";
             objective("finish");
             effect("finish");
@@ -165,6 +266,7 @@
     });
     ctx.on("strike.observation.restarted", function() {
         common.restartObservations(ctx.state);
+        if (ctx.state.scene === "array") renewArrayMonitors();
         ctx.state.ready = false;
         ctx.state.scene = "";
     });
@@ -181,13 +283,27 @@
         }
         if (MissionCommon.isCheckpointWipe(event) &&
             (["station", "defense"].indexOf(ctx.state.phase) >= 0 ||
-                event.checkpointWipe === true && ctx.state.phase === "terminal")) MissionCommon.interruptCheckpoint(ctx.state, event);
+                event.checkpointWipe === true && ctx.state.phase === "terminal")) {
+            if (MissionCommon.interruptCheckpoint(ctx.state, event) && event.checkpointWipe !== true)
+                effect("music-stop");
+        }
     });
     ctx.on("strike.checkpoint.retry", function(event) {
         if (!ctx.state.interrupted || ctx.state.completed || event.scene !== MissionCommon.checkpointScene(ctx.state) ||
             event.epoch !== ctx.state.sceneEpoch + 1) return;
         if (!MissionCommon.beginCheckpointRetry(ctx.state, event)) return;
+        effect("music-stop");
+        ctx.state.currentClears = {};
+        ctx.state.defenseExtraStages = {};
+        ctx.state.pressureReleased = false;
+        if (ctx.state.phase === "station") {
+            ctx.state.routeReleased = {};
+            ctx.state.routeClears = {};
+            ctx.state.stationReleased = false;
+            ctx.state.fixedClears = {};
+        }
         common.retry(ctx.state);
+        renewArrayMonitors();
         resumeScene();
     });
     ctx.on("player.respawned", function(event) {
@@ -195,6 +311,7 @@
         if ((!ctx.state.interrupted && !ctx.state.recoveryInterrupted) || event.scene !== MissionCommon.checkpointScene(ctx.state) || event.epoch !== ctx.state.sceneEpoch) return;
         MissionCommon.finishCheckpointCancellation(ctx.state, event);
         ctx.state.interrupted = false;
+        if (ctx.state.scene === "array" && ctx.state.arrayMusicEarned) effect("music-state");
         if (event.checkpointCancelled === true) return;
         ctx.state.recoveryInterrupted = false;
         common.restartObservations(ctx.state);

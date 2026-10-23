@@ -1,0 +1,762 @@
+{
+  "registry": "e2388efa",
+  "cues": {
+    "landing": "seq_d_o1_s01",
+    "descent": "seq_d_o1_s03",
+    "necropolis": "seq_d_o1_s031",
+    "knight-near": "seq_d_o1_s05",
+    "grave-route": "seq_d_o2_s01",
+    "bekenstein": "seq_d_o2_s04"
+  },
+  "fixture_rows": [
+    {
+      "kind": "worlds-grave",
+      "catalog": "worlds-grave",
+      "registry": "e2388efa",
+      "index": 3,
+      "cue": "landing",
+      "name": "seq_d_o1_s01",
+      "config": "80d4c96b",
+      "config_sha256": "4cc3b3cb2a9468fe60ea04ca2a10c6c07fcf92bcad7b86cde9b18c2cfdb4ef44",
+      "sequence": "80d4c97f",
+      "sequence_sha256": "368c110921094c8873c267a56facc2e5f87b5d9e969bacac21622e1116951240",
+      "mode": 0,
+      "components": [
+        {
+          "tag": "80d4c990",
+          "sha256": "b5a66a04a3b05bf317c98ab22cb5e9fae9aee09f83963f3c145fb8c25595de72",
+          "triggers": [
+            {
+              "index": 0,
+              "offset": 1032,
+              "schema": "808007b0",
+              "name_hash": "811c9dc5",
+              "dispatch_kind": 0,
+              "delay_seconds": [
+                0.0,
+                0.0
+              ],
+              "duration_seconds": [
+                10.892000198364258,
+                10.892000198364258
+              ],
+              "unknown_04": "ff00ffff",
+              "flags_08": "00000000",
+              "unknown_1d": "000000",
+              "children": [
+                {
+                  "group": "one_shots",
+                  "index": 0,
+                  "unknown_01": 0
+                }
+              ]
+            }
+          ],
+          "actions": [
+            {
+              "index": 0,
+              "offset": 1144,
+              "schema": "808007aa",
+              "name_hash": "13141d9c",
+              "dispatch_kind": 5,
+              "delay_seconds": [
+                0.0,
+                0.0
+              ],
+              "duration_seconds": [
+                10.892000198364258,
+                10.892000198364258
+              ],
+              "unknown_04": "00000000",
+              "flags_08": "00000000",
+              "unknown_1d": "000000",
+              "unknown_20": "efcd14be",
+              "audio_subtitle_fields": [
+                {
+                  "role": "primary",
+                  "offset": 1180,
+                  "audio_resource": "80d4c9a0",
+                  "string_bank": "80d4c9b2",
+                  "string_hash": "13141d9c",
+                  "audio_descriptor": {
+                    "resource": "80d4c9a0",
+                    "identifier": "13141d9c",
+                    "unknown_08": "811c9dc5",
+                    "payload_reference_words_unresolved": [
+                      {
+                        "offset": 28,
+                        "word": "80d5207a"
+                      },
+                      {
+                        "offset": 32,
+                        "word": "80d5207b"
+                      }
+                    ],
+                    "payload_array_words_unresolved": [
+                      "80d5207d"
+                    ]
+                  },
+                  "subtitle": {
+                    "bank": "80d4c9b2",
+                    "language": "english",
+                    "language_resource": "80d5408b",
+                    "hash": "13141d9c",
+                    "resolved": true,
+                    "text_sha256": "c8362eca0f60140ea793eaa7b501f80976e8b2515e11b5b44ccd30710fa06e3f",
+                    "character_count": 193
+                  }
+                },
+                {
+                  "role": "alternate",
+                  "offset": 1192,
+                  "audio_resource": "ffffffff",
+                  "string_bank": "ffffffff",
+                  "string_hash": "811c9dc5",
+                  "audio_descriptor": null,
+                  "subtitle": null
+                }
+              ],
+              "selection_policy_unresolved": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "worlds-grave",
+      "catalog": "worlds-grave",
+      "registry": "e2388efa",
+      "index": 5,
+      "cue": "descent",
+      "name": "seq_d_o1_s03",
+      "config": "80d4c96d",
+      "config_sha256": "ca3c5470ea0ae9b3d50ee4afcd38804ae3feb74ae660dc74f25e89c20e6c1796",
+      "sequence": "80d4c981",
+      "sequence_sha256": "7657256d2e183125aeea6870111d9e069a0ae9511d9e95a16f48e7939c14107a",
+      "mode": 2,
+      "components": [
+        {
+          "tag": "80d4c992",
+          "sha256": "8a23774e058b95c147c39f020356b014aae0c074ae09282ee8b8d88f43ec6314",
+          "triggers": [
+            {
+              "index": 0,
+              "offset": 1032,
+              "schema": "808007b0",
+              "name_hash": "811c9dc5",
+              "dispatch_kind": 0,
+              "delay_seconds": [
+                0.0,
+                0.0
+              ],
+              "duration_seconds": [
+                6.033999919891357,
+                6.033999919891357
+              ],
+              "unknown_04": "ff00ffff",
+              "flags_08": "00000000",
+              "unknown_1d": "000000",
+              "children": [
+                {
+                  "group": "one_shots",
+                  "index": 0,
+                  "unknown_01": 0
+                }
+              ]
+            }
+          ],
+          "actions": [
+            {
+              "index": 0,
+              "offset": 1144,
+              "schema": "808007aa",
+              "name_hash": "f3ecfa33",
+              "dispatch_kind": 5,
+              "delay_seconds": [
+                0.0,
+                0.0
+              ],
+              "duration_seconds": [
+                6.033999919891357,
+                6.033999919891357
+              ],
+              "unknown_04": "00000000",
+              "flags_08": "00000000",
+              "unknown_1d": "000000",
+              "unknown_20": "efcd14be",
+              "audio_subtitle_fields": [
+                {
+                  "role": "primary",
+                  "offset": 1180,
+                  "audio_resource": "80d4c9a1",
+                  "string_bank": "80d4c9b2",
+                  "string_hash": "f3ecfa33",
+                  "audio_descriptor": {
+                    "resource": "80d4c9a1",
+                    "identifier": "f3ecfa33",
+                    "unknown_08": "811c9dc5",
+                    "payload_reference_words_unresolved": [
+                      {
+                        "offset": 28,
+                        "word": "80d5207e"
+                      },
+                      {
+                        "offset": 32,
+                        "word": "80d5207f"
+                      }
+                    ],
+                    "payload_array_words_unresolved": [
+                      "80d52081"
+                    ]
+                  },
+                  "subtitle": {
+                    "bank": "80d4c9b2",
+                    "language": "english",
+                    "language_resource": "80d5408b",
+                    "hash": "f3ecfa33",
+                    "resolved": true,
+                    "text_sha256": "6072955b07deaeaa3715a2e7529a2f29f6c57691dfe37f1904d04da24565b46d",
+                    "character_count": 87
+                  }
+                },
+                {
+                  "role": "alternate",
+                  "offset": 1192,
+                  "audio_resource": "ffffffff",
+                  "string_bank": "ffffffff",
+                  "string_hash": "811c9dc5",
+                  "audio_descriptor": null,
+                  "subtitle": null
+                }
+              ],
+              "selection_policy_unresolved": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "worlds-grave",
+      "catalog": "worlds-grave",
+      "registry": "e2388efa",
+      "index": 6,
+      "cue": "necropolis",
+      "name": "seq_d_o1_s031",
+      "config": "80d4c96e",
+      "config_sha256": "45964127a02a28bf14ff3a8184b8ce3bc9ba23155acb65783a2ca0db445f3f00",
+      "sequence": "80d4c982",
+      "sequence_sha256": "e6a38200de9a66d1276add538231e4193e186251b0ad9e5a3339134b247c6750",
+      "mode": 2,
+      "components": [
+        {
+          "tag": "80d4c993",
+          "sha256": "f0b582c2ae3ed5237bab2ff288f9f611457b613a7f95122bb18e91852dcbd50f",
+          "triggers": [
+            {
+              "index": 0,
+              "offset": 1032,
+              "schema": "808007b0",
+              "name_hash": "811c9dc5",
+              "dispatch_kind": 0,
+              "delay_seconds": [
+                0.0,
+                0.0
+              ],
+              "duration_seconds": [
+                1.90500009059906,
+                1.90500009059906
+              ],
+              "unknown_04": "ff00ffff",
+              "flags_08": "00000000",
+              "unknown_1d": "000000",
+              "children": [
+                {
+                  "group": "one_shots",
+                  "index": 0,
+                  "unknown_01": 0
+                }
+              ]
+            }
+          ],
+          "actions": [
+            {
+              "index": 0,
+              "offset": 1144,
+              "schema": "808007aa",
+              "name_hash": "3e991764",
+              "dispatch_kind": 5,
+              "delay_seconds": [
+                0.0,
+                0.0
+              ],
+              "duration_seconds": [
+                1.9049999713897705,
+                1.9049999713897705
+              ],
+              "unknown_04": "00000000",
+              "flags_08": "00000000",
+              "unknown_1d": "000000",
+              "unknown_20": "efcd14be",
+              "audio_subtitle_fields": [
+                {
+                  "role": "primary",
+                  "offset": 1180,
+                  "audio_resource": "80d4c9a2",
+                  "string_bank": "80d4c9b2",
+                  "string_hash": "3e991764",
+                  "audio_descriptor": {
+                    "resource": "80d4c9a2",
+                    "identifier": "3e991764",
+                    "unknown_08": "811c9dc5",
+                    "payload_reference_words_unresolved": [
+                      {
+                        "offset": 28,
+                        "word": "80d52082"
+                      },
+                      {
+                        "offset": 32,
+                        "word": "80d52083"
+                      }
+                    ],
+                    "payload_array_words_unresolved": [
+                      "80d52085"
+                    ]
+                  },
+                  "subtitle": {
+                    "bank": "80d4c9b2",
+                    "language": "english",
+                    "language_resource": "80d5408b",
+                    "hash": "3e991764",
+                    "resolved": true,
+                    "text_sha256": "cab1ecc5b73fe410dfa991a1cecbe090409843c372aa3bad1bb4fa98f0ba3780",
+                    "character_count": 34
+                  }
+                },
+                {
+                  "role": "alternate",
+                  "offset": 1192,
+                  "audio_resource": "ffffffff",
+                  "string_bank": "ffffffff",
+                  "string_hash": "811c9dc5",
+                  "audio_descriptor": null,
+                  "subtitle": null
+                }
+              ],
+              "selection_policy_unresolved": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "worlds-grave",
+      "catalog": "worlds-grave",
+      "registry": "e2388efa",
+      "index": 9,
+      "cue": "knight-near",
+      "name": "seq_d_o1_s05",
+      "config": "80d4c971",
+      "config_sha256": "e224377b6619912c39f92f216f581f2e9783bd081b08cb4d788db73491b5a210",
+      "sequence": "80d4c985",
+      "sequence_sha256": "f40ccbe35c48e6da89ccebbcf5ef08a12882179d630824e6a7ee009dad5a786e",
+      "mode": 2,
+      "components": [
+        {
+          "tag": "80d4c996",
+          "sha256": "1f56cd85fed85cb2431c743099ff47acf8df7eabd0c158afca8d8ed6c9c3cb2e",
+          "triggers": [
+            {
+              "index": 0,
+              "offset": 1064,
+              "schema": "808007b0",
+              "name_hash": "811c9dc5",
+              "dispatch_kind": 0,
+              "delay_seconds": [
+                0.0,
+                0.0
+              ],
+              "duration_seconds": [
+                8.836000442504883,
+                8.836000442504883
+              ],
+              "unknown_04": "ff00ffff",
+              "flags_08": "00000000",
+              "unknown_1d": "000000",
+              "children": [
+                {
+                  "group": "one_shots",
+                  "index": 0,
+                  "unknown_01": 0
+                },
+                {
+                  "group": "one_shots",
+                  "index": 1,
+                  "unknown_01": 0
+                }
+              ]
+            }
+          ],
+          "actions": [
+            {
+              "index": 0,
+              "offset": 1180,
+              "schema": "808007aa",
+              "name_hash": "ba58b726",
+              "dispatch_kind": 5,
+              "delay_seconds": [
+                0.0,
+                0.0
+              ],
+              "duration_seconds": [
+                4.867000102996826,
+                4.867000102996826
+              ],
+              "unknown_04": "00000000",
+              "flags_08": "00000000",
+              "unknown_1d": "000000",
+              "unknown_20": "efcd14be",
+              "audio_subtitle_fields": [
+                {
+                  "role": "primary",
+                  "offset": 1216,
+                  "audio_resource": "80d4c9a3",
+                  "string_bank": "80d4c9b2",
+                  "string_hash": "ba58b726",
+                  "audio_descriptor": {
+                    "resource": "80d4c9a3",
+                    "identifier": "ba58b726",
+                    "unknown_08": "811c9dc5",
+                    "payload_reference_words_unresolved": [
+                      {
+                        "offset": 28,
+                        "word": "80d52086"
+                      },
+                      {
+                        "offset": 32,
+                        "word": "80d52087"
+                      }
+                    ],
+                    "payload_array_words_unresolved": [
+                      "80d52089"
+                    ]
+                  },
+                  "subtitle": {
+                    "bank": "80d4c9b2",
+                    "language": "english",
+                    "language_resource": "80d5408b",
+                    "hash": "ba58b726",
+                    "resolved": true,
+                    "text_sha256": "8101ac4e83eaad06b6de9ca90fb6f517d4581b0a03c93f2dac8c38e65daefa48",
+                    "character_count": 38
+                  }
+                },
+                {
+                  "role": "alternate",
+                  "offset": 1228,
+                  "audio_resource": "ffffffff",
+                  "string_bank": "ffffffff",
+                  "string_hash": "811c9dc5",
+                  "audio_descriptor": null,
+                  "subtitle": null
+                }
+              ],
+              "selection_policy_unresolved": true
+            },
+            {
+              "index": 1,
+              "offset": 1244,
+              "schema": "808007aa",
+              "name_hash": "6b3a1187",
+              "dispatch_kind": 5,
+              "delay_seconds": [
+                0.15000009536743164,
+                0.15000009536743164
+              ],
+              "duration_seconds": [
+                3.819000005722046,
+                3.819000005722046
+              ],
+              "unknown_04": "00000000",
+              "flags_08": "00000000",
+              "unknown_1d": "000000",
+              "unknown_20": "efcd14be",
+              "audio_subtitle_fields": [
+                {
+                  "role": "primary",
+                  "offset": 1280,
+                  "audio_resource": "80d4c9a4",
+                  "string_bank": "80d4c9b2",
+                  "string_hash": "6b3a1187",
+                  "audio_descriptor": {
+                    "resource": "80d4c9a4",
+                    "identifier": "6b3a1187",
+                    "unknown_08": "811c9dc5",
+                    "payload_reference_words_unresolved": [
+                      {
+                        "offset": 28,
+                        "word": "80d5208a"
+                      },
+                      {
+                        "offset": 32,
+                        "word": "80d5208b"
+                      }
+                    ],
+                    "payload_array_words_unresolved": [
+                      "80d5208d"
+                    ]
+                  },
+                  "subtitle": {
+                    "bank": "80d4c9b2",
+                    "language": "english",
+                    "language_resource": "80d5408b",
+                    "hash": "6b3a1187",
+                    "resolved": true,
+                    "text_sha256": "6e3245d3b764ed82d970d8b5462737715cd89bfbfc442cc64b554d91bb648592",
+                    "character_count": 75
+                  }
+                },
+                {
+                  "role": "alternate",
+                  "offset": 1292,
+                  "audio_resource": "ffffffff",
+                  "string_bank": "ffffffff",
+                  "string_hash": "811c9dc5",
+                  "audio_descriptor": null,
+                  "subtitle": null
+                }
+              ],
+              "selection_policy_unresolved": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "worlds-grave",
+      "catalog": "worlds-grave",
+      "registry": "e2388efa",
+      "index": 12,
+      "cue": "grave-route",
+      "name": "seq_d_o2_s01",
+      "config": "80d4c974",
+      "config_sha256": "bf8743379a253ea895f2f4e1cd30102f5e4cbc155d6fc04ad23a7cddbac4ecae",
+      "sequence": "80d4c988",
+      "sequence_sha256": "2e0c6d28f89f4ef57050906479ab28961628a06b3d4f9af0a32fceab401c8cdd",
+      "mode": 2,
+      "components": [
+        {
+          "tag": "80d4c999",
+          "sha256": "2aef0109d55110a24fcfa8622ddb197c9852692204196e51e147932d41440dd7",
+          "triggers": [
+            {
+              "index": 0,
+              "offset": 1032,
+              "schema": "808007b0",
+              "name_hash": "811c9dc5",
+              "dispatch_kind": 0,
+              "delay_seconds": [
+                0.0,
+                0.0
+              ],
+              "duration_seconds": [
+                6.76200008392334,
+                6.76200008392334
+              ],
+              "unknown_04": "ff00ffff",
+              "flags_08": "00000000",
+              "unknown_1d": "000000",
+              "children": [
+                {
+                  "group": "one_shots",
+                  "index": 0,
+                  "unknown_01": 0
+                }
+              ]
+            }
+          ],
+          "actions": [
+            {
+              "index": 0,
+              "offset": 1144,
+              "schema": "808007aa",
+              "name_hash": "d847b610",
+              "dispatch_kind": 5,
+              "delay_seconds": [
+                0.0,
+                0.0
+              ],
+              "duration_seconds": [
+                6.76200008392334,
+                6.76200008392334
+              ],
+              "unknown_04": "00000000",
+              "flags_08": "00000000",
+              "unknown_1d": "000000",
+              "unknown_20": "efcd14be",
+              "audio_subtitle_fields": [
+                {
+                  "role": "primary",
+                  "offset": 1180,
+                  "audio_resource": "80d4c9a6",
+                  "string_bank": "80d4c9b2",
+                  "string_hash": "d847b610",
+                  "audio_descriptor": {
+                    "resource": "80d4c9a6",
+                    "identifier": "d847b610",
+                    "unknown_08": "811c9dc5",
+                    "payload_reference_words_unresolved": [
+                      {
+                        "offset": 28,
+                        "word": "80d52092"
+                      },
+                      {
+                        "offset": 32,
+                        "word": "80d52093"
+                      }
+                    ],
+                    "payload_array_words_unresolved": [
+                      "80d52095"
+                    ]
+                  },
+                  "subtitle": {
+                    "bank": "80d4c9b2",
+                    "language": "english",
+                    "language_resource": "80d5408b",
+                    "hash": "d847b610",
+                    "resolved": true,
+                    "text_sha256": "cf307896f0b78c76972d1b4722dc2242da7bde5ce0b53ee5e80f8b7d3c09b108",
+                    "character_count": 68
+                  }
+                },
+                {
+                  "role": "alternate",
+                  "offset": 1192,
+                  "audio_resource": "ffffffff",
+                  "string_bank": "ffffffff",
+                  "string_hash": "811c9dc5",
+                  "audio_descriptor": null,
+                  "subtitle": null
+                }
+              ],
+              "selection_policy_unresolved": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "worlds-grave",
+      "catalog": "worlds-grave",
+      "registry": "e2388efa",
+      "index": 15,
+      "cue": "bekenstein",
+      "name": "seq_d_o2_s04",
+      "config": "80d4c977",
+      "config_sha256": "d85e67fffd4bf64ec19b100749bf7028bc14bce158849c91921dea4e9b7e878d",
+      "sequence": "80d4c98b",
+      "sequence_sha256": "7a4eae0e9d900a0bcec63ffeeb27ec8a8d01cb8e86d19a3715feb8fc5b2f53ae",
+      "mode": 1,
+      "components": [
+        {
+          "tag": "80d4c99c",
+          "sha256": "c11e3f8d78132e81b8110f5eacd5d3e963d4b20b8a7eccb6af471cff5b69e3bb",
+          "triggers": [
+            {
+              "index": 0,
+              "offset": 1032,
+              "schema": "808007b0",
+              "name_hash": "811c9dc5",
+              "dispatch_kind": 0,
+              "delay_seconds": [
+                0.0,
+                0.0
+              ],
+              "duration_seconds": [
+                2.9579999446868896,
+                2.9579999446868896
+              ],
+              "unknown_04": "ff00ffff",
+              "flags_08": "00000000",
+              "unknown_1d": "000000",
+              "children": [
+                {
+                  "group": "one_shots",
+                  "index": 0,
+                  "unknown_01": 0
+                }
+              ]
+            }
+          ],
+          "actions": [
+            {
+              "index": 0,
+              "offset": 1144,
+              "schema": "808007aa",
+              "name_hash": "c4cb302c",
+              "dispatch_kind": 5,
+              "delay_seconds": [
+                0.0,
+                0.0
+              ],
+              "duration_seconds": [
+                2.9579999446868896,
+                2.9579999446868896
+              ],
+              "unknown_04": "00000000",
+              "flags_08": "00000000",
+              "unknown_1d": "000000",
+              "unknown_20": "efcd14be",
+              "audio_subtitle_fields": [
+                {
+                  "role": "primary",
+                  "offset": 1180,
+                  "audio_resource": "80d4c9a9",
+                  "string_bank": "80d4c9b2",
+                  "string_hash": "c4cb302c",
+                  "audio_descriptor": {
+                    "resource": "80d4c9a9",
+                    "identifier": "c4cb302c",
+                    "unknown_08": "811c9dc5",
+                    "payload_reference_words_unresolved": [
+                      {
+                        "offset": 28,
+                        "word": "80d5209e"
+                      },
+                      {
+                        "offset": 32,
+                        "word": "80d5209f"
+                      }
+                    ],
+                    "payload_array_words_unresolved": [
+                      "80d520a1"
+                    ]
+                  },
+                  "subtitle": {
+                    "bank": "80d4c9b2",
+                    "language": "english",
+                    "language_resource": "80d5408b",
+                    "hash": "c4cb302c",
+                    "resolved": true,
+                    "text_sha256": "0cc32667670724936edeb1e4d7e2d6c67788701a58b79956311b9a1efcb1f977",
+                    "character_count": 54
+                  }
+                },
+                {
+                  "role": "alternate",
+                  "offset": 1192,
+                  "audio_resource": "ffffffff",
+                  "string_bank": "ffffffff",
+                  "string_hash": "811c9dc5",
+                  "audio_descriptor": null,
+                  "subtitle": null
+                }
+              ],
+              "selection_policy_unresolved": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "source_bundle_sha256": "b15ea56a9836e8ad86fddf810f21cef97f3ba8390f4033b42d3c472879423666"
+}

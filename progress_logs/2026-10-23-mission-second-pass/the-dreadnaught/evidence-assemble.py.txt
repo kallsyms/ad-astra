@@ -1,0 +1,45 @@
+from pathlib import Path
+import gzip,hashlib,json,re,subprocess
+p=Path('progress_logs/2026-10-23-mission-second-pass/the-dreadnaught')
+old=Path('progress_logs/2026-10-22-story-av-pass/the-dreadnaught')
+sha=lambda f:hashlib.sha256(f.read_bytes()).hexdigest()
+
+def extract(name,marker):
+    rows=[]
+    for line in (p/name).read_text().splitlines():
+        if marker in line: rows.append(json.loads(line.split(marker,1)[1]))
+    return rows
+
+def writegz(name,data):
+    (p/name).write_bytes(gzip.compress((json.dumps(data,indent=2)+'\n').encode(),mtime=0))
+
+for label,log in [('intake','intake-counterexample.log'),('focused-candidate','focused-candidate.log'),('focused-final','focused-final.log')]:
+    rows=extract(log,'D1_DREADNAUGHT_AV_JSON=');assert len(rows)==1
+    (p/(label+'-runtime.json')).write_text(json.dumps(rows[0],indent=2)+'\n')
+intake=extract('intake-counterexample.log','D1_DREAD_SECOND_PASS_JSON=');final=extract('focused-final.log','D1_DREAD_SECOND_PASS_JSON=')
+assert len(intake)==len(final)==4
+writegz('intake-writer.json.gz',intake);writegz('final-writer.json.gz',final)
+new=extract('focused-final.log','D1_DREAD_SECOND_NEW_LIFE_JSON=');assert len(new)==1
+writegz('new-life-writer.json.gz',new[0])
+twins=[]
+for a,b in zip(intake,final):
+    assert (a['cancel'],a['retired'])==(b['cancel'],b['retired'])
+    assert a['input_body_hex']==b['input_body_hex']
+    twins.append(dict(cancel=a['cancel'],retired=a['retired'],native_body_sha256=hashlib.sha256(bytes.fromhex(a['input_body_hex'])).hexdigest(),native_body_identical=True,intake_after_generation=a['after']['Generation'],candidate_after_generation=b['after']['Generation']))
+r=json.loads((p/'intake-runtime.json').read_text());f=json.loads((p/'focused-final-runtime.json').read_text());prior=json.loads((old/'after-runtime-final.json').read_text());assert r==f==prior
+for label in ['intake','final']:
+    candidate=p/('intake-runtime.json'if label=='intake'else'focused-final-runtime.json')
+    out=p/(label+'-feedback.json')
+    subprocess.run(['python3','tools/encounter_audio_evidence.py','evaluate','--ledger',str(old/'reviewed-audio-ledger.json.gz'),'--candidate',str(candidate),'--coverage',str(old/'coverage.json'),'--out',str(out)],check=True)
+    writegz(label+'-feedback.json.gz',json.loads(out.read_text()));out.unlink()
+feedback=json.load(gzip.open(p/'final-feedback.json.gz','rt'))
+print('feedback keys',list(feedback));print('runtime keys',list(f))
+receipt=dict(evidence_id='DN2-FIXED-ORACLE',actor_input_twins=twins,new_published_life_generations=[new[0][k]['Generation']for k in ['initial','second','third']],runtime_equality=dict(intake_equals_final=True,intake_equals_frozen_prior=True),emission_counts={k:len(f[k+'_emissions'])for k in ['presentation','population']},audio_counts=feedback['controller_output_counts'],pins={str(q):sha(q)for q in [old/'after-runtime-final.json',old/'reviewed-audio-ledger.json.gz',old/'coverage.json',Path('tools/encounter_audio_evidence.py'),p/'intake-runtime.json',p/'focused-final-runtime.json',p/'intake-writer.json.gz',p/'final-writer.json.gz',p/'new-life-writer.json.gz']},control='Withholding only Goliath TrackActorAvailability reproduces both held unavailable-life failures and the newer-life failure; living controls pass. The original active-getter intake fails the same held-retirement twins.',limits=['Generated F2 schema inputs and earned three-core/beacon/checkpoint scaffolding are not an original Dreadnaught gameplay replay.','F11 remains outside the F5 audio evaluator grading contract.','Unchanged output scores do not establish audible timing or native playback.','Existing accepted serving harness supplies scene admission/recovery; no new RPCS3 or twice-C03 native acceptance is claimed.'])
+(p/'fixed-oracle-receipt.json').write_text(json.dumps(receipt,indent=2)+'\n')
+manifest=json.loads((p/'dense-review-frame-manifest.json').read_text())
+dense=dict(evidence_id='DN2-DENSE-REVIEW',reviewed_frame_files=len(manifest['frames']),unique_source_second_pairs=len({(r['recording_id'],r['second'])for r in manifest['frames']}),review_scope='All419 new samples visually inspected in15 contact sheets; no continuous playback claim',observations=[
+ dict(id='DN2-HALL-A',recording_id='TKlBlBl3S4Y',windows_seconds=[[300,444],[450,605]],observation='White/breech core is already down at300; Taken appear310 and Acolyte-like combat332–336. Yellow/passage is scanned around418 and destroyed438–442. Red/wall is last; a shielded Wizard shape appears around500, scan522, two Wizard encounters include a clear Tortured Wizard label544–550, Acolytes/eyes556–580, core destroyed588–590.',discriminator='Two Wizards occur near the sole remaining red/wall core, rather than proving one fixed physical color always owns the later combat. Camera travel and attacks do not establish the exact allocation instant or spawn count.'),
+ dict(id='DN2-HALL-B',recording_id='w1dgdQORcUs',windows_seconds=[[1200,1315],[1340,1465]],observation='White/breech core is down1200. Taken Thrall1216–1222 and Taken Acolytes/eyes1230–1246 precede the second target. Red/wall scans1270–1278 and dies1306–1310. Yellow/passage is last: two Wizard shapes are visible1376 before scan, a Taken Wizard label1380, scan1388–1404, Wizard attack1410–1412 and Acolytes after1416; final core dies1456–1460.',discriminator='The second route reverses the last two physical cores and still shows two Wizards near the remaining core before scanning. It strengthens a later-core encounter hypothesis, but does not choose ordinary/major fixed F2 anchors versus native activation and summons.'),
+ dict(id='DN2-AMMO-A',recording_id='TKlBlBl3S4Y',windows_seconds=[[740,825]],observation='Beacon/ship exchange starts around743, eliminate-tank HUD759, Ghost icon766–768. Player dies768–769, countdown769–771, wipe772–776 and respawn777. Menu intervals790–792 and799–801 occlude gameplay. Later Ghost speech at812–814 is in the qualified ammo advice context.',discriminator='The actual wipe and menu gaps break any simple beacon-to-advice elapsed-time claim. No new allocation callback can be inferred from this interval.'),
+ dict(id='DN2-AMMO-B',recording_id='w1dgdQORcUs',windows_seconds=[[1580,1640]],observation='Beacon/ship exchange subtitles1587–1603 and visible ship1594–1601. A brown supply-crate-looking object is visible at1615–1616 as the camera looks down. Ammo advice subtitles/Ghost speech1628–1633.',discriminator='Visible crate before advice distinguishes it from simultaneous first appearance, but cannot establish spawn time, current F4 identity or first accepted getter. No matching crate/ship completion producer has been recovered.')],source_videos=manifest['source_videos'],frame_script_sha256=sha(p/'review-frames.py.txt'),limits=['Original complete videos, PCM and prior raw/null audio matches reused unchanged.','A is ordinary level28, platform unconfirmed; B explicitly PS4, with Cayde prefix0–897 excluded and Dreadnaught playable coverage about1000–1750. Installed source isPS3 1.24.','Video seconds, native publication clocks and synthetic test clocks remain separate.','No fitted timer, speech FIFO, inferred template display name or new positive population quota.'])
+(p/'dense-review.json').write_text(json.dumps(dense,indent=2)+'\n')

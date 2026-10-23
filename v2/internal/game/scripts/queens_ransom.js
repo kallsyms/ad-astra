@@ -15,35 +15,62 @@
     function allCleared(id) {
         return groups[id].every(function(name) { return ctx.state.clearedGroups[name] === true; });
     }
-    function restore() {
+    function speech(name) {
+        if (ctx.state.presentationFresh === true) common.presentation(ctx, name);
+    }
+    function music(owner, mask) {
+        ctx.state.musicOwner = owner;
+        ctx.state.musicMask = mask;
+        effect("music/" + owner + (owner === "tower" ? "/" + mask : ""));
+    }
+    function refreshMusic() {
+        if (ctx.state.interrupted || !ctx.state.scene) return;
+        if (ctx.state.completed || ctx.state.captureRequested) music("stop", 0);
+        else if (ctx.state.scene === "terminus" && ctx.state.liftActivated) music("tower", ctx.state.ascended ? 8 : 4);
+        else if (ctx.state.scene === "juncture" && ctx.state.lowerReached) music("tower", ctx.state.liftActivated ? 4 : 2);
+        else if (ctx.state.musicOwner !== "intro" || ctx.state.scene !== "ruins") music("stop", 0);
+    }
+    function restore(retry) {
+        // Only a committed checkpoint retry renews live F1 allocations. Ordinary
+        // refresh/replacement preserves their published generation and deaths.
+        function phase(id, goal) {
+            ctx.state.phase = id;
+            effect((retry === true ? "retry/" : "") + id);
+            objective(goal);
+        }
         if (!ctx.state.lowerReached || ctx.state.scene !== "juncture" && !ctx.state.liftActivated) {
-            activate("approach", "lower");
+            phase("approach", "lower");
         } else if (!ctx.state.lowerCleared) {
-            activate("lower-clear", "clear");
+            phase("lower-clear", "clear");
         } else if (!ctx.state.liftActivated) {
-            activate("lift", "lift");
+            phase("lift", "lift");
         } else if (ctx.state.scene !== "terminus" || !ctx.state.ascended) {
-            activate("ascend", "ascend");
+            phase("ascend", "ascend");
         } else if (!ctx.state.chasmCrossed) {
-            activate("chasm", "chasm");
+            phase("chasm", "chasm");
         } else if (!ctx.state.upperCleared) {
-            activate("upper-clear", "boss");
+            phase("upper-clear", "boss");
         } else if (!ctx.state.bossReached) {
-            activate("boss-approach", "boss");
+            phase("boss-approach", "boss");
         } else if (!ctx.state.servitorsCleared) {
-            activate("servitors", "capture");
+            phase("servitors", "capture");
         } else {
             effect("skolas");
-            if (ctx.state.captureRequested) activate("capture", "capture");
+            if (ctx.state.captureRequested) phase("capture", "capture");
             else {
                 ctx.state.phase = "damage-skolas";
                 objective("capture");
             }
         }
+        effect(retry === true ? "av/retry" : "av/refresh");
+        refreshMusic();
     }
     ctx.on("activity.created", function() {
         common.initialize(ctx.state);
         ctx.state.phase = "loading";
+        ctx.state.presentationFresh = false;
+        ctx.state.musicOwner = "stop";
+        ctx.state.musicMask = 0;
         ctx.state.lowerReached = false;
         ctx.state.lowerCleared = false;
         ctx.state.liftActivated = false;
@@ -72,22 +99,44 @@
         ctx.state.needsRestore = false;
         ctx.state.sceneToRestore = "";
         if (initialAdmission && event.id === "ruins" &&
-            !ctx.state.lowerReached && !ctx.state.liftActivated) AuthoredStrikeCommon.presentation(ctx, "landing_dialog");
+            !ctx.state.lowerReached && !ctx.state.liftActivated) {
+            ctx.state.presentationFresh = true;
+            speech("landing_dialog");
+            music("intro", 0);
+        }
         restore();
     });
     ctx.on("strike.trigger", function(event) {
         if (!common.accept(ctx.state, event)) return;
         if (ctx.state.scene === "juncture" && event.name === "lower" && !ctx.state.lowerReached)
             ctx.state.lowerReached = true;
+        else if (ctx.state.scene === "juncture" && ctx.state.lowerReached && !ctx.state.liftActivated &&
+            event.name === "lower-advance" && !ctx.state.lowerAdvance) ctx.state.lowerAdvance = true;
+        else if (ctx.state.scene === "juncture" && ctx.state.lowerReached && !ctx.state.liftActivated &&
+            event.name === "lower-view" && !ctx.state.lowerView) {
+            ctx.state.lowerView = true;
+            speech("grav_view_dialog");
+        }
         else if (ctx.state.scene === "terminus" && ctx.state.liftActivated) {
             if (event.name === "ascend" && !ctx.state.ascended) {
                 ctx.state.ascended = true;
-                AuthoredStrikeCommon.presentation(ctx, "grav_enter_dialog");
+                speech("jump_enter_dialog");
             }
             else if (event.name === "chasm" && ctx.state.ascended && !ctx.state.chasmCrossed) {
                 ctx.state.chasmCrossed = true;
-                AuthoredStrikeCommon.presentation(ctx, "jump_end_dialog");
+                speech("clouds_dialog");
             }
+            else if (event.name === "jump-mid" && ctx.state.ascended && !ctx.state.jumpMid) {
+                ctx.state.jumpMid = true;
+                speech("jump_mid_dialog");
+            }
+            else if (event.name === "jump-end" && ctx.state.ascended && !ctx.state.jumpEnd) {
+                ctx.state.jumpEnd = true;
+                speech("jump_end_dialog");
+            }
+            else if (event.name === "upper-side" && ctx.state.ascended && !ctx.state.upperSide) ctx.state.upperSide = true;
+            else if (event.name === "upper-reinforcements" && ctx.state.chasmCrossed && !ctx.state.upperReinforcements)
+                ctx.state.upperReinforcements = true;
             else if (event.name === "boss" && ctx.state.upperCleared && !ctx.state.bossReached) ctx.state.bossReached = true;
             else return;
         } else return;
@@ -98,11 +147,35 @@
         var object = common.observeObject(ctx.state, event);
         if (!object || !object.interactionAccepted) return;
         ctx.state.liftActivated = true;
+        // This earned console boundary is near the authored beam predicate;
+        // native wait/elapsed seek still owns the finite clip, not a timer here.
+        speech("grav_enter_dialog");
         restore();
     });
     ctx.on("strike.squad", function(event) {
         var phase = ctx.state.phase;
-        if (!common.accept(ctx.state, event) || !groups[phase] || groups[phase].indexOf(event.name) < 0) return;
+        if (!common.accept(ctx.state, event)) return;
+        var optional = {
+            "sq_vex_btm02": ctx.state.scene === "juncture" && ctx.state.lowerAdvance,
+            "sq_fallen_sniper": ctx.state.scene === "juncture" && ctx.state.lowerView,
+            "sq_fallen_reinf_left": ctx.state.scene === "juncture" && ctx.state.lowerView,
+            "sq_fallen_reinf_right": ctx.state.scene === "juncture" && ctx.state.lowerView,
+            "sq_top_side01": ctx.state.scene === "terminus" && ctx.state.upperSide,
+            "sq_top_anchor": ctx.state.scene === "terminus" && ctx.state.chasmCrossed,
+            "sq_shanks_btm": ctx.state.scene === "terminus" && ctx.state.chasmCrossed,
+            "sq_back_platform": ctx.state.scene === "terminus" && ctx.state.upperReinforcements,
+            "sq_cap_reinf01": ctx.state.scene === "terminus" && ctx.state.upperReinforcements,
+            "sq_cap_vandals": ctx.state.scene === "terminus" && ctx.state.upperReinforcements,
+            "sq_shanks_mid": ctx.state.scene === "terminus" && ctx.state.upperReinforcements,
+            "sq_shanks_top": ctx.state.scene === "terminus" && ctx.state.servitorsCleared,
+            "sq_boss_adds01": ctx.state.scene === "terminus" && ctx.state.servitorsCleared,
+            "sq_boss_adds02": ctx.state.scene === "terminus" && ctx.state.servitorsCleared
+        };
+        if (optional[event.name] === true) {
+            if (common.observeSquad(ctx, event)) ctx.state.clearedGroups[event.name] = true;
+            return; // Optional actors never clear a mandatory stage.
+        }
+        if (!groups[phase] || groups[phase].indexOf(event.name) < 0) return;
         if (common.observeSquad(ctx, event)) ctx.state.clearedGroups[event.name] = true;
         if (!allCleared(phase)) return;
         if (phase === "lower-clear") ctx.state.lowerCleared = true;
@@ -131,12 +204,15 @@
                 previousGeneration !== event.authorityGeneration || previousAuthority !== event.authorityGeneration ||
                 !Number.isInteger(previousSequence) || event.sequence <= previousSequence) return;
             ctx.state.captureRequested = true;
+            speech("tower_done_dialog");
+            music("stop", 0); // Own secondary selects the ending and delayed Stop.
             activate("capture", "capture");
         } else if (ctx.state.phase === "capture" && actor && actor.boundWitness === true && actor.retired === true &&
             actor.generation === event.authorityGeneration && actor.sequence === event.sequence &&
             Number.isInteger(previousSequence) && event.sequence > previousSequence) {
             ctx.state.completed = true;
             ctx.state.phase = "complete";
+            effect("av/refresh");
             AuthoredStrikeCommon.presentation(ctx, "mission_done_dialog");
             ctx.emit("activity.complete", {id:"queens-ransom"});
             ctx.emit("strike.quest.credit", {id:"queens-ransom.complete"});
@@ -167,7 +243,8 @@
             event.epoch !== ctx.state.sceneEpoch + 1) return;
         if (!MissionCommon.beginCheckpointRetry(ctx.state, event)) return;
         common.retry(ctx.state);
-        restore();
+        music("stop", 0);
+        restore(true);
     });
     ctx.on("player.respawned", function(event) {
         if (!ctx.state.interrupted || ctx.state.completed || event.scene !== MissionCommon.checkpointScene(ctx.state) ||

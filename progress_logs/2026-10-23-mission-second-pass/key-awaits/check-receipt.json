@@ -1,0 +1,38 @@
+{
+  "environment": {
+    "GOMAXPROCS": "2",
+    "GOTMPDIR": "/tmp/d1-mission-second-pass-20261023/key-awaits/go-tmp",
+    "GOCACHE": "/home/nickgregory/.cache/go-build"
+  },
+  "runs": [
+    {
+      "name": "focused",
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "./v2/internal/bap",
+        "./v2/internal/game",
+        "-run",
+        "TestAKeyAwaits|TestMissionCinematic|TestNativeCinematicResult|TestScriptedDestinationCaptured",
+        "-count=1",
+        "-v",
+        "-timeout=120s"
+      ],
+      "returncode": 0,
+      "seconds": 41.95716094970703
+    },
+    {
+      "name": "build",
+      "command": [
+        "go",
+        "build",
+        "-o",
+        "/tmp/d1-mission-second-pass-20261023/key-awaits/d1-v2-server",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "returncode": 0,
+      "seconds": 13.312403917312622
+    }
+  ]
+}

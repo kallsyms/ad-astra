@@ -5582,6 +5582,23 @@ bindings keep their original ownership. The
 [Cerberus dependency fixture](../captures/ps3/analysis/20261010-cerberus-dependencies/README.md)
 records the native initialization barrier and exact regeneration boundary.
 
+The encounter graph's squad definitions also export `placement_sources` through
+`package_squad_spatial.py`: typed `8080132b` points and `80801465` regions from
+squad-root arrays at `+0x24` and `+0x2c`. These sources are separate from member
+candidate transforms, which can all be local zero. Region position/radius and
+axis/extent have native consumer evidence in `notes/winters-run-spawn-placement.md`.
+Remaining fields retain offset-based unknown names. Neither source count nor
+member-category count establishes active population, activation timing or an
+external placement override. Include the referenced squad definition in the tag
+set and traversal depth; a controller name alone will not expose these fields.
+
+Definition `80802324` also exports `proximity_device`: enable state, authored
+hold value, query radius, optional volume reference and local position records.
+Join its entity's component bindings to find the controlled device. Hold values
+use native clock conversion and are not reported as seconds. This local door
+behavior is separate from server squad activation; see
+`notes/video-encounter-reconstruction.md` for the Iron Line example.
+
 Extract class `8080076e` objects, their placement roots (`808003f6`) and direct
 configuration tags (`80800861`) from a coherent active package view. With the
 existing tiger-pkg examples and Oodle runtime:
@@ -7734,6 +7751,96 @@ the unmeasured native entity-path authority or activity-mask predicate. See the
 
 ## Sequence audio, subtitles and visual-effect dependencies
 
+`audio_landmark_match.py` ranks occurrences of extracted audio in a gameplay
+PCM WAV. Supply a separate pinned `dpwe/audfprint` checkout and install `numpy`
+and `scipy`. It resamples/downmixes references, records source hashes, reports
+coherent offset peaks with distributed time support, and runs a time-shuffled
+null control. It does not declare the best match correct or infer a mission
+trigger. Reference sample-zero offsets can precede audible support because of
+trims, loops or masked audio; inspect the reported support intervals.
+
+```sh
+python3 tools/audio_landmark_match.py \
+  --audfprint /path/to/audfprint --query /path/to/gameplay.wav \
+  --references /path/to/decoded-wems --output /tmp/new-audio-matches.json
+```
+
+Keep bulk game audio and walkthrough recordings ignored. The
+[two-video Garden's Spire trial](../progress_logs/2026-10-21-audio-matching/README.md)
+records positive VO/music matches, ambiguity, dependency versions, payload
+hashes and unresolved bank-parser behavior. This is a bounded research tool,
+not a complete bank interpreter or calibrated detection benchmark.
+
+`package_audio_bundle.py` adds source-qualified controller definitions/scopes,
+authored event namespaces, primary/alternate subtitle digests, descriptor
+primary/secondary events, soundbanks and candidate stream arrays to a mission
+bundle. Repeated `--catalog` and `--registry` select the scope; omitting registry
+filters includes shared catalogue controllers. Same media retains all selected
+controllers and source aliases. A descriptor stream can belong to its secondary
+release event: bank membership alone does not identify the event that played it.
+Use `--include-text` only for ignored worker input.
+
+```sh
+python3 tools/package_audio_bundle.py \
+  --sequence-graph /scratch/sequence-graph.json \
+  --bindings-inventory /scratch/binding-inventory.json.gz \
+  --catalog gardens-spire --registry 3d68033c \
+  --tags /scratch/audio/tags --wav-dir /scratch/audio/wav \
+  --bank-summary /scratch/audio/bank-summary.json \
+  --output /scratch/mission-audio.json
+```
+
+Create an initial bundle without `--tags`, `--wav-dir` or `--bank-summary`, then
+feed its requested payload list to `package_audio_prepare.py`. It verifies the
+complete manifest registration set and compressed blocks, copies the extractor
+and compression libraries into its own fresh scratch directory, extracts banks
+and streams, decodes each stream once without looping, and optionally retains
+wwiser XML plus a compact object/target/source/trim summary. Re-export the bundle
+with those payload paths to populate media IDs, WAV hashes and bank joins.
+
+```sh
+python3 tools/package_audio_prepare.py \
+  --bundle /scratch/mission-audio.json \
+  --packages /path/to/manifest-package-view \
+  --manifest-report /path/to/manifest-package-view.json \
+  --tag-meta /path/to/tag_meta --library-dir /path/to/compression-libraries \
+  --vgmstream /path/to/vgmstream-cli --wwiser /path/to/wwiser.py \
+  --output-dir /scratch/new-audio-assets
+
+python3 tools/audio_reference_fingerprints.py \
+  --audfprint /path/to/pinned/audfprint --references /scratch/audio/wav \
+  --output-dir /scratch/audio/fingerprints
+```
+
+`audio_landmark_match.py --reference-fingerprints /scratch/audio/fingerprints`
+reuses this cache only when the waveform SHA256, cached-array SHA256, analyzer
+source hashes, density, sample rate and frame hop agree. Keep bulk WAVs, WEMs,
+fingerprints, full subtitle text and walkthrough recordings ignored. The
+[October22 asset rollout](../progress_logs/2026-10-22-audio-rollout/assets/README.md)
+retains compact bundles, integrity/decode receipts and explicit scope limits.
+
+`wwise_music_semantics.py` checks version89 big-endian raw HIRC/index-addressed
+decision-tree records against a complete wwiser XML export, including
+concatenated bank roots. It joins controller choices and retains client-owned
+transitions without executing playback or converting music quantization into
+server timers. The rollout's isolated wwiser patch fixes big-endian child
+halfword extraction; retain its provenance when regenerating bank XML.
+
+`controller_choice_joins` requires a descriptor reached from that controller
+whose bank payload hash matches the inspected bank. Same-Switch candidates
+without that direct reference remain in `unscoped_controller_choice_candidates`;
+they may describe a global interaction, but do not establish playback ownership.
+Even a direct bank reference does not prove event-to-tree reachability or an
+audible trigger. Missing descriptor/hash provenance remains unresolved.
+
+```sh
+python3 tools/wwise_music_semantics.py \
+  --bank /scratch/audio/banks/80d00ac7.bnk \
+  --xml /scratch/audio/banks/banks.xml \
+  --controller-bundle /scratch/gardens-spire-mission-full-text.json \
+  --output /scratch/warbase-verified.json
+```
+
 `package_sequence_graph.py` joins exact F5 sequence entities to their component
 event namespaces, audio descriptors, English subtitle hashes and visual-effect
 program identities. It follows decoded dependencies and retains source SHA256s;
@@ -7822,3 +7929,208 @@ See the [capture inventory and limits](../progress_logs/2026-10-18-retail-presen
 and [canonical bounded fixtures](../v2/internal/bap/testdata/retail-presentation/).
 Run `python3 -m unittest tools.tests.test_capture_presentation_timeline` for
 original-byte, clock, role, malformed-input and bracket-integrity checks.
+
+### Offline encounter workbench
+
+`encounter_workbench.py extract-spire` extracts the bounded ordinary Iron Line
+reference from corrected retail decryption. It reads native schemas and the
+sensor catalog, never the candidate script. `compare` creates `comparison.json`
+and a standalone interactive `index.html`, keeping requested squad demand,
+presentation controller state, candidate inputs and unresolved timing separate.
+
+`go run ./v2/cmd/encounter-replay -input <replay.json>` runs the real authored
+mission VM and production F1/F5 projection helpers with a documented prior-state
+cutoff. Optional `-candidate <bare-script.js>` replaces only the offline script;
+registered command capabilities remain in force. It is not a live server mode.
+This first scope dispatches F1 feedback only, with no client, transport, actor
+death, physical feasibility or full-mission verification. F5 onset is not scored.
+
+See [the reproducible Iron Line baseline](../progress_logs/2026-10-21-encounter-workbench/README.md)
+for commands, independent capture hashes, limits and known mismatches. The
+bounded `replay.json` there works without bulk capture decryption. Run
+`python3 -m unittest tools.tests.test_encounter_workbench` and
+`go test ./v2/internal/missionexplore ./v2/cmd/encounter-replay` for focused checks.
+Future model evaluations use GPT-6.1-Sol; preserve a held-out reference and
+report coverage separately from agreement.
+
+The [Sol refinement trial](../progress_logs/2026-10-21-encounter-hillclimb/README.md)
+exercises a real candidate → replay → feedback → revision loop. Workbench reports
+now separate matching demand from strict request ordering and unfinished quotas.
+A missing later request can be explained by an earlier quota mismatch rather
+than treated as an independent failure. These diagnostics do not prove a live
+deadlock or recover the retail trigger predicate.
+
+`encounter_replay_checks.py` prepares duplicate-packet, shifted-clock, durable VM
+reopen, no-feedback and withheld-sensor controls. Obtain the sensor history with
+`d1-sensor-inspect -history` from the same corrected capture and connection.
+
+```sh
+python3 tools/encounter_replay_checks.py prepare \
+  --input progress_logs/2026-10-21-encounter-workbench/replay.json \
+  --sensor-history /tmp/client-sensors.json \
+  --withhold-sensor db9e22b4:1:15 --out /tmp/spire-controls
+
+go build -o /tmp/encounter-replay ./v2/cmd/encounter-replay
+mkdir -p /tmp/spire-results
+for variant in baseline duplicate clock-shift no-feedback withheld reopen; do
+  /tmp/encounter-replay -input /tmp/spire-controls/$variant.json \
+    > /tmp/spire-results/$variant.json || break
+done
+
+python3 tools/encounter_replay_checks.py assess \
+  --input /tmp/spire-controls/baseline.json \
+  --reference progress_logs/2026-10-21-encounter-workbench/retail.json \
+  --results /tmp/spire-results --forbid-withheld sq_miniboss \
+  --forbid-withheld sq_miniboss_backup --out /tmp/spire-controls/checks.json
+```
+
+Withholding removes complete packets, including collateral records. The
+forbidden requests test an explicitly declared dependency hypothesis, not an
+independent retail counterfactual. VM reopen retains the admitted core and does
+not simulate transport reconnection or a checkpoint wipe. No-feedback is a
+zero-duration probe, not a timer liveness test. Coverage and these limits belong
+in the result, even when every declared control passes.
+
+`encounter_model_trial.py` runs a prepared, bounded **GPT-6.1-Sol/high** candidate
+job through the official Codex CLI with its existing login. It uses macOS
+`sandbox-exec`, records structured events, hashes immutable inputs, and preserves
+editable candidate files separately. Supply `--workspace`, `--out`, `--prompt`,
+`--codex`, repeatable `--allow-edit` relative paths, and `--deny-read` paths for
+the reference repository, other trial workspaces, SSH material and session
+history. Optional `--image` paths are relative to the prepared workspace.
+The launcher performs no deployment, model selection or remote-host discovery.
+Keep candidate Go copies in isolated build trees; archive them as patches or
+`.go.txt` files so chronological evidence does not become another Go package.
+
+The [second refinement study](../progress_logs/2026-10-21-encounter-hillclimb-v2/README.md)
+adds original C12 incidents and candidate-side interaction admission. Extract
+with `--include-incidents --character-key-hex <capture-character-key>` to retain
+all C12 envelopes alongside C06. Ownership is an explicit fixture premise;
+it is not inferred from a convenient incoming action. The offline runtime uses
+the production incident decoder and retains candidate F4 enable state. A real
+captured action against a disabled candidate controller is reported and refused,
+so a count match cannot hide an impossible gate interaction. Other incident
+families are decoded where supported and retained as observations; combat
+victims are not automatically assigned to squads or dispatched as actor deaths.
+
+`encounter_evidence.py build` joins native quota fields against retail authority,
+object observations, C12 incidents and F5 changes on the capture clock. It
+reports the events between quota saturation and the next request batch without
+asserting that the earlier quota caused that request. Same-frame BAP message
+order is preserved; record indices restart in each message. `query --ledger
+<ledger.json> --start 130 --end 160 --kind incident` selects a bounded interval.
+Quota exhaustion, actor deaths, first visibility and audible playback remain
+different observations.
+
+`encounter_trial_suite.py` runs an already-built, isolated candidate through the
+original-byte replay and labelled counterfactual controls, then emits the
+comparison, ledger, compact model feedback and artifact hashes. This prototype
+requires one target-bearing interaction in the fixture. Declared post-action
+squads and required quotas are hypotheses supplied by the researcher, not
+automatically discovered retail rules.
+
+```sh
+python3 tools/encounter_trial_suite.py \
+  --binary /tmp/candidate/encounter-replay \
+  --input progress_logs/2026-10-21-encounter-hillclimb-v2/replay.json \
+  --reference progress_logs/2026-10-21-encounter-workbench/retail.json \
+  --catalog v2/internal/bap/content/gardens-spire_sensor_catalog.json \
+  --out /tmp/candidate/evaluation \
+  --dependent sq_miniboss --dependent sq_miniboss_backup \
+  --require-quota sq_wave_2_a --require-quota sq_wave_2_b \
+  --require-quota sq_wave_3_a --require-quota sq_wave_3_b
+```
+
+The output directory must be new. A successful tool exit means evaluation
+finished; read `checks.json` for the pass/fail verdicts. Early/late actions retain
+the original payload and change only its timestamp; deletion controls remove
+one original BAP message, including any collateral records, while preserving
+other messages in the same TCP frame. These are implementation counterfactuals,
+not additional retail playthroughs or proof of client feasibility. Presentation
+comparison separately grades F5 marker/arguments and context-reference equality;
+native playback tick age and audible onset remain ungraded. Run focused tests
+with `python3 -m unittest tools.tests.test_encounter_evidence`.
+
+`encounter_audio_evidence.py` joins source-qualified package audio bindings,
+original landmark reports and explicit identity reviews into a separate-clock
+audio/video ledger. Every peak and shuffled-time null remains available. Full
+source bindings are retained once; observations refer to them without repeating
+large placement tables. JSON and gzip JSON inputs/outputs are supported.
+
+```sh
+python3 tools/encounter_audio_evidence.py build \
+  --bundle /path/to/package-audio-bundle.json.gz \
+  --matches video-a=/path/to/video-a-matches.json.gz \
+  --matches video-b=/path/to/video-b-matches.json.gz \
+  --reviews /path/to/reviews-and-video-events.json \
+  --semantics /path/to/native-argument-semantics.json \
+  --out /tmp/new-audio-ledger.json.gz
+
+python3 tools/encounter_audio_evidence.py query \
+  --ledger /tmp/new-audio-ledger.json.gz --controller seq_music_warbase
+
+python3 tools/encounter_audio_evidence.py query \
+  --ledger /tmp/new-audio-ledger.json.gz --recording video-b --start 569 --end 573
+
+python3 tools/encounter_audio_evidence.py evaluate \
+  --ledger /tmp/new-audio-ledger.json.gz --candidate /tmp/actual-runtime.json \
+  --coverage /tmp/trusted-controller-coverage.json --out /tmp/new-audio-feedback.json
+```
+
+The bundle's `references` rows identify a reference WAV, its optional decoded
+hash, media ID/tag, descriptors/events and all candidate controllers. A reviews
+file has `decisions` keyed by `recording_id`, `reference` and zero-based
+`peak_index`, with `status` (`supported`, `rejected`, `unresolved`) and `reason`.
+Unreviewed peaks remain candidates regardless of score. Reviews may also include
+`recordings`, `events` and `causal_hypotheses`. Each video/spatial event needs an
+ID, recording ID and `interval_seconds`; additional frame paths, uncertainty,
+camera gaps and source provenance are preserved. A sampled subtitle frame is
+not a first/last visibility bound. Hypotheses reference stable evidence IDs.
+
+Evaluation consumes actual `encounter-replay` observations or a real Go mission
+driver's `presentation_emissions` (`controller_key` or `controller_name` plus
+scene, `marker`, `arguments`, and source/case). Supply the controller coverage as
+a separate trusted JSON list of keys or name/scene objects. Known native keys
+require a matching key; a name-only emission or coverage item cannot establish
+that identity. A candidate's own
+coverage claim is ignored. Missing output is graded only when every possible
+producer and its media/event/native-dispatch role are independently qualified.
+Descriptor stream-array membership alone yields only
+`possible_binding_emitted_unresolved_action_role`, including for secondary-event
+release audio. Strong `compatible_controller_emitted` requires a verified WAV
+hash and separately source-qualified `media_event_path_verified`,
+`native_audio_transition` (`start`/`stop`) and `media_event_path_provenance`.
+Sequence `action_role` is a different namespace. Missing source waveform hashes
+retain candidates but block controller and argument credit. Runtime-present is
+separate from audible/action-compatible, timing and gameplay causality.
+The sequence marker/argument contract applies only to keyed family5 controllers.
+Other keyed families, including F11 music, retain potential output and trusted
+coverage but stay `unknown_runtime_controller_semantics`; even a supplied
+marker0 cannot borrow F5 start credit, and covered absence is not a failure.
+The driver must declare
+`runtime_kind` as `offline_contract_driver` when its inputs are scripted rather
+than original capture bytes. `causal_checks` remain labelled declared invariants.
+
+`--semantics` optionally attaches independently recovered native argument/media
+constraints. For highest-eligible-bit music selection, an absent required bit
+only excludes a **new** selection by that update. Retained playback and queued
+transitions remain possible. `evaluate --selection-context` accepts trusted
+independent occurrence/state/eligibility observations when available; without
+them, audible compatibility remains unknown. Do not infer silence from mask0.
+Fingerprint support is never used as an audible onset or server activation.
+
+Add `--audio-ledger` and optionally `--audio-coverage` to the existing trial suite
+to include these dimensions in its real-input feedback. `encounter_evidence.py
+build --audio-ledger` retains the audio namespace and links controller identities
+without registering video clocks against packet time. For strikes with source
+metadata or visual observations but no matched audio, omit `--matches` at build
+time: sources and video frames remain queryable, and audible validation is
+explicitly `not_evaluated_no_supported_audio`. Passing a scripted invariant test
+does not establish walkthrough timing or audible playback.
+
+Use [the reusable worker prompt](encounter_audio_worker_prompt.md) and
+[hypothesis schema](encounter_hypotheses.schema.json) for isolated Sol iterations.
+Only candidate mission files are editable; evidence, coverage and evaluators
+must be immutable in the worker sandbox. Preserve existing production cues when
+evidence is incomplete. Focused tests:
+`python3 -m unittest tools.tests.test_encounter_audio_evidence`.

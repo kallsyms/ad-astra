@@ -1,0 +1,39 @@
+{
+  "python": {
+    "command": "python3 -m unittest tools.tests.test_encounter_evidence tools.tests.test_encounter_workbench tools.tests.test_encounter_replay_checks tools.tests.test_capture_presentation_timeline",
+    "tests": 25,
+    "passed": true
+  },
+  "go_serving_tree": {
+    "host": "a3950x",
+    "commands": [
+      "go test ./v2/internal/missionexplore ./v2/cmd/encounter-replay",
+      "go test ./v2/internal/bap -run \"TestOfflineEncounterCapturedInteraction|TestAuthoredStrike(NativeSparseSquadGenerationAfterRespawn|SquadGeneration|MultipleSquadDeltas)|TestGardensSpire\" -count=1"
+    ],
+    "passed": true
+  },
+  "go_candidate_round5": {
+    "host": "a3950x",
+    "commands": [
+      "go build -o encounter-replay-round5 ./v2/cmd/encounter-replay",
+      "go test ./v2/internal/bap -run \"TestGardensSpire(EveryColdConstructorPublishesDeclaredMapAndNoFutureMechanic|ActualOuterAdmissionWaitsForCurrentLoadAndStarted)\" -count=1"
+    ],
+    "passed": true
+  },
+  "declared_controls": {
+    "count": 11,
+    "passed": true,
+    "source": "round5/checks.json"
+  },
+  "syntax": {
+    "python_compile": true,
+    "javascript_node_check": true,
+    "go_format": true,
+    "git_diff_check": true
+  },
+  "limits": [
+    "No RPCS3 or audible playback validation.",
+    "No full CI or deployment.",
+    "Experimental mission patches remain isolated; serving mission files equal HEAD."
+  ]
+}

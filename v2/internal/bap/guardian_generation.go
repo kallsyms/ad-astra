@@ -270,6 +270,11 @@ func (core *selectedAccountCore) initializeGuardianScene(scene packageSceneDefin
 	if core.Guardian == nil {
 		return nil
 	}
+	if index == 24 {
+		if err := core.initializeGuardianVolumePresentation(scene); err != nil {
+			return err
+		}
+	}
 	if core.SensorAuthority == nil {
 		core.SensorAuthority = map[StorySensorKey]SensorInitialState{}
 	}

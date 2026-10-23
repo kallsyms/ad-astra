@@ -1,0 +1,19 @@
+from pathlib import Path
+import json,hashlib
+R=Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/the-wakening');S=Path('/home/nickgregory/d1-wakening208-static-20261011/tags')
+g=json.load(open(R/'encounter-graph.json'));v=json.load(open(R/'qualified-volumes.json'))
+def blob(tag):
+ paths=list(S.glob(tag+'_*'))+list((R/'controller-tags').glob(tag+'_*'))
+ p=paths[0];b=p.read_bytes();return {'tag':tag,'path':str(p),'sha256':hashlib.sha256(b).hexdigest(),'raw_hex':b.hex()}
+vols={a['key']:a for s in v['sources'] for a in s['volumes']}
+routes=[];sources={}
+for c in g['controllers']:
+ if c['variant']==29 and (c['key']=='52f0f353' and c['index'] in (36,37,40,41) or c['key']=='f8725c53' and c['index']==16):
+  tag=c['config_tag'];sources[tag]=blob(tag);b=bytes.fromhex(sources[tag]['raw_hex'])
+  ref=c['source_resources'][0];routes.append(dict(key=c['key'],index=c['index'],name=c['name'],config=tag,volume_reference_offset=448,volume_reference_hex=b[448:456].hex(),volume=vols[ref]))
+params=json.load(open(R/'parameter-joins-qualified.json'))['controllers']
+for row in params:
+ if row['index'] in (2,3):sources[row['config']]=blob(row['config'])
+fixture=dict(format_version=1,origin='Installed PS3 1.24 source; raw extraction before candidate. Geometry bounds are source AABBs, not reach or native callback proof.',sources=list(sources.values()),routes=routes,music_parameters=[a for a in params if a['index'] in (2,3)],music_branches=json.load(open(R/'music-branch-paths.json')),rejected_ritual_anchor=dict(controller='995fbd7f:5:8',predicate=vols['995fbd7f:58:38'],native_corridor='captures/rpcs3/analysis/20261012-wakening-temple-grave-native-route/temple-exit-final-corridor01.json',positions=[[295.426,-92.478,-53.850],[282.096,-97.178,-58.887]],qualification='Both original route samples already outside predicate; Grave admission is a known-bad late start, not used.'))
+(R/'av-source-fixture.json').write_text(json.dumps(fixture,indent=2)+'\n')
+print(len(routes),len(sources))

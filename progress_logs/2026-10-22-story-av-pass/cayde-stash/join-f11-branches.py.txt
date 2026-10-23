@@ -1,0 +1,51 @@
+import hashlib,json,pathlib,xml.etree.ElementTree as ET
+p=pathlib.Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/cayde-stash');c=json.load(open(p/'f11-controller-proposal.json'));c.update(kind='cayde-stash',key=c['registry']+':11:'+str(c['index']),choices=c['parameters'][0]['choices'],layout=c['source_layout']);configs=[c];descriptors={d['resource']:d for d in [json.load(open(p/'f11-descriptor.json'))]};decodes={r['media_id']:dict(r,wav_sha256=r['sha256']) for r in json.load(open(p/'audio/decode.json'))};results=[]
+def h(value):return format(int(value)&0xffffffff,'08x')
+def named_fields(fields,names):return [f for f in fields if f['name'] in names]
+for c in configs:
+ descriptor=descriptors[c['choices'][0]['descriptor']];bank=descriptor['bank_tag'];verified=json.load(open(p/'f11-bank-verified.json'));objects=verified['music_objects'];events=verified['events_and_actions'];xml=ET.parse(p/'f11-bank.xml').getroot();xml_objects={h(n.find('field[@name="ulID"]').get('value')):n for n in xml.findall('.//object') if n.find('field[@name="ulID"]') is not None}
+ def event_path(key):
+  event=events[key];actions=[]
+  for f in event['fields']:
+   if f['name']=='ulActionID':
+    identity=h(f['value']);action=events[identity];actions.append(dict(id=identity,type=action['type'],fields=named_fields(action['fields'],{'ulActionType','idExt','ulSwitchGroupID','ulSwitchStateID','ulStateGroupID','ulStateID','pID','pValue','fileID'})))
+  return dict(id=key,actions=actions)
+ primary=event_path(descriptor['primary_event']);secondary=event_path(descriptor['secondary_event']);plays=[h(f['value'])for a in primary['actions'] if a['type']=='CAkActionPlay' for f in a['fields'] if f['name']=='idExt'];assert len(plays)==1
+ tree=next(t for t in verified['trees']if t['object_id']==plays[0]);switch_index=next(i for i,sync in enumerate(tree['game_syncs'])if sync['type']==0 and sync['group']==c['choices'][0]['switch_group'])
+ def reachable(key,seen=None):
+  seen=set()if seen is None else seen
+  if key in seen:return seen
+  seen.add(key)
+  if key not in objects:return seen
+  for f in objects[key]['fields']:
+   if f['name'] in ['ulChildID','SegmentID'] and int(f['value']):reachable(h(f['value']),seen)
+  return seen
+ choices=[]
+ for choice in c['choices']:
+  paths=[dict(path) for path in tree['paths']if path['keys'][switch_index]==choice['switch_value']];assert paths
+  for path in paths:
+   ids=reachable(path['audio_node_id']);path['media']=[];path['objects']=[];media=set()
+   for key in sorted(ids):
+    if key not in objects:continue
+    obj=objects[key];media|={h(f['value'])for f in obj['fields']if f['name']=='sourceID'};element=xml_objects[key];clips=[dict((f.get('name'),f.get('value'))for f in n.findall('field'))for n in element.iter()if n.find('field[@name="fPlayAt"]')is not None]
+    playlist=[dict((f['name'],f['value'])for f in item)for item in obj.get('playlist_items',[])];summary={'id':key,'type':obj['type']}
+    if clips:summary['clips']=clips
+    if playlist:summary['playlist_items']=playlist
+    children=[h(f['value'])for f in obj['fields']if f['name']=='ulChildID'];
+    if children:summary['child_ids']=children
+    duration=[f['value']for f in obj['fields']if f['name']=='fDuration']
+    if duration:summary['duration_milliseconds']=duration
+    path['objects'].append(summary)
+   for identity in sorted(media):
+    row={'media_id':identity,'reference':str(int(identity,16))+'.wav'}
+    if identity in decodes:row.update({k:decodes[identity][k]for k in ['wav_sha256','duration_seconds','sample_rate','channels']})
+    else:row['unresolved_external_source']=True
+    path['media'].append(row)
+   path['unresolved_object_ids']=sorted(ids-set(objects))
+  choices.append(dict(choice,paths=paths))
+ # Native contract proves these offsets relative to initializer8080307e.
+ raw=next((p/'source-tags').glob(c['config_tag']+'_*')).read_bytes();base=c['layout']['definition']['offset'];word=lambda off:int.from_bytes(raw[off:off+4],'big');flags=word(base+0x54);state_group=h(word(base+0x58));state_active=h(word(base+0x5c))
+ for row in choices:row['sets_music_active_state']=bool(flags&(1<<row['index']))
+ results.append(dict(kind=c['kind'],controller=c['key'],config_tag=c['config_tag'],config_sha256=c['config_sha256'],initializer_schema='8080307e',initializer_offset=base,active_flags={'offset':base+0x54,'value':flags,'hex':h(flags)},native_state_group={'offset':base+0x58,'id':state_group},native_active_state={'offset':base+0x5c,'id':state_active},native_inactive_state='2ca33bdb',descriptor=descriptor,primary_event_path=primary,secondary_event_path=secondary,played_tree=tree['object_id'],game_syncs=tree['game_syncs'],choices=choices,limits=['Native row/flag interpretation from shared-f11-native/native-contract.json.','Branch paths/media membership do not establish gameplay trigger, actual eligibility, audible playback, or source clock onset.','Clip offsets/durations are native Wwise milliseconds, never fitted server delays.','F11 handle close is distinct from explicit authored ending selection; bank secondary actions are separately reported.']))
+(p/'branch-media-map.json').write_text(json.dumps({'format_version':1,'controllers':results},indent=2)+'\n')
+for r in results:print(r['kind'],r['config_tag'],r['active_flags']['hex'],r['native_state_group']['id'],r['native_active_state']['id'],[(c['index'],c['value_hash'],c['switch_value'],sorted({m['reference']for path in c['paths']for m in path['media']}))for c in r['choices']],flush=True)

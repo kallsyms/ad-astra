@@ -3,6 +3,7 @@ package bap
 import (
 	"fmt"
 	"strconv"
+	"strings"
 )
 
 type gateLordFixedActor struct {
@@ -94,6 +95,7 @@ func gateLordCohortCommands(id string, state map[string]any, finished bool) ([]s
 		if cohort.MapBubble == 4 {
 			for i := range batch {
 				batch[i].Role = 2
+				batch[i].RetainWorld = true
 			}
 		}
 		commands = append(commands, batch...)
@@ -147,7 +149,38 @@ func gateLordFixedCommands(actor gateLordFixedActor, state map[string]any, finis
 }
 
 func gateLordPopulation(id string, state map[string]any) ([]storySensorCommand, error) {
+	if id == "recover-zydron" {
+		cleared, _ := state["clearedActors"].(map[string]any)
+		if state["scene"] != "steps" || state["phase"] != "kill-gate-lord" || state["summoned"] != true ||
+			state["completed"] == true || cleared["zydron"] == true {
+			return nil, nil
+		}
+		for _, actor := range gateLordActors {
+			if actor.ID != "zydron" {
+				continue
+			}
+			commands, err := gateLordFixedCommands(actor, state, false)
+			if err != nil {
+				return nil, err
+			}
+			for _, command := range commands {
+				if command.Family == 2 {
+					command.Restart, command.ResumeAllocation = true, false
+					return []storySensorCommand{command}, nil
+				}
+			}
+		}
+		return nil, fmt.Errorf("gate lord recovery lost its exact fixed Zydron")
+	}
+
+	resume := strings.HasPrefix(id, "resume/")
+	id = strings.TrimPrefix(strings.TrimPrefix(id, "resume/"), "restart/")
 	mapBubble := gateLordSceneMap(state)
+	refightGates := id == "campus-gate-recovery" && mapBubble == 21 && state["scanned"] == true &&
+		state["gatesCleared"] != true && state["campusCleared"] != true
+	if id == "campus-gate-recovery" {
+		id = "campus"
+	}
 	commands := []storySensorCommand{gateLordPlayerTokens(state)}
 	if mapBubble == 4 {
 		commands = append(commands, gateLordScanCommands(gateLordScanEnabled(state))...)
@@ -224,6 +257,56 @@ func gateLordPopulation(id string, state map[string]any) ([]storySensorCommand, 
 	}
 	switch id {
 	case "travel", "citadel", "campus", "steps", "steps-mid", "steps-top", "summon", "boss", "finished":
+		commands = append(commands, gateLordPresentationTriggerCommands(state)...)
+		if resume || id == "finished" {
+			activeParents := map[string]bool{}
+			for _, actor := range gateLordActors {
+				for _, command := range commands {
+					if command.Family == 2 && command.Name == actor.Name && command.State.(ActorSensorState).Enabled {
+						activeParents[actor.Squad] = true
+					}
+				}
+			}
+			for index := range commands {
+				if commands[index].Role != 1 {
+					if commands[index].Role == 2 && commands[index].RetainWorld {
+						commands[index].Restart = false
+					}
+					continue
+				}
+				switch value := commands[index].State.(type) {
+				case SquadSensorState:
+					active := activeParents[commands[index].Name]
+					if value.DesiredMemberCounts != nil {
+						for _, count := range *value.DesiredMemberCounts {
+							active = active || count > 0
+						}
+					}
+					commands[index].Restart = false
+					commands[index].ResumeAllocation = resume && active
+				case ActorSensorState:
+					commands[index].Restart = false
+					commands[index].ResumeAllocation = resume && value.Enabled
+				}
+				if refightGates {
+					for _, gate := range gateLordActors {
+						if gate.Map != 21 || gate.Registry != gateLordCampus {
+							continue
+						}
+						switch gate.ID {
+						case "gate-pocket", "gate-01", "gate-02", "gate-03", "gate-05", "gate-06":
+						default:
+							continue
+						}
+						if commands[index].Registry == gate.Registry &&
+							(commands[index].Family == 1 && commands[index].Name == gate.Squad ||
+								commands[index].Family == 2 && commands[index].Name == gate.Name) {
+							commands[index].Restart, commands[index].ResumeAllocation = true, false
+						}
+					}
+				}
+			}
+		}
 		return commands, nil
 	default:
 		return nil, fmt.Errorf("unknown Gate Lord encounter %q", id)

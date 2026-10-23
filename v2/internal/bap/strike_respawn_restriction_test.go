@@ -156,8 +156,12 @@ func TestUndyingRestrictionEarnedOculatorExitAndFinalReadmission(t *testing.T) {
 			trial.send("combat.report", map[string]any{"kind": "death", "solo": true, "checkpointWipe": true})
 			core, restored := trial.resetRetry(104)
 			state = trial.runtime.Snapshot().State
+			expectedRestored := []string{"encounter.activate/lower-finished", "objective.activate/upper"}
+			if !policy.taken {
+				expectedRestored = append([]string{"encounter.activate/music-stop"}, expectedRestored...)
+			}
 			if state["phase"] != "travel" || state["lowerCleared"] != true || state["upperCleared"] != false ||
-				!reflect.DeepEqual(earnedCheckpointObjectives(restored), []string{"encounter.activate/lower-finished", "objective.activate/upper"}) {
+				!reflect.DeepEqual(earnedCheckpointObjectives(restored), expectedRestored) {
 				t.Fatal("lower travel retry replayed waves or borrowed the upper encounter", state, restored)
 			}
 			door := earnedCheckpointSensor(t, policy.catalog, policy.mission, "o_lowergarden_door", 4)

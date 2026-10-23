@@ -7,8 +7,8 @@ import (
 )
 
 var exclusionAssaultQuotas = []map[string][]int{
-	{"sq_base_phalanx": {2}, "sq_base_legionary_a": {2}, "sq_base_legionary_b": {2}, "sq_base_legionary_c": {2}},
-	{"sq_sand_legionary_a": {3}, "sq_sand_legionary_b": {3}, "sq_sand_legionary_c": {2}, "sq_anchor_phalanx": {2}, "sq_anchor_centurion": {1}},
+	{"sq_base_phalanx": {2}, "sq_base_legionary_a": {1}, "sq_base_legionary_b": {1}, "sq_base_legionary_c": {1}},
+	{"sq_sand_legionary_a": {3}, "sq_sand_legionary_b": {3}, "sq_sand_legionary_c": {3}, "sq_anchor_centurion": {1}},
 }
 
 func exclusionBunkerTrial(t *testing.T) (*game.Instance, func(string, map[string]any)) {
@@ -26,15 +26,39 @@ func exclusionAssaultClear(send func(string, map[string]any), groups map[string]
 	}
 }
 
+// Native path and passenger reports are separate declared VM contracts here.
+// The BAP AV tests independently decode the original C06s through the adapter.
+func exclusionRelease(send func(string, map[string]any), name string) {
+	path := 1
+	if name == "boss" {
+		path = 3
+	}
+	for sequence, ack := range []int{0, 1, 2, 3, 4} {
+		send("exclusion.transport", map[string]any{"name": name, "sequence": sequence + 1, "generation": 1,
+			"authorityGeneration": 1, "path": path, "passengers": ack})
+	}
+}
+
+func exclusionClearBackups(send func(string, map[string]any)) {
+	exclusionAssaultClear(send, map[string][]int{"sq_backup_legionary_a": {3}, "sq_backup_legionary_b": {3}})
+}
+
 func exclusionCheckpointTrial(t *testing.T) (*game.Instance, func(string, map[string]any)) {
 	t.Helper()
 	run, send := exclusionBunkerTrial(t)
 	send("strike.interaction", map[string]any{"name": "vent"})
 	send("strike.interaction", map[string]any{"name": "control"})
+	exclusionRelease(send, "base")
 	exclusionAssaultClear(send, exclusionAssaultQuotas[0])
+	send("strike.trigger", map[string]any{"name": "assault-door"})
+	exclusionRelease(send, "sand")
 	exclusionAssaultClear(send, exclusionAssaultQuotas[1])
+	exclusionClearBackups(send)
 	send("strike.scene.ready", map[string]any{"id": "checkpoint"})
+	send("strike.trigger", map[string]any{"name": "checkpoint-road"})
+	send("strike.trigger", map[string]any{"name": "checkpoint-bunker"})
 	send("strike.interaction", map[string]any{"name": "console"})
+	exclusionRelease(send, "boss")
 	return run, send
 }
 
@@ -72,11 +96,21 @@ func TestExclusionZoneOrderedGhostsAndBothActualAssaultCohorts(t *testing.T) {
 	if run.Snapshot().State["assaultWave"] != float64(1) || len(run.Snapshot().State["clearedGroups"].(map[string]any)) != 0 {
 		t.Fatal("future wave reports were credited before allocation")
 	}
+	exclusionRelease(send, "base")
 	exclusionAssaultClear(send, exclusionAssaultQuotas[0])
+	if run.Snapshot().State["assaultWave"] != float64(1) {
+		t.Fatal("clear bypassed the original door input")
+	}
+	send("strike.trigger", map[string]any{"name": "assault-door"})
 	if run.Snapshot().State["assaultWave"] != float64(2) || run.Snapshot().State["assaultComplete"] == true {
 		t.Fatal("first wave skipped the second")
 	}
+	exclusionRelease(send, "sand")
 	exclusionAssaultClear(send, exclusionAssaultQuotas[1])
+	if run.Snapshot().State["assaultComplete"] == true {
+		t.Fatal("uncleared attached backups were ignored")
+	}
+	exclusionClearBackups(send)
 	if state := run.Snapshot().State; state["phase"] != "reach-checkpoint" || state["assaultComplete"] != true || state["completed"] == true {
 		t.Fatal("both assault waves did not release only the next route", state)
 	}
@@ -165,20 +199,28 @@ func TestExclusionZoneFinalMonitorAndCountdownCompleteExactlyOnce(t *testing.T) 
 	}
 }
 
-func TestExclusionZoneSoloRetryPreservesEarnedGhostsAndFirstWave(t *testing.T) {
+func TestExclusionZoneSoloRetryPreservesAccessButRestartsPartialFight(t *testing.T) {
 	run, send := exclusionBunkerTrial(t)
 	send("strike.interaction", map[string]any{"name": "vent"})
 	send("strike.interaction", map[string]any{"name": "control"})
+	exclusionRelease(send, "base")
 	exclusionAssaultClear(send, exclusionAssaultQuotas[0])
+	send("strike.trigger", map[string]any{"name": "assault-door"})
 	send("combat.report", map[string]any{"kind": "death", "solo": true, "serial": 71, "character": "guardian"})
 	before := run.Snapshot().State
 	send("strike.checkpoint.retry", map[string]any{"epoch": before["sceneEpoch"].(float64) + 1})
-	if state := run.Snapshot().State; state["ventOpened"] != true || state["controlHacked"] != true || state["assaultWave"] != float64(2) ||
-		state["stats"].(map[string]any)["deaths"] != float64(1) || state["assaultComplete"] == true {
-		t.Fatal("retry erased earned access, replayed the first wave or invented completion", state)
+	state := run.Snapshot().State
+	if state["ventOpened"] != true || state["controlHacked"] != true || state["assaultWave"] != float64(1) ||
+		state["stats"].(map[string]any)["deaths"] != float64(1) || len(state["clearedGroups"].(map[string]any)) != 0 {
+		t.Fatal("committed retry erased access or retained partial-attempt deaths", state)
 	}
+	exclusionRelease(send, "base")
+	exclusionAssaultClear(send, exclusionAssaultQuotas[0])
+	send("strike.trigger", map[string]any{"name": "assault-door"})
+	exclusionRelease(send, "sand")
 	exclusionAssaultClear(send, exclusionAssaultQuotas[1])
+	exclusionClearBackups(send)
 	if run.Snapshot().State["assaultComplete"] != true {
-		t.Fatal("actual remaining second wave did not release travel")
+		t.Fatal("restarted fight did not complete from new observations")
 	}
 }

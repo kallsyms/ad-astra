@@ -27,7 +27,7 @@ func TestEarthMoonRestrictionBoundariesHaveActualRecovery(t *testing.T) {
 		{"dark-beyond", "temple", 24, []string{"temple-hive", "temple-court", "collect-ghost"}, []string{"find-guardian", "guardian-cinematic"}},
 		{"worlds-grave", "circle", 40, []string{"kranox", "reach-grave"}, []string{"reach-wisdom"}},
 		{"worlds-grave", "grave", 88, []string{"console", "defend"}, []string{"mission_complete"}},
-		{"sword-crota", "gatehouse", 96, []string{"clear-gatehouse", "claim-sword", "princes"}, []string{"banuk", "mission_complete"}},
+		{"sword-crota", "gatehouse", 96, []string{"clear-gatehouse", "claim-sword", "practice", "princes"}, []string{"banuk", "mission_complete"}},
 		{"chamber-night", "temple", 24, []string{"reach-grave"}, []string{"approach-gate", "gate-cinematic"}},
 		{"chamber-night", "grave", 88, []string{"find-ritual", "kill-witches", "destroy-hive", "investigate-shard"}, []string{"mission_complete"}},
 		{"shrine-oryx", "wisdom", 104, []string{"find-shrine"}, []string{"assassinate-baron"}},

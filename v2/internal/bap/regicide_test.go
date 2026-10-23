@@ -202,10 +202,12 @@ func TestRegicidePopulationRequiresCurrentPhaseAndNeverDuplicatesFixedBosses(t *
 		scene, phase string
 		bosses       int
 		quota        int
-	}{{"mausoleum", "wall-portal", 0, 5}, {"asylum", "tower-approach", 0, 0},
-		{"asylum", "asylum", 0, 11}, {"asylum", "henchmen", 2, 2}, {"altar", "oryx", 1, 6}} {
+		released     bool
+	}{{"mausoleum", "wall-portal", 0, 5, false}, {"asylum", "tower-approach", 0, 0, false},
+		{"asylum", "asylum", 0, 11, false}, {"asylum", "henchmen", 1, 2, false},
+		{"asylum", "henchmen", 2, 2, true}, {"altar", "oryx", 1, 6, false}} {
 		t.Run(row.phase, func(t *testing.T) {
-			commands, err := regicidePopulation(map[string]any{"scene": row.scene, "phase": row.phase}, false)
+			commands, err := regicidePopulation(map[string]any{"scene": row.scene, "phase": row.phase, "baxxReleased": row.released}, false)
 			if err != nil {
 				t.Fatal(err)
 			}

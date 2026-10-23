@@ -1,0 +1,230 @@
+{
+  "counts": {
+    "test_pass": 11063,
+    "top_level_pass": 3552,
+    "package_pass": 31,
+    "package_skip": 10,
+    "test_skip": 2,
+    "top_level_skip": 2
+  },
+  "skipped_tests": [
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/accountservice",
+      "test": "TestInventoryBrowserFixture",
+      "output": "=== RUN   TestInventoryBrowserFixture\n    inventory_browser_test.go:29: headless browser fixture is opt-in\n--- SKIP: TestInventoryBrowserFixture (0.00s)\n"
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/db",
+      "test": "TestIndependentAccountsCanWriteConcurrently",
+      "output": "=== RUN   TestIndependentAccountsCanWriteConcurrently\n    concurrency_test.go:24: SQLite intentionally has a single writer\n--- SKIP: TestIndependentAccountsCanWriteConcurrently (0.02s)\n"
+    }
+  ],
+  "package_results": [
+    {
+      "package": "github.com/kallsyms/ad-astra/internal/bitstream",
+      "action": "pass",
+      "seconds": 0.003
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/internal/demonware",
+      "action": "skip",
+      "seconds": 0
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/internal/bapwire",
+      "action": "pass",
+      "seconds": 0.005
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/internal/httpcommon",
+      "action": "skip",
+      "seconds": 0
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/internal/manifest",
+      "action": "pass",
+      "seconds": 0.049
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/internal/peerprofile",
+      "action": "pass",
+      "seconds": 0.003
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/internal/signon",
+      "action": "pass",
+      "seconds": 0.005
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/internal/stunwire",
+      "action": "pass",
+      "seconds": 0.005
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/internal/wire",
+      "action": "pass",
+      "seconds": 0.003
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/internal/worldwire",
+      "action": "pass",
+      "seconds": 0.003
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/tools/fnv-recover",
+      "action": "pass",
+      "seconds": 0.007
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/cmd/ad-astra-auth",
+      "action": "pass",
+      "seconds": 0.305
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/cmd/d1-db-copy",
+      "action": "skip",
+      "seconds": 0
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/cmd/d1-fixture-catalog",
+      "action": "skip",
+      "seconds": 0
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/cmd/d1-p2p-decode",
+      "action": "skip",
+      "seconds": 0
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/cmd/d1-sensor-inspect",
+      "action": "pass",
+      "seconds": 1.259
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/cmd/d1-v2-server",
+      "action": "skip",
+      "seconds": 0
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/cmd/encounter-replay",
+      "action": "skip",
+      "seconds": 0
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/cmd/mission-dependency-inventory",
+      "action": "skip",
+      "seconds": 0
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/cmd/mission-state-explore",
+      "action": "skip",
+      "seconds": 0
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/cmd/d1-strike-quest-setup",
+      "action": "pass",
+      "seconds": 2.482
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/accountservice",
+      "action": "pass",
+      "seconds": 1.1360000000000001
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/app",
+      "action": "pass",
+      "seconds": 0.192
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/changelog",
+      "action": "pass",
+      "seconds": 0.242
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/db",
+      "action": "pass",
+      "seconds": 22.765
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/debugapi",
+      "action": "pass",
+      "seconds": 1.264
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/destinyapi",
+      "action": "pass",
+      "seconds": 1.722
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/game",
+      "action": "pass",
+      "seconds": 27.332
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/http",
+      "action": "pass",
+      "seconds": 0.015
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/identity",
+      "action": "pass",
+      "seconds": 0.005
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/investment",
+      "action": "pass",
+      "seconds": 0.223
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/missionconstraints",
+      "action": "pass",
+      "seconds": 1.2530000000000001
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/missionexplore",
+      "action": "pass",
+      "seconds": 0.638
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/missioninventory",
+      "action": "pass",
+      "seconds": 0.004
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/observability",
+      "action": "pass",
+      "seconds": 0.319
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/persistence",
+      "action": "pass",
+      "seconds": 0.057
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/rpcnauth",
+      "action": "pass",
+      "seconds": 0.529
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/securetoken",
+      "action": "skip",
+      "seconds": 0
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/stun",
+      "action": "pass",
+      "seconds": 0.088
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/worldhost",
+      "action": "pass",
+      "seconds": 0.003
+    },
+    {
+      "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+      "action": "pass",
+      "seconds": 402.962
+    }
+  ],
+  "non_json_prelude": []
+}

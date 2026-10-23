@@ -1,0 +1,18 @@
+[
+  {
+    "name": "old-recovery-policy",
+    "original_sha256": "c253cc229d7a016d41c592a20034930b061572d5e00dd8b9506df34883d4c8a4",
+    "test_expression": "^TestDustPalaceSecondPassRequiredFlayerRecoveryActualIngress$",
+    "mutated_sha256": "bca26949dc2def4df05573999ec2efe0a257601d194a3c38a0df5d6350a962ad",
+    "exit_code": 1,
+    "restored_sha256": "c253cc229d7a016d41c592a20034930b061572d5e00dd8b9506df34883d4c8a4"
+  },
+  {
+    "name": "music-omission",
+    "original_sha256": "c253cc229d7a016d41c592a20034930b061572d5e00dd8b9506df34883d4c8a4",
+    "test_expression": "^TestDustPalaceMusic(FullMissionRuntime|RegisteredLifecycleAndWriter)$",
+    "mutated_sha256": "da81bd3dfd790d4e20551a0be138db000822f7dbdcb312c6b3d9e8d24bff64a5",
+    "exit_code": 1,
+    "restored_sha256": "c253cc229d7a016d41c592a20034930b061572d5e00dd8b9506df34883d4c8a4"
+  }
+]

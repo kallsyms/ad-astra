@@ -1,0 +1,22 @@
+{
+  "command": [
+    "go",
+    "test",
+    "-json",
+    "./v2/internal/bap",
+    "-run",
+    "^TestBuriedExclusionEyeRequiredActorRecoveryNativeObserver$",
+    "-count=1"
+  ],
+  "expected_unavailable_actor_failures": [
+    "TestBuriedExclusionEyeRequiredActorRecoveryNativeObserver/buried-city/retired=true",
+    "TestBuriedExclusionEyeRequiredActorRecoveryNativeObserver/exclusion-zone/retired=true",
+    "TestBuriedExclusionEyeRequiredActorRecoveryNativeObserver/eye-of-a-gate-lord/retired=true",
+    "TestBuriedExclusionEyeRequiredActorRecoveryNativeObserver"
+  ],
+  "live_native_terminal_controls": [
+    "TestBuriedExclusionEyeRequiredActorRecoveryNativeObserver/buried-city/retired=false",
+    "TestBuriedExclusionEyeRequiredActorRecoveryNativeObserver/exclusion-zone/retired=false",
+    "TestBuriedExclusionEyeRequiredActorRecoveryNativeObserver/eye-of-a-gate-lord/retired=false"
+  ]
+}

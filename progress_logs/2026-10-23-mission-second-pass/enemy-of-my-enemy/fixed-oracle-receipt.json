@@ -1,0 +1,128 @@
+{
+  "evidence_id": "EM2-FIXED-ORACLE",
+  "runtime_delta": [
+    {
+      "index": 18,
+      "before": {
+        "arguments": null,
+        "clock_kind": "synthetic_contract_step_not_retail_time",
+        "controller_key": "9368148a:5:15",
+        "controller_name": "_seq_scan_statue_3",
+        "marker": 0,
+        "scene": "mausoleum",
+        "source": "scan-statue:1",
+        "step_index": 25,
+        "time_us": 25000000
+      },
+      "after": {
+        "arguments": null,
+        "clock_kind": "synthetic_contract_step_not_retail_time",
+        "controller_key": "9368148a:5:16",
+        "controller_name": "_seq_scan_statue_final_complete",
+        "marker": 0,
+        "scene": "mausoleum",
+        "source": "scan-statue:1",
+        "step_index": 25,
+        "time_us": 25000000
+      }
+    }
+  ],
+  "unchanged_population_and_steps": true,
+  "native_f63_inputs_byte_identical": true,
+  "earned_after_scan_state_identical": true,
+  "intake_starts": {
+    "final16": 0,
+    "old15": 1
+  },
+  "final_starts": {
+    "final16": 1,
+    "old15": 0
+  },
+  "native_inputs": [
+    {
+      "id": "first",
+      "sha256": "5660316dceb9e82683651efc39532b109571dc717f20c30507b8784c0d0789ee"
+    },
+    {
+      "id": "second",
+      "sha256": "3dccfe4d1d89757b7dbe8348501385d870927209e3fdc21c2ea74f8b2a73aaf1"
+    },
+    {
+      "id": "duplicate-second",
+      "sha256": "8ef982ac94ef339703b1977f3216c619748bb472df36f38c93ee12ad4538adf4"
+    },
+    {
+      "id": "partial-third",
+      "sha256": "9708ecaafda866e22b929d4623fef782d27aeb39ff2de28122d9d8e015d0d11a"
+    },
+    {
+      "id": "foreign-revision-third",
+      "sha256": "c6e62da3100a06427900a267d821e77d8ab097c15e29d7e62cd730c564c00be0"
+    },
+    {
+      "id": "third",
+      "sha256": "e0a63bedec95295806a060fdc8eab1b9f7639e059ad74394fd43b6e26465f449"
+    },
+    {
+      "id": "duplicate-third",
+      "sha256": "c426d0e035fb4701db505e426d66adabe6353288332a736fc6d058405ba0cc69"
+    }
+  ],
+  "feedback_counts": {
+    "intake-original": {
+      "not_scored_identity_unresolved": 399,
+      "compatible_controller_emitted": 20,
+      "missing_compatible_controller_output": 5,
+      "unknown_runtime_controller_semantics": 1
+    },
+    "final-original": {
+      "not_scored_identity_unresolved": 399,
+      "compatible_controller_emitted": 20,
+      "missing_compatible_controller_output": 5,
+      "unknown_runtime_controller_semantics": 1
+    },
+    "intake-v2": {
+      "not_scored_identity_unresolved": 397,
+      "compatible_controller_emitted": 20,
+      "missing_compatible_controller_output": 7,
+      "unknown_runtime_controller_semantics": 1
+    },
+    "final-v2": {
+      "not_scored_identity_unresolved": 397,
+      "compatible_controller_emitted": 22,
+      "missing_compatible_controller_output": 5,
+      "unknown_runtime_controller_semantics": 1
+    }
+  },
+  "emission_counts": {
+    "presentation": 27,
+    "population": 29
+  },
+  "pins": {
+    "progress_logs/2026-10-22-story-av-pass/enemy-of-my-enemy/after-runtime-v2.json": "1e78748649113af7f7350ac5629e921cd0208d026f83281024e34321177ec51c",
+    "progress_logs/2026-10-22-story-av-pass/enemy-of-my-enemy/reviewed-audio-ledger.json.gz": "e638f60427b94d2b7118ca3a10a42580117524454e5cf7cb4646ef8977a1999d",
+    "progress_logs/2026-10-22-story-av-pass/enemy-of-my-enemy/coverage.json": "77f3444f2a553ed0a9bb50df538581d1194702ce0e0c0a8a6638974f2b407416",
+    "tools/encounter_audio_evidence.py": "cc2e126026e467c734e9ad88a1173d8c3fa167d27af9647626f8e1bba9e7c323",
+    "progress_logs/2026-10-23-mission-second-pass/enemy-of-my-enemy/reviewed-audio-ledger-v2.json.gz": "33f10f24eb9fb99ef5f8961d7e6107beaef1012701c5b0a2d3380ef772090d55",
+    "progress_logs/2026-10-23-mission-second-pass/enemy-of-my-enemy/qualification-v2-receipt.json": "c5cc01027e3e29d7098e7eee6340a2c902009e4021f9d35931bef3a87670359d",
+    "progress_logs/2026-10-23-mission-second-pass/enemy-of-my-enemy/intake-runtime.json": "1e78748649113af7f7350ac5629e921cd0208d026f83281024e34321177ec51c",
+    "progress_logs/2026-10-23-mission-second-pass/enemy-of-my-enemy/final-runtime.json": "541c6ce89bea8ad08e86898339bab5f87db2fbbde27ed5f72fbe71d4f0927270",
+    "progress_logs/2026-10-23-mission-second-pass/enemy-of-my-enemy/intake-statue-writer.json.gz": "b0c3cb136cc26f865b0718c3ed8ab4d4b23286b49e8f14958caaac256ddcc8c3",
+    "progress_logs/2026-10-23-mission-second-pass/enemy-of-my-enemy/final-statue-writer.json.gz": "c180ebdb6397590e2da62dacb0ed495cd318fce6efa6860734ef456e649d8926"
+  },
+  "control": "Exact wrong-cue15 projector mutation retains stopped16 constructor but reproduces final16=0/old15=1. The original intake fails identically. No driver, oracle, scan condition or admission guard changed.",
+  "limits": [
+    "Generated native F63 bodies and the registered earned prefix are not original retail packets.",
+    "The versioned supplement qualifies two pre-existing candidate16 peaks using new dense subtitles and independent raw bank/action/source joins; original generic scores remain separately frozen.",
+    "F11 remains separately ungraded; video, native input and synthetic writer clocks are not registered.",
+    "Native alternative/random ownership for separate15 remains unresolved outside the observed ordinary final-scan response."
+  ],
+  "wrong_cue_control": {
+    "native_inputs_identical": true,
+    "earned_state_identical": true,
+    "final16_starts": 0,
+    "old15_starts": 1,
+    "writer_path": "progress_logs/2026-10-23-mission-second-pass/enemy-of-my-enemy/wrong-cue15-writer.json.gz",
+    "writer_sha256": "b0c3cb136cc26f865b0718c3ed8ab4d4b23286b49e8f14958caaac256ddcc8c3"
+  }
+}

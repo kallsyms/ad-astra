@@ -1,0 +1,35 @@
+{
+  "recordings": [
+    {"id":"video-a","video_id":"O2uFIey1eOw","review_scope_seconds":[0,121],"scope_limit":"Edited dialogue film, sampled over full duration and densely at gate/ending. Supports later packaged voice identity and edited context/order, not continuous travel/wave timing."},
+    {"id":"video-b","video_id":"eIRp_zJI-1w","review_scope_seconds":[0,855],"mission_scope_seconds":[260,790],"scope_limit":"Full release-era PS4 recording sampled throughout; dense gate/death/retry/basement/upper arena review. Older voice differs. Death about495s resets before second Ghost/gate attempt; music samples identify assets without unique selection/trigger proof."},
+    {"id":"video-c","video_id":"qSv1DNct1Ns","review_scope_seconds":[0,520],"mission_scope_seconds":[65,410],"scope_limit":"Independent later cooperative recording sampled throughout, dense gate and combat boundaries; commentary masks much audio. Menus/launch/results are retained context, not combat time."}
+  ],
+  "decisions": [
+    {"recording_id":"video-a","reference":"700367649.wav","peak_index":0,"status":"supported","reason":"42 coherent landmarks across15.91–23.73s plus landing speech/context; shuffled-time maximum2. Identity only."},
+    {"recording_id":"video-a","reference":"173170305.wav","peak_index":0,"status":"supported","reason":"16 distributed landmarks26.15–35.34s and colony-ship dialogue; null1. Edited source gives no travel timer."},
+    {"recording_id":"video-a","reference":"254296860.wav","peak_index":0,"status":"supported","reason":"6 landmarks across43.03–44.63s plus matching up-hill subtitle/context; null1. Short support retained explicitly."},
+    {"recording_id":"video-a","reference":"51835101.wav","peak_index":0,"status":"supported","reason":"25 landmarks48.60–53.96s at indoor arrival speech; null3."},
+    {"recording_id":"video-a","reference":"845420536.wav","peak_index":0,"status":"supported","reason":"20 landmarks55.57–59.37s match blocked-door speech and visible gate context; null3."},
+    {"recording_id":"video-a","reference":"618282337.wav","peak_index":0,"status":"supported","reason":"12 landmarks75.74–79.18s at Fallen-door explanation; null2. No delay/FIFO inferred."},
+    {"recording_id":"video-a","reference":"546002617.wav","peak_index":0,"status":"supported","reason":"17 landmarks100.84–102.70s match Wizard warning and upper-arena context; null3."},
+    {"recording_id":"video-a","reference":"497527178.wav","peak_index":0,"status":"supported","reason":"44 distributed landmarks110.78–119.95s plus normal ending transcript/context; null2. Supports ordinary ending identity, not exact boss-death callback."},
+    {"recording_id":"video-a","reference":"830265224.wav","peak_index":0,"status":"unresolved","reason":"Alternate ending gives10 hits within only0.18s/one bin at shared initial ending speech. Normal reference has44 distributed landmarks; do not credit alternate11."},
+    {"recording_id":"video-a","reference":"269514356.wav","peak_index":0,"status":"supported","reason":"12 landmarks91.79–96.46s during basement context; null1. Asset identity does not identify predicate, mask or activation clock."},
+    {"recording_id":"video-c","reference":"700367649.wav","peak_index":0,"status":"supported","reason":"Independent later recording41 landmarks69.94–77.76s during landing; null3."},
+    {"recording_id":"video-c","reference":"173170305.wav","peak_index":0,"status":"supported","reason":"9 landmarks100.75–104.86s plus route/colony-ship speech; null1."},
+    {"recording_id":"video-c","reference":"254296860.wav","peak_index":0,"status":"supported","reason":"31 landmarks127.55–130.47s plus route context; null3."},
+    {"recording_id":"video-b","reference":"269514356.wav","peak_index":0,"status":"supported","reason":"9 coherent landmarks553.70–558.37s after second gate attempt in basement; null1. Older speech version is not expected to match."},
+    {"recording_id":"video-b","reference":"23623922.wav","peak_index":0,"status":"supported","reason":"29 landmarks579.20–639.69s across basement-to-upper combat; null2. Ongoing native music can span server updates."},
+    {"recording_id":"video-b","reference":"149041607.wav","peak_index":0,"status":"supported","reason":"10 landmarks678.23–681.78s in upper arena; null2. No unique branch/trigger claim."},
+    {"recording_id":"video-b","reference":"56656336.wav","peak_index":0,"status":"supported","reason":"15 landmarks748.15–770.67s during late Wizard arena combat; null2. Supports music identity, not health gate or onset."}
+  ],
+  "events": [
+    {"id":"a:gate","recording_id":"video-a","interval_seconds":[55,85],"observation":"Closed gate, deployed Ghost and open gate in edited narrative. Cuts prevent continuous clock inference."},
+    {"id":"a:basement","recording_id":"video-a","interval_seconds":[88,99],"observation":"Basement corridor combat; source placements and hardware input/output provide scoped identity separately."},
+    {"id":"a:ending","recording_id":"video-a","interval_seconds":[100,121],"observation":"Wizard warning then ordinary ending speech. Shared initial phrase cannot distinguish alternate11."},
+    {"id":"b:gate-retry","recording_id":"video-b","interval_seconds":[425,555],"observation":"Indoor gate approach, first attempt/death about495, restart about505, second Ghost/door attempt525–545. No arbitrary audio reset delay inferred."},
+    {"id":"b:combat","recording_id":"video-b","interval_seconds":[550,790],"observation":"Basement Thrall/Acolytes, upper platform enemies/Wizard and terminal. Off-camera enemies prevent full-clear or exact group census."},
+    {"id":"c:gate","recording_id":"video-c","interval_seconds":[260,305],"observation":"Lunar interior, restricted-respawn HUD before Ghost deployment, door opens around300. Preserve existing source/capture startup policy over guide ordering."},
+    {"id":"c:combat","recording_id":"video-c","interval_seconds":[305,415],"observation":"Basement then upper encounter, final attacks and completion. Commentary obscures much speech/music."}
+  ]
+}

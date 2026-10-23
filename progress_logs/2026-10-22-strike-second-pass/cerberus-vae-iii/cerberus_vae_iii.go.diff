@@ -1,0 +1,14 @@
+--- intake/v2/internal/bap/cerberus_vae_iii.go
++++ final/v2/internal/bap/cerberus_vae_iii.go
+@@ -175,8 +175,9 @@
+ 	if command.Type == "encounter.activate" {
+ 		switch command.Objective {
+ 		case "music/valus":
+-			// Only the two source-backed Valus playlists are allowed. Their
+-			// shared authored predicate and native priority own selection.
++			// Retain the bounded allowed set. Both rows share one authored
++			// predicate, so native highest-eligible priority selects bit 8 when
++			// that predicate holds; allowing both does not mix the playlists.
+ 			return []storySensorCommand{primarySequenceCommand(0x83f52850, "cue1", 0, 4|8)}, nil
+ 		case "music/stop":
+ 			// Secondary ca97bf8f switches to the authored release branch,

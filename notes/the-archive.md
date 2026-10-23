@@ -1,5 +1,7 @@
 # The Archive: ordinary installed node 186
 
+The Hall Captain, two interruption Vandals and final Servitor now recover from a current matching-generation retired-zero getter whose separate terminal was never earned. Before observation, scene or legacy-respawn proof reset, the script records that unavailable life and schedules one source-owned F2 restart on restore. Live survivors, independent F1 routing/demand and earned deaths remain unchanged. Cancellable wipe proposals preserve the attempt; committed retries use the existing cold checkpoint reset. [Offline native-input/writer controls](../progress_logs/2026-10-22-story-av-pass/archive-scourge-rising-recovery/README.md) cover all four actors, fresh C03 admission and failed publication. This does not add native gameplay acceptance.
+
 The ordinary `caa57e4c` Story selection is `act_venus_m05_vault`, installed
 scenario `80fe0055`, Level 12. Heroic 187 remains separate. Its registry is
 `fca39099`, checksums `0ca8570d/e24950ec`, and the 29 map slots contain 27 authored
@@ -66,6 +68,27 @@ reward policy supplies the guide-derived 3000 XP bonus, separately from personal
 combat statistics. History 67 is installed. No qualified Archive completion
 quest was found, and Archival Files has no objective; no item quantity, Tower
 hand-in or absent quest provisioning is inferred.
+
+The October 22 offline audio/video pass changes interruption admission: the
+installed `int1` and `int2` attackers activate while their repair is available,
+as both reviewed recordings show live attackers under the repair objective.
+Repair completion carries survivors forward with the same allocation, retains
+earned deaths, and cannot complete their remaining quota. Observation restoration
+retains allocation; a committed retry starts a new live attempt. The existing
+finite quantities, four-defense grouping and fixed-actor requirements remain
+reconstruction rather than a retail census.
+
+Six additional narrative controllers now use fresh arrival, Hall admission,
+three exact installed approach/threshold volumes, and earned final clearance.
+Intro/Hall/Vault music uses source-owned controllers and choice masks; the final
+Vault escalation is an inferred earned-cohort anchor. The Hall and Vault
+secondary events retain their native 90/20-second ending tails. No server timer
+imitates those tails or queues independent speech. Static publication does not
+prove native playback, unresolved shared State eligibility remains explicit,
+and the independent post-deployment speech/repair banter gaps remain open. The
+[offline report](../progress_logs/2026-10-22-story-av-pass/the-archive/README.md)
+preserves source qualifications, before/after controls and the historical native
+acceptance above; these new changes have not had a new RPCS3 trial.
 
 
 The actual normal 2 opening follows Current24→160→64→120→Hall0, with four

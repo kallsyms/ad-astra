@@ -1,0 +1,227 @@
+{
+  "evidence_status": "Previous chunk model output, not independently verified ground truth. Re-evaluate inferred map IDs and causal explanations against current imagery.",
+  "last_location": {
+    "time_seconds": 1109,
+    "region": "Tower Plaza, approach to the lower central passage beneath the raised landing",
+    "map_bubble": null,
+    "visible_landmarks": [
+      "Dark lower opening beneath a raised central landing",
+      "Broad staircases flanking the opening",
+      "Railings and tall banner poles",
+      "Pale cyan panel on the upper landing",
+      "Rounded illuminated recess in the white central structure",
+      "Red-leaved tree to the right"
+    ],
+    "player_xyz": null,
+    "uncertainty": [
+      "The Guardian remains visibly outside the lower opening.",
+      "The passage destination and Hall of Guardians entry are unconfirmed.",
+      "No Tower map ID, camera registration or exact player transform is supplied.",
+      "No frame at 1110 is available."
+    ]
+  },
+  "recent_events": [
+    {
+      "id": "e15",
+      "start_seconds": 1091,
+      "end_seconds": 1091,
+      "kind": "environment",
+      "description": "The camera faces outward over the railing. A large suspended sphere and the illuminated City occupy the background, while the Guardian is seen from the front.",
+      "evidence_frames": [
+        1091
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "No interaction with the overlook or sphere is shown."
+      ]
+    },
+    {
+      "id": "e16",
+      "start_seconds": 1092,
+      "end_seconds": 1092,
+      "kind": "environment",
+      "description": "Continuing the camera sweep reveals a large tan craft with tall dark engine structures beside the outer railing.",
+      "evidence_frames": [
+        1092
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The craft enters the view through camera rotation; spawning, landing or movement is not established.",
+        "Its identity is not linked to the mission's authored ship object."
+      ]
+    },
+    {
+      "id": "e17",
+      "start_seconds": 1093,
+      "end_seconds": 1094,
+      "kind": "movement",
+      "description": "The camera continues around to face inward again, passing the curved terrace path and returning to a rear view of the Guardian aligned with the broad central stairs. The location overlay is no longer visible.",
+      "evidence_frames": [
+        1093,
+        1094
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "A nearly complete viewing rotation is visible, but a matching circular walking route is not."
+      ]
+    },
+    {
+      "id": "e18",
+      "start_seconds": 1095,
+      "end_seconds": 1097,
+      "kind": "movement",
+      "description": "The Guardian advances straight toward the broad steps, between large planters. The central white structure grows larger as the camera follows from behind.",
+      "evidence_frames": [
+        1095,
+        1096,
+        1097
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The visible route supports forward travel but supplies no measured speed or world coordinates."
+      ]
+    },
+    {
+      "id": "e19",
+      "start_seconds": 1098,
+      "end_seconds": 1099,
+      "kind": "movement",
+      "description": "The Guardian ascends the shallow staircase and reaches its upper edge, entering the paved plaza between a low kiosk on the left and tall blue-and-white columns on the right.",
+      "evidence_frames": [
+        1098,
+        1099
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "No authored sensor crossing or objective update is visible at the stair crest."
+      ]
+    },
+    {
+      "id": "e20",
+      "start_seconds": 1100,
+      "end_seconds": 1102,
+      "kind": "movement",
+      "description": "The Guardian continues across the open upper plaza. Figures stand near the right-hand column and ahead on the central route; floating labels and icons are visible. The low left kiosk recedes.",
+      "evidence_frames": [
+        1100,
+        1101,
+        1102
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The labels do not establish a common role or controller for all visible actors.",
+        "No accepted interaction is shown."
+      ]
+    },
+    {
+      "id": "e21",
+      "start_seconds": 1103,
+      "end_seconds": 1105,
+      "kind": "movement",
+      "description": "Forward travel continues toward the central raised landing. A rounded illuminated recess sits above it, while a darker lower passage is visible beneath the landing between the flanking stairs. A small figure is briefly visible elevated against the structure's right side.",
+      "evidence_frames": [
+        1103,
+        1104,
+        1105
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The elevated figure's movement and role are not resolved.",
+        "The lower passage is a visual landmark; its destination has not been confirmed."
+      ]
+    },
+    {
+      "id": "e22",
+      "start_seconds": 1106,
+      "end_seconds": 1109,
+      "kind": "movement",
+      "description": "The Guardian approaches the dark lower opening beneath the central landing, remaining on the straight paved route. Flanking staircases, railings, two tall banner poles, a pale cyan panel and a red-leaved tree become clearer. The final sample still shows the approach outside the opening.",
+      "evidence_frames": [
+        1106,
+        1107,
+        1108,
+        1109
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Entry into the passage and arrival at the Hall of Guardians are not shown.",
+        "No Zavala interaction, new quest notice, combat or death appears before the interval ends."
+      ]
+    }
+  ],
+  "recent_movement": [
+    {
+      "start_seconds": 1095,
+      "end_seconds": 1099,
+      "description": "The Guardian walks directly inward, approaches and ascends the first broad staircase, and reaches the upper paved plaza between the planters.",
+      "region": "Tower Plaza, central approach stairs",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        1095,
+        1096,
+        1097,
+        1098,
+        1099
+      ],
+      "uncertainty": [
+        "No supplied feature bounds this staircase or supports an exact crossing time."
+      ]
+    },
+    {
+      "start_seconds": 1100,
+      "end_seconds": 1105,
+      "description": "The Guardian crosses the upper plaza along its central axis, leaving the low kiosk on the left and the columns and nearby figures on the right, heading toward the lower opening beneath the central raised landing.",
+      "region": "Tower Plaza, upper central paving",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        1100,
+        1101,
+        1102,
+        1103,
+        1104,
+        1105
+      ],
+      "uncertainty": [
+        "Travel is consistent with following the displayed destination, but the destination of this opening is unverified."
+      ]
+    },
+    {
+      "start_seconds": 1106,
+      "end_seconds": 1109,
+      "description": "The straight approach continues toward the dark opening under the landing, between the two flanking staircases and banner poles. The Guardian has not visibly crossed the opening's threshold in the final sample.",
+      "region": "Tower Plaza, approach to the lower central passage",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        1106,
+        1107,
+        1108,
+        1109
+      ],
+      "uncertainty": [
+        "Hall of Guardians entry is not established.",
+        "The 1110-second endpoint is not supplied."
+      ]
+    }
+  ],
+  "unresolved": [
+    "The supplied cinematic candidate is 992bb471:6:29: key 992bb471, family cinematic/6, index 29, name cosmo_m0_phase04_outro.pf_105_cto._cinematic, object 80cb8701, placed tag 80cb8702, config/source 80cb8704. Its phase_hash is 439d9d22 and scope is state_hash 439d9d22/map 13/state_index 1; its placement map is -1, unresolved. The definition contains no verified cinematic-resource binding assigning the Tower shot to this controller, and sequence-bindings.json supplies no matching family-6/index-29 entry. Its inclusion in a hypothesis is a candidate association only.",
+    "Map-13 renders and records describe the mission's authored cluster, not a registered Tower plaza. G137 is o_ship, object controller 062dd95d:4:2, source 80cb86b8, template 80cb8c7b; G138 is o_ship_wires, object controller 062dd95d:4:3, source 80cb86b9, template 80cb8c7e; G139 is obj_placement_m0_m05._object, object controller 062dd95d:4:13, source 80cb86c2, template 80ccb628. All three have map 13, phase 811c9dc5 and scope state_hash 194d9275/map 13/state_index 0. None is verified as the Tower craft, arrival point or passage in this interval.",
+    "The quest notification appears during loading, but its underlying prerequisite and state-change time remain unknown. Earlier mission completion, cinematic completion, activity initialization and delayed notification delivery remain competing explanations.",
+    "The long black interval does not reveal whether the destination was already simulating, whether a spawn had occurred, or when control became available.",
+    "The green and pink-looking markers visible after loading are not reliably bound to the Zavala objective or a supplied controller. Their color or presence alone does not classify nearby actors.",
+    "No visible event completes the instruction to speak to Zavala. The final approach does not prove entry into the Hall of Guardians or any interaction.",
+    "Native cinematic execution may have been armed before visible playback. Any sensor report could precede or follow the sampled visual entry; no native activation or sensor timing is established."
+  ]
+}

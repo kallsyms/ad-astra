@@ -18,6 +18,9 @@
         encounter(effect);
     }
     function encounter(id) { ctx.emit("encounter.activate", {id: id}); }
+    // F11 owns the music handle and native transitions. These refreshes derive
+    // allowed choices from earned state, separately from once-only narration.
+    function music() { encounter("music"); }
     // The guides place moving walls in repeated relic runs, but provide no
     // numeric health threshold or target schedule. This reconstruction starts
     // after one earned combat delivery and renews from native endpoint reports.
@@ -96,6 +99,7 @@
         ctx.state.phase = phase;
         common.refreshCarryAuthorization(ctx);
         ctx.emit("objective.activate", {id: id});
+        music();
     }
     function startSouthernCharge() {
         if (ctx.state.southernGate === 0) present("arc-source");
@@ -157,13 +161,31 @@
         closeBossWindow();
         ctx.state.cleared = {};
         ctx.state.presentationArrivalPending = true;
+        ctx.state.musicIntroPending = true;
         objective("approach", "campus");
     });
     ctx.on("strike.scene.ready", function(event) {
-        if (!ctx.state.ready || ctx.state.completed || ctx.state.interrupted || ctx.state.scene === event.id ||
+        if (!ctx.state.ready || ctx.state.interrupted || ctx.state.scene === event.id ||
             event.epoch !== ctx.state.sceneEpoch || event.observationEpoch !== ctx.state.observationEpoch) return;
+        if (ctx.state.completed) {
+            // Keep the finite ending through Results. A fresh owned departure
+            // can close it without mutating completed gameplay progression.
+            if (["waking_ruins", "campus", "steps"].indexOf(event.id) >= 0) {
+                ctx.state.musicDeparted = true;
+                music();
+            }
+            return;
+        }
         stopBossWallMotion();
         common.enterScene(ctx.state, event.id);
+        if (ctx.state.musicIntroPending) {
+            // Fresh playable admission is an inferred startup edge. Do not
+            // add a historical intro to older ready snapshots.
+            ctx.state.musicIntroStarted = true;
+            delete ctx.state.musicIntroPending;
+        }
+        if (["waking_ruins", "campus", "steps"].indexOf(event.id) < 0 || ctx.state.northernGate)
+            ctx.state.musicIntroRetired = true;
         if (event.id !== "tracker") closeBossWindow();
         if (event.id === "campus") {
             encounter("campus");
@@ -187,8 +209,13 @@
                 encounter("north_charge");
             }
         } else if (event.id === "tracker" && ctx.state.northernGate) {
+            // Both retained ordinary recordings place the bridge line on
+            // entering this room, while the initial Harpies are still alive.
+            // A finer native entrance-volume callback remains unrecovered.
+            present("bridge");
             enterArena();
         }
+        music();
         if (ctx.state.presentationArrivalPending) {
             present("arrival");
             delete ctx.state.presentationArrivalPending;
@@ -217,6 +244,7 @@
             ctx.state.arenaCleared = true;
             objective("initial_charge", "disrupt");
             encounter("initial_charge");
+            present("capacitor");
         }
     });
     ctx.on("strike.object", function(event) {
@@ -260,11 +288,17 @@
         // establish delivery; only the accepted, inactive-authority revision does.
         if (ctx.state.phase === "southern_charge") {
             ctx.state.southernGate++;
+            // Reconstruct the mid-route exchange at the second earned
+            // barrier, preserving its native alternatives and internal delay.
+            if (ctx.state.southernGate === 2) present("organic-vex");
             encounter("southern_open");
             if (ctx.state.southernGate === 3) objective("travel", "steps");
             else startSouthernCharge();
         } else if (ctx.state.phase === "north_charge") {
             ctx.state.northernGate = true;
+            // This exchange follows the last outdoor barrier in both
+            // recordings; the nearby exit-volume callback is unresolved.
+            present("ascent");
             objective("travel", "tracker");
             encounter("north_open");
         } else if (ctx.state.phase === "initial_charge") {
@@ -345,6 +379,7 @@
         retireBossWalls();
         closeBossWindow();
         common.refreshCarryAuthorization(ctx);
+        music();
         encounter("finished");
         present("complete");
         ctx.emit("activity.complete", {id: "echo-chamber"});
@@ -367,6 +402,7 @@
             closeBossWindow();
             if (ctx.state.phase === "boss") encounter("boss_window");
             if (ctx.state.phase === "boss") encounter("boss_adds_resume");
+            music();
         }
     });
     ctx.on("strike.checkpoint.retry", function(event) {
@@ -374,6 +410,9 @@
             event.epoch !== ctx.state.sceneEpoch + 1 ||
             ["campus", "steps", "tracker"].indexOf(event.scene) < 0) return;
         if (!MissionCommon.beginCheckpointRetry(ctx.state, event)) return;
+        // The committed native reset owns the cold music close. A proposed
+        // checkpoint must not consume a finite intro that may still continue.
+        ctx.state.musicIntroRetired = true;
         common.retry(ctx.state);
         common.refreshCarryAuthorization(ctx);
         if (ctx.state.scene === "campus") {
@@ -408,14 +447,23 @@
             initial.forEach(function(name) { delete ctx.state.cleared[name]; });
             enterArena();
         }
+        music();
     });
     ctx.on("combat.report", function(event) {
         if (!ctx.state.ready || ctx.state.completed) return;
         if (MissionCommon.isCheckpointWipe(event) &&
             ["campus", "steps", "tracker"].indexOf(MissionCommon.checkpointScene(ctx.state, event)) >= 0) {
             if (event.checkpointWipe !== true && !ctx.state.interrupted) retireBossWalls();
-            MissionCommon.interruptCheckpoint(ctx.state, event);
-            if (event.checkpointWipe !== true) closeBossWindow();
+            if (MissionCommon.interruptCheckpoint(ctx.state, event)) {
+                // Targetless historical interruptions retain immediate stop.
+                // Classified cancellable targets keep their existing handle
+                // and finite intro history until cancellation or true retry.
+                if (event.checkpointWipe !== true || !ctx.state.checkpointTarget || ctx.state.checkpointRequired === true) {
+                    ctx.state.musicIntroRetired = true;
+                    music();
+                }
+                if (event.checkpointWipe !== true) closeBossWindow();
+            }
         }
         if (MissionCommon.accountCombat(ctx.state, event, MissionCommon.strikeCombat))
             MissionCommon.emitCombat(ctx, event, MissionCommon.strikeCombat);
@@ -425,6 +473,7 @@
             if (event.scene === MissionCommon.checkpointScene(ctx.state) && event.epoch === ctx.state.sceneEpoch) {
                 MissionCommon.finishCheckpointCancellation(ctx.state, event);
                 ctx.state.interrupted = false;
+                music();
             }
             return;
         }
@@ -433,6 +482,7 @@
             ctx.state.interrupted = false;
             common.restartObservations(ctx.state);
             common.refreshCarryAuthorization(ctx);
+            music();
         }
     });
     ctx.on("mission.countdown.elapsed", function() {

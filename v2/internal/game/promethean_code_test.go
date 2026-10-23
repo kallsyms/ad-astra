@@ -118,6 +118,50 @@ func TestPrometheanCodeRequiresFiniteClearsAndFinalScanWithoutOptionalMonitor(t 
 	}
 }
 
+func TestPrometheanCodeAVMusicRetryCancellationAndHistoricalEnding(t *testing.T) {
+	trial := newPrometheanCodeTrial(t)
+	trial.enterMine()
+	trial.clearEntryAndHall()
+	trial.clearDepths()
+	if trial.runtime.Snapshot().State["musicMask"] != float64(256) {
+		t.Fatal("current depths clear lost finite ending")
+	}
+	trial.send("combat.report", map[string]any{"kind": "death", "solo": true, "checkpointWipe": true})
+	trial.send("player.respawned", map[string]any{"checkpointCancelled": true})
+	if trial.runtime.Snapshot().State["musicMask"] != float64(256) {
+		t.Fatal("cancelled retry stopped current ending")
+	}
+	trial.send("combat.report", map[string]any{"kind": "death", "solo": true, "checkpointWipe": true})
+	epoch := trial.runtime.Snapshot().State["sceneEpoch"].(float64)
+	trial.send("strike.checkpoint.retry", map[string]any{"epoch": epoch + 1})
+	if trial.runtime.Snapshot().State["musicMask"] != float64(0) {
+		t.Fatal("committed codes retry replayed finite ending")
+	}
+}
+
+func TestPrometheanCodeAVArrivalOwnershipAndDeparture(t *testing.T) {
+	trial := newPrometheanCodeTrial(t)
+	trial.send("strike.scene.ready", map[string]any{"id": "route-18"})
+	if trial.runtime.Snapshot().State["musicMask"] != float64(6) {
+		t.Fatal("fresh approach omitted native predicates")
+	}
+	trial.send("strike.scene.ready", map[string]any{"id": "route-17"})
+	trial.send("strike.scene.ready", map[string]any{"id": "route-0"})
+	if trial.runtime.Snapshot().State["musicMask"] != float64(0) {
+		t.Fatal("qualified departure did not release music")
+	}
+	before := len(trial.runtime.Snapshot().Pending)
+	trial.send("strike.scene.ready", map[string]any{"id": "route-17"})
+	if trial.runtime.Snapshot().State["musicMask"] != float64(8) {
+		t.Fatal("qualified combat return remained stopped")
+	}
+	for _, command := range trial.runtime.Snapshot().Pending[before:] {
+		if command.Objective == "presentation/vault-arrival" {
+			t.Fatal("return replayed finite arrival")
+		}
+	}
+}
+
 func TestPrometheanCodeOptionalMonitorNeverCreditsCodesOrFutureEncounters(t *testing.T) {
 	trial := newPrometheanCodeTrial(t)
 	trial.enterMine()

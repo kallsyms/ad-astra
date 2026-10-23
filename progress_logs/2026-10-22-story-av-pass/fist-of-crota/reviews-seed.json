@@ -1,0 +1,227 @@
+{
+  "format_version": 1,
+  "recordings": [
+    {
+      "id": "MpdMuswhCN4",
+      "url": "https://www.youtube.com/watch?v=MpdMuswhCN4",
+      "uploader": "IGN Guides",
+      "upload_date": "2014-12-10",
+      "duration_seconds": 655,
+      "scope": "Solo original Dark Below; actor levels24, menu selection absent. Narrated gameplay; no claim of exact1.24 voice/music mix.",
+      "coverage": "Full0\u2013655 sparse15s pass, plus dense176\u2013236 and300\u2013336; additional event-focused review pending."
+    },
+    {
+      "id": "zEhQK8G1PeE",
+      "url": "https://www.youtube.com/watch?v=zEhQK8G1PeE",
+      "uploader": "SelectButton",
+      "upload_date": "2014-12-11",
+      "duration_seconds": 442,
+      "scope": "Three-player original Dark Below; harder selection. Ordinary counts/timing not inferred.",
+      "coverage": "Full0\u2013442 sparse15s pass plus230\u2013256 dense ritual review."
+    }
+  ],
+  "decisions": [],
+  "events": [
+    {
+      "id": "ign-ritual315",
+      "recording_id": "MpdMuswhCN4",
+      "interval_seconds": [
+        313,
+        320
+      ],
+      "description": "Ritual announcement and green-cloud approach before visible Blade; no claim of exact server activation."
+    },
+    {
+      "id": "ign-blade324-326",
+      "recording_id": "MpdMuswhCN4",
+      "interval_seconds": [
+        324,
+        326
+      ],
+      "description": "Blade first visible in dense frames."
+    },
+    {
+      "id": "ign-acolyte328-330",
+      "recording_id": "MpdMuswhCN4",
+      "interval_seconds": [
+        328,
+        330
+      ],
+      "description": "Nearby red Acolyte survives while Blade is visible; exact original cohort is unresolved."
+    },
+    {
+      "id": "ign-tunnel",
+      "recording_id": "MpdMuswhCN4",
+      "interval_seconds": [
+        420,
+        440
+      ],
+      "description": "Sword traversal in the winding tunnel, after combat clusters and before Grotto title."
+    },
+    {
+      "id": "ign-grotto-approach",
+      "recording_id": "MpdMuswhCN4",
+      "interval_seconds": [
+        442,
+        476
+      ],
+      "description": "Grotto approach and pre-fight, overlapping strong Bonzo branch1 waveform support."
+    },
+    {
+      "id": "ign-sardon-fight",
+      "recording_id": "MpdMuswhCN4",
+      "interval_seconds": [
+        478,
+        610
+      ],
+      "description": "Dark Burden and Sardon combat; exact music choice2 onset is not recovered."
+    },
+    {
+      "id": "ign-sardon-terminal",
+      "recording_id": "MpdMuswhCN4",
+      "interval_seconds": [
+        609,
+        613
+      ],
+      "description": "Sardon ending interval and matched final dialogue begins."
+    },
+    {
+      "id": "selectbutton-ritual238",
+      "recording_id": "zEhQK8G1PeE",
+      "interval_seconds": [
+        236,
+        240
+      ],
+      "description": "Ritual announcement from a three-player/harder recording; teammates may act off-camera."
+    },
+    {
+      "id": "selectbutton-blade252-256",
+      "recording_id": "zEhQK8G1PeE",
+      "interval_seconds": [
+        252,
+        256
+      ],
+      "description": "Blade visible/fought in dense frames."
+    },
+    {
+      "id": "selectbutton-tunnel",
+      "recording_id": "zEhQK8G1PeE",
+      "interval_seconds": [
+        308,
+        322
+      ],
+      "description": "Later tunnel traversal and matched warning, after sword combat."
+    },
+    {
+      "id": "selectbutton-sardon-terminal",
+      "recording_id": "zEhQK8G1PeE",
+      "interval_seconds": [
+        373,
+        378
+      ],
+      "description": "Sardon ending interval and matched final dialogue."
+    }
+  ],
+  "causal_hypotheses": [
+    {
+      "id": "ritual-admission-vs-quota",
+      "claim": "An admitted ritual approach can release Blade while the ritual Acolyte supply is still alive; whole-cohort exhaustion is not the sole required route.",
+      "status": "supported",
+      "evidence_ids": [
+        "ign-ritual315",
+        "ign-blade324-326",
+        "ign-acolyte328-330",
+        "selectbutton-ritual238",
+        "selectbutton-blade252-256",
+        "source-monitor19-volume42"
+      ],
+      "controller_candidates": [
+        "478ee338:28:19",
+        "478ee338:1:6",
+        "478ee338:2:7"
+      ],
+      "alternatives": [
+        "Acolytes sacrifice/retire before Blade and later Acolytes are a different cohort.",
+        "A native ritual timer or visual performance owns the interval after approach.",
+        "Partial Acolyte loss or external fireteam action also advances the ritual."
+      ],
+      "discriminator": "Use the exact local player monitor and preserved native effect graph; require a current qualified positive admitted observation and retain the existing qualified quota fallback. Do not fit the observed interval as a delay.",
+      "candidate_change": "Add a phase-owned ritual-monitor route, retaining the finite quota path and current-life terminal/sword checks."
+    },
+    {
+      "id": "passage-vo-early",
+      "claim": "The tunnel warning belongs to earned passage toward the Grottos, later than Blade death.",
+      "status": "supported",
+      "evidence_ids": [
+        "ign-blade-terminal-before360",
+        "ign-shadow-vo431-440",
+        "selectbutton-blade-before270",
+        "selectbutton-shadow-vo311-320"
+      ],
+      "controller_candidates": [
+        "da7309d3:5:2"
+      ],
+      "alternatives": [
+        "A late Refinery volume owns activation.",
+        "Committed Grottos scene admission occurs before its visual area title.",
+        "An unresolved passage-wave condition owns activation."
+      ],
+      "discriminator": "Preserve the native4s sequence delay and choose an earned source-owned travel event; compare actual admitted-scene producer coverage rather than reading area-title onset as Current.",
+      "candidate_change": "Move the current Blade-death cue to a guarded earned passage boundary, with a pending-current-occurrence flag so legacy progress does not invent historical speech."
+    },
+    {
+      "id": "passage-population-spatial",
+      "claim": "Five currently simultaneous passage cohorts occupy at least three distinct source regions along the Refinery route.",
+      "status": "supported",
+      "evidence_ids": [
+        "source-wave01-y138",
+        "source-wave02-y108-to134",
+        "source-wave03-y81-to123",
+        "source-wave04-y98",
+        "source-wave05-y105",
+        "ign-sword-passage360-420",
+        "selectbutton-sword-passage270-315"
+      ],
+      "controller_candidates": [
+        "478ee338:1:1",
+        "478ee338:1:2",
+        "478ee338:1:3",
+        "478ee338:1:4",
+        "478ee338:1:5",
+        "478ee338:29:20",
+        "478ee338:29:21",
+        "478ee338:29:22",
+        "478ee338:29:25"
+      ],
+      "alternatives": [
+        "All supply is allocated early and native AI/placements explain later visibility.",
+        "Traversal volume crossings stage demand.",
+        "Quota exhaustion or partial kills release later groups."
+      ],
+      "discriminator": "Join each authored placement/firing area and trigger region to complete video visibility intervals before assigning a demand gate.",
+      "candidate_change": null
+    },
+    {
+      "id": "music-bonzo-branches",
+      "claim": "Bonzo branch1 owns the strongly matched Grottos approach media; branch2 is a separate source-backed choice and branch4 has no path in the inspected bank.",
+      "status": "supported",
+      "evidence_ids": [
+        "source-bonzo-bank80cc0604",
+        "source-bonzo-branch1-media82832687",
+        "ign-bonzo-support442-468",
+        "source-bonzo-branch2",
+        "source-bonzo-bit4-no-path"
+      ],
+      "controller_candidates": [
+        "da7309d3:5:5"
+      ],
+      "alternatives": [
+        "Branch2 is selected earlier during traversal rather than only at Sardon activation.",
+        "Unrecovered global State can suppress either branch.",
+        "A different revision supplies a branch4 path."
+      ],
+      "discriminator": "Keep descriptor/bank-qualified joins, inspect the two playlists and both recordings around earned approach/fight boundaries; retain bit4 as unresolved.",
+      "candidate_change": "Implement retained source-qualified intro/Bonzo music using bounded earned events after branch audit; preserve authored secondary ending behavior."
+    }
+  ]
+}

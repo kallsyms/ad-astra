@@ -1,0 +1,199 @@
+[
+  {
+    "name": "before",
+    "top_level_passes": 1,
+    "total_passes": 1,
+    "failed_tests": [
+      "TestFistOfCrotaRitualLocalAdmissionPreservesLiveAcolytesAndSwordTerminal",
+      "TestFistOfCrotaTunnelVoiceWaitsForEarnedTravelAndDoesNotReplay"
+    ],
+    "gameplay_checks": {
+      "completion_once": true,
+      "results": true,
+      "results_once": true
+    },
+    "controller_output_counts": {
+      "not_scored_identity_unresolved": 191,
+      "compatible_controller_emitted": 8,
+      "unknown_audio_action_role": 1
+    },
+    "argument_statuses": {},
+    "warning_source": [
+      "blade-terminal"
+    ],
+    "music": []
+  },
+  {
+    "name": "removed-music",
+    "top_level_passes": 1,
+    "total_passes": 1,
+    "failed_tests": [
+      "TestFistOfCrotaAVActualWriterRetainsAgeAndEarnedTravelVoice"
+    ],
+    "gameplay_checks": {
+      "completion_once": true,
+      "results": true,
+      "results_once": true
+    },
+    "controller_output_counts": {
+      "not_scored_identity_unresolved": 191,
+      "compatible_controller_emitted": 8,
+      "unknown_audio_action_role": 1
+    },
+    "argument_statuses": {},
+    "warning_source": [
+      "earned-grotto-admission"
+    ],
+    "music": []
+  },
+  {
+    "name": "early-tunnel",
+    "top_level_passes": 1,
+    "total_passes": 1,
+    "failed_tests": [
+      "TestFistOfCrotaTunnelVoiceWaitsForEarnedTravelAndDoesNotReplay"
+    ],
+    "gameplay_checks": {
+      "completion_once": true,
+      "results": true,
+      "results_once": true
+    },
+    "controller_output_counts": {
+      "not_scored_identity_unresolved": 191,
+      "compatible_controller_emitted": 8,
+      "possible_binding_emitted_unresolved_action_role": 1
+    },
+    "argument_statuses": {
+      "unknown": 2
+    },
+    "warning_source": [
+      "blade-terminal"
+    ],
+    "music": [
+      {
+        "controller_key": "da7309d3:5:4",
+        "marker": 0,
+        "arguments": [
+          1
+        ],
+        "source": "blast-admission",
+        "header": 10003,
+        "start_tick": 10002
+      },
+      {
+        "controller_key": "da7309d3:5:4",
+        "marker": 255,
+        "arguments": [
+          1
+        ],
+        "source": "refinery-admission",
+        "header": 10009,
+        "start_tick": -1
+      },
+      {
+        "controller_key": "da7309d3:5:5",
+        "marker": 0,
+        "arguments": [
+          1
+        ],
+        "source": "earned-grotto-admission",
+        "header": 10016,
+        "start_tick": 10015
+      },
+      {
+        "controller_key": "da7309d3:5:5",
+        "marker": 0,
+        "arguments": [
+          3
+        ],
+        "source": "earned-boss-approach",
+        "header": 10019,
+        "start_tick": 10015
+      },
+      {
+        "controller_key": "da7309d3:5:5",
+        "marker": 255,
+        "arguments": [
+          3
+        ],
+        "source": "sardon-terminal",
+        "header": 10023,
+        "start_tick": -1
+      }
+    ]
+  },
+  {
+    "name": "final",
+    "top_level_passes": 23,
+    "total_passes": 68,
+    "failed_tests": [],
+    "gameplay_checks": {
+      "completion_once": true,
+      "results": true,
+      "results_once": true
+    },
+    "controller_output_counts": {
+      "not_scored_identity_unresolved": 191,
+      "compatible_controller_emitted": 8,
+      "possible_binding_emitted_unresolved_action_role": 1
+    },
+    "argument_statuses": {
+      "unknown": 2
+    },
+    "warning_source": [
+      "earned-grotto-admission"
+    ],
+    "music": [
+      {
+        "controller_key": "da7309d3:5:4",
+        "marker": 0,
+        "arguments": [
+          1
+        ],
+        "source": "blast-admission",
+        "header": 10003,
+        "start_tick": 10002
+      },
+      {
+        "controller_key": "da7309d3:5:4",
+        "marker": 255,
+        "arguments": [
+          1
+        ],
+        "source": "refinery-admission",
+        "header": 10009,
+        "start_tick": -1
+      },
+      {
+        "controller_key": "da7309d3:5:5",
+        "marker": 0,
+        "arguments": [
+          1
+        ],
+        "source": "earned-grotto-admission",
+        "header": 10015,
+        "start_tick": 10014
+      },
+      {
+        "controller_key": "da7309d3:5:5",
+        "marker": 0,
+        "arguments": [
+          3
+        ],
+        "source": "earned-boss-approach",
+        "header": 10019,
+        "start_tick": 10014
+      },
+      {
+        "controller_key": "da7309d3:5:5",
+        "marker": 255,
+        "arguments": [
+          3
+        ],
+        "source": "sardon-terminal",
+        "header": 10023,
+        "start_tick": -1
+      }
+    ]
+  }
+]

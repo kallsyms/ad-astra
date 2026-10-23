@@ -15,3 +15,16 @@ func BlightedChaliceDefinition() Definition {
 		{Type: "activity.results", Names: []string{"blighted-chalice"}},
 	}})
 }
+
+// BlightedChaliceDirectorDefinition adds the audio reconstruction qualified for
+// ordinary Director node335. Quest and Heroic aliases keep their existing
+// presentation producers until their selection and choreography are qualified.
+func BlightedChaliceDirectorDefinition() Definition {
+	definition := BlightedChaliceDefinition()
+	definition.Source = "var BlightedChaliceDirectorPresentation = true;\n" + definition.Source
+	definition.Commands = append(definition.Commands, CommandCapability{
+		Type: "encounter.activate", Names: []string{"presentation/hunt", "presentation/blight-warning",
+			"chalice-music-0", "chalice-music-2", "chalice-music-8", "chalice-music-16", "chalice-music-32"},
+	})
+	return definition
+}

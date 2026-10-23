@@ -1,0 +1,14 @@
+{
+  "command": [
+    "go",
+    "test",
+    "-json",
+    "./v2/internal/bap",
+    "-run",
+    "TestFallenSaberAudio",
+    "-count=1",
+    "-v"
+  ],
+  "exit_code": 1,
+  "expected_negative_control": true
+}

@@ -1,0 +1,268 @@
+{
+  "evidence_status": "Previous chunk model output, not independently verified ground truth. Re-evaluate inferred map IDs and causal explanations against current imagery.",
+  "last_location": {
+    "time_seconds": 509,
+    "region": "Iron Line, Meridian Bay, Mars (HUD banner)",
+    "map_bubble": 9,
+    "visible_landmarks": [
+      "dark cavern beyond the tube exit",
+      "lit rock openings at left",
+      "embers or lights at right",
+      "'Open the Gate' waypoint diamond to the right"
+    ],
+    "player_xyz": null,
+    "uncertainty": [
+      "Map 9 is inferred from the gatehouse phase controllers",
+      "The player's position relative to S022/S359 (about (41, \u221291, 62)) or S031 is unknown"
+    ]
+  },
+  "recent_events": [
+    {
+      "id": "e26",
+      "start_seconds": 470,
+      "end_seconds": 483,
+      "kind": "movement",
+      "description": "The view switches to third person on a sparrow (vehicle summoned, inferred from the menu). The player boosts across the dunes past a large dark Cabal structure with a Cabal emblem and yellow lights (473\u2013476) and rock formations. At 478 there is an enemy or figure at the left, and at 479 a bright impact on the right. They pass a crate and a Cabal-emblem banner on the rocks (481\u2013482) and head toward a ramp into a dark opening (483).",
+      "evidence_frames": [
+        470,
+        471,
+        472,
+        473,
+        474,
+        475,
+        476,
+        477,
+        478,
+        479,
+        480,
+        481,
+        482,
+        483
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "Whether the impact at 479 is enemy fire is inferred",
+        "Enemies are not clearly engaged"
+      ]
+    },
+    {
+      "id": "e27",
+      "start_seconds": 484,
+      "end_seconds": 492,
+      "kind": "movement",
+      "description": "The sparrow enters a dark rock tunnel with lanterns and a metal floor plate, behind another guardian on a sparrow. A nameplate (level 40, 'SuperStiles64') is visible at 487. The tunnel becomes a metal tube ending at a round bulkhead with a light panel (489\u2013491), and the player stops beside another rider and crates at 492.",
+      "evidence_frames": [
+        484,
+        485,
+        486,
+        487,
+        488,
+        489,
+        490,
+        491,
+        492
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e28",
+      "start_seconds": 493,
+      "end_seconds": 498,
+      "kind": "movement",
+      "description": "The player is on foot with the 'Ride Sparrow' prompt showing, so they have dismounted. 'SUPER CHARGED' is shown from 493 to 496. They walk along a grated ramp inside a cylindrical tube toward lit panels.",
+      "evidence_frames": [
+        493,
+        494,
+        495,
+        496,
+        497,
+        498
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e29",
+      "start_seconds": 499,
+      "end_seconds": 499,
+      "kind": "environment",
+      "description": "A global notice reads 'Taken forces are corrupting the area.'",
+      "evidence_frames": [
+        499
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The notice does not identify any visible actors and may belong to an ambient Taken activity unrelated to the mission step"
+      ]
+    },
+    {
+      "id": "e30",
+      "start_seconds": 501,
+      "end_seconds": 508,
+      "kind": "environment",
+      "description": "A region banner 'IRON LINE' forms at 501, with 'MERIDIAN BAY, MARS' added at 502, and fades by 508. A 'Respawning Restricted' notice with a skull icon shows at centre from 502 to about 506.",
+      "evidence_frames": [
+        501,
+        502,
+        503,
+        504,
+        505,
+        506,
+        507,
+        508
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e31",
+      "start_seconds": 503,
+      "end_seconds": 505,
+      "kind": "environment",
+      "description": "The player passes a large dark circular structure ringed with blue lights, as the view moves from the tube into a darker space.",
+      "evidence_frames": [
+        503,
+        504,
+        505
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Whether this is a door opening, an aperture or motion blur is unclear"
+      ]
+    },
+    {
+      "id": "e32",
+      "start_seconds": 504,
+      "end_seconds": 509,
+      "kind": "dialogue_subtitle",
+      "description": "A GHOST subtitle says, in paraphrase, that the enemy seems to have just invited them in.",
+      "evidence_frames": [
+        504,
+        505,
+        506,
+        507,
+        508
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "No audio"
+      ]
+    },
+    {
+      "id": "e33",
+      "start_seconds": 505,
+      "end_seconds": 509,
+      "kind": "objective",
+      "description": "The objective 'OPEN THE GATE' appears at 505, with a waypoint diamond at the right. The player moves into a dark cavern with lit rock openings and embers.",
+      "evidence_frames": [
+        505,
+        506,
+        507,
+        508,
+        509
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The outcome lies past the end of the interval"
+      ]
+    }
+  ],
+  "recent_movement": [
+    {
+      "start_seconds": 470,
+      "end_seconds": 483,
+      "description": "The player rides a sparrow across the field past a large Cabal structure with emblems and yellow lights, rock formations and a Cabal banner, toward a ramp into a dark opening.",
+      "region": "Rubicon Wastes (field)",
+      "map_bubble": 14,
+      "feature_ids": [
+        "S182",
+        "S167",
+        "S175"
+      ],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        470,
+        474,
+        476,
+        481,
+        483
+      ],
+      "uncertainty": [
+        "The candidates come only from the geometry: authored volumes lie between the tower (x \u2248 407) and the tunnel volumes (x \u2248 107\u2013212), including S182 (sp_dropship_grotto), S167 (sp_simple_garage_ext) and S175 (sp_dropship_lz_east). No visible feature registers them"
+      ]
+    },
+    {
+      "start_seconds": 484,
+      "end_seconds": 500,
+      "description": "The player passes through a dark rock tunnel with lanterns into a metal tube with round bulkheads, dismounts and walks up a grated ramp.",
+      "region": "tunnel between Rubicon Wastes and Iron Line",
+      "map_bubble": null,
+      "feature_ids": [
+        "S173",
+        "S174",
+        "S045"
+      ],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        484,
+        487,
+        489,
+        491,
+        493,
+        499
+      ],
+      "uncertainty": [
+        "S173 (sp_simple_tunnel_front, map 14, x 107\u2013212) and S174 (sp_simple_tunnel_rear) are matched by name only",
+        "S045 (tv_seq_d_o2_s01, map \u22121, x 85\u2013118, y \u2212195 to \u2212154) lies between the tunnel volumes and map 9 but has unresolved scope"
+      ]
+    },
+    {
+      "start_seconds": 501,
+      "end_seconds": 509,
+      "description": "The player leaves the tube past a blue-lit circular structure into a dark cavern with lit rock openings, heading toward the 'Open the Gate' waypoint at the right.",
+      "region": "Iron Line (HUD banner)",
+      "map_bubble": 9,
+      "feature_ids": [
+        "S003",
+        "S046",
+        "S031",
+        "S022",
+        "S359"
+      ],
+      "controller_ids": [
+        "33ccb0f0:29:46",
+        "33ccb0f0:55:92",
+        "33ccb0f0:32:19",
+        "33ccb0f0:29:47"
+      ],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        501,
+        502,
+        505,
+        507,
+        509
+      ],
+      "uncertainty": [
+        "Bubble 9 is inferred from 'Open the Gate' matching map 9's phase_6_gatehouse controllers and the gatehouse button (S022, S359 at about (41, \u221291, 62)), not from a supplied alias",
+        "Whether the player is inside S031 (trigger-wall volume, x \u22122 to 113, y \u2212168 to \u221261) or S046 (tv_seq_d_o2_s02) is not registered"
+      ]
+    }
+  ],
+  "unresolved": [
+    "What the top-centre white bar seen from 418 to 509 is",
+    "Whether 'ASSAULT THE TOWER' was the phase_3 goto or the phase_4 button objective, since phase_3's trigger 33ccb0f0:29:45 points to bubble reference 55:89 (mesa)",
+    "Whether all Psions, Phalanxes, Legionaries and the Colossus died",
+    "Whether casechase15 was revived or respawned",
+    "Which placement (S473 vs S474) owns the console",
+    "Which sequence showed the 'invited us in' line",
+    "What the blue-lit circle at 503\u2013505 is",
+    "Which Taken activity produced the 499 notice"
+  ]
+}

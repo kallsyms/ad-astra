@@ -32,6 +32,7 @@ type selectedAccountCore struct {
 	checkpointAuxiliaryRelease  *checkpointAuxiliarySourceRelease // Committed own release inside one exact checkpoint operation.
 	PublicWorld                 *publicWorldState
 	Story                       *storyMissionState
+	playerAdmissionID           string // Local acknowledgement occurrence; never retained by a replacement core.
 	PlayerCharacterKey          uint64
 	MissionGroupSlot            int // Authenticated fireteam membership dimension, independent of stream role.
 	MissionRoomKey              string
@@ -70,6 +71,8 @@ type selectedAccountCore struct {
 	shrineCoreObservation       *shrineOryxCoreObservationCache                     // Fresh pre-Started input; never transferred to a replacement core.
 	shrineCoreTerminal          *shrineOryxCoreTerminalProof                        // Fresh qualified incident in one exact producer scope.
 	aKellRisingWalkerTerminal   *aKellRisingWalkerTerminalProof                     // Fresh owned Walker report; never adopted by a replacement core.
+	passengerSquadWritten       map[StorySensorKey]passengerSquadWrittenAuthority   // Actual per-controller whole-write snapshot; local to this admission.
+	passengerSquadProofs        map[StorySensorKey]nativePassengerSquadProof        // Native carrier ACK + published vector; not an explicit F1 identity receive. Never copied into a replacement admission.
 	squadGenerationProofs       map[StorySensorKey]nativeSquadGeneration            // Received native identity under unchanged published authority.
 	freshSquadSenseGenerations  map[committedSquadSenseKey]committedSquadGeneration // Identity proof per newly committed C06 record, in native order.
 	actorGenerationProofs       map[StorySensorKey]nativeActorGeneration            // Received F2 identity, including disabled cold seeds; never transferred to replacement cores.

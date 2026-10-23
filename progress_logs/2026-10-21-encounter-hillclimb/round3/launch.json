@@ -1,0 +1,36 @@
+{
+  "model": "gpt-6.1-sol",
+  "effort": "high",
+  "command": [
+    "sandbox-exec",
+    "-f",
+    "/Users/nickgregory/dev/d1/.d1/research/20261021-encounter-hillclimb/round3/trial.sb",
+    "/opt/homebrew/lib/node_modules/@openai/codex/node_modules/@openai/codex-darwin-arm64/vendor/aarch64-apple-darwin/bin/codex",
+    "exec",
+    "--ignore-user-config",
+    "--ignore-rules",
+    "--ephemeral",
+    "--skip-git-repo-check",
+    "--dangerously-bypass-approvals-and-sandbox",
+    "-C",
+    "/private/tmp/d1-spire-hillclimb-20261021-round3",
+    "-m",
+    "gpt-6.1-sol",
+    "-c",
+    "model_reasoning_effort=\"high\"",
+    "-c",
+    "project_doc_max_bytes=0",
+    "--json",
+    "-o",
+    "/private/tmp/d1-spire-hillclimb-20261021-round3/final.txt",
+    "-i",
+    "/private/tmp/d1-spire-hillclimb-20261021-round3/evidence/video-b-0468.jpg,/private/tmp/d1-spire-hillclimb-20261021-round3/evidence/video-b-0470.jpg,/private/tmp/d1-spire-hillclimb-20261021-round3/evidence/video-b-0474.jpg,/private/tmp/d1-spire-hillclimb-20261021-round3/evidence/video-b-0486.jpg,/private/tmp/d1-spire-hillclimb-20261021-round3/evidence/video-b-0489.jpg,/private/tmp/d1-spire-hillclimb-20261021-round3/evidence/video-b-0498.jpg,/private/tmp/d1-spire-hillclimb-20261021-round3/evidence/video-b-0501.jpg,/private/tmp/d1-spire-hillclimb-20261021-round3/evidence/video-b-0504.jpg,/private/tmp/d1-spire-hillclimb-20261021-round3/evidence/video-b-0507.jpg,/private/tmp/d1-spire-hillclimb-20261021-round3/evidence/video-b-0513.jpg,/private/tmp/d1-spire-hillclimb-20261021-round3/evidence/video-b-0516.jpg,/private/tmp/d1-spire-hillclimb-20261021-round3/evidence/video-b-0519.jpg,/private/tmp/d1-spire-hillclimb-20261021-round3/evidence/video-b-0528.jpg,/private/tmp/d1-spire-hillclimb-20261021-round3/evidence/video-b-0531.jpg,/private/tmp/d1-spire-hillclimb-20261021-round3/evidence/video-b-0534.jpg,/private/tmp/d1-spire-hillclimb-20261021-round3/evidence/video-b-0546.jpg,/private/tmp/d1-spire-hillclimb-20261021-round3/evidence/video-b-0558.jpg,/private/tmp/d1-spire-hillclimb-20261021-round3/evidence/video-b-0567.jpg,/private/tmp/d1-spire-hillclimb-20261021-round3/evidence/video-b-0573.jpg,/private/tmp/d1-spire-hillclimb-20261021-round3/evidence/video-b-0579.jpg,/private/tmp/d1-spire-hillclimb-20261021-round3/evidence/video-b-0591.jpg,/private/tmp/d1-spire-hillclimb-20261021-round3/evidence/video-b-0600.jpg,/private/tmp/d1-spire-hillclimb-20261021-round3/evidence/video-b-detail-502.50.jpg,/private/tmp/d1-spire-hillclimb-20261021-round3/evidence/video-b-detail-505.00.jpg,/private/tmp/d1-spire-hillclimb-20261021-round3/evidence/video-b-detail-505.50.jpg,/private/tmp/d1-spire-hillclimb-20261021-round3/evidence/video-b-detail-506.75.jpg",
+    "-"
+  ],
+  "timeout_seconds": 720,
+  "editable": [
+    "v2/internal/bap/gardens_spire_population.go",
+    "v2/internal/game/gardens_spire_definition.go",
+    "v2/internal/game/scripts/gardens_spire.js"
+  ]
+}

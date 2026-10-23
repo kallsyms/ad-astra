@@ -1,0 +1,89 @@
+{
+  "evidence_id": "CS2-DENSE-REVIEW",
+  "reviewed_frame_files": 271,
+  "unique_source_second_pairs": 271,
+  "review_scope": "All271 newly generated samples visually inspected in eight contact sheets; no continuous playback claim",
+  "observations": [
+    {
+      "id": "CS2-LAIR-DENSE",
+      "recording_id": "L3oovu93SGA / nOA2N1neMR8",
+      "windows_seconds": [
+        [
+          405,
+          425
+        ],
+        [
+          145,
+          164
+        ]
+      ],
+      "observation": "Both recordings move from lower exterior combat up the entrance ramp during the warning. Primary419\u2013421 has warning subtitles, followed by death423. Secondary155\u2013160 shows the corresponding speaker/context and transition to Rocketyard160\u2013161.",
+      "discriminator": "The sole local Lair F29:10 maps to F58:27 at x[-19.43,4.19],y[-371.59,-347.73], distinct from narrative F58:42 at x[-109.44,-59.20],y[-474.36,-424.12]. No additional scoped F28/F29 consumes42."
+    },
+    {
+      "id": "CS2-GANTRY-DENSE",
+      "recording_id": "L3oovu93SGA / nOA2N1neMR8",
+      "windows_seconds": [
+        [
+          580,
+          620
+        ],
+        [
+          285,
+          322
+        ]
+      ],
+      "observation": "Primary580\u2013592 surveys the broken controls; scan-for-power HUD by594; player travels around stairs600\u2013608 while the intermediate conversation runs. Secondary293\u2013296 surveys controls; scan-for-power HUD297, overhead pipes299\u2013303, travel on gantry304\u2013311, then back to stairs319\u2013322.",
+      "discriminator": "The independent active-feed/controller19 belongs before the later walk and physical deployment. The source goto-bridge volume50 tops out at Z314.375, while voice volume47 starts315.696. The unused skip-gantry volume73 is at X[-175.13,-171.94], distinct from47 X[-273.40,-239.42], and is a later crossing. No scoped trigger/monitor directly consumes47. Neither earlier source input nor completed scan supplies the distinct intermediate producer."
+    },
+    {
+      "id": "CS2-LIFT-DENSE",
+      "recording_id": "L3oovu93SGA / nOA2N1neMR8",
+      "windows_seconds": [
+        [
+          538,
+          575
+        ],
+        [
+          245,
+          278
+        ]
+      ],
+      "observation": "Both recordings show continuous ascent architecture through the speech interval. Primary550\u2013566 subtitles controller10 material; secondary255\u2013271 shows Ghost speaker while still ascending, before the top exit.",
+      "discriminator": "Source F58:46 occupies Z209.999\u2013229.999. Six car monitors are bottom/top only. No scoped F28/F29 consumes46. Mode2 keeps original activation age, so prearming at bottom does not prove that waiting later preserves the full finite18.169s sequence."
+    },
+    {
+      "id": "CS2-RING-DENSE",
+      "recording_id": "L3oovu93SGA / nOA2N1neMR8",
+      "windows_seconds": [
+        [
+          970,
+          1036
+        ],
+        [
+          590,
+          650
+        ]
+      ],
+      "observation": "Both routes cross exterior struts, fight Fallen on entry, then face Taken around the red tank/pipe corridor. Primary1018\u20131026 and secondary634\u2013645 show repeated close Phalanx views with occlusion and camera turns. No frame establishes more distinct living Phalanxes than the two categories already demanded by squad01.",
+      "discriminator": "Squad01 has two authored member categories and two points nearY-531; squad02 separately has two categories/points nearY-485 to-489. A second visible actor alone does not choose squad02. No new quota or unique group identity was established."
+    }
+  ],
+  "source_videos": [
+    {
+      "id": "L3oovu93SGA",
+      "sha256": "ea4dd294edd2806f53f50ddf32f283ebdbe702cc055de328bc2112551a4e810a"
+    },
+    {
+      "id": "nOA2N1neMR8",
+      "sha256": "468eb6c940bd23a3fae5a88ee71f53b790b57ef174743586c64c098d485ad76d"
+    }
+  ],
+  "frame_script_sha256": "55b624d560386e38222ce143074f46e9a624516ef7b78b1393bbfb9b64a5e8d4",
+  "limits": [
+    "Original complete recordings and prior raw/null waveform matches reused unchanged.",
+    "Sampled video, native publication and synthetic test clocks remain separate.",
+    "Primary is explicitly titledPS4; secondary normallevel26 card, platform unidentified. Installed source isPS3 1.24.",
+    "No native source-input order inferred from sparse visual timing; no speech FIFO or fitted timer."
+  ]
+}

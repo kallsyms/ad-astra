@@ -1,0 +1,255 @@
+{
+  "evidence_status": "Previous chunk model output, not independently verified ground truth. Re-evaluate inferred map IDs and causal explanations against current imagery.",
+  "last_location": {
+    "time_seconds": 409,
+    "region": "Rubicon Wastes",
+    "map_bubble": 14,
+    "visible_landmarks": [
+      "Rock wall beside the observation tower approach",
+      "Pale dead tree at the right edge",
+      "Two close shield-bearing enemies",
+      "Nearer Phalanx centered in the rifle sight"
+    ],
+    "player_xyz": null,
+    "uncertainty": [
+      "Region and map association follow the displayed Rubicon Wastes banner, supplied alias, and continuous outdoor route.",
+      "No exact authored feature or camera position is registered.",
+      "The player is firing at the final sample; target outcomes and behavior after 409 are unseen."
+    ]
+  },
+  "recent_events": [
+    {
+      "id": "e30",
+      "start_seconds": 385,
+      "end_seconds": 390,
+      "kind": "dialogue_subtitle",
+      "description": "A displayed Ghost subtitle suggests using the observation tower overhead to locate the Spire. The Ghost speaker indicator is visible during the line.",
+      "evidence_frames": [
+        385,
+        386,
+        387,
+        388,
+        389,
+        390
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Only subtitle display is established; no audio is supplied."
+      ]
+    },
+    {
+      "id": "e31",
+      "start_seconds": 385,
+      "end_seconds": 392,
+      "kind": "movement",
+      "description": "The player turns right around the dead tree and follows an ascending sandy path between rocks. A tall observation tower comes into view ahead-left; a thick black cable follows the approach toward its dark base.",
+      "evidence_frames": [
+        385,
+        386,
+        387,
+        388,
+        389,
+        390,
+        391,
+        392
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The destination marker is visible, but no arrival or interaction is demonstrated."
+      ]
+    },
+    {
+      "id": "e32",
+      "start_seconds": 393,
+      "end_seconds": 395,
+      "kind": "combat",
+      "description": "The player sights an enemy at the tower's dark lower wall and fires a burst with electrical-looking impacts, then lowers the sight while continuing the approach.",
+      "evidence_frames": [
+        393,
+        394,
+        395
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The target's outcome is not clearly shown."
+      ]
+    },
+    {
+      "id": "e33",
+      "start_seconds": 392,
+      "end_seconds": 397,
+      "kind": "environment",
+      "description": "Proximity notices report another player near at 392 and an additional player near by 396. The player continues along the cable toward equipment and the tower base.",
+      "evidence_frames": [
+        392,
+        395,
+        396,
+        397
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "These notices do not establish fireteam membership or classify the enemies in view."
+      ]
+    },
+    {
+      "id": "e34",
+      "start_seconds": 398,
+      "end_seconds": 401,
+      "kind": "combat",
+      "description": "The player fires at enemies beside the tower base and a circular-faced equipment block. Damage numbers appear, at least one target falls, and a +32 increment is visible by 401.",
+      "evidence_frames": [
+        398,
+        399,
+        400,
+        401
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "Exact kill count and authored squad membership are unresolved."
+      ]
+    },
+    {
+      "id": "e35",
+      "start_seconds": 402,
+      "end_seconds": 403,
+      "kind": "environment",
+      "description": "A Revive marker appears off to the player's left while the player reloads and moves past fallen enemies toward the equipment block.",
+      "evidence_frames": [
+        402,
+        403
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The downed actor's identity and cause of death are not established; no revive interaction occurs in these frames."
+      ]
+    },
+    {
+      "id": "e36",
+      "start_seconds": 404,
+      "end_seconds": 407,
+      "kind": "movement",
+      "description": "The player looks along the dark tower base, then follows the cable around its right side toward a pale dead tree and rock-side equipment. The Revive marker persists, and a player-death notice is visible near the end of this movement.",
+      "evidence_frames": [
+        404,
+        405,
+        406,
+        407
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The death notice cannot securely be linked to the earlier Revive marker."
+      ]
+    },
+    {
+      "id": "e37",
+      "start_seconds": 408,
+      "end_seconds": 409,
+      "kind": "combat",
+      "description": "Turning toward the rock wall and pale tree reveals two close shield-bearing enemies, one labeled Phalanx. The player aims and fires at the nearer one, reducing its health.",
+      "evidence_frames": [
+        408,
+        409
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Their earlier presence or activation is unseen. Neither final target outcome is supplied."
+      ]
+    }
+  ],
+  "recent_movement": [
+    {
+      "start_seconds": 385,
+      "end_seconds": 392,
+      "description": "Turn right around the dead tree and climb the sandy path between rocks toward the observation tower. Follow the thick cable toward its lower platform. S025 is a candidate authored destination for this tower-directed travel, rather than a measured point reached here.",
+      "region": "Rubicon Wastes",
+      "map_bubble": 14,
+      "feature_ids": [
+        "S025"
+      ],
+      "controller_ids": [
+        "33ccb0f0:32:3"
+      ],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        385,
+        386,
+        387,
+        388,
+        389,
+        390,
+        391,
+        392
+      ],
+      "uncertainty": [
+        "The destination association is provisional. The objective controller retains map -1 with broader placement scopes, while S025 is explicitly on map 14. No arrival threshold is demonstrated."
+      ]
+    },
+    {
+      "start_seconds": 393,
+      "end_seconds": 403,
+      "description": "Approach the tower's dark lower wall while engaging enemies along its base. Follow the cable past fallen actors toward a circular-faced equipment block on the right.",
+      "region": "Rubicon Wastes",
+      "map_bubble": 14,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        393,
+        394,
+        395,
+        396,
+        397,
+        398,
+        399,
+        400,
+        401,
+        402,
+        403
+      ],
+      "uncertainty": [
+        "The tower is visible, but the camera cannot be registered to S176 or another exact volume."
+      ]
+    },
+    {
+      "start_seconds": 404,
+      "end_seconds": 409,
+      "description": "Look along the tower base, turn around its right side, and follow the cable toward the pale dead tree and rock wall. Finish aiming at two close Phalanxes beside that wall.",
+      "region": "Rubicon Wastes",
+      "map_bubble": 14,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        404,
+        405,
+        406,
+        407,
+        408,
+        409
+      ],
+      "uncertainty": [
+        "No tower ascent, terminal approach, or exact authored trigger crossing is established."
+      ]
+    }
+  ],
+  "unresolved": [
+    "The Grimoire notice at 290 does not establish which preceding kill met its threshold.",
+    "Several apparent defeats are visible, including the platform target after the prior chunk's endpoint, but no complete Rubicon squad accounting or encounter-clear condition is demonstrated.",
+    "Map-20 S301, S302, S303, and S041 overlap in the rendered atlas. Their geometry does not establish identical roles, active phases, or accepted crossings.",
+    "S302 is tv_countdown, resource 21709520:58:56/source_tag 80d1a7e6, linked to player_trigger 21709520:29:46, placed_tag 80d1a7d9/config_tag 80d1a7eb, map 20/state 06c81f49/index 0/phase 811c9dc5. No visible countdown establishes its activation here.",
+    "S041 is tv_seq_d_o1_s04, resource 3d68033c:58:44/source_tag 80d0bbad/map 20. Its sequence controller 3d68033c:5:7 retains map -1, placed_tag 80d0bb34/config_tag 80d0bb8d, phase 811c9dc5. No readable subtitle demonstrates that sequence playing in this interval.",
+    "S042 is tv_seq_d_o1_s05, resource 3d68033c:58:45/source_tag 80d0bbad/map -1. Its sequence controller 3d68033c:5:8, placed_tag 80d0bb35/config_tag 80d0bb8e, also retains map -1. It cannot be assigned to the visible connector solely from its name, coordinates, or ordering.",
+    "The connector's exact bubble transition, any preexisting door condition, and the relation between combat clearance and passage access remain unresolved.",
+    "The Assault the Tower panel is first sampled at 385, but its activation may precede that display. Region banner, objective presentation, subtitle playback, and sensor acceptance need not share one trigger time.",
+    "S017, the phase_4_mesa button activity point, is key 33ccb0f0:44:61/source_tag 80d0bb84/map 14 at authored XYZ [406.5346374511719, -144.99526977539062, 51.343563079833984]. Its proximity to S025 does not establish phase-4 activation or an interaction. No button interaction or tower ascent is shown.",
+    "S044 is tv_seq_d_o1_s07, resource 3d68033c:58:47/source_tag 80d0bbad/map 14. No matching visible subtitle or registered crossing establishes its playback.",
+    "Sequence controllers and objectives can have map -1 while carrying broad placement scopes. Their unresolved map field has not been replaced with a guessed room or bubble.",
+    "Native execution may be armed before visible effects, and accepted sensor timing may precede or follow apparent visual entry.",
+    "Tower defenders cannot be assigned to specific authored squads from first visibility, actor class, or native controller names.",
+    "Other-player proximity and death notices do not determine fireteam membership, the cause of a downed state, or the classification of all visible actors.",
+    "Earlier continuity uncertainties concerning prior actor assignments, trigger acceptance, and obscured outcomes remain unresolved unless directly addressed by the current overlapping imagery."
+  ]
+}

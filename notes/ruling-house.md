@@ -18,13 +18,20 @@ Servitor (`61b048de:F1:8`). Fresh admitted scenes, current authority generations
 and consumed squad quotas are required. Kings’ Watch has three distinct final
 captain groups (`66c01eb9:F1:13/15/17`). Their combined terminal is reconstructed;
 personal kills and optional guard feedback do not substitute for those groups.
-Member tiers are alternatives, not quantities to add together.
+Member tiers are alternatives, not quantities to add together. The combined
+offline pass serves26 finite groups: the previous19 plus three exterior Fallen
+and four Refinery crossfire cohorts. New counts and entry producers are explicit
+best-effort policy, supported by two normal/normal-compatible recordings and
+source AI regions; remaining eligible alternatives are not globally removed.
 
-Only two mission player triggers are local: Grottos
+The two existing mission objective triggers are Grottos
 `0f0a7e94:F29:40` uses F58:75, and Kings’ Watch F29:47 uses F58:66. Their source
 volumes differ from HUD waypoint positions. Refinery and Rocketyard have no
-corresponding mission trigger. Their traversal uses normal fresh scene admission;
-no synthetic trigger is sent. Cold lifetime records always use the declared
+corresponding mission objective trigger. Their traversal uses normal fresh scene
+admission. Nine additional existing local F29 controllers stage road/entrance,
+Refinery presentation and successive Kings rooms. Source firing areas, rather
+than group names alone, determine the room assignment. No synthetic trigger is
+sent. Cold lifetime records always use the declared
 scene's map, and population restoration waits for the matching admitted scene.
 
 The installed named quest is native39123/public `a0891c14`, objective
@@ -37,5 +44,26 @@ See the [binding](../captures/ps3/analysis/20261013-ruling-house-quest-declarati
 The source fixtures retain complete scene rosters and all65 declared member
 groups in the three selected population registries. The typed AI initializer,
 component and interface joins are retained separately from gameplay demand.
+Live private allocations survive ordinary observer/core replacement; committed
+retry renews unsatisfied cohorts while keeping durable clears. Pending wipe
+proposals/cancellation preserve music age. These are the current reconstructed
+recovery semantics, not a recovered retail reset contract.
+
+F5 music0/1 use source-allowed mask3 in Grottos/Refinery; music2 uses approach1
+then an explicitly inferred arena4. Choices2/4 share one native predicate, so
+mask6 would prefer4 rather than mix both. Each source secondary owns its ending
+Switch and Stop35/45/45s; old owners are released before a new primary. Native
+State/eligibility, transition timing and audible playback remain conditional.
+Four missing spoken producers now use the shared presentation map. The private
+F28:48 exit monitor requires actual published authority and a fresh echoed
+challenge. Its larger polygon overlaps cue13's smaller volume; elapsed seek
+can still skip initial speech. Cue15 lacks a sufficiently late source callback;
+early arming is not justified by a broad Rocketyard monitor. F40 performances
+bind separate fixed actors and do not authorize duplicate starts alongside the
+current positive-F1 bosses. No F6/F11 controller exists in the selected catalogue.
+
 Authored placements, trigger bounds and AI regions are navigation bearings;
 they do not prove player floor, active collision layers or native callbacks.
+See the [combined offline evidence](../progress_logs/2026-10-22-story-av-pass/ruling-house/README.md)
+for source census, separate recording/runtime clocks, actual writer controls,
+qualified sound feedback and remaining gaps. This revision has no RPCS3 claim.

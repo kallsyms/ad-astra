@@ -131,6 +131,11 @@ func cerberusInitial(scene packageSceneDefinition) ([]namedSensorInitialState, [
 	if err != nil {
 		return nil, nil, err
 	}
+	music, err := stoppedSequenceInitialCommands(scene, 0x83f52850, "cue1")
+	if err != nil {
+		return nil, nil, err
+	}
+	commands = append(commands, music...)
 	// Both doors use authored device channels. A later target update preserves
 	// the actor allocation, unlike disabling the door object to remove geometry.
 	if scene.MapBubble == 9 {
@@ -166,6 +171,19 @@ func cerberusGarage(enabled bool) []storySensorCommand {
 func cerberusEffects(command game.Command, snapshot map[string]any) ([]storySensorCommand, error) {
 	if commands, handled, err := ordinaryStrikePresentationCommands("cerberus-vae-iii", command.Type+"/"+command.Objective); handled {
 		return commands, err
+	}
+	if command.Type == "encounter.activate" {
+		switch command.Objective {
+		case "music/valus":
+			// Retain the bounded allowed set. Both rows share one authored
+			// predicate, so native highest-eligible priority selects bit 8 when
+			// that predicate holds; allowing both does not mix the playlists.
+			return []storySensorCommand{primarySequenceCommand(0x83f52850, "cue1", 0, 4|8)}, nil
+		case "music/stop":
+			// Secondary ca97bf8f switches to the authored release branch,
+			// then owns its delayed stop/state reset. Preserve those tails.
+			return []storySensorCommand{stopSequenceCommand(0x83f52850, "cue1")}, nil
+		}
 	}
 	if command.Type == "objective.activate" {
 		return cerberusObjective(command.Objective)

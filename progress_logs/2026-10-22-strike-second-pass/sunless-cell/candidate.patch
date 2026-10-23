@@ -1,0 +1,838 @@
+--- a/v2/internal/game/scripts/sunless_cell.js
++++ b/v2/internal/game/scripts/sunless_cell.js
+@@ -25,8 +25,33 @@
+         ctx.emit("objective.activate", {id:id});
+     }
+     function encounter(id) { ctx.emit("encounter.activate", {id:id}); }
++    function recoverUnavailableDarkblade() {
++        if (swordQuest || ctx.state.completed || ctx.state.scene !== "crypts" || ctx.state.phase !== "darkblade") return;
++        var actor = ctx.state.actors && ctx.state.actors.darkblade;
++        var proof = ctx.state.darkbladeRetiredProof;
++        // A missing independent terminal must not strand this required life.
++        // Only a getter qualified against successfully published authority can
++        // request a refight; retirement alone never grants the boss kill.
++        if (actor && Number.isInteger(actor.generation) && actor.generation > 0 && actor.generation < 2147483647 &&
++            actor.generation === actor.authorityGeneration && actor.retired === true && actor.bodyVitality === 0 &&
++            proof && proof.generation === actor.generation && proof.sequence === actor.sequence &&
++            proof.epoch === ctx.state.sceneEpoch && proof.observationEpoch === ctx.state.observationEpoch) {
++            var request = ctx.state.darkbladeRecovery;
++            if (request && request.epoch === ctx.state.sceneEpoch && request.issued) return;
++            ctx.state.darkbladeRecovery = {generation:actor.generation, scene:ctx.state.scene, epoch:ctx.state.sceneEpoch, issued:true};
++            encounter("recover_darkblade");
++        }
++    }
++    function stopMusic() {
++        if (swordQuest) return;
++        ctx.state.musicMode = "stop";
++        encounter("music/stop");
++    }
+     function updateMusic(restore) {
+         if (swordQuest) return;
++        // A classified proposal may still be cancelled by resurrection. Keep
++        // the descriptor selected until the checkpoint retry is committed.
++        if (common.pendingCohortCheckpoint(ctx.state)) return;
+         var mode = "stop";
+         // The mission's F11 descriptor owns these playlist transitions. The
+         // gameplay anchors are reconstructed from source and both recordings.
+@@ -81,6 +106,8 @@
+         encounter("asylum_guards");
+     }
+     function startCell() {
++        delete ctx.state.darkbladeRecovery;
++        delete ctx.state.darkbladeRetiredProof;
+         ctx.state.bossAdds = 0;
+         ctx.state.enraged = false;
+         ctx.state.descended = false;
+@@ -339,8 +366,27 @@
+         common.observeKill(ctx.state, event);
+         finish();
+     });
++    ctx.on("strike.darkblade.recovery.acknowledged", function(event) {
++        if (swordQuest || !common.accept(ctx.state, event)) return;
++        var request = ctx.state.darkbladeRecovery;
++        var actor = ctx.state.actors.darkblade;
++        if (request && request.epoch === ctx.state.sceneEpoch && actor &&
++            Number.isInteger(event.generation) && event.generation > 0 && event.generation !== request.generation &&
++            actor.generation === event.generation && actor.authorityGeneration === event.generation &&
++            actor.sequence === event.sequence) delete ctx.state.darkbladeRecovery;
++    });
++    ctx.on("strike.darkblade.retirement-qualified", function(event) {
++        if (swordQuest || !common.accept(ctx.state, event) || ctx.state.phase !== "darkblade") return;
++        var actor = ctx.state.actors.darkblade;
++        if (actor && actor.generation === event.generation && actor.authorityGeneration === event.generation &&
++            actor.sequence === event.sequence && actor.retired === true && actor.bodyVitality === 0)
++            ctx.state.darkbladeRetiredProof = {generation:event.generation, sequence:event.sequence,
++                epoch:ctx.state.sceneEpoch, observationEpoch:ctx.state.observationEpoch};
++    });
+     ctx.on("strike.observation.restarted", function() {
+         if (ctx.state.ready) {
++            recoverUnavailableDarkblade();
++            delete ctx.state.darkbladeRetiredProof;
+             common.restartObservations(ctx.state);
+             updateMusic(true);
+         }
+@@ -351,6 +397,9 @@
+         if (!ctx.state.ready || ctx.state.completed || !ctx.state.interrupted ||
+             event.scene !== MissionCommon.checkpointScene(ctx.state) || event.epoch !== ctx.state.sceneEpoch + 1) return;
+         if (!MissionCommon.beginCheckpointRetry(ctx.state, event)) return;
++        // Release the old attempt before reconstruction. In particular, an
++        // already-consumed finite arrival bed cannot become a fresh intro.
++        stopMusic();
+         common.retry(ctx.state);
+         ctx.state.sceneEpoch = event.epoch;
+         if (ctx.state.scene === "founts") {
+@@ -370,7 +419,8 @@
+         if (MissionCommon.isCheckpointWipe(event) &&
+             (MissionCommon.checkpointScene(ctx.state, event) === "founts" || MissionCommon.checkpointScene(ctx.state, event) === "asylum" ||
+              MissionCommon.checkpointScene(ctx.state, event) === "crypts")) {
+-            if (MissionCommon.interruptCheckpoint(ctx.state, event)) updateMusic();
++            if (MissionCommon.interruptCheckpoint(ctx.state, event) &&
++                (event.checkpointWipe !== true || !ctx.state.checkpointTarget)) stopMusic();
+         }
+         if (MissionCommon.accountCombat(ctx.state, event, MissionCommon.strikeCombat))
+             MissionCommon.emitCombat(ctx, event, MissionCommon.strikeCombat);
+--- a/v2/internal/game/sunless_cell_definition.go
++++ b/v2/internal/game/sunless_cell_definition.go
+@@ -37,7 +37,7 @@
+ 			CommandCapability{Type: "strike.quest.credit", Names: []string{"sunless.arc", "sunless.void", "sunless.solar"}})
+ 	} else {
+ 		definition.Commands = append(definition.Commands,
+-			CommandCapability{Type: "encounter.activate", Names: []string{"music/arrival", "music/combat", "music/defense-final", "music/boss", "music/victory", "music/stop"}})
++			CommandCapability{Type: "encounter.activate", Names: []string{"music/arrival", "music/combat", "music/defense-final", "music/boss", "music/victory", "music/stop", "recover_darkblade"}})
+ 	}
+ 	return AuthoredStrikeDefinition(definition)
+ }
+--- a/v2/internal/bap/sunless_cell.go
++++ b/v2/internal/bap/sunless_cell.go
+@@ -38,11 +38,15 @@
+ 
+ func sunlessCellActivityDefinition(node int16, level uint8, swordQuest bool) activityDefinition {
+ 	spec := sunlessCellVariantSpec(swordQuest)
++	mission := spec.adapter()
++	if !swordQuest {
++		mission = sunlessCellRecoveryAdapter(mission)
++	}
+ 	return activityDefinition{
+ 		Kind: "sunless-cell", Catalog: "sunless-cell", WorldCatalog: "dreadnaught_world", Destination: "dreadnaught",
+ 		RespawnRestriction: sunlessCellRespawnRestrictionPolicy(),
+ 		MissionLevel:       level, StoryProtocol: true, PrimaryHostsPrivateGlobals: true, PrimaryHostsPrivateAreas: true,
+-		Completes: true, Mission: spec.adapter(),
++		Completes: true, Mission: mission,
+ 		Global: ActivityGlobalDefinition{ActivityIdentifier: "strike_pandora", BubbleCount: 20, DisabledBubbles: []int{7},
+ 			InitialInsertion: 19 * 8, InitialSpawnHash: EmptyDefinitionHash,
+ 			PrimaryChecksum: 0xb8780178, WorldChecksum: 0x3608a83b, InitialVariables: missionObjectiveVariables()},
+--- a/v2/internal/bap/sunless_cell_population.go
++++ b/v2/internal/bap/sunless_cell_population.go
+@@ -122,6 +122,11 @@
+ 			}
+ 			commands = append(commands, guards...)
+ 		}
++	case "recover_darkblade":
++		// Renew only the unavailable fixed allocation. Its zero-demand parent,
++		// living support and phase holder keep their published authority.
++		commands = append(commands, storySensorCommand{Role: 1, Registry: sunlessCrypts,
++			Name: "sq_boss__boss", Family: 2, State: ActorSensorState{Enabled: true}, Restart: true})
+ 	case "darkblade":
+ 		scene, err := destinationPackageScene("sunless-cell", 24)
+ 		if err != nil {
+--- a/v2/internal/bap/sunless_cell_checkpoint_test.go
++++ b/v2/internal/bap/sunless_cell_checkpoint_test.go
+@@ -242,7 +242,7 @@
+ 				state["runes"].(map[string]any)["rune_left"] != true || state["runes"].(map[string]any)["rune_right"] != true {
+ 				t.Fatal("completed checkpoint replayed earned defense", state)
+ 			}
+-			if !slices.Equal(restored, []string{"crypts", "runes_complete", "asylum_open", "after_door", "asylum_guards"}) {
++			if !slices.Equal(restored, []string{"music/stop", "crypts", "runes_complete", "asylum_open", "after_door", "asylum_guards"}) {
+ 				t.Fatal("completed retry omitted travel restoration or restarted defense", restored)
+ 			}
+ 			assertSunlessEarnedTravelProjection(t, state, "crypts", 4, 17)
+--- /dev/null
++++ b/v2/internal/bap/sunless_cell_second_pass_test.go
+@@ -0,0 +1,225 @@
++package bap
++
++import (
++	"errors"
++	"fmt"
++	"io"
++	"reflect"
++	"slices"
++	"testing"
++	"testing/synctest"
++
++	"github.com/kallsyms/ad-astra/v2/internal/game"
++)
++
++// Checkpoint input is an explicit admitted decoder-boundary premise. The
++// registered script, persisted VM, projection and selected writer are real.
++func sunlessSecondPassTrial(t *testing.T, stage string) (*sunlessMusicTrial, uint32) {
++	t.Helper()
++	if stage == "arrival" {
++		earned := newEarnedCheckpointTrial(t, sunlessCellDefinition(), sunlessCellSpec())
++		trial := newSunlessMusicTrialAt(t, earned.runtime.Snapshot().State, 152)
++		trial.scene("mausoleum", 152)
++		trial.scene("founts", 0)
++		return trial, 1
++	}
++	if stage == "approach" || stage == "boss" {
++		trial := newSunlessMusicTrial(t, true)
++		if stage == "boss" {
++			trial.send("strike.trigger", map[string]any{"name": "descended"})
++			return trial, 128
++		}
++		return trial, 4
++	}
++	trial := newSunlessMusicTrial(t, false)
++	trial.rune("rune_left")
++	trial.rune("rune_right")
++	if stage == "final-defense" {
++		trial.clear("sq_terrace_left", "sq_terrace_right")
++		trial.clear("sq_suppress_left", "sq_suppress_right")
++		trial.clear("sq_stormers_weak", "sq_stormers_strong")
++		return trial, 16
++	}
++	return trial, 4
++}
++
++func sunlessSecondPassProposal(trial *sunlessMusicTrial) {
++	trial.t.Helper()
++	state := trial.trial.activity.game.Snapshot().State
++	trial.send("combat.report", map[string]any{"kind": "death", "checkpointWipe": true,
++		"checkpointTarget": map[string]any{"scene": state["scene"], "phase": state["phase"],
++			"index": trial.trial.sessions[1].restorationWire().current.Index, "epoch": state["sceneEpoch"]}})
++}
++
++func sunlessSecondPassRetained(trial *sunlessMusicTrial, mark int, mask uint32) {
++	trial.t.Helper()
++	trial.state(mask)
++	for _, observation := range trial.trial.MusicObservations()[mark:] {
++		if observation.Key == sunlessMusicKey && !slices.Equal(observation.State.Arguments, []uint32{mask}) {
++			trial.t.Fatal("intermediate F11 vector would release or change the retained handle", mask, observation)
++		}
++	}
++}
++
++func TestSunlessCellSecondPassProposalCancellationRetainsF11Selection(t *testing.T) {
++	for _, stage := range []string{"arrival", "defense", "final-defense", "approach", "boss"} {
++		t.Run(stage, func(t *testing.T) {
++			synctest.Test(t, func(t *testing.T) {
++				trial, mask := sunlessSecondPassTrial(t, stage)
++				trial.state(mask)
++				mark := trial.trial.MusicMark()
++				trial.send("combat.report", map[string]any{"kind": "death", "checkpointWipe": true,
++					"checkpointTarget": map[string]any{"scene": "foreign", "phase": "foreign", "index": -1, "epoch": -1}})
++				for range 2 {
++					sunlessSecondPassProposal(trial)
++					if trial.trial.activity.game.Snapshot().State["checkpointTarget"] == nil {
++						t.Fatal("proposal did not establish a classified pending target")
++					}
++					sunlessSecondPassRetained(trial, mark, mask)
++					activity := trial.trial.activity
++					snapshot := activity.game.Snapshot()
++					definition := game.SunlessCellDefinition()
++					definition.ActivityHash = activity.selection.ActivityHash
++					reopened, err := game.OpenDefinition(t.Context(), snapshot.ID, snapshot.Owner, definition, trial.trial.main.server.Store)
++					if err != nil {
++						t.Fatal(err)
++					}
++					activity.game = reopened
++					if reopened.Snapshot().State["interrupted"] != true {
++						t.Fatal("persistent reopen lost the pending proposal")
++					}
++					sunlessSecondPassRetained(trial, mark, mask)
++					activity.mu.Lock()
++					err = activity.policy.Mission.Resume(trial.trial.ctx, activity, fmt.Sprintf("sunless-pending/%s/%d", stage, trial.serial))
++					if err == nil {
++						err = activity.drain(trial.trial.ctx)
++					}
++					activity.mu.Unlock()
++					if err != nil {
++						t.Fatal("registered Resume during proposal", err)
++					}
++					sunlessSecondPassRetained(trial, mark, mask)
++					trial.send("player.respawned", map[string]any{"checkpointCancelled": true, "epoch": -1})
++					sunlessSecondPassRetained(trial, mark, mask)
++					trial.send("player.respawned", map[string]any{"checkpointCancelled": true})
++					trial.send("player.respawned", map[string]any{"checkpointCancelled": true})
++					sunlessSecondPassRetained(trial, mark, mask)
++				}
++				t.Logf("%s retained complete F11 [%d] through two proposals, VM reopens, Resume and cancellations; F11 has no activation clock", stage, mask)
++			})
++		})
++	}
++}
++
++func TestSunlessCellSecondPassCommittedRetryReleasesF11ThroughFrozenWriter(t *testing.T) {
++	for _, stage := range []string{"arrival", "defense", "boss"} {
++		t.Run(stage, func(t *testing.T) {
++			synctest.Test(t, func(t *testing.T) {
++				trial, mask := sunlessSecondPassTrial(t, stage)
++				trial.state(mask)
++				sunlessSecondPassProposal(trial)
++				sunlessSecondPassRetained(trial, trial.trial.MusicMark(), mask)
++				activity, session := trial.trial.activity, trial.trial.sessions[1]
++				state := activity.game.Snapshot().State
++				trial.serial++
++				if err := activity.game.Dispatch(trial.trial.ctx, game.Event{ID: fmt.Sprintf("sunless-retry/%d", trial.serial), Type: "strike.checkpoint.retry", Data: map[string]any{
++					"scene": state["scene"], "epoch": state["sceneEpoch"].(float64) + 1,
++				}}); err != nil {
++					t.Fatal(err)
++				}
++				published := activity.publishedStrikeCaptureAuthority(session, session.selectedCore, sunlessMusicKey)
++				mark := trial.trial.MusicMark()
++				trial.trial.connections[1].fail.Store(true)
++				activity.mu.Lock()
++				err := activity.drain(trial.trial.ctx)
++				activity.mu.Unlock()
++				trial.trial.connections[1].fail.Store(false)
++				if !errors.Is(err, io.ErrClosedPipe) || trial.trial.MusicMark() != mark ||
++					!reflect.DeepEqual(published, activity.publishedStrikeCaptureAuthority(session, session.selectedCore, sunlessMusicKey)) {
++					t.Fatal("failed selected write advanced music publication", err)
++				}
++				activity.mu.Lock()
++				err = activity.drain(trial.trial.ctx)
++				activity.mu.Unlock()
++				if err != nil {
++					t.Fatal("frozen retry", err)
++				}
++				var vectors [][]uint32
++				for _, observation := range trial.trial.MusicObservations()[mark:] {
++					if observation.Key == sunlessMusicKey {
++						vectors = append(vectors, observation.State.Arguments)
++					}
++				}
++				if len(vectors) == 0 || !slices.Equal(vectors[0], []uint32{0}) {
++					t.Fatal("committed retry did not explicitly release the prior F11 handle before reconstruction", vectors)
++				}
++				after := uint32(0)
++				if stage == "boss" {
++					after = 4
++				}
++				trial.state(after)
++				trial.send("strike.checkpoint.retry", map[string]any{"epoch": state["sceneEpoch"].(float64) + 1})
++				trial.send("strike.observation.restarted", nil)
++				trial.state(after)
++				if stage == "arrival" {
++					trial.scene("mausoleum", 152)
++					trial.scene("founts", 0)
++					trial.state(0)
++				}
++				t.Logf("%s committed retry vectors=%v; failed writer kept frozen authority; finite arrival remains retired", stage, vectors)
++			})
++		})
++	}
++}
++
++func TestSunlessCellSecondPassQueuedSelectionKeepsEarnedDescentDuringProposal(t *testing.T) {
++	synctest.Test(t, func(t *testing.T) {
++		trial, mask := sunlessSecondPassTrial(t, "approach")
++		trial.state(mask)
++		activity := trial.trial.activity
++		dispatch := func(kind string, data map[string]any) {
++			t.Helper()
++			state := activity.game.Snapshot().State
++			data["scene"], data["epoch"], data["observationEpoch"] = state["scene"], state["sceneEpoch"], state["observationEpoch"]
++			trial.serial++
++			data["sequence"] = trial.serial
++			if err := activity.game.Dispatch(trial.trial.ctx, game.Event{ID: fmt.Sprintf("sunless-queued/%d", trial.serial), Type: kind, Data: data}); err != nil {
++				t.Fatal(err)
++			}
++		}
++		dispatch("strike.trigger", map[string]any{"name": "descended"})
++		trial.trial.connections[1].fail.Store(true)
++		activity.mu.Lock()
++		err := activity.drain(trial.trial.ctx)
++		activity.mu.Unlock()
++		trial.trial.connections[1].fail.Store(false)
++		if !errors.Is(err, io.ErrClosedPipe) {
++			t.Fatal("earlier selected output did not fail", err)
++		}
++		pending := activity.game.Snapshot().Pending
++		later := false
++		for _, command := range pending[1:] {
++			later = later || command.Type == "encounter.activate" && command.Objective == "music/boss"
++		}
++		if !later {
++			t.Fatal("fixture lacks a later unprepared earned music selection", pending)
++		}
++		state := activity.game.Snapshot().State
++		dispatch("combat.report", map[string]any{"kind": "death", "checkpointWipe": true,
++			"checkpointTarget": map[string]any{"scene": state["scene"], "phase": state["phase"],
++				"index": trial.trial.sessions[1].restorationWire().current.Index, "epoch": state["sceneEpoch"]}})
++		if activity.game.Snapshot().State["checkpointTarget"] == nil {
++			t.Fatal("pending output prevented classification of the proposal")
++		}
++		mark := trial.trial.MusicMark()
++		activity.mu.Lock()
++		err = activity.drain(trial.trial.ctx)
++		activity.mu.Unlock()
++		if err != nil {
++			t.Fatal("frozen earlier output and later id-specific projection", err)
++		}
++		sunlessSecondPassRetained(trial, mark, 128)
++		trial.send("player.respawned", map[string]any{"checkpointCancelled": true})
++		sunlessSecondPassRetained(trial, mark, 128)
++	})
++}
+--- /dev/null
++++ b/v2/internal/bap/sunless_cell_recovery.go
+@@ -0,0 +1,156 @@
++package bap
++
++import (
++	"context"
++	"fmt"
++
++	"github.com/kallsyms/ad-astra/v2/internal/game"
++)
++
++// The script retains the unavailable F2 lifetime until a new allocation's
++// admitted getter acknowledges it. Delay valid intent through readiness or
++// writer failures, and ignore obsolete requests.
++func sunlessCellRecoveryAdapter(adapter *missionAdapter) *missionAdapter {
++	input := adapter.Input
++	adapter.Input = func(ctx context.Context, activity *activityInstance, session *Session, request SelectedAccountRequest) error {
++		if activity.game == nil {
++			return input(ctx, activity, session, request)
++		}
++		before := activity.game.Snapshot().State
++		inputErr := input(ctx, activity, session, request)
++		// A later unrelated drain error does not undo a committed input. The
++		// acknowledgement independently requires fresh script and published proof.
++		if err := activity.qualifySunlessRecoveryFeedback(ctx, session, request, before); err != nil {
++			return err
++		}
++		return inputErr
++	}
++	project := adapter.Project
++	adapter.Project = func(ctx context.Context, activity *activityInstance, command game.Command, snapshot map[string]any) error {
++		if command.Type != "encounter.activate" || command.Objective != "recover_darkblade" {
++			return project(ctx, activity, command, snapshot)
++		}
++		id := command.Type + "/" + command.Objective + "/" + command.ID
++		if activity.storyApplied[id] {
++			return nil
++		}
++		if activity.storyPending[id] != nil {
++			return activity.projectStoryCommands(ctx, id, nil)
++		}
++		request, _ := snapshot["darkbladeRecovery"].(map[string]any)
++		generation, valid := authoredStrikeCohortUint(request["generation"], true)
++		epoch, validEpoch := authoredStrikeCohortUint(request["epoch"], true)
++		currentEpoch, current := authoredStrikeCohortUint(snapshot["sceneEpoch"], true)
++		if !valid || generation == 0 || generation >= 0x7fffffff || !validEpoch || !current || epoch != currentEpoch ||
++			request["issued"] != true || request["scene"] != "crypts" || snapshot["scene"] != "crypts" ||
++			snapshot["phase"] != "darkblade" || snapshot["completed"] == true {
++			return nil
++		}
++		if len(activity.storyPending) != 0 || snapshot["interrupted"] == true {
++			return fmt.Errorf("%w: Sunless recovery waits for current delivery", errStoryStreamPending)
++		}
++		session := activity.sockets[0]
++		if session == nil || session.closed.Load() {
++			return errStoryStreamPending
++		}
++		session.mu.Lock()
++		core, wire := session.selectedCore, session.restorationWire()
++		if core == nil || !session.selectedCoreOwned || core.Role != SelectedAccountPrimaryStream ||
++			core.Catalog != "sunless-cell" || core.Selection != activity.selection {
++			session.mu.Unlock()
++			return nil
++		}
++		if wire.current == nil || wire.current.Index < 0 {
++			session.mu.Unlock()
++			return errStoryStreamPending
++		}
++		if wire.current.Index != 24 {
++			session.mu.Unlock()
++			return nil
++		}
++		ready := core.Published && !core.PeerWithdrawn && !core.MissionPublishing &&
++			core.Load.Epoch == wire.sensorEpoch && missionAdmittedPlayerReady(core, wire)
++		if !ready {
++			session.mu.Unlock()
++			return fmt.Errorf("%w: Sunless recovery waits for admitted player", errStoryStreamPending)
++		}
++		key := StorySensorKey{sunlessCrypts, 2, 7}
++		demand, owned := activity.publishedStrikeCaptureAuthority(session, core, key).(ActorSensorState)
++		if !owned || !demand.Enabled || demand.Generation == nil || *demand.Generation != generation {
++			session.mu.Unlock()
++			return nil
++		}
++		session.mu.Unlock()
++		commands, err := sunlessCellEffects(command, snapshot)
++		if err != nil {
++			return err
++		}
++		return activity.projectStoryCommands(ctx, id, commands)
++	}
++	return adapter
++}
++
++func (activity *activityInstance) qualifySunlessRecoveryFeedback(ctx context.Context, session *Session, request SelectedAccountRequest, before map[string]any) error {
++	if request.Kind != SAKind06 || session == nil || activity.sockets[0] != session {
++		return nil
++	}
++	state := activity.game.Snapshot().State
++	pending, _ := state["darkbladeRecovery"].(map[string]any)
++	if state["scene"] != "crypts" || state["phase"] != "darkblade" || state["completed"] == true {
++		return nil
++	}
++	actors, _ := state["actors"].(map[string]any)
++	current, _ := actors["darkblade"].(map[string]any)
++	previousActors, _ := before["actors"].(map[string]any)
++	previous, _ := previousActors["darkblade"].(map[string]any)
++	generation, valid := authoredStrikeCohortUint(current["generation"], true)
++	if !valid || generation == 0 || current["generation"] != current["authorityGeneration"] ||
++		previous["sequence"] == current["sequence"] {
++		return nil
++	}
++	update, err := DecodeStorySense(request.Body)
++	if err != nil {
++		return nil
++	}
++	key := StorySensorKey{sunlessCrypts, 2, 7}
++	for _, record := range update.Records {
++		if record.Sensor != key || current["sequence"] != float64(record.Sequence) {
++			continue
++		}
++		session.mu.Lock()
++		core, wire := session.selectedCore, session.restorationWire()
++		ready := core != nil && session.selectedCoreOwned && core.Role == SelectedAccountPrimaryStream &&
++			core.Catalog == "sunless-cell" && core.Selection == activity.selection && core.Published && !core.PeerWithdrawn &&
++			wire.current != nil && wire.current.Index == 24 && core.Load.Epoch == wire.sensorEpoch &&
++			missionAdmittedPlayerReady(core, wire)
++		if ready {
++			published, _ := activity.publishedStrikeCaptureAuthority(session, core, key).(ActorSensorState)
++			sense := core.Senses[key]
++			ready = sense.Sequence == record.Sequence && sense.LoadEpoch == wire.sensorEpoch && published.Enabled &&
++				published.Generation != nil && *published.Generation == generation
++		}
++		session.mu.Unlock()
++		if !ready {
++			return nil
++		}
++		emit := func(kind string) error {
++			return activity.game.Dispatch(ctx, game.Event{
++				ID:   fmt.Sprintf("sunless/%s/%v/%v/%d/%d", kind, state["sceneEpoch"], state["observationEpoch"], generation, record.Sequence),
++				Type: "strike.darkblade." + kind, Data: map[string]any{
++					"scene": state["scene"], "epoch": state["sceneEpoch"], "observationEpoch": state["observationEpoch"],
++					"generation": generation, "sequence": record.Sequence,
++				},
++			})
++		}
++		if pending["issued"] == true && pending["epoch"] == state["sceneEpoch"] && current["generation"] != pending["generation"] {
++			if err := emit("recovery.acknowledged"); err != nil {
++				return err
++			}
++		}
++		if current["retired"] == true && current["bodyVitality"] == float64(0) {
++			return emit("retirement-qualified")
++		}
++		return nil
++	}
++	return nil
++}
+--- /dev/null
++++ b/v2/internal/bap/sunless_cell_recovery_test.go
+@@ -0,0 +1,300 @@
++package bap
++
++import (
++	"encoding/hex"
++	"errors"
++	"fmt"
++	"io"
++	"reflect"
++	"testing"
++	"testing/synctest"
++
++	"github.com/kallsyms/ad-astra/v2/internal/game"
++)
++
++func sunlessRecoveryCase() threeMissionRecoveryCase {
++	return threeMissionRecoveryCase{
++		kind: "sunless-cell", scene: "crypts", id: "darkblade", selection: installedStrikeActivities[288].Selection,
++		current: 24, publicCurrent: 152, registry: sunlessCrypts, actor: "sq_boss__boss", parent: "sq_boss",
++		member: 0x5cfe4c22, combatant: sunlessBossCombatant,
++	}
++}
++
++func TestSunlessCellRecoveryFrozenWriterRejectsStagedAndObsoleteLife(t *testing.T) {
++	synctest.Test(t, func(t *testing.T) {
++		trial := sunlessRecoveryTrial(t)
++		item := sunlessRecoveryCase()
++		sunlessRecoveryOriginalGetters(t, trial, true)
++		session := trial.sessions[1]
++		core := session.selectedCore
++		key := StorySensorKey{sunlessCrypts, 2, 7}
++		before := core.MissionAuthority[key].(ActorSensorState)
++		if err := trial.activity.policy.Mission.Resume(trial.ctx, trial.activity, "sunless-frozen-recovery"); err != nil {
++			t.Fatal(err)
++		}
++		trial.connections[1].fail.Store(true)
++		for range 2 {
++			err := trial.activity.drain(trial.ctx)
++			if !errors.Is(err, io.ErrClosedPipe) ||
++				!reflect.DeepEqual(before, trial.activity.publishedStrikeCaptureAuthority(session, core, key)) ||
++				len(trial.activity.game.Snapshot().Pending) == 0 {
++				t.Fatal("failed whole write advanced authority or consumed recovery", err)
++			}
++		}
++		input := func(generation uint32, body uint64) error {
++			t.Helper()
++			trial.serial++
++			raw := aKellRisingActorSense(t, key, generation, trial.serial+5000, body, false)
++			writeMSBUintBits(raw, 0, 10, uint64(session.restorationWire().sensorEpoch)<<1)
++			request := NewSelectedAccountRequest(session.serviceToken, SAKind06, raw, 0)
++			if _, err := session.destinationCoreSensorFeedback(request); err != nil {
++				t.Fatal(err)
++			}
++			trial.activity.mu.Lock()
++			defer trial.activity.mu.Unlock()
++			return trial.activity.input(trial.ctx, session, request)
++		}
++		if err := input(*before.Generation+1, 10); !errors.Is(err, io.ErrClosedPipe) {
++			t.Fatal("staged getter did not retain frozen failed output", err)
++		}
++		pending, _ := trial.activity.game.Snapshot().State["darkbladeRecovery"].(map[string]any)
++		if pending["generation"] != float64(*before.Generation) {
++			t.Fatal("unpublished staged life acknowledged recovery", pending)
++		}
++		trial.connections[1].fail.Store(false)
++		if err := trial.activity.drain(trial.ctx); err != nil {
++			t.Fatal(err)
++		}
++		after := core.MissionAuthority[key].(ActorSensorState)
++		if *after.Generation != *before.Generation+1 {
++			t.Fatal("successful frozen retry renewed more than once", before, after)
++		}
++		if err := trial.activity.policy.Mission.Project(trial.ctx, trial.activity,
++			game.Command{ID: "sunless-obsolete", Type: "encounter.activate", Objective: "recover_darkblade"},
++			trial.activity.game.Snapshot().State); err != nil {
++			t.Fatal(err)
++		}
++		if !reflect.DeepEqual(after, core.MissionAuthority[key]) {
++			t.Fatal("obsolete intent renewed a newer published generation")
++		}
++		// A stale old-life getter cannot acknowledge the newly allocated life.
++		if err := input(*before.Generation, 10); err != nil {
++			t.Fatal(err)
++		}
++		if trial.activity.game.Snapshot().State["darkbladeRecovery"] == nil {
++			t.Fatal("old lifetime consumed current recovery")
++		}
++		trial.sense(t, item, *after.Generation, 10, false)
++		if trial.activity.game.Snapshot().State["darkbladeRecovery"] != nil {
++			t.Fatal("fresh successfully published life did not acknowledge recovery")
++		}
++	})
++}
++
++func sunlessRecoveryTrial(t *testing.T) *threeMissionActorRecoveryTrial {
++	t.Helper()
++	earned := newEarnedCheckpointTrial(t, sunlessCellDefinition(), sunlessCellSpec())
++	sunlessAudioEnterCrypts(earned)
++	trial := newThreeMissionActorRecoveryTrial(t, sunlessRecoveryCase(), earned.runtime.Snapshot().State)
++	trial.send(t, "strike.trigger", map[string]any{"name": "descended"})
++	actor := trial.activity.publishedStrikeCaptureAuthority(trial.sessions[1], trial.sessions[1].selectedCore,
++		StorySensorKey{sunlessCrypts, 2, 7}).(ActorSensorState)
++	if !actor.Enabled || actor.Generation == nil || *actor.Generation != 1 {
++		t.Fatal("earned fresh allocation differs from the captured native generation1", actor)
++	}
++	return trial
++}
++
++func TestSunlessCellRecoveryWaitsForActualTwiceC03StartedAndEarnsRewards(t *testing.T) {
++	synctest.Test(t, func(t *testing.T) {
++		trial := sunlessRecoveryTrial(t)
++		item := sunlessRecoveryCase()
++		key := StorySensorKey{sunlessCrypts, 2, 7}
++		sunlessRecoveryOriginalGetters(t, trial, true)
++		for occurrence := 0; occurrence < 2; occurrence++ {
++			old := trial.sessions[1]
++			before := old.selectedCore.MissionAuthority[key].(ActorSensorState)
++			if occurrence > 0 {
++				// Only the first life replays unchanged original packets. This
++				// later life uses declared schema-valid current-generation input.
++				trial.sense(t, item, *before.Generation, 10, false)
++				trial.sense(t, item, *before.Generation, 0, true)
++			}
++			old.closed.Store(true)
++			replacement, join := admitTriggerReporter(t, trial.main, fmt.Sprintf("%s/replacement-%d", t.Name(), occurrence), 24603+uint64(occurrence))
++			defer replacement.selectedCore.Publication.stop()
++			if replacement.selectedCore == old.selectedCore || !replacement.selectedCore.ResumedMission {
++				t.Fatal("actual C03 did not replace the earned primary")
++			}
++			trial.sessions[1] = replacement
++			advance := func(request SelectedAccountRequest) {
++				t.Helper()
++				runTriggerAdmissionRequest(t, replacement, request)
++				if err := replacement.flushSelectedAccountPublication(t.Context(), replacement.selectedCore); err != nil {
++					t.Fatal(err)
++				}
++			}
++			advance(NewSelectedAccountRequest(replacement.serviceToken, SASendClientHeartbeat, []byte{0}, 0))
++			goal := replacement.selectedCore.Load.Goal
++			if goal.Index != 24 {
++				t.Fatal("replacement lost earned Hanging Crypts", goal)
++			}
++			var current SchemaBitWriter
++			current.WriteBit(true)
++			writeWorldDelta(&current, worldAuthority{Current: &worldReference{bubbleReference: bubbleReference{Ordinal: 24, Index: 24, Hash: EmptyDefinitionHash, Kind: 1}}})
++			advance(NewSelectedAccountRequest(join.ServiceToken, SAClientAuthoritativeDataUpdate, current.Bytes(), 0))
++			advance(startupLoadRequest(join, 3, goal))
++			advance(startupLoadRequest(join, 0, goal))
++			sequence := uint32(25000 + occurrence*100)
++			advance(startupPlayerSensorRequest(t, join, replacement.selectedCore.primaryPlayerSensorKey(), 3, sequence, true, false))
++			ready := replacement.selectedCore.MissionAuthority[key].(ActorSensorState)
++			if *ready.Generation != *before.Generation {
++				t.Fatal("Ready-only primary renewed the unavailable life")
++			}
++			advance(startupPlayerSensorRequest(t, join, replacement.selectedCore.primaryPlayerSensorKey(), 3, sequence+1, true, true))
++			after := replacement.selectedCore.MissionAuthority[key].(ActorSensorState)
++			if *after.Generation != *before.Generation+1 || trial.activity.game.Snapshot().State["completed"] == true {
++				t.Fatal("Started primary failed one exact unearned renewal", before, after, trial.activity.game.Snapshot().State)
++			}
++		}
++		current := trial.sessions[1].selectedCore.MissionAuthority[key].(ActorSensorState)
++		trial.sense(t, item, *current.Generation, 10, false)
++		if trial.activity.game.Snapshot().State["darkbladeRecovery"] != nil {
++			t.Fatal("newly published admitted getter did not acknowledge the durable request")
++		}
++		frame := loadDarkbladeTerminalFixture(t).Frames[5]
++		body, err := hex.DecodeString(frame.RequestBodyHex)
++		if err != nil {
++			t.Fatal(err)
++		}
++		terminal := NewSelectedAccountRequest(trial.sessions[1].serviceToken, frame.RequestKind, body, 0)
++		trial.input(t, terminal)
++		trial.sense(t, item, *current.Generation, 0, true)
++		state := trial.activity.game.Snapshot().State
++		if state["completed"] != true || state["phase"] != "mission_complete" {
++			t.Fatal("recovered life did not earn completion from the unchanged original terminal", state)
++		}
++		_, character, err := trial.main.accountProjectionState(t.Context())
++		if err != nil {
++			t.Fatal(err)
++		}
++		receipt, found, err := trial.main.server.Store.ActivityAwardReceipt(t.Context(), trial.activity.id, "mission-complete", character.ID)
++		if err != nil || !found || len(receipt.Items) != 2 || !trial.activity.resultsScheduled {
++			t.Fatal("recovered native terminal did not earn ordinary rewards and Results", receipt, found, err)
++		}
++		trial.input(t, terminal)
++		trial.sense(t, item, *current.Generation, 0, true)
++		if err := trial.activity.policy.Mission.Resume(trial.ctx, trial.activity, "sunless-completed-resume"); err != nil {
++			t.Fatal(err)
++		}
++		if err := trial.activity.drain(trial.ctx); err != nil {
++			t.Fatal(err)
++		}
++		latest, found, err := trial.main.server.Store.ActivityAwardReceipt(t.Context(), trial.activity.id, "mission-complete", character.ID)
++		if err != nil || !found || !reflect.DeepEqual(receipt, latest) ||
++			*trial.sessions[1].selectedCore.MissionAuthority[key].(ActorSensorState).Generation != *current.Generation {
++			t.Fatal("duplicate terminal or completed Resume renewed the actor or award", latest, err)
++		}
++	})
++}
++
++func sunlessRecoveryOriginalGetters(t *testing.T, trial *threeMissionActorRecoveryTrial, retired bool) {
++	t.Helper()
++	frames := loadDarkbladeTerminalFixture(t).Frames
++	for index, frame := range frames {
++		if frame.RequestKind != SAKind06 || !retired && index == len(frames)-1 {
++			continue // Withhold only the independent C12 and, for the living twin, the final zero.
++		}
++		body, err := hex.DecodeString(frame.RequestBodyHex)
++		if err != nil {
++			t.Fatal(err)
++		}
++		trial.input(t, NewSelectedAccountRequest(trial.sessions[1].serviceToken, frame.RequestKind, body, 0))
++	}
++	state := trial.activity.game.Snapshot().State
++	actor, _ := state["actors"].(map[string]any)["darkblade"].(map[string]any)
++	if actor["generation"] != float64(1) || actor["authorityGeneration"] != float64(1) ||
++		actor["retired"] != retired || state["completed"] == true || state["phase"] != "darkblade" {
++		t.Fatal("unchanged original getters did not establish the independent current lifetime", state)
++	}
++}
++
++func TestSunlessCellRecoveryRequiresPublishedNativeRetirementProof(t *testing.T) {
++	synctest.Test(t, func(t *testing.T) {
++		trial := sunlessRecoveryTrial(t)
++		key := StorySensorKey{sunlessCrypts, 2, 7}
++		before := trial.sessions[1].selectedCore.MissionAuthority[key].(ActorSensorState)
++		// A generic decoder-boundary getter has no independent committed-sense
++		// qualification. It must not authorize the extra recovery operation.
++		trial.send(t, "strike.actor", map[string]any{"name": "darkblade", "generation": 1,
++			"authorityGeneration": 1, "bodyVitality": 0, "retired": true})
++		if trial.activity.game.Snapshot().State["completed"] == true {
++			t.Fatal("unpaired generic retirement granted a kill")
++		}
++		if err := trial.activity.policy.Mission.Resume(trial.ctx, trial.activity, "sunless-unqualified-resume"); err != nil {
++			t.Fatal(err)
++		}
++		if err := trial.activity.drain(trial.ctx); err != nil {
++			t.Fatal(err)
++		}
++		if !reflect.DeepEqual(before, trial.sessions[1].selectedCore.MissionAuthority[key]) ||
++			trial.activity.game.Snapshot().State["darkbladeRecovery"] != nil {
++			t.Fatal("generic retired flag authorized recovery without successful published proof")
++		}
++	})
++}
++
++func TestSunlessCellRecoveryOriginalDarkbladeGettersThroughResume(t *testing.T) {
++	for _, retired := range []bool{false, true} {
++		t.Run(fmt.Sprintf("retired=%t", retired), func(t *testing.T) {
++			synctest.Test(t, func(t *testing.T) {
++				trial := sunlessRecoveryTrial(t)
++				sunlessRecoveryOriginalGetters(t, trial, retired)
++				key := StorySensorKey{sunlessCrypts, 2, 7}
++				core := trial.sessions[1].selectedCore
++				before := core.MissionAuthority[key].(ActorSensorState)
++				parent := core.MissionAuthority[StorySensorKey{sunlessCrypts, 1, 6}]
++				music := core.MissionAuthority[sunlessMusicKey]
++				if err := trial.activity.policy.Mission.Resume(trial.ctx, trial.activity, "sunless-native-unpaired-resume"); err != nil {
++					t.Fatal(err)
++				}
++				if err := trial.activity.drain(trial.ctx); err != nil {
++					t.Fatal(err)
++				}
++				after := core.MissionAuthority[key].(ActorSensorState)
++				if !after.Enabled || retired && *after.Generation != *before.Generation+1 ||
++					!retired && *after.Generation != *before.Generation {
++					t.Fatal("Resume retained unavailable required life or restarted the living twin", before, after)
++				}
++				if trial.activity.game.Snapshot().State["completed"] == true ||
++					!reflect.DeepEqual(parent, core.MissionAuthority[StorySensorKey{sunlessCrypts, 1, 6}]) ||
++					!reflect.DeepEqual(music, core.MissionAuthority[sunlessMusicKey]) {
++					t.Fatal("recovery granted a kill or changed parent/score authority")
++				}
++				if err := trial.activity.policy.Mission.Resume(trial.ctx, trial.activity, "sunless-repeat-without-fresh-getter"); err != nil {
++					t.Fatal(err)
++				}
++				if err := trial.activity.drain(trial.ctx); err != nil {
++					t.Fatal(err)
++				}
++				if !reflect.DeepEqual(after, core.MissionAuthority[key]) {
++					t.Fatal("repeated Resume renewed an unacknowledged allocation")
++				}
++				trial.Refresh(t, 1)
++				seen := false
++				for _, observation := range trial.PopulationObservations() {
++					if observation.Key != key {
++						continue
++					}
++					wire, err := readDevilsLairActorAuthority(observation.Record)
++					if err == nil && wire.Field0 != nil && *wire.Field0 == *after.Generation {
++						seen = true
++					}
++				}
++				if !seen {
++					t.Fatal("successful selected writer omitted the required lifetime")
++				}
++			})
++		})
++	}
++}

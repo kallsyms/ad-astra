@@ -1,0 +1,546 @@
+{
+  "mission": "guardian",
+  "chunk": 4,
+  "media_read": {
+    "video": true,
+    "audio": false
+  },
+  "atlas_files_read": [
+    "atlas/index.json",
+    "atlas/map-3.json",
+    "atlas/map-3.png",
+    "atlas/map--1.json",
+    "atlas/map--1.png"
+  ],
+  "segments": [
+    {
+      "start_seconds": 390,
+      "end_seconds": 400,
+      "observation_event_ids": [
+        "guardian-04-e01",
+        "guardian-04-e02"
+      ],
+      "movement": "Player ascends exterior metal stairs past a discarded green door slab, enters an industrial concrete wall portal, ascends interior concrete stairs, and emerges onto an elevated catwalk overlooking gridded wall windows.",
+      "visible_landmarks": [
+        "exterior metal staircase with discarded door slab",
+        "industrial concrete corridor and interior stairwell",
+        "wall-mounted pipes and electrical utility box",
+        "elevated catwalk with pipe railings overlooking large gridded windows"
+      ],
+      "region_hypothesis": "The Breach, entrance stairwell and approach catwalk inside wall facility, Old Russia, Earth",
+      "map_bubble": 3,
+      "feature_candidates": [
+        {
+          "id": "G090",
+          "relationship": "approach",
+          "reason": "tv_flashlight volume in map -1 encompasses the transition corridor and approach catwalk where darkness requires illumination.",
+          "confidence": "high",
+          "alternatives": [
+            "G104",
+            "G089"
+          ]
+        },
+        {
+          "id": "G019",
+          "relationship": "near",
+          "reason": "tv_nux_first_fallen_wall_climb volume bounds the entry into the wall structure.",
+          "confidence": "medium",
+          "alternatives": [
+            "G011"
+          ]
+        },
+        {
+          "id": "G023",
+          "relationship": "same_region",
+          "reason": "sov_breach volume encompasses the entire initial Breach interior section.",
+          "confidence": "high",
+          "alternatives": []
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        365.2,
+        -798.5,
+        12.0
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Exterior stair threshold transitions from exterior map 14 into map bubble 3 / map -1 boundary without explicit boundary marker."
+      ]
+    },
+    {
+      "start_seconds": 400,
+      "end_seconds": 412,
+      "observation_event_ids": [
+        "guardian-04-e03",
+        "guardian-04-e04",
+        "guardian-04-e05",
+        "guardian-04-e06"
+      ],
+      "movement": "Player advances along the catwalk, ascends a short flight of metal stairs, passes a red flare beacon, and walks through a cross-braced portal onto an elevated platform deck overlooking the dark chamber.",
+      "visible_landmarks": [
+        "dark catwalk grating illuminated by player flashlight",
+        "short flight of metal catwalk steps",
+        "cross-braced portal frame with illuminated red distress flare",
+        "elevated metal platform deck overlooking dark cavernous hall",
+        "HUD location banner confirming 'THE BREACH / OLD RUSSIA, EARTH'"
+      ],
+      "region_hypothesis": "The Breach, elevated platform overlooking main chamber, Old Russia, Earth",
+      "map_bubble": 3,
+      "feature_candidates": [
+        {
+          "id": "G016",
+          "relationship": "cross",
+          "reason": "tv_nux_ghost_light_up_start volume covers the catwalk steps and entry onto the elevated platform where Ghost initiates light-up sequence.",
+          "confidence": "high",
+          "alternatives": [
+            "G017"
+          ]
+        },
+        {
+          "id": "G055",
+          "relationship": "approach",
+          "reason": "cosmo_m0_phase01_breach.obj_investigate_wall._nav_point corresponds to the 'FIND A WEAPON' objective waypoint marker on the platform.",
+          "confidence": "high",
+          "alternatives": [
+            "G064",
+            "G061"
+          ]
+        },
+        {
+          "id": "G023",
+          "relationship": "same_region",
+          "reason": "sov_breach volume encompasses the chamber.",
+          "confidence": "high",
+          "alternatives": []
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        392.13,
+        -773.45,
+        17.34
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Slight overlap between tv_flashlight G090 and tv_nux_ghost_light_up_start G016 across map bubble boundary."
+      ]
+    },
+    {
+      "start_seconds": 412,
+      "end_seconds": 436,
+      "observation_event_ids": [
+        "guardian-04-e07",
+        "guardian-04-e08",
+        "guardian-04-e09",
+        "guardian-04-e10",
+        "guardian-04-e11"
+      ],
+      "movement": "Player remains stationary on the elevated platform deck while Ghost materializes, flies overhead to interface with ceiling systems, and activates the industrial hall floodlights.",
+      "visible_landmarks": [
+        "elevated platform deck with pipe safety railings",
+        "Ghost glowing blue energy sphere hovering overhead",
+        "overhead steel trusswork and massive angled red cylindrical conduits",
+        "industrial floodlights turning on and illuminating the vast Breach interior"
+      ],
+      "region_hypothesis": "The Breach, elevated platform overlooking main chamber, Old Russia, Earth",
+      "map_bubble": 3,
+      "feature_candidates": [
+        {
+          "id": "G017",
+          "relationship": "near",
+          "reason": "tv_nux_ghost_light_up_continue volume encompasses the waiting area on the platform where Ghost interfaces overhead.",
+          "confidence": "high",
+          "alternatives": [
+            "G016"
+          ]
+        },
+        {
+          "id": "G068",
+          "relationship": "near",
+          "reason": "cosmo_m0_phase01_breach.pf_104a_pwr._trigger[0] volume in map -1 matches the power restoration trigger activating chamber floodlights.",
+          "confidence": "high",
+          "alternatives": [
+            "G112"
+          ]
+        },
+        {
+          "id": "G055",
+          "relationship": "near",
+          "reason": "Objective nav point remains situated on the platform deck.",
+          "confidence": "medium",
+          "alternatives": [
+            "G064"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        390.5,
+        -784.7,
+        17.5
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "G068 is indexed in map -1 unresolved scope while sharing spatial coordinates with map bubble 3."
+      ]
+    },
+    {
+      "start_seconds": 436,
+      "end_seconds": 444,
+      "observation_event_ids": [
+        "guardian-04-e12",
+        "guardian-04-e13",
+        "guardian-04-e14"
+      ],
+      "movement": "Player turns right and moves forward from the platform deck through an open doorway into an adjacent low-ceilinged side equipment room toward a storage footlocker.",
+      "visible_landmarks": [
+        "doorway off platform leading into low-ceilinged side room",
+        "gray metallic storage footlocker on grated floor",
+        "scattered skeletal remains on the floor in front of chest",
+        "Ghost hovering above chest with 'GRAB THE RIFLE' objective waypoint"
+      ],
+      "region_hypothesis": "The Breach, side equipment room off elevated platform, Old Russia, Earth",
+      "map_bubble": 3,
+      "feature_candidates": [
+        {
+          "id": "G020",
+          "relationship": "cross",
+          "reason": "tv_nux_ghost_light_up_fly_to_gun volume marks the traversal path where Ghost flies from overhead into the side room toward the weapon chest.",
+          "confidence": "high",
+          "alternatives": [
+            "G088"
+          ]
+        },
+        {
+          "id": "G056",
+          "relationship": "approach",
+          "reason": "cosmo_m0_phase01_breach.obj_get_weapon._nav_point corresponds precisely to the 'GRAB THE RIFLE' objective waypoint marker above the chest.",
+          "confidence": "high",
+          "alternatives": [
+            "G070"
+          ]
+        },
+        {
+          "id": "G111",
+          "relationship": "approach",
+          "reason": "cosmo_m0_phase01_breach.o_weapon object origin corresponds to the physical weapon footlocker.",
+          "confidence": "high",
+          "alternatives": []
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        410.64,
+        -794.38,
+        17.72
+      ],
+      "confidence": "high",
+      "uncertainty": []
+    },
+    {
+      "start_seconds": 444,
+      "end_seconds": 457,
+      "observation_event_ids": [
+        "guardian-04-e15",
+        "guardian-04-e16",
+        "guardian-04-e17",
+        "guardian-04-e18"
+      ],
+      "movement": "Player transmats the Khvostov 7G-02 rifle, moves past equipment panels through an industrial corridor under sparking overhead pipes, and turns right toward a wire-hung hallway.",
+      "visible_landmarks": [
+        "Khvostov 7G-02 auto rifle held in first-person view",
+        "industrial utility equipment cabinets and pipes",
+        "sparks raining down from ceiling conduits",
+        "corridor corner turning right into cable-strewn hallway",
+        "HUD objective prompt 'FIGHT THROUGH THE WALL'"
+      ],
+      "region_hypothesis": "The Breach, interior maintenance corridors, Old Russia, Earth",
+      "map_bubble": 3,
+      "feature_candidates": [
+        {
+          "id": "G111",
+          "relationship": "interact",
+          "reason": "Player interacts with o_weapon to receive the Khvostov rifle before departing.",
+          "confidence": "high",
+          "alternatives": [
+            "G056"
+          ]
+        },
+        {
+          "id": "G088",
+          "relationship": "cross",
+          "reason": "tv_fallen_invaders volume encompasses the corridor immediately following the weapon room.",
+          "confidence": "high",
+          "alternatives": [
+            "G000"
+          ]
+        },
+        {
+          "id": "G079",
+          "relationship": "approach",
+          "reason": "ap_ambush_hallway marks the upcoming hallway ambush encounter.",
+          "confidence": "medium",
+          "alternatives": [
+            "G091"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        410.64,
+        -794.38,
+        17.72
+      ],
+      "confidence": "high",
+      "uncertainty": []
+    },
+    {
+      "start_seconds": 457,
+      "end_seconds": 470,
+      "observation_event_ids": [
+        "guardian-04-e19",
+        "guardian-04-e20",
+        "guardian-04-e21"
+      ],
+      "movement": "Player advances down the cable-draped hallway while shooting and defeating a Dreg and a Vandal, reloads over enemy ammo drops, and turns right past three yellow gas cylinders toward an open catwalk.",
+      "visible_landmarks": [
+        "tangled electrical cables and wires hanging from ceiling",
+        "fallen enemy remains and dropped primary ammo bricks",
+        "three large yellow cylindrical pressurized tanks beside corridor wall",
+        "doorway opening leading out toward an elevated catwalk"
+      ],
+      "region_hypothesis": "The Breach, cable-hung corridor and gas cylinder annex, Old Russia, Earth",
+      "map_bubble": 3,
+      "feature_candidates": [
+        {
+          "id": "G079",
+          "relationship": "cross",
+          "reason": "ap_ambush_hallway in map -1 matches the location of the hallway Fallen ambush.",
+          "confidence": "high",
+          "alternatives": [
+            "G091"
+          ]
+        },
+        {
+          "id": "G091",
+          "relationship": "cross",
+          "reason": "tv_fallen_around_corner volume bounds the corridor bend and combat engagement zone.",
+          "confidence": "high",
+          "alternatives": [
+            "G078"
+          ]
+        },
+        {
+          "id": "G003",
+          "relationship": "near",
+          "reason": "tv_fallen_c_spawn represents enemy spawn volume in the nearby sector.",
+          "confidence": "medium",
+          "alternatives": [
+            "G002"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        424.1,
+        -814.4,
+        17.5
+      ],
+      "confidence": "high",
+      "uncertainty": []
+    },
+    {
+      "start_seconds": 470,
+      "end_seconds": 480,
+      "observation_event_ids": [
+        "guardian-04-e22"
+      ],
+      "movement": "Player exits onto an upper catwalk, drops down vertically to a lower platform deck, turns right and advances into a staging area with stacked shipping containers.",
+      "visible_landmarks": [
+        "upper catwalk ledge and drop-off to lower platform",
+        "lower platform deck with metal grating and safety rails",
+        "green steel structural columns and overhead trusses",
+        "stacked yellow and green shipping containers"
+      ],
+      "region_hypothesis": "The Breach, lower catwalk and container depot, Old Russia, Earth",
+      "map_bubble": 3,
+      "feature_candidates": [
+        {
+          "id": "G085",
+          "relationship": "cross",
+          "reason": "tv_fallen_melee_nux volume covers the lower platform area where the player drops down.",
+          "confidence": "high",
+          "alternatives": [
+            "G004"
+          ]
+        },
+        {
+          "id": "G004",
+          "relationship": "cross",
+          "reason": "tv_fallen_melee volume encompasses the lower platform traversal.",
+          "confidence": "medium",
+          "alternatives": [
+            "G009"
+          ]
+        },
+        {
+          "id": "G127",
+          "relationship": "near",
+          "reason": "o_fallen_tripwire_3 object origin situated near the entrance to the container depot.",
+          "confidence": "medium",
+          "alternatives": [
+            "G123"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        492.1,
+        -792.6,
+        14.5
+      ],
+      "confidence": "high",
+      "uncertainty": []
+    },
+    {
+      "start_seconds": 480,
+      "end_seconds": 496,
+      "observation_event_ids": [
+        "guardian-04-e23",
+        "guardian-04-e24",
+        "guardian-04-e25"
+      ],
+      "movement": "Player fights and defeats multiple Dregs and a Vandal around shipping containers using cover, reloads, and proceeds through the cleared depot toward a long straight catwalk.",
+      "visible_landmarks": [
+        "stacked yellow cargo containers and electronic terminal consoles",
+        "scattered floor debris and defeated Fallen combatants",
+        "green overhead structural frame",
+        "entrance to a long straight suspended catwalk"
+      ],
+      "region_hypothesis": "The Breach, container depot and catwalk junction, Old Russia, Earth",
+      "map_bubble": 3,
+      "feature_candidates": [
+        {
+          "id": "G083",
+          "relationship": "cross",
+          "reason": "tv_fallen_arena_spawn_nux volume represents the container arena engagement area.",
+          "confidence": "high",
+          "alternatives": [
+            "G005"
+          ]
+        },
+        {
+          "id": "G008",
+          "relationship": "cross",
+          "reason": "tv_corr_spawn_b_melee volume covers the exit path through the container area toward the bridge.",
+          "confidence": "high",
+          "alternatives": [
+            "G007"
+          ]
+        },
+        {
+          "id": "G018",
+          "relationship": "near",
+          "reason": "tv_tripmines volume borders the container combat corridor.",
+          "confidence": "medium",
+          "alternatives": [
+            "G130"
+          ]
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        512.1,
+        -721.4,
+        11.0
+      ],
+      "confidence": "high",
+      "uncertainty": []
+    },
+    {
+      "start_seconds": 496,
+      "end_seconds": 510,
+      "observation_event_ids": [
+        "guardian-04-e26",
+        "guardian-04-e27",
+        "guardian-04-e28",
+        "guardian-04-e29",
+        "guardian-04-e30"
+      ],
+      "movement": "Player sprints along a long straight catwalk beneath suspended red tarps to a raised landing, opens a loot cache chest, and equips and loads the Preacher Mk. 20 shotgun.",
+      "visible_landmarks": [
+        "long straight suspended catwalk with white pipe railings",
+        "overhead red tarps and cloths draped across ceiling conduits",
+        "loot cache chest with glowing green light bars opening with blue interior luminescence",
+        "decorative totem pole mounted with human skulls next to chest",
+        "Preacher Mk. 20 shotgun held and loaded with shells"
+      ],
+      "region_hypothesis": "The Breach, long catwalk and loot cache landing, Old Russia, Earth",
+      "map_bubble": 3,
+      "feature_candidates": [
+        {
+          "id": "G006",
+          "relationship": "cross",
+          "reason": "tv_bridge volume covers the long straight suspended catwalk traversed by the player.",
+          "confidence": "high",
+          "alternatives": [
+            "G092"
+          ]
+        },
+        {
+          "id": "G093",
+          "relationship": "approach",
+          "reason": "tv_lootcache volume encompasses the landing platform where the loot chest is situated.",
+          "confidence": "high",
+          "alternatives": [
+            "G092"
+          ]
+        },
+        {
+          "id": "G119",
+          "relationship": "interact",
+          "reason": "o_chest_primary_weapon authored chest origin corresponds directly to the physical loot chest opened by the player.",
+          "confidence": "high",
+          "alternatives": []
+        }
+      ],
+      "player_xyz_estimate": null,
+      "landmark_xyz_reference": [
+        534.86,
+        -736.8,
+        16.51
+      ],
+      "confidence": "high",
+      "uncertainty": [
+        "Authored package name o_chest_primary_weapon designates this object origin despite yielding a special weapon shotgun in gameplay."
+      ]
+    }
+  ],
+  "last_location": {
+    "at_seconds": 510,
+    "region": "The Breach, loot cache platform at catwalk terminus, Old Russia, Earth",
+    "map_bubble": 3,
+    "feature_ids": [
+      "G093",
+      "G119",
+      "G006",
+      "G092"
+    ],
+    "player_xyz_estimate": null,
+    "visible_landmarks": [
+      "opened metallic loot cache chest with blue interior luminescence",
+      "skull totem staff positioned beside loot chest",
+      "raised landing at catwalk terminus under red tarp canopy",
+      "equipped Preacher Mk. 20 shotgun being loaded"
+    ],
+    "confidence": "high",
+    "basis": "Player stands directly at the opened loot cache chest at the terminus of the long bridge catwalk under red tarps, matching authored chest origin G119 and volume tv_lootcache G093 in map bubble 3."
+  },
+  "continuity_corrections": [],
+  "unresolved": [
+    "Precise player XYZ coordinates remain unresolved due to lack of walkable mesh data; authored object origins and volume centroids are cited as landmark references only.",
+    "Package feature G119 is named 'o_chest_primary_weapon' in atlas metadata but functions as a general loot cache chest rewarding the Preacher Mk. 20 shotgun, while the primary rifle was acquired earlier from G111 ('o_weapon').",
+    "Atlas map -1 contains several volumes and activity points (e.g., G068 pf_104a_pwr, G079 ap_ambush_hallway, G090 tv_flashlight, G091 tv_fallen_around_corner) that spatially overlap map bubble 3 despite being cataloged under unresolved scope."
+  ]
+}

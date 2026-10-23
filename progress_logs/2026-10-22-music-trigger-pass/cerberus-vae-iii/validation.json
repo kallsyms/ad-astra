@@ -1,0 +1,314 @@
+{
+  "format_version": 1,
+  "activity": "cerberus-vae-iii",
+  "ordinary_node": 302,
+  "status": "music_only_repair_complete",
+  "date": "2026-10-22",
+  "owned_files": [
+    "v2/internal/game/scripts/cerberus_vae_iii.js",
+    "v2/internal/game/cerberus_vae_iii_definition.go",
+    "v2/internal/bap/cerberus_vae_iii.go",
+    "v2/internal/bap/cerberus_scene_dependencies_test.go",
+    "v2/internal/bap/cerberus_music_trigger_test.go"
+  ],
+  "shared_changes": "None; strike-specific dependency expectation adopted exact stopped cue1. Shared ambient-state finding sent to coordinator.",
+  "tested_source": "tested-source-hashes.json",
+  "final_check_command": [
+    "go",
+    "test",
+    "./v2/internal/game",
+    "./v2/internal/bap",
+    "-run",
+    "Test(Cerberus|OrdinaryStrikePresentationSourceAndColdRegistration)",
+    "-count=1",
+    "-v"
+  ],
+  "returncode": 0,
+  "top_level_passes": [
+    "TestCerberusTakenRequiresMajorsConsoleThreeLuresAndNativeBossDeaths",
+    "TestCerberusTakenWipeRetainsEarnedOutdoorStageAndRejectsOldObservations",
+    "TestCerberusRequiresGarageThreeGuardsGoliathAndValus",
+    "TestCerberusWipeRetainsOutdoorProgressAndRestartsValus",
+    "TestCerberusGoliathNativeTerminalClassAndOrdering",
+    "TestCerberusGoliathDestructionRejectsAdjacentClasses",
+    "TestCerberusGoliathTerminalRequiresExactEnabledMember",
+    "TestCerberusGoliathRecordedTerminalProgression",
+    "TestCerberusMusicFullMissionRuntime",
+    "TestCerberusMusicRequiresEarnedArenaAndRetainsServingAge",
+    "TestCerberusMusicWipeRetryAndDepartureOwnStops",
+    "TestCerberusMusicTerminalPublishesNativeRelease",
+    "TestCerberusMusicPrimaryReplacementRetainsEarnedSelection",
+    "TestCerberusNativeStartupDependenciesUseExistingPrimaryInitialization",
+    "TestCerberusTakenProjectionAndSelectedCheckpoints",
+    "TestCerberusTakenFixedActorsAndLureGates",
+    "TestCerberusTakenBindingsAgainstVerifiedPackageContracts",
+    "TestCerberusAuthoredProjectionAndCheckpoints",
+    "TestCerberusGuardRestorationDoesNotResurrectEarnedDeaths",
+    "TestOrdinaryStrikePresentationSourceAndColdRegistration",
+    "TestCerberusEarnedTrenchworksTravelRecovery"
+  ],
+  "permanent_new_music_tests": [
+    "TestCerberusMusicRequiresEarnedArenaAndRetainsServingAge",
+    "TestCerberusMusicWipeRetryAndDepartureOwnStops",
+    "TestCerberusMusicTerminalPublishesNativeRelease",
+    "TestCerberusMusicPrimaryReplacementRetainsEarnedSelection"
+  ],
+  "report_driver_top_level_checks": 1,
+  "gameplay_checks": 7,
+  "driver_steps": 31,
+  "reviewed_unique_frame_times": 126,
+  "source_recordings": [
+    "DsjkZGQxn0g",
+    "JqSMhtyrIws",
+    "ZU4oSGR6hBE"
+  ],
+  "feedback": {
+    "feedback-before-music-only.json.gz": {
+      "controller_output_counts": {
+        "not_scored_identity_unresolved": 162,
+        "missing_compatible_controller_output": 3
+      },
+      "audio_identity_counts": {
+        "candidate": 156,
+        "unresolved": 6,
+        "supported": 3
+      }
+    },
+    "feedback-final-music-only.json.gz": {
+      "controller_output_counts": {
+        "not_scored_identity_unresolved": 162,
+        "compatible_controller_emitted": 3
+      },
+      "audio_identity_counts": {
+        "candidate": 156,
+        "unresolved": 6,
+        "supported": 3
+      }
+    },
+    "feedback-removed-music-only.json.gz": {
+      "controller_output_counts": {
+        "not_scored_identity_unresolved": 162,
+        "missing_compatible_controller_output": 3
+      },
+      "audio_identity_counts": {
+        "candidate": 156,
+        "unresolved": 6,
+        "supported": 3
+      }
+    }
+  },
+  "native_selection": "All three supported observations retain unknown eligibility/State/selection-occurrence compatibility; no clock registration invented.",
+  "controls": {
+    "format_version": 1,
+    "records": [
+      {
+        "id": "old-script-full-flow",
+        "returncode": 0,
+        "source_js_sha256": "a50e22a4fa6679f55e893847ba74fd87dbd0e6a8cccd304c426c382ba00ab094",
+        "log": "old-script-full-flow.log.gz"
+      },
+      {
+        "id": "music-removal-full-flow",
+        "returncode": 0,
+        "source_js_sha256": "f78503c7594f411136e5e6f23fb97ea790e65e26b280b823fc53773d79652c27",
+        "log": "music-removal-full-flow.log.gz"
+      },
+      {
+        "id": "music-removal-detected",
+        "returncode": 1,
+        "source_js_sha256": "f78503c7594f411136e5e6f23fb97ea790e65e26b280b823fc53773d79652c27",
+        "log": "music-removal-detected.log.gz"
+      },
+      {
+        "id": "final-focused-regression",
+        "returncode": 0,
+        "source_js_sha256": "bc1ccabf2b3d2e11d297e7a8041998af8d9cda902df01d230126aa19316782ea",
+        "log": "final-focused-regression.log.gz"
+      }
+    ],
+    "final_source_restored": true,
+    "final_js_sha256": "bc1ccabf2b3d2e11d297e7a8041998af8d9cda902df01d230126aa19316782ea",
+    "limits": [
+      "Controls execute only in owned remote scratch.",
+      "Gameplay invariants still pass when the music request is removed; the actual selected-writer music check detects the defect.",
+      "No mutant source was copied back to the shared workspace."
+    ]
+  },
+  "artifacts": {
+    "progress_logs/2026-10-22-music-trigger-pass/cerberus-vae-iii/DsjkZGQxn0g-density20-control.json.gz": {
+      "sha256": "6b358e339a0bd203bf588290923f9136a0cdf4d8a855d72aea76d515d152f0db",
+      "bytes": 6992
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/cerberus-vae-iii/DsjkZGQxn0g-music-matches.json.gz": {
+      "sha256": "53a3c9cb0d71395878d4399bd46e5fd8f93c1a0fa90720b64460a5b93f0aaa8d",
+      "bytes": 4978
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/cerberus-vae-iii/JqSMhtyrIws-density20-control.json.gz": {
+      "sha256": "b25d7f94372d89ef20357019e7587970b376fbd2beb36f75c3886b0418056497",
+      "bytes": 6525
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/cerberus-vae-iii/JqSMhtyrIws-music-matches.json.gz": {
+      "sha256": "1dad788c97523cb359c1ea03dba7f3b3ec729b00401e6dd00a60a3731878aeee",
+      "bytes": 5178
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/cerberus-vae-iii/README.md": {
+      "sha256": "40ede462b78bbc91bdc0012ff2631f08ca3b81876a302665fce371ded8bb8b04",
+      "bytes": 3012
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/cerberus-vae-iii/ZU4oSGR6hBE-density20-control.json.gz": {
+      "sha256": "2d15b43941bc24cb2dc42c221c92bc1c49f8ce3448d0ab063c13004f3e2245c2",
+      "bytes": 8016
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/cerberus-vae-iii/ZU4oSGR6hBE-music-matches.json.gz": {
+      "sha256": "24b420684ee43e9ec3b853084d10837c7e5b2ac3d1c01651c3403d056a9667e2",
+      "bytes": 5720
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/cerberus-vae-iii/analysis.md": {
+      "sha256": "6307148c8f48cd2e0a803cf638f57effde08a39deace418f222670cd2cf2bdb1",
+      "bytes": 11323
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/cerberus-vae-iii/audio-ledger-music-only.json.gz": {
+      "sha256": "ac5b53eccf056fe6566bc2bc4d585b1266c612ac56cf0d8a963c64da98c688c3",
+      "bytes": 32086
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/cerberus-vae-iii/audio-ledger.json.gz": {
+      "sha256": "6f9a2f76c62adf65661c81b6b8b30de3c524e3189406a940039c2535a1af59c1",
+      "bytes": 34574
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/cerberus-vae-iii/catalogue-state-review.json": {
+      "sha256": "4c0ecc0c8429dd6a7407a0900da7b6fe4ebe3532dec24aab83a72489132d6fb8",
+      "bytes": 30319
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/cerberus-vae-iii/controls/controls.json": {
+      "sha256": "0cc284c149f3d67b9b0c62c8616ed76a878ab04ab0a7ee23b46016c36838c71b",
+      "bytes": 1290
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/cerberus-vae-iii/controls/final-focused-regression.log.gz": {
+      "sha256": "cc0c47e7b710595237e65bcc272aaedce6bcabc185f3f0d15cb52c873505ca9f",
+      "bytes": 3735
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/cerberus-vae-iii/controls/music-removal-detected.log.gz": {
+      "sha256": "68ddc5dbeed5f55e7180d099b0eff5d93e6ea22a2816166a9fed467ed1506e93",
+      "bytes": 293
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/cerberus-vae-iii/controls/music-removal-full-flow.log.gz": {
+      "sha256": "a2c61b413a055c54b04d7955eabfca345cd04e6153487fbc43713e8a5d547704",
+      "bytes": 2132
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/cerberus-vae-iii/controls/old-script-full-flow.log.gz": {
+      "sha256": "f4c2258a640df2b6369287f48f3f52db37677dc317b889298fdcea232bfe2b4e",
+      "bytes": 2095
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/cerberus-vae-iii/feedback-before-music-only.json.gz": {
+      "sha256": "a76ef1a6fd5e2925b6c017b19eca06d423e7b894c60463485994008097d8002d",
+      "bytes": 11168
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/cerberus-vae-iii/feedback-before.json.gz": {
+      "sha256": "9a90fa55fe1cb3934934ee2605418c4ac681b79c4768b62f4820a3795f6a2299",
+      "bytes": 12894
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/cerberus-vae-iii/feedback-final-music-only.json.gz": {
+      "sha256": "1d7003cb2e433e7cd0e2d9641a8dec455fe580c0151249cfdb7c8870fad64fc9",
+      "bytes": 17069
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/cerberus-vae-iii/feedback-final.json.gz": {
+      "sha256": "a5ae8f082ab5f9600ae4b3093ed4612dd11a8fce1f9c84e05c76707455119e17",
+      "bytes": 18446
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/cerberus-vae-iii/feedback-removed-music-only.json.gz": {
+      "sha256": "2541e947becf9df8f5463fdbe50f142dc5517b3395e5d1fb7e792d0a810a60a9",
+      "bytes": 12140
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/cerberus-vae-iii/feedback-removed.json.gz": {
+      "sha256": "29a88eb9f6bda9b51c372c53cc2a550251a0fa2ccfc45bc4331796e4d302b5f8",
+      "bytes": 13461
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/cerberus-vae-iii/frames/legacy-boss.json": {
+      "sha256": "dcc8d41b4181628c7f4001d423c483d8154b60497a341e081b9ceca4f1d0b6a0",
+      "bytes": 7461
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/cerberus-vae-iii/frames/legacy-coarse.json": {
+      "sha256": "4f1da5e577c3552cb7a143598e8edb9d6b8f701b637c78e72be98cfc8d4a5443",
+      "bytes": 8998
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/cerberus-vae-iii/frames/primary-boss.json": {
+      "sha256": "bbdbb299263a6bd7913d943c0b045990665023a6248247bff6815d0fb42d00a6",
+      "bytes": 7461
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/cerberus-vae-iii/frames/primary-coarse.json": {
+      "sha256": "cb4a33af9ea8fbf808eaba8d41b3c84e520a919c556d1e0a3f8e4a4f9544dc94",
+      "bytes": 7838
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/cerberus-vae-iii/frames/primary-entry.json": {
+      "sha256": "5b9ef1f7f6e58785ddad39274aad89529dc59e601d3f53fdbce0b8aff1f66d6a",
+      "bytes": 5151
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/cerberus-vae-iii/frames/primary-outdoors.json": {
+      "sha256": "5b0e3bae3bd712a7a9f184e82aa5e55b923c52931c617b5e0c89318ccdefdeb9",
+      "bytes": 7447
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/cerberus-vae-iii/frames/secondary-boss.json": {
+      "sha256": "7dc9966e1eeabab330ef2a828a9692a0258b8af5b582a8b4f94fff3f7e9933e5",
+      "bytes": 7443
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/cerberus-vae-iii/frames/secondary-coarse.json": {
+      "sha256": "15fb6816ddcf6cd4502207bf31253e0d941a0c1ed4aade1a63cfced1dac0f9c1",
+      "bytes": 7440
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/cerberus-vae-iii/frames/secondary-tank.json": {
+      "sha256": "7178c6b533b92970583586f9ca8f1187d6df89cfeaf3992c3a2f89dbddb46e4f",
+      "bytes": 7435
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/cerberus-vae-iii/full-mission-runtime_test.go.txt": {
+      "sha256": "cbdae352acba1f8aa3f8088c612b2e2c2364aea3518747f6b20d104cfaf34be4",
+      "bytes": 6661
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/cerberus-vae-iii/hypotheses.json": {
+      "sha256": "5e64b6ceb31a4d3bcc410b3ebb51af549822873214641fe01a512c2bc0cc6db0",
+      "bytes": 9629
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/cerberus-vae-iii/native-argument-semantics.json": {
+      "sha256": "64598de3d311ab2a9814756338a0a51462af4bcaa2af01d0c0f1ee33e0e9320d",
+      "bytes": 6796
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/cerberus-vae-iii/qualified-music-bundle.json.gz": {
+      "sha256": "2c6baf297da72736f6e6075ebd195c2abd5b481d08ed6e7b413d7ac7d1167c95",
+      "bytes": 15868
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/cerberus-vae-iii/qualified-music-only-bundle.json.gz": {
+      "sha256": "a01a6cf1976e4e8bec358be38ee6e046ea5f1d1bcd26dd06dd694fc0f7441662",
+      "bytes": 14801
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/cerberus-vae-iii/reviews.json": {
+      "sha256": "13c712c3acaa68e67d1686a65c58058fcfabe399d41497800fa329de7fd8ebbf",
+      "bytes": 24673
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/cerberus-vae-iii/runtime-before.json.gz": {
+      "sha256": "f3c5165b7263cf668ef682f7a294cad0105f5b41dcb0855d416857fcd6deaf43",
+      "bytes": 1995
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/cerberus-vae-iii/runtime-final.json.gz": {
+      "sha256": "2dbe4419a9b608a437545571ccbbacfe26cec25d54b929887321458b6dad2ea6",
+      "bytes": 2076
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/cerberus-vae-iii/runtime-removed.json.gz": {
+      "sha256": "ee7fa66896ff992be95b18d61ae0f1f8eb4dfb23a6037146f19ccadb3357f2de",
+      "bytes": 2032
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/cerberus-vae-iii/tested-source-hashes.json": {
+      "sha256": "4cf108147aba6e82387ae96280f26cf69136f80feb089db5ce9e0decdea08fef",
+      "bytes": 1709
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/cerberus-vae-iii/trusted-controller-coverage.json": {
+      "sha256": "eb1ccfadaab968b1d830a612ac7964b578df1c99f6672069711db854c68d4df2",
+      "bytes": 190
+    }
+  },
+  "limits": [
+    "Best-effort reconstructed event policy, not exact original retail callback recovery.",
+    "Older PS4 recording corroborates matched music only; no wave/VO parity transfer.",
+    "No live server, RPCS3, audible playback, commit or push.",
+    "No VO, ending queue, population, reward, difficulty or Taken policy edits.",
+    "No full repository CI claim; coordinator owns combined-tree checks."
+  ]
+}

@@ -7,7 +7,23 @@ var dustPalaceSource string
 
 func DustPalaceDefinition() Definition {
 	definition := dustPalaceDefinition("dust-palace", dustPalaceSource)
-	definition.Commands = append(definition.Commands, CommandCapability{Type: "encounter.activate", Names: []string{"presentation/arrival", "presentation/complete"}})
+	definition.Commands = append(definition.Commands, CommandCapability{Type: "encounter.activate", Names: []string{
+		"presentation/arrival", "presentation/complete",
+		"flayer-recover/arc-flayer", "flayer-recover/solar-flayer", "flayer-recover/void-flayer",
+	}})
+	return definition
+}
+
+// DustPalaceDirectorMusicDefinition adds the reconstructed music policy only
+// for ordinary Director node301. Native playlists retain their authored timing.
+func DustPalaceDirectorMusicDefinition() Definition {
+	definition := DustPalaceDefinition()
+	definition.Source = "var DustPalaceDirectorMusic = true;\n" + definition.Source
+	definition.Commands = append(definition.Commands, CommandCapability{Type: "encounter.activate", Names: []string{
+		"music/intro", "music/palace", "music/cortex", "music/flayers", "music/silent",
+		"music/restore-intro", "music/restore-palace", "music/restore-cortex", "music/restore-flayers", "music/restore-silent",
+		"music/restart-intro", "music/restart-palace", "music/restart-cortex", "music/restart-flayers",
+	}})
 	return definition
 }
 

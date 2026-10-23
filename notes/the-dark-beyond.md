@@ -15,9 +15,26 @@ The finite scene-constructor/interaction scope audit retains those boundaries.
 
 Accelerator scan availability follows authored explore → button → defend order.
 Fixed resident deaths are not a reconstructed scan prerequisite. The real scan
-starts positive-demand defense cohorts. Four initial residents have duplicated
-native identity tuples and Empty parent names; individual attribution remains
-unresolved and is not fabricated for progression.
+starts positive-demand defense cohorts and first enables the eight fixed
+Accelerator residents. The original retail constructor at input 535 has all
+eight disabled at generation zero and their three parents at zero demand; the
+bounded input through 580 does not establish the later enable callback. The
+post-scan anchor is a best-effort reconstruction supported by that cold state,
+two qualified walkthroughs and guides, rather than a recovered callback. Four
+residents have duplicated native identity tuples and Empty parent names;
+individual attribution remains unresolved and is not fabricated for progression.
+Ordinary Resume retains earned survivor generations and parent seeds; a legacy
+scanned snapshot can initialize missing authority without inventing deaths.
+
+The [offline audiovisual pass](../progress_logs/2026-10-22-story-av-pass/dark-beyond/README.md)
+adds eight source-qualified travel/defense lines, with placed-volume or earned
+route anchors and one-shot restoration rules. Movie-owned speech stays with the
+Guardian film. Captured startup music remains authoritative; subsequent music
+uses earned scan, Temple approach, film return and final Court clearance, with
+native secondary release and retained activation age. The report distinguishes
+these inferred anchors, shared music branches and unresolved local sound
+producers from original captured behavior. This is offline validation, not a
+new audible or emulator gameplay acceptance.
 
 Temple encounter clearance uses the shared current terminal proof: admitted
 enabled publication and nonretired sequence, actual terminal, then a strictly

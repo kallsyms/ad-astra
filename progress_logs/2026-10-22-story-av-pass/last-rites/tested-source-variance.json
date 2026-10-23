@@ -1,0 +1,92 @@
+{
+  "basis": "Selected tested dependency pins compared with local integrated work at closure; no owned LastRites difference",
+  "differences": [
+    {
+      "path": "v2/internal/bap/authored_strike.go",
+      "tested_sha256": "ef444fb32db4a1b2c78f8fadffff78b5b551f4266377313a23471102db4fa207",
+      "current_local_sha256": "1469fc3624faa1c5ae6f5428b68db296a3ebcb6296b2ae02b66d4e250dde4b2d",
+      "reason": "Explicit root-authorized integration25/accepted2eba predecessor; later shared-cohort-checkpoint release is root integration responsibility"
+    },
+    {
+      "path": "v2/internal/bap/authored_strike_actor_cohort.go",
+      "tested_sha256": "1b01b8bcc22b69a1f5cb4d04727588dc25352375104ed0ea5ccc5e533c9536b0",
+      "current_local_sha256": "253a39a3050cbc221342d65c726bed6db1e0f1e365109e1a9ab498e339f21989",
+      "reason": "Explicit root-authorized integration25/accepted2eba predecessor; later shared-cohort-checkpoint release is root integration responsibility"
+    },
+    {
+      "path": "v2/internal/bap/authored_strike_input.go",
+      "tested_sha256": "2eba4f82db016c0ae4e2cf73c4fa203584630b237b48cd58ff11ae3ac1f79954",
+      "current_local_sha256": "003bbe8d2f02f33ccfe2f671e603968f63f47d08ca00574b597352439faf45aa",
+      "reason": "Explicit root-authorized integration25/accepted2eba predecessor; later shared-cohort-checkpoint release is root integration responsibility"
+    },
+    {
+      "path": "v2/internal/bap/content/music_controllers.json",
+      "tested_sha256": "a4fe4c73d3cc285b70df0ad3990391ce3978cbac54654cc9b0c9b5c27fc4988c",
+      "current_local_sha256": "4b7037a920788d80d78041af3a060ce69e36b0b684a5d0c66a6784c36016c980",
+      "reason": "Serialized Regicide append after LastRites lease closed; all prior LastRites rows retained"
+    },
+    {
+      "path": "v2/internal/bap/lost_to_light.go",
+      "tested_sha256": "65976b8c7481d0f2e45e5423423dfd8e4832222c0f5c714a1c6e1aa8efa92d21",
+      "current_local_sha256": "350dc8cbda360d2fd9fbc95794b5744dd768df710460cb4ed2bca08d8a56d07b",
+      "reason": "integration25 consumer retained only for unchanged lostToLightCrystal fixture helper; current fullLostv10 separately accepted"
+    },
+    {
+      "path": "v2/internal/bap/testdata/ttk-presentation-source.json",
+      "tested_sha256": "c69dbf8173f8fed99df8ec421c373cea50cdf55688a73cde988fccbc7b780258",
+      "current_local_sha256": "e8c7807d6935b74317439c5658128e2d1c418302d14069ff4cb744f95bad23f8",
+      "reason": "Serialized Regicide append after LastRites lease closed; all prior LastRites rows retained"
+    },
+    {
+      "path": "v2/internal/bap/ttk_campaign_presentation.go",
+      "tested_sha256": "eb5905ca367b133f9b930232483c234e7dcc35a2a47d703f803fe957b26cf463",
+      "current_local_sha256": "d2f67361e1e58525242ab6ec0a940371db8ac9d8f26b7db9280842cda4ad1071",
+      "reason": "Serialized Regicide append after LastRites lease closed; all prior LastRites rows retained"
+    },
+    {
+      "path": "v2/internal/bap/ttk_presentation_test.go",
+      "tested_sha256": "17f5624a4ba3bcf0742c97542a61aae77a879348c6109f7de7d7aee44212be53",
+      "current_local_sha256": "ba4409b9eee33c095d21a7ed9fcad23f3585e962a58fa1bea70b759a84481990",
+      "reason": "Serialized Regicide append after LastRites lease closed; all prior LastRites rows retained"
+    },
+    {
+      "path": "v2/internal/game/authored_strike_definition.go",
+      "tested_sha256": "884e8141455428df3df8ad4088a84c29cde34b4fd7764fa38f60e0292248ac33",
+      "current_local_sha256": "2c52fbaf417920967bcbfd444b0649b289329375e926fdc0b888b176f315cc31",
+      "reason": "Explicit root-authorized integration25/accepted2eba predecessor; later shared-cohort-checkpoint release is root integration responsibility"
+    },
+    {
+      "path": "v2/internal/game/scripts/authored_strike.js",
+      "tested_sha256": "8bd842530dfbecae82439f16f460c9f805f7b8eae14f3a7d671d359a8c92210e",
+      "current_local_sha256": "90661e4557a6d71cb2a6b95f125b5ab96bdf50b05ff565ff14182ec765462127",
+      "reason": "Explicit root-authorized integration25/accepted2eba predecessor; later shared-cohort-checkpoint release is root integration responsibility"
+    }
+  ],
+  "shared_append_checks": [
+    {
+      "path": "v2/internal/bap/content/music_controllers.json",
+      "tested_entries_retained": true,
+      "entry_counts": [
+        16,
+        17
+      ]
+    },
+    {
+      "path": "v2/internal/bap/testdata/ttk-presentation-source.json",
+      "tested_entries_retained": true,
+      "entry_counts": [
+        69,
+        77
+      ]
+    },
+    {
+      "path": "v2/internal/bap/ttk_campaign_presentation.go",
+      "owned_last_rites_case_exact": true
+    },
+    {
+      "path": "v2/internal/bap/lost_to_light.go",
+      "fixture_helper_exact": true,
+      "fixture_helper_sha256": "a30fc456b50b63f8a990ab6a4b8b0acd3c6428d6802cf7b3c1e4558fe7efe534"
+    }
+  ]
+}

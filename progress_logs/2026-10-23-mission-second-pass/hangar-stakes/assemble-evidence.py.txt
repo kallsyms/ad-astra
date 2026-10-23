@@ -1,0 +1,74 @@
+from pathlib import Path
+import gzip
+import hashlib
+import json
+
+out = Path('progress_logs/2026-10-23-mission-second-pass/hangar-stakes')
+prior = Path('progress_logs/2026-10-22-story-av-pass/hangar-stakes')
+sha = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
+
+def events(path):
+    stream = gzip.open(path, 'rt') if str(path).endswith('.gz') else path.open()
+    return [json.loads(line) for line in stream if line.startswith('{')]
+
+def passes(rows):
+    return {row['Test'] for row in rows if row['Action'] == 'pass' and 'Test' in row}
+
+def witnesses(rows):
+    return [{'test': row.get('Test'), 'output': row['Output'].strip().split('checking actual F12', 1)[1]}
+            for row in rows if 'checking actual F12' in row.get('Output', '')]
+
+intake = events(out / 'frozen-intake.log')
+final = events(out / 'focused-final.log')
+old = events(prior / 'readmission-v5-tests.jsonl.gz')
+assert passes(intake) <= passes(final)
+readmission = {name for name in passes(intake) if 'Readmission' in name}
+assert readmission <= passes(old)
+assert witnesses(intake) == witnesses(final) == witnesses(old)
+assert len(witnesses(intake)) == 4
+source_pins = []
+for row in json.loads((prior / 'final-owned-source-hashes.json').read_text())['files']:
+    current = sha(Path(row['path']))
+    source_pins.append({'path': row['path'], 'prior_sha256': row['sha256'],
+                        'current_sha256': current, 'equal': current == row['sha256']})
+comparison = {'format_version': 1, 'code_change': False,
+    'frozen_intake_passes': sorted(passes(intake)), 'intake_cases_pass_final': True,
+    'readmission_cases_pass_prior': sorted(readmission),
+    'fresh_F12_acknowledgement_witnesses_equal_intake_final_prior': witnesses(intake),
+    'final_top_level_tests': sum('/' not in name for name in passes(final)),
+    'final_cases': len(passes(final)), 'prior_four_owned_file_pins': source_pins,
+    'pins': {str(path): sha(path) for path in [out / 'frozen-intake.log', out / 'focused-final.log',
+        prior / 'readmission-v5-tests.jsonl.gz', prior / 'remove-admission-occurrence.jsonl.gz',
+        prior / 'remove-cinematic-readmission-prepass.jsonl.gz']},
+    'limits': ['Exact witness strings and pass/invariant outcomes are compared; this is not a new complete raw writer-output export or byte-identical packet oracle.',
+               'Immutable seed contains subsequent shared story_generation changes; it is not byte-identical to that older Hangar repair leaf. The other three prior owned leaves still match.',
+               'Current existing checks exercise actual leased C03/selected handlers/successful writers, including failed-write/frozen retry, foreign/Ready-only and post-retirement controls.',
+               'Prior two damaging removal controls remain historical, not newly rerun mutations for this zero-delta pass. No new audible/playhead claim.']}
+(out / 'fixed-serving-comparison.json').write_text(json.dumps(comparison, indent=2) + '\n')
+
+ledger = Path('progress_logs/2026-10-22-story-av-pass/cayde-stash/reviewed-audio-ledger.json.gz')
+recording = next(row for row in json.load(gzip.open(ledger))['recordings'] if row['id'] == 'L3oovu93SGA')
+boundary = json.loads((out / 'boundary-frame-manifest.json').read_text())
+video_pin = Path('progress_logs/2026-10-23-mission-second-pass/cayde-stash/dense-review-frame-manifest.json')
+qualified_video = next(row for row in json.loads(video_pin.read_text())['source_videos'] if row['id'] == recording['id'])
+assert boundary['video_sha256'] == qualified_video['sha256']
+capture = Path('captures/ps3/analysis/20261011-cayde-stash-completed-status-exit-continuation/native-automatic-hangar-and-orbit/hangar-current1.png')
+review = {'format_version': 1, 'recording': recording,
+    'reviewed_frame_files': 92, 'reused_overview_frames': 58, 'new_boundary_frames': 34,
+    'contact_sheets_reviewed': 3,
+    'new_windows': [{'start': 1294, 'end': 1316, 'step': 1}, {'start': 1386, 'end': 1396, 'step': 1}],
+    'observations': ['Retained ordinary Cayde gameplay reaches cache and Results; Results visible1286–1298 in sampled context.',
+        'Results1298 transitions to dark/faded sky1299; bright ship approach1300–1305; ship and hangar1306–1316.',
+        'Amanda/Cayde conversation and Eris ship occur within the film, without normal combat HUD, player interaction prompt or enemy quota.',
+        'Cayde closeup1386–1387 precedes final hangar wide shot1388–1395;1396 and prior1396.395 are near black.',
+        'Recording ends there; Orbit and Dreadnaught launch are not shown. Recording timestamps are not native retirement/ack clocks.',
+        'Historical hangar-current1.png was separately inspected and visibly shows Amanda/Cayde during the owned custom-server F6 lifecycle.'],
+    'source_pins': [{'path': str(ledger), 'sha256': sha(ledger)}, {'path': str(video_pin), 'sha256': sha(video_pin)},
+                    {'path': str(capture), 'sha256': sha(capture)}],
+    'video_sha256': qualified_video['sha256'],
+    'limits': ['PS4 label is2015 upload provenance, not installedPS3 revision or native fidelity.',
+        'Sampled still/subtitle review, not continuous listening, score fingerprinting or native frame/playhead/acoustic continuity after reconnect.',
+        'Shacknews nOA2N1neMR8 has no Hangar coverage; it is not a second film recording. No new download, soundtrack extraction or unchanged whole-mission fingerprint.',
+        'Public Ishtar Cayde transcript stops at cache banter and is not Hangar retirement or soundtrack evidence.']}
+(out / 'viewing-review.json').write_text(json.dumps(review, indent=2) + '\n')
+print('fixed serving witnesses equal;21 top-level/30 cases;92 frame files reviewed')

@@ -1,0 +1,175 @@
+{
+  "format_version": 1,
+  "hypotheses": [
+    {
+      "id": "Q1",
+      "claim": "Omitted Academy17/warning19 have a config prerequisite that supplies a safe independent existing producer",
+      "status": "unresolved",
+      "evidence_ids": [
+        "prerequisite-review.json:17/18/19",
+        "viewing-coverage.json:approach-warning",
+        "prior:audio-ledger.json.gz"
+      ],
+      "controller_candidates": [
+        "529d4bdc:5:15",
+        "529d4bdc:5:17",
+        "529d4bdc:5:18",
+        "529d4bdc:5:19"
+      ],
+      "alternatives": [
+        "Unrecovered server activation against separately named volume38",
+        "Another independent speech trigger between scan and first combat"
+      ],
+      "discriminator": "17/18/19 have no native prerequisite rows; actual room approach and independent scan/warning contexts remain ordered with no separate current reportable callback.",
+      "candidate_change": null
+    },
+    {
+      "id": "Q2",
+      "claim": "The original second-console-to-route gap contains a current reportable F29 trigger for12",
+      "status": "contradicted",
+      "evidence_ids": [
+        "final-tests.jsonl.gz:TestAStrangersCallSecondPassOriginalRouteGapPreservesAllInputRecords",
+        "retail:earth-moon-july-brackets:strangers-call-second-sensor-gap"
+      ],
+      "controller_candidates": [
+        "529d4bdc:5:11",
+        "529d4bdc:5:12"
+      ],
+      "alternatives": [
+        "Server-owned spatial/policy producer outside this bounded BAP scope",
+        "Unrecovered meaning in other native control traffic"
+      ],
+      "discriminator": "All six complete C06 records between original62410 and62452 decode as families1/12/3/4/2/1; noF29 or laterC12. Native authority starts2244/2316 do not recover a timer.",
+      "candidate_change": null
+    },
+    {
+      "id": "Q3",
+      "claim": "Committed retry during current initial defense should require an actual conflux rescan while cancellation/replacement continue the attempt",
+      "status": "supported",
+      "evidence_ids": [
+        "viewing-coverage.json:solo-retry/pre-death/revive",
+        "final-tests.jsonl.gz",
+        "old-policy-final-tests.jsonl.gz",
+        "omitted-retirement-final-tests.jsonl.gz",
+        "writer.json.gz",
+        "testdata/a-strangers-call-conflux-native.json"
+      ],
+      "controller_candidates": [
+        "288128f1:4:47",
+        "288128f1:1:9",
+        "529d4bdc:5:1"
+      ],
+      "alternatives": [
+        "Later-wave retry remains existing earned-progress policy absent observation",
+        "Ordinary individual revive is not a committed retry"
+      ],
+      "discriminator": "Solo wipe returns toScanConflux and realGhost redeployment; cooperative individual revive continuescombat. Registered writer+exact original181C12 reject old automatic defense and a missing-retirement mutant. The video does not encode our native wave/quota ordinal.",
+      "candidate_change": "At committed current wave1 retry, retire first demand and route music ownership; restore existing conflux phase without unearning coast consoles; actual scan earns new cohort/music."
+    },
+    {
+      "id": "Q4",
+      "claim": "The ending22 can safely be inserted at final quota using a guaranteed existing pre-film wait",
+      "status": "unresolved",
+      "evidence_ids": [
+        "viewing-coverage.json:ending",
+        "prerequisite-review.json:22",
+        "prior:a-strangers-call/README.md"
+      ],
+      "controller_candidates": [
+        "529d4bdc:5:22",
+        "7b7ae5f8:F6:outro"
+      ],
+      "alternatives": [
+        "A distinct unrecovered ending producer before F6 admission",
+        "Independent server/cinematic scheduling outside the source config"
+      ],
+      "discriminator": "Dense footage shows22 before fade/movie, but no source/native input guarantees that window for co-started F5 andF6; preserve existing film ownership without fitted delay.",
+      "candidate_change": null
+    }
+  ],
+  "runs": [
+    {
+      "command": [
+        "GOMAXPROCS=2",
+        "go",
+        "test",
+        "./v2/internal/game",
+        "./v2/internal/bap",
+        "-run",
+        "TestAStrangersCall|TestVenusMarsRetailStranger|TestVenusMarsPresentationUsesInstalledControllersThroughActivityEffects",
+        "-count=1",
+        "-json"
+      ],
+      "runtime_kind": "original_input_replay",
+      "feedback_path": "final-tests.jsonl.gz",
+      "result": "161cases pass,0fail; native rescan, first-wave cancellation/replacement, laterwave earned policy, original public scan inputs and normalflow included."
+    },
+    {
+      "command": [
+        "GOMAXPROCS=2",
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "TestAStrangersCallSecondPass",
+        "-count=1",
+        "-json"
+      ],
+      "runtime_kind": "original_input_replay",
+      "feedback_path": "old-policy-final-tests.jsonl.gz",
+      "result": "Immutable intake production fails new committed-rescan assertion; capture gap audit passes."
+    },
+    {
+      "command": [
+        "GOMAXPROCS=2",
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "TestAStrangersCallSecondPassFirstWaveRetry",
+        "-count=1",
+        "-json"
+      ],
+      "runtime_kind": "original_input_replay",
+      "feedback_path": "omitted-retirement-final-tests.jsonl.gz",
+      "result": "Intentional deletion of actual retirement effect fails positive-demand assertion."
+    },
+    {
+      "command": [
+        "GOMAXPROCS=2",
+        "go",
+        "build",
+        "-o",
+        "/tmp/d1-mission-second-pass-20261023/a-strangers-call/d1-v2-server",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "runtime_kind": "static_analysis",
+      "feedback_path": "validation.json",
+      "result": "Plain production server build exits0."
+    },
+    {
+      "command": [
+        "python3",
+        "tools/encounter_audio_evidence.py",
+        "evaluate",
+        "--ledger",
+        "prior/audio-ledger.json.gz",
+        "--candidate",
+        "runtime.json",
+        "--coverage",
+        "prior/coverage.json",
+        "--out",
+        "audio-evaluation.json.gz"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "audio-evaluation.json.gz",
+      "result": "Normalflow exactly equals prior accepted output:4compatible supported voice,3missing,6unresolved music,421unscored."
+    }
+  ],
+  "remaining_gaps": [
+    "Native gameplay of new retry and repeated audible scan narration remain unvalidated.",
+    "Prima explicitly describes six waves versus the current three reconstructed stages; the other guide total-three wording may denote enemy varieties. Larger visible cluster raises unresolved demand/staging gap.",
+    "Source context predicates/volume names do not recover missing independent speech producers.",
+    "Stopped retry music is phase/ownership policy, not an observed audible-silence claim."
+  ]
+}

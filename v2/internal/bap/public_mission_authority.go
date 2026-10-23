@@ -15,20 +15,51 @@ type publicMissionAuthorityPublication struct {
 	states map[StorySensorKey]missionSensorState
 }
 
-func (core *selectedAccountCore) newPublicMissionCohort(key StorySensorKey, state missionSensorState) bool {
+// The caller owns the activity plan, but does not hold Session.mu. The retained
+// value comes from its isolated preparation; that copy deliberately has no
+// PublicWorld. Inspect only the actual admitted owner under session -> world.
+func (s *Session) newPublicMissionCohort(core *selectedAccountCore, key StorySensorKey, retained, state missionSensorState) bool {
 	squad, ok := state.(SquadSensorState)
 	if !ok || squad.DesiredMemberCounts == nil {
 		return false
 	}
-	if retained, ok := core.MissionAuthority[key].(SquadSensorState); ok && retained.Generation != nil {
+	positive := false
+	for _, count := range *squad.DesiredMemberCounts {
+		positive = positive || count > 0
+	}
+	if !positive {
 		return false
 	}
-	for _, count := range *squad.DesiredMemberCounts {
-		if count > 0 {
-			return true
-		}
+	previous, exists := retained.(SquadSensorState)
+	if !exists || previous.Generation == nil {
+		// Omitted public controllers retain their original cold-start policy.
+		// The whole-write publication guard still validates their owner.
+		return true
 	}
-	return false
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.selectedCore != core || s.closed.Load() || core.Role != SelectedAccountCurrentWorldStream ||
+		core.PublicWorld == nil || !core.ClientSceneInitialized || core.PeerWithdrawn {
+		return false
+	}
+	reference, committed := core.auxiliarySceneReference(nil)
+	if !committed || reference == nil {
+		return false
+	}
+	world := core.PublicWorld
+	world.mu.Lock()
+	defer world.mu.Unlock()
+	scene := world.Scenes[reference.Index]
+	if scene == nil || !world.Owners[reference.Index].matches(s, core) {
+		return false
+	}
+	ambient := scene.Squads[key]
+	published, exists := scene.Authority[key].(SquadSensorState)
+	current, currentExists := core.MissionAuthority[key].(SquadSensorState)
+	return ambient != nil && ambient.AmbientGeneration != 0 &&
+		*previous.Generation == ambient.AmbientGeneration && exists && published.Generation != nil &&
+		*published.Generation == ambient.AmbientGeneration && currentExists && current.Generation != nil &&
+		*current.Generation == ambient.AmbientGeneration
 }
 
 // Caller holds Session.mu. Source ownership, actual Current and the scene claim

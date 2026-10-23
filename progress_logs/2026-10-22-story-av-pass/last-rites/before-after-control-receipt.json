@@ -1,0 +1,138 @@
+{
+  "driver_sha256": "5e0401c51f7db12fe6feb43a5e73d0f71f82fa2807720d530b9662005c372af2",
+  "ledger_sha256": "22e3cf3ae679ef2efef552e4e989a92e53e4ed1dd87c417235959e4cb99894c3",
+  "scorer_sha256": "cc2e126026e467c734e9ad88a1173d8c3fa167d27af9647626f8e1bba9e7c323",
+  "runs": {
+    "intake-repeat": {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestLastRitesAVRuntimeDriver$",
+        "-count=1",
+        "-v"
+      ],
+      "exit_code": 0,
+      "log_sha256": "28f3cd992781184b814a0b036eb70212d56ea8ddcd68899070ba8a8c8a232223",
+      "expected_failure": null,
+      "feedback": {
+        "not_scored_identity_unresolved": 350,
+        "compatible_controller_emitted": 2,
+        "missing_compatible_controller_output": 20,
+        "unknown_runtime_controller_semantics": 3
+      }
+    },
+    "candidate-repeat": {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestLastRitesAVRuntimeDriver$",
+        "-count=1",
+        "-v"
+      ],
+      "exit_code": 0,
+      "log_sha256": "7c041bc49775f3c7be6b768bb9cf1650dbd6b9ea3b1d67187194304ff9870a38",
+      "expected_failure": null,
+      "feedback": {
+        "not_scored_identity_unresolved": 350,
+        "compatible_controller_emitted": 11,
+        "missing_compatible_controller_output": 11,
+        "unknown_runtime_controller_semantics": 3
+      }
+    },
+    "voice-removal": {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestLastRitesAVRuntimeDriver$",
+        "-count=1",
+        "-v"
+      ],
+      "exit_code": 0,
+      "log_sha256": "90872478bfc24314c71c25f0ac77bd5b122e05a0c0986793bb65eadd0c340380",
+      "expected_failure": null,
+      "feedback": {
+        "not_scored_identity_unresolved": 350,
+        "compatible_controller_emitted": 2,
+        "missing_compatible_controller_output": 20,
+        "unknown_runtime_controller_semantics": 3
+      }
+    },
+    "population-retention-removal": {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestLastRitesAVQuotaAndObserverRetainSurvivors$",
+        "-count=1",
+        "-v"
+      ],
+      "exit_code": 1,
+      "log_sha256": "334e2324382e457a971371c6273082ca35dd350b6be88815f311388e5aae565b",
+      "expected_failure": "one patrol's quota replenished surviving patrol"
+    },
+    "music-removal": {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestLastRitesAVActualC03InputsWriterAndResults$",
+        "-count=1",
+        "-v"
+      ],
+      "exit_code": 1,
+      "log_sha256": "8aa3552961c210cdae5b95f85e4a9d2a63f3fbe36a1284bb81a846f053cd8cf5",
+      "expected_failure": "published complete music word differs"
+    },
+    "deadline-retention-removal": {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestLastRitesAVFailedCoffinPublicationAndObserverPreserveEarnedState$",
+        "-count=1",
+        "-v"
+      ],
+      "exit_code": 1,
+      "log_sha256": "9f0fb5062012c565c87ab8dbe76a6a8bdfde84e44cff350f5653e9cdfb4aaa00",
+      "expected_failure": "observer replacement restarted an already earned survival interval"
+    },
+    "published-f63-removal": {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestLastRitesAVPartialScanUsesPublishedAuthorityDuringFrozenWrites/prepared=true$",
+        "-count=1",
+        "-v"
+      ],
+      "exit_code": 1,
+      "log_sha256": "590c2c39f5c772c81fa4f39cd806b672b56331276aceb2b3bfae12a382de7f2b",
+      "expected_failure": "partial scan confused committed and prepared authority"
+    },
+    "admitted-f63-removal": {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestLastRitesAVPartialScanRequiresCurrentAdmittedPrimary$",
+        "-count=1",
+        "-v"
+      ],
+      "exit_code": 1,
+      "log_sha256": "4a515b160e49b1b4ed2b126d497563936af3239330fea7d6b8d9d0fc7fa95009",
+      "expected_failure": "foreign/unready source earned essence speech"
+    }
+  },
+  "restored_source_exact": true
+}

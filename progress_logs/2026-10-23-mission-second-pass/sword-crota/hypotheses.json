@@ -1,0 +1,113 @@
+{
+  "format_version": 1,
+  "hypotheses": [
+    {
+      "id": "Q1-practice-HUD",
+      "claim": "Does using the Prince objective immediately at Sword claim misplace the practice-wave HUD or progress counter?",
+      "status": "contradicted",
+      "evidence_ids": [
+        "prior-story-report:sword-crota/analysis.md"
+      ],
+      "controller_candidates": [
+        "bd2ad5ae:F32 Prince objective"
+      ],
+      "alternatives": [
+        "Practice may share the same authored objective caption",
+        "No independent retail trigger may distinguish a separate HUD stage"
+      ],
+      "discriminator": "Dense pickup/practice to first-Prince HUD plus installed F32 inventory; preserve earned practice/Prince staging.",
+      "candidate_change": null,
+      "answer": "Both recordings and the guide place Kill Swarm Princes / 0 of 3 during practice; retain current HUD."
+    },
+    {
+      "id": "Q2-final-progress",
+      "claim": "Does the successful third Prince terminal leave the retained three-Prince objective at 2/3 when completion begins?",
+      "status": "supported",
+      "evidence_ids": [
+        "prior-story-report:sword-crota/analysis.md"
+      ],
+      "controller_candidates": [
+        "bd2ad5ae:F32 Prince objective"
+      ],
+      "alternatives": [
+        "Completion may retire the HUD before final progress is rendered",
+        "Do not claim a video result from a synthetic clock"
+      ],
+      "discriminator": "Inspect independent final HUD/source three-Prince target and actual registered writer states after each current terminal; old-policy control if confirmed.",
+      "candidate_change": "Earned completed cleanup updates only F32 Completed; no objective activation, lifetime or reward change.",
+      "answer": "Actual selected writer stops at 2 after third current terminal. Progress-only delta now retains 3 while preserving active/retired phase and completion ordering."
+    },
+    {
+      "id": "Q3-climax-branches",
+      "claim": "Do dense pickup/Prince contexts contradict earned 2→4→8→16 or discriminate the earlier shared music choices?",
+      "status": "unresolved",
+      "evidence_ids": [
+        "prior-story-report:sword-crota/analysis.md"
+      ],
+      "controller_candidates": [
+        "861cc3e2:F5:1 seq_m_climax_s01"
+      ],
+      "alternatives": [
+        "Only third-Prince 16 has unique media support",
+        "Native State/volume eligibility can explain common-stem matches"
+      ],
+      "discriminator": "Retained two full recordings, dense boundary context and bank-scoped choice predicates; no fitted timers or arbitrary masks.",
+      "candidate_change": null,
+      "answer": "Third-Prince 16 context corroborated; no new earlier 2/4/8 or native State discriminator. Retain qualified inferred anchors."
+    },
+    {
+      "id": "Q4-finite-VO-population",
+      "claim": "Do fresh source/video contexts identify omitted approach/guard/Prince speech or enemy staging beyond the qualified finite reconstruction?",
+      "status": "unresolved",
+      "evidence_ids": [
+        "prior-story-report:sword-crota/analysis.md"
+      ],
+      "controller_candidates": [
+        "861cc3e2:F5:3/5/7/8/13",
+        "502ef696:F1/F2/F40"
+      ],
+      "alternatives": [
+        "Candidate alternatives are not counts",
+        "Wizard performance, ambient and Taken producers remain separate"
+      ],
+      "discriminator": "Complete inventory recheck plus dense room/pickup/Prince contexts; original custom-server inputs qualify lifecycle only, not retail staging.",
+      "candidate_change": null,
+      "answer": "No newly discriminated guard/VO/performance source; preserve complete inventory and prior staging/legacy policies."
+    }
+  ],
+  "runs": [
+    {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestSwordCrotaSecondPass|^TestSwordCrotaAVRuntimeLedger$",
+        "-count=1",
+        "-v"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "before.log.gz",
+      "result": "Expected FAIL: active/retired final 2 of 3; frozen runtime PASS."
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestSwordCrotaSecondPass|^TestSwordCrotaAVRuntimeLedger$",
+        "-count=1",
+        "-v"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "after.log.gz",
+      "result": "PASS: active/retired 3 of 3, normal Countdown/Results/reward drain."
+    }
+  ],
+  "remaining_gaps": [
+    "Retained 3/3 consistency does not prove a visibly displayed retail 3/3 frame.",
+    "Original retail progress arithmetic callback, exact populations, earlier music/State and some VO/performance producers remain unrecovered.",
+    "No new phase, practice/Prince policy, legacy migration, audio policy or native gameplay acceptance."
+  ]
+}

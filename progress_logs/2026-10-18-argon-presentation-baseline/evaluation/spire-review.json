@@ -1,0 +1,34 @@
+{
+  "status": "Frozen experimental candidate; not integrated into production.",
+  "build": "pass",
+  "frozen_capture_check": "blocked by missing capability declaration for presentation/seq_d_o3_s07",
+  "frozen_gameplay_checks": "all six fail at activity.ready: presentation needs a current scene occurrence",
+  "coordinator_diagnostic_adjustments": [
+    "Skip only the new early landing cue before scene ownership exists.",
+    "Register the exact presentation command names already authored by the candidate.",
+    "Normalize one existing test to permit presentation commands while requiring unchanged progression and exactly one non-presentation refresh."
+  ],
+  "diagnostic_gameplay": "all six pass after those adjustments; the original exact pending-length assertion was a presentation-related false positive, not a combat restart",
+  "diagnostic_capture_check": "fails: actual sequence order 30,2,1 with empty music arguments; retail expects retained-age controller1 argument mask3 then fresh controller30. The candidate retains controller1 age through the helper but clears its argument vector.",
+  "other_capture_observations": [
+    "Retail F5 controller10 arms with controller9 at frame55683; candidate omits controller10 because no F29 trigger was found. This is a server-activation disagreement, not independent proof of when audio plays.",
+    "Retail controller2 starts at frame60977 near completion, not at the wake boundary59855."
+  ],
+  "source_name_coverage": {
+    "referenced": 18,
+    "captured_distinct_active": 21,
+    "unreferenced_indices": [
+      0,
+      10,
+      21
+    ],
+    "limit": "Literal-name references, not executed output coverage or spoken-line recall. Index21 is reported unvoiced by the model."
+  },
+  "report_provenance_errors": [
+    "Report invents media/video and media/audio/*.m4a paths; actual successful tools read media/*.mp4 and media/*.wav.",
+    "Report references data/export paths not present/read; supplied exports were static/*.json.",
+    "Model claims full non-truncated perceptual coverage; audit independently establishes successful file delivery only."
+  ],
+  "video_spotcheck": "443s terminal prompt and corresponding subtitle independently verified in supplied sampled video.",
+  "oracle_feedback_to_model": false
+}

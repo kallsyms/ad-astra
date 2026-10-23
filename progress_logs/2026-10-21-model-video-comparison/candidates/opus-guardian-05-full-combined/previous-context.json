@@ -1,0 +1,256 @@
+{
+  "evidence_status": "Previous chunk model output, not independently verified ground truth. Re-evaluate inferred map IDs and causal explanations against current imagery.",
+  "last_location": {
+    "time_seconds": 509,
+    "region": "The Breach, loot-cache platform at the end of the red-tarp catwalk",
+    "map_bubble": null,
+    "visible_landmarks": [
+      "opened Fallen loot cache",
+      "skull totem on a pole",
+      "grated floor with railings",
+      "orange spherical object and lit area beyond the passage at left"
+    ],
+    "player_xyz": null,
+    "uncertainty": [
+      "Near G119 o_chest_primary_weapon (534.9, -736.8, 16.5) within G093 tv_lootcache on map 3 by name match, but the player position is not registered. Map 3 is a candidate, not confirmed."
+    ]
+  },
+  "recent_events": [
+    {
+      "id": "e26",
+      "start_seconds": 473,
+      "end_seconds": 480,
+      "kind": "movement",
+      "description": "The player crosses a large girder hall with grated and plated floors, floodlights, railings and small huts (473\u2013476). The player passes through a room of plywood debris (477\u2013478) to a floor with stacked yellow crates in a wire cage (479\u2013480). At 479\u2013480 the radar shows red at its top.",
+      "evidence_frames": [
+        473,
+        474,
+        475,
+        476,
+        477,
+        478,
+        479,
+        480
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e27",
+      "start_seconds": 481,
+      "end_seconds": 487,
+      "kind": "combat",
+      "description": "From cover behind crates and a console, the player fights Dregs in the crate area (481\u2013486). Ammo goes 22\u219219\u219214\u219210\u21929, with damage numbers and '+20/+40' popups. A Dreg body lies on the floor at right (487).",
+      "evidence_frames": [
+        481,
+        482,
+        483,
+        484,
+        485,
+        486,
+        487
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The number of enemies is unknown. One body is visible, which is not proof that all members died."
+      ]
+    },
+    {
+      "id": "e28",
+      "start_seconds": 488,
+      "end_seconds": 492,
+      "kind": "combat",
+      "description": "A blue glow or projectile appears down the hall (488). The player fires at another target, possibly labeled 'Vandal' (489), and the magazine empties (ammo shows 1). The player reloads while a blue streak, likely enemy fire, passes left (490). A damage number '51' appears. Ammo is back to 25/268 with '+35' (491\u2013492), and a red-bodied Fallen lies by crates at 492.",
+      "evidence_frames": [
+        488,
+        489,
+        490,
+        491,
+        492
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The blue streak may be enemy fire or an effect. The target label is blurry."
+      ]
+    },
+    {
+      "id": "e29",
+      "start_seconds": 493,
+      "end_seconds": 494,
+      "kind": "dialogue_subtitle",
+      "description": "Ghost subtitle: there is more ahead and the player should keep going. The view turns from the cleared crate area toward a passage with a red-lit glow and a floodlight.",
+      "evidence_frames": [
+        493,
+        494
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Text matches seq_d_o3_10. It suggests, but does not prove, that this combat group was cleared."
+      ]
+    },
+    {
+      "id": "e30",
+      "start_seconds": 495,
+      "end_seconds": 501,
+      "kind": "movement",
+      "description": "The player walks along a long railed grated catwalk under orange-red Fallen tarps and banners toward a floodlight (495\u2013500). Steps lead up to a platform where a Fallen loot cache sits, with an orange spherical object beyond (501).",
+      "evidence_frames": [
+        495,
+        496,
+        497,
+        498,
+        499,
+        500,
+        501
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e31",
+      "start_seconds": 502,
+      "end_seconds": 504,
+      "kind": "dialogue_subtitle",
+      "description": "The player walks up to a Fallen loot cache decorated with skulls on spikes. Ghost subtitle: it's a loot cache and they should see what's inside (502\u2013504). The prompt 'Collect Loot' appears (503\u2013504).",
+      "evidence_frames": [
+        502,
+        503,
+        504
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Text matches seq_d_o3_30. A prompt appearing does not by itself prove an interaction."
+      ]
+    },
+    {
+      "id": "e32",
+      "start_seconds": 505,
+      "end_seconds": 506,
+      "kind": "interaction",
+      "description": "The cache opens with a blue glow (505). Pickup notices show '+53' glimmer-style currency and the item 'Preacher Mk. 20' (505\u2013509).",
+      "evidence_frames": [
+        505,
+        506
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The opening implies the 'Collect Loot' action was used, but the button press is not visible."
+      ]
+    },
+    {
+      "id": "e33",
+      "start_seconds": 507,
+      "end_seconds": 509,
+      "kind": "menu",
+      "description": "The player switches to a different weapon: the HUD shows two weapon icons and a circular reticle. A white or gray weapon is brought up (507\u2013508). At 509 the player turns left toward a grated passage while the weapon is still coming up.",
+      "evidence_frames": [
+        507,
+        508,
+        509
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "It is not certain whether the drawn weapon is the newly found Preacher Mk. 20. The weapon class is not verified."
+      ]
+    }
+  ],
+  "recent_movement": [
+    {
+      "start_seconds": 458,
+      "end_seconds": 473,
+      "description": "Fights at the end of the cable corridor, then on through a teal/orange room with debris and a corridor with yellow gas cylinders, into a large dim hall. A melee kill happens near a crate.",
+      "region": "The Breach, interior corridors",
+      "map_bubble": 3,
+      "feature_ids": [
+        "G003",
+        "G014",
+        "G004",
+        "G085"
+      ],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        458,
+        461,
+        465,
+        468,
+        470,
+        472
+      ],
+      "uncertainty": [
+        "G003 tv_fallen_c_spawn / G014 tv_fallen_vandal_fallback (X 461\u2013472) and G004 tv_fallen_melee / G085 tv_fallen_melee_nux (X 484\u2013501, Y -802 to -778) are candidates by name and progression order. The visible melee fits 'melee' only by name."
+      ]
+    },
+    {
+      "start_seconds": 473,
+      "end_seconds": 494,
+      "description": "Across a large girder hall with floodlights and huts, through a plywood-debris room, to a crate-stacked floor where the second firefight happens. The player fires from cover behind crates and a console.",
+      "region": "The Breach, crate/arena hall",
+      "map_bubble": 3,
+      "feature_ids": [
+        "G005",
+        "G083",
+        "G080"
+      ],
+      "controller_ids": [
+        "3c2f5ed5:5:41",
+        "3c2f5ed5:5:21"
+      ],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        474,
+        476,
+        479,
+        481,
+        485,
+        487,
+        492,
+        493
+      ],
+      "uncertainty": [
+        "G005 tv_fallen_arena_spawn / G083 _nux (X 501\u2013520, Y -824 to -812) and ap_ambush_garage G080 (527, -818; map -1) are name-based candidates. Not registered."
+      ]
+    },
+    {
+      "start_seconds": 495,
+      "end_seconds": 509,
+      "description": "Along a long railed grated catwalk under red-orange tarps toward a floodlight, up steps to a platform with a skull-decorated loot cache. The player opens it, then turns left toward a grated passage.",
+      "region": "The Breach, catwalk to loot cache",
+      "map_bubble": 3,
+      "feature_ids": [
+        "G006",
+        "G092",
+        "G093",
+        "G119"
+      ],
+      "controller_ids": [
+        "3c2f5ed5:5:23"
+      ],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        495,
+        497,
+        500,
+        501,
+        503,
+        505,
+        509
+      ],
+      "uncertainty": [
+        "G006 tv_bridge (X 528\u2013538, Y -772 to -750) is a name-based fit for the catwalk. G093 tv_lootcache (X 506\u2013544, Y -747 to -726) and G119 o_chest_primary_weapon origin (534.9, -736.8, 16.5) fit the visible cache. G092 tv_halfway (X 527\u2013538, Y -780 to -775) lies on the same line. None of this is a measured player position."
+      ]
+    }
+  ],
+  "unresolved": [
+    "How the rifle pickup was triggered: proximity or prompt.",
+    "What turned on the hall lights at 433\u2013435 (G068/G116 or a timer).",
+    "Which controller played the 'entropy' line (seq_d_o2_50 or seq_d_o2_60 share a resource).",
+    "Spawn sources and times for the Dregs and Vandal-like enemies fought at 458\u2013462, 470\u2013472 and 481\u2013492.",
+    "What the white top-center bar visible from 461 to 471 represents.",
+    "Whether the weapon drawn at 507\u2013509 is the Preacher Mk. 20 and what class it is.",
+    "Map scope of the map -1 features (G068, G089, G090, G091, G079, G080) relative to map 3."
+  ]
+}

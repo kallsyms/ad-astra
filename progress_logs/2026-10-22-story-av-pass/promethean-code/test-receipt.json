@@ -1,0 +1,37 @@
+{
+  "environment": {
+    "GOMAXPROCS": "4",
+    "GOCACHE": "/home/nickgregory/.cache/go-build",
+    "GOTMPDIR": "/tmp/d1-story-av-20261022/promethean-code/go-tmp"
+  },
+  "runs": [
+    {
+      "log": "closure-tests-v5.jsonl",
+      "cases": 143,
+      "top_level_tests": 32,
+      "sha256": "aa2ce15a55940b129649af98e322fb5992c922b838b75e2eab7a615df08b96f8"
+    },
+    {
+      "log": "shared-f63-consumer-cohort-v1.jsonl",
+      "cases": 157,
+      "top_level_tests": 62,
+      "sha256": "55d30fdc0e64e308553f0d2edf08a1fe059573a11eeefef2774935ec58f89b16"
+    },
+    {
+      "log": "shared-f63-current-lost-v10.jsonl",
+      "cases": 64,
+      "top_level_tests": 31,
+      "sha256": "2a415aa408fe842a69e5d639ed9ba4d7edbcf0f6722737a180d34ab43a83c02e"
+    },
+    {
+      "log": "final-coupled-tests.jsonl",
+      "cases": 205,
+      "top_level_tests": 61,
+      "sha256": "d47093de064db6a0484418d034b2c4c07131febdb86888b6f709142f8a732312"
+    }
+  ],
+  "limits": [
+    "Focused offline cohorts, not full repository or native gameplay tests.",
+    "Original157-case consumer receipt is integration25 oldLost base; currentLost64 and final combined use acceptedv10 overlay."
+  ]
+}

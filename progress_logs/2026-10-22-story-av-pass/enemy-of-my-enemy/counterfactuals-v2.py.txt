@@ -1,0 +1,54 @@
+import gzip,hashlib,json,os,subprocess,tarfile
+from pathlib import Path
+r=Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/enemy-of-my-enemy')
+s=Path('/tmp/d1-story-av-20261022/enemy-of-my-enemy/source'); scratch=s.parent
+paths=[p.relative_to(s) for parent in ['v2/internal/game','v2/internal/bap'] for p in (s/parent).glob('enemy_of_my_enemy*.go')]+[Path('v2/internal/game/scripts/enemy_of_my_enemy.js'),Path('v2/internal/bap/testdata/enemy-of-my-enemy-av-source.json'),Path('v2/internal/bap/content/music_controllers.json')]
+saved={p:(s/p).read_bytes() for p in paths}
+def sha(x):return hashlib.sha256(x).hexdigest()
+with tarfile.open(scratch/'candidate-final-overlay.tar.gz','w:gz') as t:
+ for p in paths:t.add(s/p,arcname=str(p))
+env=dict(os.environ,GOMAXPROCS='4',GOCACHE='/home/nickgregory/.cache/go-build',GOTMPDIR=str(scratch/'go-tmp'),PYTHONPATH=str(s/'tools'))
+def restore():
+ for p,b in saved.items():(s/p).write_bytes(b)
+def run(name,packages,pattern,expected=0):
+ command=['go','test',*packages,'-run',pattern,'-count=1','-v']
+ with (r/(name+'.log')).open('w') as f: result=subprocess.run(command,cwd=s,env=env,stdout=f,stderr=subprocess.STDOUT)
+ assert (result.returncode==0)==(expected==0),(name,result.returncode)
+ return dict(command=command,exit_code=result.returncode,log_sha256=sha((r/(name+'.log')).read_bytes()))
+def evaluate(name):
+ import sys
+ sys.path.insert(0,str(s/'tools'))
+ import encounter_audio_evidence as audio
+ log=(r/(name+'.log')).read_text(); runtime=json.loads(next(l.split('D1_ENEMY_AV_JSON=',1)[1] for l in log.splitlines() if 'D1_ENEMY_AV_JSON=' in l))
+ (r/(name+'.json')).write_text(json.dumps(runtime,indent=2)+'\n')
+ ledger=json.load(gzip.open(r/'reviewed-audio-ledger.json.gz','rt'));coverage=json.load(open(r/'coverage.json'))
+ feedback=audio.evaluate(ledger,runtime,coverage)
+ (r/(name+'-feedback.json.gz')).write_bytes(gzip.compress((json.dumps(feedback,indent=2)+'\n').encode(),mtime=0))
+ return feedback['controller_output_counts']
+receipt={'driver_version':2,'driver_sha256':sha(saved[Path('v2/internal/bap/enemy_of_my_enemy_av_runtime_test.go')]),'ledger_sha256':sha((r/'reviewed-audio-ledger.json.gz').read_bytes()),'scorer_sha256':sha((s/'tools/encounter_audio_evidence.py').read_bytes()),'runs':{}}
+try:
+ with tarfile.open(scratch/'overlay.tar.gz') as tar:tar.extractall(s,filter='data')
+ # The original driver remains separately frozen; this approved version changes only native vitality100→8.
+ (s/'v2/internal/bap/enemy_of_my_enemy_av_runtime_test.go').write_bytes(saved[Path('v2/internal/bap/enemy_of_my_enemy_av_runtime_test.go')])
+ receipt['runs']['before-runtime-v2']=run('before-runtime-v2',['./v2/internal/bap'],'^TestEnemyOfMyEnemyAVRuntimeDriver$')
+ receipt['runs']['before-runtime-v2']['feedback']=evaluate('before-runtime-v2')
+ restore()
+ receipt['runs']['after-runtime-v2']=run('after-runtime-v2',['./v2/internal/bap'],'^TestEnemyOfMyEnemyAVRuntimeDriver$')
+ receipt['runs']['after-runtime-v2']['feedback']=evaluate('after-runtime-v2')
+ script=s/'v2/internal/game/scripts/enemy_of_my_enemy.js';text=script.read_text()
+ names=['boots-on-ground','ship-approach','cabal-falling-back','enter-ship','terminal-discovered','cabal-team','first-rupture','statue-near','rupture-opening','thrall-spilling','get-through','rupture-repels']
+ for name in names:
+  needle='common.presentation(ctx, "'+name+'");';assert text.count(needle)==1,name;text=text.replace(needle,'void 0;')
+ script.write_text(text)
+ receipt['runs']['new-voice-removal-v2']=run('new-voice-removal-v2',['./v2/internal/bap'],'^TestEnemyOfMyEnemyAVRuntimeDriver$')
+ receipt['runs']['new-voice-removal-v2']['feedback']=evaluate('new-voice-removal-v2')
+ receipt['runs']['new-voice-removal-v2']['removed_event_ids']=names
+ restore()
+ text=script.read_text();needle='ctx.state.phase = "enter-rupture";';assert text.count(needle)==1
+ script.write_text(text.replace(needle,'ctx.state.phase = "echo";\n            effect("echo");'))
+ receipt['runs']['early-echo-control']=run('early-echo-control',['./v2/internal/game'],'^TestEnemyOfMyEnemyAVSecondEntryAndQualifiedEchoArrival$',expected=1)
+finally:
+ restore()
+ receipt['restored_source_exact']=all((s/p).read_bytes()==b for p,b in saved.items())
+ (r/'before-after-control-v2-receipt.json').write_text(json.dumps(receipt,indent=2)+'\n')
+print(json.dumps(receipt))

@@ -2,6 +2,28 @@
 
 The ordinary Director selection is node 169, activity hash `b9fccac7`, story type `648999f4`, selector `08c795f3cf0b10f4b3a6a406`. Installed scenario `80cb8089` names `act_cosmo_m4_dome_c`. Node 170 is excluded. The current level-40 assisted earned chain is [independently accepted](../captures/rpcs3/analysis/20261011-last-array-native-completion/independent-review.json), with the [owner completion receipt](../captures/rpcs3/analysis/20261011-last-array-native-completion/receipt.json). It includes three genuine pickups, station combat, Ghost deployment, three defense waves, a fresh return-volume occurrence, Results, once-only XP and settled Orbit.
 
+
+The October22 [combined offline review](../progress_logs/2026-10-22-story-av-pass/last-array/README.md)
+adds the corrected July26 capture's22 positive private allocation vectors, compared
+with eight previously implemented groups. These are desired populations, not
+visible enemies or kills. Four source-joined ground actors retain their zero-demand parent categories and
+original typed intro commands; one captured command hash remains unnamed. The
+control ambush member labels differ from their independently joined combatants.
+Four source-positive transports still lack ordered task/passenger choreography.
+Source-qualified corridor/outdoor/station/guard monitors and
+a fresh published outdoor challenge after console deployment earn finite cohorts;
+additional living groups remain optional and survive required-wave advance.
+The existing station/two-group-per-wave completion gates remain unchanged.
+Music retains one activation through allowed masks7→15→31→63, with native
+eligibility and release timing preserved. Original Playing prearming and the
+25-tick landing interval are checked against canonical readiness for the current
+reconstructed insertion56: original first readiness reports ordinal6, so this
+is not byte-faithful fresh-insertion replay. Lunar and later private incidents
+have different original owners and are tested as separately qualified bounded
+segments. Actual registered logic/writers reach awards and Results; these offline
+changes do not extend the historical native acceptance below. Missing VO
+continuations, pressure refills and exact callback timing remain explicit gaps.
+
 October17 adds the previously omitted ordinary Lunar upper skirmish in private
 map8/state`bb2a1cc3`, resource group2. The seven source controllers contain three
 Hive and four Fallen groups, with eight normal member categories and no fixed

@@ -1,0 +1,322 @@
+{
+  "format_version": 1,
+  "date": "2026-10-22",
+  "activity": "sunless-cell",
+  "ordinary_node": 288,
+  "status": "sole_f11_music_reconstruction_complete",
+  "source": "tested-source-hashes.json",
+  "owned_files": [
+    "v2/internal/game/scripts/sunless_cell.js",
+    "v2/internal/game/sunless_cell_definition.go",
+    "v2/internal/bap/sunless_cell.go",
+    "v2/internal/bap/sunless_cell_music_test.go"
+  ],
+  "shared_changes": "None owned in this lane; shared F11 codec/helpers/harness supplied by coordinator and audio_canary. Exact tested shared snapshot is pinned.",
+  "registered_runtime_command": "go test ./v2/internal/game ./v2/internal/bap -run Test(SunlessCell|Music|StoppedMusic|OrdinaryStrikePresentationSourceAndColdRegistration) -count=1 -v",
+  "returncode": 0,
+  "top_level_passes": [
+    "TestSunlessCellAudioIntentSurvivesReopenAndCryptsCheckpoint",
+    "TestSunlessCellRunesWavesAndOptionalCorridor",
+    "TestSunlessCellFountsRequiresCurrentWizardCohorts",
+    "TestSunlessCellFountsRetryAndReentryPreserveOnlyEarnedOpening",
+    "TestSunlessCellLifecycleRejectsStaleSceneAndUnownedRetry",
+    "TestMusicCommandsRequireCompleteSourceQualifiedChoiceMasks",
+    "TestStoppedMusicConstructorsRequireExactPrimarySourceAndRetainAuthority",
+    "TestMusicSelectedWriterRetainsCompleteVectorsAndFreezesFailedRetry",
+    "TestMusicActualWriterObservationsAndRefreshHaveNoSequenceFields",
+    "TestMusicAuthorityMatchesIndependentNativeDescriptors",
+    "TestMusicAuthorityCountAndUnsignedWireBoundaries",
+    "TestMusicCompleteCommandsResetSchemaWithoutInventingPlaybackState",
+    "TestMusicInspectionRejectsAbsentTruncatedAndTrailingAuthority",
+    "TestOrdinaryStrikePresentationSourceAndColdRegistration",
+    "TestSunlessCellAudioRuntimeDriver",
+    "TestSunlessCellAudioRequiresOwnedRouteVolumesAndRetainsAge",
+    "TestSunlessCellAudioOrdinaryRouteCannotLeakIntoSwordQuest",
+    "TestSunlessCellFountsCheckpointColdResetAndEarnedExit",
+    "TestSunlessCellAsylumCheckpointRestoresEarnedTravel",
+    "TestSunlessCellNativeDarkbladeTerminalCompletesAndAwardsOnce",
+    "TestSunlessCellF11FullMissionRuntime",
+    "TestSunlessCellMusicRequiresEarnedRunesAndFinalDefenseCohort",
+    "TestSunlessCellMusicDescentRestoreAndPrimaryReplacement",
+    "TestSunlessCellMusicWipeRetryAndDepartureRelease",
+    "TestSunlessCellMusicVictoryRequiresTerminalAndPreservesSwordQuest",
+    "TestSunlessCellMusicIntroAndVictoryCannotReplayFromOldProgress",
+    "TestSunlessCellPoliciesResolveAgainstAuthoredResources",
+    "TestSunlessCellFountsGateProjectsAuthoredWizardRowsAndClosedDoor"
+  ],
+  "new_permanent_music_tests": [
+    "TestSunlessCellMusicRequiresEarnedRunesAndFinalDefenseCohort",
+    "TestSunlessCellMusicDescentRestoreAndPrimaryReplacement",
+    "TestSunlessCellMusicWipeRetryAndDepartureRelease",
+    "TestSunlessCellMusicVictoryRequiresTerminalAndPreservesSwordQuest",
+    "TestSunlessCellMusicIntroAndVictoryCannotReplayFromOldProgress"
+  ],
+  "report_driver_top_level_checks": 1,
+  "report_driver_steps": 23,
+  "report_driver_gameplay_checks": 6,
+  "actual_f11_request_vectors": [
+    [
+      1
+    ],
+    [
+      0
+    ],
+    [
+      4
+    ],
+    [
+      16
+    ],
+    [
+      0
+    ],
+    [
+      4
+    ],
+    [
+      128
+    ],
+    [
+      512
+    ]
+  ],
+  "f5_vo_emission_equivalence": {
+    "format_version": 1,
+    "baseline_log": "../controls/old-script-full-flow.log.gz",
+    "current_log": "controls/final-focused-regression.log.gz",
+    "production_f5_vo_emission_rows": 7,
+    "exact_equivalence": true,
+    "limits": [
+      "Registered admitted-contract route; not native audible queue acceptance.",
+      "No new F5musicproducer emitted."
+    ]
+  },
+  "reviewed_unique_frame_times": 146,
+  "source_recordings": [
+    "ETfPdyxnD34",
+    "aulT5TxiYuQ"
+  ],
+  "references": 15,
+  "audio_observations": 338,
+  "supported_decoded_identity_observations": 9,
+  "feedback": {
+    "feedback-before.json.gz": {
+      "not_scored_identity_unresolved": 329,
+      "unknown_runtime_controller_semantics": 9
+    },
+    "feedback-removed.json.gz": {
+      "not_scored_identity_unresolved": 329,
+      "unknown_runtime_controller_semantics": 9
+    },
+    "feedback-final.json.gz": {
+      "not_scored_identity_unresolved": 329,
+      "unknown_runtime_controller_semantics": 9
+    }
+  },
+  "generic_f11_semantics": "Unknown by design; no F5 marker/clock or automatic playback credit.",
+  "separate_source_vector_audit": {
+    "before": 0,
+    "final": 9,
+    "removed": 0,
+    "meaning": "Supported observations with some media-reachable source branch in an emitted mask, conditional on unknown native State and selection occurrence; not audible playback score."
+  },
+  "controls": {
+    "format_version": 1,
+    "records": [
+      {
+        "id": "old-script-full-flow",
+        "returncode": 0,
+        "expected_exit": 0,
+        "source_js_sha256": "81e8342e3ab65e9b0bf0ac0d2f383e1455fcfe68efb6e9e693d0f972b61bb698",
+        "log": "old-script-full-flow.log.gz"
+      },
+      {
+        "id": "old-script-detected",
+        "returncode": 1,
+        "expected_exit": 1,
+        "source_js_sha256": "81e8342e3ab65e9b0bf0ac0d2f383e1455fcfe68efb6e9e693d0f972b61bb698",
+        "log": "old-script-detected.log.gz"
+      },
+      {
+        "id": "music-removal-full-flow",
+        "returncode": 0,
+        "expected_exit": 0,
+        "source_js_sha256": "752cc7b0ca1d2bf67a5b56f65a33d47c47afbc2a5762bf33ca7e943ac8636218",
+        "log": "music-removal-full-flow.log.gz"
+      },
+      {
+        "id": "music-removal-detected",
+        "returncode": 1,
+        "expected_exit": 1,
+        "source_js_sha256": "752cc7b0ca1d2bf67a5b56f65a33d47c47afbc2a5762bf33ca7e943ac8636218",
+        "log": "music-removal-detected.log.gz"
+      },
+      {
+        "id": "final-focused-regression",
+        "returncode": 0,
+        "expected_exit": 0,
+        "source_js_sha256": "0b14f2352cd858e1f52fd452421a69b85b49208cc0ab16fc9775ba9b89baad88",
+        "log": "final-focused-regression.log.gz"
+      }
+    ],
+    "final_source_restored": true,
+    "final_js_sha256": "0b14f2352cd858e1f52fd452421a69b85b49208cc0ab16fc9775ba9b89baad88",
+    "limits": [
+      "Controls executed only in exclusive remote scratch.",
+      "Baseline is the VO-completed ordinary script immediately before the original F5 music candidate.",
+      "Registered gameplay reaches Results without music requests; actual selected-writer F11 assertion detects missing complete vector.",
+      "No mutant source copied back to shared workspace."
+    ]
+  },
+  "feedback_tool_sha256_at_final_evaluation": "cc2e126026e467c734e9ad88a1173d8c3fa167d27af9647626f8e1bba9e7c323",
+  "source_static_report": "progress_logs/2026-10-22-music-trigger-pass/shared-f11-audio/validation.json",
+  "native_contract": "progress_logs/2026-10-22-music-trigger-pass/shared-f11-native/native-contract.json",
+  "limits": [
+    "Gameplay anchors are reconstructed; final defense cohort and victory timing have explicitly lower confidence.",
+    "RequiredWwiseState, native playing-handle acceptance, exact audible branch and clock registration remain unobserved.",
+    "Sword289 untouched; other ordinary aliases share code without a new validation claim.",
+    "No RPCS3, live server, commit or push. Coordinator owns combined-tree CI."
+  ],
+  "artifacts": {
+    "progress_logs/2026-10-22-music-trigger-pass/sunless-cell/f11/ETfPdyxnD34-matches.json.gz": {
+      "sha256": "a07b9e997e826e8c8e9760cda33285aeea45b80b4d515b959c7fb61a6b21167f",
+      "bytes": 9557
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/sunless-cell/f11/README.md": {
+      "sha256": "91d97f62575f60c97034f432cb8002d0a9888065913fbc693108b4a66d4faaeb",
+      "bytes": 3597
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/sunless-cell/f11/analysis.md": {
+      "sha256": "dbc60719c6597b8fd0dbbb9c3a7365b2ae6159ee156e24c7df629765bd761e4f",
+      "bytes": 9963
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/sunless-cell/f11/audio-ledger.json.gz": {
+      "sha256": "7330a1eb23937c60f4af42f939227701038315a0d97c0b4e53258c6c8d00e399",
+      "bytes": 42480
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/sunless-cell/f11/aulT5TxiYuQ-matches.json.gz": {
+      "sha256": "d22a12224acd87be568944dc3aaa27bbb8edfcdffc62601674fe0dc2bdefc974",
+      "bytes": 10061
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/sunless-cell/f11/branch-constraints.json": {
+      "sha256": "d91f6486afc9cad924d009df931e3cc6e945a7204ac19c89152a48662c050180",
+      "bytes": 3622
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/sunless-cell/f11/controls/controls.json": {
+      "sha256": "852a3c348a5c2a7f615c0f95ad977a247a3014503fd019e6e60294ba58736c5d",
+      "bytes": 1733
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/sunless-cell/f11/controls/final-focused-regression.log.gz": {
+      "sha256": "5c528cbac9102c49d455605ae124b1248c258a81fb0158a54629541de2b1fcc8",
+      "bytes": 2753
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/sunless-cell/f11/controls/music-removal-detected.log.gz": {
+      "sha256": "1ecf12e26f4faab9a2969f9ca66ff4cd2af5ceb13f31dcd2cd633f3cca022786",
+      "bytes": 281
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/sunless-cell/f11/controls/music-removal-full-flow.log.gz": {
+      "sha256": "eacbf55403e5ade661568006554935af7aa2fa6ad3433a3c6d425333de3ba441",
+      "bytes": 848
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/sunless-cell/f11/controls/old-script-detected.log.gz": {
+      "sha256": "64797cbd8efbd370af23292a55090c3d473976674368e45b9efabb8601308be2",
+      "bytes": 282
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/sunless-cell/f11/controls/old-script-full-flow.log.gz": {
+      "sha256": "eacbf55403e5ade661568006554935af7aa2fa6ad3433a3c6d425333de3ba441",
+      "bytes": 848
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/sunless-cell/f11/feedback-before.json.gz": {
+      "sha256": "e617fa62397eadaaad729ab668477fc4d7e96735eb93fd6af4508ed49c20a9c4",
+      "bytes": 18204
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/sunless-cell/f11/feedback-final.json.gz": {
+      "sha256": "49132f52312606b307d241ee8f7c1c4e058ffccf4beef3082196fa298c3faf64",
+      "bytes": 28029
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/sunless-cell/f11/feedback-removed.json.gz": {
+      "sha256": "f8b2aaf8c863a4c93d1056b238f5f1cba67552867f248c600631a5752de9639a",
+      "bytes": 18205
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/sunless-cell/f11/frames/primary-defense.json": {
+      "sha256": "0ee17fb12395915e02cd098b2a0be57333cebc01f2d36412a45df8cfa255ac56",
+      "bytes": 5139
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/sunless-cell/f11/frames/primary-descent.json": {
+      "sha256": "c126dd807c4f1743d72211e7ed0587d339f317615338739b6ee818de5fc1e73b",
+      "bytes": 7059
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/sunless-cell/f11/frames/primary-runes.json": {
+      "sha256": "28809fa4f974b48efd1492d3487e5eee01fea18dde9854da40b656018f65e564",
+      "bytes": 7443
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/sunless-cell/f11/frames/secondary-defense.json": {
+      "sha256": "1595e65ddb4f48937de6cd241489eef9b3fd7468cf8cdd4dbd9dd4d900c8b8ce",
+      "bytes": 7059
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/sunless-cell/f11/frames/secondary-descent.json": {
+      "sha256": "f549798eb030ee35d87a6bb4ed82c25352541edfc3a5584ad439b495ad7bed2d",
+      "bytes": 6306
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/sunless-cell/f11/frames/secondary-runes.json": {
+      "sha256": "b133166236382b5285202c610561d05384bd682fe75bd427b0227474faeec845",
+      "bytes": 6291
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/sunless-cell/f11/frames/sunless-primary-intro.json": {
+      "sha256": "15a0c917468a5817e1662b3bcf7b898bd99f10dd999d65cc1b2755e17902f993",
+      "bytes": 5898
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/sunless-cell/f11/frames/sunless-primary-lateboss.json": {
+      "sha256": "9d7fa0db80542474a85d6e89118f00368726e563a2f5c94d5dfea089062be026",
+      "bytes": 7443
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/sunless-cell/f11/frames/sunless-secondary-intro.json": {
+      "sha256": "ff6bdcb832e6bc4c4924688f35d5ce055d5f9a378595383d118cb3c696f61c35",
+      "bytes": 6281
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/sunless-cell/f11/frames/sunless-secondary-lateboss.json": {
+      "sha256": "70c0cfb88e2129c8a26c88ea22b5ae58486ff80f0512beab4780d2f17ce06a6b",
+      "bytes": 7461
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/sunless-cell/f11/full-mission-runtime_test.go.txt": {
+      "sha256": "10f94e54c5bfc07ac2e0136dada556b829cb549cd28ee1b615b4df792746e15a",
+      "bytes": 4930
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/sunless-cell/f11/music-bundle.json.gz": {
+      "sha256": "86a850fe58c2914ee2e784eac487d82039cef48d15e1b1f16dcf224b85f4a2e6",
+      "bytes": 4179
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/sunless-cell/f11/reviews.json": {
+      "sha256": "0f228844583622a11b753e5f53b40606f6bab02d3c1b4d95b499c04715a12a14",
+      "bytes": 114674
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/sunless-cell/f11/runtime-before.json.gz": {
+      "sha256": "0b283fe1cf24979018ce08cb6e70e8acdf330749360afff9ba062ae1adc9603a",
+      "bytes": 655
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/sunless-cell/f11/runtime-final.json.gz": {
+      "sha256": "2adea6f9e003aa68607815cb986cc087ea9605afcc0249fdf54cc44ac7653f9c",
+      "bytes": 904
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/sunless-cell/f11/runtime-removed.json.gz": {
+      "sha256": "0b283fe1cf24979018ce08cb6e70e8acdf330749360afff9ba062ae1adc9603a",
+      "bytes": 655
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/sunless-cell/f11/source-vector-audit.json": {
+      "sha256": "eb21c4e6a207a29fe44dddd6d91c0fdc96215f8bb65a4460b170902411a26ea5",
+      "bytes": 16960
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/sunless-cell/f11/tested-source-hashes.json": {
+      "sha256": "d43234179b60eb0158ab54ab263c9523e62651204caff4fe29bba94da7078f8e",
+      "bytes": 1574
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/sunless-cell/f11/trusted-controller-coverage.json": {
+      "sha256": "441767626de72a20ffc3b99f43f6642f042625c87dab0f912889a87401ea6a29",
+      "bytes": 157
+    },
+    "progress_logs/2026-10-22-music-trigger-pass/sunless-cell/f11/vo-equivalence.json": {
+      "sha256": "fc0f260acf70715cf756de9578d66c95c4d94e9a8607e63cc7a59673260769c2",
+      "bytes": 353
+    }
+  }
+}

@@ -26,22 +26,46 @@
             return ctx.state.squads[name] && ctx.state.squads[name].cleared === true;
         });
     }
+    function rememberUnavailableActor() {
+        var name = ctx.state.phase === "intro" && !ctx.state.omnigulRetreated ? "omnigul" :
+            ctx.state.phase === "boss" && !ctx.state.completed ? "might" : "";
+        var actor = name && ctx.state.actors[name];
+        if (!actor || !Number.isInteger(actor.generation) || actor.generation <= 0 ||
+            actor.generation !== actor.authorityGeneration || actor.retired !== true || actor.bodyVitality !== 0) return;
+        // Retired zero alone never earns death. If its proof is invalidated,
+        // refight this unavailable actor rather than retaining an exhausted life.
+        if (!ctx.state.actorRecoveryPending) ctx.state.actorRecoveryPending = {};
+        ctx.state.actorRecoveryPending[name] = true;
+    }
     function restoreScene() {
+        if (ctx.state.scene === "bunker" || ctx.state.scene === "vault" && ctx.state.bunkerOpened) {
+            ctx.state.musicEarned = true;
+        }
         if (ctx.state.scene === "bunker") {
             ctx.state.phase = ctx.state.bunkerOpened ? "bunker-open" : "bunker";
             effect(ctx.state.phase);
             objective(ctx.state.bunkerOpened ? "vault" : "bunker");
+            common.presentation(ctx, "bunker-music");
         } else if (ctx.state.scene === "vault" && ctx.state.bunkerOpened) {
             ctx.state.phase = !ctx.state.hallCleared ? "hall" : !ctx.state.controlCleared ? "control" :
                 !ctx.state.consoleActivated ? "console" : !ctx.state.introCleared ? "intro" :
                 ctx.state.wavesCleared < 3 ? "wave-" + (ctx.state.wavesCleared + 1) : "boss";
+            if (!ctx.state.hallCleared) common.presentation(ctx, "hive-entry");
             if (ctx.state.omnigulRetreated) effect("retreat");
             effect(ctx.state.phase);
+            if (ctx.state.actorRecoveryPending) {
+                var recovery = ctx.state.phase === "intro" ? "omnigul" : ctx.state.phase === "boss" ? "might" : "";
+                if (recovery && ctx.state.actorRecoveryPending[recovery]) {
+                    effect("recover-" + recovery);
+                    delete ctx.state.actorRecoveryPending[recovery];
+                }
+            }
             objective(ctx.state.phase === "boss" ? "might" : ctx.state.consoleActivated ? "defend" : "console");
         } else {
             ctx.state.phase = "travel";
             objective(ctx.state.bunkerOpened ? "vault" : "bunker");
         }
+        effect("music-state");
     }
     function advanceIntro() {
         if (ctx.state.phase !== "intro" || !ctx.state.omnigulRetreated || !cleared("intro")) return;
@@ -60,6 +84,7 @@
         ctx.state.omnigulRetreated = false;
         ctx.state.introCleared = false;
         ctx.state.wavesCleared = 0;
+        ctx.state.musicEarned = false;
     });
     ctx.on("activity.ready", function() {
         if (ctx.state.ready || ctx.state.completed) return;
@@ -69,11 +94,15 @@
     ctx.on("strike.scene.ready", function(event) {
         if (ctx.state.completed || event.epoch !== ctx.state.sceneEpoch || event.observationEpoch !== ctx.state.observationEpoch ||
             event.id === ctx.state.scene && !ctx.state.needsRestore) return;
+        var initialAdmission = !ctx.state.scene && ctx.state.sceneEpoch === 0;
         if (ctx.state.needsRestore && event.id === ctx.state.sceneToRestore) ctx.state.scene = event.id;
         else common.enterScene(ctx.state, event.id);
         ctx.state.needsRestore = false;
         ctx.state.sceneToRestore = "";
         restoreScene();
+        if (initialAdmission && (event.id === "route-6" || event.id === "route-7") && !ctx.state.bunkerOpened) {
+            common.presentation(ctx, "landing");
+        }
     });
     ctx.on("strike.trigger", function(event) {
         if (!common.accept(ctx.state, event)) return;
@@ -86,6 +115,7 @@
         } else if (ctx.state.scene === "vault" && ctx.state.phase === "console" &&
                    ctx.state.controlCleared && event.name === "console_approach") {
             ctx.state.consoleActivated = true;
+            effect("music-state");
             common.presentation(ctx, "activate");
             ctx.state.phase = "intro";
             effect("intro");
@@ -136,6 +166,7 @@
         if (event.name !== "might" || ctx.state.scene !== "vault" || ctx.state.phase !== "boss" ||
             ctx.state.wavesCleared !== 3 || !common.actorDead(ctx.state, "might")) return;
         ctx.state.completed = true;
+        effect("music-stop");
         ctx.state.phase = "mission_complete";
         effect("finished");
         common.presentation(ctx, "finished");
@@ -144,6 +175,7 @@
     ctx.on("strike.actor", function(event) { actor(event, false); });
     ctx.on("strike.actor.killed", function(event) { actor(event, true); });
     ctx.on("strike.observation.restarted", function() {
+        rememberUnavailableActor();
         common.restartObservations(ctx.state);
         ctx.state.needsRestore = true;
         ctx.state.sceneToRestore = ctx.state.scene;
@@ -153,11 +185,13 @@
         if (ctx.state.completed) return;
         if (MissionCommon.accountCombat(ctx.state, event, MissionCommon.strikeCombat))
             MissionCommon.emitCombat(ctx, event, MissionCommon.strikeCombat);
-        if (MissionCommon.isCheckpointWipe(event) && MissionCommon.checkpointScene(ctx.state, event) === "vault") MissionCommon.interruptCheckpoint(ctx.state, event);
+        if (MissionCommon.isCheckpointWipe(event) && MissionCommon.checkpointScene(ctx.state, event) === "vault" &&
+            MissionCommon.interruptCheckpoint(ctx.state, event) && event.checkpointWipe !== true) effect("music-stop");
     });
     ctx.on("strike.checkpoint.retry", function(event) {
         if (!ctx.state.interrupted || ctx.state.completed || event.scene !== MissionCommon.checkpointScene(ctx.state) || event.epoch !== ctx.state.sceneEpoch + 1) return;
         if (!MissionCommon.beginCheckpointRetry(ctx.state, event)) return;
+        effect("music-stop");
         common.retry(ctx.state);
         restoreScene();
     });
@@ -167,6 +201,7 @@
         MissionCommon.finishCheckpointCancellation(ctx.state, event);
         ctx.state.interrupted = false;
         if (event.checkpointCancelled === true) return;
+        rememberUnavailableActor();
         common.restartObservations(ctx.state);
         restoreScene();
     });

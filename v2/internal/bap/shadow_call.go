@@ -73,6 +73,7 @@ func shadowCallRespawnRestriction() *missionRespawnRestrictionPolicy {
 func shadowCallSpec() authoredStrikeSpec {
 	scene := authoredStrikeScene{ID: "spire", Index: 8, Bindings: []authoredStrikeBinding{
 		{ID: "player", Registry: storyCommonRegistry, Name: "players[0]", Family: 12},
+		{ID: "floor00", Registry: shadowCallSpire, Name: "pt_floor00_start", Family: 29},
 		{ID: "chest", Registry: shadowCallSpire, Name: "chest_object", Family: 4, Collectible: &authoredStrikeCollectible{
 			Target: 0xb2033053, Position: [3]float32{-143.3568878, -512.9852905, 512.2797241}}},
 	}}
@@ -86,7 +87,17 @@ func shadowCallSpec() authoredStrikeSpec {
 		}
 		scene.Bindings = append(scene.Bindings, binding)
 	}
-	return authoredStrikeSpec{Catalog: "shadow-call", Definition: game.ShadowCallDefinition, Scenes: []authoredStrikeScene{scene},
+	scenes := []authoredStrikeScene{scene}
+	// The music owner is global. Positively admitted departures release it;
+	// missing/foreign scene reports cannot manufacture a gameplay boundary.
+	for bubble := int32(0); bubble < 22; bubble++ {
+		if bubble == 1 {
+			continue
+		}
+		scenes = append(scenes, authoredStrikeScene{ID: fmt.Sprintf("route-%d", bubble), Index: bubble * 8,
+			Bindings: []authoredStrikeBinding{{ID: "player", Registry: storyCommonRegistry, Name: "players[0]", Family: 12}}})
+	}
+	return authoredStrikeSpec{Catalog: "shadow-call", Definition: game.ShadowCallDefinition, Scenes: scenes,
 		ResultsPhaseIndex: 1, Initialize: shadowCallInitialize, Effects: shadowCallEffects,
 		Schedule: func(ctx context.Context, a *activityInstance) { a.scheduleShadowCall(ctx) },
 	}
@@ -105,6 +116,11 @@ func shadowCallInitialize(scene packageSceneDefinition) ([]namedSensorInitialSta
 	if err != nil {
 		return nil, nil, err
 	}
+	music, err := stoppedMusicInitialCommands(scene, shadowCallMission, "music")
+	if err != nil {
+		return nil, nil, err
+	}
+	commands = append(commands, music...)
 	if scene.MapBubble == 1 {
 		commands = append(commands,
 			storySensorCommand{Role: 1, Registry: shadowCallSpire, Name: "sq_hive_major_wizard_boss__cell_1", Family: 2, State: ActorSensorState{}},
@@ -122,6 +138,27 @@ func shadowCallInitialize(scene packageSceneDefinition) ([]namedSensorInitialSta
 }
 
 func shadowCallEffects(command game.Command, state map[string]any) ([]storySensorCommand, error) {
+	if command.Type == "encounter.activate" {
+		mask, music := uint32(0), true
+		switch command.Objective {
+		case "music/0":
+		case "music/1":
+			mask = 1
+		case "music/2":
+			mask = 2
+		case "music/4":
+			mask = 4
+		default:
+			music = false
+		}
+		if music {
+			selection, err := primaryMusicCommand(shadowCallMission, "music", mask)
+			if err != nil {
+				return nil, err
+			}
+			return []storySensorCommand{selection}, nil
+		}
+	}
 	if state["scene"] != "spire" {
 		return nil, nil
 	}

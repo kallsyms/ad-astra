@@ -12,8 +12,11 @@ type shrineOryxFixedActor struct {
 }
 
 var shrineOryxFixedActors = map[string]shrineOryxFixedActor{
-	"frigoris": {12, shrineOryxGatehouse, "sq_hall_captain", "sq_hall_captain__captain_major", "obj_uppercitadel_m6", 18, 13, 26, 0x3f823af5},
-	"sardok":   {9, shrineOryxReactor, "sq_boss", "sq_boss__knight_ultra", "obj_reactor_m6", 25, 19, 26, 0xe135ad95},
+	"frigoris":      {12, shrineOryxGatehouse, "sq_hall_captain", "sq_hall_captain__captain_major", "obj_uppercitadel_m6", 18, 13, 26, 0x3f823af5},
+	"servitor":      {12, shrineOryxGatehouse, "sq_ledge_servitor", "sq_ledge_servitor__servitor", "obj_uppercitadel_m6", 8, 5, 11, 0x02fa1e45},
+	"bridge-knight": {13, shrineOryxWisdom, "sq_bridge_anchor", "sq_bridge_anchor__knight", "obj_wisdom_m6", 3, 1, 5, 0xa9226ab6},
+	"storage-ogre":  {9, shrineOryxReactor, "sq_storage_ogre", "sq_storage_ogre__ogre", "obj_reactor_m6", 7, 5, 18, 0xce573cc0},
+	"sardok":        {9, shrineOryxReactor, "sq_boss", "sq_boss__knight_ultra", "obj_reactor_m6", 25, 19, 26, 0xe135ad95},
 }
 
 func shrineOryxFixed(id string, retire bool) ([]storySensorCommand, error) {
@@ -55,9 +58,11 @@ var shrineOryxEncounters = map[string]missionEncounter{
 	}},
 	"reinforcements-1": {9, shrineOryxReactor, "obj_reactor_m6", []missionEncounterGroup{
 		{"sq_minions_b_trooper_a", 20, 15, []int16{2}},
+		{"sq_minions_b_wizard_a", 22, 17, []int16{1}},
 	}},
 	"reinforcements-2": {9, shrineOryxReactor, "obj_reactor_m6", []missionEncounterGroup{
 		{"sq_minions_c_trooper_a", 24, 18, []int16{2}},
+		{"sq_minions_c_knight_a", 24, 18, []int16{1}},
 	}},
 }
 
@@ -85,4 +90,39 @@ func shrineOryxCohortState(id string, snapshot map[string]any, retire bool) ([]s
 		commands = append(commands, batch...)
 	}
 	return commands, nil
+}
+
+// Recover only an unavailable required F2 whose old observation proof was lost.
+// The mission outbox owns this one intent; its normal restore keeps the new life.
+// Zero-demand parents, healthy siblings and support cohorts are not restarted.
+func shrineOryxRecoverActorCommands(id string, snapshot map[string]any) ([]storySensorCommand, error) {
+	if id != "frigoris" && id != "sardok" {
+		return nil, fmt.Errorf("unknown Shrine required actor %q", id)
+	}
+	cleared, _ := snapshot["clearedActors"].(map[string]any)
+	if snapshot["completed"] == true || cleared[id] == true {
+		return nil, nil
+	}
+	if snapshot["interrupted"] == true {
+		return nil, errStoryStreamPending
+	}
+	active := id == "frigoris" && snapshot["scene"] == "gatehouse" && snapshot["phase"] == "assassinate-baron" && snapshot["frigorisDefeated"] != true || id == "sardok" && snapshot["scene"] == "shrine" && snapshot["phase"] == "kill-sardok" && snapshot["ghostDeployed"] == true && snapshot["sardokDefeated"] != true
+	if !active {
+		return nil, nil
+	}
+	batch, err := shrineOryxFixed(id, false)
+	if err != nil {
+		return nil, err
+	}
+	var recovered []storySensorCommand
+	for _, command := range batch {
+		if command.Family == 2 {
+			command.Restart, command.ResumeAllocation = true, false
+			recovered = append(recovered, command)
+		}
+	}
+	if len(recovered) != 1 {
+		return nil, fmt.Errorf("required actor recovery resolved %d F2 controllers", len(recovered))
+	}
+	return recovered, nil
 }

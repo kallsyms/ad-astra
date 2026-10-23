@@ -1,0 +1,20 @@
+--- prior-accepted/v2/internal/bap/siege_of_the_warmind_population.go
++++ immutable-strike-seed/v2/internal/bap/siege_of_the_warmind_population.go
+@@ -122,7 +122,7 @@
+ 	valid := id == "omnigul" && snapshot["phase"] == "intro" && snapshot["omnigulRetreated"] != true ||
+ 		id == "might" && snapshot["phase"] == "boss"
+ 	if !valid || snapshot["completed"] == true || snapshot["scene"] != "vault" {
+-		return nil, fmt.Errorf("Siege unavailable actor recovery is outside its owned phase %q", id)
++		return nil, fmt.Errorf("siege unavailable actor recovery is outside its owned phase %q", id)
+ 	}
+ 	commands, err := siegeOfTheWarmindFixed(id, false, snapshot)
+ 	if err != nil {
+@@ -134,7 +134,7 @@
+ 			return []storySensorCommand{command}, nil
+ 		}
+ 	}
+-	return nil, fmt.Errorf("Siege recovery actor is absent %q", id)
++	return nil, fmt.Errorf("siege recovery actor is absent %q", id)
+ }
+ 
+ func siegeOfTheWarmindWatch(invulnerable bool) []storySensorCommand {

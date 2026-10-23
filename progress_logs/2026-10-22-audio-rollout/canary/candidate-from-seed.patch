@@ -1,0 +1,112 @@
+--- a/v2/internal/game/scripts/gardens_spire.js
++++ b/v2/internal/game/scripts/gardens_spire.js
+@@ -1,5 +1,13 @@
+ (function(ctx) {
+     var common = AuthoredStrikeCommon;
++    var towerScanCue = "seq_d_o1_s08";
++    var eyeScanCue = "seq_d_o3_s08";
++    var ambushReleaseCues = {
++        "ambush-2": "seq_wave_announce2",
++        "ambush-3": "seq_wave_announce3"
++    };
++    var bossWaveAHealth = 11;
++    var bossWaveBHealth = 6;
+     var groups = {
+         "ambush-1": ["sq_wave_1_b"],
+         "ambush-2": ["sq_wave_2_a", "sq_wave_2_b"],
+@@ -17,6 +25,10 @@
+         }
+         ctx.state.phase = phase;
+         effect(encounter);
++        // e002/e030 co-publish these controllers with the wave demand.
++        // Durable intent survives refresh, checkpoint retry and scene reentry;
++        // the client owns media selection and playback after this release.
++        if (ambushReleaseCues[encounter]) common.presentation(ctx, ambushReleaseCues[encounter]);
+         objective(target);
+     }
+     function allCleared(stage) {
+@@ -133,7 +145,7 @@
+         if (ctx.state.scene === "mesa" && ctx.state.phase === "tower" && event.name === "tower" &&
+             ctx.state.rubiconReached && ctx.state.mesaReached && !ctx.state.towerScanned) {
+             ctx.state.towerScanned = true;
+-            AuthoredStrikeCommon.presentation(ctx, "seq_d_o3_s08");
++            common.presentation(ctx, towerScanCue);
+             choose("reach-gatehouse", "travel", "gatehouse");
+         } else if (ctx.state.scene === "gatehouse" && ctx.state.phase === "gate" && event.name === "gate" &&
+             ctx.state.clearedAmbushes["1"] && ctx.state.clearedAmbushes["2"] && ctx.state.clearedAmbushes["3"] && !ctx.state.gateScanned) {
+@@ -144,6 +156,7 @@
+             ctx.state.prebossCleared && ctx.state.ascended && !ctx.state.wakeScanned) {
+             ctx.state.wakeScanned = true;
+             choose("primus", "primus", "primus");
++            common.presentation(ctx, eyeScanCue);
+ 
+         } else if (ctx.state.scene === "warbase" && ctx.state.phase === "claim" && event.name === "claim" &&
+             ctx.state.wakeScanned && ctx.state.primusDefeated && !ctx.state.claimScanned) {
+@@ -181,11 +194,11 @@
+         if (boss && health !== null && health > 0) {
+             // Retail health milestones are projected from fresh quantized
+             // native vitality; no timer or assumed damage starts a wave.
+-            if (health <= 11 && !ctx.state.bossWaveA) {
++            if (health <= bossWaveAHealth && !ctx.state.bossWaveA) {
+                 ctx.state.bossWaveA = true;
+                 effect("boss-wave-a");
+             }
+-            if (health <= 6 && !ctx.state.bossWaveB) {
++            if (health <= bossWaveBHealth && !ctx.state.bossWaveB) {
+                 ctx.state.bossWaveB = true;
+                 effect("boss-wave-b");
+             }
+--- a/v2/internal/bap/gardens_spire.go
++++ b/v2/internal/bap/gardens_spire.go
+@@ -8,11 +8,13 @@
+ )
+ 
+ const (
+-	gardensSpireMission   uint32 = 0x33ccb0f0
+-	gardensSpireNarrative uint32 = 0x3d68033c
+-	gardensSpireMesa      uint32 = 0x77e0c26a
+-	gardensSpireGatehouse uint32 = 0xdb9e22b4
+-	gardensSpireWarbase   uint32 = 0xf305afe6
++	gardensSpireMission     uint32 = 0x33ccb0f0
++	gardensSpireNarrative   uint32 = 0x3d68033c
++	gardensSpireMesa        uint32 = 0x77e0c26a
++	gardensSpireGatehouse   uint32 = 0xdb9e22b4
++	gardensSpireWarbase     uint32 = 0xf305afe6
++	gardensSpireWave2Source int16  = 94
++	gardensSpireWave3Source int16  = 95
+ )
+ 
+ var marsGardensSpireActivity = DirectorSelection{ActivityHash: 0x53ad8480, ActivityType: directorActivityTypeStory}
+@@ -303,9 +305,9 @@
+ 		name, point := "", int16(0)
+ 		switch command.Objective {
+ 		case "presentation/seq_wave_announce2":
+-			name, point = "seq_wave_announce2", 94
++			name, point = "seq_wave_announce2", gardensSpireWave2Source
+ 		case "presentation/seq_wave_announce3":
+-			name, point = "seq_wave_announce3", 95
++			name, point = "seq_wave_announce3", gardensSpireWave3Source
+ 		}
+ 		if name != "" {
+ 			cue := primarySequenceCommand(gardensSpireGatehouse, name, 0)
+@@ -329,10 +331,16 @@
+ 		if err != nil {
+ 			return nil, err
+ 		}
+-		if (command.Objective == "primus" || command.Objective == "claim" || command.Objective == "refresh") &&
+-			snapshot["scene"] == "warbase" && snapshot["prebossCleared"] == true &&
+-			snapshot["ascended"] == true {
+-			commands = append([]storySensorCommand{primarySequenceCommand(gardensSpireNarrative, "seq_music_warbase", 0, 1)}, commands...)
++		// Music is earned steady state, restored independently of one-shot VO.
++		if snapshot["scene"] == "warbase" && snapshot["prebossCleared"] == true &&
++			snapshot["ascended"] == true && snapshot["wakeScanned"] == true {
++			cue := primarySequenceCommand(gardensSpireNarrative, "seq_music_warbase", 0)
++			state := cue.State.(SequenceSensorState)
++			// Retail f59857 allows choices 0+1 with retained marker/start tick.
++			// Preserve shared age policy; native eligibility/playback stays client-owned.
++			state.Arguments = append(state.Arguments[:0], 3)
++			cue.State = state
++			commands = append(commands, cue)
+ 		}
+ 		return commands, nil
+ 	default:

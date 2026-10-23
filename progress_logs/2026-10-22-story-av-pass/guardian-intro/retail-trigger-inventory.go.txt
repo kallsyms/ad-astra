@@ -1,0 +1,90 @@
+package bap
+
+import (
+    "bufio"
+    "encoding/json"
+    "os"
+    "testing"
+)
+
+// Report-only decoder of the immutable May hardware source. No serving state
+// or candidate command is consulted to select its trigger observations.
+func TestGuardianAVRetailTriggerInventory(t *testing.T) {
+    path, err := resolveRepoRelativePath(guardianSource)
+    if err != nil { t.Fatal(err) }
+    file, err := os.Open(path)
+    if err != nil { t.Fatal(err) }
+    defer file.Close()
+    scan := bufio.NewScanner(file)
+    scan.Buffer(make([]byte,4096),4<<20)
+    var rows []map[string]any
+    var causes []map[string]any
+    for scan.Scan() {
+        frame, err := parseFixtureFrame(scan.Bytes())
+        if err != nil { t.Fatal(err) }
+        if frame.ID != int(MsgSelectedAccountReq) { continue }
+        req, err := ParseSelectedAccountRequest(frame.Payload)
+        if err != nil { continue }
+        if req.Kind == SAKind06 && frame.FrameOrder >= 1600 && frame.FrameOrder <= 1640 {
+            sense, err := DecodeStorySense(req.Body)
+            if err == nil {
+                for _, record := range sense.Records {
+                    if record.Sensor.Variant == 1 || record.Sensor.Variant == 2 {
+                        causes = append(causes,map[string]any{"frame":frame.FrameOrder,"sensor":record.Sensor,"sequence":record.Sequence,"native_fields":record.NativeFields})
+                    }
+                }
+            }
+        }
+        if req.Kind != SAIncident { continue }
+        incident, err := DecodeStoryIncident(req.Body)
+        if err != nil { continue }
+        _, sensor, err := DecodeSensorIncident2665(incident)
+        if err != nil { continue }
+        rows = append(rows,map[string]any{"frame":frame.FrameOrder,"sensor":sensor})
+    }
+    if err := scan.Err(); err != nil { t.Fatal(err) }
+    data, err := json.Marshal(rows)
+    if err != nil { t.Fatal(err) }
+    t.Logf("GUARDIAN_RETAIL_TRIGGER_INVENTORY %s",data)
+    data, err = json.Marshal(causes)
+    if err != nil { t.Fatal(err) }
+    t.Logf("GUARDIAN_RETAIL_CAUSE_INPUTS %s",data)
+}
+
+func TestGuardianAVRetailSquadDemands(t *testing.T) {
+    path, err := resolveRepoRelativePath(guardianSource)
+    if err != nil { t.Fatal(err) }
+    file, err := os.Open(path)
+    if err != nil { t.Fatal(err) }
+    defer file.Close()
+    scan := bufio.NewScanner(file)
+    scan.Buffer(make([]byte,4096),4<<20)
+    var observations []map[string]any
+    for scan.Scan() {
+        frame, err := parseFixtureFrame(scan.Bytes())
+        if err != nil { t.Fatal(err) }
+        if frame.ID != int(MsgSelectedAccountResp) { continue }
+        row, err := ParseSelectedAccountResponse(frame.Payload)
+        if err != nil || row.RowKind != SASensorAuthUpdate { continue }
+        stream, err := parseSensorInitializationRecords(row.Body)
+        if err != nil { t.Fatal(frame.FrameOrder,err) }
+        for _, record := range stream.Records {
+            if record.Key.Variant != 1 || record.Bits <= 2 { continue }
+            reader := newBubbleReader(record.Data)
+            reader.bit()
+            if !reader.bit() { continue }
+            fields, err := scanSelectedSchemaState(reader,0x8080071e,-1,0,true)
+            if err != nil { t.Fatal(frame.FrameOrder,record.Key,err) }
+            if !fields[3].Present { continue }
+            var counts []int16
+            for i:=0;i<int(fields[3].Children[0].Value);i++ {
+                counts=append(counts,int16(uint16(fields[3].Children[1].Children[i].Value)^0x8000))
+            }
+            observations=append(observations,map[string]any{"frame":frame.FrameOrder,"sensor":record.Key,"desired_member_counts":counts,"native_fields":fields})
+        }
+    }
+    if err := scan.Err(); err != nil { t.Fatal(err) }
+    data, err := json.Marshal(observations)
+    if err != nil { t.Fatal(err) }
+    t.Logf("GUARDIAN_RETAIL_SQUAD_DEMANDS %s",data)
+}

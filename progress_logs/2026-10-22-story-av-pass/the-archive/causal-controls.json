@@ -1,0 +1,63 @@
+{
+  "runs": [
+    {
+      "run": "intake-qualified",
+      "first_high_branch_source": null,
+      "final_branch_earned": false,
+      "repair_first_admission": {
+        "sq_int1_f2": "first-repair",
+        "sq_int2_f2": "second-repair"
+      },
+      "repair_attackers_precede_held_interaction": false,
+      "arrival_voice_present": false
+    },
+    {
+      "run": "after",
+      "first_high_branch_source": "final-cohort-admission",
+      "final_branch_earned": true,
+      "repair_first_admission": {
+        "sq_int1_f2": "first-defense-clear",
+        "sq_int2_f2": "second-defense-clear"
+      },
+      "repair_attackers_precede_held_interaction": true,
+      "arrival_voice_present": true
+    },
+    {
+      "run": "control-missing-arrival",
+      "first_high_branch_source": "final-cohort-admission",
+      "final_branch_earned": true,
+      "repair_first_admission": {
+        "sq_int1_f2": "first-defense-clear",
+        "sq_int2_f2": "second-defense-clear"
+      },
+      "repair_attackers_precede_held_interaction": true,
+      "arrival_voice_present": false
+    },
+    {
+      "run": "control-early-final-music",
+      "first_high_branch_source": "second-repair",
+      "final_branch_earned": false,
+      "repair_first_admission": {
+        "sq_int1_f2": "first-defense-clear",
+        "sq_int2_f2": "second-defense-clear"
+      },
+      "repair_attackers_precede_held_interaction": true,
+      "arrival_voice_present": true
+    },
+    {
+      "run": "control-late-repair-attackers",
+      "first_high_branch_source": "final-cohort-admission",
+      "final_branch_earned": true,
+      "repair_first_admission": {
+        "sq_int1_f2": "first-repair",
+        "sq_int2_f2": "second-repair"
+      },
+      "repair_attackers_precede_held_interaction": false,
+      "arrival_voice_present": true
+    }
+  ],
+  "limits": [
+    "Event-policy controls prove runtime sensitivity to the stated reconstructed anchors, not exact native callback timing.",
+    "Unresolved music transition role remains ungraded by the immutable generic audio evaluator."
+  ]
+}

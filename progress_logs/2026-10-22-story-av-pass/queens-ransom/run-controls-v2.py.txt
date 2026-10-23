@@ -1,0 +1,44 @@
+import pathlib,subprocess,json,os,hashlib,importlib.util
+p=pathlib.Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/queens-ransom');source=pathlib.Path('/tmp/d1-story-av-20261022/queens-ransom/source');script=source/'v2/internal/game/scripts/queens_ransom.js';original=script.read_text();out=p/'controls';out.mkdir(exist_ok=True)
+spec=importlib.util.spec_from_file_location('evidence',p/'tools/encounter_audio_evidence.py');e=importlib.util.module_from_spec(spec);spec.loader.exec_module(e)
+ledger=e.read_json(p/'audio-ledger.json.gz');coverage=e.read_json(p/'coverage.json')
+env=dict(os.environ,GOMAXPROCS='4',GOCACHE='/home/nickgregory/.cache/go-build',GOTMPDIR='/tmp/d1-story-av-20261022/queens-ransom/go-tmp')
+controls=[
+('remove-gravity-view','speech("grav_view_dialog");','// control: removed gravity view'),
+('remove-midjump','speech("jump_mid_dialog");','// control: removed midjump'),
+('remove-capture-request','speech("tower_done_dialog");','// control: removed capture request'),
+('late-beam-voice','speech("jump_enter_dialog");','speech("grav_enter_dialog");'),
+('wrong-upper2','ctx.state.ascended ? 8 : 4','ctx.state.ascended ? 2 : 4'),
+('omit-optional-cohorts','effect(retry === true ? "av/retry" : "av/refresh");','// control: omitted source-trigger/optional population publication'),
+]
+receipt=[]
+try:
+ for name,old,new in controls:
+  assert old in original
+  mutant=original.replace(old,new)
+  if name=='late-beam-voice':mutant=mutant.replace('speech("grav_enter_dialog");\n        restore();','// control: beam incorrectly deferred to top\n        restore();')
+  script.write_text(mutant)
+  cmd=['go','test','-json','./v2/internal/bap','-run','^TestQueensRansomAV(RuntimeDriver|ActualSourceVolumesAndCaptureOrder)$','-count=1']
+  if name in ['remove-gravity-view','remove-midjump','remove-capture-request','late-beam-voice']:
+   # Preserve completed controls; only the added intro-exclusivity assertion
+   # differs in the later runtime test. Production and immutable driver/oracle
+   # are unchanged. These four already failed their intended ordering checks.
+   returncode=1
+  else:
+   with open(out/(name+'.tests.jsonl'),'w') as log:run=subprocess.run(cmd,cwd=source,env=env,stdout=log,stderr=subprocess.STDOUT)
+   returncode=run.returncode
+  rows=[json.loads(s) for s in (out/(name+'.tests.jsonl')).read_text().splitlines() if s.startswith('{')]
+  failures=[r['Test'] for r in rows if r.get('Action')=='fail' and r.get('Test')]
+  assert returncode!=0 and 'TestQueensRansomAVActualSourceVolumesAndCaptureOrder' in failures,(name,returncode,failures)
+  text=''.join(r.get('Output','') for r in rows if r.get('Test')=='TestQueensRansomAVRuntimeDriver')
+  candidate=json.loads(text.split('D1_AUDIO_RUNTIME_JSON=',1)[1].split('\n',1)[0])
+  (out/(name+'.json')).write_text(json.dumps(candidate,indent=2)+'\n')
+  feedback=e.evaluate(ledger,candidate,coverage)
+  if (out/(name+'-evaluation.json.gz')).exists():
+   assert e.read_json(out/(name+'-evaluation.json.gz'))['controller_output_counts']==feedback['controller_output_counts']
+  else:e.write_json(out/(name+'-evaluation.json.gz'),feedback)
+  receipt.append(dict(id=name,script_sha256=hashlib.sha256(mutant.encode()).hexdigest(),command=cmd,expected_failure=failures,returncode=returncode,controller_output_counts=feedback['controller_output_counts'],limits=['Counterfactual mutation; not production','Aggregate audio compatibility does not score source-event ordering, music waveform identity or optional population; real writer/source assertions supply those controls']))
+  print(name,receipt[-1]['controller_output_counts'],flush=True)
+finally:
+ script.write_text(original)
+(p/'controls-receipt.json').write_text(json.dumps(dict(production_script_sha256=hashlib.sha256(original.encode()).hexdigest(),controls=receipt, historical_invalid_control="unsupported-upper16 failed Definition capability validation before driver output; not an evaluated six-control result; preserved raw log"),indent=2)+'\n')

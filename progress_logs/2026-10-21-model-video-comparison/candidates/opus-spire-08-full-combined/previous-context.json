@@ -1,0 +1,253 @@
+{
+  "evidence_status": "Previous chunk model output, not independently verified ground truth. Re-evaluate inferred map IDs and causal explanations against current imagery.",
+  "last_location": {
+    "time_seconds": 809,
+    "region": "Upper outdoor deck after climbing the stairs beyond the Legion's Keep interior, facing toward the Spire/bridge (inferred)",
+    "map_bubble": null,
+    "visible_landmarks": [
+      "crates and cover blocks on the upper deck",
+      "lit doorway or structure ahead",
+      "moon in the night sky",
+      "large lit angular structure at upper right",
+      "two airborne figures above the deck"
+    ],
+    "player_xyz": null,
+    "uncertainty": [
+      "Map 28 / S036 is a candidate only, from dialogue-sequence order",
+      "Enemies appearing at 809 suggest combat is about to begin; not confirmed"
+    ]
+  },
+  "recent_events": [
+    {
+      "id": "e26",
+      "start_seconds": 779,
+      "end_seconds": 786,
+      "kind": "objective",
+      "description": "The objective panel changes to 'CAPTURE THE SPIRE' (779). It stays visible, partly blended with scenery, through 786 and is gone at 787.",
+      "evidence_frames": [
+        779,
+        780,
+        781,
+        782,
+        784,
+        785,
+        786,
+        787
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Whether the objective changed exactly at 779 or the panel was only redisplayed then"
+      ]
+    },
+    {
+      "id": "e27",
+      "start_seconds": 778,
+      "end_seconds": 791,
+      "kind": "movement",
+      "description": "The player moves through a blue-grey industrial Cabal interior with canisters, piping and ledges (778\u2013786), climbing over raised ledges. They head toward a wide window/opening onto a night exterior with distant structures (787\u2013791).",
+      "evidence_frames": [
+        778,
+        780,
+        782,
+        783,
+        784,
+        786,
+        787,
+        788,
+        789,
+        790,
+        791
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e28",
+      "start_seconds": 792,
+      "end_seconds": 793,
+      "kind": "dialogue_subtitle",
+      "description": "A GHOST tag and a subtitle in which the Ghost says they have to cross that bridge. On screen is an outdoor ledge looking toward a long elevated structure.",
+      "evidence_frames": [
+        792,
+        793
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Which visible structure is 'that bridge' is not determinable from the frames"
+      ]
+    },
+    {
+      "id": "e29",
+      "start_seconds": 794,
+      "end_seconds": 796,
+      "kind": "environment",
+      "description": "The player looks up and left at a very large angular, lit structure dominating the night sky.",
+      "evidence_frames": [
+        794,
+        795,
+        796
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The identity of the structure (ship, spire or other) is not established"
+      ]
+    },
+    {
+      "id": "e30",
+      "start_seconds": 797,
+      "end_seconds": 803,
+      "kind": "movement",
+      "description": "The player runs along a ledge or walkway beside the elevated structure toward a lit doorway with steps (797\u2013800). They go through it and climb the stairs, with a ridged slope on the left (801\u2013803).",
+      "evidence_frames": [
+        797,
+        798,
+        799,
+        800,
+        801,
+        802,
+        803
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e31",
+      "start_seconds": 804,
+      "end_seconds": 806,
+      "kind": "movement",
+      "description": "The player climbs long stairs outdoors with the moon overhead (804\u2013805) and reaches an upper deck with crates and cover blocks (806).",
+      "evidence_frames": [
+        804,
+        805,
+        806
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e32",
+      "start_seconds": 807,
+      "end_seconds": 809,
+      "kind": "dialogue_subtitle",
+      "description": "A GHOST tag and a subtitle in which the Ghost announces that the Spire is straight ahead. The view is across the upper deck toward a lit doorway or structure.",
+      "evidence_frames": [
+        807,
+        808,
+        809
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The subtitle may continue past 809"
+      ]
+    },
+    {
+      "id": "e33",
+      "start_seconds": 808,
+      "end_seconds": 809,
+      "kind": "enemy_appearance",
+      "description": "A red marker shows in the radar (808\u2013809). At 809 two small dark humanoid figures are airborne above the deck ahead.",
+      "evidence_frames": [
+        808,
+        809
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "That the airborne figures are jump-capable Cabal is an inference; they are small and unlabelled",
+        "This is first visibility, not a spawn"
+      ]
+    }
+  ],
+  "recent_movement": [
+    {
+      "start_seconds": 774,
+      "end_seconds": 791,
+      "description": "Into the Legion's Keep interior: a blue-grey industrial hall with ledges, climbing up toward a window/opening onto the night exterior.",
+      "region": "The Legion's Keep (displayed banner)",
+      "map_bubble": null,
+      "feature_ids": [
+        "S027"
+      ],
+      "controller_ids": [
+        "33ccb0f0:32:23",
+        "33ccb0f0:29:50"
+      ],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        775,
+        777,
+        779,
+        783,
+        787,
+        790
+      ],
+      "uncertainty": [
+        "S027 (phase_7_warbase_goto nav point, map 28, around (35.6,\u221247.6,97.6)) is a candidate goto point for 'Storm the Keep'. That is a name/role inference, not a match to visible geometry",
+        "The banner may be driven by a location volume that was not supplied"
+      ]
+    },
+    {
+      "start_seconds": 792,
+      "end_seconds": 803,
+      "description": "On an outdoor ledge looking at the elevated structure the Ghost calls a bridge; looks up at a huge structure; runs along the walkway to a lit stair doorway and climbs.",
+      "region": "Exterior beyond the Keep interior (inferred)",
+      "map_bubble": -1,
+      "feature_ids": [
+        "S048"
+      ],
+      "controller_ids": [
+        "3d68033c:5:24"
+      ],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        792,
+        794,
+        797,
+        800,
+        802
+      ],
+      "uncertainty": [
+        "S048 (tv_seq_d_o3_s02, x \u22125..28, y \u221245..\u221211, z 90\u2013115) is a candidate from sequence order only",
+        "Map 28 volumes for the bridge (S013, S009, S010) cover a much larger area further north; the player is not shown on the bridge"
+      ]
+    },
+    {
+      "start_seconds": 804,
+      "end_seconds": 809,
+      "description": "Climbs outdoor stairs under the moon to an upper deck with crates. The Ghost announces the Spire straight ahead, and airborne figures appear.",
+      "region": "Upper deck after the stairs, approaching the bridge/Spire (inferred)",
+      "map_bubble": 28,
+      "feature_ids": [
+        "S036",
+        "S038"
+      ],
+      "controller_ids": [
+        "3d68033c:5:25",
+        "3d68033c:5:26"
+      ],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        804,
+        806,
+        807,
+        809
+      ],
+      "uncertainty": [
+        "S036 (tv_seq_d_o3_s03, map 28, a diagonal strip from about (15,0) to (69,\u221229), z 90\u2013115) is the next volume-linked sequence after S048 and lies next to it, NE. The match is sequential inference only",
+        "seq_d_o3_s04 refers to volume 3d68033c:58:40, which is named tv_seq_d_o3_s05 (S038); the s04/s05 naming mismatch is unresolved"
+      ]
+    }
+  ],
+  "unresolved": [
+    "Which door physically opened after the Ghost scan (S353 vs S354\u2013S357), and whether the vault door at 751\u2013757 is related",
+    "When and how the Phalanx squad was activated relative to the 'Storm the Keep' objective (radar red from 698, first seen at 712)",
+    "Cause of the 725 explosion",
+    "Whether every Phalanx died; only two XP awards (+29, +45) are visible",
+    "What the top-centre bar means (diamond version at 690\u2013697 and 774\u2013809, icon-less version at 723\u2013735)",
+    "Which dialogue sequences produced the three subtitles at 760, 792 and 807 (candidates are seq_d_o3_s01\u2013s04)",
+    "Whether 'Capture the Spire' at 779 is phase_7_5_warbase or a later objective, and what drives the Legion's Keep banner",
+    "Naming mismatch: seq_d_o3_s04 senses 3d68033c:58:40, named tv_seq_d_o3_s05 (S038), while tv_seq_d_o3_s04 (S037) has no listed controller"
+  ]
+}

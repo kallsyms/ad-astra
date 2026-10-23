@@ -1,0 +1,131 @@
+{
+  "source_base": "/tmp/d1-story-av-20261022/integration-25/source",
+  "source_files": 2487,
+  "source_unchanged": true,
+  "checks": [
+    {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "./v2/internal/bap",
+        "-run",
+        "Test(HangarStakes|MissionCinematic|NativeCinematicResult|ScriptedDestinationCaptured|ActivityReconnect|MissionReconnect|Awoken|HeroReturn)",
+        "-count=1"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 5.037967681884766,
+      "passes": [
+        "TestActivityReconnectReusesOnlyClosedAdmission/closed",
+        "TestActivityReconnectReusesOnlyClosedAdmission/gatekeeper_defeated",
+        "TestActivityReconnectReusesOnlyClosedAdmission/live",
+        "TestActivityReconnectReusesOnlyClosedAdmission/changed_connection",
+        "TestActivityReconnectReusesOnlyClosedAdmission/retired_selection",
+        "TestActivityReconnectReusesOnlyClosedAdmission/closed_unregistered",
+        "TestActivityReconnectReusesOnlyClosedAdmission/live_unregistered",
+        "TestActivityReconnectReusesOnlyClosedAdmission/changed_unregistered",
+        "TestActivityReconnectReusesOnlyClosedAdmission/retired_unregistered",
+        "TestActivityReconnectReusesOnlyClosedAdmission",
+        "TestMissionReconnectPublishesWithoutWorldHeartbeat",
+        "TestAwokenInstalledTwoFilmSource",
+        "TestAwokenNormalTwoFilmRetirementCreditsOnlyFinalResult",
+        "TestHangarStakesAutomaticSelectionResolvesExactResource",
+        "TestHangarStakesCategoryPreservesStoryIntroStatistics",
+        "TestHangarStakesInstalledCinematicSource",
+        "TestHangarStakesColdStatesAndTerminalShape",
+        "TestHangarStakesNormalAdmissionAndOwnedRetirement",
+        "TestHangarStakesFailedRetirementWriteRetainsWholeReceipt",
+        "TestHeroReturnDeclaredSourceCoverage",
+        "TestHeroReturnInstalledCinematicSource",
+        "TestHeroReturnClientRequestedResource",
+        "TestHeroReturnColdStatesAndTerminalShape",
+        "TestHeroReturnNormalAdmissionAndOwnedRetirement",
+        "TestHeroReturnFailedRetirementWriteRetainsWholeReceipt",
+        "TestMissionCinematicReadmissionThroughRepeatedC03/single-film",
+        "TestMissionCinematicReadmissionThroughRepeatedC03/two-film-successor",
+        "TestMissionCinematicReadmissionThroughRepeatedC03",
+        "TestMissionCinematicReadmissionFailedWriterRetries",
+        "TestMissionCinematicReadmissionRejectsUnqualifiedState/foreign-current",
+        "TestMissionCinematicReadmissionRejectsUnqualifiedState/foreign-player-ordinal",
+        "TestMissionCinematicReadmissionRejectsUnqualifiedState/mismatched-retained-movie",
+        "TestMissionCinematicReadmissionRejectsUnqualifiedState",
+        "TestMissionCinematicReadmissionAfterRetirementDoesNotReplay",
+        "TestMissionCinematicReadmissionPendingAckSurvivesReplacement",
+        "TestNativeCinematicResultWaitsForWholeWriteAndRetriesOriginalQuestDecision",
+        "TestNativeCinematicResultReplacementReframesOnlyTransport/same_world",
+        "TestNativeCinematicResultReplacementReframesOnlyTransport/other_character",
+        "TestNativeCinematicResultReplacementReframesOnlyTransport/other_world",
+        "TestNativeCinematicResultReplacementReframesOnlyTransport/missing_occurrence",
+        "TestNativeCinematicResultReplacementReframesOnlyTransport",
+        "TestMissionCinematicLoadMovieAndRetirement",
+        "TestMissionCinematicFailedLoadAndReturnReset",
+        "TestMissionCinematicCurrentBeforeLoadCommitResetsPlayer",
+        "TestMissionCinematicRetirementAfterFailedActivationPrefix",
+        "TestMissionCinematicUnresolvedDefinitionChangesNoAuthority",
+        "TestMissionCinematicRejectsForeignSceneAndFreshReplacement",
+        "TestScriptedDestinationCapturedCinematicToPlayable",
+        "TestScriptedDestinationCapturedRetirementRetriesWholeWrite"
+      ],
+      "failures": []
+    },
+    {
+      "command": [
+        "go",
+        "build",
+        "-o",
+        "/tmp/d1-story-av-20261022/hangar-stakes/d1-v2-server",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 9.380949258804321,
+      "passes": [],
+      "failures": []
+    }
+  ],
+  "controls": [
+    {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "./v2/internal/bap",
+        "-run",
+        "TestMissionCinematicReadmissionThroughRepeatedC03",
+        "-count=1"
+      ],
+      "exit_code": 1,
+      "elapsed_seconds": 25.634369134902954,
+      "passes": [],
+      "failures": [
+        "TestMissionCinematicReadmissionThroughRepeatedC03/single-film",
+        "TestMissionCinematicReadmissionThroughRepeatedC03/two-film-successor",
+        "TestMissionCinematicReadmissionThroughRepeatedC03",
+        "PACKAGE"
+      ],
+      "mutated_source_sha256": "016a48b37652525b23ffc2ae03affe4a8a52f923b42ddd4a637523875c691a10",
+      "expected_rejection": true
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "./v2/internal/bap",
+        "-run",
+        "TestMissionCinematicReadmissionThroughRepeatedC03",
+        "-count=1"
+      ],
+      "exit_code": 1,
+      "elapsed_seconds": 24.96337914466858,
+      "passes": [],
+      "failures": [
+        "TestMissionCinematicReadmissionThroughRepeatedC03/single-film",
+        "TestMissionCinematicReadmissionThroughRepeatedC03/two-film-successor",
+        "TestMissionCinematicReadmissionThroughRepeatedC03",
+        "PACKAGE"
+      ],
+      "mutated_source_sha256": "dfe575c2771dae883123dccfb233472c971580eb3b438bad17f1ffb5835a16e2",
+      "expected_rejection": true
+    }
+  ]
+}

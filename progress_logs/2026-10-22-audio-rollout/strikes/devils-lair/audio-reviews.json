@@ -1,0 +1,118 @@
+{
+  "format_version": 1,
+  "recordings": [
+    {
+      "id": "primary",
+      "source_url": "https://www.youtube.com/watch?v=37Fs0kUmcK0",
+      "source_id": "37Fs0kUmcK0",
+      "scope": "Recording begins in Refinery and continues through Mission End; no loading/Rocketyard prefix is present.",
+      "version_qualification": "Original Sepiks Prime/three mesh layers visible; uploaded source date alone does not prove installedPS3 1.24 parity.",
+      "language": "English"
+    }
+  ],
+  "decisions": [
+    {
+      "recording_id": "primary",
+      "reference": "774708763.wav",
+      "peak_index": 0,
+      "status": "supported",
+      "reason": "Distributed matching landmarks exceed the retained shuffled-time diagnostic; A sampled subtitle at62s matches the source-qualified Ghost line while mesh1/3 remains displayed. This supports asset occurrence only, not exact activation or native producer.",
+      "source": "assets/strikes/devils-lair/mission-matches.json.gz and manually inspected source frame at62s"
+    },
+    {
+      "recording_id": "primary",
+      "reference": "12472149.wav",
+      "peak_index": 0,
+      "status": "supported",
+      "reason": "Distributed matching landmarks exceed the retained shuffled-time diagnostic; Sampled subtitles at102/106s match the source-qualified Ghost line while mesh2/3 remains displayed. This supports asset occurrence only, not exact activation or native producer.",
+      "source": "assets/strikes/devils-lair/mission-matches.json.gz and manually inspected source frame at102s"
+    },
+    {
+      "recording_id": "primary",
+      "reference": "1057120920.wav",
+      "peak_index": 0,
+      "status": "supported",
+      "reason": "Distributed matching landmarks exceed the retained shuffled-time diagnostic; Sampled Blast approach frame has the matching Ghost subtitle and CUT THROUGH THE FALLEN objective. This supports asset occurrence only, not exact activation or native producer.",
+      "source": "assets/strikes/devils-lair/mission-matches.json.gz and manually inspected source frame at241s"
+    },
+    {
+      "recording_id": "primary",
+      "reference": "909862226.wav",
+      "peak_index": 0,
+      "status": "supported",
+      "reason": "Distributed matching landmarks exceed the retained shuffled-time diagnostic; Sampled Lair entrance frame shows the room title and Ghost speaking; matched media is a unique mission-scope speech reference. This supports asset occurrence only, not exact activation or native producer.",
+      "source": "assets/strikes/devils-lair/mission-matches.json.gz and manually inspected source frame at423s"
+    },
+    {
+      "recording_id": "primary",
+      "reference": "1030770785.wav",
+      "peak_index": 0,
+      "status": "supported",
+      "reason": "Distributed matching landmarks exceed the retained shuffled-time diagnostic; Sampled frame has Zavala speaking/subtitles after the observed Sepiks ending; the source-qualified audio is his final speech. This supports asset occurrence only, not exact activation or native producer.",
+      "source": "assets/strikes/devils-lair/mission-matches.json.gz and manually inspected source frame at542s"
+    }
+  ],
+  "events": [
+    {
+      "id": "primary:sample:62",
+      "recording_id": "primary",
+      "kind": "source_frame_context",
+      "interval_seconds": [
+        62,
+        62
+      ],
+      "controller_content_candidate": "s01_xx60",
+      "meaning": "A sampled subtitle at62s matches the source-qualified Ghost line while mesh1/3 remains displayed. A sampled visible state is not an onset/first-visibility bracket.",
+      "source_url": "https://www.youtube.com/watch?v=37Fs0kUmcK0&t=62s"
+    },
+    {
+      "id": "primary:sample:102",
+      "recording_id": "primary",
+      "kind": "source_frame_context",
+      "interval_seconds": [
+        102,
+        102
+      ],
+      "controller_content_candidate": "s01_xx80",
+      "meaning": "Sampled subtitles at102/106s match the source-qualified Ghost line while mesh2/3 remains displayed. A sampled visible state is not an onset/first-visibility bracket.",
+      "source_url": "https://www.youtube.com/watch?v=37Fs0kUmcK0&t=102s"
+    },
+    {
+      "id": "primary:sample:241",
+      "recording_id": "primary",
+      "kind": "source_frame_context",
+      "interval_seconds": [
+        241,
+        241
+      ],
+      "controller_content_candidate": "s01_x100",
+      "meaning": "Sampled Blast approach frame has the matching Ghost subtitle and CUT THROUGH THE FALLEN objective. A sampled visible state is not an onset/first-visibility bracket.",
+      "source_url": "https://www.youtube.com/watch?v=37Fs0kUmcK0&t=241s"
+    },
+    {
+      "id": "primary:sample:423",
+      "recording_id": "primary",
+      "kind": "source_frame_context",
+      "interval_seconds": [
+        423,
+        423
+      ],
+      "controller_content_candidate": "s01_x120",
+      "meaning": "Sampled Lair entrance frame shows the room title and Ghost speaking; matched media is a unique mission-scope speech reference. A sampled visible state is not an onset/first-visibility bracket.",
+      "source_url": "https://www.youtube.com/watch?v=37Fs0kUmcK0&t=423s"
+    },
+    {
+      "id": "primary:sample:542",
+      "recording_id": "primary",
+      "kind": "source_frame_context",
+      "interval_seconds": [
+        542,
+        542
+      ],
+      "controller_content_candidate": "s01_x130",
+      "meaning": "Sampled frame has Zavala speaking/subtitles after the observed Sepiks ending; the source-qualified audio is his final speech. A sampled visible state is not an onset/first-visibility bracket.",
+      "source_url": "https://www.youtube.com/watch?v=37Fs0kUmcK0&t=542s"
+    }
+  ],
+  "causal_hypotheses": []
+}

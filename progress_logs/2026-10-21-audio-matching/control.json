@@ -1,0 +1,26 @@
+{
+  "scope": "Known-position 15-second asset excerpt mixed with independent Gaussian noise, gain 0.5; unrelated noise reference",
+  "seed": 473,
+  "sample_rate": 11025,
+  "known_offset_seconds": 7.299954648526077,
+  "reported": {
+    "frame_offset": 314,
+    "offset_seconds": 7.291065759637188,
+    "distinct_reference_landmarks": 14,
+    "reference_support_seconds": [
+      0.301859410430839,
+      13.606893424036281
+    ],
+    "query_support_seconds": [
+      7.592925170068027,
+      20.89795918367347
+    ],
+    "supported_half_second_bins": 10
+  },
+  "unrelated_peak_landmarks": 1,
+  "checks": {
+    "offset_within_50ms": true,
+    "initial_unjustified_more_than_30_landmarks": false
+  },
+  "assessment": "Alignment recovered within 9 ms with 14 landmarks versus one for unrelated noise. Initial count assertion failed; this threshold was not calibrated and is not used as a correctness gate."
+}

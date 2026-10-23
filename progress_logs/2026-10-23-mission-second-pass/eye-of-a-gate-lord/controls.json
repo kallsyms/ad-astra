@@ -1,0 +1,57 @@
+{
+  "results": [
+    {
+      "mode": "frozen-intake",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "TestEyeGateLordSecondPass",
+        "-count=1",
+        "-json"
+      ],
+      "exit_code": 1,
+      "failures": [
+        "TestEyeGateLordSecondPassFirstEligibleNativeGateOwnsProgressSpeech",
+        "TestEyeGateLordSecondPassIneligibleOrSavedCompletedGatesDoNotOwnProgress/missing_native_baselines",
+        "TestEyeGateLordSecondPassIneligibleOrSavedCompletedGatesDoNotOwnProgress",
+        "TestEyeGateLordSecondPassFailedEarlierWriterRetainsLaterProgressIntent"
+      ],
+      "passes": [
+        "TestEyeGateLordSecondPassOriginalScanRouteGapKeepsNativeContext",
+        "TestEyeGateLordSecondPassIneligibleOrSavedCompletedGatesDoNotOwnProgress/saved_Campus_completion"
+      ],
+      "log": "frozen-intake.tests.jsonl"
+    },
+    {
+      "mode": "misordered-approach",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "TestEyeGateLordSecondPass",
+        "-count=1",
+        "-json"
+      ],
+      "exit_code": 1,
+      "failures": [
+        "TestEyeGateLordSecondPassFirstEligibleNativeGateOwnsProgressSpeech",
+        "TestEyeGateLordSecondPassIneligibleOrSavedCompletedGatesDoNotOwnProgress/missing_native_baselines",
+        "TestEyeGateLordSecondPassIneligibleOrSavedCompletedGatesDoNotOwnProgress",
+        "TestEyeGateLordSecondPassFailedEarlierWriterRetainsLaterProgressIntent"
+      ],
+      "passes": [
+        "TestEyeGateLordSecondPassOriginalScanRouteGapKeepsNativeContext",
+        "TestEyeGateLordSecondPassIneligibleOrSavedCompletedGatesDoNotOwnProgress/saved_Campus_completion"
+      ],
+      "log": "misordered-approach.tests.jsonl"
+    }
+  ],
+  "candidate_restored_exactly": true,
+  "limits": [
+    "Intake policy uses the newly registered stopped F5:14 source row for diagnostic visibility.",
+    "The deliberate approach producer is an old/misorder control, not a proposed implementation."
+  ]
+}

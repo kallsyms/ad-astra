@@ -1,0 +1,125 @@
+{
+  "format_version": 1,
+  "scope": "Both original recordings reviewed as sampled full-duration context,118 overview/context plus41 distinct dense frames; no continuous-playback claim",
+  "recordings": [
+    {
+      "id": "33TU-Fjgnsc",
+      "platform": "Uploader metadata explicitly says PS4",
+      "patch": "TTK-era; exact installed PS3 patch not established",
+      "activity_interval_seconds_approx": [
+        95,
+        975
+      ],
+      "excluded_context": "Creator intro/orbit before activity; Reef/Tower/inventory/creator footage after Results990s",
+      "metadata_sha256": "badab8e7fcf64a667ac7a76d48a5a1714091e27c0a2dbbece82d0645cc4e727c"
+    },
+    {
+      "id": "SdL_wsWfPik",
+      "platform": "Metadata explicitly Xbox One, no commentary",
+      "patch": "TTK-era level36; exact installed PS3 patch not established",
+      "activity_interval_seconds_approx": [
+        80,
+        1440
+      ],
+      "excluded_context": "Prelaunch/inventory and Tower/vendor/inventory after strike",
+      "metadata_sha256": "72e23aabe1bb7bbf3a2920213f8dfebac1b0673748d74674fa901150d301b186"
+    }
+  ],
+  "events": [
+    {
+      "recording": "33TU-Fjgnsc",
+      "interval_seconds": [
+        180,
+        280
+      ],
+      "observed": "Dantalion/respawn restriction and Find Siege Team180; first Hold-room combat200\u2013250; tank barriers265; Destroy Tank270\u2013275; named Goliath280.",
+      "policy": "Qualified authored tank-reveal trigger starts cue0; broad Hold entry alone does not."
+    },
+    {
+      "recording": "SdL_wsWfPik",
+      "interval_seconds": [
+        123,
+        210
+      ],
+      "observed": "Tracking123\u2013125; Dantalion135; respawn restricted140; Hold combat145\u2013180; Goliath kills player210.",
+      "policy": "Same earned reveal boundary despite substantially different travel/combat speed; no fixed offset transferred."
+    },
+    {
+      "recording": "33TU-Fjgnsc",
+      "interval_seconds": [
+        420,
+        570
+      ],
+      "observed": "Tank area420; ship exit470\u2013480; Bridge490; Taken/Hive combat510\u2013540; core approach550; Stop Cabal570.",
+      "policy": "Release cue0 after qualified tank death; travel music producer remains unidentified."
+    },
+    {
+      "recording": "SdL_wsWfPik",
+      "interval_seconds": [
+        390,
+        550
+      ],
+      "observed": "Tank-clear Cayde390; Bridge450; combat480\u2013510; Stop Cabal/core approach540\u2013542; Narthex550.",
+      "policy": "Tank terminal to Bridge transition, no timer-based continuation."
+    },
+    {
+      "recording": "33TU-Fjgnsc",
+      "interval_seconds": [
+        585,
+        640
+      ],
+      "observed": "Narthex approach585; Ghost/core590\u2013600; arena cleared605\u2013610; Valus Mauual arrives615; Kill Bond Brothers620; named Mauual625\u2013640.",
+      "policy": "Earned owned scan starts cue1 at Mauual admission; strongest alternative Narthex resident-combat entry."
+    },
+    {
+      "recording": "SdL_wsWfPik",
+      "interval_seconds": [
+        550,
+        600
+      ],
+      "observed": "Narthex550; Ghost scan555; Valus Mauual arrives560; Kill Bond Brothers565; combat570\u2013600.",
+      "policy": "Owned scan/first brother admission corroborated independently; no source clock registration."
+    },
+    {
+      "recording": "33TU-Fjgnsc",
+      "interval_seconds": [
+        660,
+        945
+      ],
+      "observed": "Mauual660\u2013690; Tluurn720\u2013750; reinforcement/intermission780\u2013810; further boss phases840\u2013930; Mission Complete945.",
+      "policy": "Retain cue1 through solo rounds, retreats, joint round and first death; release on both qualified terminals."
+    },
+    {
+      "recording": "SdL_wsWfPik",
+      "interval_seconds": [
+        600,
+        1410
+      ],
+      "observed": "Long brother fight, retreats/reinforcements and both named bosses across600\u20131400; Mission Complete1410.",
+      "policy": "Same earned encounter stage despite much longer fight. No fitted phase timer or invented health escalation."
+    }
+  ],
+  "ranked_hypotheses": [
+    {
+      "controller": "d1edbe7a:5:16",
+      "chosen": "Qualified tank reveal, release at tank terminal",
+      "confidence": "moderate reconstructed event policy; low acoustic/native selection certainty",
+      "alternatives": [
+        "Start at broad Hold admission",
+        "Retain initial cue through later travel/brother encounter; weak secondary00589a8f peaks during brothers do not distinguish this"
+      ]
+    },
+    {
+      "controller": "d1edbe7a:5:17",
+      "chosen": "Owned core scan after arena resident clearance, retain through both brother rounds",
+      "confidence": "moderate reconstructed event policy; low acoustic/native selection certainty",
+      "alternatives": [
+        "Start during initial Narthex resident combat",
+        "Start at joint round only"
+      ]
+    }
+  ],
+  "music_candidates": "No identity promoted: existing two/four-landmark maxima and shuffled controls remain candidate-only. Several primary peaks fall outside the strike, reinforcing that small counts are not activation evidence.",
+  "lifecycle": "Pending interruption/cancellation/same-epoch respawn retain age. Committed retry releases and re-earns reveal/scan. Committed departure releases; normal scene return reconstructs supported earned stage.",
+  "ownership_status": "F5 event policy candidate withdrawn from local production pending newly discovered Family11 ms_overlord review; no final ownership claim."
+}

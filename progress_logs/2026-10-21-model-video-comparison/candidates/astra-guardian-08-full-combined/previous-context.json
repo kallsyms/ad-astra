@@ -1,0 +1,255 @@
+{
+  "evidence_status": "Previous chunk model output, not independently verified ground truth. Re-evaluate inferred map IDs and causal explanations against current imagery.",
+  "last_location": {
+    "time_seconds": 809,
+    "region": "Dock 13 ship hangar during the cinematic; camera close to Ghost beside the hull",
+    "map_bubble": 13,
+    "visible_landmarks": [
+      "Weathered ship hull",
+      "Curved external piping",
+      "Ghost hovering close to the ship"
+    ],
+    "player_xyz": null,
+    "uncertainty": [
+      "The Guardian is off-camera at 809 and was last visibly standing beneath the ship earlier in the cinematic.",
+      "Map 13 is a setting association supported by the continuous hangar imagery and outro scope, not a registered player pose.",
+      "The candidate cinematic has placement map -1 and scope 439d9d22/13/1; it must not be collapsed into the gameplay scope 194d9275/13/0.",
+      "The cinematic continues beyond the supplied samples; flight and mission completion are not observed."
+    ]
+  },
+  "recent_events": [
+    {
+      "id": "e30",
+      "start_seconds": 784,
+      "end_seconds": 789,
+      "kind": "loading",
+      "description": "The scene is black with a changing geometric loading indicator at the lower right.",
+      "evidence_frames": [
+        784,
+        785,
+        786,
+        787,
+        788,
+        789
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "No world state or player movement can be observed during this interval."
+      ]
+    },
+    {
+      "id": "e31",
+      "start_seconds": 790,
+      "end_seconds": 794,
+      "kind": "cinematic",
+      "description": "A letterboxed scene fades in without the gameplay HUD. The armored Guardian walks forward across the hangar floor with Ghost hovering alongside; the camera closes in as the Guardian stops.",
+      "evidence_frames": [
+        790,
+        791,
+        792,
+        793,
+        794
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "This is cinematic character motion, not evidence of player-controlled movement or continuous coordinates across loading."
+      ]
+    },
+    {
+      "id": "e32",
+      "start_seconds": 795,
+      "end_seconds": 803,
+      "kind": "dialogue_subtitle",
+      "description": "Subtitles describe the ship as long unused and not completely stripped by the Fallen.",
+      "evidence_frames": [
+        795,
+        796,
+        797,
+        798,
+        799,
+        800,
+        801,
+        802,
+        803
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The statement describes the ship within the scene; it is not an independently measured age or maintenance condition."
+      ]
+    },
+    {
+      "id": "e33",
+      "start_seconds": 797,
+      "end_seconds": 800,
+      "kind": "cinematic",
+      "description": "The camera cuts to a wide view of the elevated ship with the Guardian below, then to a high angle across the hull toward the Guardian and Ghost on the floor.",
+      "evidence_frames": [
+        797,
+        798,
+        799,
+        800
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Camera cuts do not imply that the Guardian traversed between the camera positions."
+      ]
+    },
+    {
+      "id": "e34",
+      "start_seconds": 801,
+      "end_seconds": 803,
+      "kind": "cinematic",
+      "description": "Ghost moves close to the ship and projects several narrow blue beams across its hull, visibly performing a scan-like action.",
+      "evidence_frames": [
+        801,
+        802,
+        803
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The visual beams support a scan interpretation but do not reveal the internal repair or inspection operation."
+      ]
+    },
+    {
+      "id": "e35",
+      "start_seconds": 804,
+      "end_seconds": 807,
+      "kind": "cinematic",
+      "description": "The camera cuts behind the Guardian looking up at the ship, then to Ghost close to the hull. Blue beams are visible again during this sequence.",
+      "evidence_frames": [
+        804,
+        805,
+        806,
+        807
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e36",
+      "start_seconds": 805,
+      "end_seconds": 806,
+      "kind": "dialogue_subtitle",
+      "description": "A subtitle asks whether the ship can fly.",
+      "evidence_frames": [
+        805,
+        806
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Speaker attribution is suggested by the shot but is not explicitly labeled in the subtitle."
+      ]
+    },
+    {
+      "id": "e37",
+      "start_seconds": 808,
+      "end_seconds": 809,
+      "kind": "dialogue_subtitle",
+      "description": "In close-up, Ghost turns its central eye toward the camera while the subtitle expresses confidence that the ship can be made operational.",
+      "evidence_frames": [
+        808,
+        809
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "No successful engine start, boarding, takeoff, or mission-results screen is shown before the supplied interval ends."
+      ]
+    }
+  ],
+  "recent_movement": [
+    {
+      "start_seconds": 781,
+      "end_seconds": 783,
+      "description": "Remain looking up at the ship and overhead cables as Ghost's subtitle appears and the image fades.",
+      "region": "Dock 13 beneath the ship, last visible gameplay position",
+      "map_bubble": 13,
+      "feature_ids": [
+        "G137",
+        "G138"
+      ],
+      "controller_ids": [
+        "062dd95d:4:2",
+        "062dd95d:4:3"
+      ],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        781,
+        782,
+        783
+      ],
+      "uncertainty": [
+        "Small motion cannot be excluded. No interaction prompt or button action is visible."
+      ]
+    },
+    {
+      "start_seconds": 784,
+      "end_seconds": 789,
+      "description": "Only the loading screen is visible; no path or location can be reconstructed.",
+      "region": null,
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        784,
+        785,
+        786,
+        787,
+        788,
+        789
+      ],
+      "uncertainty": [
+        "World position and any phase transfer are hidden."
+      ]
+    },
+    {
+      "start_seconds": 790,
+      "end_seconds": 809,
+      "description": "In a cinematic, the Guardian walks across the familiar hangar floor and stops below the ship. Ghost moves from alongside the Guardian to the hull. Wide, overhead, rear, and close-up camera cuts show the same ship setting.",
+      "region": "Dock 13 ship hangar, cinematic staging",
+      "map_bubble": 13,
+      "feature_ids": [
+        "G137",
+        "G138"
+      ],
+      "controller_ids": [
+        "992bb471:6:29"
+      ],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        790,
+        791,
+        794,
+        797,
+        800,
+        801,
+        804,
+        807,
+        809
+      ],
+      "uncertainty": [
+        "The cinematic controller is a contextual association, not a verified playback binding.",
+        "The candidate cinematic scope is 439d9d22/13/1; gameplay ship origins belong to 194d9275/13/0. Shared scenery does not prove shared actor instances or coordinates.",
+        "Cinematic camera motion is separate from Guardian motion."
+      ]
+    }
+  ],
+  "unresolved": [
+    "Identifier convention: controller_ids are key:family:index. Relevant families are squad/1, object/4, sequence/5, cinematic/6, player_trigger/29, player_objective/32, object_filter/33, and bubble_reference/55. Geometry keys use activity_point/44 and volume/58. A cited controller is a candidate association unless a direct static resource binding is specified.",
+    "G100 provenance: volume 3c2f5ed5:58:86, source 80cb915b, map -1; player_trigger 3c2f5ed5:29:53, placed 80cb9104/config 80cb9158, phase 811c9dc5. Instances include object 80cb83de/scope 1eee6a63/12/0 and object 80cb8684/scope 194d9275/13/0, among other scopes. The unresolved map is not a room designation.",
+    "G101 provenance: volume 3c2f5ed5:58:87, source 80cb915b, map 13; player_trigger 3c2f5ed5:29:54, placed 80cb8689/config 80cb86a2, object 80cb8684, phase 811c9dc5, scope 194d9275/13/0.",
+    "Hangar encounter volume provenance: G044/G045/G046/G047 are 062dd95d:58:35/:58:36/:58:37/:58:38, source 80cb86a6, map 13. Their player triggers are 062dd95d:29:15/:29:16/:29:17/:29:18, placed 80cb869b/80cb869c/80cb869d/80cb869e, configs 80cb86a8/80cb86a9/80cb86aa/80cb86ab. All belong to object 80cb8685, phase 811c9dc5, scope 194d9275/13/0. No verified encounter activation edges are supplied. The name grenade_reinforce does not establish a grenade tutorial or grenade use in this interval.",
+    "Objective geometry provenance: G065 is 992bb471:58:61, source 80cb9125, map 13, linked to 992bb471:29:41, placed 80cb8687/config 80cb86a0. G062 is 992bb471:58:51, source 80cb9125, map 13, with no linked controller in its geometry record. G052 and G054 are 992bb471:44:52 and :44:60, source 80cb9124. These points and volumes do not identify observed interaction locations.",
+    "Objective-controller provenance: object 80cb8683, phase 420d62e9, scope 194d9275/13/0 contains player_objectives 992bb471:32:20/:32:23/:32:26, placed 80cb90c1/80cb90c4/80cb90c7, configs 80cb9115/80cb9118/80cb911b, with placement map -1. Their native goto_hangar, m04a, and m04b names suggest stage roles but do not provide a verified mapping to each HUD objective. Trigger 992bb471:29:40, placed 80cb8686/config 80cb869f, directly references bubble_reference 992bb471:55:85, placed 80cb8688/config 80cb86a1.",
+    "The hangar objective incoming/completion sequence bindings 992bb471:5:21/:5:22/:5:24/:5:25/:5:27/:5:28 have null-sentinel resource ffffffff and zero durations in the supplied binding records. They cannot be treated as verified sources of the observed dialogue or as a complete mission-state graph.",
+    "Ship landmark provenance: G137 is object 062dd95d:4:2, placed 80cb868f, source/config 80cb86b8, template 80cb8c7b. G138 is object 062dd95d:4:3, placed 80cb8690, source/config 80cb86b9, template 80cb8c7e. Both are map 13, object 80cb8685, phase 811c9dc5, scope 194d9275/13/0. Their authored origins are not player positions or proof that the same object instances are used in the cinematic.",
+    "Gating and interaction candidates: G135 is 062dd95d:4:0, placed 80cb868d, source/config 80cb86b5, template 80cb86b6. G139 is 062dd95d:4:13, placed 80cb869a, source/config 80cb86c2, template 80ccb628; its object_filter is 062dd95d:33:14, placed 80cb868a/config 80cb86a4, placement map -1. These share object 80cb8685, phase 811c9dc5, scope 194d9275/13/0. No sampled interaction establishes their activation.",
+    "Initial squad candidates are 062dd95d:1:5/:1:6/:1:7, placed 80cb8692/80cb8693/80cb8694, configs 80cb86ba/80cb86bb/80cb86bc, squad definitions 80cc3655/80cc3656/80cc3657. Ship-named squad candidates :1:8/:1:9/:1:10 use placed 80cb8695/80cb8696/80cb8697, configs 80cb86bd/80cb86be/80cb86bf, definitions 80cc3658/80cc3659/80cc365a. Further candidates :1:11/:1:12 use placed 80cb8698/80cb8699, configs 80cb86c0/80cb86c1, definitions 80cc365b/80cc365c. All are map 13, object 80cb8685, phase 811c9dc5, scope 194d9275/13/0. Actor membership and runtime enable order are unresolved.",
+    "Displayed gameplay subtitle matches: 3c2f5ed5:5:30, placed 80cb90f0/config 80cb9144/resource 80cb917d; :5:31, placed 80cb90f1/config 80cb9145/resource 80cb917e; :5:32, placed 80cb90f2/config 80cb9146/resource 80cb917f. These are placement map -1, phase 811c9dc5, with an instance under object 80cb8684/scope 194d9275/13/0. Text agreement supports asset association but not a unique active instance, initiating sensor, or audio playback.",
+    "Outro candidate provenance: cinematic 992bb471:6:29, named cosmo_m0_phase04_outro.pf_105_cto._cinematic, placed 80cb8702/config 80cb8704, object 80cb8701, phase 439d9d22, scope 439d9d22/13/1, placement map -1. The definition preserves its class and name but does not expose a verified playback-resource or trigger edge.",
+    "The exact Captain defeat time, required squad membership, necessity of the final Dreg kill, contribution of ship proximity, and delay before cinematic presentation remain unresolved. No explicit mission-complete notice, reward screen, death, restart, menu, or departure occurs in the supplied interval."
+  ]
+}

@@ -1,6 +1,9 @@
 package bap
 
-import "fmt"
+import (
+	"fmt"
+	"strings"
+)
 
 type scourgeFixedActor struct {
 	ID, Squad, Name   string
@@ -64,6 +67,10 @@ var scourgeCohorts = map[string]missionEncounter{
 }
 
 func scourgeCohortCommands(id string, state map[string]any, finished bool) ([]storySensorCommand, error) {
+	return scourgeCohortCommandsWithPolicy(id, state, finished, false)
+}
+
+func scourgeCohortCommandsWithPolicy(id string, state map[string]any, finished, resume bool) ([]storySensorCommand, error) {
 	cohort, ok := scourgeCohorts[id]
 	if !ok {
 		return nil, fmt.Errorf("unknown Scourge cohort %q", id)
@@ -86,8 +93,10 @@ func scourgeCohortCommands(id string, state map[string]any, finished bool) ([]st
 		}
 		definition := missionSquadDefinition{Registry: cohort.Registry, Name: group.Name, Objective: cohort.Objective,
 			Selector: group.Selector, Attachment: group.Attachment, Members: members}
+		activeFixedActor := false
 		for _, actor := range scourgeActors {
 			if actor.Map == cohort.MapBubble && actor.Squad == group.Name {
+				activeFixedActor = activeFixedActor || !finished && clearedActors[actor.ID] != true
 				definition.FixedActors = append(definition.FixedActors, missionFixedActorDefinition{Name: actor.Name,
 					SquadIndex: int(actor.SquadIndex), MemberNameHash: actor.Member,
 					State: ActorSensorState{Enabled: !finished && clearedActors[actor.ID] != true}})
@@ -97,12 +106,35 @@ func scourgeCohortCommands(id string, state map[string]any, finished bool) ([]st
 		if err != nil {
 			return nil, err
 		}
+		for index := range batch {
+			switch value := batch[index].State.(type) {
+			case SquadSensorState:
+				if finished || clearedGroups[group.Name] == true && !activeFixedActor {
+					batch[index].Restart = false
+				} else if resume {
+					batch[index].Restart = false
+					batch[index].ResumeAllocation = true
+				}
+			case ActorSensorState:
+				if !value.Enabled {
+					batch[index].Restart = false
+				} else if resume {
+					batch[index].Restart = false
+					batch[index].ResumeAllocation = true
+				}
+			}
+		}
 		commands = append(commands, batch...)
 	}
 	return commands, nil
 }
 
 func scourgePopulation(id string, state map[string]any) ([]storySensorCommand, error) {
+	if actor, recovery := strings.CutPrefix(id, "recover-actor/"); recovery {
+		return scourgeRecoverActorCommands(actor, state)
+	}
+	resume := strings.HasPrefix(id, "resume/")
+	id = strings.TrimPrefix(strings.TrimPrefix(id, "resume/"), "restart/")
 	mapBubble := scourgeSceneMap(state)
 	active := map[string]bool{}
 	if mapBubble == 23 && state["phase"] == "kell-guard" && state["guardsCleared"] != true && state["lairSupportActive"] != true {
@@ -130,7 +162,7 @@ func scourgePopulation(id string, state map[string]any) ([]storySensorCommand, e
 		if id == "lair-support" && (state["phase"] != "kell-guard" || state["lairSupportActive"] != true || state["guardsCleared"] == true || state["completed"] == true) {
 			return commands, nil
 		}
-		batch, err := scourgeCohortCommands(id, state, false)
+		batch, err := scourgeCohortCommandsWithPolicy(id, state, false, resume)
 		return append(commands, batch...), err
 	}
 	if id == "finished" {
@@ -153,4 +185,23 @@ func scourgePopulation(id string, state map[string]any) ([]storySensorCommand, e
 	default:
 		return nil, fmt.Errorf("unknown Scourge encounter %q", id)
 	}
+}
+
+func scourgeRecoverActorCommands(id string, snapshot map[string]any) ([]storySensorCommand, error) {
+	cleared, _ := snapshot["clearedActors"].(map[string]any)
+	for _, actor := range scourgeActors {
+		if actor.ID != id {
+			continue
+		}
+		allowed := actor.Map == 23 && snapshot["scene"] == "lair" && snapshot["phase"] == "kell-guard" && snapshot["guardsCleared"] != true ||
+			actor.ID == "draksis" && snapshot["scene"] == "ketch" && snapshot["phase"] == "kill-draksis"
+		if !allowed || cleared[id] == true || snapshot["completed"] == true {
+			return nil, fmt.Errorf("unearned Scourge actor recovery %q", id)
+		}
+		// The fixed member owns its F2 lifetime. Preserve its independent F1
+		// route/category authority, other Guards and dynamic support survivors.
+		return []storySensorCommand{{Role: 1, Registry: actor.Registry, Name: actor.Name, Family: 2,
+			Restart: true, State: ActorSensorState{Enabled: true}}}, nil
+	}
+	return nil, fmt.Errorf("unknown Scourge actor recovery %q", id)
 }

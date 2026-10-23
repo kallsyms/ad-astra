@@ -1,0 +1,242 @@
+{
+  "evidence_status": "Previous chunk model output, not independently verified ground truth. Re-evaluate inferred map IDs and causal explanations against current imagery.",
+  "last_location": {
+    "time_seconds": 209,
+    "region": null,
+    "map_bubble": null,
+    "visible_landmarks": [
+      "black loading screen with an animated hexagon glyph at the lower right"
+    ],
+    "player_xyz": null,
+    "uncertainty": [
+      "Still loading at the end of the interval. Supplied context says the playable start is the map 14 highway, but no world view has been seen yet."
+    ]
+  },
+  "recent_events": [
+    {
+      "id": "e10",
+      "start_seconds": 146,
+      "end_seconds": 152,
+      "kind": "dialogue_subtitle",
+      "description": "The subtitle says the human lifespan tripled (146\u2013148s), then calls this a time of miracles (149\u2013152s). Visually, Earth with its moon sits inside a zodiac-like ring diagram.",
+      "evidence_frames": [
+        146,
+        147,
+        148,
+        149,
+        150,
+        151,
+        152
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e11",
+      "start_seconds": 153,
+      "end_seconds": 162,
+      "kind": "dialogue_subtitle",
+      "description": "A two-line subtitle says humanity looked to the galaxy and felt destined to travel to other stars, but the Traveler had an enemy. Lines radiate outward from Earth, the view zooms out across the system, and a bright sun appears at the upper right (161\u2013162s).",
+      "evidence_frames": [
+        153,
+        154,
+        155,
+        156,
+        157,
+        158,
+        159,
+        160,
+        161,
+        162
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e12",
+      "start_seconds": 163,
+      "end_seconds": 169,
+      "kind": "dialogue_subtitle",
+      "description": "The subtitle describes a Darkness that had hunted the Traveler across space for eons. The schematic centers on the sun inside a grid, and grey tendril shapes start to appear at the edges (168\u2013169s).",
+      "evidence_frames": [
+        163,
+        164,
+        165,
+        166,
+        167,
+        168,
+        169
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e13",
+      "start_seconds": 170,
+      "end_seconds": 178,
+      "kind": "dialogue_subtitle",
+      "description": "The subtitle says the Darkness found them centuries into the Golden Age. Dotted tendrils spread from all edges and engulf the grid, and the sun's glow fades.",
+      "evidence_frames": [
+        170,
+        171,
+        172,
+        173,
+        174,
+        175,
+        176,
+        177,
+        178
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e14",
+      "start_seconds": 179,
+      "end_seconds": 183,
+      "kind": "dialogue_subtitle",
+      "description": "The subtitle says this was the end of everything. The tendrils cover the image (179\u2013180s), which fades to near-black (181s) and then pure black (182\u2013183s) while the subtitle stays on screen.",
+      "evidence_frames": [
+        179,
+        180,
+        181,
+        182,
+        183
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e15",
+      "start_seconds": 184,
+      "end_seconds": 188,
+      "kind": "dialogue_subtitle",
+      "description": "On a black screen, a new subtitle says it was also a beginning.",
+      "evidence_frames": [
+        184,
+        185,
+        186,
+        187,
+        188
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": []
+    },
+    {
+      "id": "e16",
+      "start_seconds": 189,
+      "end_seconds": 191,
+      "kind": "waiting",
+      "description": "Fully black screen with no subtitle and no UI.",
+      "evidence_frames": [
+        189,
+        190,
+        191
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "This could be the end of the cinematic or the start of loading. The two cannot be told apart in these frames."
+      ]
+    },
+    {
+      "id": "e17",
+      "start_seconds": 192,
+      "end_seconds": 209,
+      "kind": "loading",
+      "description": "A black screen with an animated white geometric hexagon/lattice glyph at the lower right that changes shape every second, consistent with a loading indicator. From 195s a small tilted square icon appears at the upper right. From 196s to 201s it is a purple diamond-framed emblem with a green circular icon, labelled 'Happy Horn'. The emblem is gone by 202s, and the glyph keeps animating through 209s.",
+      "evidence_frames": [
+        192,
+        193,
+        194,
+        195,
+        196,
+        197,
+        198,
+        199,
+        200,
+        201,
+        202,
+        203,
+        204,
+        205,
+        206,
+        207,
+        208,
+        209
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "Calling this a loading screen is an inference from the black screen and the animated glyph; no text says 'loading'.",
+        "The meaning of 'Happy Horn' (item, emblem, notification or something else) is not established by the frames.",
+        "The load is still going at the end of the interval. The destination is not shown here, though the mission start at map bubble 14 is supplied as context."
+      ]
+    }
+  ],
+  "recent_movement": [
+    {
+      "start_seconds": 90,
+      "end_seconds": 116,
+      "description": "Pre-rendered cinematic only. Astronaut characters climb a dusty rocky slope to a summit facing a large sphere. There is no player avatar, HUD or controllable camera.",
+      "region": null,
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        90,
+        95,
+        101,
+        107,
+        111,
+        116
+      ],
+      "uncertainty": [
+        "The cinematic scenery is not part of any supplied mission map, so no geometry association is made."
+      ]
+    },
+    {
+      "start_seconds": 117,
+      "end_seconds": 188,
+      "description": "Title card and subtitled schematic lore sequence. No world location.",
+      "region": null,
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        118,
+        129,
+        146,
+        170,
+        184
+      ],
+      "uncertainty": []
+    },
+    {
+      "start_seconds": 189,
+      "end_seconds": 209,
+      "description": "Black or loading screen with no world view. No player movement can be observed.",
+      "region": null,
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        189,
+        196,
+        209
+      ],
+      "uncertainty": [
+        "The upcoming spawn may be on the highway (map 14), as the supplied known_start says, but that is not observed in this interval."
+      ]
+    }
+  ],
+  "unresolved": [
+    "What the 'Happy Horn' emblem at 196\u2013201s represents.",
+    "Whether the resurrection cinematic (992bb471 index 1 or 2) follows the load, and when its controller is armed.",
+    "Whether the black frames at 189\u2013191s belong to the end of the cinematic or the start of loading."
+  ]
+}

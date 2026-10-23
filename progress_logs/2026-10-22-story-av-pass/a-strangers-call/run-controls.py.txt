@@ -1,0 +1,36 @@
+import pathlib,subprocess,os,hashlib,json
+s=pathlib.Path('/tmp/d1-story-av-20261022/a-strangers-call/source')
+p=pathlib.Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/a-strangers-call')
+paths={'a_strangers_call.js':'v2/internal/game/scripts/a_strangers_call.js','a_strangers_call_definition.go':'v2/internal/game/a_strangers_call_definition.go','a_strangers_call.go':'v2/internal/bap/a_strangers_call.go','a_strangers_call_population.go':'v2/internal/bap/a_strangers_call_population.go'}
+candidate={name:(s/path).read_bytes() for name,path in paths.items()}
+hashes={path:hashlib.sha256(candidate[name]).hexdigest() for name,path in paths.items()}
+env=dict(os.environ,GOMAXPROCS='4',GOCACHE='/home/nickgregory/.cache/go-build',GOTMPDIR='/tmp/d1-story-av-20261022/a-strangers-call/go-tmp')
+receipt=[]
+def run(label):
+    with (p/(label+'.log')).open('w') as log:
+        subprocess.run(['go','test','./v2/internal/bap','-run','^TestAStrangersCallAVRuntimeDriver$','-count=1','-v'],cwd=s,env=env,stdout=log,stderr=log,check=True)
+    line=next(line for line in (p/(label+'.log')).read_text().splitlines() if 'D1_AUDIO_RUNTIME_JSON=' in line)
+    data=json.loads(line.split('D1_AUDIO_RUNTIME_JSON=',1)[1])
+    (p/(label+'.json')).write_text(json.dumps(data,indent=2))
+    receipt.append({'label':label,'script_sha256':hashlib.sha256((s/paths['a_strangers_call.js']).read_bytes()).hexdigest(),'driver_completed':True})
+    print(label,'complete',flush=True)
+try:
+    for name,path in paths.items():
+        (s/path).write_bytes((p/'intake-source'/name).read_bytes())
+    run('before-final')
+    for name,path in paths.items():
+        (s/path).write_bytes(candidate[name])
+    run('after-final')
+    text=candidate['a_strangers_call.js'].decode()
+    assert text.count('common.presentation(ctx, "md_vn01_010_15");')==1
+    (s/paths['a_strangers_call.js']).write_text(text.replace('common.presentation(ctx, "md_vn01_010_15");','// Removal control: omitted earned landing speech.'))
+    run('control-removal-final')
+    (s/paths['a_strangers_call.js']).write_text(text.replace('ctx.state.wave === 3 ? "final" : "defense"','ctx.state.wave >= 2 ? "final" : "defense"'))
+    run('control-misorder-final')
+finally:
+    for name,path in paths.items():
+        (s/path).write_bytes(candidate[name])
+    assert all(hashlib.sha256((s/path).read_bytes()).hexdigest()==hashes[path] for path in paths.values())
+    (p/'controls-final-receipt.json').write_text(json.dumps({'runs':receipt,'restored_candidate_hashes':hashes},indent=2))
+    print('final candidate source restored',flush=True)
+

@@ -1,0 +1,75 @@
+import hashlib
+import json
+from pathlib import Path
+import struct
+
+prior = Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/promethean-code')
+out = Path('/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/assets/promethean-code')
+graph_path = prior / 'source-encounters.json'
+graph = json.loads(graph_path.read_text())
+sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+tags = ['80cc1594', '80cc1595', '80cc159c', '80cc159d', '80cc15a1',
+        '80cc15a9', '80cc139c', '80cc139d', '80cc1462', '80cc1463',
+        '80cc1464', '80cc1455', '80cc1456', '80cc146f', '80cc1481',
+        '80cc1357', '80cc13ed', '80cd0d38', '80cd0d39', '80cd0d3a']
+roots = [prior / 'av-source-tags', prior / 'source-tags',
+         Path('/home/nickgregory/d1-population-rollout-shared-20261017/verified-source'),
+         Path('/home/nickgregory/d1-presentation-pass-20261017/presentation_assets/complete-v2/tags')]
+payloads = {}
+for root in roots:
+    for p in root.rglob('*.bin'):
+        tag = p.name.split('_')[0]
+        if tag in tags and tag not in payloads:
+            payloads[tag] = p
+raw = []
+for tag in tags:
+    p = payloads.get(tag)
+    if p is None:
+        raw.append({'tag': tag, 'status': 'existing graph definition reused; raw not found in bounded roots'})
+        continue
+    expected = graph['definitions'].get(tag, {}).get('sha256')
+    digest = sha(p)
+    if expected:
+        assert digest == expected, (tag, p, expected, digest)
+    row = {'tag': tag, 'path': str(p), 'sha256': digest, 'size_bytes': p.stat().st_size,
+           'matched_prior_graph_hash': expected is not None}
+    if tag in ['80cc1594', '80cc1595', '80cc159c', '80cc159d', '80cc15a1']:
+        data = p.read_bytes()
+        base = 404
+        count = struct.unpack_from('>I', data, base + 0x4c)[0]
+        header = base + 0x50 + struct.unpack_from('>i', data, base + 0x50)[0]
+        prerequisites = []
+        if count:
+            assert struct.unpack_from('>I', data, header - 4)[0] == 0x80800184
+            assert struct.unpack_from('>I', data, header + 4)[0] == 0x808004b1
+            for i in range(count):
+                key, packed = struct.unpack_from('>II', data, header + 16 + i * 8)
+                prerequisites.append(f'{key:08x}:{packed >> 24}:{packed & 0xffff}')
+        row['raw_sequence'] = {'component_base': base,
+            'resource': f'{struct.unpack_from(">I", data, base + 0x44)[0]:08x}',
+            'duration_seconds': struct.unpack_from('>f', data, base + 0x48)[0],
+            'mode': data[base + 0x54],
+            'mode_word': f'{struct.unpack_from(">I", data, base + 0x54)[0]:08x}',
+            'prerequisites': prerequisites}
+    raw.append(row)
+registries = {'d60c346f', '8c776dc2', '5e50029c', 'd6312be4', '0e629db4'}
+inputs = [c for c in graph['controllers'] if c['key'] in registries and c['variant'] in (28, 29, 40)]
+fx = [c for c in graph['controllers'] if c['variant'] == 4 and
+      (c['key'], c['index']) in [('d6312be4', 0), ('d6312be4', 17), ('8c776dc2', 6), ('5e50029c', 32)]]
+thrall = [c for c in graph['controllers'] if c['key'] == 'd6312be4' and
+          c['variant'] == 1 and c['name'] in ('thrall_squad01', 'thrall_squad02', 'thrall_squad03')]
+selected = ['80cc1462', '80cc1463', '80cc1464', '80cc146f', '80cc1481',
+            '80cc1357', '80cc13ed', '80cd0d38', '80cd0d39', '80cd0d3a',
+            '80cc139c', '80cc139d']
+result = {'format_version': 1, 'graph': {'path': str(graph_path), 'sha256': sha(graph_path),
+          'controllers': len(graph['controllers']), 'definitions': len(graph['definitions']),
+          'scope': graph['scope']}, 'raw_payloads': raw, 'all_scoped_F28_F29_F40': inputs,
+          'thrall_controllers': thrall, 'competing_fx_controllers': fx,
+          'selected_definitions': {t: graph['definitions'][t] for t in selected},
+          'limits': ['Rechecks existing qualified raw payloads and prior typed graph; no new package extraction or block proof.',
+                     'Graph is the 181-controller mission-scoped graph; complete 437-population and 527-presentation censuses are reused separately.',
+                     'Three tier alternatives within one member category are not three simultaneous members.',
+                     'Neither common FX template nor matching coordinates resolves initial activation, scene ownership or effect selection.',
+                     'No F28/F29 source_resources reference narrative volume22; this does not prove no native callback exists.']}
+(out / 'source-recheck.json').write_text(json.dumps(result, indent=2) + '\n')
+print('source audit:', len(raw), 'requested raw payloads,', len(inputs), 'scoped inputs,', len(fx), 'FX candidates')

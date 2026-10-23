@@ -44,6 +44,13 @@ func primaryTriggerOccurrenceContext(t *testing.T) (*activityInstance, *Session,
 	binding := scenes[0].bindings[key]
 	binding.ReportRole = 0
 	scenes[0].bindings[key] = binding
+	// This fixture changes the captured world reporter into a primary one.
+	// Supply that recipient's settled transport and matching native load epoch;
+	// the player Ready/Started fields remain the independent captured record.
+	player := primary.selectedCore.Senses[primary.selectedCore.primaryPlayerSensorKey()]
+	primary.restorationWire().active = true
+	primary.restorationWire().sensorEpoch = player.LoadEpoch
+	primary.selectedCore.Load.Epoch = player.LoadEpoch
 	return activity, primary, scenes, body
 }
 

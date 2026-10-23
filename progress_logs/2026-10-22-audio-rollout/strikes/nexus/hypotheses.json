@@ -1,0 +1,165 @@
+{
+  "format_version": 1,
+  "hypotheses": [
+    {
+      "id": "nexus-dig-site-voice",
+      "claim": "A source-qualified approach narration is missing from the current playing runtime. First earned Dig Site admission is the bounded reconstruction used here.",
+      "status": "supported",
+      "evidence_ids": [
+        "audio:ZkvKLTZVClw:77019973.wav:0",
+        "video:nexus:dig-approach"
+      ],
+      "controller_candidates": [
+        "a8608b10:5:9"
+      ],
+      "alternatives": [
+        "A narrower volume or monitor within the upper N/Gen/Dig Site route may supply the retail producer."
+      ],
+      "discriminator": "An original retail input bracket or recovered native producer would distinguish exact spatial activation from scene admission.",
+      "candidate_change": "Add one durable dig-site intent only after the third Servitor earns travel and the next Dig Site scene is admitted.",
+      "timing": {
+        "recording_id": "ZkvKLTZVClw",
+        "endpoint_event_ids": [
+          "video:nexus:dig-approach"
+        ],
+        "interval_seconds": [
+          209.3511111111111,
+          211.53378684807257
+        ],
+        "meaning": "landmark_support"
+      }
+    },
+    {
+      "id": "nexus-overlook-voice",
+      "claim": "The installed player trigger and paired sequence support a missing overlook announcement before the arena guard encounter clears.",
+      "status": "supported",
+      "evidence_ids": [
+        "audio:ZkvKLTZVClw:621546504.wav:0",
+        "video:nexus:overlook"
+      ],
+      "controller_candidates": [
+        "a8608b10:5:11"
+      ],
+      "alternatives": [
+        "The precise trigger boundary inside the displayed cave lip is not camera-registered."
+      ],
+      "discriminator": "An owned enabled F29:12 incident must emit the paired F5:11; arrival, foreign/disabled/stale reports and late boss-phase crossings must not.",
+      "candidate_change": "Bind and initialize only F29:12, then use the accepted owned trigger in the earned guards phase with durable once-only intent.",
+      "timing": {
+        "recording_id": "ZkvKLTZVClw",
+        "endpoint_event_ids": [
+          "video:nexus:overlook"
+        ],
+        "interval_seconds": [
+          320.3889342403628,
+          322.45551020408163
+        ],
+        "meaning": "landmark_support"
+      }
+    },
+    {
+      "id": "nexus-music-policy",
+      "claim": "Music01 has observed media and decoded branch possibilities, while its mission scheduling remains unresolved. A completion-only bit4 hypothesis is contradicted.",
+      "status": "unresolved",
+      "evidence_ids": [
+        "audio:ZkvKLTZVClw:109140957.wav:0",
+        "audio:ZkvKLTZVClw:238078903.wav:0",
+        "video:nexus:terminal"
+      ],
+      "controller_candidates": [
+        "a8608b10:5:1"
+      ],
+      "alternatives": [
+        "Health/reinforcement gates, spatial conditions, retained queued playback or another native state may explain selection."
+      ],
+      "discriminator": "Join the authored volume/predicate, native eligibility/State and original event ordering before assigning a mask to a mission phase.",
+      "candidate_change": null,
+      "timing": {
+        "recording_id": null,
+        "endpoint_event_ids": [],
+        "interval_seconds": null,
+        "meaning": "unknown"
+      }
+    },
+    {
+      "id": "nexus-prelaunch-scope",
+      "claim": "Prelaunch/native audio owners are not exercised by a driver beginning at activity.ready.",
+      "status": "unresolved",
+      "evidence_ids": [
+        "audio:gzdev_Cok2g:1015524821.wav:0",
+        "audio:gzdev_Cok2g:81421809.wav:0"
+      ],
+      "controller_candidates": [
+        "a8608b10:5:0",
+        "a8608b10:5:5",
+        "a8608b10:5:10"
+      ],
+      "alternatives": [
+        "A distinct selection/loading/Results or native transition producer can own these controllers."
+      ],
+      "discriminator": "Run independently qualified prelaunch inputs/owners before treating absent playing-driver output as a defect.",
+      "candidate_change": null,
+      "timing": {
+        "recording_id": null,
+        "endpoint_event_ids": [],
+        "interval_seconds": null,
+        "meaning": "unknown"
+      }
+    }
+  ],
+  "runs": [
+    {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestNexusAudioFullRuntime$",
+        "-count=1",
+        "-v"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "progress_logs/2026-10-22-audio-rollout/strikes/nexus/feedback-before-playing.json.gz",
+      "result": "Baseline actual registered runtime/projector recorded before production edits; new positive VO controllers absent."
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/game",
+        "./v2/internal/bap",
+        "-run",
+        "NexusAudio|TestNexusRequires|TestNexusWipe|TestNexusStartup|TestNexusPopulation",
+        "-count=1",
+        "-v"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "progress_logs/2026-10-22-audio-rollout/strikes/nexus/feedback-after-playing.json.gz",
+      "result": "Actual runtime/projector after edits emits both new controllers; existing gameplay gates, cues and Results remain. Separate selected-account writer test passed."
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/game",
+        "./v2/internal/bap",
+        "-run",
+        "Nexus|OrdinaryStrikePresentationSourceAndColdRegistration",
+        "-count=1",
+        "-v"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "progress_logs/2026-10-22-audio-rollout/strikes/nexus/feedback-after-playing.json.gz",
+      "result": "Final 17 top-level tests and 14 shared source-registration subtests pass, including production owned-incident writer and retained-music restoration. Final logged runtime equals graded after JSON.",
+      "checks": "focused-checks.log.gz"
+    }
+  ],
+  "remaining_gaps": [
+    "Music01 is positively supported in both recordings, but its exact mission predicate/native eligibility and phase schedule remain unresolved. No music masks or timers were guessed.",
+    "The parameter table gives allowed bits1/2/4/8 and bank paths, not their server event policy. The media reachable through bit4 is heard while Sekrion remains alive, contradicting a completion-only interpretation.",
+    "Controller0 intro, controller5 loading narration and controller10 ascent are outside the Ready-to-Results contract. The existing native loading speech owner was not duplicated.",
+    "Dig Site cue activation uses a disclosed first-earned-scene reconstruction. Its exact retail spatial predicate remains unresolved.",
+    "Synthetic driver time is not registered to video/native clocks; no audible/subtitle/native gameplay acceptance is claimed.",
+    "Secondary gzdev_Cok2g is pre-TTK; older Ghost voice and encounter revisions constrain negative comparisons. Existing arrival/Servitor cues remain despite weak/unmatched fingerprints."
+  ]
+}

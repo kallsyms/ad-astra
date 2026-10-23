@@ -1,0 +1,180 @@
+{
+  "environment": {
+    "GOMAXPROCS": "4",
+    "GOCACHE": "/home/nickgregory/.cache/go-build",
+    "GOTMPDIR": "/tmp/d1-story-av-20261022/last-rites/go-tmp"
+  },
+  "command": [
+    "go",
+    "test",
+    "-json",
+    "./v2/internal/bap",
+    "./v2/internal/game",
+    "-run",
+    "LastRites|TTKPresentation|StoryResumeAllocation|MusicController",
+    "-count=1"
+  ],
+  "runs": [
+    {
+      "log": "actual-av-tests-v1.jsonl",
+      "passed_cases": 0,
+      "passed_top_level": 0,
+      "failed": [],
+      "package_results": [
+        {
+          "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+          "action": "fail"
+        }
+      ],
+      "sha256": "2c2e741aff948c8afb9f5c5242501d15f192ef19c7d757f849f10128d4cb8044"
+    },
+    {
+      "log": "actual-av-tests-v2.jsonl",
+      "passed_cases": 2,
+      "passed_top_level": 2,
+      "failed": [
+        "TestLastRitesAVPartialScanUsesPublishedAuthorityDuringFrozenWrites/prepared=false",
+        "TestLastRitesAVPartialScanUsesPublishedAuthorityDuringFrozenWrites/prepared=true",
+        "TestLastRitesAVPartialScanUsesPublishedAuthorityDuringFrozenWrites"
+      ],
+      "package_results": [
+        {
+          "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+          "action": "fail"
+        }
+      ],
+      "sha256": "7d822a83138650af0cff3008f6d71eb74d12bbeffe4c07439872750e19c83676"
+    },
+    {
+      "log": "actual-av-tests-v3.jsonl",
+      "passed_cases": 5,
+      "passed_top_level": 3,
+      "failed": [],
+      "package_results": [
+        {
+          "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+          "action": "pass"
+        }
+      ],
+      "sha256": "35c0f0d55bf26007c87f347289c6eca50d210eb460f33219ef3ff5d6b27bd5a5"
+    },
+    {
+      "log": "actual-av-tests-v4.jsonl",
+      "passed_cases": 10,
+      "passed_top_level": 4,
+      "failed": [
+        "TestLastRitesAVPartialScanRequiresCurrentAdmittedPrimary/unpublished",
+        "TestLastRitesAVPartialScanRequiresCurrentAdmittedPrimary"
+      ],
+      "package_results": [
+        {
+          "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+          "action": "fail"
+        }
+      ],
+      "sha256": "7502a129f14916798a03d94192bb379b52587b09d8426444361e9949f63d1157"
+    },
+    {
+      "log": "actual-av-tests-v5.jsonl",
+      "passed_cases": 13,
+      "passed_top_level": 6,
+      "failed": [],
+      "package_results": [
+        {
+          "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+          "action": "pass"
+        }
+      ],
+      "sha256": "21d07663366a5a5be1eb3ba7f373866271a2e1b327ef555d69ff66fac438f11d"
+    },
+    {
+      "log": "actual-av-tests-v6.jsonl",
+      "passed_cases": 13,
+      "passed_top_level": 6,
+      "failed": [
+        "TestLastRitesAVMusicAndDoorMatchIndependentRawSource"
+      ],
+      "package_results": [
+        {
+          "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+          "action": "fail"
+        }
+      ],
+      "sha256": "87beec0455254c4cc0b06a4ced3d6123294078a175b8245cace01ae05befee33"
+    },
+    {
+      "log": "candidate-tests-v1.jsonl",
+      "passed_cases": 158,
+      "passed_top_level": 35,
+      "failed": [],
+      "package_results": [
+        {
+          "package": "github.com/kallsyms/ad-astra/v2/internal/game",
+          "action": "pass"
+        },
+        {
+          "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+          "action": "pass"
+        }
+      ],
+      "sha256": "9e202b20d5b141883cf5476b86def2a39ae2611a0663106f23eb2986692e4d3f"
+    },
+    {
+      "log": "closure-tests-v7.jsonl",
+      "passed_cases": 202,
+      "passed_top_level": 48,
+      "failed": [],
+      "package_results": [
+        {
+          "package": "github.com/kallsyms/ad-astra/v2/internal/game",
+          "action": "pass"
+        },
+        {
+          "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+          "action": "pass"
+        }
+      ],
+      "sha256": "5c430be53e44a583df07abaa3153889f7f5cb82f230ef669398e87576f37d8fe"
+    },
+    {
+      "log": "closure-tests-v8.jsonl",
+      "passed_cases": 202,
+      "passed_top_level": 48,
+      "failed": [],
+      "package_results": [
+        {
+          "package": "github.com/kallsyms/ad-astra/v2/internal/game",
+          "action": "pass"
+        },
+        {
+          "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+          "action": "pass"
+        }
+      ],
+      "sha256": "c04a88f406b62efc4cb32867f16735a73ed976bb9f059b664b9c0d2d5ed750d7"
+    },
+    {
+      "log": "intake-tests.jsonl",
+      "passed_cases": 85,
+      "passed_top_level": 31,
+      "failed": [],
+      "package_results": [
+        {
+          "package": "github.com/kallsyms/ad-astra/v2/internal/game",
+          "action": "pass"
+        },
+        {
+          "package": "github.com/kallsyms/ad-astra/v2/internal/bap",
+          "action": "pass"
+        }
+      ],
+      "sha256": "3dcb0a9c15816c0ef2331c043da43aaafb40532d905e7498ccd0c9da70be8d76"
+    }
+  ],
+  "final": "closure-tests-v8.jsonl",
+  "limits": [
+    "NoRPCS3/native trial",
+    "Original static/native acceptance retained as historical evidence",
+    "Build failurev1, test capture nonce defectv2 and corrected negative/sourcefixture expectationsv4/v6 are preserved, never counted passing"
+  ]
+}

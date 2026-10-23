@@ -404,6 +404,17 @@ func TestSiegeOfTheWarmindStartsThroughFreshAuthenticatedAdmission(t *testing.T)
 		}
 	}
 	runTriggerAdmissionRequest(t, primary, startupPlayerSensorRequest(t, join, player, 7, 3, true, true))
+	// Startup's Started transition precedes ordinary authored scene admission.
+	// The next fresh native player observation earns the finite landing cue.
+	if activity.game.Snapshot().State["scene"] != "route-7" {
+		t.Fatal("fresh ordinary Current/Started scene was not admitted")
+	}
+	landing, ok := core.MissionAuthority[StorySensorKey{0xef78ad7a, 5, 3}].(SequenceSensorState)
+	if !ok || landing.Marker != 0 || landing.StartTick < 0 {
+		t.Fatal("first admitted ordinary arrival omitted its installed landing", landing)
+	}
+	snapshot = activity.game.Snapshot()
+	runTriggerAdmissionRequest(t, primary, startupPlayerSensorRequest(t, join, player, 7, 4, true, true))
 	if !reflect.DeepEqual(snapshot.State, activity.game.Snapshot().State) {
 		t.Fatal("duplicate Started manufactured stage progress")
 	}

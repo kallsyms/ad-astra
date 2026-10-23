@@ -1,0 +1,151 @@
+{
+  "format_version": 1,
+  "hypotheses": [
+    {
+      "id": "dust-existing-arrival",
+      "claim": "Existing arrival controller4 is preserved; the primary Ghost context fits but the narrow fingerprint support does not confirm media identity.",
+      "status": "unresolved",
+      "evidence_ids": [
+        "audio:5QarYOwCsmE:544589908.wav:0",
+        "video:primary:landing",
+        "bank-review:80d06184"
+      ],
+      "controller_candidates": [
+        "edfb1e57:5:4"
+      ],
+      "alternatives": [
+        "Narrow landmark collisions remain possible.",
+        "Arming may precede first visible world frame."
+      ],
+      "discriminator": "A longer distinctive waveform match, exact subtitle or original F5 clock/source anchor.",
+      "candidate_change": null
+    },
+    {
+      "id": "dust-missing-ghost-ending",
+      "claim": "Primary Ghost kill-confirmation asset belongs to controller17, and actual production runtime emits no compatible controller17 output.",
+      "status": "supported",
+      "evidence_ids": [
+        "audio:5QarYOwCsmE:3840392.wav:0",
+        "video:primary:ghost-ending",
+        "bank-review:80d061b4"
+      ],
+      "controller_candidates": [
+        "edfb1e57:5:17"
+      ],
+      "alternatives": [
+        "Original server may sequence Ghost and Cayde.",
+        "Native queue may defer or drop the competing requests according to unresolved defaults."
+      ],
+      "discriminator": "Original F5 order or closed native speech priority/deferral-budget configuration; do not fit a timer to the video gap.",
+      "candidate_change": "Deferred: no parallel ending calls.",
+      "timing": {
+        "recording_id": "5QarYOwCsmE",
+        "endpoint_event_ids": [
+          "video:primary:ghost-ending",
+          "video:primary:cayde-ending"
+        ],
+        "interval_seconds": null,
+        "meaning": "unknown"
+      }
+    },
+    {
+      "id": "dust-cayde-preserved",
+      "claim": "The actual runtime emits existing controller18 once after the third distinct Flayer; the installed asset is compatible with primary/secondary ending observations.",
+      "status": "supported",
+      "evidence_ids": [
+        "audio:5QarYOwCsmE:904653206.wav:0",
+        "audio:LY4brD02Xbc:904653206.wav:0",
+        "video:primary:cayde-ending",
+        "video:secondary:outro",
+        "bank-review:80d061b8"
+      ],
+      "controller_candidates": [
+        "edfb1e57:5:18"
+      ],
+      "alternatives": [
+        "Source trigger2s delay and native queue can separate server arming from audible playback."
+      ],
+      "discriminator": "Capture original F5 transitions and native clock; presence alone does not establish the exact producer timing.",
+      "candidate_change": null
+    },
+    {
+      "id": "dust-music-policy",
+      "claim": "Music asset identities and authored volume/bubble predicates are available, but no exact ordinary primary music mask/producer is recovered.",
+      "status": "unresolved",
+      "evidence_ids": [
+        "audio:5QarYOwCsmE:299542695.wav:0",
+        "audio:5QarYOwCsmE:508308640.wav:0",
+        "audio:LY4brD02Xbc:5806735.wav:0",
+        "trigger-source-joins:edfb1e57:58:43",
+        "trigger-source-joins:edfb1e57:55:54",
+        "music-active-paths:80d01ded",
+        "music-active-paths:81657356"
+      ],
+      "controller_candidates": [
+        "edfb1e57:5:0",
+        "edfb1e57:5:19",
+        "edfb1e57:5:1",
+        "edfb1e57:5:2"
+      ],
+      "alternatives": [
+        "Controllers0 and19 share the same music root.",
+        "Cue1 bits1 and2 include the same matched media set with different playlists.",
+        "Cue2 distinctbit4 match is only in older PS4 secondary.",
+        "State producer and retained native playback can change audible results independently of new mask submission."
+      ],
+      "discriminator": "Independent position/volume eligibility, State producer, original controller traffic and distinctive primary media passages.",
+      "candidate_change": null
+    }
+  ],
+  "runs": [
+    {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/game",
+        "-run",
+        "DustPalace",
+        "-count=1",
+        "-v"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "progress_logs/2026-10-22-audio-rollout/strikes/dust-palace/reviewed-final-feedback.json.gz",
+      "result": "Five top-level focused game tests pass; no production change."
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "DustPalace|TestOrdinaryStrikePresentationSourceAndColdRegistration",
+        "-count=1",
+        "-v"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "progress_logs/2026-10-22-audio-rollout/strikes/dust-palace/reviewed-final-feedback.json.gz",
+      "result": "Eight top-level BAP tests/26 pass lines, including actual full runtime9/9 and source fixture62. Two compatible Cayde observations, one missing Ghost, three ungraded music observations."
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "^TestDustPalaceAudioFullMissionRuntime$",
+        "-count=1",
+        "-v"
+      ],
+      "runtime_kind": "offline_contract_driver",
+      "feedback_path": "progress_logs/2026-10-22-audio-rollout/strikes/dust-palace/reviewed-control-feedback.json.gz",
+      "result": "Scratch-only existing Cayde call removed: gameplay9/9, F5 count2\u21921, audio compatible2\u21920 and missing1\u21923. Exact source restored."
+    }
+  ],
+  "remaining_gaps": [
+    "Safe Ghost-before-Cayde sequencing without invented fixed delay.",
+    "Primary arrival media identity remains weakly supported.",
+    "Exact music masks, State producer, native eligibility/retained playback and source activation boundary.",
+    "Interior recognized empty action graphs do not close inherited/native behavior.",
+    "No original retail packet replay or audible native validation."
+  ]
+}

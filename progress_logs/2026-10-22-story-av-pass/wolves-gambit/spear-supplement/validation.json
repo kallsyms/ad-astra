@@ -1,0 +1,65 @@
+{
+  "format_version": 1,
+  "source_receipt_sha256": "7545ba89ff3b29c59522d84f31c0fc0ad309d095b24f29b23b1002f4f827a7bc",
+  "final_command": [
+    "go",
+    "test",
+    "./v2/internal/game",
+    "./v2/internal/bap",
+    "-run",
+    "^(TestWolves|TestWolvesGambit)",
+    "-count=1",
+    "-json"
+  ],
+  "environment": {
+    "GOMAXPROCS": 4,
+    "GOCACHE": "/home/nickgregory/.cache/go-build",
+    "GOTMPDIR": "/tmp/d1-story-av-20261022/wolves-gambit/go-tmp",
+    "D1_WOLVES_AV_EXPORT_DIR": "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/wolves-gambit/spear-supplement/after-final"
+  },
+  "runs": {
+    "after-final-tests.jsonl": {
+      "pass_cases": 128,
+      "pass_top_level": 50,
+      "failed_tests": [],
+      "sha256": "865d137f6085d57f004e9e8ccf48b4846de78acbec93042896953e67a47218fa"
+    },
+    "after-first-tests.jsonl": {
+      "pass_cases": 10,
+      "pass_top_level": 2,
+      "failed_tests": [],
+      "sha256": "6573408aa40b092a85bd6acbbb339119d8e934a8dcd473c0eb94bbec577fc036"
+    },
+    "before-tests.jsonl": {
+      "pass_cases": 5,
+      "pass_top_level": 0,
+      "failed_tests": [
+        "TestWolvesGambitSpearReceiverConsumesRetirementOnce/ordinary",
+        "TestWolvesGambitSpearReceiverConsumesRetirementOnce",
+        "TestWolvesGambitSpearReceiverQualifiesProofLossBoundary/legacy-respawn/retired",
+        "TestWolvesGambitSpearReceiverQualifiesProofLossBoundary/departure-return/retired",
+        "TestWolvesGambitSpearReceiverQualifiesProofLossBoundary",
+        "github.com/kallsyms/ad-astra/v2/internal/bap"
+      ],
+      "sha256": "df53c7c49196cccfadf3e0696ce3b14077e46d42e3c41ec4cbd8143542509ed5"
+    },
+    "cold-retry-tests.jsonl": {
+      "pass_cases": 1,
+      "pass_top_level": 1,
+      "failed_tests": [],
+      "sha256": "889fd5fb2a036e403b6448ea0f780518839c0849c6f201b3104b2adfa8c1b450"
+    }
+  },
+  "runtime_sha256": "6a5eda36172dd4cda8268d56af2f511fe2fdb7ce31df43a12e19fb1a665f70a4",
+  "commands_sha256": "72d87111a2214069aaf1951ef83c32e28cae583ecdeb1069f4a6640a5532c669",
+  "prior_runtime_byte_equal": true,
+  "prior_commands_byte_equal": true,
+  "original_source_control": "Frozen137 JS fails second observer/no new getter, legacy noncancel retired life, and real departure/return retired life; live and cancelled-proposal cases pass. Before run predates the appended independent cold-retry test.",
+  "retained_frozen_writer_test": "TestWolvesGambitAVRetiredSpearRefightFailedWriteFreezesGeneration passes in the final128 cohort.",
+  "cold_retry_boundary": "Actual policy Reset clears old attempt authority, native reset constructor is sent through selected writer, then registered retry enables the cold actor; original current-life terminal+getter completes. Full checkpoint network acquisition choreography is not reproduced by this supplement.",
+  "limits": [
+    "No shared collector edit or interleaved partial-captain cancellation claim.",
+    "Native-shaped actor C06 and original captured terminal fixture, not physical combat or RPCS3.",
+    "Original137 artifacts remain frozen; this supplement supersedes only the JS source and adds one focused test file."
+  ]
+}

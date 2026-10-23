@@ -1,0 +1,51 @@
+{
+  "controls": [
+    {
+      "control": "archive_remove_observer_recovery",
+      "test": "TestTheArchiveRequiredActorRecoversOnlyRetiredUnearnedLife",
+      "exit_code": 1,
+      "failed_cases": [
+        "TestTheArchiveRequiredActorRecoversOnlyRetiredUnearnedLife/hall-captain/retired=true",
+        "TestTheArchiveRequiredActorRecoversOnlyRetiredUnearnedLife/vault-vandal-1/retired=true",
+        "TestTheArchiveRequiredActorRecoversOnlyRetiredUnearnedLife/vault-vandal-2/retired=true",
+        "TestTheArchiveRequiredActorRecoversOnlyRetiredUnearnedLife/vault-servitor/retired=true",
+        "TestTheArchiveRequiredActorRecoversOnlyRetiredUnearnedLife"
+      ],
+      "required_retired_failures": 4,
+      "live_controls_passed": 4,
+      "production_sha256": "78c1f13d0e6f75b9099988d4371361238847c45331d6d5eb041d633374909eb9",
+      "restored": true
+    },
+    {
+      "control": "scourge_remove_observer_recovery",
+      "test": "TestScourgeRequiredActorRecoversOnlyRetiredUnearnedLife",
+      "exit_code": 1,
+      "failed_cases": [
+        "TestScourgeRequiredActorRecoversOnlyRetiredUnearnedLife/guard-rifle/retired=true",
+        "TestScourgeRequiredActorRecoversOnlyRetiredUnearnedLife/guard-blade-1/retired=true",
+        "TestScourgeRequiredActorRecoversOnlyRetiredUnearnedLife/guard-blade-2/retired=true",
+        "TestScourgeRequiredActorRecoversOnlyRetiredUnearnedLife/draksis/retired=true",
+        "TestScourgeRequiredActorRecoversOnlyRetiredUnearnedLife"
+      ],
+      "required_retired_failures": 4,
+      "live_controls_passed": 4,
+      "production_sha256": "9c0a5a937f7703024f8db6a57a3eca46096c4730301c76db07225b8b2e2e437b",
+      "restored": true
+    },
+    {
+      "control": "rising_remove_observer_recovery",
+      "test": "TestRisingTideCyclopsRecoveryRetainsLiveAndRefightsOnlyUnavailableLife",
+      "exit_code": 1,
+      "failed_cases": [
+        "TestRisingTideCyclopsRecoveryRetainsLiveAndRefightsOnlyUnavailableLife/retired",
+        "TestRisingTideCyclopsRecoveryRetainsLiveAndRefightsOnlyUnavailableLife"
+      ],
+      "required_retired_failures": 1,
+      "live_controls_passed": 1,
+      "production_sha256": "73d817ef8baa56547e50911d580bfac65a00ca37f0d7ce116bce79f7f892f9e2",
+      "restored": true
+    }
+  ],
+  "production_restored_byte_for_byte": true,
+  "full_source_files_reverified_after_each_control": 2508
+}

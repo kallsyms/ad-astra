@@ -175,7 +175,13 @@ func TestShadowThiefEarnedBoardingTargetHasRecovery(t *testing.T) {
 	if state := trial.runtime.Snapshot().State; state["boardingEarned"] != true || state["phase"] != "board" {
 		t.Fatal("boarding retry lost earned gate", state)
 	}
-	if !reflect.DeepEqual(earnedCheckpointObjectives(commands), []string{"encounter.activate/lift-open", "objective.activate/board"}) {
+	expected := []string{
+		"encounter.activate/music/stop",
+		"encounter.activate/lift-open",
+		"objective.activate/board",
+		"encounter.activate/music/first-taniks",
+	}
+	if !reflect.DeepEqual(earnedCheckpointObjectives(commands), expected) {
 		t.Fatal("boarding retry respawned defeated Taniks", commands)
 	}
 	for _, name := range []string{"o_teleporter_destination", "o_teleporter_phantom", "o_teleporter_gravlift", "o_teleporter_destination_1", "o_teleporter_destination_2", "o_teleporter_illum"} {

@@ -1,0 +1,59 @@
+{
+  "files": [
+    {
+      "path": "v2/internal/bap/authored_strike.go",
+      "sha256": "d76c66af7040a79d1abaa766b755cf8f59e73fa224769398753476d7e20f9018",
+      "predecessor_sha256": "1469fc3624faa1c5ae6f5428b68db296a3ebcb6296b2ae02b66d4e250dde4b2d",
+      "role": "production"
+    },
+    {
+      "path": "v2/internal/bap/authored_strike_input.go",
+      "sha256": "28a490dd9d9d316d44dc19e83f3743192cb712c70c5113dd0a4502ec0bbaf68e",
+      "predecessor_sha256": "003bbe8d2f02f33ccfe2f671e603968f63f47d08ca00574b597352439faf45aa",
+      "role": "production"
+    },
+    {
+      "path": "v2/internal/bap/authored_strike_actor_availability.go",
+      "sha256": "d042b2012fd9432e4a9f6e484ea397fcfcf51d60234bc046f41e671bff00bb57",
+      "predecessor_sha256": null,
+      "role": "production"
+    },
+    {
+      "path": "v2/internal/game/authored_strike_definition.go",
+      "sha256": "86ee06e364ba5aabf634f6523172e9f88e275d411ea543cb4b3828c9fcdaaf4c",
+      "predecessor_sha256": "2c52fbaf417920967bcbfd444b0649b289329375e926fdc0b888b176f315cc31",
+      "role": "production"
+    },
+    {
+      "path": "v2/internal/game/scripts/authored_strike.js",
+      "sha256": "3f85519e263bea398bc82596cb859c44b47d1e03a7aaa3afe8fbacbe25ae7faa",
+      "predecessor_sha256": "90661e4557a6d71cb2a6b95f125b5ab96bdf50b05ff565ff14182ec765462127",
+      "role": "production"
+    },
+    {
+      "path": "v2/internal/game/authored_strike_actor_availability_test.go",
+      "sha256": "26a0cbb573bffa99b18b74e27cf8eafc5e0526851e810c7a8237ea215ac4fa20",
+      "predecessor_sha256": null,
+      "role": "test"
+    },
+    {
+      "path": "v2/internal/bap/authored_strike_actor_availability_test.go",
+      "sha256": "772d57053e7d63fa1308b62a3c38d7def753c975709ec86fc0ce5e610fbf201a",
+      "predecessor_sha256": null,
+      "role": "test"
+    }
+  ],
+  "isolated_owner_overlay": [
+    "v2/internal/bap/authored_strike.go",
+    "v2/internal/bap/authored_strike_input.go",
+    "v2/internal/bap/authored_strike_actor_availability.go",
+    "v2/internal/game/authored_strike_definition.go",
+    "v2/internal/game/scripts/authored_strike.js",
+    "v2/internal/game/authored_strike_actor_availability_test.go"
+  ],
+  "bap_actual_ingress_test_requires": [
+    "v2/internal/bap/dust_palace_second_pass_test.go",
+    "v2/internal/bap/dust_palace_music_test.go"
+  ],
+  "scope": "Common mechanism; Dust ordinary currently opts in. Other four owners must integrate their policy and validate."
+}

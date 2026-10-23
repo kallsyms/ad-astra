@@ -1,0 +1,62 @@
+"""Freeze the unchanged driver, raw matching evidence and reviewed A/B context."""
+import gzip
+import hashlib
+import json
+from pathlib import Path
+import sys
+sys.path.insert(0, '/tmp/d1-story-av-20261022/lost-to-light/research-tools')
+import encounter_audio_evidence as audio
+
+ROOT = Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/lost-to-light')
+MEDIA = Path('/mnt/nas/srv/tmp/d1-story-av-20261022/media/lost-to-light')
+SOURCE = Path('/tmp/d1-story-av-20261022/lost-to-light/source')
+
+def write(name, value):
+    raw = (json.dumps(value, indent=2) + '\n').encode()
+    (ROOT/name).write_bytes(gzip.compress(raw, mtime=0) if name.endswith('.gz') else raw)
+
+bundle = json.loads((ROOT/'qualified-source-audio.json').read_text())
+branch = json.loads((ROOT/'branch-media-map.json').read_text())['controllers'][0]
+by_ref = {r['reference']: r for r in bundle['references']}
+for choice in branch['choices']:
+    for path in choice['paths']:
+        for media in path['media']:
+            row = by_ref.setdefault(media['reference'], dict(reference=media['reference'], sha256=media['wav_sha256'], media_id=media['media_id'], controllers=[]))
+            identity = dict(key='ff0bf112:11:7', registry='ff0bf112', family=11, index=7, name='music',
+                            catalog='lost-to-light', descriptor='80d561bd', bank_tag='80d561de',
+                            media_event_path_verified=True, native_audio_transition='ungraded_family11',
+                            source_branch_mask=choice['mask_bit'], source_branch_keys=path['keys'])
+            if identity not in row['controllers']:
+                row['controllers'].append(identity)
+bundle['references'] = list(by_ref.values())
+reports = {rid: json.loads((ROOT/(rid+'.matches.json')).read_text()) for rid in ['_l0lPB5vtXk', '-zwxikTl8K8']}
+reviews = json.loads((ROOT/'reviews-intake.json').read_text())
+events = reviews['events']
+decisions = []
+for rid, report in reports.items():
+    for reference in report['references']:
+        verified = any(c.get('media_event_path_verified') for c in by_ref.get(reference['reference'], {}).get('controllers', []))
+        for index, peak in enumerate(reference['peaks']):
+            if (verified and peak['distinct_reference_landmarks'] >= 8 and peak['supported_half_second_bins'] >= 4
+                    and peak['query_support_seconds'][1]-peak['query_support_seconds'][0] >= 1):
+                decisions.append(dict(recording_id=rid, reference=reference['reference'], peak_index=index, status='supported',
+                    reason='Bank-qualified direct voice path or F11 branch; coherent distributed landmarks in reviewed full recording. Asset identity only; branch/producer/onset not inferred.'))
+reviews['decisions'] = decisions
+assert len(decisions) == 25
+ledger = audio.build(bundle, reports, reviews, source_provenance=['initial-source-integrity.json.gz','audio/integrity.json','voice-bank-review.json','f11-bank-verified.json','branch-media-map.json'])
+census = json.load(gzip.open(ROOT/'full-presentation-intake.json.gz','rt'))
+coverage = sorted({r['registry']+':'+str(r['family'])+':'+str(r['index']) for r in census['presentation_controllers']})
+log = (ROOT/'before-runtime-v1.log').read_text()
+assert '--- PASS: TestLostToLightAVRuntimeDriver ' in log
+before = json.loads(next(line.split('D1_LOST_AV_JSON=',1)[1] for line in log.splitlines() if 'D1_LOST_AV_JSON=' in line))
+write('reviewed-source-audio.json.gz',bundle)
+write('reviewed-audio-ledger.json.gz',ledger)
+write('reviews.json',reviews)
+write('coverage.json',coverage)
+write('before-runtime.json',before)
+write('before-feedback.json.gz',audio.evaluate(ledger,before,coverage))
+write('before-runtime-receipt.json',dict(driver_sha256=hashlib.sha256((SOURCE/'v2/internal/bap/lost_to_light_av_runtime_test.go').read_bytes()).hexdigest(), log_sha256=hashlib.sha256((ROOT/'before-runtime-v1.log').read_bytes()).hexdigest(), baseline='Unchanged intake production with immutable ordered contract driver.'))
+write('raw-audio-matches.json.gz',reports)
+frames = json.loads((MEDIA/'overview-frame-manifest.json').read_text())
+write('overview-frame-manifest.json.gz',frames)
+print('Supported observations',len(decisions),'reviewed frames',len(frames))

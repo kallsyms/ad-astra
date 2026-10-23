@@ -1,0 +1,5 @@
+import pathlib,importlib.util,json
+r=pathlib.Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/wolves-gambit');media=r.parents[1]/'media'/'wolves-gambit'
+spec=importlib.util.spec_from_file_location('context','/tmp/d1-strike-audio-sources-20261022/source_context.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);m.ROOT=media
+for name,vid,times in [('primary-oracle-a','y0PZ7gi8dp0',list(range(380,421,2))),('primary-oracle-b','y0PZ7gi8dp0',list(range(420,461,2))),('secondary-oracle-a','q6H5VrIdbUs',list(range(266,307,2))),('secondary-oracle-b','q6H5VrIdbUs',list(range(306,353,2))),('primary-approach','y0PZ7gi8dp0',list(range(40,326,12))),('secondary-approach','q6H5VrIdbUs',list(range(46,267,10))),('primary-final','y0PZ7gi8dp0',list(range(460,639,8))),('secondary-final','q6H5VrIdbUs',list(range(352,481,6)))]:
+ d=m.sample(vid,times);(r/(name+'-review.json')).write_text(json.dumps(d,indent=2)+'\n');print(name,d['contact_sheet'],flush=True)

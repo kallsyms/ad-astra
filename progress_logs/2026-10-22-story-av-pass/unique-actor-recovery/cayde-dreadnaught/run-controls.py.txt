@@ -1,0 +1,23 @@
+import pathlib,subprocess,os,json,hashlib,tarfile
+s=pathlib.Path('/tmp/d1-story-av-20261022/cayde-dread-unique-actor/source');r=pathlib.Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/unique-actor-recovery/cayde-dreadnaught');names=['v2/internal/game/scripts/cayde_stash.js','v2/internal/game/scripts/the_dreadnaught.js','v2/internal/game/cayde_stash_definition.go','v2/internal/game/the_dreadnaught_definition.go','v2/internal/bap/cayde_stash_population.go','v2/internal/bap/the_dreadnaught.go'];saved={n:(s/n).read_bytes()for n in names};env=dict(os.environ,GOMAXPROCS='4',GOCACHE='/home/nickgregory/.cache/go-build',GOTMPDIR=str(s.parent/'go-tmp'));runs={};sha=lambda b:hashlib.sha256(b).hexdigest()
+def restore():
+ for n,b in saved.items():(s/n).write_bytes(b)
+def run(name,pattern,reason):
+ p=r/(name+'.log');assert not p.exists();cmd=['go','test','./v2/internal/bap','-run',pattern,'-count=1','-v']
+ with p.open('w')as f:proc=subprocess.run(cmd,cwd=s,env=env,stdout=f,stderr=subprocess.STDOUT)
+ text=p.read_text();assert proc.returncode!=0 and reason in text,(name,proc.returncode,text[-2000:]);runs[name]=dict(command=cmd,exit_code=proc.returncode,expected_failure=reason,log_sha256=sha(p.read_bytes()));print(name,'expected failure',flush=True)
+try:
+ with tarfile.open(s.parent/'intake-overlay.tar')as t:
+  for n in names:(s/n).write_bytes(t.extractfile(n).read())
+ run('remove-owned-recovery','(CaydeStash|TheDreadnaught)UniqueActorObserverRecovery','current unearned retired life was retained')
+ restore()
+ for n in names[:2]:
+  p=s/n;text=p.read_text();flag='echoRecoveryPending'if'cayde'in n else'goliathRecoveryPending';needle='if (ctx.state.'+flag+') {';assert text.count(needle)==1;p.write_text(text.replace(needle,'if (true) {'))
+ run('always-restart-live','(CaydeStash|TheDreadnaught)UniqueActorObserverRecovery/retired=false$','current unearned retired life was retained, or live survivor restarted')
+ restore()
+ for n in names[:2]:
+  p=s/n;text=p.read_text();flag='echoRecoveryPending'if'cayde'in n else'goliathRecoveryPending';needle='delete ctx.state.'+flag+';';assert text.count(needle)==1;p.write_text(text.replace(needle,'void 0;'))
+ run('retain-consumed-intent','(CaydeStash|TheDreadnaught)UniqueActorObserverRecovery/retired=true$','repeated reset without new getter restarted actor again')
+finally:
+ restore();receipt=dict(runs=runs,restored_source_exact=all((s/n).read_bytes()==b for n,b in saved.items()),source_before={n:sha(b)for n,b in saved.items()},test_driver_sha256=sha((s/'v2/internal/bap/cayde_stash_unique_recovery_test.go').read_bytes()));(r/'control-receipt.json').write_text(json.dumps(receipt,indent=2)+'\n')
+print('restored exact',receipt['restored_source_exact'],flush=True)

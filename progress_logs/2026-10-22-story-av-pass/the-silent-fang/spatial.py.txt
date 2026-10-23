@@ -1,0 +1,15 @@
+import pathlib,json,hashlib
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+from matplotlib.patches import Polygon
+r=pathlib.Path('/mnt/nas/srv/tmp/d1-story-av-20261022/assets/the-silent-fang');p=r/'encounter-graph-final.json';d=json.load(open(p));defs=d['definitions'];fig,ax=plt.subplots(figsize=(11,8))
+for a in defs['80cc0cbc']['firing_area_resources']['areas']:
+ xy=[x[:2]for x in a['vertices']];ax.add_patch(Polygon(xy,facecolor='#6688bb',edgecolor='#335588',alpha=.25));c=[sum(v[i]for v in xy)/len(xy)for i in range(2)];ax.text(*c,a['key'].split(':')[-1],fontsize=8)
+colors={'graveyard_exit_trigger_volume':'#d99b00','traps_trigger_volume':'#ce3333','escape_trigger_volume':'#009955','phase_breach.cliff_trigger_volume_objective._trigger_volume':'#1777aa','highway_enter_trigger_volume':'#9933bb'}
+for a in defs['80cc0dc8']['volumes']:
+ if a['name']not in colors:continue
+ xy=[x[:2]for x in a['vertices']];ax.add_patch(Polygon(xy,fill=False,edgecolor=colors[a['name']],linewidth=2,label=a['name']+' ('+a['key'].split(':')[-1]+')'))
+ ax.annotate(a['key'].split(':')[-1],xy[0],xytext=(3,5),textcoords='offset points',color=colors[a['name']])
+ax.set_aspect('equal');ax.autoscale();ax.set_xlabel('Source world X');ax.set_ylabel('Source world Y');ax.grid(alpha=.2);ax.set_title('Silent Fang source geometry: F41 firing areas and F58 prerequisites\nNo camera registration, safe-floor or exact crossing claim');ax.legend(fontsize=8,loc='lower left');fig.tight_layout();fig.savefig(r/'breach-source-spatial.png',dpi=140)
+(r/'breach-source-spatial-receipt.json').write_text(json.dumps(dict(input_sha256=hashlib.sha256(p.read_bytes()).hexdigest(),output_sha256=hashlib.sha256((r/'breach-source-spatial.png').read_bytes()).hexdigest(),note='Exact extracted polygon XY only. Numbered blue regions are source F41 ordinals; scheduling is reconstructed, not implied by this plot.'),indent=2)+'\n')

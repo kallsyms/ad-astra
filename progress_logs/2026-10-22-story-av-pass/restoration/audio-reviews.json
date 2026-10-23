@@ -1,0 +1,32 @@
+{
+  "recordings": [
+    {"id":"video-a","video_id":"fW_Tv15wsK8","review_scope_seconds":[0,1212],"mission_scope_seconds":[78,1000],"scope_limit":"Full source sampled at25s plus dense interaction, Dock and terminal boundaries. Menus around385–405; Tower after1120 is separate. Sampling cannot establish every off-camera kill."},
+    {"id":"video-b","video_id":"3p0SfIg7M8I","review_scope_seconds":[0,694],"mission_scope_seconds":[60,510],"scope_limit":"Independent2014 route/combat and terminal context; older voice/version differs. Subsequent Tower cinematic is outside mission. No identical audio expectation from weak/null peaks."},
+    {"id":"video-c","video_id":"Wu_eneMlUIs","review_scope_seconds":[0,167],"scope_limit":"Edited dialogue film; supports identity/order and visible context only, never continuous wave/travel cadence."}
+  ],
+  "decisions": [
+    {"recording_id":"video-a","reference":"648085966.wav","peak_index":0,"status":"supported","reason":"107coherent landmarks overlanding83.27–89.56s, with route/subtitle context; identity only."},
+    {"recording_id":"video-a","reference":"369879757.wav","peak_index":0,"status":"supported","reason":"79landmarks distributed through recorded transmission135.16–147.45s; source composite retains every shared binding."},
+    {"recording_id":"video-a","reference":"997676852.wav","peak_index":0,"status":"supported","reason":"19coherent landmarks128.80–133.61s at the wreck scan, supported by subtitle identity; no trigger time inference."},
+    {"recording_id":"video-a","reference":"470401169.wav","peak_index":0,"status":"supported","reason":"14landmarks264.38–266.57s with visible network-map context; native controller aliases remain in ledger."},
+    {"recording_id":"video-a","reference":"683131944.wav","peak_index":0,"status":"supported","reason":"16landmarks280.64–284.10s and clear subtitle at284s identify missing return line. Both11and14share asset; original3304 identifies11 independently."},
+    {"recording_id":"video-a","reference":"336348567.wav","peak_index":0,"status":"supported","reason":"14landmarks408.53–411.69s plus scan subtitle in dense408/412frames; client-owned mode2 and original publication are separate clocks."},
+    {"recording_id":"video-a","reference":"735413123.wav","peak_index":0,"status":"supported","reason":"13landmarks951.55–955.15s plus terminal subtitle and completion context identify victory line; no immediate boss-death causal claim."},
+    {"recording_id":"video-a","reference":"105570854.wav","peak_index":0,"status":"supported","reason":"32landmarks spread577.90–613.15s across initial-to-boss combat; extracted music identity only. No unique choice/eligibility/activation inferred."},
+    {"recording_id":"video-a","reference":"43660025.wav","peak_index":0,"status":"supported","reason":"18landmarks across687.12–770.53s in continuing Riksis combat exceed shuffled-time dispersion. Music identity only; no mask or server onset claim."},
+    {"recording_id":"video-a","reference":"259462778.wav","peak_index":0,"status":"supported","reason":"14landmarks distributed428.52–452.39s during first Dock defenders; native argument predicates and State remain independent."},
+    {"recording_id":"video-c","reference":"414345775.wav","peak_index":0,"status":"supported","reason":"25landmarks100.36–103.84s, network subtitle and source-qualified VO agree. Edited recording is not continuous elapsed-time evidence."},
+    {"recording_id":"video-c","reference":"305994981.wav","peak_index":0,"status":"supported","reason":"10landmarks123.07–124.62s and visible readiness subtitle; preserve primary/alternate aliases. No proof of server scheduling from media onset."},
+    {"recording_id":"video-c","reference":"347141716.wav","peak_index":0,"status":"supported","reason":"11landmarks130.17–131.63s coincide with boss-arrival dialogue context; identity only."},
+    {"recording_id":"video-c","reference":"683131944.wav","peak_index":0,"status":"unresolved","reason":"Top peak is late single-bin support near118.44s; visible return subtitle is108–112s. The lower-offset candidate and shared asset are retained; do not promote this peak."}
+  ],
+  "events": [
+    {"id":"a:network","recording_id":"video-a","interval_seconds":[264,288],"observation":"Map and deployed Ghost; return line at280–284 before objective exit. Continuous visible target context; no decoded object revision in video."},
+    {"id":"a:dock","recording_id":"video-a","interval_seconds":[408,436],"observation":"After inventory menu, scan/readiness subtitles, Dock13 and restricted-respawn HUD; initial defenders visible. Mode2 sequences can already be armed."},
+    {"id":"a:boss-arrival","recording_id":"video-a","interval_seconds":[580,610],"observation":"Initial defenders followed by Riksis visible near breach. Hidden enemies/full-clear timing remain bounded."},
+    {"id":"a:terminal","recording_id":"video-a","interval_seconds":[936,956],"observation":"Riksis final attacks, mission complete by948 and victory subtitle952. Supports/last-clear sensor qualification comes from independent hardware."},
+    {"id":"b:network","recording_id":"video-b","interval_seconds":[230,255],"observation":"Independent network map, successive subtitles, return objective. Older voice/version and route speed differ."},
+    {"id":"b:boss","recording_id":"video-b","interval_seconds":[400,505],"observation":"First arena clear, boss objective, Riksis and remaining Vandal before terminal. Source health/code join comes from hardware, not screenshots."},
+    {"id":"c:dialogue-order","recording_id":"video-c","interval_seconds":[100,124],"observation":"Warp explanation, return line108–112, scan116–122 and readiness124. Editing prevents timing/predicate inference."}
+  ]
+}

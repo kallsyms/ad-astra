@@ -122,6 +122,11 @@ func sunlessCellPopulation(effect string, state map[string]any) ([]storySensorCo
 			}
 			commands = append(commands, guards...)
 		}
+	case "recover_darkblade":
+		// Renew only the unavailable fixed allocation. Its zero-demand parent,
+		// living support and phase holder keep their published authority.
+		commands = append(commands, storySensorCommand{Role: 1, Registry: sunlessCrypts,
+			Name: "sq_boss__boss", Family: 2, State: ActorSensorState{Enabled: true}, Restart: true})
 	case "darkblade":
 		scene, err := destinationPackageScene("sunless-cell", 24)
 		if err != nil {

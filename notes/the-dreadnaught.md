@@ -232,3 +232,47 @@ scene.MapBubble override, with the shared actual constructor/wholeS05/F16 matrix
 The current private trial explicitly published phase2/map9 and did not require
 that new normal build. The constructor finding is not a cause assigned to any
 prior route, gameplay or protocol stall.
+
+
+## Unpaired required-actor recovery (October22 offline supplement)
+
+The [Cayde/Dread recovery supplement](../progress_logs/2026-10-22-story-av-pass/unique-actor-recovery/cayde-dreadnaught/README.md)
+reproduces a current live→retired-zero F2 observation without its independent
+C12 terminal, followed by observer proof loss retaining the unavailable life.
+Before observation/scene invalidation, the mission now remembers only that
+matching current unavailable generation. A distinct durable recovery command
+restarts only the unearned required Goliath F2; its zero-demand parent,
+live actors, earned death and cancelled checkpoint proposals remain intact.
+Repeated resets without a new getter do not renew it again. Actual collector/
+writer controls cover fresh terminal completion, stale reports, failed delivery
+and exact frozen retry. This is offline recoverability, not a new native trial
+or a change to death eligibility, AV or progression acceptance above.
+
+
+## Held Goliath availability (October23 offline supplement)
+
+The [fresh second-pass report](../progress_logs/2026-10-23-mission-second-pass/the-dreadnaught/README.md)
+adds the missing held-input case to required Goliath recovery. A native F2
+retired-zero delta can commit while a checkpoint holds active actor bookkeeping.
+The mission now opts only Goliath into the existing shared passive availability
+collector and consumes its qualified proof before scene, observer or accepted
+legacy-respawn invalidation. The consumed receipt uses that proof's generation
+and epoch, including a newer published life whose first getter arrives held.
+Living allocations, the zero-demand parent, all three earned scans/deaths,
+beacon, music and death/completion requirements remain unchanged. Modern
+cancellation retains proof; committed retry retains its existing fresh-attempt
+policy. Byte-identical ingress twins, successful selected-writer records and an
+opt-in omission control establish this offline correction; no new native trial
+or RPCS3 completion is claimed.
+
+Dense retained recordings put two Wizards near the sole remaining core in both
+reversed final-core orders. Ordinary/major fixed anchors and separate minion/
+summon groups remain competing installed identities; their activation and
+ordinary variant pairing are not proved, so no extra demand is added. For ammo
+advice25, three heavy-cache F4 controllers49/50/51 exist, but the current mission
+has no qualified crate-allocation/ship-arrival producer. A crate is visible
+before the advice in the PS4 recording; the other recording includes a wipe and
+menu gaps. Neither establishes first availability or a safe callback. The native
+beacon exchange owns its action delays; no simultaneous advice or fitted delay
+is introduced. Existing F11 choice16 remains eligible while requesting inactive
+State; all three-node progression and accepted music masks are preserved.

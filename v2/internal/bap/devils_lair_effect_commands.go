@@ -9,6 +9,37 @@ func devilsLairEffectCommands(effect string) ([]storySensorCommand, error) {
 		return commands, err
 	}
 	switch effect {
+	case "encounter.activate/devils_lair_music_walker_start":
+		// cue2 owns only the common Wwise music activity State. It does not
+		// start a separate track. The earned live-Walker boundary is policy.
+		return []storySensorCommand{primarySequenceCommand(0xc65adeef, "cue2", 0, 1)}, nil
+	case "encounter.activate/devils_lair_music_walker_stop":
+		return []storySensorCommand{primarySequenceCommand(0xc65adeef, "cue2", SequenceStoppedMarker, 1)}, nil
+	case "encounter.activate/devils_lair_music_sepiks_start":
+		// The primary event plays the authored68s opening and152s looping
+		// playlist. Argument bit1 selects its explicit normal Switch branch.
+		return []storySensorCommand{primarySequenceCommand(0xc65adeef, "cue3", 0, 1)}, nil
+	case "encounter.activate/devils_lair_music_sepiks_stop":
+		// Its secondary event owns the exit selection and30s delayed Stop;
+		// the server publishes the stop boundary without fitting that delay.
+		return []storySensorCommand{primarySequenceCommand(0xc65adeef, "cue3", SequenceStoppedMarker, 1)}, nil
+	case "encounter.activate/devils_lair_refinery_music_2":
+		return []storySensorCommand{primarySequenceCommand(0xc65adeef, "cue1", 0, 2)}, nil
+	case "encounter.activate/devils_lair_refinery_music_4":
+		return []storySensorCommand{primarySequenceCommand(0xc65adeef, "cue1", 0, 4)}, nil
+	case "encounter.activate/devils_lair_refinery_alarm_stop":
+		// July27 8395 reports no live cage entity before its retirement was
+		// published. Only matching disabled-lifetime feedback at8399 precedes
+		// this spatial stop at8400. Preserve alarm-before-music ordering here;
+		// the separate8402 laser feedback and delay before native8412 remain
+		// unresolved. Committed departure also uses this bounded cleanup.
+		return []storySensorCommand{{
+			Role: 1, Registry: 0xc65adeef, Name: "m02_alarm", Family: 5,
+			State: SequenceSensorState{
+				Marker: SequenceStoppedMarker, Arguments: []uint32{},
+				Source: SensorReference{Registry: 0x3c3ec728, Family: 44, Index: 55},
+			},
+		}, primarySequenceCommand(0xc65adeef, "cue1", SequenceStoppedMarker, 4)}, nil
 	case "activity.player-ready/devils-lair":
 		return []storySensorCommand{
 			{
@@ -1182,6 +1213,7 @@ func devilsLairEffectCommands(effect string) ([]storySensorCommand, error) {
 				Registry: 0x4c63792c,
 				Name:     "o_laserweb01",
 				Family:   4,
+				Restart:  true, // Earned native retirement advances the object lifetime.
 				State: ObjectInitialState{
 					Arguments: []ObjectInitialArgument{},
 				},
@@ -1192,6 +1224,7 @@ func devilsLairEffectCommands(effect string) ([]storySensorCommand, error) {
 				Registry: 0x4c63792c,
 				Name:     "o_laserweb_nutblock0101",
 				Family:   4,
+				Restart:  true, // Earned native retirement advances the object lifetime.
 				State: ObjectInitialState{
 					Arguments: []ObjectInitialArgument{},
 				},
@@ -1202,6 +1235,7 @@ func devilsLairEffectCommands(effect string) ([]storySensorCommand, error) {
 				Registry: 0x4c63792c,
 				Name:     "o_laserweb_nutblock0102",
 				Family:   4,
+				Restart:  true, // Earned native retirement advances the object lifetime.
 				State: ObjectInitialState{
 					Arguments: []ObjectInitialArgument{},
 				},
@@ -1212,6 +1246,7 @@ func devilsLairEffectCommands(effect string) ([]storySensorCommand, error) {
 				Registry: 0x4c63792c,
 				Name:     "o_laserweb_behavior0101",
 				Family:   4,
+				Restart:  true, // Earned native retirement advances the object lifetime.
 				State: ObjectInitialState{
 					Arguments: []ObjectInitialArgument{},
 				},
@@ -1222,6 +1257,7 @@ func devilsLairEffectCommands(effect string) ([]storySensorCommand, error) {
 				Registry: 0x4c63792c,
 				Name:     "o_laserweb_behavior0102",
 				Family:   4,
+				Restart:  true, // Earned native retirement advances the object lifetime.
 				State: ObjectInitialState{
 					Arguments: []ObjectInitialArgument{},
 				},
@@ -1321,6 +1357,7 @@ func devilsLairEffectCommands(effect string) ([]storySensorCommand, error) {
 				Registry: 0x4c63792c,
 				Name:     "o_laserweb02",
 				Family:   4,
+				Restart:  true, // Earned native retirement advances the object lifetime.
 				State: ObjectInitialState{
 					Arguments: []ObjectInitialArgument{},
 				},
@@ -1331,6 +1368,7 @@ func devilsLairEffectCommands(effect string) ([]storySensorCommand, error) {
 				Registry: 0x4c63792c,
 				Name:     "o_laserweb_nutblock0201",
 				Family:   4,
+				Restart:  true, // Earned native retirement advances the object lifetime.
 				State: ObjectInitialState{
 					Arguments: []ObjectInitialArgument{},
 				},
@@ -1341,6 +1379,7 @@ func devilsLairEffectCommands(effect string) ([]storySensorCommand, error) {
 				Registry: 0x4c63792c,
 				Name:     "o_laserweb_nutblock0202",
 				Family:   4,
+				Restart:  true, // Earned native retirement advances the object lifetime.
 				State: ObjectInitialState{
 					Arguments: []ObjectInitialArgument{},
 				},
@@ -1351,6 +1390,7 @@ func devilsLairEffectCommands(effect string) ([]storySensorCommand, error) {
 				Registry: 0x4c63792c,
 				Name:     "o_laserweb_nutblock0203",
 				Family:   4,
+				Restart:  true, // Earned native retirement advances the object lifetime.
 				State: ObjectInitialState{
 					Arguments: []ObjectInitialArgument{},
 				},
@@ -1361,6 +1401,7 @@ func devilsLairEffectCommands(effect string) ([]storySensorCommand, error) {
 				Registry: 0x4c63792c,
 				Name:     "o_laserweb_behavior0201",
 				Family:   4,
+				Restart:  true, // Earned native retirement advances the object lifetime.
 				State: ObjectInitialState{
 					Arguments: []ObjectInitialArgument{},
 				},
@@ -1371,6 +1412,7 @@ func devilsLairEffectCommands(effect string) ([]storySensorCommand, error) {
 				Registry: 0x4c63792c,
 				Name:     "o_laserweb_behavior0202",
 				Family:   4,
+				Restart:  true, // Earned native retirement advances the object lifetime.
 				State: ObjectInitialState{
 					Arguments: []ObjectInitialArgument{},
 				},
@@ -1381,6 +1423,7 @@ func devilsLairEffectCommands(effect string) ([]storySensorCommand, error) {
 				Registry: 0x4c63792c,
 				Name:     "o_laserweb_behavior0203",
 				Family:   4,
+				Restart:  true, // Earned native retirement advances the object lifetime.
 				State: ObjectInitialState{
 					Arguments: []ObjectInitialArgument{},
 				},
@@ -1763,6 +1806,7 @@ func devilsLairEffectCommands(effect string) ([]storySensorCommand, error) {
 				Registry: 0x4c63792c,
 				Name:     "o_ghost_scan_cage_orb",
 				Family:   4,
+				Restart:  true, // Native8397 retires the managed entity in generation2.
 				State: ObjectInitialState{
 					Arguments: []ObjectInitialArgument{
 						{
@@ -1781,6 +1825,7 @@ func devilsLairEffectCommands(effect string) ([]storySensorCommand, error) {
 				Registry: 0x4c63792c,
 				Name:     "o_ghost_scan_cage_cyln",
 				Family:   4,
+				Restart:  true, // Paired retirement uses this object's own new lifetime.
 				State: ObjectInitialState{
 					Arguments: []ObjectInitialArgument{
 						{
@@ -1902,22 +1947,6 @@ func devilsLairEffectCommands(effect string) ([]storySensorCommand, error) {
 							},
 							Target: nullSensorReference(),
 						},
-					},
-				},
-			},
-
-			{
-				Role:     1,
-				Registry: 0xc65adeef,
-				Name:     "m02_alarm",
-				Family:   5,
-				State: SequenceSensorState{
-					Marker:    255,
-					Arguments: []uint32{},
-					Source: SensorReference{
-						Registry: 0x3c3ec728,
-						Family:   44,
-						Index:    55,
 					},
 				},
 			},
@@ -2172,20 +2201,6 @@ func devilsLairEffectCommands(effect string) ([]storySensorCommand, error) {
 				State: PlayerObjectiveState{
 					Completed: resourcePointer(int32(0)),
 					Required:  resourcePointer(int32(0)),
-				},
-			},
-
-			{
-				Role:     1,
-				Registry: 0xc65adeef,
-				Name:     "cue1",
-				Family:   5,
-				State: SequenceSensorState{
-					Marker: 255,
-					Arguments: []uint32{
-						0x00000004,
-					},
-					Source: nullSensorReference(),
 				},
 			},
 

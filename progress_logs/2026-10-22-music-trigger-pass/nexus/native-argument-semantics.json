@@ -1,0 +1,64 @@
+{
+  "format_version": 1,
+  "controller": "a8608b10:5:1",
+  "controller_name": "music01",
+  "sequence_resource": "80fe1eec",
+  "audio_descriptor": "80fe1f0d",
+  "event_id": "70c84022",
+  "secondary_event_id": "8abde21a",
+  "bank_tag": "80fe1f0d",
+  "bank_sha256": "f335d471868950e4a8b7e3007bdd4191d46a11c54e9b22ed3cdc0f56dd252740",
+  "argument_index": 0,
+  "selection": "highest_eligible_allowed_bit",
+  "choices": [
+    {
+      "allowed_bit": 2,
+      "switch_value": "419c2c76",
+      "container_id": "1e908989",
+      "media_ids": [
+        "0e30cbb7"
+      ],
+      "reference": "238078903.wav"
+    },
+    {
+      "allowed_bit": 4,
+      "switch_value": "bed9fdf0",
+      "container_id": "1a47e7c6",
+      "media_ids": [
+        "06815bdd"
+      ],
+      "reference": "109140957.wav"
+    },
+    {
+      "allowed_bit": 8,
+      "switch_value": "2f056c5d",
+      "container_id": "3ed5f967",
+      "media_ids": [
+        "018f5a10"
+      ],
+      "reference": "26171664.wav"
+    }
+  ],
+  "requires_game_sync_state": {
+    "type": "State",
+    "group_id": "556e3739",
+    "value_id": "2ca33bdb",
+    "producer": "unresolved"
+  },
+  "native_eligibility_predicate": "a8608b10:58:20",
+  "grading_contract": {
+    "absent_bit": "Excludes newly selecting that choice at this update only; retained or queued media remains possible.",
+    "compatible": "Requires independently anchored selection occurrence, State and eligibility.",
+    "multi_bit_masks": "Allowed bits are filtered by native predicates; they are not ordinal phases."
+  },
+  "provenance": {
+    "raw_verification": "music-bank-verified.json.gz",
+    "controller_inventory": "progress_logs/2026-10-22-audio-rollout/strikes/inventory.json",
+    "parser": "tools/wwise_music_semantics.py"
+  },
+  "limits": [
+    "No native selection occurrence or runtime/video clock alignment is supplied.",
+    "Bit1 random/low pool exists and is not newly scheduled by this reconstruction.",
+    "Controller compatibility is distinct from allowed-bit, native State, audible occurrence and trigger timing."
+  ]
+}

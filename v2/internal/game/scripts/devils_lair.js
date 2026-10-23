@@ -41,6 +41,15 @@
         ctx.state.phase = phase;
         ctx.emit("objective.activate", {id:name});
     }
+    function combatMusic(id) {
+        if (ctx.state.combatMusic === id) return;
+        // Both controller pairs update the shared Wwise music activity State.
+        // Reset the preceding controller before arming the next one.
+        if (ctx.state.combatMusic)
+            ctx.emit("encounter.activate", {id:"devils_lair_music_" + ctx.state.combatMusic + "_stop"});
+        ctx.state.combatMusic = id;
+        if (id) ctx.emit("encounter.activate", {id:"devils_lair_music_" + id + "_start"});
+    }
     function resetWitnesses(names) {
         names.forEach(function(name) {
             var old = ctx.state.squads[name];
@@ -92,12 +101,55 @@
         resetWitnesses(stages[id].groups);
         ctx.emit("encounter.activate", {id:"devils_lair_refinery_" + id});
     }
+    ctx.on("strike.refinery.cage.retired", function(event) {
+        if (ctx.state.scene !== "refinery" || ctx.state.phase !== "reach_blast" ||
+            ctx.state.interrupted || event.epoch !== ctx.state.sceneEpoch ||
+            !integer(event.generation) || !integer(event.sequence) ||
+            ["orb", "cylinder"].indexOf(event.name) < 0 || ctx.state.refineryAlarmStopped) return;
+        if (!ctx.state.refineryCageRetirements) ctx.state.refineryCageRetirements = {};
+        var previous = ctx.state.refineryCageRetirements[event.name];
+        if (previous && event.sequence <= previous.sequence) return;
+        ctx.state.refineryCageRetirements[event.name] = {
+            generation:event.generation, sequence:event.sequence
+        };
+        if (!ctx.state.refineryCageRetirements.orb || !ctx.state.refineryCageRetirements.cylinder) return;
+        ctx.state.refineryAlarmStopped = true;
+        ctx.emit("encounter.activate", {id:"devils_lair_refinery_alarm_stop"});
+    });
+    ctx.on("strike.refinery.mesh.retired", function(event) {
+        var names = {1:["laser", "behavior1", "behavior2"], 2:["laser", "behavior1", "behavior2", "behavior3"]};
+        var cohort = names[event.wave];
+        if (!cohort || ctx.state.scene !== "refinery" || ctx.state.interrupted ||
+            ctx.state.phase !== "refinery_wave_" + (event.wave + 1) ||
+            event.epoch !== ctx.state.sceneEpoch || !integer(event.generation) || !integer(event.sequence) ||
+            cohort.indexOf(event.name) < 0 || ctx.state.refineryAlarmStopped) return;
+        if (!ctx.state.refineryMeshRetirements) ctx.state.refineryMeshRetirements = {};
+        var key = "wave" + event.wave;
+        var retired = ctx.state.refineryMeshRetirements[key] || {};
+        if (retired.applied || (retired[event.name] && event.sequence <= retired[event.name].sequence)) return;
+        retired[event.name] = {generation:event.generation, sequence:event.sequence};
+        ctx.state.refineryMeshRetirements[key] = retired;
+        if (!cohort.every(function(name) { return retired[name]; })) return;
+        retired.applied = true;
+        // Native5187/6187 select2/4 after the matching retired-object reports.
+        // Their additional delays and exact producers are unresolved. This is
+        // an earned phase anchor, without changing the existing activation age.
+        ctx.emit("encounter.activate", {id:"devils_lair_refinery_music_" + (event.wave === 1 ? 2 : 4)});
+    });
     function startScene(scene, epoch) {
+        combatMusic(null);
         var firstLairArrival = scene === "lair" && ctx.state.phase === "reach_lair";
         delete ctx.state.checkpointTarget;
         delete ctx.state.checkpointPending;
         var walkerPresented = scene === "blast" && ctx.state.walkerApproachEpoch === ctx.state.sceneEpoch;
         delete ctx.state.walkerApproachEpoch;
+        // A player may leave before optional cage feedback arrives. Retire the
+        // global Refinery controllers at committed Blast admission, never at
+        // the earlier travel objective or by holding gameplay for audio.
+        if (scene === "blast" && ctx.state.scene === "refinery" && !ctx.state.refineryAlarmStopped) {
+            ctx.state.refineryAlarmStopped = true;
+            ctx.emit("encounter.activate", {id:"devils_lair_refinery_alarm_stop"});
+        }
         ctx.state.scene = scene;
         ctx.state.sceneEpoch = epoch;
         ctx.state.squads = {};
@@ -106,7 +158,12 @@
         ctx.state.routeEncounters = {};
         ctx.state.interrupted = false;
         ctx.state.stage = null;
-        if (scene === "refinery") objective("barrier", "devils_lair_barrier");
+        if (scene === "refinery") {
+            ctx.state.refineryCageRetirements = {};
+            ctx.state.refineryMeshRetirements = {};
+            ctx.state.refineryAlarmStopped = false;
+            objective("barrier", "devils_lair_barrier");
+        }
         if (scene === "blast") {
             ctx.state.walker = {stage:0, sequences:{}};
             if (walkerPresented) ctx.state.phase = "walker";
@@ -219,6 +276,14 @@
                 positiveState3:(event.scene === "blast" && event.name === "sq_tank") || lairGuard
             });
         }
+        // Reconstruction: the first fresh active report in the earned fight
+        // phase arms its source-linked music controller. A boss observed while
+        // defenders still own the objective cannot start combat music. Native
+        // music playlists, loops and fades remain client-owned.
+        if (squad.active && !squad.cleared) {
+            if (ctx.state.phase === "walker" && event.name === "sq_tank") combatMusic("walker");
+            if (ctx.state.phase === "sepiks" && event.name === "sq_bossbattle_boss01") combatMusic("sepiks");
+        }
         maybeSepiksReinforcements();
         var definition = ctx.state.scene === "refinery" ? stages[ctx.state.stage] : null;
         var gate = ctx.state.phase === "sepiks" ? ["sq_bossbattle_boss01"] : (definition && definition.gate ? definition.gate : groups);
@@ -229,6 +294,7 @@
             if (definition.next) stage(definition.next);
             else { ctx.state.stage = null; objective("reach_blast", "devils_lair_reach_blast"); }
         } else if (ctx.state.phase === "walker") {
+            combatMusic(null);
             ctx.emit("objective.complete", {id:"devils_lair_walker"});
             objective("reach_lair", "devils_lair_reach_lair");
         } else if (ctx.state.phase === "sepiks_guards") {
@@ -237,6 +303,7 @@
             ctx.state.sepiksReinforcements = {round:0};
             ctx.emit("encounter.activate", {id:"devils_lair_sepiks"});
         } else if (ctx.state.phase === "sepiks") {
+            combatMusic(null);
             // The projector derives the reconstructed end phase index from the
             // authored phase list. This marker is persisted with completion.
             ctx.state.postgameControllerPhase = "complete";
@@ -252,6 +319,10 @@
         if (!MissionCommon.accountCombat(ctx.state, event, MissionCommon.strikeCombat)) return;
         if (MissionCommon.isCheckpointWipe(event)) {
             if (activeGroups().length || ctx.state.phase === "barrier") {
+                // A proposed modern checkpoint may still be cancelled. Keep
+                // its current music until the new scene lifetime commits;
+                // legacy confirmed interruption retires it immediately.
+                if (event.checkpointWipe !== true) combatMusic(null);
                 MissionCommon.interruptCheckpoint(ctx.state, event);
                 if (event.checkpointWipe === true) ctx.state.checkpointPending = true;
                 else interruptObservations();

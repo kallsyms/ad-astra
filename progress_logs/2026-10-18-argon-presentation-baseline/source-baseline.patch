@@ -1,0 +1,256 @@
+--- a/v2/internal/bap/guardian_effect_commands.go
++++ b/v2/internal/bap/guardian_effect_commands.go
+@@ -1,16 +1,10 @@
+ package bap
+ 
+ import "fmt"
+-
+-// guardianEffectCommands is declarative mission policy: authored sensors and
+-// typed command parameters, selected only by decoded gameplay cues. Native
+-// clocks, generations, spawn seeds and participant identities are supplied by
+-// the admitted mission controller when a command is applied.
+ func guardianEffectCommands(effect string) ([]storySensorCommand, error) {
+ 	switch effect {
+ 	case "outside":
+ 		commands := []storySensorCommand{
+-			{Registry: 0x3c2f5ed5, Name: "seq_m_cue1", Family: 5, State: SequenceSensorState{Marker: 0, Arguments: []uint32{0x00000001}, Source: nullSensorReference()}},
+ 			{Registry: storyCommonRegistry,
+ 				Name:   "hard_wipe_globals",
+ 				Family: 34,
+@@ -24,7 +18,6 @@
+ 						RemainingTicks:  0,
+ 						SampleTick:      0,
+ 						Rate:            1.0}}},
+-			{Registry: 0x3c2f5ed5, Name: "seq_d_o1_10", Family: 5, State: SequenceSensorState{Marker: 0, Arguments: []uint32{}, Source: nullSensorReference()}},
+ 		}
+ 		for i := 1; i <= 22; i++ {
+ 			commands = append(commands, storySensorCommand{Registry: 0xecf574b5, Name: fmt.Sprintf("pigeon_%d", i), Family: 4, State: ObjectInitialState{Enabled: true}})
+@@ -52,9 +45,6 @@
+ 	case "inside":
+ 		return []storySensorCommand{
+ 			{Registry: 0x992bb471, Name: "cosmo_m0_phase00_highway.obj_m0_phase00_m1._player_objective", Family: 32, State: PlayerObjectiveState{Phase: 0, Waypoints: objectiveWaypoints()}},
+-			{Registry: 0x3c2f5ed5, Name: "seq_d_o2_10", Family: 5, State: SequenceSensorState{Marker: 0, Arguments: []uint32{}, Source: nullSensorReference()}},
+-			{Registry: 0x3c2f5ed5, Name: "seq_drone_2", Family: 5, State: SequenceSensorState{Marker: 0, Arguments: []uint32{}, Source: nullSensorReference()}},
+-			{Registry: 0x3c2f5ed5, Name: "seq_m_cue1", Family: 5, State: SequenceSensorState{Marker: 0, Arguments: []uint32{0x00000003}, Source: nullSensorReference()}},
+ 			{Registry: storyCommonRegistry,
+ 				Name:   "lifetime",
+ 				Family: 16,
+@@ -363,7 +353,6 @@
+ 	case "weapon-approach":
+ 		return []storySensorCommand{
+ 			{Registry: 0xfc0e45a3, Name: "o_breach_gating_back", Family: 4, State: ObjectInitialState{Enabled: true, Source: nil, Arguments: []ObjectInitialArgument{}}},
+-			{Registry: 0x3c2f5ed5, Name: "seq_d_o2_40", Family: 5, State: SequenceSensorState{Marker: 0, Arguments: []uint32{}, Source: nullSensorReference()}},
+ 		}, nil
+ 	case "weapon-objective":
+ 		return []storySensorCommand{
+@@ -378,7 +367,6 @@
+ 				Family: 40,
+ 				State: PerformanceSensorState{Arguments: resourcePointer([]PerformanceArgument{{Unknown00: EmptyDefinitionHash,
+ 					Unknown04: 0x100e2b1d}})}},
+-			{Registry: 0x3c2f5ed5, Name: "seq_d_o2_50", Family: 5, State: SequenceSensorState{Marker: 0, Arguments: []uint32{}, Source: nullSensorReference()}},
+ 		}, nil
+ 	case "ghost-scene-1":
+ 		return []storySensorCommand{
+@@ -438,7 +426,6 @@
+ 		}, nil
+ 	case "ghost-response":
+ 		return []storySensorCommand{
+-			{Registry: 0x3c2f5ed5, Name: "seq_m_cue1", Family: 5, State: SequenceSensorState{Marker: 0, Arguments: []uint32{0x00000007}, Source: nullSensorReference()}},
+ 			{Registry: 0xfc0e45a3,
+ 				Name:   "o_breach_control",
+ 				Family: 4,
+@@ -464,8 +451,6 @@
+ 					Source: SensorReference{Registry: 0x3c2f5ed5,
+ 						Family: 44,
+ 						Index:  66}}},
+-			{Registry: 0x3c2f5ed5, Name: "seq_drone_2", Family: 5, State: SequenceSensorState{Marker: SequenceStoppedMarker, Arguments: []uint32{}, Source: nullSensorReference()}},
+-			{Registry: 0x3c2f5ed5, Name: "seq_drone_3", Family: 5, State: SequenceSensorState{Marker: 0, Arguments: []uint32{}, Source: nullSensorReference()}},
+ 			{Registry: 0xfc0e45a3, Name: "ho_ghostlight", Family: 24, State: HolderSensorState{Unknown00: false, Unknown04: 0, Filter: nullSensorReference()}},
+ 		}, nil
+ 	case "lights-1":
+@@ -645,7 +630,6 @@
+ 	case "weapon-scene-5":
+ 		return []storySensorCommand{
+ 			{Registry: 0x992bb471, Name: "cosmo_m0_phase01_breach.obj_get_weapon._player_objective", Family: 32, State: PlayerObjectiveState{Phase: 2}},
+-			{Registry: 0x3c2f5ed5, Name: "seq_d_o2_80", Family: 5, State: SequenceSensorState{Marker: 0, Arguments: []uint32{}, Source: nullSensorReference()}},
+ 		}, nil
+ 	case "pickup-armed":
+ 		return []storySensorCommand{
+@@ -763,10 +747,6 @@
+ 						Target: SensorReference{Registry: 0x992bb471,
+ 							Family: 44,
+ 							Index:  88}})}},
+-			{Registry: 0x3c2f5ed5, Name: "seq_d_o2_90", Family: 5, State: SequenceSensorState{Marker: 0, Arguments: []uint32{}, Source: nullSensorReference()}},
+-			// Retail1238 starts both controllers after the first rifle grant.
+-			// The installed subtitle alone does not qualify a different producer.
+-			{Registry: 0x3c2f5ed5, Name: "seq_d_o3_30", Family: 5, State: SequenceSensorState{Marker: 0, Arguments: []uint32{}, Source: nullSensorReference()}},
+ 		}, nil
+ 	case "corridor-entry":
+ 		return []storySensorCommand{
+@@ -783,11 +763,9 @@
+ 		}, nil
+ 	case "corridor-approach":
+ 		return []storySensorCommand{
+-			{Registry: 0x3c2f5ed5, Name: "seq_d_o2_95", Family: 5, State: SequenceSensorState{Marker: 0, Arguments: []uint32{}, Source: nullSensorReference()}},
+ 		}, nil
+ 	case "corridor-first-enemies":
+ 		return []storySensorCommand{
+-			{Registry: 0x3c2f5ed5, Name: "seq_m_cue1", Family: 5, State: SequenceSensorState{Marker: 0, Arguments: []uint32{0x0000000f}, Source: nullSensorReference()}},
+ 			{Registry: 0xfc0e45a3,
+ 				Name:   "sq_fallen_bouncedown_c",
+ 				Family: 1,
+@@ -1021,7 +999,6 @@
+ 						Channel2Revision:          1,
+ 						Channel2ImmediateRevision: 0,
+ 						Channel2Target:            1.0}}}}},
+-			{Registry: 0x3c2f5ed5, Name: "seq_m_cue1", Family: 5, State: SequenceSensorState{Marker: 0, Arguments: []uint32{0x0000003f}, Source: nullSensorReference()}},
+ 			{Registry: 0xfc0e45a3,
+ 				Name:   "sq_fallen_floor_f",
+ 				Family: 1,
+@@ -1332,7 +1309,6 @@
+ 		}, nil
+ 	case "breach-exit":
+ 		return []storySensorCommand{
+-			{Registry: 0x3c2f5ed5, Name: "seq_d_o3_20", Family: 5, State: SequenceSensorState{Marker: 0, Arguments: []uint32{}, Source: nullSensorReference()}},
+ 		}, nil
+ 	case "divide-objective":
+ 		return []storySensorCommand{
+@@ -1341,7 +1317,6 @@
+ 				Family: 32,
+ 				State: PlayerObjectiveState{Phase: 0,
+ 					Waypoints: objectiveWaypoints()}},
+-			{Registry: 0x3c2f5ed5, Name: "seq_d_o4_30", Family: 5, State: SequenceSensorState{Marker: 0, Arguments: []uint32{}, Source: nullSensorReference()}},
+ 			{Registry: storyCommonRegistry,
+ 				Name:   "lifetime",
+ 				Family: 16,
+@@ -1382,7 +1357,6 @@
+ 		}, nil
+ 	case "divide-entry":
+ 		return []storySensorCommand{
+-			{Registry: 0x3c2f5ed5, Name: "seq_d_o4_40", Family: 5, State: SequenceSensorState{Marker: 0, Arguments: []uint32{}, Source: nullSensorReference()}},
+ 			{Registry: 0x9243dffb,
+ 				Name:   "sq_fallen_dropship_1__pilot",
+ 				Family: 2,
+@@ -1445,7 +1419,6 @@
+ 		}, nil
+ 	case "divide-enemies":
+ 		return []storySensorCommand{
+-			{Registry: 0x3c2f5ed5, Name: "seq_d_o4_45", Family: 5, State: SequenceSensorState{Marker: 0, Arguments: []uint32{}, Source: nullSensorReference()}},
+ 			{Registry: 0x992bb471, Name: "cosmo_m0_phase02_graveyard.obj_m0_m04._player_objective", Family: 32, State: PlayerObjectiveState{Phase: 2}},
+ 			{Registry: 0x9243dffb,
+ 				Name:   "sq_fallen_dropship_3__pilot",
+@@ -1897,7 +1870,6 @@
+ 	case "dock-objective":
+ 		return []storySensorCommand{
+ 			{Registry: 0x992bb471, Name: "cosmo_m0_phase02_graveyard.obj_m0_m04._player_objective", Family: 32, State: PlayerObjectiveState{Phase: 0, Waypoints: objectiveWaypoints()}},
+-			{Registry: 0x3c2f5ed5, Name: "seq_d_o5_10", Family: 5, State: SequenceSensorState{Marker: 0, Arguments: []uint32{}, Source: nullSensorReference()}},
+ 			{Registry: storyCommonRegistry,
+ 				Name:   "lifetime",
+ 				Family: 16,
+@@ -1984,8 +1956,6 @@
+ 	case "ship-objective":
+ 		return []storySensorCommand{
+ 			{Registry: 0x992bb471, Name: "cosmo_m0_phase03_hangar.obj_m0_m04a._player_objective", Family: 32, State: PlayerObjectiveState{Phase: 0, Waypoints: objectiveWaypoints()}},
+-			{Registry: 0x3c2f5ed5, Name: "seq_d_o5_20", Family: 5, State: SequenceSensorState{Marker: 0, Arguments: []uint32{}, Source: nullSensorReference()}},
+-			{Registry: 0x3c2f5ed5, Name: "seq_m_cue2", Family: 5, State: SequenceSensorState{Marker: 0, Arguments: []uint32{0x00000007}, Source: nullSensorReference()}},
+ 			{Registry: 0x992bb471, Name: "cosmo_m0_phase03_hangar.obj_m0_m04b._player_objective", Family: 32, State: PlayerObjectiveState{Phase: 2}},
+ 		}, nil
+ 	case "dock-boss":
+@@ -2053,8 +2023,6 @@
+ 		}, nil
+ 	case "ship-ready":
+ 		return []storySensorCommand{
+-			{Registry: 0x3c2f5ed5, Name: "seq_m_cue2", Family: 5, State: SequenceSensorState{Marker: SequenceStoppedMarker, Arguments: []uint32{0x00000007}, Source: nullSensorReference()}},
+-			{Registry: 0x3c2f5ed5, Name: "seq_d_o5_30", Family: 5, State: SequenceSensorState{Marker: 0, Arguments: []uint32{}, Source: nullSensorReference()}},
+ 			{Registry: 0x992bb471,
+ 				Name:   "cosmo_m0_phase03_hangar.obj_m0_m04b._player_objective",
+ 				Family: 32,
+@@ -2161,7 +2129,6 @@
+ 		}, nil
+ 	case "ship-results":
+ 		return []storySensorCommand{
+-			{Registry: 0x3c2f5ed5, Name: "seq_m_ascent", Family: 5, State: SequenceSensorState{Marker: 0, Arguments: []uint32{}, Source: nullSensorReference()}},
+ 			{Registry: storyCommonRegistry,
+ 				Name:   "lifetime",
+ 				Family: 16,
+--- a/v2/internal/bap/guardian_scene_commands.go
++++ b/v2/internal/bap/guardian_scene_commands.go
+@@ -1,18 +1,10 @@
+ package bap
+-
+-// This authored intro phase owns the static skeleton published before its movie.
+-// Both independent Guardian captures enable it after entering Cinematic and
+-// before activating that movie. This is reconstructed phase-entry policy; the
+-// catalog establishes ownership, not a recovered server scheduling predicate.
+ func guardianPhaseEntryCommands(life ActivityLifetimeState) []storySensorCommand {
+ 	if life.Phase != ActivityLifetimeCinematic || life.PhaseHash != authoredPhaseHash("cosmo_m0_phase00_highway_intro") {
+ 		return nil
+ 	}
+ 	return []storySensorCommand{{Registry: 0x992bb471, Name: "cosmo_m0_phase00_highway_intro.skeleton_static_1", Family: 4, State: ObjectInitialState{Enabled: true}}}
+ }
+-
+-// Scene-entry policy starts only controllers belonging to the newly entered
+-// authored scene. Retained sensors are never initialized again on refresh.
+ func guardianSceneEntryCommands(index int32) []storySensorCommand {
+ 	switch index {
+ 	case 113:
+@@ -682,9 +674,6 @@
+ 		}
+ 	case 96:
+ 		return []storySensorCommand{
+-			// The Breach music layer retires on entering the Divide. Its cue
+-			// parameters remain owned, while the native stop sentinel is explicit.
+-			{Registry: 0x3c2f5ed5, Name: "seq_m_cue1", Family: 5, State: SequenceSensorState{Marker: SequenceStoppedMarker, Source: nullSensorReference()}},
+ 			{Registry: 0x9243dffb, Name: "o_ketch_gantry", Family: 4, State: ObjectInitialState{Enabled: true, Source: nil, Arguments: []ObjectInitialArgument{}}},
+ 			{Registry: 0x9243dffb,
+ 				Name:   "o_graveyard_gating_nux",
+--- a/v2/internal/bap/gardens_spire.go
++++ b/v2/internal/bap/gardens_spire.go
+@@ -302,14 +302,7 @@
+ 		if err != nil {
+ 			return nil, err
+ 		}
+-		if (command.Objective == "primus" || command.Objective == "claim" || command.Objective == "refresh") &&
+-			snapshot["scene"] == "warbase" && snapshot["prebossCleared"] == true &&
+-			snapshot["ascended"] == true && snapshot["wakeScanned"] == true {
+-			// Ordinary197's owned wake input changes the existing music mask
+-			// 1 to 3 without restarting it. The preceding mask1 start remains
+-			// outside this bounded policy; restoration retains the earned mask.
+-			commands = append([]storySensorCommand{primarySequenceCommand(gardensSpireNarrative, "seq_music_warbase", 0, 3)}, commands...)
+-		}
++
+ 		return commands, nil
+ 	default:
+ 		return nil, nil
+--- a/v2/internal/bap/venus_mars_presentation.go
++++ b/v2/internal/bap/venus_mars_presentation.go
+@@ -93,10 +93,7 @@
+ 		"seq_d_downtown_obj_s02",
+ 		"seq_d_penthouse_obj_s03",
+ 	},
+-	0x3d68033c: { // gardens-spire
+-		"seq_d_o1_s08",
+-		"seq_d_o3_s08",
+-	},
++	0x3d68033c: {},
+ 	0x04e6ac69: { // rising-tide
+ 		"seq_d_bg_obj_s01",
+ 		"seq_d_lobby_dark_s01",
+--- a/v2/internal/game/scripts/gardens_spire.js
++++ b/v2/internal/game/scripts/gardens_spire.js
+@@ -128,7 +128,6 @@
+         if (ctx.state.scene === "mesa" && ctx.state.phase === "tower" && event.name === "tower" &&
+             ctx.state.rubiconReached && ctx.state.mesaReached && !ctx.state.towerScanned) {
+             ctx.state.towerScanned = true;
+-            AuthoredStrikeCommon.presentation(ctx, "seq_d_o1_s08");
+             choose("reach-gatehouse", "travel", "gatehouse");
+         } else if (ctx.state.scene === "gatehouse" && ctx.state.phase === "gate" && event.name === "gate" &&
+             ctx.state.clearedAmbushes["1"] && ctx.state.clearedAmbushes["2"] && ctx.state.clearedAmbushes["3"] && !ctx.state.gateScanned) {
+@@ -139,7 +138,6 @@
+             ctx.state.prebossCleared && ctx.state.ascended && !ctx.state.wakeScanned) {
+             ctx.state.wakeScanned = true;
+             choose("primus", "primus", "primus");
+-            AuthoredStrikeCommon.presentation(ctx, "seq_d_o3_s08");
+         } else if (ctx.state.scene === "warbase" && ctx.state.phase === "claim" && event.name === "claim" &&
+             ctx.state.wakeScanned && ctx.state.primusDefeated && !ctx.state.claimScanned) {
+             ctx.state.claimScanned = true;

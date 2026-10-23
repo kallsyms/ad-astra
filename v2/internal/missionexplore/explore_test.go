@@ -346,9 +346,10 @@ func TestLastArrayActualRuntimeRecoveryFailureMutationIsDetected(t *testing.T) {
 				}
 				send("combat.report", death)
 			})
-			// Disable the actual recovery handler, independently of whether its
-			// scene guard uses the shared checkpoint-target helper.
-			anchor := `ctx.on("player.respawned", function(event) {`
+			// Disable only this mission's recovery handler, independently of its
+			// scene guard and the shared cancelled-cohort recovery handler.
+			anchor := `ctx.on("player.respawned", function(event) {
+        event = event || {};`
 			if strings.Count(definition.Source, anchor) != 1 {
 				t.Fatal("recovery mutation anchor changed")
 			}

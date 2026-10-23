@@ -1,0 +1,45 @@
+"""Reuse verified complete Eye recordings for bounded discriminators."""
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+from PIL import Image, ImageDraw
+
+old = Path('/mnt/nas/srv/tmp/d1-story-av-20261022/media/eye-of-a-gate-lord')
+media = Path('/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/media/eye-of-a-gate-lord')
+assets = Path('/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/assets/eye-of-a-gate-lord')
+ffmpeg = '/tmp/d1-audio-matching-20261021/python-libs/imageio_ffmpeg/binaries/ffmpeg-linux-x86_64-v7.0.2'
+windows = [('b-first-gates', '2NOUvxXMO9Q', 200, 100, 2),
+           ('a-first-gates', 'gVxAGrJBt_w', 200, 130, 2),
+           ('b-travel', '2NOUvxXMO9Q', 48, 32, 2),
+           ('b-ring-outro', '2NOUvxXMO9Q', 520, 80, 2),
+           ('a-ring-boss', 'gVxAGrJBt_w', 690, 54, 2),
+           ('b-late-gates', '2NOUvxXMO9Q', 300, 110, 4)]
+receipts = []
+for label, recording, start, duration, step in windows:
+    source = old / (recording + '.video.mp4')
+    folder = media / label
+    folder.mkdir(parents=True, exist_ok=True)
+    command = [ffmpeg, '-nostdin', '-hide_banner', '-loglevel', 'error', '-ss', str(start),
+               '-i', str(source), '-t', str(duration), '-vf', f'fps=1/{step},scale=800:-1',
+               '-q:v', '3', str(folder / '%04d.jpg')]
+    subprocess.run(command, check=True)
+    frames = sorted(folder.glob('*.jpg'))
+    contacts = []
+    for first in range(0, len(frames), 20):
+        sheet = Image.new('RGB', (1600, 1250), 'black')
+        draw = ImageDraw.Draw(sheet)
+        for cell, frame in enumerate(frames[first:first + 20]):
+            x, y = (cell % 4) * 400, (cell // 4) * 250
+            sheet.paste(Image.open(frame).resize((400, 225)), (x, y))
+            draw.text((x + 5, y + 228), f'{label} {start + (first + cell) * step}s (+/-{step}s bin)', fill='white')
+        target = media / f'{label}-{first // 20 + 1}.jpg'
+        sheet.save(target, quality=85)
+        contacts.append(str(target))
+    receipts.append({'label': label, 'recording': recording, 'source': str(source),
+                     'sha256': hashlib.sha256(source.read_bytes()).hexdigest(),
+                     'seconds': [start, start + duration], 'sample_interval': step,
+                     'frames': len(frames), 'contact_sheets': contacts, 'command': command})
+(assets / 'dense-contexts.json').write_text(json.dumps({'windows': receipts,
+    'clock': 'Recording seconds; sampled bins are not exact native onsets.'}, indent=2) + '\n')
+print(json.dumps({'frames': sum(row['frames'] for row in receipts)}))

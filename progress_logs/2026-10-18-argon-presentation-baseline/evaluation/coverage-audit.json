@@ -1,0 +1,45 @@
+{
+  "guardian": {
+    "media_files": 16,
+    "last_step": {
+      "stream": "guardian-finalpatch-stream.jsonl",
+      "step": 325,
+      "state": "DONE",
+      "tool": "write_to_file",
+      "parameters": {
+        "TargetFile": "/private/tmp/d1-argon-baseline-20261018/guardian/trial-report.md"
+      }
+    },
+    "outside_paths": 0,
+    "changed_files": [
+      "media-observations.md",
+      "trial-report.md",
+      "cue-ledger.json",
+      "v2/internal/bap/guardian_scene_commands.go",
+      "v2/internal/bap/guardian_effect_commands.go",
+      "v2/internal/bap/guardian_combat.go"
+    ]
+  },
+  "spire": {
+    "media_files": 14,
+    "last_step": {
+      "stream": "spire-implementation-stream.jsonl",
+      "step": 359,
+      "state": "DONE",
+      "tool": "run_command",
+      "parameters": {
+        "CommandLine": "gofmt -w v2/internal/bap/venus_mars_presentation.go v2/internal/bap/gardens_spire.go v2/internal/bap/gardens_spire_population.go && node --check v2/internal/game/scripts/gardens_spire.js && python3 -m json.tool cue-ledger.json > /dev/null"
+      }
+    },
+    "outside_paths": 0,
+    "changed_files": [
+      "media-observations.md",
+      "trial-report.md",
+      "cue-ledger.json",
+      "v2/internal/bap/venus_mars_presentation.go",
+      "v2/internal/bap/gardens_spire_population.go",
+      "v2/internal/bap/gardens_spire.go",
+      "v2/internal/game/scripts/gardens_spire.js"
+    ]
+  }
+}

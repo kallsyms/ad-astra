@@ -1,0 +1,70 @@
+{
+  "format_version": 1,
+  "hypotheses": [
+    {
+      "id": "regicide-baxx-release",
+      "claim": "A qualified Ta'aun damage/death event is a supported best-effort reinforcement anchor; both bosses should not start together.",
+      "status": "supported",
+      "evidence_ids": ["hTvlzO9fO8w/taaun", "hTvlzO9fO8w/baxx", "tU4_pFPn7uM/taaun", "tU4_pFPn7uM/baxx", "guide:destinypedia-regicide"],
+      "controller_candidates": ["9caeadd0:2:15", "9caeadd0:2:17", "9caeadd0:40:42", "9caeadd0:40:43"],
+      "alternatives": ["The guide's approximate60percent condition is not the extracted native constant.", "A native performance/task or nearby damage-stage condition may release Baxx after Ta'aun without a directly identical threshold."],
+      "discriminator": "Original F2/F40 authority and task acknowledgements across Ta'aun damage and Baxx's first allocation, including a fast one-shot Ta'aun kill.",
+      "candidate_change": "Use current positive body<=9/15 or earned Ta'aun death. Reject future Baxx terminal credit; preserve independent boss gates and incomplete-attempt refight.",
+      "timing": {"recording_id": "tU4_pFPn7uM", "endpoint_event_ids": ["tU4_pFPn7uM/taaun", "tU4_pFPn7uM/baxx"], "interval_seconds": [300, 426], "meaning": "observed_event_bracket"}
+    },
+    {
+      "id": "regicide-asylum-attention",
+      "claim": "Source dialogue6 belongs to initial Asylum attention before the outer-room clear.",
+      "status": "supported",
+      "evidence_ids": ["hTvlzO9fO8w/asylum", "tU4_pFPn7uM/asylum", "audio:hTvlzO9fO8w:989193208.wav:0"],
+      "controller_candidates": ["a8d24bcb:5:6", "0e42addb:29:43", "9caeadd0:40:34"],
+      "alternatives": ["The exact original callback may be the first visage performance, not the current source arrival F29."],
+      "discriminator": "Original controller/performance output before any Asylum quota clears; the wrong later-clear mutation must fail the event-specific writer assertion.",
+      "candidate_change": "Anchor to the existing qualified tower-arrival trigger, preserve native internal delays.",
+      "timing": {"recording_id": "hTvlzO9fO8w", "endpoint_event_ids": ["hTvlzO9fO8w/asylum"], "interval_seconds": [379.44, 381.29], "meaning": "landmark_support"}
+    },
+    {
+      "id": "regicide-f11-policy",
+      "claim": "Verified descriptor/bank branches and reviewed event context support the chosen seven-value music policy as reconstruction.",
+      "status": "supported",
+      "evidence_ids": ["source:81271ca2", "source:81271d04", "bank:bb27c680cc69657717fc0c2efa18fb3dc1621b36a569dfc3900b411a8387c89d", "hTvlzO9fO8w/rupture", "tU4_pFPn7uM/oryx", "PnBLxCwEng8/mist"],
+      "controller_candidates": ["a8d24bcb:11:47"],
+      "alternatives": ["Landing1 and2 share media.", "State556e3739 and shared musical stems prevent exclusive timing/choice attribution.", "Unused intermediate branches may belong to native teleport/attack/summon stages rather than a simple chronological mask sequence."],
+      "discriminator": "Original complete F11 updates and independent State producer output around the reviewed route and boss transitions.",
+      "candidate_change": "Publish complete [1],[4],[64],[256],[512],[8192],[65536] and explicit[0], retaining the one descriptor and native secondary stop. No generic F11 acoustic credit."
+    },
+    {
+      "id": "regicide-low-quarter",
+      "claim": "A positive current-life low-quarter Oryx witness is a usable music-only late-arrangement anchor.",
+      "status": "supported",
+      "evidence_ids": ["tU4_pFPn7uM/mist-retry", "PnBLxCwEng8/mist", "hTvlzO9fO8w/mist", "guide:prima-regicide"],
+      "controller_candidates": ["a8d24bcb:11:47", "d07a6888:2:10", "d07a6888:40:108"],
+      "alternatives": ["Guides differ between roughly20percent and one quarter; <=4/15 is reconstructed, not native.", "A native mist transition or AI task may be the actual callback and could lag the vitality report."],
+      "discriminator": "Original vitality, machine task and F11 update order at first mist entry. Do not infer controller activation from extrapolated WAV sample zero.",
+      "candidate_change": "Change only music; zero/default retirement cannot start the branch and no new mist mechanics or completion gate are added."
+    },
+    {
+      "id": "regicide-unclosed-performances",
+      "claim": "Exact visage, summon, random taunt and local death-performance producers remain unclosed.",
+      "status": "unresolved",
+      "evidence_ids": ["source:81271515", "source:8127adf3", "source:8127adf5", "source:8127adf7", "source:81284f64", "PnBLxCwEng8/ending", "tU4_pFPn7uM/ending"],
+      "controller_candidates": ["d07a6888:40:108", "0e42addb:6:35", "a8d24bcb:5:22", "a8d24bcb:5:25"],
+      "alternatives": ["F40 task/status requests could own actor choreography and corresponding F5/music callbacks.", "Actor AI fallback or native local death handling may own part of the performance independently of a server machine command."],
+      "discriminator": "Actual categoryafb11a12 task generation/status acknowledgements and controller output, including the transition from local death performance to Eris F6.",
+      "candidate_change": null
+    }
+  ],
+  "runs": [
+    {"command": ["go", "test", "./v2/internal/bap", "-run", "^TestRegicideAVExportWithoutPresentationAssertions$", "-count=1", "-json"], "runtime_kind": "offline_contract_driver", "feedback_path": "before-audio-feedback.json.gz", "result": "Full registered/native-shaped route, actual portal/movie lifecycle, history935 and Results pass; one compatible F5 observation."},
+    {"command": ["go", "test", "./v2/internal/game", "./v2/internal/bap", "-run", "^Test(Regicide|TTKPresentation)", "-count=1", "-json"], "runtime_kind": "offline_contract_driver", "feedback_path": "validation.json", "result": "Final exact source and control restoration receipts pin the executed focused cohort; F11 remains separately ungraded."},
+    {"command": ["python3", "controls-final.py"], "runtime_kind": "offline_contract_driver", "feedback_path": "final-controls-validation.json.gz", "result": "Four harmful controls fail intended staging/event/F11 writer checks while full gameplay still passes; source restored byte-exact."}
+  ],
+  "remaining_gaps": [
+    "Exact Normal counts and eleven Asylum cohort timing: source category/placement indices do not prove simultaneous versus staggered native release.",
+    "Later Oryx stage2/stage3 groups, native summons/turrets, teleport/veil/visage tasks and performance acknowledgements are not invented from names.",
+    "Identified Oryx dialogue22/25 lacks an independently qualified repeat/random producer; no fitted timer or speculative queue added.",
+    "Unused F11 choices, State556 producer and exact activation/eligibility remain unresolved; no audible/native acceptance is claimed.",
+    "Existing immediate F6 request does not establish local Oryx death-performance parity. Movie internal VO/music remains movie-owned.",
+    "Recorded platform/patch equality to installed PS3 1.24 is unproven; the complete Easy ending supplements, rather than establishes, Normal count policy."
+  ]
+}

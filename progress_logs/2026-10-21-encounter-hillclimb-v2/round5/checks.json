@@ -1,0 +1,94 @@
+{
+  "checks": [
+    {
+      "id": "duplicate",
+      "passed": true
+    },
+    {
+      "id": "reopen",
+      "passed": true
+    },
+    {
+      "id": "clock-shift",
+      "passed": true
+    },
+    {
+      "id": "recorded_action_admitted",
+      "passed": true,
+      "basis": "The candidate must admit the actual owned recorded action and react; this does not establish physical execution."
+    },
+    {
+      "id": "without-action",
+      "passed": true,
+      "violations": [],
+      "basis": "Declared post-interaction dependency; not proof every such squad is action-gated in retail."
+    },
+    {
+      "id": "early-action",
+      "passed": true,
+      "violations": [],
+      "basis": "Declared post-interaction dependency; not proof every such squad is action-gated in retail."
+    },
+    {
+      "id": "late-action",
+      "passed": true,
+      "basis": "Moving only the interaction must move its declared dependent release; raw payloads are unchanged."
+    },
+    {
+      "id": "without-quota-0",
+      "passed": true,
+      "violations": [],
+      "basis": "Remove the original packet first establishing one declared required quota; the gate must remain inadmissible."
+    },
+    {
+      "id": "without-quota-1",
+      "passed": true,
+      "violations": [],
+      "basis": "Remove the original packet first establishing one declared required quota; the gate must remain inadmissible."
+    },
+    {
+      "id": "without-quota-2",
+      "passed": true,
+      "violations": [],
+      "basis": "Remove the original packet first establishing one declared required quota; the gate must remain inadmissible."
+    },
+    {
+      "id": "without-quota-3",
+      "passed": true,
+      "violations": [],
+      "basis": "Remove the original packet first establishing one declared required quota; the gate must remain inadmissible."
+    }
+  ],
+  "all_declared_checks_pass": true,
+  "limits": [
+    "Early/late action streams are explicit counterfactuals, not physically validated alternative playthroughs.",
+    "VM reopen retains the admitted core; it is not a transport reconnect, scene reset or checkpoint wipe.",
+    "Dependent names are declared hypotheses; passing these controls does not prove their retail causality."
+  ],
+  "quota_probe_plan": {
+    "without-quota-0": {
+      "squad": "sq_wave_2_a",
+      "removed_input": "c24:f57522:o181410",
+      "frame": 57522,
+      "limit": "Whole BAP C06 message removed, including collateral records; other messages in the TCP frame remain."
+    },
+    "without-quota-1": {
+      "squad": "sq_wave_2_b",
+      "removed_input": "c24:f57474:o179393",
+      "frame": 57474,
+      "limit": "Whole BAP C06 message removed, including collateral records; other messages in the TCP frame remain."
+    },
+    "without-quota-2": {
+      "squad": "sq_wave_3_a",
+      "removed_input": "c24:f57912:o213802",
+      "frame": 57912,
+      "limit": "Whole BAP C06 message removed, including collateral records; other messages in the TCP frame remain."
+    },
+    "without-quota-3": {
+      "squad": "sq_wave_3_b",
+      "removed_input": "c24:f57749:o202949",
+      "frame": 57749,
+      "limit": "Whole BAP C06 message removed, including collateral records; other messages in the TCP frame remain."
+    }
+  }
+}

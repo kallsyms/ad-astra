@@ -1,0 +1,32 @@
+{
+  "checks": {
+    "before": {
+      "wave_three_voice_sources": [],
+      "earned_boundary_satisfied": false,
+      "results_reached": true
+    },
+    "after": {
+      "wave_three_voice_sources": [
+        "wave-two"
+      ],
+      "earned_boundary_satisfied": true,
+      "results_reached": true
+    },
+    "control-removal": {
+      "wave_three_voice_sources": [],
+      "earned_boundary_satisfied": false,
+      "results_reached": true
+    },
+    "control-misorder": {
+      "wave_three_voice_sources": [
+        "wave-one"
+      ],
+      "earned_boundary_satisfied": false,
+      "results_reached": true
+    }
+  },
+  "limits": [
+    "Same registered admitted input stream; control changed only source-qualified VO placement/omission",
+    "Synthetic step comparisons are distinct from source-video time"
+  ]
+}

@@ -1,0 +1,29 @@
+[
+  {
+    "command": [
+      "go",
+      "test",
+      "./v2/internal/bap",
+      "-run",
+      "Test(ChamberNight|DarkBeyond|SwordCrota)",
+      "-count=1",
+      "-json"
+    ],
+    "exit_code": 0,
+    "log_sha256": "631529959536a9804007adb476dfa28f7b6d90418c2409ffd22f332586adcd63",
+    "name": "focused-tests",
+    "seconds": 103.25172492861748
+  },
+  {
+    "command": [
+      "go",
+      "run",
+      "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+      "./..."
+    ],
+    "exit_code": 0,
+    "log_sha256": "793a3e0c17c4233450a49601ab74d5dbc47a6d940eb7777d480e1337cb29dd60",
+    "name": "staticcheck",
+    "seconds": 68.03581131994724
+  }
+]

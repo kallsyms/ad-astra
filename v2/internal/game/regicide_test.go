@@ -72,6 +72,9 @@ func TestRegicideOrdinaryBossOrdersReachOnlyEarnedOutroAndResults(t *testing.T) 
 			if first == second {
 				second = "baxx"
 			}
+			if first == "baxx" {
+				regicideActor(send, "taaun", 1, 9, false, nil)
+			}
 			beforeKill := len(run.Snapshot().Pending)
 			regicideKill(send, first, 101)
 			if run.Snapshot().State["phase"] != "henchmen" {
@@ -153,11 +156,14 @@ func TestRegicideCurrentBossTerminalNeedsNewerSameGenerationRetirement(t *testin
 	regicideActor(send, "taaun", 1, 0, true, nil)
 	regicideActor(send, "taaun", 2, 0, true, map[string]any{"generation": 2})
 	regicideActor(send, "taaun", 3, 0, true, map[string]any{"epoch": -1})
-	regicideKill(send, "baxx", 23)
 	if run.Snapshot().State["phase"] != "henchmen" {
 		t.Fatal("stale/nonmatching retirement released the Rupture")
 	}
 	regicideActor(send, "taaun", 4, 0, true, nil)
+	if run.Snapshot().State["phase"] != "henchmen" {
+		t.Fatal("Ta'aun alone released the second Rupture")
+	}
+	regicideKill(send, "baxx", 23)
 	if run.Snapshot().State["phase"] != "tower-portal" {
 		t.Fatal("fresh same-generation terminal/retirement did not close the pair")
 	}
@@ -184,6 +190,10 @@ func TestRegicideDeathAndObserverReplacementResetOnlyPartialBossAttempt(t *testi
 				t.Fatal("partial boss death was borrowed, or complete travel/quota facts were lost")
 			}
 			regicideKill(send, "taaun", 3)
+			if run.Snapshot().State["phase"] != "henchmen" {
+				t.Fatal("future unreleased Baxx terminal was banked across reset")
+			}
+			regicideKill(send, "baxx", 4)
 			if run.Snapshot().State["phase"] != "tower-portal" {
 				t.Fatal("fresh retry pair did not complete")
 			}

@@ -206,11 +206,19 @@ func dreadPatrolInitialize(scene packageSceneDefinition) ([]namedSensorInitialSt
 				Name: beacon.Name, Family: 4, State: initialIntrinsicInteraction(false)})
 		}
 	}
+	music, err := stoppedMusicInitialCommands(scene, dreadPatrolMission, dreadPatrolMusicNames[:]...)
+	if err != nil {
+		return nil, nil, err
+	}
+	commands = append(commands, music...)
 	if scene.MapBubble == 1 {
 		commands = append(commands, dreadPatrolScoutMonitor(0))
 	}
 	if scene.MapBubble == 19 {
 		commands = append(commands, dreadPatrolHaste(false))
+	}
+	if scene.MapBubble == 16 {
+		commands = append(commands, dreadPatrolHuntMusicMonitor(0))
 	}
 	return annotations, commands, nil
 }
@@ -262,6 +270,9 @@ func dreadPatrolObjective(state map[string]any) []storySensorCommand {
 }
 
 func dreadPatrolEffects(command game.Command, state map[string]any) ([]storySensorCommand, error) {
+	if commands, handled, err := dreadPatrolMusicCommands(command, state); handled {
+		return commands, err
+	}
 	if commands, handled, err := dreadPatrolPresentation(command, state); handled {
 		return commands, err
 	}
@@ -269,7 +280,16 @@ func dreadPatrolEffects(command game.Command, state map[string]any) ([]storySens
 	case "objective.activate":
 		return dreadPatrolObjective(state), nil
 	case "encounter.activate":
-		return dreadPatrolPopulation(state, command.Objective == "retry")
+		commands, err := dreadPatrolPopulation(state, command.Objective == "retry" || command.Objective == "committed-retry")
+		if command.Objective == "committed-retry" {
+			for index := range commands {
+				if commands[index].Registry == dreadPatrolHullPopulation && commands[index].Family == 1 && commands[index].ResumeAllocation {
+					commands[index].ResumeAllocation = false
+					commands[index].Restart = true
+				}
+			}
+		}
+		return commands, err
 	default:
 		return nil, fmt.Errorf("unsupported Dread Patrol projection %s", command.Type)
 	}

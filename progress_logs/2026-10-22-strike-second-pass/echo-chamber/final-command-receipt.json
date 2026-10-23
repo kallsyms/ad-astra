@@ -1,0 +1,37 @@
+{
+  "checks": [
+    {
+      "log": "final-tests.jsonl",
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "./v2/internal/game",
+        "-run",
+        "TestEcho|TestOrdinaryStrikePresentationSourceAndColdRegistration|TestNormalEarnedPendingReconnectKeepsResultsAfterPlayerReadmission|TestNormalUnfinishedReconnectRetriesPlayerAdmission|TestMissionRewardEncodingMatchesHardware|TestEarnedDirectorCheckpointControlsInitialAdmission",
+        "-count=1",
+        "-timeout=180s",
+        "-json"
+      ],
+      "exit_code": 0,
+      "sha256": "d8f3dfd23cc8cff0b45fbfabe2bd298bb6777c89091f9b1a427664c450838c37"
+    },
+    {
+      "log": "final-build.log",
+      "command": [
+        "go",
+        "build",
+        "-o",
+        "/mnt/nas/srv/tmp/d1-strike-second-pass-20261022/assets/echo-chamber/final-server",
+        "./v2/cmd/d1-v2-server"
+      ],
+      "exit_code": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "source_paths": {
+    "source": "/tmp/d1-strike-second-pass-20261022/echo-chamber/source",
+    "go_tmp": "/tmp/d1-strike-second-pass-20261022/echo-chamber/go-tmp"
+  },
+  "GOMAXPROCS": 2
+}

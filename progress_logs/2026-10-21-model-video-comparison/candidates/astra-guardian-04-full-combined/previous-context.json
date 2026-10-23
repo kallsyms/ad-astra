@@ -1,0 +1,258 @@
+{
+  "evidence_status": "Previous chunk model output, not independently verified ground truth. Re-evaluate inferred map IDs and causal explanations against current imagery.",
+  "last_location": {
+    "time_seconds": 409,
+    "region": "The Breach, Old Russia, Earth",
+    "map_bubble": 3,
+    "visible_landmarks": [
+      "Wall opening with X-shaped metal braces",
+      "Large vertical pipe behind the opening",
+      "Rusted wall panels illuminated by a circular forward beam",
+      "Upper end of the recently climbed short staircase"
+    ],
+    "player_xyz": null,
+    "uncertainty": [
+      "Region text is visible in the preceding and final frames; map 3 is a contextual atlas association rather than a measured camera registration.",
+      "FIND A WEAPON remains active; no weapon acquisition is shown.",
+      "The possible actor seen in the opening at 407 is not clearly identifiable at 409.",
+      "The exact position, heading, active sensor occupancy, and continuation at 410 are unresolved."
+    ]
+  },
+  "recent_events": [
+    {
+      "id": "e26",
+      "start_seconds": 396,
+      "end_seconds": 400,
+      "kind": "movement",
+      "description": "The viewpoint climbs the last enclosed stairs, turns past large yellow pipes, and emerges onto a railed catwalk. Slanted windows on the right cast warm light through the industrial interior.",
+      "evidence_frames": [
+        396,
+        397,
+        398,
+        399,
+        400
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The precise point where an interior objective becomes armed is unknown."
+      ]
+    },
+    {
+      "id": "e27",
+      "start_seconds": 401,
+      "end_seconds": 402,
+      "kind": "objective",
+      "description": "FIND A WEAPON appears on the left HUD with a details prompt. A diamond marker lies ahead along the catwalk as the viewpoint advances into darkness.",
+      "evidence_frames": [
+        401,
+        402
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The marker is guidance, not evidence that its target or completion volume has been reached."
+      ]
+    },
+    {
+      "id": "e28",
+      "start_seconds": 403,
+      "end_seconds": 404,
+      "kind": "environment",
+      "description": "A bright circular beam now illuminates the walkway, overhead braces, and pipes. A small luminous object or effect is briefly visible at the lower left.",
+      "evidence_frames": [
+        402,
+        403,
+        404
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Illumination begins between sampled frames 402 and 403. Its source and automatic versus commanded activation are not directly established."
+      ]
+    },
+    {
+      "id": "e29",
+      "start_seconds": 403,
+      "end_seconds": 406,
+      "kind": "dialogue_subtitle",
+      "description": "A Ghost-labeled subtitle urges quiet and indicates others are directly overhead.",
+      "evidence_frames": [
+        403,
+        404,
+        405,
+        406
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The subtitle alone does not establish visible enemy positions, spawning, or detection."
+      ]
+    },
+    {
+      "id": "e30",
+      "start_seconds": 404,
+      "end_seconds": 406,
+      "kind": "environment",
+      "description": "A location title fades in at the lower left, identifying THE BREACH and then OLD RUSSIA, EARTH.",
+      "evidence_frames": [
+        404,
+        405,
+        406
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Title presentation may be delayed relative to geographic entry or bubble activation."
+      ]
+    },
+    {
+      "id": "e31",
+      "start_seconds": 404,
+      "end_seconds": 406,
+      "kind": "movement",
+      "description": "The viewpoint continues beneath cross-bracing, passes barrels and leaning structural pieces, and approaches a short broad staircase illuminated by the beam.",
+      "evidence_frames": [
+        404,
+        405,
+        406
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "No combat or weapon pickup occurs."
+      ]
+    },
+    {
+      "id": "e32",
+      "start_seconds": 406,
+      "end_seconds": 407,
+      "kind": "environment",
+      "description": "A red sector appears on the upper-left radar while the camera climbs the staircase. At 407 a small dark, apparently crouched form with a reddish point is visible behind an upper braced wall opening.",
+      "evidence_frames": [
+        406,
+        407
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The small form may be an enemy but cannot be classified confidently at this resolution.",
+        "The radar sector does not prove this particular form caused it or was newly spawned."
+      ]
+    },
+    {
+      "id": "e33",
+      "start_seconds": 408,
+      "end_seconds": 409,
+      "kind": "movement",
+      "description": "At the top of the stairs, the view turns and closes toward the wall opening, illuminating X-shaped braces and a large vertical pipe behind them. FIND A WEAPON remains active.",
+      "evidence_frames": [
+        408,
+        409
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The small form seen at 407 is no longer clearly identifiable; its movement or disappearance mechanism is unresolved.",
+        "The route beyond 409 is not supplied."
+      ]
+    }
+  ],
+  "recent_movement": [
+    {
+      "start_seconds": 392,
+      "end_seconds": 398,
+      "description": "The viewpoint climbs successive interior stairs through rusted walls, conduits, landings, and large pipes. G104 is a candidate interior-entry sensor; its feature map remains unresolved at -1 despite a Breach-scoped controller instance.",
+      "region": "Wall interior approaching the Breach catwalk",
+      "map_bubble": 3,
+      "feature_ids": [
+        "G104"
+      ],
+      "controller_ids": [
+        "3c2f5ed5:29:46"
+      ],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        392,
+        393,
+        394,
+        395,
+        396,
+        397,
+        398
+      ],
+      "uncertainty": [
+        "Map 3 is supported contextually by the continuous interior route and later Breach title.",
+        "G104 itself is not reassigned from map -1 to map 3.",
+        "Exact entry time and source-coordinate direction are unknown."
+      ]
+    },
+    {
+      "start_seconds": 399,
+      "end_seconds": 403,
+      "description": "The route leaves the stairs for a railed catwalk with slanted lit windows on the right, then proceeds into darkness. A forward beam appears while the weapon objective guides movement ahead.",
+      "region": "Breach entrance catwalk",
+      "map_bubble": 3,
+      "feature_ids": [
+        "G090",
+        "G056"
+      ],
+      "controller_ids": [
+        "992bb471:32:11"
+      ],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        399,
+        400,
+        401,
+        402,
+        403
+      ],
+      "uncertainty": [
+        "G090 tv_flashlight is a role-based candidate with feature map -1 and no controller association in its record.",
+        "The weapon nav point G056 is not proven to coincide with the projected marker."
+      ]
+    },
+    {
+      "start_seconds": 404,
+      "end_seconds": 409,
+      "description": "The viewpoint crosses the dark catwalk beneath beams, approaches and climbs a short staircase, then turns toward a braced wall opening with a vertical pipe. G089/G076 provide an overhead-event candidate; G019 provides a separate wall-climb candidate.",
+      "region": "The Breach, Old Russia, Earth",
+      "map_bubble": 3,
+      "feature_ids": [
+        "G089",
+        "G076",
+        "G019"
+      ],
+      "controller_ids": [
+        "3c2f5ed5:29:47",
+        "fc0e45a3:29:122"
+      ],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        404,
+        405,
+        406,
+        407,
+        408,
+        409
+      ],
+      "uncertainty": [
+        "The location name is directly displayed, but atlas registration remains approximate.",
+        "G089 and G076 retain feature map -1.",
+        "The small form at 407 cannot establish execution of the wall-climb controller.",
+        "No authored point is substituted for player coordinates."
+      ]
+    }
+  ],
+  "unresolved": [
+    "Controller ID notation is key:family-number:index. Each association above is a candidate unless explicitly limited to a static binding; none is a measured runtime activation.",
+    "Intro cinematic candidates are family cinematic/6, key 992bb471, indices 1 and 2: 992bb471:6:1 pf_104_res and 992bb471:6:2 pf_104_res_fp. Both use object 80cb8d51, phase 00bc0bb1, scope state_hash 00bc0bb1/map 14/state_index 1, and unresolved placement map -1. Their placed tags are 80cb8d52 and 80cb8d53; config/source tags are 80cb8d56 and 80cb8d57. Definitions expose layouts and names, not verified playback resources or handoff conditions.",
+    "G086 tv_player_rez is feature map 14, volume key 3c2f5ed5:58:72, source 80cb915b, with no listed controllers. G060 tv_first_obj is feature map 14, key 992bb471:58:48, source 80cb9125. Its player_trigger/29 controller 992bb471:29:42 pt_first_obj has object 80cb8ce4, placed tag 80cb8cea, config 80cb8d14, phase 811c9dc5, scope da43c5ad/map 14/state_index 0. Intro and playable highway phases must remain distinct even where their geometry overlaps.",
+    "The highway objective candidate 992bb471:32:3 is family player_objective/32, key 992bb471, index 3, name cosmo_m0_phase00_highway.obj_m0_phase00_m1._player_objective. Its highway-scoped instance uses object 80cb8ce4, placed tag 80cb90ca, config 80cb911e, phase 65215be6, scope da43c5ad/map 14/state_index 0, placement map -1. G057 is its name-matched navigation point, key 992bb471:44:87, source 80cb9124, feature map 14; it is not player XYZ.",
+    "Wall approach features: G087 tv_toward_wall has key 3c2f5ed5:58:73/source 80cb915b/map 14; G069 cosmo_m0_phase00_highway.tv_in_wall has key 992bb471:58:70/source 80cb9125/map 14. Neither lists a controller. G071 highway objective trigger has key 992bb471:58:77/source 80cb9125/map 14, linked to player_trigger/29 key 992bb471/index 30, ID 992bb471:29:30; object 80cb8ce4, placed tag 80cb8ce6, config 80cb8d10, phase 65215be6, scope da43c5ad/map 14/state_index 0.",
+    "G104 tv_in_wall_2 remains feature map -1, key 3c2f5ed5:58:90/source 80cb915b. Its Breach-scoped player_trigger/29 instance 3c2f5ed5:29:46 uses object 80cb8166, placed tag 80cb9100, config 80cb9154, phase 811c9dc5, scope a38f9d03/map 3/state_index 0, placement map -1. Additional instances/scopes exist for maps 12, 13 and a broad shared scope; these do not convert the feature's unresolved map into a unique room.",
+    "Weapon objective candidate 992bb471:32:11 is player_objective/32 key 992bb471/index 11, object 80cb8165 in scope a38f9d03/map 3/state_index 0, placed tag 80cb90bd, config 80cb9111, phase 36d0e115, placement map -1. G056 is its name-matched navigation point, key 992bb471:44:78/source 80cb9124/map 3. G070 is the distinct weapon-objective trigger, key 992bb471:58:74/source 80cb9125/map 3, with player_trigger 992bb471:29:35, placed tag 80cb816a/config 80cb8204/object 80cb8165/phase 36d0e115. The interval does not establish reaching G070. The incoming/completion wrappers 992bb471:5:12 and :5:13 have null-sentinel resource ffffffff in the supplied bindings, so they cannot be assigned the visible weapon subtitle merely from their names.",
+    "Flashlight candidate G090 has key 3c2f5ed5:58:76/source 80cb915b/feature map -1 and no listed controller. Separate G016 tv_nux_ghost_light_up_start is feature map 3/key fc0e45a3:58:173/source 80cb8215, with controller fc0e45a3:29:120 in phase 811c9dc5 and scope a38f9d03/map 3/state_index 0. The visible beam onset does not discriminate these authored features or establish either is its producer.",
+    "Overhead candidates G089 tv_fallen_above and G076 ap_fallen_above retain feature map -1. Their keys are 3c2f5ed5:58:75 and 3c2f5ed5:44:65; sources are 80cb915b and 80cb915a. G089 links to player_trigger/29 key 3c2f5ed5/index 47, ID 3c2f5ed5:29:47. The Breach-scoped instance uses object 80cb8166, placed tag 80cb9101/config 80cb9155, phase 811c9dc5, scope a38f9d03/map 3/state_index 0, placement map -1. Other scopes also contain this controller. The separately named sequence 3c2f5ed5:5:36 seq_fallen_above has placed tag 80cb90f6/config 80cb914a and resource 80cb9183; it is not the matching warning-dialogue resource.",
+    "Wall-climb candidate G019 is feature map 3, key fc0e45a3:58:176/source 80cb8215. Its player_trigger/29 controller fc0e45a3:29:122 has object 80cb8167, placed tag 80cb81f0/config 80cb8259, phase 811c9dc5, scope a38f9d03/map 3/state_index 0, placement map 3. The source volume and role hint do not identify the small form at 407 or prove a climb animation ran.",
+    "Matching displayed dialogue has static sequence bindings: family sequence/5, key 3c2f5ed5/index 3 seq_d_o1_10/config 80cb9129/resource 80cb9164; index 9 seq_d_o2_10/config 80cb912f/resource 80cb9169; index 10 seq_d_o2_20/config 80cb9130/resource 80cb916a. All bindings have phase 811c9dc5 and placement map -1. Their subtitle components are 80cb9191, 80cb9196 and 80cb9197, with bank 80cb91bb and hashes 3c53f1aa, e894f3ca and acd42548. These match the visible wall-entry, weapon, and overhead-warning text respectively. Authored durations are approximately 4.859, 4.697 and 2.678 seconds; integer sample bounds are not exact playback duration measurements.",
+    "Native execution may be armed before visible playback. A sensor can report before the first visible scene entry, and HUD or subtitle presentation can follow later. No supplied evidence resolves these offsets.",
+    "The first armed cinematic appearance, subsequent warning dialogue, and final radar sector do not establish a continuous encounter, a common enemy population, or any spawn/death counts."
+  ]
+}

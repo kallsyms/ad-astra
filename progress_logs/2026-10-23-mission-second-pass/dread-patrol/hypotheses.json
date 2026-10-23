@@ -1,0 +1,64 @@
+{
+  "format_version": 1,
+  "activity": "dread-patrol",
+  "node": 234,
+  "questions_written_before_implementation": true,
+  "hypotheses": [
+    {
+      "id": "DP2-Q1",
+      "question": "Does dense visible scouting progress contradict the reconstructed ten-second continuous occupancy default?",
+      "claim": "Ten seconds of uninterrupted ledge occupancy matches the retail HUD fill in both recordings.",
+      "status": "continuous_reset_rejected_default_duration_retained",
+      "evidence_ids": [
+        "frame-review.json",
+        "scout-retained-progress-hud.jpg",
+        "scout-controls.json"
+      ],
+      "discriminator": "Review new one-second ledge-entry/progress windows, separating traversal, camera movement and any occupancy interruption from actual progress."
+    },
+    {
+      "id": "DP2-Q2",
+      "question": "Can omitted scouting enter/attract or local alarms gain a qualified source/recording producer?",
+      "claim": "At least one omitted playable F5 cue belongs at a distinguishable earned scouting or hunt event.",
+      "status": "source_qualified_survey_occurrence_implemented",
+      "evidence_ids": [
+        "f5-raw-audit.json",
+        "survey-bank-audit.json",
+        "final-scout.json",
+        "failed-write-order.json"
+      ],
+      "discriminator": "Inspect every scoped F5 config/prerequisite and exact reached bank/event path against the existing transcript, immutable matches and new event context."
+    },
+    {
+      "id": "DP2-Q3",
+      "question": "Do exact source clip intervals distinguish the three F11 policies more precisely than shared waveform identity?",
+      "claim": "The supported music matches qualify the selected active/ending masks, not merely their banks.",
+      "status": "corroborated_without_new_trigger",
+      "evidence_ids": [
+        "music-branch-audit.json"
+      ],
+      "discriminator": "Compare immutable match reference-support intervals with each branch's source trim ranges, retaining negative branches and unresolved State dependencies."
+    },
+    {
+      "id": "DP2-Q4",
+      "question": "Does denser hunt context contradict the selected three-stage staging, Champion identity, or completion boundary?",
+      "claim": "The final source cohort and independent Champion death are consistent with two distinct retail endings.",
+      "status": "quota_and_terminal_policy_retained",
+      "evidence_ids": [
+        "frame-review.json"
+      ],
+      "discriminator": "Inspect objective/progress and individual Champion terminal context in both full recordings against complete selected and unresolved source groups; do not infer counts from accumulated bodies."
+    }
+  ],
+  "runs": [
+    "checks.json",
+    "candidate-first-check.json",
+    "scout-controls.json",
+    "final-checks.json",
+    "live-vm-successor-check.json"
+  ],
+  "remaining_gaps": [
+    "Exact native scout duration, source callback and rendered progress/audio remain unvalidated in new native gameplay.",
+    "Attract/alarms, nativeState556e3739, second-recording music identity and exact ambient/summoned quantities remain unresolved."
+  ]
+}

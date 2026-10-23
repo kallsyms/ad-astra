@@ -1,0 +1,38 @@
+{
+  "before-tests": {
+    "pass_count": 1,
+    "failed_tests": [
+      "TestFallenSaberMusicEarnedWarsatCarryBossAndCleanup",
+      "TestFallenSaberMusicRetainsBossAgeAcrossActualReplacementAndRetry"
+    ],
+    "command": "go test -json ./v2/internal/game ./v2/internal/bap -run TestFallenSaberMusic -count=1 -v"
+  },
+  "after-tests": {
+    "pass_count": 127,
+    "failed_tests": [
+      "TestFallenSaberMusicEarnedWarsatCarryBossAndCleanup",
+      "TestFallenSaberEarnedShoreMotionRetriesFrozenDelivery"
+    ],
+    "command": "go test -json ./v2/internal/game ./v2/internal/bap -run \"TestFallenSaber|TestOrdinaryStrikeArrivals\" -count=1 -v"
+  },
+  "final-tests": {
+    "pass_count": 128,
+    "failed_tests": [
+      "TestFallenSaberMusicRetainsBossAgeAcrossActualReplacementAndRetry"
+    ],
+    "command": "go test -json ./v2/internal/game ./v2/internal/bap -run \"TestFallenSaber|TestOrdinaryStrikeArrivals\" -count=1 -v"
+  },
+  "final-control-tests": {
+    "pass_count": 1,
+    "failed_tests": [
+      "TestFallenSaberMusicEarnedWarsatCarryBossAndCleanup",
+      "TestFallenSaberMusicRetainsBossAgeAcrossActualReplacementAndRetry"
+    ],
+    "command": "go test -json ./v2/internal/game ./v2/internal/bap -run TestFallenSaberMusic -count=1 -v"
+  },
+  "final-resume-tests": {
+    "pass_count": 129,
+    "failed_tests": [],
+    "command": "go test -json ./v2/internal/game ./v2/internal/bap -run \"TestFallenSaber|TestOrdinaryStrikeArrivals\" -count=1 -v"
+  }
+}

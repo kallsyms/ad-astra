@@ -1,0 +1,549 @@
+{
+  "mission": "spire",
+  "chunk": 11,
+  "coverage": {
+    "video_read": true,
+    "audio_read": true,
+    "limitations": [
+      "1fps video sampling rate limits exact sub-second action boundaries; brief controller inputs between sampled frames may not be directly observed."
+    ]
+  },
+  "events": [
+    {
+      "id": "spire-11-e01",
+      "start_seconds": 1090,
+      "end_seconds": 1096,
+      "time_uncertainty_seconds": 1,
+      "in_core": false,
+      "kind": "music",
+      "description": "Fast-paced combat music with driving percussion and strings is playing as the encounter finishes.",
+      "evidence": [
+        "audio"
+      ],
+      "onset_observed": false,
+      "speech_paraphrase": null,
+      "short_quote": null,
+      "apparent_immediate_context": "Plays while the final enemy disintegrates on the platform before tapering off.",
+      "confidence": "high",
+      "uncertainty": [
+        "onset occurred prior to clip start"
+      ]
+    },
+    {
+      "id": "spire-11-e02",
+      "start_seconds": 1090,
+      "end_seconds": 1092,
+      "time_uncertainty_seconds": 1,
+      "in_core": false,
+      "kind": "combat",
+      "description": "A large enemy combatant in the center of the screen disintegrates into bright electrical particles; a +207 score indicator appears on the HUD.",
+      "evidence": [
+        "visual",
+        "audio",
+        "hud"
+      ],
+      "onset_observed": false,
+      "speech_paraphrase": null,
+      "short_quote": null,
+      "apparent_immediate_context": "Accompanied by combat music and electrical crackle sound effects.",
+      "confidence": "high",
+      "uncertainty": [
+        "disintegration onset occurred prior to clip start"
+      ]
+    },
+    {
+      "id": "spire-11-e03",
+      "start_seconds": 1092,
+      "end_seconds": 1095,
+      "time_uncertainty_seconds": 1,
+      "in_core": false,
+      "kind": "environment",
+      "description": "Area title text 'THE LEGION'S KEEP' appears in white lettering on the left side of the display.",
+      "evidence": [
+        "visual",
+        "hud"
+      ],
+      "onset_observed": true,
+      "speech_paraphrase": null,
+      "short_quote": null,
+      "apparent_immediate_context": "Displays shortly after the enemy disintegration concludes.",
+      "confidence": "high",
+      "uncertainty": []
+    },
+    {
+      "id": "spire-11-e04",
+      "start_seconds": 1093,
+      "end_seconds": 1099,
+      "time_uncertainty_seconds": 1,
+      "in_core": false,
+      "kind": "movement",
+      "description": "Player traverses forward across the raised circular metal platform toward the perimeter edge.",
+      "evidence": [
+        "visual",
+        "audio"
+      ],
+      "onset_observed": true,
+      "speech_paraphrase": null,
+      "short_quote": null,
+      "apparent_immediate_context": "Follows the disintegration of the enemy combatant.",
+      "confidence": "high",
+      "uncertainty": []
+    },
+    {
+      "id": "spire-11-e05",
+      "start_seconds": 1094,
+      "end_seconds": 1124,
+      "time_uncertainty_seconds": 1,
+      "in_core": false,
+      "kind": "objective",
+      "description": "Objective display updates to 'CLAIM THE EYE' with prompt text; a diamond waypoint marker appears in the world ahead.",
+      "evidence": [
+        "visual",
+        "hud"
+      ],
+      "onset_observed": true,
+      "speech_paraphrase": null,
+      "short_quote": null,
+      "apparent_immediate_context": "Occurs while player advances toward the platform edge.",
+      "confidence": "high",
+      "uncertainty": []
+    },
+    {
+      "id": "spire-11-e06",
+      "start_seconds": 1095,
+      "end_seconds": 1101,
+      "time_uncertainty_seconds": 1,
+      "in_core": false,
+      "kind": "interaction",
+      "description": "HUD notifications for item drops 'Network Keys' and 'Encrypted Engram' display on the right side.",
+      "evidence": [
+        "visual",
+        "hud"
+      ],
+      "onset_observed": true,
+      "speech_paraphrase": null,
+      "short_quote": null,
+      "apparent_immediate_context": "Appears on HUD following enemy defeat.",
+      "confidence": "high",
+      "uncertainty": []
+    },
+    {
+      "id": "spire-11-e07",
+      "start_seconds": 1099,
+      "end_seconds": 1101,
+      "time_uncertainty_seconds": 1,
+      "in_core": false,
+      "kind": "movement",
+      "description": "Player steps off the elevated metal platform and drops down onto the red dirt terrain below.",
+      "evidence": [
+        "visual",
+        "audio"
+      ],
+      "onset_observed": true,
+      "speech_paraphrase": null,
+      "short_quote": null,
+      "apparent_immediate_context": "Player proceeds towards the waypoint marker located on the dirt path.",
+      "confidence": "high",
+      "uncertainty": []
+    },
+    {
+      "id": "spire-11-e08",
+      "start_seconds": 1102,
+      "end_seconds": 1106,
+      "time_uncertainty_seconds": 1,
+      "in_core": true,
+      "kind": "interaction",
+      "description": "A weapon reward notification for 'Cydonia-AR3' appears on the right HUD as the player equips a heavy weapon.",
+      "evidence": [
+        "visual",
+        "hud"
+      ],
+      "onset_observed": true,
+      "speech_paraphrase": null,
+      "short_quote": null,
+      "apparent_immediate_context": "Occurs as player lands on the dirt and continues moving forward.",
+      "confidence": "high",
+      "uncertainty": []
+    },
+    {
+      "id": "spire-11-e09",
+      "start_seconds": 1103,
+      "end_seconds": 1105,
+      "time_uncertainty_seconds": 1,
+      "in_core": true,
+      "kind": "interaction",
+      "description": "Player runs over an ammo container on the ground, updating reserve ammunition counts (+120 and +31).",
+      "evidence": [
+        "visual",
+        "audio",
+        "hud"
+      ],
+      "onset_observed": true,
+      "speech_paraphrase": null,
+      "short_quote": null,
+      "apparent_immediate_context": "Occurs while sprinting along the dirt pathway.",
+      "confidence": "high",
+      "uncertainty": []
+    },
+    {
+      "id": "spire-11-e10",
+      "start_seconds": 1104,
+      "end_seconds": 1108,
+      "time_uncertainty_seconds": 1,
+      "in_core": true,
+      "kind": "movement",
+      "description": "Player sprints along the red dirt pathway past enemy corpses toward the stone pillar structure ahead.",
+      "evidence": [
+        "visual",
+        "audio"
+      ],
+      "onset_observed": true,
+      "speech_paraphrase": null,
+      "short_quote": null,
+      "apparent_immediate_context": "Moving toward the objective waypoint marker.",
+      "confidence": "high",
+      "uncertainty": []
+    },
+    {
+      "id": "spire-11-e11",
+      "start_seconds": 1108,
+      "end_seconds": 1111,
+      "time_uncertainty_seconds": 1,
+      "in_core": true,
+      "kind": "interaction",
+      "description": "Interaction prompt 'Deploy Ghost' with a square button icon appears on screen in front of the stone pillar's circular aperture.",
+      "evidence": [
+        "visual",
+        "hud"
+      ],
+      "onset_observed": true,
+      "speech_paraphrase": null,
+      "short_quote": null,
+      "apparent_immediate_context": "Player halts directly in front of the stone pillar.",
+      "confidence": "high",
+      "uncertainty": []
+    },
+    {
+      "id": "spire-11-e12",
+      "start_seconds": 1109,
+      "end_seconds": 1113,
+      "time_uncertainty_seconds": 1,
+      "in_core": true,
+      "kind": "interaction",
+      "description": "Player initiates button hold to deploy Ghost; gauge fills and player character releases Ghost into the circular aperture.",
+      "evidence": [
+        "visual",
+        "audio",
+        "hud"
+      ],
+      "onset_observed": true,
+      "speech_paraphrase": null,
+      "short_quote": null,
+      "apparent_immediate_context": "Follows appearance of 'Deploy Ghost' prompt.",
+      "confidence": "high",
+      "uncertainty": []
+    },
+    {
+      "id": "spire-11-e13",
+      "start_seconds": 1113,
+      "end_seconds": 1124,
+      "time_uncertainty_seconds": 1,
+      "in_core": true,
+      "kind": "sfx",
+      "description": "The stone pillar device activates, aperture mechanism spins and glows with red and white illumination, producing whirring and electrical charging audio.",
+      "evidence": [
+        "visual",
+        "audio"
+      ],
+      "onset_observed": true,
+      "speech_paraphrase": null,
+      "short_quote": null,
+      "apparent_immediate_context": "Follows deployment of Ghost into the device aperture.",
+      "confidence": "high",
+      "uncertainty": []
+    },
+    {
+      "id": "spire-11-e14",
+      "start_seconds": 1113,
+      "end_seconds": 1126,
+      "time_uncertainty_seconds": 1,
+      "in_core": true,
+      "kind": "waiting",
+      "description": "Player remains stationary in front of the stone pillar device observing the charging mechanism.",
+      "evidence": [
+        "visual"
+      ],
+      "onset_observed": true,
+      "speech_paraphrase": null,
+      "short_quote": null,
+      "apparent_immediate_context": "Player waits while the machine charges the Eye.",
+      "confidence": "high",
+      "uncertainty": []
+    },
+    {
+      "id": "spire-11-e15",
+      "start_seconds": 1124,
+      "end_seconds": 1127,
+      "time_uncertainty_seconds": 1,
+      "in_core": true,
+      "kind": "sfx",
+      "description": "A loud mission completion audio chime plays as the aperture locks and the mission ends.",
+      "evidence": [
+        "audio"
+      ],
+      "onset_observed": true,
+      "speech_paraphrase": null,
+      "short_quote": null,
+      "apparent_immediate_context": "Accompanies the appearance of the 'MISSION COMPLETE' banner.",
+      "confidence": "high",
+      "uncertainty": []
+    },
+    {
+      "id": "spire-11-e16",
+      "start_seconds": 1124,
+      "end_seconds": 1155,
+      "time_uncertainty_seconds": 1,
+      "in_core": true,
+      "kind": "objective",
+      "description": "UI displays 'MISSION COMPLETE' with subtitle 'THE GARDEN'S SPIRE', initiates a 29-second mission end countdown, awards +3400 XP, and shows 'Fruit of the Garden' quest milestone.",
+      "evidence": [
+        "visual",
+        "hud"
+      ],
+      "onset_observed": true,
+      "speech_paraphrase": null,
+      "short_quote": null,
+      "apparent_immediate_context": "Triggers after the aperture mechanism locks in place.",
+      "confidence": "high",
+      "uncertainty": []
+    },
+    {
+      "id": "spire-11-e17",
+      "start_seconds": 1125,
+      "end_seconds": 1155,
+      "time_uncertainty_seconds": 1,
+      "in_core": true,
+      "kind": "music",
+      "description": "Triumphant post-mission orchestral music featuring brass, strings, and choral elements begins and plays through the mission end timer.",
+      "evidence": [
+        "audio"
+      ],
+      "onset_observed": true,
+      "speech_paraphrase": null,
+      "short_quote": null,
+      "apparent_immediate_context": "Begins immediately after mission completion audio chime.",
+      "confidence": "high",
+      "uncertainty": []
+    },
+    {
+      "id": "spire-11-e18",
+      "start_seconds": 1125,
+      "end_seconds": 1131,
+      "time_uncertainty_seconds": 1,
+      "in_core": true,
+      "kind": "dialogue",
+      "description": "Ghost speaks, confirming the Eye is charged and stating it is time to enter the Black Garden and finish this.",
+      "evidence": [
+        "audio",
+        "subtitle"
+      ],
+      "onset_observed": true,
+      "speech_paraphrase": "Ghost announces that the Eye has been charged and that it is time to enter the Black Garden and finish the task.",
+      "short_quote": "The Eye is charged.",
+      "apparent_immediate_context": "Spoken as triumphant music begins and mission completion banner displays.",
+      "confidence": "high",
+      "uncertainty": []
+    },
+    {
+      "id": "spire-11-e19",
+      "start_seconds": 1126,
+      "end_seconds": 1131,
+      "time_uncertainty_seconds": 1,
+      "in_core": true,
+      "kind": "movement",
+      "description": "Player turns right away from the stone pillar and walks across the dirt ground toward a glowing green engram.",
+      "evidence": [
+        "visual",
+        "audio"
+      ],
+      "onset_observed": true,
+      "speech_paraphrase": null,
+      "short_quote": null,
+      "apparent_immediate_context": "Occurs while Ghost speaks and mission end countdown runs.",
+      "confidence": "high",
+      "uncertainty": []
+    },
+    {
+      "id": "spire-11-e20",
+      "start_seconds": 1131,
+      "end_seconds": 1136,
+      "time_uncertainty_seconds": 1,
+      "in_core": true,
+      "kind": "interaction",
+      "description": "Player runs over a glowing green engram on the dirt, collecting it; HUD displays a weapon pickup notification for 'Psi Tempus III'.",
+      "evidence": [
+        "visual",
+        "audio",
+        "hud"
+      ],
+      "onset_observed": true,
+      "speech_paraphrase": null,
+      "short_quote": null,
+      "apparent_immediate_context": "Follows player turning toward the loot drop after mission completion.",
+      "confidence": "high",
+      "uncertainty": []
+    },
+    {
+      "id": "spire-11-e21",
+      "start_seconds": 1133,
+      "end_seconds": 1144,
+      "time_uncertainty_seconds": 1,
+      "in_core": true,
+      "kind": "movement",
+      "description": "Player traverses forward along the cliffside path past metal containers and railings overlooking distant structures.",
+      "evidence": [
+        "visual",
+        "audio"
+      ],
+      "onset_observed": true,
+      "speech_paraphrase": null,
+      "short_quote": null,
+      "apparent_immediate_context": "Continues moving through the facility area during the countdown.",
+      "confidence": "high",
+      "uncertainty": []
+    },
+    {
+      "id": "spire-11-e22",
+      "start_seconds": 1144,
+      "end_seconds": 1150,
+      "time_uncertainty_seconds": 1,
+      "in_core": true,
+      "kind": "movement",
+      "description": "Player descends a metal ramp onto a lower metallic deck.",
+      "evidence": [
+        "visual",
+        "audio"
+      ],
+      "onset_observed": true,
+      "speech_paraphrase": null,
+      "short_quote": null,
+      "apparent_immediate_context": "Traversing toward lower facility structures.",
+      "confidence": "high",
+      "uncertainty": []
+    },
+    {
+      "id": "spire-11-e23",
+      "start_seconds": 1150,
+      "end_seconds": 1155,
+      "time_uncertainty_seconds": 1,
+      "in_core": true,
+      "kind": "movement",
+      "description": "Player approaches a ramp leading toward an illuminated square hatch opening and jumps as the mission countdown expires.",
+      "evidence": [
+        "visual",
+        "audio"
+      ],
+      "onset_observed": true,
+      "speech_paraphrase": null,
+      "short_quote": null,
+      "apparent_immediate_context": "Final movement before the screen fades out.",
+      "confidence": "high",
+      "uncertainty": []
+    },
+    {
+      "id": "spire-11-e24",
+      "start_seconds": 1155,
+      "end_seconds": 1157,
+      "time_uncertainty_seconds": 1,
+      "in_core": true,
+      "kind": "loading",
+      "description": "The gameplay screen fades completely to black as the mission timer finishes; a circular loading spinner icon appears in the center.",
+      "evidence": [
+        "visual",
+        "audio"
+      ],
+      "onset_observed": true,
+      "speech_paraphrase": null,
+      "short_quote": null,
+      "apparent_immediate_context": "Occurs when the mission end countdown reaches zero.",
+      "confidence": "high",
+      "uncertainty": []
+    }
+  ],
+  "movement_summary": {
+    "start_visible_location": "Upper metallic circular platform adjacent to machinery and barriers, overlooking a red dirt basin with distant rounded rock formations.",
+    "segments": [
+      {
+        "start_seconds": 1090,
+        "end_seconds": 1099,
+        "description": "Player turns slightly and traverses forward across the raised circular metal platform toward the perimeter edge.",
+        "evidence_event_ids": [
+          "spire-11-e04"
+        ]
+      },
+      {
+        "start_seconds": 1099,
+        "end_seconds": 1104,
+        "description": "Player drops off the metal platform onto the red dirt ground and moves forward past enemy corpses.",
+        "evidence_event_ids": [
+          "spire-11-e07",
+          "spire-11-e10"
+        ]
+      },
+      {
+        "start_seconds": 1104,
+        "end_seconds": 1109,
+        "description": "Player sprints along the red dirt pathway approaching a raised stone pillar structure with a central circular aperture.",
+        "evidence_event_ids": [
+          "spire-11-e10",
+          "spire-11-e11"
+        ]
+      },
+      {
+        "start_seconds": 1109,
+        "end_seconds": 1126,
+        "description": "Player stands stationary in front of the stone pillar aperture while deploying the Ghost and waiting as the device charges.",
+        "evidence_event_ids": [
+          "spire-11-e12",
+          "spire-11-e14"
+        ]
+      },
+      {
+        "start_seconds": 1126,
+        "end_seconds": 1133,
+        "description": "Player turns right away from the stone pillar and walks across the dirt terrain to collect a glowing green engram.",
+        "evidence_event_ids": [
+          "spire-11-e19",
+          "spire-11-e20"
+        ]
+      },
+      {
+        "start_seconds": 1133,
+        "end_seconds": 1144,
+        "description": "Player traverses past metal crates and railings along the cliffside path overlooking the distant horizon.",
+        "evidence_event_ids": [
+          "spire-11-e21"
+        ]
+      },
+      {
+        "start_seconds": 1144,
+        "end_seconds": 1155,
+        "description": "Player runs down a metal ramp onto a lower metallic deck and approaches an open illuminated square hatch.",
+        "evidence_event_ids": [
+          "spire-11-e22",
+          "spire-11-e23"
+        ]
+      }
+    ],
+    "end_visible_location": "Lower metallic facility platform near a descending ramp and an open illuminated rectangular hatch, overlooking distant towers.",
+    "continuity_breaks": [
+      {
+        "start_seconds": 1155,
+        "end_seconds": 1157,
+        "type": "loading",
+        "description": "Screen fades to black with a circular loading spinner icon at mission conclusion."
+      }
+    ]
+  },
+  "unresolved": []
+}

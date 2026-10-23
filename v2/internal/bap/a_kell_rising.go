@@ -3,6 +3,7 @@ package bap
 import (
 	"fmt"
 	"math"
+	"strings"
 	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/game"
@@ -244,6 +245,17 @@ func aKellRisingEarnedDoor(snapshot map[string]any) []storySensorCommand {
 }
 
 func aKellRisingEffects(command game.Command, snapshot map[string]any) ([]storySensorCommand, error) {
+	if commands, handled, err := aKellRisingMusicCommands(command, snapshot); handled {
+		return commands, err
+	}
+	if command.Type == "encounter.activate" && strings.HasSuffix(command.Objective, "-restore") {
+		id := strings.TrimSuffix(command.Objective, "-restore")
+		commands, err := aKellRisingCohort(id, snapshot, true)
+		if err != nil {
+			return nil, err
+		}
+		return append(commands, aKellRisingEarnedDoor(snapshot)...), nil
+	}
 	if commands, handled, err := venusMarsPresentationCommands(0x77151182, command); handled {
 		return commands, err
 	}

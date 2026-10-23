@@ -100,6 +100,11 @@ func (a *activityInstance) projectStoryCommands(ctx context.Context, id string, 
 	}
 	var publications []*pendingPublication
 	pending := map[int]*pendingStream{}
+	type allocationTarget struct {
+		role int
+		key  StorySensorKey
+	}
+	seenTargets := map[allocationTarget]bool{}
 	for commandIndex := 0; commandIndex < len(commands); commandIndex++ {
 		command := commands[commandIndex]
 		if command.Role < 1 || command.Role > len(a.sockets) {
@@ -156,6 +161,9 @@ func (a *activityInstance) projectStoryCommands(ctx context.Context, id string, 
 				if startupCommand.RetainWorld {
 					return fmt.Errorf("startup cannot retain an unadmitted world controller")
 				}
+				if startupCommand.ResumeAllocation {
+					return fmt.Errorf("startup cannot resume an allocation")
+				}
 			}
 			publication.builder.addStartup(startup)
 			publication.after = maps.Clone(p.commands.changed)
@@ -165,6 +173,22 @@ func (a *activityInstance) projectStoryCommands(ctx context.Context, id string, 
 		key, err := command.sensorKey(p.core.Catalog)
 		if err != nil {
 			return err
+		}
+		targetKey := allocationTarget{command.Role, key}
+		if previousResume, seen := seenTargets[targetKey]; seen && (previousResume || command.ResumeAllocation) {
+			return fmt.Errorf("allocation resume cannot share a target with another command")
+		}
+		seenTargets[targetKey] = command.ResumeAllocation
+		if command.ResumeAllocation {
+			// p.initial precedes this immutable plan. A locally staged first
+			// allocation is not a published lifetime to inherit. Earlier pending
+			// plans and active publications were rejected before this planning;
+			// retries use their frozen bytes rather than deciding again here.
+			command.Restart, err = command.resumeAllocationRestart(p.initial[key])
+			if err != nil {
+				return err
+			}
+			command = command.retainResumedActorCommands(p.initial[key])
 		}
 		if command.RetainWorld {
 			if command.Role != 2 {
@@ -204,10 +228,10 @@ func (a *activityInstance) projectStoryCommands(ctx context.Context, id string, 
 					return err
 				}
 			}
-			if command.RetainWorld && p.commands.core.newPublicMissionCohort(key, command.State) {
-				// An omitted public controller has no ambient constructor to
-				// start it. Use the existing generation/seed path once; normal
-				// projections and replacement snapshots keep that occurrence.
+			if command.RetainWorld && p.target.newPublicMissionCohort(p.core, key, p.commands.core.MissionAuthority[key], command.State) {
+				// Start an omitted controller, or take over its original ambient
+				// generation. A retained mission generation is a surviving
+				// occurrence, including on normal replacement.
 				command.Restart = true
 			}
 			p.commands.core.MissionClock++

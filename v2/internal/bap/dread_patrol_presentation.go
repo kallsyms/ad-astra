@@ -12,11 +12,27 @@ import (
 // does not earn one. The beacon1/2 incoming resources are null placeholders;
 // neither they nor the generic patrol music/event producers are started here.
 func dreadPatrolPresentation(command game.Command, state map[string]any) ([]storySensorCommand, bool, error) {
+	if command.Type == "encounter.activate" && command.Objective == "scout-survey" {
+		// Source8127ccaa owns the entered sound and its sustained layer. Its
+		// native F58:76 prerequisite gates start; the accepted F28 observation
+		// supplies the reconstructed start/release boundary. Same markers keep
+		// playback age, including during a cancellable wipe or observer reset.
+		const name = "plant0sight_breach_phase.patrol_sighting0._seq_enter_ping"
+		beacons, _ := state["beacons"].([]any)
+		if state["scoutSurveyActive"] == true && state["phase"] == "scout" && len(beacons) == 3 && beacons[0] == true &&
+			state["scoutComplete"] != true && state["completed"] != true {
+			return []storySensorCommand{primarySequenceCommand(dreadPatrolMission, name, 0)}, true, nil
+		}
+		return []storySensorCommand{stopSequenceCommand(dreadPatrolMission, name)}, true, nil
+	}
 	if command.Type != "encounter.activate" || !strings.HasPrefix(command.Objective, "presentation/") {
 		return nil, false, nil
 	}
 	name, earned := "", false
 	switch command.Objective {
+	case "presentation/arrival":
+		name = "plant0sight_breach_phase.plant_beacon0._incoming_sequence"
+		earned = state["scene"] == "hull" && state["presentationArrivalPending"] == false && state["musicIntroActive"] == true && state["completed"] != true
 	case "presentation/beacon-0", "presentation/beacon-1", "presentation/beacon-2":
 		beacon := int(command.Objective[len(command.Objective)-1] - '0')
 		beacons, _ := state["beacons"].([]any)

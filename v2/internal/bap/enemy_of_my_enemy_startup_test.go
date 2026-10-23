@@ -53,6 +53,9 @@ func TestEnemyOfMyEnemyActualStartupAndTerminalInputLifecycle(t *testing.T) {
 	if core.Story.Started || activity.game.Snapshot().State["scene"] == "hull" {
 		t.Fatal("Ready-only allocated Hull population")
 	}
+	if music := core.MissionAuthority[StorySensorKey{enemyOfMyEnemyMission, 11, 4}].(MusicSensorState); len(music.Arguments) != 1 || music.Arguments[0] != 0 {
+		t.Fatal("Ready-only started music or omitted its configured word", music)
+	}
 	// The ordinary whole-write handler returned successfully. Decode the exact
 	// generated lifetime beside its player feedback, rather than checking only
 	// the incoming acknowledgment or an inferred readiness boolean.
@@ -78,6 +81,9 @@ func TestEnemyOfMyEnemyActualStartupAndTerminalInputLifecycle(t *testing.T) {
 	}
 	if !core.Published || !core.Story.Started || !core.Startup.Complete || activity.game.Snapshot().State["scene"] != "hull" || activity.game.Snapshot().State["phase"] != "weaken" {
 		t.Fatal("actual Started failed to admit first mission scene", activity.game.Snapshot())
+	}
+	if music := core.MissionAuthority[StorySensorKey{enemyOfMyEnemyMission, 11, 4}].(MusicSensorState); len(music.Arguments) != 1 || music.Arguments[0] != 1 {
+		t.Fatal("first actual playable admission lost the finite music choice", music)
 	}
 	before := activity.game.Snapshot()
 	advance(startupPlayerSensorRequest(t, join, player, 1, 3, true, true))
@@ -109,6 +115,12 @@ func TestEnemyOfMyEnemyActualStartupAndTerminalInputLifecycle(t *testing.T) {
 	if activity.game.Snapshot().State["scene"] != "hold" || activity.game.Snapshot().State["phase"] != "hold" {
 		t.Fatal("fresh Hold Started lost phase reconciliation", activity.game.Snapshot())
 	}
+	if coreState, ok := core.MissionAuthority[StorySensorKey{enemyOfMyEnemyHold, 1, 10}].(SquadSensorState); ok && enemyOfMyEnemyHasDemand(coreState) {
+		t.Fatal("first Hold admission allocated the distant terminal core")
+	}
+	// The terminal cohort belongs to its actual authored room trigger rather
+	// than the first blue-room scene admission.
+	advance(enemyOfMyEnemyAVTriggerRequest(t, primary, StorySensorKey{enemyOfMyEnemyHold, 29, 17}, 200))
 	for _, group := range enemyOfMyEnemyEncounters["hold"].Groups {
 		key := earnedCheckpointSensor(t, "enemy-of-my-enemy", enemyOfMyEnemyHold, group.Name, 1)
 		state := core.MissionAuthority[key].(SquadSensorState)

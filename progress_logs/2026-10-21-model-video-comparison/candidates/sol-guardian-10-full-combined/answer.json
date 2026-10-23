@@ -1,0 +1,944 @@
+{
+  "events": [
+    {
+      "id": "e01",
+      "start_seconds": 990,
+      "end_seconds": 991,
+      "kind": "cinematic",
+      "description": "The camera moves around the armored Guardian toward a rear-quarter view. Broad stairs, planted stone containers, red banners and a tall arched structure fill the background. The Guardian turns toward the stairs.",
+      "evidence_frames": [
+        990,
+        991
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Camera movement prevents reliable measurement of the Guardian's displacement."
+      ]
+    },
+    {
+      "id": "e02",
+      "start_seconds": 991,
+      "end_seconds": 993,
+      "kind": "dialogue_subtitle",
+      "description": "A displayed subtitle identifies the Tower as the Guardians' home.",
+      "evidence_frames": [
+        991,
+        992,
+        993
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "No audio or explicit speaker label is supplied.",
+        "The subtitle establishes a place name, not a mission map ID."
+      ]
+    },
+    {
+      "id": "e03",
+      "start_seconds": 992,
+      "end_seconds": 996,
+      "kind": "cinematic",
+      "description": "The camera settles behind the Guardian near the foot of the stairs. A small angular companion floats ahead beside a low structure. Several upright figures occupy the upper landing, and a slender red mechanical figure stands on the right. The subtitle is absent by 994.",
+      "evidence_frames": [
+        992,
+        993,
+        994,
+        995,
+        996
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Figures becoming visible do not establish their creation time.",
+        "No interaction or stair ascent is shown."
+      ]
+    },
+    {
+      "id": "e04",
+      "start_seconds": 997,
+      "end_seconds": 998,
+      "kind": "cinematic",
+      "description": "The plaza shot darkens at 997 and becomes black by 998.",
+      "evidence_frames": [
+        997,
+        998
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Natural sequence completion, a skip and a queued destination transition cannot be distinguished."
+      ]
+    },
+    {
+      "id": "e05",
+      "start_seconds": 999,
+      "end_seconds": 1084,
+      "kind": "loading",
+      "description": "A changing geometric emblem appears near the lower right over black. This presentation continues through 1084, including while a quest notification briefly overlays it. No world scene or Guardian is visible during this span.",
+      "evidence_frames": [
+        999,
+        1000,
+        1009,
+        1020,
+        1030,
+        1031,
+        1036,
+        1037,
+        1050,
+        1060,
+        1070,
+        1080,
+        1084
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "Loading is inferred from the emblem and transition.",
+        "The images do not expose destination readiness, simulation progress, player position or whether control is already armed."
+      ]
+    },
+    {
+      "id": "e06",
+      "start_seconds": 1031,
+      "end_seconds": 1032,
+      "kind": "objective",
+      "description": "While the background remains black with the loading emblem, an upper-right purple notification appears with the quest title A Titan Rises. By 1032 it displays a new-step notice and an orange emblem.",
+      "evidence_frames": [
+        1030,
+        1031,
+        1032
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The notification's appearance does not establish when the underlying quest state changed."
+      ]
+    },
+    {
+      "id": "e07",
+      "start_seconds": 1033,
+      "end_seconds": 1036,
+      "kind": "objective",
+      "description": "The notification expands to step 2, Speak to Zavala, directing the Guardian to Zavala in the Tower's Hall of Guardians. The world remains hidden behind black.",
+      "evidence_frames": [
+        1033,
+        1034,
+        1035,
+        1036
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "This is an instruction, not evidence of an interaction or completed visit.",
+        "No current proximity to Zavala is established."
+      ]
+    },
+    {
+      "id": "e08",
+      "start_seconds": 1037,
+      "end_seconds": 1037,
+      "kind": "objective",
+      "description": "The quest notification is absent by 1037; the black background and geometric emblem remain.",
+      "evidence_frames": [
+        1036,
+        1037
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Notification dismissal does not establish objective completion."
+      ]
+    },
+    {
+      "id": "e09",
+      "start_seconds": 1085,
+      "end_seconds": 1085,
+      "kind": "environment",
+      "description": "The plaza reappears facing broad stairs and the tall central structure. Bright diffuse haze obscures part of the left foreground, and a colored marker is visible ahead.",
+      "evidence_frames": [
+        1084,
+        1085
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "A destination arrival or materialization effect is plausible, but the haze alone does not prove a teleport or actor spawn."
+      ]
+    },
+    {
+      "id": "e10",
+      "start_seconds": 1086,
+      "end_seconds": 1087,
+      "kind": "environment",
+      "description": "A third-person Guardian becomes clearly visible at the foot of the stairs, with a long weapon across the back. A radar, level-2 indicator, green status bar and world markers accompany the scene.",
+      "evidence_frames": [
+        1086,
+        1087
+      ],
+      "observed_vs_inferred": "mixed",
+      "uncertainty": [
+        "The HUD and subsequent movement support a gameplay handoff, but its exact activation time is unseen.",
+        "Appearance after the haze does not distinguish actor creation from restored visibility."
+      ]
+    },
+    {
+      "id": "e11",
+      "start_seconds": 1086,
+      "end_seconds": 1092,
+      "kind": "environment",
+      "description": "A lower-left location banner identifies Tower Plaza; its second line identifies the Last City on Earth. The banner remains during the initial camera survey and is absent by 1093.",
+      "evidence_frames": [
+        1086,
+        1087,
+        1088,
+        1089,
+        1090,
+        1091,
+        1092,
+        1093
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Banner timing does not identify a precise region-boundary crossing or native bubble."
+      ]
+    },
+    {
+      "id": "e12",
+      "start_seconds": 1088,
+      "end_seconds": 1089,
+      "kind": "movement",
+      "description": "The view turns left from the central stairs across a planted container, a side stairway and an illuminated building entrance. The Guardian remains near the lower plaza's curved paving and grass edge.",
+      "evidence_frames": [
+        1087,
+        1088,
+        1089
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Most visible change is camera rotation; small character translation cannot be excluded."
+      ]
+    },
+    {
+      "id": "e13",
+      "start_seconds": 1090,
+      "end_seconds": 1091,
+      "kind": "environment",
+      "description": "The continuing camera survey exposes the perimeter railing, illuminated city below and cloudy skyline. A huge suspended sphere occupies the upper background at 1091, with the Guardian viewed from the front.",
+      "evidence_frames": [
+        1090,
+        1091
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The survey supplies relative orientation, not a registered camera pose or measurable player coordinates."
+      ]
+    },
+    {
+      "id": "e14",
+      "start_seconds": 1092,
+      "end_seconds": 1092,
+      "kind": "environment",
+      "description": "A tan angular craft with tall dark vertical assemblies becomes visible beyond the railing as the view continues around the Guardian.",
+      "evidence_frames": [
+        1092
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Entering the camera view does not establish arrival or spawning.",
+        "The craft cannot be identified with the mission atlas's ship origin."
+      ]
+    },
+    {
+      "id": "e15",
+      "start_seconds": 1093,
+      "end_seconds": 1094,
+      "kind": "movement",
+      "description": "The camera turns back across the plaza, placing the central stairs and tall arched structure ahead again. Other figures and floating name or level labels occupy the upper plaza.",
+      "evidence_frames": [
+        1093,
+        1094
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The camera sweep does not establish that the Guardian walked a circuit.",
+        "Labels do not identify every figure's role or controller."
+      ]
+    },
+    {
+      "id": "e16",
+      "start_seconds": 1095,
+      "end_seconds": 1096,
+      "kind": "movement",
+      "description": "The Guardian advances across the circular lower paving toward the middle of the broad stairs, between large planted containers. The stair risers grow larger ahead.",
+      "evidence_frames": [
+        1094,
+        1095,
+        1096
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "The first movement input and exact movement onset are not available."
+      ]
+    },
+    {
+      "id": "e17",
+      "start_seconds": 1097,
+      "end_seconds": 1100,
+      "kind": "movement",
+      "description": "The Guardian climbs the broad stairs and reaches the upper forecourt. A low kiosk remains on the left, while a tall blue-marked column and several figures stand on the right.",
+      "evidence_frames": [
+        1097,
+        1098,
+        1099,
+        1100
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "No objective advancement or interaction is visibly tied to the stair ascent."
+      ]
+    },
+    {
+      "id": "e18",
+      "start_seconds": 1101,
+      "end_seconds": 1103,
+      "kind": "movement",
+      "description": "The Guardian continues straight across the upper forecourt toward a low central opening beneath a raised landing. Broad stairs flank that landing, and a cyan display stands above and to the left of the opening.",
+      "evidence_frames": [
+        1101,
+        1102,
+        1103
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Colored markers and distant labels remain visible, but their association with the displayed quest is unresolved."
+      ]
+    },
+    {
+      "id": "e19",
+      "start_seconds": 1104,
+      "end_seconds": 1106,
+      "kind": "movement",
+      "description": "The Guardian closes on the central passage, passing the right-side blue column and nearby figures at a distance. The opening beneath the landing becomes wider in view; an arched upper doorway remains above it.",
+      "evidence_frames": [
+        1104,
+        1105,
+        1106
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Passing nearby figures does not show an interaction or identify Zavala."
+      ]
+    },
+    {
+      "id": "e20",
+      "start_seconds": 1107,
+      "end_seconds": 1109,
+      "kind": "movement",
+      "description": "The Guardian maintains a straight approach toward the low opening between the flanking stair flights. Railings, the cyan display, hanging vegetation and a large tree to the right remain visible. The Guardian is still outside the passage in the final frame.",
+      "evidence_frames": [
+        1107,
+        1108,
+        1109
+      ],
+      "observed_vs_inferred": "observed",
+      "uncertainty": [
+        "Passage entry, any interior boundary trigger and the requested conversation are not shown."
+      ]
+    }
+  ],
+  "movement": [
+    {
+      "start_seconds": 990,
+      "end_seconds": 997,
+      "description": "During the cinematic, the Guardian turns toward the broad plaza stairs while the camera moves behind. The character remains near their foot, beside planted containers and the curved paving. No ascent is visible before the fade.",
+      "region": "Tower plaza stairs, cinematic",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        990,
+        991,
+        992,
+        993,
+        994,
+        995,
+        996,
+        997
+      ],
+      "uncertainty": [
+        "Tower naming is supported by the subtitle; no supplied mission geometry is registered to this scene.",
+        "Small displacement is difficult to separate from camera motion."
+      ]
+    },
+    {
+      "start_seconds": 998,
+      "end_seconds": 1084,
+      "description": "Black presentation and the loading emblem hide the world. The quest notification supplies a destination instruction but no observable route or current position.",
+      "region": null,
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "low",
+      "evidence_frames": [
+        998,
+        999,
+        1030,
+        1033,
+        1036,
+        1037,
+        1060,
+        1084
+      ],
+      "uncertainty": [
+        "The cinematic location cannot be assumed to persist as an active player position.",
+        "Any movement or destination setup behind black is unobservable."
+      ]
+    },
+    {
+      "start_seconds": 1085,
+      "end_seconds": 1087,
+      "description": "The visible scene returns to a circular paved area below broad stairs, facing the central tower structure. The Guardian becomes clear in the foreground by 1086.",
+      "region": "Tower Plaza, lower circular forecourt",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        1085,
+        1086,
+        1087
+      ],
+      "uncertainty": [
+        "The HUD names the region but does not provide a native map ID.",
+        "Similarity to the cinematic viewpoint does not prove identical placement."
+      ]
+    },
+    {
+      "start_seconds": 1088,
+      "end_seconds": 1094,
+      "description": "The camera surveys from the central stairs across the side buildings, perimeter railing, city panorama, suspended sphere and craft, then returns toward the stairs. The Guardian stays near the lower plaza's grass and curved paving.",
+      "region": "Tower Plaza, lower forecourt beside the perimeter lawn",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "medium",
+      "evidence_frames": [
+        1088,
+        1089,
+        1090,
+        1091,
+        1092,
+        1093,
+        1094
+      ],
+      "uncertainty": [
+        "Camera rotation dominates; a physical circular route is not established.",
+        "No compass registration or exact translation is available."
+      ]
+    },
+    {
+      "start_seconds": 1095,
+      "end_seconds": 1096,
+      "description": "The Guardian walks from the circular lower paving toward the center of the broad main stair flight, between the planted containers.",
+      "region": "Tower Plaza, approach to main stairs",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        1095,
+        1096
+      ],
+      "uncertainty": [
+        "No supplied volume or activity point can be associated with the approach."
+      ]
+    },
+    {
+      "start_seconds": 1097,
+      "end_seconds": 1100,
+      "description": "The Guardian ascends the main stairs onto the upper forecourt, with a kiosk to the left and a tall blue-marked column to the right.",
+      "region": "Tower Plaza, main stairs and upper forecourt",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        1097,
+        1098,
+        1099,
+        1100
+      ],
+      "uncertainty": [
+        "The visible elevation change is relative to stair geometry; no source-coordinate height is registered."
+      ]
+    },
+    {
+      "start_seconds": 1101,
+      "end_seconds": 1106,
+      "description": "The Guardian crosses the upper forecourt toward the central low passage beneath a railed landing, keeping the cyan display ahead-left and passing the blue column on the right.",
+      "region": "Tower Plaza, upper forecourt approaching central passage",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        1101,
+        1102,
+        1103,
+        1104,
+        1105,
+        1106
+      ],
+      "uncertainty": [
+        "The quest's Hall of Guardians destination does not independently name this visible passage.",
+        "Nearby labels and markers are not registered authored features."
+      ]
+    },
+    {
+      "start_seconds": 1107,
+      "end_seconds": 1109,
+      "description": "The Guardian approaches the mouth of the passage between the flanking stairs, remaining outside its shaded interior at the last sample.",
+      "region": "Tower Plaza, exterior approach to central passage",
+      "map_bubble": null,
+      "feature_ids": [],
+      "controller_ids": [],
+      "player_xyz": null,
+      "confidence": "high",
+      "evidence_frames": [
+        1107,
+        1108,
+        1109
+      ],
+      "uncertainty": [
+        "No interior transition or boundary crossing is established before coverage ends."
+      ]
+    }
+  ],
+  "causal_hypotheses": [
+    {
+      "effect_event_ids": [
+        "e02",
+        "e03"
+      ],
+      "candidate_cause": "An already-running Tower introduction sequence coordinates the final subtitle, companion placement and camera settling.",
+      "cause_event_ids": [
+        "e01"
+      ],
+      "evidence_frames": [
+        990,
+        991,
+        992,
+        993,
+        994,
+        996
+      ],
+      "feature_ids": [],
+      "controller_ids": [],
+      "support": "observation_only",
+      "confidence": "medium",
+      "alternatives": [
+        "Independent subtitle and camera systems may share an earlier prerequisite.",
+        "Native sequence execution may have been armed before this interval."
+      ],
+      "needed_to_discriminate": "A supplied Tower sequence track or runtime dispatch record binding these camera and subtitle events to a common controller."
+    },
+    {
+      "effect_event_ids": [
+        "e04",
+        "e05"
+      ],
+      "candidate_cause": "Completion of the introduction initiates a transition to the playable Tower destination.",
+      "cause_event_ids": [
+        "e03"
+      ],
+      "evidence_frames": [
+        996,
+        997,
+        998,
+        999,
+        1085,
+        1086
+      ],
+      "feature_ids": [],
+      "controller_ids": [],
+      "support": "unresolved",
+      "confidence": "medium",
+      "alternatives": [
+        "An unseen skip input ends the cinematic.",
+        "A previously queued destination request independently produces the fade and loading presentation."
+      ],
+      "needed_to_discriminate": "Cinematic completion, skip-input and destination-request timestamps; the inspected mission outro definition does not bind this Tower handoff."
+    },
+    {
+      "effect_event_ids": [
+        "e06",
+        "e07"
+      ],
+      "candidate_cause": "An earlier progression or Tower-entry prerequisite queues the next quest step, whose notification becomes visible during loading.",
+      "cause_event_ids": [],
+      "evidence_frames": [
+        1030,
+        1031,
+        1032,
+        1033,
+        1036,
+        1084,
+        1085
+      ],
+      "feature_ids": [],
+      "controller_ids": [],
+      "support": "unresolved",
+      "confidence": "low",
+      "alternatives": [
+        "The quest state changes at approximately 1031.",
+        "The state changed earlier and presentation is delayed.",
+        "Destination initialization advances the quest before world rendering resumes."
+      ],
+      "needed_to_discriminate": "Quest-state mutation and notification-queue timestamps together with destination initialization records. No visible player movement can establish a proximity trigger while the world is hidden."
+    },
+    {
+      "effect_event_ids": [
+        "e08"
+      ],
+      "candidate_cause": "A notification display timer expires after the new-step card finishes presenting.",
+      "cause_event_ids": [
+        "e06",
+        "e07"
+      ],
+      "evidence_frames": [
+        1031,
+        1033,
+        1036,
+        1037
+      ],
+      "feature_ids": [],
+      "controller_ids": [],
+      "support": "observation_only",
+      "confidence": "medium",
+      "alternatives": [
+        "An unseen dismissal input removes the notification.",
+        "A UI-state change suppresses it while loading continues."
+      ],
+      "needed_to_discriminate": "Notification lifetime configuration or dismissal-input evidence; disappearance alone does not indicate objective completion."
+    },
+    {
+      "effect_event_ids": [
+        "e09",
+        "e10"
+      ],
+      "candidate_cause": "Destination presentation becomes ready, revealing the plaza and restoring the third-person Guardian and gameplay HUD.",
+      "cause_event_ids": [
+        "e05"
+      ],
+      "evidence_frames": [
+        1084,
+        1085,
+        1086,
+        1087,
+        1088
+      ],
+      "feature_ids": [],
+      "controller_ids": [],
+      "support": "observation_only",
+      "confidence": "medium",
+      "alternatives": [
+        "The world and actor were already active behind black.",
+        "Rendering, actor visibility and control become available in separate stages.",
+        "The haze is an arrival effect rather than merely a fade transition."
+      ],
+      "needed_to_discriminate": "Destination readiness, actor creation or visibility, and control-enable records. One-second images cannot establish their order."
+    },
+    {
+      "effect_event_ids": [
+        "e11"
+      ],
+      "candidate_cause": "The Tower Plaza location banner is dispatched during destination presentation.",
+      "cause_event_ids": [
+        "e09",
+        "e10"
+      ],
+      "evidence_frames": [
+        1085,
+        1086,
+        1087,
+        1092,
+        1093
+      ],
+      "feature_ids": [],
+      "controller_ids": [],
+      "support": "observation_only",
+      "confidence": "medium",
+      "alternatives": [
+        "A region sensor reported earlier and the banner was delayed.",
+        "A fixed arrival sequence displays the banner without a fresh physical boundary crossing."
+      ],
+      "needed_to_discriminate": "Banner dispatch and native region-sensor timestamps, with a registered player pose if a boundary trigger is proposed."
+    },
+    {
+      "effect_event_ids": [
+        "e16",
+        "e17",
+        "e18",
+        "e19",
+        "e20"
+      ],
+      "candidate_cause": "Player navigation takes the Guardian from the lower plaza up the stairs toward the central passage, plausibly following the displayed instruction to find Zavala.",
+      "cause_event_ids": [
+        "e07",
+        "e15"
+      ],
+      "evidence_frames": [
+        1033,
+        1094,
+        1095,
+        1098,
+        1100,
+        1103,
+        1106,
+        1109
+      ],
+      "feature_ids": [],
+      "controller_ids": [],
+      "support": "observation_only",
+      "confidence": "medium",
+      "alternatives": [
+        "The player is exploring independently.",
+        "Colored markers lead toward other actors rather than the quest destination.",
+        "The selected passage may be only part of a longer route."
+      ],
+      "needed_to_discriminate": "Input or tracked-objective evidence and continued footage showing the passage destination. No conversation, quest completion or passage-entry trigger is visible here."
+    }
+  ],
+  "coverage": {
+    "frames_inspected": [
+      990,
+      991,
+      992,
+      993,
+      994,
+      995,
+      996,
+      997,
+      998,
+      999,
+      1000,
+      1001,
+      1002,
+      1003,
+      1004,
+      1005,
+      1006,
+      1007,
+      1008,
+      1009,
+      1010,
+      1011,
+      1012,
+      1013,
+      1014,
+      1015,
+      1016,
+      1017,
+      1018,
+      1019,
+      1020,
+      1021,
+      1022,
+      1023,
+      1024,
+      1025,
+      1026,
+      1027,
+      1028,
+      1029,
+      1030,
+      1031,
+      1032,
+      1033,
+      1034,
+      1035,
+      1036,
+      1037,
+      1038,
+      1039,
+      1040,
+      1041,
+      1042,
+      1043,
+      1044,
+      1045,
+      1046,
+      1047,
+      1048,
+      1049,
+      1050,
+      1051,
+      1052,
+      1053,
+      1054,
+      1055,
+      1056,
+      1057,
+      1058,
+      1059,
+      1060,
+      1061,
+      1062,
+      1063,
+      1064,
+      1065,
+      1066,
+      1067,
+      1068,
+      1069,
+      1070,
+      1071,
+      1072,
+      1073,
+      1074,
+      1075,
+      1076,
+      1077,
+      1078,
+      1079,
+      1080,
+      1081,
+      1082,
+      1083,
+      1084,
+      1085,
+      1086,
+      1087,
+      1088,
+      1089,
+      1090,
+      1091,
+      1092,
+      1093,
+      1094,
+      1095,
+      1096,
+      1097,
+      1098,
+      1099,
+      1100,
+      1101,
+      1102,
+      1103,
+      1104,
+      1105,
+      1106,
+      1107,
+      1108,
+      1109
+    ],
+    "unseen_intervals": [],
+    "audio_available": false,
+    "limitations": [
+      "All 120 supplied one-second samples were inspected. Coverage is 990 through 1109; no frame at the exclusive endpoint 1110 is supplied.",
+      "Between-sample events and subsecond trigger ordering remain unseen.",
+      "The underlying world and player position are unobservable from 998 through 1084, despite complete image coverage and the visible quest notification.",
+      "The timestamp labels are external video annotations.",
+      "No input telemetry, runtime sensor reports, camera registration or measured player XYZ is supplied.",
+      "The mission geometry consists of authored volumes, activity points and origins, not environment surfaces or collision.",
+      "The supplied index and focused controller searches do not establish a Tower controller or native map binding. Map-13 top-down and oblique views were inspected as checks on the inherited mission-outro and ship candidates.",
+      "Previous-context.json was treated as continuity hypotheses rather than verified ground truth; its event IDs are not used as current causal references.",
+      "No visible combat, death, menu interaction, conversation or objective completion occurs in this interval."
+    ]
+  },
+  "last_location": {
+    "time_seconds": 1109,
+    "region": "Tower Plaza, exterior approach to the central passage beneath the raised landing",
+    "map_bubble": null,
+    "visible_landmarks": [
+      "Low shaded opening directly ahead",
+      "Broad stair flights flanking the opening",
+      "Railed landing and cyan display above-left",
+      "Tall central facade with an upper arched doorway",
+      "Hanging vegetation and a large tree to the right"
+    ],
+    "player_xyz": null,
+    "uncertainty": [
+      "The Guardian has not visibly entered the passage.",
+      "The passage's destination is not independently established by the quest instruction.",
+      "No supplied mission feature, native Tower bubble or exact coordinate is registered to this location."
+    ]
+  },
+  "unresolved": [
+    {
+      "issue": "Mission outro controller cannot be assigned to the Tower cinematic or loading handoff.",
+      "source": "geometry/encounter-graph.json",
+      "controller_id": "992bb471:6:29",
+      "controller_key": "992bb471",
+      "controller_family": 6,
+      "controller_family_name": "cinematic",
+      "controller_index": 29,
+      "name": "cosmo_m0_phase04_outro.pf_105_cto._cinematic",
+      "placement_map": -1,
+      "phase_hash": "439d9d22",
+      "scope": {
+        "state_hash": "439d9d22",
+        "map_bubble": 13,
+        "state_index": 1
+      },
+      "source_ids": {
+        "object": "80cb8701",
+        "placed_tag": "80cb8702",
+        "config_tag": "80cb8704",
+        "definition_sha256": "5cd28c7f38cebe38e16260a59097ce57b48cbe649354f60214fdc048021c3124"
+      },
+      "details": "The inspected definition identifies a cinematic component and native name but has no tag-reference candidates binding the observed Tower shots. Placement map -1 remains unresolved; map-13 state scope does not localize the Tower."
+    },
+    {
+      "issue": "The craft visible at 1092 has no justified association with mission ship features.",
+      "sources": [
+        "geometry/map-13.json",
+        "geometry/map-13.png",
+        "geometry/map-13-iso.png"
+      ],
+      "records": [
+        {
+          "feature_id": "G137",
+          "name": "o_ship",
+          "map_bubble": 13,
+          "controller_key": "062dd95d",
+          "controller_family": 4,
+          "controller_index": 2,
+          "source_key": "062dd95d:4:2",
+          "source_tag": "80cb86b8",
+          "template": "80cb8c7b"
+        },
+        {
+          "feature_id": "G138",
+          "name": "o_ship_wires",
+          "map_bubble": 13,
+          "controller_key": "062dd95d",
+          "controller_family": 4,
+          "controller_index": 3,
+          "source_key": "062dd95d:4:3",
+          "source_tag": "80cb86b9",
+          "template": "80cb8c7e"
+        }
+      ],
+      "phase_hash": "811c9dc5",
+      "scope": {
+        "state_hash": "194d9275",
+        "map_bubble": 13,
+        "state_index": 0
+      },
+      "details": "These are mission object origins. Neither their names nor the rendered authored geometry registers the Tower craft, plaza or Guardian position."
+    },
+    {
+      "issue": "Quest progression precedes visible world return, but its trigger remains unknown.",
+      "details": "The quest notification appears at 1031 and exposes the conversation step at 1033, while the plaza returns only at 1085. Earlier mission completion, destination initialization, a queued notification and another unseen prerequisite remain competing explanations."
+    },
+    {
+      "issue": "Actor identities and marker meanings remain unresolved.",
+      "details": "The plaza contains mechanical and humanoid figures, floating names, levels and colored markers. These do not establish enemy spawns, a common faction, Zavala's presence or a quest-specific navigation marker."
+    },
+    {
+      "issue": "The next physical and interaction transitions are outside coverage.",
+      "details": "The final frame shows an exterior approach. Passage entry, Hall of Guardians localization, any proximity report, an interaction prompt and the Zavala conversation remain unobserved."
+    }
+  ]
+}

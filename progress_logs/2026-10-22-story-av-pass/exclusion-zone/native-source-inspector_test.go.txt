@@ -1,0 +1,34 @@
+package bap
+
+import (
+	"encoding/json"
+	"testing"
+)
+
+func TestExclusionZoneAVSourceInspect(t *testing.T) {
+	source := exclusionZoneAVSource(t)
+	var rows []map[string]any
+	for _, input := range source.OriginalInputs {
+		if input.Kind != SAKind06 {
+			continue
+		}
+		raw := retailPresentationBytes(t, input.InnerHex, input.InnerSHA256, input.ID)
+		update, err := DecodeStorySense(raw[4:])
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, record := range update.Records {
+			if record.Sensor != (StorySensorKey{exclusionZoneCheckpoint, 2, 15}) {
+				continue
+			}
+			if _, body := record.NativeFields[8]; body {
+				rows = append(rows, map[string]any{"input_id": input.ID, "frame": input.FrameOrder, "timestamp_us": input.TimestampUS, "sequence": record.Sequence, "native_fields": record.NativeFields})
+			}
+		}
+	}
+	raw, err := json.Marshal(rows)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Log("EXCLUSION_BRACUS_NATIVE " + string(raw))
+}

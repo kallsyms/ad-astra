@@ -1,0 +1,79 @@
+{
+  "scope": "guardian-intro161 ordinary offline second combined reconstruction",
+  "commands": [
+    {
+      "name": "intake-original-context",
+      "command": "GOCACHE=/home/nickgregory/.cache/go-build GOTMPDIR=/tmp/d1-mission-second-pass-20261023/guardian-intro/go-tmp GOMAXPROCS=2 go test -json ./v2/internal/bap -run ^TestGuardianSecondPassCaptureContext$ -count=1",
+      "result": "pass; complete bounded immutable capture decoder",
+      "evidence": "capture-context-tests.jsonl.gz"
+    },
+    {
+      "name": "old-routing-control",
+      "command": "Temporarily remove only guardianActivityInput call to guardianQuotaInput, then go test -json ./v2/internal/bap -run ^TestGuardianQuotaOriginalInputsEarnMissingContent$ -count=1; restore bytes in finally",
+      "result": "expected exit1: exactly both positive child cases fail; parent fails",
+      "evidence": "quota-old-routing-tests.jsonl"
+    },
+    {
+      "name": "final-production-focused",
+      "command": "GOCACHE=/home/nickgregory/.cache/go-build GOTMPDIR=/tmp/d1-mission-second-pass-20261023/guardian-intro/go-tmp GOMAXPROCS=2 go test -json ./v2/internal/game ./v2/internal/bap -run TestGuardian -count=1",
+      "result": "pass74 test/subtest44 top-level; final production source; before additional writer-only logging in focused test",
+      "evidence": "final-complete-tests.jsonl"
+    },
+    {
+      "name": "plain-server-build",
+      "command": "GOCACHE=/home/nickgregory/.cache/go-build GOTMPDIR=/tmp/d1-mission-second-pass-20261023/guardian-intro/go-tmp GOMAXPROCS=2 go build -o /tmp/d1-mission-second-pass-20261023/guardian-intro/d1-v2-server ./v2/cmd/d1-v2-server",
+      "result": "exit0; empty stderr",
+      "evidence": "final-complete-build.stderr"
+    },
+    {
+      "name": "final-writer-export",
+      "command": "GOCACHE=/home/nickgregory/.cache/go-build GOTMPDIR=/tmp/d1-mission-second-pass-20261023/guardian-intro/go-tmp GOMAXPROCS=2 go test -json ./v2/internal/bap -run ^TestGuardian(Quota|AVExportVolumeRuntime) -count=1",
+      "result": "pass10 test/subtest4 top-level; final scoped tests including complete writer logging; temporary legacy exporter removed afterward",
+      "evidence": "final-export-tests.jsonl"
+    },
+    {
+      "name": "format",
+      "command": "gofmt -l [six owned Go paths]",
+      "result": "exit0; no paths",
+      "evidence": "gofmt.stdout"
+    },
+    {
+      "name": "whitespace",
+      "command": "git diff --no-index --check IMMUTABLE_BASELINE EXCLUSIVE_SOURCE",
+      "result": "exit1 expected changed tree; no whitespace diagnostics",
+      "evidence": "diff-check.stdout"
+    },
+    {
+      "name": "patch-intake",
+      "command": "git apply --check progress_logs/2026-10-23-mission-second-pass/guardian-intro/source.patch",
+      "result": "exit0 against shared Mac intake; read-only check"
+    },
+    {
+      "name": "fixed-audio",
+      "command": "python3 tools/encounter_audio_evidence.py evaluate --ledger [unchanged prior audio-ledger-verified.json.gz] --candidate [final-runtime.json or unchanged prior final-runtime.json] --coverage [unchanged prior trusted-audio-coverage.json] --out [new before/final feedback]",
+      "result": "both4 compatible reviewed observations,955 unscored identities; no score claim for new cue21",
+      "evidence": "frozen-audio-feedback.json.gz"
+    }
+  ],
+  "baseline_source_manifest_sha256": "a2da1a49bb46fe77e835f50b15da9df4d187de39dffad659aad7880eafb3c86c",
+  "final_source_manifest_sha256": "5cdf6a485aa1d9900f72debec1e87077ba7ec64f1c162824c7e3873c37a7548e",
+  "changed_files": 7,
+  "overlay_verified": true,
+  "unchanged_oracle_pins": {
+    "captures/ps3/analysis/guardian-intro/reassembled-full-mission.jsonl": "cd54a5a73301b093e118411e7e5879d569a4ccbed24613222af64742d09910ac",
+    "progress_logs/2026-10-22-story-av-pass/guardian-intro/audio-ledger-verified.json.gz": "70dee45a9b68b63b8e486e867bc510018b41e7e525427c7823e5d5a78234c591",
+    "progress_logs/2026-10-22-story-av-pass/guardian-intro/trusted-audio-coverage.json": "882fb9a2261d6ddba726c7623cc502081b91fc2bb9b7b506aa17f313f7f577bb",
+    "tools/encounter_audio_evidence.py": "cc2e126026e467c734e9ad88a1173d8c3fa167d27af9647626f8e1bba9e7c323"
+  },
+  "infra_observations": [
+    "First foreign-scene test expected quiet success but actual core correctly returned its existing resource-scope rejection. Fixture now requires that exact rejection. Production admission unchanged.",
+    "tag_meta first attempt lacked required extractor cwd and aborted; second with original extractor cwd succeeded and both blocks verified with no issues."
+  ],
+  "not_run": [
+    "RPCS3",
+    "full Go suite",
+    "staticcheck",
+    "commit",
+    "push"
+  ]
+}

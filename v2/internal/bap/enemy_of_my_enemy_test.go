@@ -292,7 +292,14 @@ func TestEnemyOfMyEnemyAIRoutesUseIndependentSelectorsAndAttachments(t *testing.
 	if err := json.Unmarshal(blob, &fixture); err != nil {
 		t.Fatal(err)
 	}
+	encounters := []missionEncounter{enemyOfMyEnemyEchoAdds}
 	for _, encounter := range enemyOfMyEnemyEncounters {
+		encounters = append(encounters, encounter)
+	}
+	for _, encounter := range enemyOfMyEnemyWaves {
+		encounters = append(encounters, encounter)
+	}
+	for _, encounter := range encounters {
 		for _, group := range encounter.Groups {
 			found := false
 			for _, objective := range fixture.AI {

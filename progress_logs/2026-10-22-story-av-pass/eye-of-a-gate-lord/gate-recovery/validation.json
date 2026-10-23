@@ -1,0 +1,35 @@
+{
+  "format_version": 1,
+  "baseline": "a3950x:/tmp/d1-story-av-20261022/integration-25/source",
+  "tested_source": "a3950x:/tmp/d1-story-av-20261022/eye-gate-recovery/source",
+  "changed_files": [
+    "v2/internal/game/scripts/eye_gate_lord.js",
+    "v2/internal/game/eye_gate_lord_definition.go",
+    "v2/internal/bap/eye_gate_lord_population.go",
+    "v2/internal/bap/eye_gate_lord_gate_recovery_test.go"
+  ],
+  "source_hashes": "final-source-hashes.json",
+  "command": [
+    "go",
+    "test",
+    "./v2/internal/bap",
+    "./v2/internal/game",
+    "-run",
+    "Test(EyeGateLord|EyeOfAGateLord|AuthoredGateObject|VenusMarsRetailEye|VenusMarsPresentation|StoryResumeAllocation|PublicMissionAuthority)",
+    "-count=1",
+    "-json"
+  ],
+  "results": {
+    "named_passes": 274,
+    "failures": 0,
+    "native_recovery_scenarios": 6,
+    "original_immutable_runtime_equal": true,
+    "original_accepted_artifacts_verified": 55,
+    "control": "Four lost-proof paths fail with refight override removed; committed retry and modern cancellation remain passing. Exact source restored."
+  },
+  "limits": [
+    "Native C03/C06/C12 serving regression with labelled policy/generation/serial stimuli; no new gameplay or audible validation.",
+    "Whole mission terminal identity remains ambiguous; unsatisfied gates refight rather than preserving individual deaths.",
+    "No shared production helpers or old acceptance artifacts changed."
+  ]
+}

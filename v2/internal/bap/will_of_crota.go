@@ -27,7 +27,7 @@ func willOfCrotaDefinitionFor(node int16, level uint8) activityDefinition {
 	return activityDefinition{
 		Kind: "will-of-crota", Catalog: "will-of-crota", WorldCatalog: "patrol_world", Destination: "cosmodrome",
 		RespawnRestriction: willOfCrotaRespawnRestrictionPolicy(),
-		MissionLevel:       level, Mission: spec.adapter(), StoryProtocol: true, Completes: true,
+		MissionLevel:       level, Mission: willOfCrotaRecoveryAdapter(spec.adapter()), StoryProtocol: true, Completes: true,
 		PrimaryHostsPrivateAreas: true, PrimaryHostsPrivateGlobals: true,
 		Checkpoints: spec.checkpointPolicy(installedStrikeActivities[node].Selection, map[string]checkpointEncounter{
 			"terrestrial": {Scene: checkpointScenePolicy{Index: 72, Registry: willTerrestrial, EntryPhaseIndex: 1}, Phases: []string{"indoor", "outdoor", "reach_jovian"}},
@@ -96,11 +96,12 @@ func willOfCrotaSpec() authoredStrikeSpec {
 		if mapIndex == 10 {
 			scene.Bindings = append(scene.Bindings,
 				authoredStrikeBinding{ID: "jovian_ghost", Registry: willJovian, Name: "pf_strike_ghost02._object", Family: 4, InteractionToken: willGhostToken},
+				authoredStrikeBinding{ID: "omnigul_reveal", Registry: willJovian, Name: "pt_spawn_boss_init", Family: 29},
 				authoredStrikeBinding{ID: "hillside", Registry: willJovian, Name: "pt_hill01", Family: 29},
 				authoredStrikeBinding{ID: "final_hillside", Registry: willJovian, Name: "pt_final_hillside", Family: 29},
 				authoredStrikeBinding{ID: "final_chamber", Registry: willJovian, Name: "pt_boss_fight", Family: 29},
 				authoredStrikeBinding{ID: "omnigul_intro", Registry: willJovian, Name: "sq_bossbattle_boss01__wizard01", Family: 2, CombatantHash: willOmnigulCombatant, RequireDeathWitness: true},
-				authoredStrikeBinding{ID: "omnigul_final", Registry: willJovian, Name: "sq_finalboss__boss", Family: 2, CombatantHash: willOmnigulCombatant, RequireDeathWitness: true},
+				authoredStrikeBinding{ID: "omnigul_final", Registry: willJovian, Name: "sq_finalboss__boss", Family: 2, CombatantHash: willOmnigulCombatant, RequireDeathWitness: true, TrackActorAvailability: true},
 			)
 		}
 		spec.Scenes = append(spec.Scenes, scene)
@@ -120,6 +121,11 @@ func willOfCrotaInitial(scene packageSceneDefinition) ([]namedSensorInitialState
 	if err != nil {
 		return nil, nil, err
 	}
+	music, err := stoppedSequenceInitialCommands(scene, 0x63a7c9c8, "music_cue1", "music_cue2", "music_cue3")
+	if err != nil {
+		return nil, nil, err
+	}
+	commands = append(commands, music...)
 	if scene.MapBubble == 9 {
 		commands = append(commands, willOfCrotaDoorInitial(willTerrestrial, "o_basement_door01", false), willOfCrotaDoorInitial(willScenario, "phase02.o_auto_door02", false))
 		for _, name := range []string{"o_fallen_laser01", "o_fallen_laser02", "o_fallen_laser03", "o_fallen_blockinggrid01", "o_fallen_blockinggrid02"} {
@@ -166,7 +172,80 @@ func willOfCrotaDoor(registry uint32, name string, open bool) storySensorCommand
 	return objectDeviceMotion(registry, name, open)
 }
 
-func willOfCrotaEffects(command game.Command, _ map[string]any) ([]storySensorCommand, error) {
+func willOfCrotaEffects(command game.Command, state map[string]any) ([]storySensorCommand, error) {
+	if command.Type == "encounter.activate" && command.Objective == "music-stop" {
+		return willOfCrotaMusicStops(), nil
+	}
+	if command.Type == "encounter.activate" && command.Objective == "recover-final" {
+		return []storySensorCommand{willOmnigulActor(true, true)}, nil
+	}
+	commands, err := willOfCrotaGameplayEffects(command, state)
+	if err != nil {
+		return nil, err
+	}
+	return append(commands, willOfCrotaMusicState(state)...), nil
+}
+
+// These authored playing bits are event reconstructions from the full-source
+// review. Native playlists, transition rules and release delays stay client-owned.
+func willOfCrotaMusicState(state map[string]any) []storySensorCommand {
+	scene, _ := state["scene"].(string)
+	if scene == "" {
+		return nil
+	}
+	active := ""
+	mask := uint32(2)
+	interrupted := state["interrupted"] == true
+	if interrupted {
+		index := int32(-1)
+		if scene == "terrestrial" {
+			index = 72
+		} else if scene == "jovian" {
+			index = 80
+		}
+		// A current cancellable proposal still owns its playing occurrence,
+		// including old commands first projected after that proposal arrived.
+		interrupted = !authoredStrikePendingCohortCheckpoint(state, resolvedStrikeScene{
+			authoredStrikeScene: authoredStrikeScene{ID: scene, Index: index},
+		})
+	}
+	if state["completed"] != true && !interrupted {
+		if scene == "terrestrial" {
+			switch state["phase"] {
+			case "indoor":
+				active = "music_cue3"
+			case "outdoor":
+				active = "music_cue1"
+			}
+		} else if scene == "jovian" && state["phase"] == "omnigul" {
+			active, mask = "music_cue2", 4
+		}
+	}
+	var commands []storySensorCommand
+	// Stop inactive controllers first: their secondary events also update the
+	// shared music-active State. Cue3's secondary sets it active, so cleanup
+	// orders the other source-backed resets after cue3.
+	for _, name := range []string{"music_cue3", "music_cue1", "music_cue2"} {
+		if name != active {
+			commands = append(commands, stopSequenceCommand(0x63a7c9c8, name))
+		}
+	}
+	if active != "" {
+		commands = append(commands, primarySequenceCommand(0x63a7c9c8, active, 0, mask))
+	}
+	return commands
+}
+
+func willOfCrotaMusicStops() []storySensorCommand {
+	var commands []storySensorCommand
+	// Cue3's secondary sets the shared State active; the other two reset it.
+	for _, name := range []string{"music_cue3", "music_cue1", "music_cue2"} {
+		commands = append(commands, stopSequenceCommand(0x63a7c9c8, name))
+	}
+	return commands
+}
+
+func willOfCrotaGameplayEffects(command game.Command, _ map[string]any) ([]storySensorCommand, error) {
 	if commands, handled, err := ordinaryStrikePresentationCommands("will-of-crota", command.Type+"/"+command.Objective); handled {
 		return commands, err
 	}
@@ -174,6 +253,9 @@ func willOfCrotaEffects(command game.Command, _ map[string]any) ([]storySensorCo
 		return willOfCrotaObjective(command.Objective)
 	}
 	if command.Type == "encounter.activate" {
+		if command.Objective == "music-state" {
+			return nil, nil
+		}
 		return willOfCrotaEncounter(command.Objective)
 	}
 	if command.Type != "objective.complete" {

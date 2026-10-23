@@ -1,0 +1,135 @@
+{
+  "status": "Provisional event-gated reconstruction; not recovered retail logic",
+  "scope": "Iron Line only; observations inspected before editing the three allowed source files.",
+  "hypotheses": [
+    {
+      "id": "portal-cohorts",
+      "proposal": "Retain sq_wave_2_a/b as the P cohort and sq_wave_3_a/b as the later Q cohort; preserve existing prior clearance gates.",
+      "evidence": [
+        {
+          "paths": [
+            "evidence/frames/0590.jpg",
+            "evidence/frames/0591.jpg",
+            "evidence/frames/0594.jpg",
+            "evidence/frames/0600.jpg",
+            "evidence/renders/P1.png",
+            "evidence/renders/P2.png"
+          ],
+          "video_seconds": [
+            590,
+            591,
+            594,
+            600
+          ],
+          "observation": "Elevated ramp/landing and pipe/platform combat."
+        },
+        {
+          "paths": [
+            "evidence/frames/0626.jpg",
+            "evidence/frames/0628.jpg",
+            "evidence/frames/0630.jpg",
+            "evidence/frames/0636.jpg",
+            "evidence/renders/Q1.png",
+            "evidence/renders/Q2.png",
+            "evidence/native-brief.json"
+          ],
+          "video_seconds": [
+            626,
+            628,
+            630,
+            636
+          ],
+          "observation": "Recessed rock passage, foreground equipment and flared pillar; package wave-3 regions are distinct from wave-2 regions."
+        }
+      ],
+      "alternatives": [
+        "Groups could overlap off camera.",
+        "Actor membership or external placement overrides may differ."
+      ],
+      "confidence": {
+        "spatial_association": "moderate to high",
+        "serial_clearance_trigger": "low; retained policy"
+      },
+      "disconfirmation": [
+        "Registered cameras associate these episodes with different regions.",
+        "Live generation-matched squad evidence establishes Q demand before P clearance."
+      ]
+    },
+    {
+      "id": "separate-miniboss-release",
+      "proposal": "Project only sq_wave_3_a/b on entering ambush-3. After both earn ordinary F1 quota clearance, project sq_miniboss and both backup squads as ambush-miniboss while retaining phase ambush-3 and the existing final gate clearance requirements.",
+      "evidence": [
+        {
+          "paths": [
+            "evidence/native-brief.json"
+          ],
+          "video_seconds": [],
+          "observation": "Wave-3 regions cluster near (111,-85,59); miniboss and backup points cluster separately near (39,-87,62). This supports spatial separation, not activation timing."
+        },
+        {
+          "paths": [
+            "evidence/frames/0628.jpg",
+            "evidence/frames/0630.jpg",
+            "evidence/frames/0636.jpg",
+            "evidence/frames/0642.jpg",
+            "evidence/scope.md"
+          ],
+          "video_seconds": [
+            628,
+            630,
+            636,
+            642
+          ],
+          "observation": "Visible rock-passage cohort combat; miniboss segment is not supplied, so concurrent miniboss activation lacks positive support."
+        }
+      ],
+      "alternatives": [
+        "Miniboss may be simultaneous with wave-3 despite spatial separation.",
+        "Release could depend on a partial clear, passage trigger, native timer, or another unavailable event.",
+        "Backup squads could be alternatives rather than simultaneous; no change is justified to their existing policy."
+      ],
+      "confidence": "low for exact release predicate; explicit falsifiable implementation candidate",
+      "disconfirmation": [
+        "Original feedback or additional evidence establishes miniboss generation/demand while either wave-3 squad still has unconsumed quota.",
+        "A miniboss release event precedes both wave-3 clears."
+      ]
+    },
+    {
+      "id": "door-independence",
+      "proposal": "Do not infer spawn timing from door appearance or repurpose proximity hold data as a mission timer; leave physical projection unchanged.",
+      "evidence": [
+        {
+          "paths": [
+            "evidence/door-proximity.json",
+            "evidence/door-entity-components.json",
+            "evidence/nearby-placements.json",
+            "evidence/frames/0568.jpg",
+            "evidence/frames/0603.jpg",
+            "evidence/frames/0626.jpg",
+            "evidence/frames/0628.jpg"
+          ],
+          "video_seconds": [
+            568,
+            603,
+            626,
+            628
+          ],
+          "observation": "Native local proximity binding and visible changing/occluded portal faces do not identify squad activation predicates or world query centers."
+        }
+      ],
+      "alternatives": [
+        "Mission logic might also influence the devices, but no supplied causal binding establishes that."
+      ],
+      "confidence": "high that current evidence cannot establish a timer or door-triggered release",
+      "disconfirmation": [
+        "A decoded activation consumer or synchronized native event establishes the missing causal relationship."
+      ]
+    }
+  ],
+  "population_policy": "Keep existing demand vectors, selectors, attachments and fixed actors unchanged. They are unvalidated inherited policy, not counts recovered from member categories or placements.",
+  "capability_limits": [
+    "Only F1 feedback and F1/F5 projection will be evaluated.",
+    "Actor lifecycles, proximity queries, timers, transport leases and navigation cannot be validated by this replay.",
+    "Retain phase ambush-3 so the existing checkpoint phase whitelist remains valid."
+  ]
+}

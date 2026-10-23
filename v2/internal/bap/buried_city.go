@@ -2,6 +2,7 @@ package bap
 
 import (
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/kallsyms/ad-astra/v2/internal/game"
@@ -81,6 +82,7 @@ type buriedCityTrigger struct {
 var buriedCityTriggers = []buriedCityTrigger{
 	{"city", "phase_m03_downtown_goto.pf_objective_downtown_goto._player_trigger", buriedCityMission, 6, 2},
 	{"signal", "phase_m03_downtown.pf_objective_downtown_trigger._player_trigger", buriedCityMission, 6, 2},
+	{"downtown-overlook", "phase_m03_downtown.pt_downtown_overlook", buriedCityMission, 6, 2},
 	{"atrium-entry", "phase_m03_atrium_goto.pf_objective_atrium_goto._player_trigger", buriedCityMission, 0, 0},
 	{"atrium-exit", "phase_m03_atrium.pf_objective_atrium_trigger._player_trigger", buriedCityMission, 0, 0},
 	{"overwatch", "phase_m03_penthouse_goto.pf_objective_penthouse_goto._player_trigger", buriedCityMission, 17, 0},
@@ -191,6 +193,13 @@ func buriedCityInitialize(scene packageSceneDefinition) ([]namedSensorInitialSta
 		}
 		commands = append(commands, interactions...)
 	}
+	for _, name := range []string{"seq_m_intro_s01", "seq_m_climax_s01"} {
+		stopped, err := stoppedSequenceInitialCommands(scene, buriedCityShared, name)
+		if err != nil {
+			return nil, nil, err
+		}
+		commands = append(commands, stopped...)
+	}
 	physical, err := buriedCityPhysicalCommands(scene.MapBubble, nil, true)
 	if err != nil {
 		return nil, nil, err
@@ -282,6 +291,9 @@ func buriedCityObjectiveCommands(id string) ([]storySensorCommand, error) {
 }
 
 func buriedCityEffects(command game.Command, snapshot map[string]any) ([]storySensorCommand, error) {
+	if commands, handled := buriedCityPresentationCommands(command, snapshot); handled {
+		return commands, nil
+	}
 	if commands, handled, err := venusMarsPresentationCommands(0xc588d132, command); handled {
 		return commands, err
 	}
@@ -289,7 +301,20 @@ func buriedCityEffects(command game.Command, snapshot map[string]any) ([]storySe
 	case "objective.activate":
 		return buriedCityObjectiveCommands(command.Objective)
 	case "encounter.activate":
-		return buriedCityPopulation(command.Objective, snapshot)
+		id, retry := strings.CutPrefix(command.Objective, "retry/")
+		commands, err := buriedCityPopulation(id, snapshot)
+		if retry {
+			// A committed retry is a fresh lifetime for unsatisfied members.
+			// Observer restoration instead retains the same allocation. The
+			// existing durable clear policy continues to zero earned groups.
+			for index := range commands {
+				if commands[index].ResumeAllocation {
+					commands[index].ResumeAllocation = false
+					commands[index].Restart = true
+				}
+			}
+		}
+		return commands, err
 	default:
 		return nil, nil
 	}

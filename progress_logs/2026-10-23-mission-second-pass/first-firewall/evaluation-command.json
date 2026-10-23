@@ -1,0 +1,18 @@
+{
+  "command": [
+    "python3",
+    "/tmp/d1-mission-second-pass-20261023/first-firewall/source/tools/encounter_audio_evidence.py",
+    "evaluate",
+    "--ledger",
+    "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/first-firewall/durable-export/audio-ledger.json.gz",
+    "--candidate",
+    "/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/assets/first-firewall/runtime.json",
+    "--coverage",
+    "/mnt/nas/srv/tmp/d1-story-av-20261022/assets/first-firewall/durable-export/trusted-coverage.json",
+    "--out",
+    "/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/assets/first-firewall/evaluation.json"
+  ],
+  "exit_code": 0,
+  "stdout": "{\"out\": \"/mnt/nas/srv/tmp/d1-mission-second-pass-20261023/assets/first-firewall/evaluation.json\", \"observations\": 0, \"controller_output_counts\": {\"not_scored_identity_unresolved\": 79, \"compatible_controller_emitted\": 1}}\n",
+  "stderr": ""
+}

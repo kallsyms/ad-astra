@@ -1,0 +1,56 @@
+{
+  "runs": {
+    "remove-owned-recovery": {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "(CaydeStash|TheDreadnaught)UniqueActorObserverRecovery",
+        "-count=1",
+        "-v"
+      ],
+      "exit_code": 1,
+      "expected_failure": "current unearned retired life was retained",
+      "log_sha256": "3727de9c251bcccd16fc2a9c5366e7bf1edc8f64134beed9c5154b810c7382de"
+    },
+    "always-restart-live": {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "(CaydeStash|TheDreadnaught)UniqueActorObserverRecovery/retired=false$",
+        "-count=1",
+        "-v"
+      ],
+      "exit_code": 1,
+      "expected_failure": "current unearned retired life was retained, or live survivor restarted",
+      "log_sha256": "9185b36aaf5a4165a65d7dd6c4b6c100908380373251c906ac5b6b460157b4b0"
+    },
+    "retain-consumed-intent": {
+      "command": [
+        "go",
+        "test",
+        "./v2/internal/bap",
+        "-run",
+        "(CaydeStash|TheDreadnaught)UniqueActorObserverRecovery/retired=true$",
+        "-count=1",
+        "-v"
+      ],
+      "exit_code": 1,
+      "expected_failure": "repeated reset without new getter restarted actor again",
+      "log_sha256": "2b24bf9d7069f2e628fe652974ea997da3fc17a62eae9f9d5c6ea2d9effca599"
+    }
+  },
+  "restored_source_exact": true,
+  "source_before": {
+    "v2/internal/game/scripts/cayde_stash.js": "4c9ca5c1704412a7fced033688826a3d62b9c472e39077abf33450c06b270de2",
+    "v2/internal/game/scripts/the_dreadnaught.js": "fe5a2c8785951e372d03e2d066430767359b0183caed299572899949f19ac5ed",
+    "v2/internal/game/cayde_stash_definition.go": "8de7d1aeb2baf281e1e32b5eaf739457ae8639ab5b8c3dea30c7b2436a8abc97",
+    "v2/internal/game/the_dreadnaught_definition.go": "ff666b76b3d4f2f900b6fd613866c91bdae4314baa7a2e6a77c46d7d219cb229",
+    "v2/internal/bap/cayde_stash_population.go": "35c57ae268c18789a1a4b96c607365bb2ca22b2215ae9705b9ad82dd2e7df106",
+    "v2/internal/bap/the_dreadnaught.go": "c393610973c255c7a38332b6b942b91d9fbd349b162461521b079124d70401c3"
+  },
+  "test_driver_sha256": "5da76d4a64cfaff8aecfd19126138bbff3e2c16959a00c5ead4b05da98b900d4"
+}

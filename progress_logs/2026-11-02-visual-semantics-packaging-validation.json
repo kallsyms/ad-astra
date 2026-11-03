@@ -1,0 +1,147 @@
+{
+  "dockerignore_sha256": "1cb835d23b4d06cf4988e2caad68900811862e5cce701bc0bc11a37591d2f3fe",
+  "docker_filtered_context": {
+    "allowlisted_testdata": [
+      "v2/internal/missionconstraints/testdata/catalog.json"
+    ],
+    "no_test_sources_or_captures": true,
+    "builds": [
+      {
+        "target": "server",
+        "argv": [
+          "taskset",
+          "-c",
+          "28,29",
+          "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+          "build",
+          "-trimpath",
+          "-ldflags=-s -w",
+          "-o",
+          "/dev/shm/d1-winddown-ci/evidence-docker/server",
+          "./v2/cmd/d1-v2-server"
+        ],
+        "exit": 0,
+        "seconds": 70.9213764667511
+      },
+      {
+        "target": "auth",
+        "argv": [
+          "taskset",
+          "-c",
+          "28,29",
+          "/home/nickgregory/go/pkg/mod/golang.org/toolchain@v0.0.1-go1.26.3.linux-amd64/bin/go",
+          "build",
+          "-trimpath",
+          "-ldflags=-s -w",
+          "-o",
+          "/dev/shm/d1-winddown-ci/evidence-docker/auth",
+          "./v2/cmd/ad-astra-auth"
+        ],
+        "exit": 0,
+        "seconds": 1.4891371726989746
+      }
+    ]
+  },
+  "workflow_checks": [
+    {
+      "name": "sqlite",
+      "argv": [
+        "taskset",
+        "-c",
+        "30,31",
+        "go",
+        "test",
+        "-timeout=20m",
+        "-json",
+        "./..."
+      ],
+      "exit": 0,
+      "start": 1793683715.3415205,
+      "finish": 1793683742.9019396,
+      "sha256": "3f48b0189a51cf6f5d7f83494d6e4ece7225c228ac9679b38a4fe03fc905c323"
+    },
+    {
+      "name": "postgres",
+      "argv": [
+        "taskset",
+        "-c",
+        "30,31",
+        "go",
+        "test",
+        "-timeout=20m",
+        "-json",
+        "./..."
+      ],
+      "exit": 0,
+      "start": 1793683745.1450524,
+      "finish": 1793684084.740112,
+      "sha256": "ab9371d7fa9c205d667daf40263e7afce151a7d24675b79eda219bd4f9ed87ff"
+    },
+    {
+      "name": "staticcheck",
+      "argv": [
+        "taskset",
+        "-c",
+        "30,31",
+        "go",
+        "run",
+        "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+        "./..."
+      ],
+      "exit": 0,
+      "start": 1793683742.9278965,
+      "finish": 1793683745.1446624,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "python",
+      "argv": [
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tools/tests"
+      ],
+      "exit": 0,
+      "start": 1793684092.2380533,
+      "finish": 1793684096.807993,
+      "sha256": "c8b66632ef9c3887408379ca8114d08f0a8d26a3c793beea1dea2a7df1f04ddb"
+    },
+    {
+      "name": "inventory-model",
+      "argv": [
+        "node",
+        "--test",
+        "tools/tests/inventory_model.test.mjs"
+      ],
+      "exit": 0,
+      "start": 1793684096.8081563,
+      "finish": 1793684096.931531,
+      "sha256": "6d2c431361854c98e5d28df8dfb40dc8a7dffdf028cc2ff361af8abd9ed98b52"
+    },
+    {
+      "name": "inventory-browser",
+      "argv": [
+        "taskset",
+        "-c",
+        "30,31",
+        "python",
+        "tools/tests/inventory_browser.py",
+        "--offline-icons",
+        "--output-dir",
+        "/dev/shm/d1-winddown-ci/evidence-packaging/browser"
+      ],
+      "exit": 0,
+      "start": 1793684084.785095,
+      "finish": 1793684092.2376451,
+      "sha256": "d796c5313be2bd26cb7e8726ca880796e6831ca85ecddceb5dd7111758429dd7"
+    }
+  ],
+  "archive": {
+    "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/wind-down-ci-20261103/packaging-followup.tar.gz",
+    "sha256": "4b83794f3df6bfeaf55c5758b548aacac24e68a929da397b0723e0776ac48053",
+    "verified_members": 24
+  },
+  "limits": "Real Docker context filtering and Linux AMD64 binaries validated locally. Complete multiarchitecture image build/smoke/publication remains gated by GitHub CI."
+}

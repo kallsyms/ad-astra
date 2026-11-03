@@ -12,6 +12,9 @@
 # Only compile-time Go sources and embedded metadata/scripts are needed.
 **/*_test.go
 **/testdata/
+# Shared mission-replay code embeds this catalog even in a server build.
+# Keep the exact compile-time input; other test fixtures remain excluded.
+!v2/internal/missionconstraints/testdata/catalog.json
 v2/README.md
 
 !.build-history/

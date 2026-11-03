@@ -6,6 +6,8 @@ import (
 	"slices"
 	"testing"
 	"testing/synctest"
+
+	"github.com/kallsyms/ad-astra/v2/internal/db"
 )
 
 // The earned route is scaffolding. Actor getters, terminal identity, observer
@@ -40,7 +42,7 @@ func newRequiredUniqueActorTrial(t *testing.T, kind string) *requiredUniqueActor
 	var out requiredUniqueActorTrial
 	if kind == "cayde-stash" {
 		earned := caydeStashBossCheckpointTrial(t)
-		serving := newRetailPresentationTrial(t, retailPresentationOptions{Kind: "cayde-stash", Selection: caydeStashSelection, Scenes: map[int]int32{1: 8}, CutoffState: earned.runtime.Snapshot().State, CutoffEvidence: []string{"Accepted earned Echo route; no actor authority injected"}, OwnerCharacterKey: owner})
+		serving := newRetailPresentationTrial(t, retailPresentationOptions{Kind: "cayde-stash", Selection: caydeStashSelection, Scenes: map[int]int32{1: 8}, CutoffState: earned.runtime.Snapshot().State, CutoffEvidence: []string{"Accepted earned Echo route; no actor authority injected"}, OwnerCharacterKey: owner, MainWriter: true})
 		trial := &caydeStashAVServing{retailPresentationTrial: serving}
 		trial.activity.startedAt = trial.origin
 		out.serving, out.admit, out.send = trial.retailPresentationTrial, func(t *testing.T) { trial.scene(t, 8, "spire") }, trial.send
@@ -63,7 +65,7 @@ func newRequiredUniqueActorTrial(t *testing.T, kind string) *requiredUniqueActor
 		}
 		earned.send("strike.scene.ready", map[string]any{"id": "hull"})
 		earned.send("strike.interaction", map[string]any{"name": "beacon"})
-		serving := newRetailPresentationTrial(t, retailPresentationOptions{Kind: "the-dreadnaught", Selection: theDreadnaughtSelection, Scenes: map[int]int32{1: 8}, CutoffState: earned.runtime.Snapshot().State, CutoffEvidence: []string{"Accepted earned Goliath route; no actor authority injected"}, OwnerCharacterKey: owner})
+		serving := newRetailPresentationTrial(t, retailPresentationOptions{Kind: "the-dreadnaught", Selection: theDreadnaughtSelection, Scenes: map[int]int32{1: 8}, CutoffState: earned.runtime.Snapshot().State, CutoffEvidence: []string{"Accepted earned Goliath route; no actor authority injected"}, OwnerCharacterKey: owner, MainWriter: true})
 		trial := &dreadnaughtAVServing{retailPresentationTrial: serving}
 		trial.activity.startedAt = trial.origin
 		out.serving, out.admit, out.send = trial.retailPresentationTrial, func(t *testing.T) { trial.scene(t, 8, "hull") }, trial.send
@@ -420,4 +422,27 @@ func runRequiredUniqueActorProjectionIsolation(t *testing.T, kind string) {
 
 func TestCaydeStashUniqueActorProjectionIsolation(t *testing.T) {
 	runRequiredUniqueActorProjectionIsolation(t, "cayde-stash")
+}
+
+// Combat can acquire a quest regardless of which actor assertion follows it.
+// Require the real inventory publication to finish, independently of whether a
+// particular generated account happens to receive a drop in this trial.
+func TestRequiredUniqueActorTrialDeliversQuestUpdates(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		trial := newRequiredUniqueActorTrial(t, "cayde-stash").serving
+		account, character, err := trial.main.accountProjectionState(trial.ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		err = trial.main.publishCurrentQuestMutation(trial.ctx, account.ID, character.ID, db.QuestVendorActionResult{CharacterID: character.ID, NativeValuesUpdated: true})
+		if err != nil {
+			t.Fatal(err)
+		}
+		trial.main.mu.Lock()
+		published := len(trial.main.resourceSequences) != 0
+		trial.main.mu.Unlock()
+		if !published {
+			t.Fatal("quest update returned without publishing resource revisions")
+		}
+	})
 }

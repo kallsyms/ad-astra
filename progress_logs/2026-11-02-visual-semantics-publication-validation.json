@@ -1,0 +1,225 @@
+{
+  "source": {
+    "tree": "ceef412b40e580eb0dad91ae89c1f467c6da159a",
+    "files": 32199,
+    "mismatches": []
+  },
+  "workflow_checks": [
+    {
+      "name": "sqlite",
+      "argv": [
+        "taskset",
+        "-c",
+        "28,29",
+        "go",
+        "test",
+        "-timeout=20m",
+        "-json",
+        "./..."
+      ],
+      "exit": 0,
+      "start": 1793687262.3472018,
+      "finish": 1793687688.3343582,
+      "sha256": "ae67f4b721dd2f608b625462be3e38d23db78a8900ea9cc44cdd96b32309aca7"
+    },
+    {
+      "name": "postgres",
+      "argv": [
+        "taskset",
+        "-c",
+        "30,31",
+        "go",
+        "test",
+        "-timeout=20m",
+        "-json",
+        "./..."
+      ],
+      "exit": 0,
+      "start": 1793687262.3474996,
+      "finish": 1793687689.2711132,
+      "sha256": "f208bf1cddb6bb11bc8318c32474781dd06bd94eb62fd6f8d8ee8fe90474f006"
+    },
+    {
+      "name": "staticcheck",
+      "argv": [
+        "taskset",
+        "-c",
+        "28,29",
+        "go",
+        "run",
+        "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+        "./..."
+      ],
+      "exit": 0,
+      "start": 1793687688.3605776,
+      "finish": 1793687734.0617309,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "python",
+      "argv": [
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tools/tests"
+      ],
+      "exit": 0,
+      "start": 1793687262.34798,
+      "finish": 1793687266.9290495,
+      "sha256": "cbd54a2cf7babfec4444c6bcde027333f3bf806ca175b57c5927a07c1e0e2702"
+    },
+    {
+      "name": "inventory-model",
+      "argv": [
+        "node",
+        "--test",
+        "tools/tests/inventory_model.test.mjs"
+      ],
+      "exit": 0,
+      "start": 1793687266.9293408,
+      "finish": 1793687267.0481758,
+      "sha256": "8d45569f1906eb85c9acda69bde6cc258e87af4f1738532b5c5e2a37962d6262"
+    },
+    {
+      "name": "inventory-browser",
+      "argv": [
+        "taskset",
+        "-c",
+        "30,31",
+        "python",
+        "tools/tests/inventory_browser.py",
+        "--offline-icons",
+        "--output-dir",
+        "/dev/shm/d1-winddown-ci/evidence-final/browser-publication"
+      ],
+      "exit": 0,
+      "start": 1793687728.0540855,
+      "finish": 1793687735.3989348,
+      "sha256": "9be0eceabf4bbdea672b86b5b04cf1b6e2c898ccc2be395205fc07a1393078d8"
+    }
+  ],
+  "go_pass_counts": {
+    "sqlite": {
+      "packages_passed": 34,
+      "tests_and_subtests_passed": 11619
+    },
+    "postgres": {
+      "packages_passed": 34,
+      "tests_and_subtests_passed": 11620
+    }
+  },
+  "focused_checks": [
+    {
+      "name": "main-writer-baseline",
+      "argv": [
+        "taskset",
+        "-c",
+        "28,29",
+        "go",
+        "test",
+        "-run",
+        "^TestRequiredUniqueActorTrialDeliversQuestUpdates$",
+        "-count=1",
+        "-timeout=2m",
+        "./v2/internal/bap"
+      ],
+      "exit": 1,
+      "start": 1793687001.8900764,
+      "finish": 1793687047.47503,
+      "sha256": "7e77c40aa0e8e151b3915bea9d13245fce1c0fa84578fbc28ffc5cd7f988b4a4"
+    },
+    {
+      "name": "main-writer-fixed",
+      "argv": [
+        "taskset",
+        "-c",
+        "28,29",
+        "go",
+        "test",
+        "-run",
+        "^Test(RequiredUniqueActor|CaydeStashUnique|TheDreadnaughtUnique)",
+        "-count=10",
+        "-timeout=5m",
+        "./v2/internal/bap"
+      ],
+      "exit": 0,
+      "start": 1793687047.4754303,
+      "finish": 1793687106.8985615,
+      "sha256": "658515d38e8ae67bed277c2f2c651fb6c4e71320df38d2a49f7b6c4e710e022f"
+    },
+    {
+      "name": "main-writer-race",
+      "argv": [
+        "taskset",
+        "-c",
+        "28,29",
+        "go",
+        "test",
+        "-race",
+        "-run",
+        "^Test(RequiredUniqueActor|CaydeStashUnique|TheDreadnaughtUnique)",
+        "-count=3",
+        "-timeout=5m",
+        "./v2/internal/bap"
+      ],
+      "exit": 0,
+      "start": 1793687106.8989792,
+      "finish": 1793687242.339715,
+      "sha256": "28f9f3169abc70fdef1f502b651e1cd055bc579db3bae7d9c47e3ff2bd87fe2c"
+    },
+    {
+      "name": "lifetime-repeated",
+      "argv": [
+        "taskset",
+        "-c",
+        "30,31",
+        "go",
+        "test",
+        "-run",
+        "^Test(StoryDelivery|StoryReplacement|EchoNativeWall)",
+        "-count=10",
+        "-timeout=5m",
+        "./v2/internal/bap"
+      ],
+      "exit": 0,
+      "start": 1793686230.3167002,
+      "finish": 1793686276.8794105,
+      "sha256": "cd28881a1f36bb7b198e0ee27d2b485173843fe5f6b53b48afc5ff84df7804ab"
+    },
+    {
+      "name": "lifetime-race",
+      "argv": [
+        "taskset",
+        "-c",
+        "30,31",
+        "go",
+        "test",
+        "-race",
+        "-run",
+        "^Test(StoryDelivery|StoryReplacement|EchoNativeWall)",
+        "-count=3",
+        "-timeout=5m",
+        "./v2/internal/bap"
+      ],
+      "exit": 0,
+      "start": 1793686276.8798664,
+      "finish": 1793686361.0756683,
+      "sha256": "13822ad768b65b23385f029e3c133b5cf17d07a867785720b1f92635f2706066"
+    }
+  ],
+  "archive": {
+    "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/wind-down-ci-20261103/publication-followup.tar.gz",
+    "sha256": "79dcedf56af00d5705d47b1152ead2457ad7e14c8e5f35f3e43af70f940e8980",
+    "verified_members": 68
+  },
+  "notes": [
+    "Baseline main-writer regression intentionally fails with the writer disabled; fixed repeated and race runs pass.",
+    "Disconnect baseline fails before production fix; original logs preserved in archive.",
+    "Browser initial invocation reused an existing output directory and failed before testing. Fresh browser-publication invocation passes.",
+    "SQLite and PostgreSQL full suites pass on the final source. Prior fixture deadlock and superseded runs remain archived.",
+    "Go formatting and git diff checks passed locally. GitHub images and deploy remain pending.",
+    "This receipt and its closeout paragraph add documentation only to the tested source tree."
+  ]
+}

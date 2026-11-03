@@ -170,6 +170,52 @@ func TestStoryDeliveryLateReceiptAndSameTokenReplacement(t *testing.T) {
 	}
 }
 
+func TestStoryDeliveryDisconnectReleasesUnacknowledgedPublication(t *testing.T) {
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	defer cancel()
+	lifetime, disconnect := context.WithCancel(t.Context())
+	defer disconnect()
+	a := &activityInstance{kind: "restoration"}
+	definition, err := activityGlobalDefinition(restorationActivity)
+	if err != nil {
+		t.Fatal(err)
+	}
+	core := &selectedAccountCore{Catalog: "restoration", Definition: definition,
+		Join: SelectedAccountJoin{ServiceToken: 9, Identity: SelectedAccountJoinIdentity{AccountKey: 11, CharacterKey: 22}}}
+	s := &Session{lifetime: lifetime, selectedCore: core, selectedCoreOwned: true,
+		activity: a, restorationSocket: 1, outbound: make(chan outboundBatch, 1)}
+	a.sockets[0] = s
+	command := storySensorCommand{Role: 1, Registry: 0x4786c0e0, Name: "lifetime", Family: 16, State: initialActivityLifetimeState(ActivityLifetimeReady)}
+	done := make(chan error, 1)
+	go func() {
+		a.mu.Lock()
+		defer a.mu.Unlock()
+		done <- a.projectStoryCommands(ctx, "disconnected", []storySensorCommand{command})
+	}()
+	batch := nextStoryBatch(t, ctx, s)
+	// The recipient disappears after enqueue, without a writer acknowledgement.
+	// The publisher's operation and shared mission remain alive.
+	disconnect()
+	select {
+	case err := <-done:
+		if !errors.Is(err, net.ErrClosed) || ctx.Err() != nil {
+			t.Fatalf("recipient closure did not release the live publisher: %v", err)
+		}
+	case <-ctx.Done():
+		t.Fatal("disconnected writer stranded mission publication")
+	}
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if a.storyApplied["disconnected"] || a.storyPending["disconnected"] == nil {
+		t.Fatal("unacknowledged publication was lost or marked delivered")
+	}
+	for _, message := range batch.messages {
+		if receipt := message.missionPublication; receipt != nil && receipt.written.Load() {
+			t.Fatal("recipient closure fabricated a successful write")
+		}
+	}
+}
+
 func TestStoryReplacementResetPrecedesFrozenIntermediateStages(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()

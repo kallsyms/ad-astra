@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"maps"
+	"net"
 	"reflect"
 	"sync/atomic"
 )
@@ -316,6 +317,11 @@ func (s *Session) sendFrozenStoryBatch(ctx context.Context, batch *storyDelivery
 		// The writer still owns this batch. A retry waits for its existing
 		// result instead of enqueueing another copy behind it.
 		return ctx.Err()
+	case <-s.connectionDone():
+		// A shared deadline can outlive this recipient's connection. Release
+		// the activity lock even if its writer stopped before acknowledging
+		// the queued batch; replacement admission retains/rebases the plan.
+		return net.ErrClosed
 	case err := <-batch.pending:
 		batch.pending = nil
 		if err != nil {

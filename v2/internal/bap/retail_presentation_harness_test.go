@@ -179,6 +179,7 @@ type retailPresentationOptions struct {
 	SensorEpochs      map[int]byte
 	OwnerCharacterKey uint64
 	Startup           bool
+	MainWriter        bool // Combat trials can also publish quest updates on the main connection.
 	CutoffState       map[string]any
 	CutoffEvidence    []string
 	OriginUS          int64
@@ -301,6 +302,33 @@ func newRetailPresentationTrial(t *testing.T, options retailPresentationOptions)
 	trial := &retailPresentationTrial{activity: activity, main: main, sessions: make(map[int]*Session), connections: make(map[int]*retailPresentationConn), ctx: ctx,
 		origin: time.Now(), originUS: options.OriginUS}
 	var writers sync.WaitGroup
+	startWriter := func(role int, session *Session) {
+		connection := &retailPresentationConn{}
+		trial.connections[role] = connection
+		session.outbound, session.conn = make(chan outboundBatch, 8), connection
+		session.crypto, session.cryptoReady = newSessionCryptoFromPlaintext(sessionPlaintext()), true
+		writers.Add(1)
+		go func() {
+			defer writers.Done()
+			for {
+				select {
+				case <-ctx.Done():
+					return
+				case batch := <-session.outbound:
+					err := session.writeMessages(batch.messages)
+					if err == nil && role != 0 {
+						err = trial.record(role, batch.messages)
+					}
+					if batch.done != nil {
+						batch.done <- err
+					}
+				}
+			}
+		}()
+	}
+	if options.MainWriter {
+		startWriter(0, main)
+	}
 	for role := 1; role <= 4; role++ {
 		index, present := options.Scenes[role]
 		if !present {
@@ -361,28 +389,7 @@ func newRetailPresentationTrial(t *testing.T, options retailPresentationOptions)
 		wire.restoreSensorClock(sensorClockState{Sequence: 10000, Frame: 10000, At: trial.origin})
 		session.activity, session.restorationSocket = activity, role
 		activity.sockets[role-1], trial.sessions[role] = session, session
-		connection := &retailPresentationConn{}
-		trial.connections[role] = connection
-		session.outbound, session.conn = make(chan outboundBatch, 8), connection
-		session.crypto, session.cryptoReady = newSessionCryptoFromPlaintext(sessionPlaintext()), true
-		writers.Add(1)
-		go func() {
-			defer writers.Done()
-			for {
-				select {
-				case <-ctx.Done():
-					return
-				case batch := <-session.outbound:
-					err := session.writeMessages(batch.messages)
-					if err == nil {
-						err = trial.record(role, batch.messages)
-					}
-					if batch.done != nil {
-						batch.done <- err
-					}
-				}
-			}
-		}()
+		startWriter(role, session)
 	}
 	t.Cleanup(func() {
 		activity.mu.Lock()

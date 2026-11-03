@@ -76,6 +76,20 @@ func runEchoOptionalPublication(t *testing.T, session *Session, run func(context
 	}
 }
 
+// The fixture drives time and events explicitly and only runs its writer for
+// one publication. Match the real input serializer, then cancel wall-clock
+// wakeups before releasing it: otherwise a callback can hold the game lock
+// waiting for a writer that has already stopped between test steps.
+func echoOptionalInput(t *testing.T, trial *earnedCheckpointTrial, activity *activityInstance, session *Session, request SelectedAccountRequest) ([]orderedInitialSensorRecord, error) {
+	t.Helper()
+	return runEchoOptionalPublication(t, session, func(ctx context.Context) error {
+		activity.mu.Lock()
+		defer activity.mu.Unlock()
+		defer activity.cancelMissionDeadline()
+		return activity.authoredStrikeInput(ctx, session, request, trial.scenes)
+	})
+}
+
 func echoOptionalProject(t *testing.T, trial *earnedCheckpointTrial, activity *activityInstance, session *Session) {
 	t.Helper()
 	state := trial.runtime.Snapshot().State

@@ -396,3 +396,13 @@ shows the same triplet layout advancing its first integer through71, including
 repeated identical float values and repeated fractional-value cycles. This
 supports command/revision semantics over a small door-state enum. The native
 consumer and the second integer's meaning remain unresolved.
+
+### Pending publication and recipient disconnects
+
+Frozen mission publications wait on the recipient connection lifetime as well
+as the initiating operation. This matters for shared deadlines and fireteam
+publications, whose operation can outlive one recipient. A disconnected
+recipient returns `net.ErrClosed` and releases the activity serializer; it does
+not acknowledge the queued bytes or discard the retained publication plan.
+Validated replacement admission rebases pending batches onto its new writer.
+The ordinary response writer already follows the same cancellation rule.

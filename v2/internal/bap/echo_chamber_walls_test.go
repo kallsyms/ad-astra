@@ -142,9 +142,7 @@ func TestEchoNativeWallEndpointFeedbackUsesActualSparseRevision(t *testing.T) {
 		if _, present := data["appliedRevision"]; present != (index == 0) {
 			t.Fatal("sparse revision presence changed", data)
 		}
-		_, err = runEchoOptionalPublication(t, session, func(ctx context.Context) error {
-			return activity.authoredStrikeInput(ctx, session, SelectedAccountRequest{Kind: SAKind06, Body: body}, trial.scenes)
-		})
+		_, err = echoOptionalInput(t, trial, activity, session, SelectedAccountRequest{Kind: SAKind06, Body: body})
 		if err != nil {
 			t.Fatal("actual current-primary C06 input rejected native wall feedback", err)
 		}
@@ -311,9 +309,7 @@ func TestEchoReentryCachesPrePickupNativeACKForSparseEndpoint(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		_, err = runEchoOptionalPublication(t, session, func(ctx context.Context) error {
-			return activity.authoredStrikeInput(ctx, session, SelectedAccountRequest{Kind: SAKind06, Body: body}, trial.scenes)
-		})
+		_, err = echoOptionalInput(t, trial, activity, session, SelectedAccountRequest{Kind: SAKind06, Body: body})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -354,9 +350,7 @@ func TestEchoReentryConsumesPrePickupNativeEndpointWithoutRedundantFeedback(t *t
 		if err != nil {
 			t.Fatal(err)
 		}
-		_, err = runEchoOptionalPublication(t, session, func(ctx context.Context) error {
-			return activity.authoredStrikeInput(ctx, session, SelectedAccountRequest{Kind: SAKind06, Body: body}, trial.scenes)
-		})
+		_, err = echoOptionalInput(t, trial, activity, session, SelectedAccountRequest{Kind: SAKind06, Body: body})
 		if err != nil {
 			t.Fatal(err)
 		}

@@ -41,6 +41,7 @@ jobs:
   tests:
     name: Tests (${{ matrix.database }})
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -62,7 +63,10 @@ jobs:
       - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
         with:
           go-version-file: go.mod
-      - run: go test ./...
+      # The BAP integration package exercises thousands of cases. Its total
+      # runtime can exceed Go's default ten-minute package limit on shared
+      # runners, especially alongside the PostgreSQL integration suite.
+      - run: go test -timeout=20m ./...
         env:
           D1_TEST_POSTGRES: ${{ matrix.database == 'postgres' && 'postgres://ad_astra:ci-only-password@localhost:5432/ad_astra_test?sslmode=disable' || '' }}
 

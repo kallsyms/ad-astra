@@ -1,0 +1,105 @@
+{
+  "validated_tree": "3fee20f16875a8a570cbbf25c3d04844d2561189",
+  "checks": [
+    {
+      "name": "sqlite",
+      "argv": [
+        "taskset",
+        "-c",
+        "28,29",
+        "go",
+        "test",
+        "-timeout=20m",
+        "-json",
+        "./..."
+      ],
+      "exit": 0,
+      "start": 1793682056.9729705,
+      "finish": 1793682490.301292,
+      "sha256": "56818e6623b437fba5b292b11c8ee7b2d55fea842bb9b5c2fce78e21a70d7446"
+    },
+    {
+      "name": "postgres",
+      "argv": [
+        "taskset",
+        "-c",
+        "30,31",
+        "go",
+        "test",
+        "-timeout=20m",
+        "-json",
+        "./..."
+      ],
+      "exit": 0,
+      "start": 1793682056.9734545,
+      "finish": 1793682481.6911995,
+      "sha256": "dbde002fa781d756bd88888ff55b3982fd45b24be0751b8862e0950f8df18c48"
+    },
+    {
+      "name": "staticcheck",
+      "argv": [
+        "taskset",
+        "-c",
+        "28,29",
+        "go",
+        "run",
+        "honnef.co/go/tools/cmd/staticcheck@v0.8.1",
+        "./..."
+      ],
+      "exit": 0,
+      "start": 1793682490.3250997,
+      "finish": 1793682492.6524944,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "python",
+      "argv": [
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tools/tests"
+      ],
+      "exit": 0,
+      "start": 1793682056.9741843,
+      "finish": 1793682061.5326946,
+      "sha256": "2b37b12524f500a040cd3a451026e51008a8f856a141a233078144b9c576fd21"
+    },
+    {
+      "name": "inventory-model",
+      "argv": [
+        "node",
+        "--test",
+        "tools/tests/inventory_model.test.mjs"
+      ],
+      "exit": 0,
+      "start": 1793682061.5329854,
+      "finish": 1793682061.648314,
+      "sha256": "6a1b4632c0ebeb3adf690ed912a4139a4199d178fda0c9a1328c4c1758113c2c"
+    },
+    {
+      "name": "inventory-browser",
+      "argv": [
+        "taskset",
+        "-c",
+        "30,31",
+        "python",
+        "tools/tests/inventory_browser.py",
+        "--offline-icons",
+        "--output-dir",
+        "/dev/shm/d1-winddown-ci/evidence-timeout/browser"
+      ],
+      "exit": 0,
+      "start": 1793682481.7168608,
+      "finish": 1793682489.02423,
+      "sha256": "d44eb1c330949693c9aea4eda592c00295cf61eb13f7ab800c0e5d1e89e110c7"
+    }
+  ],
+  "archive": {
+    "path": "/mnt/srv/tmp/d1-visual-semantics-20261026/wind-down-ci-20261103/timeout-followup.tar.gz",
+    "sha256": "f346c1b8897202eab7e4f16bec2e8222b154da66472fb89ea5eca238149c4153",
+    "verified_members": 19
+  },
+  "scope": "Full workflow checks repeated with go test -timeout=20m after hosted cumulative package timeout. No production source changes. This receipt is a documentation-only addition."
+}
